@@ -10,37 +10,15 @@
   const SCENES = 6;
   const MS_PER_WORD = 300;
 
-  // ---------- Vocabulary (British English, as on the school sheets) ----------
-  const FEELINGS = ['happy', 'sad', 'angry', 'scared'];
-  const WEATHER = ['sunny', 'windy', 'rainy', 'snowy', 'hot', 'cold'];
-  const CLASH = { sunny: 'hot', hot: 'sunny', snowy: 'cold', cold: 'snowy' }; // never offered together
-  const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
-  const THINGS = { desk: 'desk', jumper: 'jumper', chair: 'chair', pencilcase: 'pencil case', rubber: 'rubber', ruler: 'ruler', pencil: 'pencil', pen: 'pen', book: 'book' };
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
     'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
-  // Everyday words: [word, picture, how she asks for it / wears it, "I like …"]
-  const MEALS = [['apple', '🍎', 'an apple', 'apples'], ['banana', '🍌', 'a banana', 'bananas'], ['orange', '🍊', 'an orange', 'oranges'],
-    ['egg', '🥚', 'an egg', 'eggs'], ['sandwich', '🥪', 'a sandwich', 'sandwiches'], ['bread', '🍞', 'some bread', 'bread'],
-    ['cheese', '🧀', 'some cheese', 'cheese'], ['milk', '🥛', 'some milk', 'milk'], ['chicken', '🍗', 'some chicken', 'chicken'],
-    ['rice', '🍚', 'some rice', 'rice'], ['soup', '🍲', 'some soup', 'soup'], ['salad', '🥗', 'some salad', 'salad'],
-    ['cake', '🍰', 'some cake', 'cake'], ['juice', '🧃', 'some juice', 'juice']];
-  // [word, picture, plural?]
-  const CLOTHES = [['T-shirt', '👕'], ['dress', '👗'], ['hat', '👒'], ['coat', '🧥'], ['scarf', '🧣'],
-    ['trousers', '👖', 1], ['shoes', '👟', 1], ['socks', '🧦', 1], ['gloves', '🧤', 1], ['shorts', '🩳', 1], ['boots', '🥾', 1]];
-  // Unit 2 "At the school": actions (can / can't) and places (is / is not in the …)
-  const ACTIONS = { catch: '🤾', hop: '🦘', 'ride a bike': '🚴', draw: '🎨', climb: '🧗', read: '📖', 'play football': '⚽', write: '✍️', dance: '💃' };
-  // [place, picture, what you can do there]
-  const PLACES = [['bike shed', '🚲', ['ride a bike']], ['classroom', '🏫', ['draw', 'read', 'write']], ['gym', '🤸', ['climb', 'hop', 'dance']],
-    ['toilets', '🚻', []], ['playground', '🛝', ['play football', 'catch']]];
-  const KIDS = [['she', '👧'], ['he', '👦']];
-  // Units, newest first (the first one is the big card). Each new school sheet adds one here.
-  const UNITS = [
-    { id: 'u2', icon: '🏫', name: 'Unit 2 · At the school', topics: ['action', 'can', 'where', 'isnot'] },
-    { id: 'u1', icon: '🎒', name: 'Unit 1 · Back to school', topics: ['feelings', 'weather', 'season', 'bag', 'numbers', 'food', 'clothes', 'family'] },
-  ];
-  const MIX = { id: 'mix', icon: '🎲', name: { ca: 'Sorpresa!', es: '¡Sorpresa!', en: 'Surprise!' }, topics: UNITS.flatMap((u) => u.topics) };
-  const FAMILY = { mum: '👩', dad: '👨', sister: '👧', brother: '👦', baby: '👶', grandma: '👵', grandad: '👴' };
+  // ---------- Units: one file each in units/ (see units/units.js), newest first ----------
+  const U = window.PuppetUnits;
+  const UNITS = U.list().map((u) => ({ ...u, topics: Object.keys(u.scenes) }));
+  const MIX = { id: 'mix', icon: '🎲', name: { ca: 'Sorpresa!', es: '¡Sorpresa!', en: 'Surprise!' }, mix: true,
+    poster: { from: '#a86bea', to: '#ff6fb5', props: '🎲✨🎩🌟' }, costume: U.extraCostumes.magic,
+    topics: UNITS.flatMap((u) => u.topics.map((t) => u.id + ':' + t)) };
 
   const ABOUT = [
     { id: 'name', q: "What's your name?", sub: { ca: 'Com et dius?', es: '¿Cómo te llamas?', en: 'Type your name' } },
@@ -290,6 +268,7 @@
   const round = M.round({ heartsEl: $('hearts'), onOut: () => startRound() });
   let scenes = [], sceneIdx = 0, scene = null, busy = false;
 
+  // topic ids are 'unit:topic' (the surprise mix) or plain 'topic' (one unit)
   function planScenes() {
     // a small unit repeats its topics (new questions each time), never the same topic twice in a row
     let list = [];
@@ -297,76 +276,10 @@
     return list.slice(0, SCENES).map(makeScene);
   }
 
-  function makeScene(topic) {
-    if (topic === 'feelings') {
-      const ans = pick(FEELINGS);
-      return { topic, ans, opts: shuffle(FEELINGS.slice()), q: 'How am I feeling?', a: `I am ${ans}!` };
-    }
-    if (topic === 'weather') {
-      const ans = pick(WEATHER);
-      const opts = [ans];
-      for (const w of shuffle(WEATHER.slice())) {
-        if (opts.length === 4) break;
-        if (opts.includes(w) || opts.some((o) => CLASH[o] === w)) continue;
-        opts.push(w);
-      }
-      return { topic, ans, opts: shuffle(opts), q: "What's the weather like today?", a: `Today, it is ${ans}!` };
-    }
-    if (topic === 'season') {
-      const ans = pick(SEASONS);
-      return { topic, ans, opts: shuffle(SEASONS.slice()), q: "What's the season?", a: `It is ${ans}!` };
-    }
-    if (topic === 'bag') {
-      const ids = Object.keys(THINGS);
-      const ans = pick(ids);
-      const opts = shuffle([ans, ...shuffle(ids.filter((i) => i !== ans)).slice(0, 3)]);
-      return { topic, ans, opts, q: `Put the <b>${THINGS[ans]}</b> in my bag!`, a: `I've got a ${THINGS[ans]}!` };
-    }
-    if (topic === 'food' || topic === 'clothes') {
-      // picture answers, like the school bag: 1 right + 3 others
-      const list = topic === 'food' ? MEALS : CLOTHES;
-      const [ans, , form, like] = pick(list);
-      const icons = Object.fromEntries(list.map(([w, e]) => [w, e]));
-      const opts = shuffle([ans, ...shuffle(list.map(([w]) => w).filter((w) => w !== ans)).slice(0, 3)]);
-      return topic === 'food'
-        ? { topic, ans, opts, icons, q: `Can I have <b>${form}</b>, please?`, a: `Yummy! I like ${like}!` }
-        : { topic, ans, opts, icons, q: `Where ${form ? 'are' : 'is'} my <b>${ans}</b>?`, a: `I'm wearing my ${ans}!` };
-    }
-    if (topic === 'action') {
-      const ids = Object.keys(ACTIONS);
-      const ans = pick(ids);
-      const opts = shuffle([ans, ...shuffle(ids.filter((i) => i !== ans)).slice(0, 3)]);
-      return { topic, ans, opts, icons: ACTIONS, q: `Show me: <b>${ans}</b>!`, a: `I can ${ans}!` };
-    }
-    if (topic === 'can') {
-      const [who, kid] = pick(KIDS), act = pick(Object.keys(ACTIONS)), can = Math.random() < 0.5;
-      const yes = `${who[0].toUpperCase() + who.slice(1)} can ${act}.`, no = `${who[0].toUpperCase() + who.slice(1)} can't ${act}.`;
-      return { topic, kid, act, can, ans: can ? yes : no, opts: shuffle([yes, no]), q: `What can ${who} do?`, a: can ? yes : no, wide: 1 };
-    }
-    if (topic === 'where' || topic === 'isnot') {
-      const [who, kid] = pick(KIDS), [place, icon, acts] = pick(PLACES);
-      const He = who[0].toUpperCase() + who.slice(1);
-      if (topic === 'where') {
-        const opts = shuffle([place, ...shuffle(PLACES.map(([p]) => p).filter((p) => p !== place)).slice(0, 3)]);
-        const extra = acts.length ? ` ${He} can ${pick(acts)}!` : '';
-        return { topic, kid, icon, ans: place, opts, q: `Where is ${who}?`, a: `${He} is in the ${place}.${extra}` };
-      }
-      // is / is not: the sentence names this place or another one
-      const named = Math.random() < 0.5 ? place : pick(PLACES.filter(([p]) => p !== place))[0];
-      const yes = `${He} is in the ${named}.`, no = `${He} is not in the ${named}.`;
-      const ans = named === place ? yes : no;
-      return { topic, kid, icon, ans, opts: shuffle([yes, no]), q: `Where is ${who}?`, a: named === place ? yes : `${no} ${He} is in the ${place}!`, wide: 1 };
-    }
-    if (topic === 'family') {
-      const ids = Object.keys(FAMILY);
-      const ans = pick(ids);
-      const opts = shuffle([ans, ...shuffle(ids.filter((i) => i !== ans)).slice(0, 3)]);
-      return { topic, ans, opts, q: 'This is my family. Who is this?', a: `This is my ${ans}!` };
-    }
-    const n = 6 + Math.floor(Math.random() * 15);           // 6..20
-    const lo = Math.min(n - 1, 18);
-    const opts = shuffle([lo, lo + 1, lo + 2]);
-    return { topic: 'numbers', ans: n, opts, q: 'How many colour pencils have we got?', a: `We've got ${NUMS[n]} colour pencils!` };
+  function makeScene(topicId) {
+    const [uid, topic] = topicId.includes(':') ? topicId.split(':') : [unit.id, topicId];
+    const u = U.get(uid);
+    return { ...u.scenes[topic]({ puppet: current.puppet }), topic, unit: uid };
   }
 
   function startRound() {
@@ -383,39 +296,28 @@
     scene = scenes[sceneIdx];
     busy = false;
     $('scene-dots').innerHTML = scenes.map((_, i) => `<span class="${i < sceneIdx ? 'done' : i === sceneIdx ? 'now' : ''}"></span>`).join('');
-    const sc = $('scene');
-    if (scene.topic === 'feelings') sc.innerHTML = `<div class="feel-scene">${A.puppetSVG(current.puppet, scene.ans)}</div>`;
-    else if (scene.topic === 'weather' || scene.topic === 'season') sc.innerHTML = A.windowSVG(scene.ans);
-    else if (scene.topic === 'bag') sc.innerHTML = '<div class="bag-scene" id="bag">🎒</div>';
-    else if (scene.topic === 'food') sc.innerHTML = '<div class="bag-scene" id="bag">🧺</div>';
-    else if (scene.topic === 'clothes') sc.innerHTML = '<div class="bag-scene">🧳</div>'; // the clothes fly to the host puppet
-    else if (scene.topic === 'family') sc.innerHTML = `<div class="photo-scene">${FAMILY[scene.ans]}</div>`;
-    else if (scene.topic === 'action') sc.innerHTML = '<div class="bag-scene">🏫</div>';
-    else if (scene.topic === 'can') sc.innerHTML = `<div class="photo-scene kid-scene">${scene.kid}<span class="act">${ACTIONS[scene.act]}</span>${scene.can ? '' : '<span class="nope">✖</span>'}</div>`;
-    else if (scene.topic === 'where' || scene.topic === 'isnot') sc.innerHTML = `<div class="photo-scene kid-scene">${scene.icon}<span class="kid">${scene.kid}</span></div>`;
-    else sc.innerHTML = A.pencilsSVG(scene.ans);
-    $('host-puppet').style.visibility = scene.topic === 'feelings' ? 'hidden' : '';
+    $('scene').innerHTML = scene.stage;
+    $('host-puppet').style.visibility = scene.speakerStage ? 'hidden' : '';
     $('question').innerHTML = scene.q;
     const opts = $('options');
-    opts.style.gridTemplateColumns = scene.topic === 'numbers' ? '1fr 1fr 1fr' : scene.wide ? '1fr' : '';
-    opts.innerHTML = scene.opts.map((o) => scene.topic === 'bag' || scene.icons
-      ? `<button class="opt pic" data-v="${o}">${scene.icons ? `<span class="thing-emoji">${scene.icons[o]}</span>` : A.thingHTML(o)}</button>`
-      : `<button class="opt" data-v="${o}">${scene.topic === 'numbers' ? NUMS[o] : o}</button>`).join('');
+    opts.style.gridTemplateColumns = scene.cols === 3 ? '1fr 1fr 1fr' : scene.cols === 1 ? '1fr' : '';
+    opts.innerHTML = scene.opts.map((o) => scene.pic
+      ? `<button class="opt pic" data-v="${o}">${scene.pic(o)}</button>`
+      : `<button class="opt" data-v="${o}">${scene.label ? scene.label(o) : o}</button>`).join('');
     speaker().classList.remove('talking');
     setTimeout(() => talk(speaker(), scene.q), 250);
   }
   // in the feelings scene the big puppet on the stage is the one talking
   window.__puppetScene = () => scene; // for automated testing
-  window.__puppetTopic = (topic) => { scenes[sceneIdx] = makeScene(topic); nextScene(); }; // test hook: swap the current scene
-  function speaker() { return scene && scene.topic === 'feelings' ? $('scene').firstElementChild : $('host-puppet'); }
+  window.__puppetTopic = (topic) => { scenes[sceneIdx] = makeScene(topic); nextScene(); }; // test hook: swap the current scene ('u1:food' or 'food')
+  function speaker() { return scene && scene.speakerStage ? $('scene').firstElementChild : $('host-puppet'); }
 
   $('say').addEventListener('click', () => { M.sounds.pop(); talk(speaker(), scene.q); });
 
   $('options').addEventListener('click', (e) => {
     const b = e.target.closest('.opt');
     if (!b || busy || round.busy || b.classList.contains('used')) return;
-    const v = scene.topic === 'numbers' ? +b.dataset.v : b.dataset.v;
-    if (v !== scene.ans) {
+    if (b.dataset.v !== String(scene.ans)) {
       b.classList.add('used');
       busy = true;
       round.wrong('scene' + sceneIdx).then(({ reveal }) => {
@@ -433,7 +335,7 @@
     const btn = [...$('options').children].find((x) => String(x.dataset.v) === String(scene.ans));
     btn.classList.add('reveal');
     if (!revealed) M.sounds.match();
-    if (scene.topic === 'bag' || (scene.icons && scene.topic !== 'action')) flyIntoBag(btn);
+    if (scene.fly) flyIntoBag(btn);
     setTimeout(() => talk(speaker(), scene.a, () => setTimeout(advance, 500)), revealed ? 600 : 300);
   }
   function advance() {
@@ -442,7 +344,7 @@
     else startFinale();
   }
   function flyIntoBag(btn) {
-    const target = () => (scene.topic === 'clothes' ? $('host-puppet') : $('bag'));
+    const target = () => (scene.fly === 'host' ? $('host-puppet') : $('bag'));
     const from = btn.getBoundingClientRect(), to = target().getBoundingClientRect();
     const f = document.createElement('div');
     f.className = 'flying';
