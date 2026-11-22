@@ -117,4 +117,7 @@ window.MELLIS_NEWS = [
   { id: 38, date: '2026-11-22', icon: '🎭', type: 'change',
     title: { ca: 'Titelles: Unit 2 At the school!', es: 'Títeres: Unit 2 At the school!', en: 'Puppets: Unit 2 At the school!' },
     text: { ca: "Tria la unitat de l'escola: què sap fer i on és?", es: 'Elige la unidad del cole: ¿qué sabe hacer y dónde está?', en: 'Pick the school unit: what can they do and where are they?' } },
+  { id: 39, date: '2026-11-22', icon: '🎟️', type: 'change',
+    title: { ca: 'Titelles: entrades i vestits!', es: 'Títeres: ¡entradas y disfraces!', en: 'Puppets: tickets and costumes!' },
+    text: { ca: "3 espectacles d'una unitat = un vestit nou. I compte, que el titella s'equivoca!", es: '3 espectáculos de una unidad = un disfraz nuevo. ¡Y cuidado, que el títere se equivoca!', en: '3 shows in a unit = a new costume. And watch out, the puppet makes mistakes!' } },
 ];

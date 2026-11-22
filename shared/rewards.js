@@ -71,7 +71,10 @@
     puppets() {
       const list = S.get('mellis.puppets', []);
       const stars = list.reduce((n, p) => n + (p.stickers || 0), 0);
-      return { name: L('Adhesius dels titelles', 'Pegatinas de los títeres', 'Puppet stickers'), total: 0, items: repeat('🎭', list.length, 0).concat(repeat('⭐', stars, stars)) };
+      // costumes won with 3 show stamps in a unit (profile.units[id]); same order as the unit files
+      const COSTUMES = [['u1', '🎒'], ['u2', '⚽'], ['mix', '🎩']];
+      const costumes = list.flatMap((p) => COSTUMES.filter(([u]) => ((p.units || {})[u] || 0) >= 3).map(([, e]) => ({ e, g: true })));
+      return { name: L('Adhesius dels titelles', 'Pegatinas de los títeres', 'Puppet stickers'), total: 0, items: repeat('🎭', list.length, 0).concat(costumes, repeat('⭐', stars, stars)) };
     },
     passport() {
       const books = S.get('mellis.passport.books', []);

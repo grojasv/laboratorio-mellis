@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.38.0] — 2026-11-22
+### Added
+- **Puppet Show units are data files**: `games/puppets/units/units.js` (registry + scene templates `pickPicture`, `pickWord`, `twoSentences`) and one file per school unit (`u1.js`, `u2.js`), sorted by `order` (newest first). A new school sheet = a new unit file + its `<script>` tag + its PRECACHE line; recipe at the top of `units.js` and in `CLAUDE.md`. Saved data unchanged (`profile.units[id]`).
+- **Unit posters**: each unit card is a poster (gradient, pictures, 3 ticket stamps, the costume it unlocks); units a puppet has not played yet wear a wobbling NEW! sticker.
+- **Stamps and costumes**: every finished show stamps its unit; the 3rd stamp unlocks and puts on the unit's costume (Unit 1 🎒 backpack and cap, Unit 2 ⚽ football kit, Surprise 🎩 magic hat), shown on the win screen with the stamp card. Unlocked costumes get their own row in the puppet workshop. Costumes also show on the Puppet shelf of the trophy room (`shared/rewards.js`).
+- **Backdrops**: the stage is painted with the backdrop of the unit each scene comes from (so the surprise mix changes scenery).
+- **The puppet acts answers out** (hop, twirl, climb, wiggle, slide, squash, with a prop: ⚽ 🚲 📖 🖍️…) after the shared cheer.
+- **Teach the puppet**: once per show (never the first scene) the puppet says something wrong on purpose about what the stage shows ("He is in the toilets!"); she taps ✋ No! (👍 Yes! costs a heart) and then picks the right answer with the normal Mellis rule.
+- **Finale**: after *All about me* she also reads up to 2 sentences from the scenes she just answered ("I am in the gym.", "I can climb.").
+
 ## [1.37.1] — 2026-11-22
 ### Changed
 - **Puppet Show: making vs playing is explicit.** Each puppet card has a big red "🎭 On stage!" button (the puppet picture also plays) and a "✏️ Change" button, instead of a whole-card tap plus a small ✏️ corner. The builder and *All about me* show a "🧵 Puppet workshop · 1/2 / 2/2" tag, the last step's button reads "✅ Save", and the unit picker shows "🎭 The show" with the chosen puppet.

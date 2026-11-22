@@ -328,3 +328,72 @@ body.theatre {
 .scene .kid-scene .kid { position: absolute; right: -10px; bottom: -6px; font-size: .55em; }
 .scene .kid-scene .act { position: relative; margin-left: 4px; }
 .scene .kid-scene .nope { position: absolute; right: 2px; top: 50%; translate: 0 -50%; font-size: 1.1em; color: #e0245e; font-weight: 700; opacity: .85; }
+
+/* Unit posters: gradient, pictures, 3 ticket stamps, the costume they unlock, NEW! sticker */
+.unit { position: relative; background: linear-gradient(135deg, var(--from, #fff), var(--to, #fff)); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.unit.big { background: linear-gradient(135deg, var(--from, #fff), var(--to, #fff)); }
+.unit .u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.unit .u-name { flex: none; }
+.unit .u-props { font-size: 1.1rem; letter-spacing: 2px; text-shadow: none; }
+.unit.big .u-props { font-size: 1.5rem; }
+.u-stamps, .win-stamps { display: flex; gap: 5px; align-items: center; }
+.stamp { width: 30px; height: 30px; border: 3px dashed rgba(255, 255, 255, .8); border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; text-shadow: none; }
+.stamp.on { border-style: solid; background: #fff; border-color: #2a0e1b; transform: rotate(-8deg); }
+.u-more { font-size: .9rem; font-weight: 700; }
+.u-costume { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 3px solid #2a0e1b; display: grid; place-items: center; font-size: 1.8rem; text-shadow: none; }
+.u-costume:not(.won) { filter: grayscale(1); opacity: .75; }
+.u-costume i { position: absolute; right: -6px; bottom: -6px; font-size: 1.1rem; font-style: normal; }
+.u-costume.won { animation: costume-glow 1.6s ease-in-out infinite; }
+@keyframes costume-glow { 50% { box-shadow: 0 0 14px 4px #ffd23f; } }
+.u-new { position: absolute; top: -10px; left: -6px; background: #ffd23f; color: #2a0e1b; text-shadow: none; border: 3px solid #2a0e1b; border-radius: 10px; padding: 0 8px; font-size: .9rem; font-weight: 700; transform: rotate(-10deg); animation: new-wobble 1.4s ease-in-out infinite; }
+@keyframes new-wobble { 50% { transform: rotate(6deg) scale(1.08); } }
+@media (max-width: 345px) { .unit .u-name { font-size: 1rem; } .unit.big .u-name { font-size: 1.15rem; } .u-costume { width: 44px; height: 44px; font-size: 1.5rem; } .stamp { width: 26px; height: 26px; } }
+
+/* Win box: the stamp card and the costume that was just won */
+.win-stamps { justify-content: center; margin: 2px 0 6px; }
+.win-stamps .stamp { border-color: #c9a; }
+.win-stamps .stamp.on { border-color: #2a0e1b; }
+.win-stamps .stamp.fresh { animation: stamp-in .6s cubic-bezier(.3, 1.8, .6, 1); }
+@keyframes stamp-in { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } }
+.u-left { font-size: .9rem; font-weight: 700; color: #7a4a5a; }
+.costume-won { font-size: 1.2rem; font-weight: 700; color: #b8860b; margin: 2px 0 8px; animation: stamp-in .7s cubic-bezier(.3, 1.8, .6, 1); }
+
+/* Stage backdrop of the unit the scene comes from */
+.curtains.backdrop { background: linear-gradient(180deg, var(--sky, #3d1528) 0 72%, var(--ground, #2a0e1b) 72%); }
+.curtains.backdrop::before, .curtains.backdrop::after { z-index: 2; }
+.backdrop-props { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: space-around; font-size: 2rem; opacity: .45; pointer-events: none; z-index: 0; word-spacing: 30px; }
+.curtains.backdrop .scene { position: relative; z-index: 1; }
+
+/* The host puppet acts the answer out (on the wrapper, so it never fights the shared breathing on the svg) */
+.host-puppet { position: relative; }
+.act-hop { animation: act-hop 1.3s ease-in-out; }
+.act-twirl { animation: act-twirl 1.3s ease-in-out; }
+.act-climb { animation: act-climb 1.3s ease-in-out; }
+.act-wiggle { animation: act-wiggle 1.3s ease-in-out; }
+.act-slide { animation: act-slide 1.3s ease-in-out; }
+.act-squash { animation: act-squash 1.3s ease-in-out; }
+@keyframes act-hop { 15%, 55% { translate: 0 -26px; } 35%, 75% { translate: 0 0; } }
+@keyframes act-twirl { 50% { rotate: 180deg; scale: 1.1; } 100% { rotate: 360deg; } }
+@keyframes act-climb { 20% { translate: -4px -12px; } 40% { translate: 4px -24px; } 60% { translate: -4px -36px; } 80% { translate: 0 -36px; } }
+@keyframes act-wiggle { 20%, 60% { rotate: -10deg; } 40%, 80% { rotate: 10deg; } }
+@keyframes act-slide { 25% { translate: 24px 0; rotate: 6deg; } 75% { translate: -24px 0; rotate: -6deg; } }
+@keyframes act-squash { 30%, 70% { scale: 1.15 .85; } 50% { scale: .9 1.1; } }
+.act-prop { position: absolute; right: -14px; bottom: 6px; font-size: 1.9rem; animation: prop-bob .4s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes prop-bob { to { translate: 0 -8px; rotate: 12deg; } }
+@media (prefers-reduced-motion: reduce) { [class*="act-"] { animation: none !important; } }
+
+/* Teach the puppet */
+.opt.teach-no { background: #ffe0e0; }
+.opt.teach-yes { background: #e0f7e6; }
+/* Short phones: every poster must fit without scrolling */
+.unit:not(.big) .u-props { display: none; }
+.unit:not(.big) { padding: 8px 12px; }
+@media (max-height: 700px) {
+  .units { gap: 10px; }
+  .units-head { margin-bottom: 6px; }
+  .units-head .mini-puppet { width: 44px; }
+  .units-head .lead { font-size: 1.2rem; }
+  .unit.big { padding: 12px; }
+  .unit.big .u-icon { font-size: 2.6rem; }
+  .unit .u-icon { font-size: 1.8rem; }
+}

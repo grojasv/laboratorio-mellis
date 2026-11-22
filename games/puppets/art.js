@@ -43,6 +43,7 @@
       <g class="eyes">${eyesSVG(p.eyes, feel)}</g>
       ${feelSVG(feel)}
       <g class="extra">${extraSVG(p.extra)}</g>
+      <g class="costume">${costumeSVG(p.costume)}</g>
     </svg>`;
   }
 
@@ -108,6 +109,12 @@
       return `<path d="M40 52 q4 -36 60 -34 q56 -2 60 34 q-20 -16 -60 -14 q-40 -2 -60 14 z" fill="${hair}" ${line}/>`;
     }
     return '';
+  }
+
+  // Costumes come from the unit files (units/*.js), unlocked with 3 show stamps
+  function costumeSVG(id) {
+    const c = id && id !== 'none' && window.PuppetUnits && window.PuppetUnits.costume(id);
+    return c ? c.svg : '';
   }
 
   function extraSVG(type) {

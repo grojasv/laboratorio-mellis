@@ -8,6 +8,7 @@
   const A = window.PuppetArt;
   const STORE = 'mellis.puppets';
   const SCENES = 6;
+  const STAMPS = 3;   // shows finished in a unit → its costume
   const MS_PER_WORD = 300;
 
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
@@ -61,6 +62,9 @@
     make: { ca: '🧵 Taller de titelles', es: '🧵 Taller de títeres', en: '🧵 Puppet workshop' },
     showTag: { ca: "🎭 L'espectacle", es: '🎭 El espectáculo', en: '🎭 The show' },
     saveP: { ca: '✅ Desar', es: '✅ Guardar', en: '✅ Save' },
+    nou: { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' },
+    newCostume: { ca: 'Vestit nou!', es: '¡Disfraz nuevo!', en: 'New costume!' },
+    stampsLeft: { ca: 'espectacles per al vestit', es: 'espectáculos para el disfraz', en: 'shows to the costume' },
     unit: { ca: 'Què practiquem avui?', es: '¿Qué practicamos hoy?', en: 'What shall we practise?' },
     sticker: { ca: 'Un adhesiu daurat per al teu titella!', es: '¡Una pegatina dorada para tu títere!', en: 'A golden sticker for your puppet!' },
   };
@@ -147,12 +151,22 @@
     $('units-tag').textContent = M.t(TEXT.showTag);
     $('units-puppet').innerHTML = A.puppetSVG(current.puppet);
     const done = current.units || {};
-    $('units-list').innerHTML = [...UNITS, MIX].map((u, i) => `
-      <button class="unit${i === 0 ? ' big' : ''}" data-u="${u.id}">
+    // each unit is a theatre poster: its pictures, 3 ticket stamps and the costume they unlock
+    $('units-list').innerHTML = [...UNITS, MIX].map((u, i) => {
+      const n = done[u.id] || 0, won = n >= STAMPS;
+      const stamps = Array.from({ length: STAMPS }, (_, k) => `<span class="stamp${k < n ? ' on' : ''}">${k < n ? '🎟️' : ''}</span>`).join('');
+      return `
+      <button class="unit${i === 0 ? ' big' : ''}" data-u="${u.id}" style="--from:${u.poster.from};--to:${u.poster.to}">
+        ${!n && !u.mix ? `<span class="u-new">${M.t(TEXT.nou)}</span>` : ''}
         <span class="u-icon">${u.icon}</span>
-        <span class="u-name">${typeof u.name === 'string' ? u.name : M.t(u.name)}</span>
-        <span class="u-stars">${done[u.id] ? '⭐'.repeat(Math.min(done[u.id], 5)) + (done[u.id] > 5 ? ' ×' + done[u.id] : '') : ''}</span>
-      </button>`).join('');
+        <span class="u-main">
+          <span class="u-name">${typeof u.name === 'string' ? u.name : M.t(u.name)}</span>
+          <span class="u-props">${u.poster.props}</span>
+          <span class="u-stamps">${stamps}${n > STAMPS ? `<span class="u-more">×${n}</span>` : ''}</span>
+        </span>
+        <span class="u-costume${won ? ' won' : ''}" title="${M.t(u.costume.name)}">${u.costume.emoji}${won ? '' : '<i>🔒</i>'}</span>
+      </button>`;
+    }).join('');
   }
   $('units-list').addEventListener('click', (e) => {
     const b = e.target.closest('.unit');
@@ -169,9 +183,19 @@
     $('build-tag').textContent = M.t(TEXT.make) + ' · 1/2';
     renderBuild();
   }
+  function unlockedCostumes(p) {
+    const n = p.units || {};
+    return [...UNITS, MIX].filter((u) => (n[u.id] || 0) >= STAMPS).map((u) => u.costume.id);
+  }
   function renderBuild() {
     $('build-puppet').innerHTML = A.puppetSVG(current.puppet);
-    $('build-pickers').innerHTML = BUILD.map((row) => `<div class="prow">${row.opts.map((o) => {
+    const won = unlockedCostumes(current);
+    const rows = won.length ? [...BUILD, { id: 'costume', opts: ['none', ...won] }] : BUILD;
+    $('build-pickers').innerHTML = rows.map((row) => `<div class="prow">${row.opts.map((o) => {
+      if (row.id === 'costume') {
+        const on = (current.puppet.costume || 'none') === o ? ' on' : '';
+        return `<button class="popt${on}" data-part="costume" data-v="${o}">${o === 'none' ? '✖️' : `<span class="thing-emoji">${U.costume(o).emoji}</span>`}</button>`;
+      }
       const on = current.puppet[row.id] === o ? ' on' : '';
       if (row.id === 'colour') return `<button class="popt swatch${on}" data-part="colour" data-v="${o}" style="background:${A.COLOURS[o]}"></button>`;
       const preview = { ...current.puppet, [row.id]: o };
@@ -266,14 +290,30 @@
 
   // ---------- Stage: quiz scenes ----------
   const round = M.round({ heartsEl: $('hearts'), onOut: () => startRound() });
-  let scenes = [], sceneIdx = 0, scene = null, busy = false;
+  let scenes = [], sceneIdx = 0, scene = null, busy = false, heard = {}, askTimer = 0;
 
   // topic ids are 'unit:topic' (the surprise mix) or plain 'topic' (one unit)
   function planScenes() {
     // a small unit repeats its topics (new questions each time), never the same topic twice in a row
     let list = [];
     while (list.length < SCENES) list = list.concat(shuffle(unit.topics.slice()).filter((t, i) => i || t !== list[list.length - 1]));
-    return list.slice(0, SCENES).map(makeScene);
+    const plan = list.slice(0, SCENES).map(makeScene);
+    // "Teach the puppet": once per show (not the first scene) the puppet says something wrong on purpose
+    const can = plan.map((s, i) => i).filter((i) => i > 0 && plan[i].claim && plan[i].opts.length >= 3);
+    if (can.length) {
+      const s = plan[pick(can)];
+      s.teach = pick(s.opts.filter((o) => o !== s.ans));
+      s.teachStep = 1;
+    }
+    return plan;
+  }
+
+  // the stage is painted with the backdrop of the unit the scene comes from
+  function paintBackdrop(b) {
+    const c = $('stage-curtains');
+    c.style.setProperty('--sky', b.sky);
+    c.style.setProperty('--ground', b.ground);
+    $('backdrop').textContent = b.props;
   }
 
   function makeScene(topicId) {
@@ -286,6 +326,9 @@
     round.start();
     scenes = planScenes();
     sceneIdx = 0;
+    heard = {};
+    scored = false;
+    lastWon = null;
     show('stage');
     $('host-puppet').innerHTML = A.puppetSVG(current.puppet);
     nextScene();
@@ -297,26 +340,61 @@
     busy = false;
     $('scene-dots').innerHTML = scenes.map((_, i) => `<span class="${i < sceneIdx ? 'done' : i === sceneIdx ? 'now' : ''}"></span>`).join('');
     $('scene').innerHTML = scene.stage;
+    paintBackdrop(U.get(scene.unit).backdrop);
     $('host-puppet').style.visibility = scene.speakerStage ? 'hidden' : '';
+    if (scene.teachStep === 1) {
+      // the puppet is wrong: she says No! and then puts it right
+      $('question').innerHTML = `😜 ${scene.claim(scene.teach)}`;
+      $('options').style.gridTemplateColumns = '';
+      $('options').innerHTML = '<button class="opt teach-no" data-v="__no">✋ No!</button><button class="opt teach-yes" data-v="__yes">👍 Yes!</button>';
+      speaker().classList.remove('talking');
+      clearTimeout(askTimer);
+      askTimer = setTimeout(() => talk(speaker(), 'Look! ' + plain($('question').innerHTML.replace('😜 ', ''))), 250);
+      return;
+    }
+    renderOptions();
+    speaker().classList.remove('talking');
+    clearTimeout(askTimer);
+    askTimer = setTimeout(() => talk(speaker(), scene.q), 250);
+  }
+  function renderOptions() {
     $('question').innerHTML = scene.q;
     const opts = $('options');
     opts.style.gridTemplateColumns = scene.cols === 3 ? '1fr 1fr 1fr' : scene.cols === 1 ? '1fr' : '';
     opts.innerHTML = scene.opts.map((o) => scene.pic
       ? `<button class="opt pic" data-v="${o}">${scene.pic(o)}</button>`
       : `<button class="opt" data-v="${o}">${scene.label ? scene.label(o) : o}</button>`).join('');
-    speaker().classList.remove('talking');
-    setTimeout(() => talk(speaker(), scene.q), 250);
+  }
+  // she caught the puppet's mistake (or it was revealed): "Oops!", then the real question
+  function teachFixed(revealed) {
+    scene.teachStep = 2;
+    clearTimeout(askTimer);
+    if (!revealed) M.sounds.match();
+    const el = speaker();
+    el.classList.add('move-squash');
+    setTimeout(() => el.classList.remove('move-squash'), 760);
+    talk(el, revealed ? `No, I was wrong! ${plain(scene.q)}` : `Oops! Thank you! ${plain(scene.q)}`);
+    renderOptions();
+    busy = false;
   }
   // in the feelings scene the big puppet on the stage is the one talking
   window.__puppetScene = () => scene; // for automated testing
   window.__puppetTopic = (topic) => { scenes[sceneIdx] = makeScene(topic); nextScene(); }; // test hook: swap the current scene ('u1:food' or 'food')
+  window.__puppetTeach = () => { scene.teach = scene.opts.find((o) => o !== scene.ans); scene.teachStep = 1; nextScene(); }; // test hook
   function speaker() { return scene && scene.speakerStage ? $('scene').firstElementChild : $('host-puppet'); }
 
-  $('say').addEventListener('click', () => { M.sounds.pop(); talk(speaker(), scene.q); });
+  $('say').addEventListener('click', () => { M.sounds.pop(); talk(speaker(), scene.teachStep === 1 ? plain($('question').innerHTML.replace('😜 ', '')) : scene.q); });
 
   $('options').addEventListener('click', (e) => {
     const b = e.target.closest('.opt');
     if (!b || busy || round.busy || b.classList.contains('used')) return;
+    if (scene.teachStep === 1) {
+      busy = true;
+      if (b.dataset.v === '__no') { teachFixed(false); return; }
+      b.classList.add('used');
+      round.wrong('teach' + sceneIdx).then(({ reveal }) => { if (reveal) teachFixed(true); else busy = false; });
+      return;
+    }
     if (b.dataset.v !== String(scene.ans)) {
       b.classList.add('used');
       busy = true;
@@ -336,12 +414,28 @@
     btn.classList.add('reveal');
     if (!revealed) M.sounds.match();
     if (scene.fly) flyIntoBag(btn);
+    if (scene.line) heard[scene.topic] = scene.line;   // one per topic, so the finale never contradicts itself
+    if (scene.act && !scene.speakerStage) setTimeout(() => actOut(scene.act), revealed ? 600 : 950);
     setTimeout(() => talk(speaker(), scene.a, () => setTimeout(advance, 500)), revealed ? 600 : 300);
   }
   function advance() {
     sceneIdx++;
     if (sceneIdx < scenes.length) nextScene();
     else startFinale();
+  }
+  // The host puppet acts the answer out (after the shared cheer): hop, twirl, climb... with a prop
+  function actOut(act) {
+    const el = $('host-puppet');
+    el.classList.add('act-' + act.anim);
+    let prop = null;
+    if (act.prop) {
+      prop = document.createElement('span');
+      prop.className = 'act-prop';
+      prop.textContent = act.prop;
+      el.appendChild(prop);
+    }
+    M.sounds.boing();
+    setTimeout(() => { el.classList.remove('act-' + act.anim); if (prop) prop.remove(); }, 1400);
   }
   function flyIntoBag(btn) {
     const target = () => (scene.fly === 'host' ? $('host-puppet') : $('bag'));
@@ -375,6 +469,8 @@
       `I don't like <b>${me.dislike}</b>.`,
       `My favourite pet is a <b>${me.pet}</b>.`,
       `I can <b>${me.can}</b>.`,
+      // + 2 sentences from the unit she just played (when the scenes gave some)
+      ...shuffle(Object.values(heard)).slice(0, 2).map((l) => `<b>${l}</b>`),
     ];
   }
 
@@ -673,21 +769,41 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   $('watch').addEventListener('click', () => { M.sounds.pop(); watchShow(); });
+  window.__finish = () => finish(); // test hook: jump to the end of the show
 
   // ---------- End ----------
-  let lastStars = 0;
+  let lastStars = 0, scored = false, lastWon = null;
   function finish() {
     lastStars = round.stars();
-    current.units = { ...(current.units || {}), [unit.id]: ((current.units || {})[unit.id] || 0) + 1 };
-    if (lastStars === 3) current.stickers = (current.stickers || 0) + 1;
+    // count the show once (watching it again from the win box must not add stamps or stickers)
+    let won = null;
+    if (!scored) {
+      scored = true;
+      const before = (current.units || {})[unit.id] || 0;
+      current.units = { ...(current.units || {}), [unit.id]: before + 1 };
+      won = before + 1 === STAMPS ? unit.costume : null;    // the 3rd stamp unlocks the unit's costume
+      if (won) current.puppet = { ...current.puppet, costume: won.id };
+      if (lastStars === 3) current.stickers = (current.stickers || 0) + 1;
+      lastWon = won;
+    }
+    won = lastWon;
     const i = profiles.findIndex((p) => p.id === current.id);
     if (i >= 0) { profiles[i] = current; save(profiles); }
     $('win-text').textContent = 'Bravo! 👏';
     $('win-stars').innerHTML = M.starsHTML(lastStars);
-    $('win-puppet').innerHTML = A.puppetSVG({ ...current.puppet, extra: lastStars === 3 ? 'crown' : current.puppet.extra }, 'happy');
+    $('win-puppet').innerHTML = A.puppetSVG({ ...current.puppet, extra: lastStars === 3 && (current.puppet.costume || 'none') === 'none' ? 'crown' : current.puppet.extra }, 'happy');
     $('sticker').hidden = lastStars !== 3;
     $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker);
+    renderWinStamps();
+    if (won) M.confetti();
     $('win').hidden = false;
+  }
+  function renderWinStamps() {
+    const n = current.units[unit.id], won = lastWon;
+    $('win-stamps').innerHTML = Array.from({ length: STAMPS }, (_, k) => `<span class="stamp${k < n ? ' on' : ''}${k === n - 1 ? ' fresh' : ''}">${k < n ? '🎟️' : ''}</span>`).join('') +
+      (n < STAMPS ? ` <span class="u-left">${STAMPS - n} ${M.t(TEXT.stampsLeft)} ${unit.costume.emoji}</span>` : '');
+    $('costume-won').hidden = !won;
+    if (won) $('costume-won').textContent = `${won.emoji} ${M.t(TEXT.newCostume)} ${M.t(won.name)}`;
   }
   $('replay-show').addEventListener('click', () => { M.sounds.pop(); $('win').hidden = true; watchShow(); });
   $('again').addEventListener('click', () => { M.sounds.pop(); startUnits(); });
@@ -702,7 +818,7 @@
     if (screen === 'build') { $('build-label').textContent = M.t(TEXT.build); $('build-tag').textContent = M.t(TEXT.make) + ' · 1/2'; }
     if (screen === 'about') renderAbout();
     if (screen === 'finale') renderLine();
-    if (!$('win').hidden) $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker);
+    if (!$('win').hidden) { $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker); renderWinStamps(); }
   }
   M.mountControls($('controls'));
   M.onLang(renderText);

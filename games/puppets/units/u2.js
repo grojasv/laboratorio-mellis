@@ -36,7 +36,7 @@
         const [who, kid] = M.pick(KIDS), act = M.pick(Object.keys(ACTIONS)), can = Math.random() < 0.5, He = T.cap(who);
         return T.twoSentences({ yes: `${He} can ${act}.`, no: `${He} can't ${act}.`, isYes: can, q: `What can ${who} do?`,
           stage: `<div class="photo-scene kid-scene">${kid}<span class="act">${ACTIONS[act]}</span>${can ? '' : '<span class="nope">✖</span>'}</div>`,
-          line: can ? `I can ${act}.` : `I can't ${act}.`, act: can ? ACT[act] : CANT });
+          act: can ? ACT[act] : CANT });
       },
       where() {
         const [who, kid] = M.pick(KIDS), [place, icon, acts] = M.pick(PLACES), He = T.cap(who);
@@ -51,7 +51,7 @@
         const named = Math.random() < 0.5 ? place : M.pick(PLACES.filter(([p]) => p !== place))[0];
         const yes = `${He} is in the ${named}.`, no = `${He} is not in the ${named}.`;
         return T.twoSentences({ yes, no, isYes: named === place, q: `Where is ${who}?`, stage: kidIn(icon, kid),
-          a: named === place ? yes : `${no} ${He} is in the ${place}!`, line: `I am not in the ${named === place ? M.pick(PLACES.filter(([p]) => p !== place))[0] : named}.` });
+          a: named === place ? yes : `${no} ${He} is in the ${place}!` });
       },
     },
   });
