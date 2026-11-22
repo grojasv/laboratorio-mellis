@@ -116,5 +116,5 @@ window.MELLIS_NEWS = [
     text: { ca: 'Missions amb els dies, els mesos i les festes', es: 'Misiones con los días, los meses y las fiestas', en: 'Missions with days, months and holidays' } },
   { id: 38, date: '2026-11-22', icon: '🎭', type: 'change',
     title: { ca: 'Titelles: Unit 2 At the school!', es: 'Títeres: Unit 2 At the school!', en: 'Puppets: Unit 2 At the school!' },
-    text: { ca: "Tria la unitat de l'escola: què sap fer i on és?", es: '¿Elige la unidad del cole: qué sabe hacer y dónde está?', en: 'Pick the school unit: what can they do and where are they?' } },
+    text: { ca: "Tria la unitat de l'escola: què sap fer i on és?", es: 'Elige la unidad del cole: ¿qué sabe hacer y dónde está?', en: 'Pick the school unit: what can they do and where are they?' } },
 ];

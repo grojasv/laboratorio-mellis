@@ -30,7 +30,7 @@ body.theatre {
 @keyframes bob-talk { 50% { transform: translateY(-4px) rotate(-2deg); } }
 
 /* ---------- Wardrobe ---------- */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 12px; }
 .card {
   position: relative;
   background: #fff9ec; border: 4px solid var(--ink); border-radius: 24px;
@@ -41,11 +41,20 @@ body.theatre {
 .card .c-puppet { width: 100%; aspect-ratio: 200 / 282; }
 .card .c-name { font-size: 1.3rem; font-weight: 700; }
 .card .c-stickers { font-size: 1rem; min-height: 1.2em; }
-.card .c-edit {
-  position: absolute; top: -10px; right: -10px;
-  width: 44px; height: 44px; border-radius: 50%;
-  background: #fff; border: 3px solid var(--ink); font-size: 1.3rem;
-}
+.card:active { transform: none; box-shadow: 0 7px 0 #2a0e1b; }
+.card .c-puppet { background: none; border: 0; padding: 0; cursor: pointer; width: auto; height: min(30vh, 200px); max-width: 100%; }
+.card .c-play, .card .c-edit { width: 100%; font: inherit; font-weight: 700; border: 3px solid var(--ink); border-radius: 16px; cursor: pointer; }
+.card .c-play { background: var(--red, #e0245e); color: #fff; font-size: 1.15rem; padding: 10px 6px; box-shadow: 0 4px 0 #2a0e1b; }
+.card .c-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a0e1b; }
+.card .c-edit { background: #fff; color: var(--ink); font-size: .95rem; padding: 6px; margin-top: 2px; }
+/* Which mode she is in: the workshop (making a puppet) or the show (playing) */
+.mode { width: fit-content; margin: 2px auto 8px; padding: 4px 14px; border: 3px solid #2a0e1b; border-radius: 999px; font-weight: 700; font-size: 1rem; }
+.mode.make { background: #ffe3a3; color: #5e3a1e; }
+.mode.show { background: #c0392b; color: #fff; }
+.units-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+.units-head .mini-puppet { width: 64px; flex: none; }
+.units-head .lead { margin: 0; }
+#about-next.save { width: auto; padding: 0 22px; font-size: 1.2rem; font-weight: 700; }
 .card.new { justify-content: center; font-size: 1.3rem; font-weight: 700; min-height: 220px; border-style: dashed; }
 .card.new .plus { font-size: 3.4rem; }
 

@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.37.1] — 2026-11-22
+### Changed
+- **Puppet Show: making vs playing is explicit.** Each puppet card has a big red "🎭 On stage!" button (the puppet picture also plays) and a "✏️ Change" button, instead of a whole-card tap plus a small ✏️ corner. The builder and *All about me* show a "🧵 Puppet workshop · 1/2 / 2/2" tag, the last step's button reads "✅ Save", and the unit picker shows "🎭 The show" with the chosen puppet.
+- Puppet cards are smaller so two fit side by side at 320 px with both buttons on screen.
+### Fixed
+- Spanish wording of news #38.
+
 ## [1.37.0] — 2026-11-22
 ### Added
 - **Puppet Show: units.** After picking a puppet she picks what to practise: the newest school unit (big card on top), older units, or **Surprise! 🎲** (every unit mixed). Each card shows a ⭐ per show finished with that puppet (`profile.units`).

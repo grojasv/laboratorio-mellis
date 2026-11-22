@@ -78,6 +78,11 @@
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },
     tapLine: { ca: 'Toca la frase per escoltar-la', es: 'Toca la frase para escucharla', en: 'Tap the sentence to hear it' },
     watch: { ca: "Mira l'espectacle!", es: '¡Mira el espectáculo!', en: 'Watch the show!' },
+    play: { ca: "A l'escenari!", es: '¡Al escenario!', en: 'On stage!' },
+    edit: { ca: 'Canviar', es: 'Cambiar', en: 'Change' },
+    make: { ca: '🧵 Taller de titelles', es: '🧵 Taller de títeres', en: '🧵 Puppet workshop' },
+    showTag: { ca: "🎭 L'espectacle", es: '🎭 El espectáculo', en: '🎭 The show' },
+    saveP: { ca: '✅ Desar', es: '✅ Guardar', en: '✅ Save' },
     unit: { ca: 'Què practiquem avui?', es: '¿Qué practicamos hoy?', en: 'What shall we practise?' },
     sticker: { ca: 'Un adhesiu daurat per al teu titella!', es: '¡Una pegatina dorada para tu títere!', en: 'A golden sticker for your puppet!' },
   };
@@ -131,26 +136,28 @@
   function renderWardrobe() {
     $('pick-label').textContent = M.t(TEXT.pick);
     $('cards').innerHTML = profiles.map((p, i) => `
-      <button class="card" data-i="${i}">
-        <span class="c-puppet">${A.puppetSVG(p.puppet)}</span>
+      <div class="card">
+        <button class="c-puppet" data-play="${i}" aria-label="${M.t(TEXT.play)}">${A.puppetSVG(p.puppet)}</button>
         <span class="c-name">${p.me.name || '?'}</span>
         <span class="c-stickers">${'⭐'.repeat(Math.min(p.stickers || 0, 10))}</span>
-        <span class="c-edit" data-edit="${i}">✏️</span>
-      </button>`).join('') +
+        <button class="c-play" data-play="${i}">🎭 ${M.t(TEXT.play)}</button>
+        <button class="c-edit" data-edit="${i}">✏️ ${M.t(TEXT.edit)}</button>
+      </div>`).join('') +
       (profiles.length < 4 ? `<button class="card new" id="new-card"><span class="plus">➕</span>${M.t(TEXT.newP)}</button>` : '');
   }
   $('cards').addEventListener('click', (e) => {
     const edit = e.target.closest('[data-edit]');
-    const card = e.target.closest('.card');
-    if (!card) return;
+    const play = e.target.closest('[data-play]');
+    const isNew = e.target.closest('#new-card');
+    if (!edit && !play && !isNew) return;
     M.sounds.pop();
     if (edit) { current = profiles[+edit.dataset.edit]; startBuild(); return; }
-    if (card.id === 'new-card') {
+    if (isNew) {
       current = { id: Date.now(), puppet: { colour: pick(Object.keys(A.COLOURS)), eyes: 'round', hair: 'none', extra: 'none' }, me: { age: 7 }, stickers: 0 };
       startBuild();
       return;
     }
-    current = profiles[+card.dataset.i];
+    current = profiles[+play.dataset.play];
     startUnits();
   });
 
@@ -159,6 +166,8 @@
   function startUnits() { show('units'); renderUnits(); }
   function renderUnits() {
     $('unit-label').textContent = M.t(TEXT.unit);
+    $('units-tag').textContent = M.t(TEXT.showTag);
+    $('units-puppet').innerHTML = A.puppetSVG(current.puppet);
     const done = current.units || {};
     $('units-list').innerHTML = [...UNITS, MIX].map((u, i) => `
       <button class="unit${i === 0 ? ' big' : ''}" data-u="${u.id}">
@@ -179,6 +188,7 @@
   function startBuild() {
     show('build');
     $('build-label').textContent = M.t(TEXT.build);
+    $('build-tag').textContent = M.t(TEXT.make) + ' · 1/2';
     renderBuild();
   }
   function renderBuild() {
@@ -215,6 +225,10 @@
     const step = ABOUT[aboutIdx];
     $('about-dots').innerHTML = ABOUT.map((_, i) => `<span class="${i < aboutIdx ? 'done' : i === aboutIdx ? 'now' : ''}"></span>`).join('');
     $('about-puppet').innerHTML = A.puppetSVG(current.puppet);
+    $('about-tag').textContent = M.t(TEXT.make) + ' · 2/2';
+    const last = aboutIdx === ABOUT.length - 1;
+    $('about-next').textContent = last ? M.t(TEXT.saveP) : '➡️';
+    $('about-next').classList.toggle('save', last);
     $('about-q').textContent = step.q;
     $('about-sub').textContent = M.t(step.sub);
     const body = $('about-body');
@@ -783,8 +797,8 @@
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     if (screen === 'wardrobe') renderWardrobe();
     if (screen === 'units') renderUnits();
-    if (screen === 'build') $('build-label').textContent = M.t(TEXT.build);
-    if (screen === 'about') $('about-sub').textContent = M.t(ABOUT[aboutIdx].sub);
+    if (screen === 'build') { $('build-label').textContent = M.t(TEXT.build); $('build-tag').textContent = M.t(TEXT.make) + ' · 1/2'; }
+    if (screen === 'about') renderAbout();
     if (screen === 'finale') renderLine();
     if (!$('win').hidden) $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker);
   }

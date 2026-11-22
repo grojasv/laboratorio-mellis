@@ -34,12 +34,14 @@
 
   <!-- Pick a unit (newest first) or the surprise mix -->
   <main id="units" class="screen" hidden>
-    <p class="lead" id="unit-label"></p>
+    <p class="mode show" id="units-tag"></p>
+    <div class="units-head"><div class="mini-puppet" id="units-puppet"></div><p class="lead" id="unit-label"></p></div>
     <div class="units" id="units-list"></div>
   </main>
 
   <!-- Build your puppet -->
   <main id="build" class="screen" hidden>
+    <p class="mode make" id="build-tag"></p>
     <p class="lead" id="build-label"></p>
     <div class="build">
       <div class="build-puppet" id="build-puppet"></div>
@@ -50,6 +52,7 @@
 
   <!-- All about me -->
   <main id="about" class="screen" hidden>
+    <p class="mode make" id="about-tag"></p>
     <div class="dots" id="about-dots"></div>
     <div class="about-head">
       <div class="mini-puppet" id="about-puppet"></div>
