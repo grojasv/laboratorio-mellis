@@ -28,6 +28,18 @@
   // [word, picture, plural?]
   const CLOTHES = [['T-shirt', '👕'], ['dress', '👗'], ['hat', '👒'], ['coat', '🧥'], ['scarf', '🧣'],
     ['trousers', '👖', 1], ['shoes', '👟', 1], ['socks', '🧦', 1], ['gloves', '🧤', 1], ['shorts', '🩳', 1], ['boots', '🥾', 1]];
+  // Unit 2 "At the school": actions (can / can't) and places (is / is not in the …)
+  const ACTIONS = { catch: '🤾', hop: '🦘', 'ride a bike': '🚴', draw: '🎨', climb: '🧗', read: '📖', 'play football': '⚽', write: '✍️', dance: '💃' };
+  // [place, picture, what you can do there]
+  const PLACES = [['bike shed', '🚲', ['ride a bike']], ['classroom', '🏫', ['draw', 'read', 'write']], ['gym', '🤸', ['climb', 'hop', 'dance']],
+    ['toilets', '🚻', []], ['playground', '🛝', ['play football', 'catch']]];
+  const KIDS = [['she', '👧'], ['he', '👦']];
+  // Units, newest first (the first one is the big card). Each new school sheet adds one here.
+  const UNITS = [
+    { id: 'u2', icon: '🏫', name: 'Unit 2 · At the school', topics: ['action', 'can', 'where', 'isnot'] },
+    { id: 'u1', icon: '🎒', name: 'Unit 1 · Back to school', topics: ['feelings', 'weather', 'season', 'bag', 'numbers', 'food', 'clothes', 'family'] },
+  ];
+  const MIX = { id: 'mix', icon: '🎲', name: { ca: 'Sorpresa!', es: '¡Sorpresa!', en: 'Surprise!' }, topics: UNITS.flatMap((u) => u.topics) };
   const FAMILY = { mum: '👩', dad: '👨', sister: '👧', brother: '👦', baby: '👶', grandma: '👵', grandad: '👴' };
 
   const ABOUT = [
@@ -41,7 +53,8 @@
     { id: 'pet', q: "What's your favourite pet?", sub: { ca: 'Quin és el teu animal preferit?', es: '¿Cuál es tu mascota favorita?', en: 'Pick one' },
       opts: [['dog', '🐶'], ['cat', '🐱'], ['fish', '🐠'], ['rabbit', '🐰'], ['bird', '🐦'], ['hamster', '🐹'], ['horse', '🐴'], ['turtle', '🐢'], ['snake', '🐍']].map(([en, icon]) => ({ id: en, en, icon })) },
     { id: 'can', q: 'What can you do?', sub: { ca: 'Què saps fer?', es: '¿Qué sabes hacer?', en: 'Pick one' },
-      opts: [['swim', '🏊'], ['dance', '💃'], ['sing', '🎤'], ['draw', '🎨'], ['ride a bike', '🚲'], ['jump', '🤸'], ['read', '📖'], ['run', '🏃'], ['cook', '🍳']].map(([en, icon]) => ({ id: en, en, icon })) },
+      opts: [['swim', '🏊'], ['dance', '💃'], ['sing', '🎤'], ['draw', '🎨'], ['ride a bike', '🚲'], ['jump', '🤸'], ['read', '📖'], ['run', '🏃'], ['cook', '🍳'],
+      ['catch', '🤾'], ['hop', '🦘'], ['climb', '🧗'], ['play football', '⚽'], ['write', '✍️']].map(([en, icon]) => ({ id: en, en, icon })) },
   ];
   const FOOD = [['pizza', '🍕'], ['ice cream', '🍦'], ['apples', '🍎'], ['chocolate', '🍫'], ['carrots', '🥕'], ['bananas', '🍌'],
     ['broccoli', '🥦'], ['fish', '🐟'], ['tomatoes', '🍅'], ['cheese', '🧀'], ['pasta', '🍝'], ['onions', '🧅']].map(([en, icon]) => ({ id: en, en, icon }));
@@ -65,6 +78,7 @@
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },
     tapLine: { ca: 'Toca la frase per escoltar-la', es: 'Toca la frase para escucharla', en: 'Tap the sentence to hear it' },
     watch: { ca: "Mira l'espectacle!", es: '¡Mira el espectáculo!', en: 'Watch the show!' },
+    unit: { ca: 'Què practiquem avui?', es: '¿Qué practicamos hoy?', en: 'What shall we practise?' },
     sticker: { ca: 'Un adhesiu daurat per al teu titella!', es: '¡Una pegatina dorada para tu títere!', en: 'A golden sticker for your puppet!' },
   };
 
@@ -82,7 +96,7 @@
   let screen = 'wardrobe';
   function show(name) {
     screen = name;
-    ['wardrobe', 'build', 'about', 'stage', 'finale'].forEach((s) => { $(s).hidden = s !== name; });
+    ['wardrobe', 'units', 'build', 'about', 'stage', 'finale'].forEach((s) => { $(s).hidden = s !== name; });
     $('win').hidden = true;
     if (name !== 'finale') releaseMic();
     window.scrollTo(0, 0);
@@ -137,6 +151,27 @@
       return;
     }
     current = profiles[+card.dataset.i];
+    startUnits();
+  });
+
+  // ---------- Unit picker: newest unit big on top, then older units and the surprise mix ----------
+  let unit = UNITS[0];
+  function startUnits() { show('units'); renderUnits(); }
+  function renderUnits() {
+    $('unit-label').textContent = M.t(TEXT.unit);
+    const done = current.units || {};
+    $('units-list').innerHTML = [...UNITS, MIX].map((u, i) => `
+      <button class="unit${i === 0 ? ' big' : ''}" data-u="${u.id}">
+        <span class="u-icon">${u.icon}</span>
+        <span class="u-name">${typeof u.name === 'string' ? u.name : M.t(u.name)}</span>
+        <span class="u-stars">${done[u.id] ? '⭐'.repeat(Math.min(done[u.id], 5)) + (done[u.id] > 5 ? ' ×' + done[u.id] : '') : ''}</span>
+      </button>`).join('');
+  }
+  $('units-list').addEventListener('click', (e) => {
+    const b = e.target.closest('.unit');
+    if (!b) return;
+    M.sounds.pop();
+    unit = [...UNITS, MIX].find((u) => u.id === b.dataset.u);
     startRound();
   });
 
@@ -242,7 +277,10 @@
   let scenes = [], sceneIdx = 0, scene = null, busy = false;
 
   function planScenes() {
-    return shuffle(['feelings', 'weather', 'season', 'bag', 'numbers', 'food', 'clothes', 'family']).slice(0, SCENES).map(makeScene);
+    // a small unit repeats its topics (new questions each time), never the same topic twice in a row
+    let list = [];
+    while (list.length < SCENES) list = list.concat(shuffle(unit.topics.slice()).filter((t, i) => i || t !== list[list.length - 1]));
+    return list.slice(0, SCENES).map(makeScene);
   }
 
   function makeScene(topic) {
@@ -280,6 +318,31 @@
         ? { topic, ans, opts, icons, q: `Can I have <b>${form}</b>, please?`, a: `Yummy! I like ${like}!` }
         : { topic, ans, opts, icons, q: `Where ${form ? 'are' : 'is'} my <b>${ans}</b>?`, a: `I'm wearing my ${ans}!` };
     }
+    if (topic === 'action') {
+      const ids = Object.keys(ACTIONS);
+      const ans = pick(ids);
+      const opts = shuffle([ans, ...shuffle(ids.filter((i) => i !== ans)).slice(0, 3)]);
+      return { topic, ans, opts, icons: ACTIONS, q: `Show me: <b>${ans}</b>!`, a: `I can ${ans}!` };
+    }
+    if (topic === 'can') {
+      const [who, kid] = pick(KIDS), act = pick(Object.keys(ACTIONS)), can = Math.random() < 0.5;
+      const yes = `${who[0].toUpperCase() + who.slice(1)} can ${act}.`, no = `${who[0].toUpperCase() + who.slice(1)} can't ${act}.`;
+      return { topic, kid, act, can, ans: can ? yes : no, opts: shuffle([yes, no]), q: `What can ${who} do?`, a: can ? yes : no, wide: 1 };
+    }
+    if (topic === 'where' || topic === 'isnot') {
+      const [who, kid] = pick(KIDS), [place, icon, acts] = pick(PLACES);
+      const He = who[0].toUpperCase() + who.slice(1);
+      if (topic === 'where') {
+        const opts = shuffle([place, ...shuffle(PLACES.map(([p]) => p).filter((p) => p !== place)).slice(0, 3)]);
+        const extra = acts.length ? ` ${He} can ${pick(acts)}!` : '';
+        return { topic, kid, icon, ans: place, opts, q: `Where is ${who}?`, a: `${He} is in the ${place}.${extra}` };
+      }
+      // is / is not: the sentence names this place or another one
+      const named = Math.random() < 0.5 ? place : pick(PLACES.filter(([p]) => p !== place))[0];
+      const yes = `${He} is in the ${named}.`, no = `${He} is not in the ${named}.`;
+      const ans = named === place ? yes : no;
+      return { topic, kid, icon, ans, opts: shuffle([yes, no]), q: `Where is ${who}?`, a: named === place ? yes : `${no} ${He} is in the ${place}!`, wide: 1 };
+    }
     if (topic === 'family') {
       const ids = Object.keys(FAMILY);
       const ans = pick(ids);
@@ -313,11 +376,14 @@
     else if (scene.topic === 'food') sc.innerHTML = '<div class="bag-scene" id="bag">🧺</div>';
     else if (scene.topic === 'clothes') sc.innerHTML = '<div class="bag-scene">🧳</div>'; // the clothes fly to the host puppet
     else if (scene.topic === 'family') sc.innerHTML = `<div class="photo-scene">${FAMILY[scene.ans]}</div>`;
+    else if (scene.topic === 'action') sc.innerHTML = '<div class="bag-scene">🏫</div>';
+    else if (scene.topic === 'can') sc.innerHTML = `<div class="photo-scene kid-scene">${scene.kid}<span class="act">${ACTIONS[scene.act]}</span>${scene.can ? '' : '<span class="nope">✖</span>'}</div>`;
+    else if (scene.topic === 'where' || scene.topic === 'isnot') sc.innerHTML = `<div class="photo-scene kid-scene">${scene.icon}<span class="kid">${scene.kid}</span></div>`;
     else sc.innerHTML = A.pencilsSVG(scene.ans);
     $('host-puppet').style.visibility = scene.topic === 'feelings' ? 'hidden' : '';
     $('question').innerHTML = scene.q;
     const opts = $('options');
-    opts.style.gridTemplateColumns = scene.topic === 'numbers' ? '1fr 1fr 1fr' : '';
+    opts.style.gridTemplateColumns = scene.topic === 'numbers' ? '1fr 1fr 1fr' : scene.wide ? '1fr' : '';
     opts.innerHTML = scene.opts.map((o) => scene.topic === 'bag' || scene.icons
       ? `<button class="opt pic" data-v="${o}">${scene.icons ? `<span class="thing-emoji">${scene.icons[o]}</span>` : A.thingHTML(o)}</button>`
       : `<button class="opt" data-v="${o}">${scene.topic === 'numbers' ? NUMS[o] : o}</button>`).join('');
@@ -353,7 +419,7 @@
     const btn = [...$('options').children].find((x) => String(x.dataset.v) === String(scene.ans));
     btn.classList.add('reveal');
     if (!revealed) M.sounds.match();
-    if (scene.topic === 'bag' || scene.icons) flyIntoBag(btn);
+    if (scene.topic === 'bag' || (scene.icons && scene.topic !== 'action')) flyIntoBag(btn);
     setTimeout(() => talk(speaker(), scene.a, () => setTimeout(advance, 500)), revealed ? 600 : 300);
   }
   function advance() {
@@ -696,11 +762,10 @@
   let lastStars = 0;
   function finish() {
     lastStars = round.stars();
-    if (lastStars === 3) {
-      current.stickers = (current.stickers || 0) + 1;
-      const i = profiles.findIndex((p) => p.id === current.id);
-      if (i >= 0) { profiles[i] = current; save(profiles); }
-    }
+    current.units = { ...(current.units || {}), [unit.id]: ((current.units || {})[unit.id] || 0) + 1 };
+    if (lastStars === 3) current.stickers = (current.stickers || 0) + 1;
+    const i = profiles.findIndex((p) => p.id === current.id);
+    if (i >= 0) { profiles[i] = current; save(profiles); }
     $('win-text').textContent = 'Bravo! 👏';
     $('win-stars').innerHTML = M.starsHTML(lastStars);
     $('win-puppet').innerHTML = A.puppetSVG({ ...current.puppet, extra: lastStars === 3 ? 'crown' : current.puppet.extra }, 'happy');
@@ -709,7 +774,7 @@
     $('win').hidden = false;
   }
   $('replay-show').addEventListener('click', () => { M.sounds.pop(); $('win').hidden = true; watchShow(); });
-  $('again').addEventListener('click', () => { M.sounds.pop(); startRound(); });
+  $('again').addEventListener('click', () => { M.sounds.pop(); startUnits(); });
   $('to-wardrobe').addEventListener('click', () => { M.sounds.pop(); show('wardrobe'); renderWardrobe(); });
 
   // ---------- Language & start ----------
@@ -717,6 +782,7 @@
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     if (screen === 'wardrobe') renderWardrobe();
+    if (screen === 'units') renderUnits();
     if (screen === 'build') $('build-label').textContent = M.t(TEXT.build);
     if (screen === 'about') $('about-sub').textContent = M.t(ABOUT[aboutIdx].sub);
     if (screen === 'finale') renderLine();

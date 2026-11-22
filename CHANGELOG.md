@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.37.0] — 2026-11-22
+### Added
+- **Puppet Show: units.** After picking a puppet she picks what to practise: the newest school unit (big card on top), older units, or **Surprise! 🎲** (every unit mixed). Each card shows a ⭐ per show finished with that puppet (`profile.units`).
+- **Unit 2 · At the school** (from the school's review sheet): 4 scene types with the Mellis rule — *Show me: climb!* (pick the action picture), *What can she do?* (She can / can't … with a ✖ over the action), *Where is he?* (pick the school place: bike shed, classroom, gym, toilets, playground; the answer adds what he can do there), and *is / is not in the …* sentences.
+- "What can you do?" in *All about me* adds catch, hop, climb, play football and write.
+### Changed
+- Small units repeat their scene types (never twice in a row) to fill the 6 scenes; after a show, ↻ goes back to the unit picker.
+
 ## [1.36.0] — 2026-11-13
 ### Added
 - **El calendari d'en Full** (`games/calendar/`, shelf Numbers): missions on a real month page of the real year, Monday first, hosted by Full the tear-off calendar page.

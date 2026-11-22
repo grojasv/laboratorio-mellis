@@ -150,11 +150,11 @@ window.MELLIS_GAMES = [
     icon: '🎭',
     color: '#c0392b',
     name: { ca: 'Teatre de titelles', es: 'Teatro de títeres', en: 'Puppet Show' },
-    tagline: { ca: 'Anglès: escola, menjar, roba, família', es: 'Inglés: cole, comida, ropa, familia', en: 'English: school, food, clothes, family' },
+    tagline: { ca: "Anglès: les unitats de l'escola", es: 'Inglés: las unidades del cole', en: 'English: the school units' },
     guide: {
-      ca: "Crea un titella i respon les seves preguntes en anglès. Treballa el vocabulari de l'escola i parlar en anglès.",
-      es: "Crea un títere y responde a sus preguntas en inglés. Trabaja el vocabulario del colegio y hablar en inglés.",
-      en: "Build a puppet and answer its questions in English. Practises school vocabulary and speaking English.",
+      ca: "Crea un titella i respon les seves preguntes en anglès, unitat per unitat com a l'escola. Treballa vocabulari, can / can't i parlar en anglès.",
+      es: "Crea un títere y responde a sus preguntas en inglés, unidad por unidad como en el cole. Trabaja vocabulario, can / can't y hablar en inglés.",
+      en: "Build a puppet and answer its questions in English, unit by unit as at school. Practises vocabulary, can / can't and speaking English.",
     },
   },
   {

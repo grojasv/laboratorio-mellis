@@ -303,3 +303,19 @@ body.theatre {
   .mic .mic-icon { width: 40px; height: 40px; font-size: 1.5rem; }
   .watch { padding: 8px 22px; }
 }
+
+/* Unit picker */
+.units { display: flex; flex-direction: column; gap: 12px; }
+.unit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 4px solid #2a0e1b; border-radius: 20px; box-shadow: 0 6px 0 #2a0e1b; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.unit:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
+.unit .u-icon { font-size: 2.2rem; line-height: 1; }
+.unit .u-name { flex: 1; font-size: 1.15rem; font-weight: 700; }
+.unit .u-stars { font-size: .95rem; white-space: nowrap; }
+.unit.big { flex-wrap: wrap; padding: 18px; background: #fff3c4; }
+.unit.big .u-icon { font-size: 3.6rem; }
+.unit.big .u-name { font-size: 1.4rem; }
+/* Unit 2 scenes: a kid doing an action (✖ = can't), or a kid in a school place */
+.scene .kid-scene { position: relative; }
+.scene .kid-scene .kid { position: absolute; right: -10px; bottom: -6px; font-size: .55em; }
+.scene .kid-scene .act { position: relative; margin-left: 4px; }
+.scene .kid-scene .nope { position: absolute; right: 2px; top: 50%; translate: 0 -50%; font-size: 1.1em; color: #e0245e; font-weight: 700; opacity: .85; }
