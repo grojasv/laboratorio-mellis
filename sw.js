@@ -4,7 +4,7 @@
 // the cache straight away and refreshed in the background.
 // When you add a game, add its files to PRECACHE (or they get cached on first visit).
 // Every release: bump CACHE here and VERSION in shared/app.js.
-const CACHE = 'mellis-v45';
+const CACHE = 'mellis-v46';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -79,6 +79,7 @@ const PRECACHE = [
   './games/reading/stories.js',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-192.png',

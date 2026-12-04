@@ -120,4 +120,7 @@ window.MELLIS_NEWS = [
   { id: 39, date: '2026-11-22', icon: '🎟️', type: 'change',
     title: { ca: 'Titelles: entrades i vestits!', es: 'Títeres: ¡entradas y disfraces!', en: 'Puppets: tickets and costumes!' },
     text: { ca: "3 espectacles d'una unitat = un vestit nou. I compte, que el titella s'equivoca!", es: '3 espectáculos de una unidad = un disfraz nuevo. ¡Y cuidado, que el títere se equivoca!', en: '3 shows in a unit = a new costume. And watch out, the puppet makes mistakes!' } },
+  { id: 40, date: '2026-12-04', icon: '🥽', type: 'change',
+    title: { ca: 'Les Mellis entren de cop!', es: '¡Las Mellis entran de golpe!', en: 'The Mellis drop in!' },
+    text: { ca: "Quan obres el laboratori, et venen a saludar", es: 'Cuando abres el laboratorio, vienen a saludarte', en: 'When you open the lab, they come to say hi' } },
 ];

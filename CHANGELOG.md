@@ -5,6 +5,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
 ## [1.39.0] — 2026-12-04
+### Added
+- **Intro on the hub**: the twins drop into the lab, bubbles fizz and *LABORATORIO Mellis* pops in, letter by letter (about 2 s). Once per app open (`sessionStorage` key `laboratorio-mellis.intro`), never with reduce motion, `?intro` forces it. A tap skips it; the hub's cards drop in as it fades. A `<head>` script decides before the first paint, so the hub never flashes first, and a 3 s safety timer always shows the hub.
+- **SVG favicon** `icons/icon.svg` (one twin's head on a pink tile), PNG fallbacks kept; added to `PRECACHE`.
+- **Description and link preview**: `<meta name="description">` (Catalan), Open Graph and Twitter card tags, and `icons/og.png` (1200×630).
+- A small **RV Labs** link next to the version in the hub footer.
+
 ### Changed
 - **README is short**: mascot, pitch, phone screenshots, what it does, how to run it. The long content moved, unchanged, to `docs/GAMES.md` (hub, games, Llegim, Aprenem, trophy room, families, game rules) and `docs/DEVELOPMENT.md` (structure, installable app, adding a game, running locally, ideas & references, plus new notes on the intro and releasing). `CLAUDE.md` points there.
 
