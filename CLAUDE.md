@@ -1,6 +1,6 @@
 # Laboratorio Mellis — project rules
 
-Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages under `/laboratorio-mellis/` (relative paths only). See README for structure.
+Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages under `/laboratorio-mellis/` (relative paths only). See `docs/DEVELOPMENT.md` for structure and `docs/GAMES.md` for every game and lesson.
 
 ## The Mellis rule (every interactive game, current and future)
 
@@ -31,7 +31,7 @@ She must never need to know she has to scroll to continue.
 - Every release: bump `CACHE` in `sw.js` **and** `VERSION` in `shared/app.js` (shown in the hub footer, matches the CHANGELOG version). Add `news.js`/new files to `PRECACHE`.
 
 ## New ideas
-- When brainstorming new games or interactive lessons, check the references in README → "Ideas & references" (e.g. the Marble curriculum) for topics and skills.
+- When brainstorming new games or interactive lessons, check the references in `docs/DEVELOPMENT.md` → "Ideas & references" (e.g. the Marble curriculum) for topics and skills.
 - **Aprenem lessons** (`learn/<unit>/`, catalogue `MELLIS_LEARN` in `games.js`) follow what the girls study at school (in Catalan) and always go explore (tap & listen) → do (interactive task) → check (Mellis rule) → reward (cards for the unit album). Keep unit data in one shared file so later lessons extend the same cards.
 
 ## Other conventions

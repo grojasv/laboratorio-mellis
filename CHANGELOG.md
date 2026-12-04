@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.39.0] — 2026-12-04
+### Changed
+- **README is short**: mascot, pitch, phone screenshots, what it does, how to run it. The long content moved, unchanged, to `docs/GAMES.md` (hub, games, Llegim, Aprenem, trophy room, families, game rules) and `docs/DEVELOPMENT.md` (structure, installable app, adding a game, running locally, ideas & references, plus new notes on the intro and releasing). `CLAUDE.md` points there.
+
 ## [1.38.0] — 2026-11-22
 ### Added
 - **Puppet Show units are data files**: `games/puppets/units/units.js` (registry + scene templates `pickPicture`, `pickWord`, `twoSentences`) and one file per school unit (`u1.js`, `u2.js`), sorted by `order` (newest first). A new school sheet = a new unit file + its `<script>` tag + its PRECACHE line; recipe at the top of `units.js` and in `CLAUDE.md`. Saved data unchanged (`profile.units[id]`).
