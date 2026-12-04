@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.39.1] — 2026-12-04
+### Changed
+- **Link preview in English:** the card (`icons/og.png`) and its `og:description` now say "Learning games for 7-year-olds, hosted by two twin scientists." The image URL carries `?v=2` so chat apps fetch the new card.
+- Service worker cache `mellis-v47`.
+
 ## [1.39.0] — 2026-12-04
 ### Added
 - **Intro on the hub**: the twins drop into the lab, bubbles fizz and *LABORATORIO Mellis* pops in, letter by letter (about 2 s). Once per app open (`sessionStorage` key `laboratorio-mellis.intro`), never with reduce motion, `?intro` forces it. A tap skips it; the hub's cards drop in as it fades. A `<head>` script decides before the first paint, so the hub never flashes first, and a 3 s safety timer always shows the hub.
