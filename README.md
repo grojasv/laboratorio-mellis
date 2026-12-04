@@ -32,4 +32,4 @@ Then open http://localhost:8000/laboratorio-mellis/.
 
 [Games and lessons](docs/GAMES.md) · [How it's built and released](docs/DEVELOPMENT.md) · [Project rules](CLAUDE.md) · [Changelog](CHANGELOG.md)
 
-<p align="center"><sub>Part of <a href="https://grojasv.github.io/rvlabs-website/">RV Labs</a>: small apps with big mascots.</sub></p>
+<p align="center"><sub>Part of <a href="https://rvlabs.app/">RV Labs</a>: small apps with big mascots.</sub></p>

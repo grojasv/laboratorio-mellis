@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.39.2] — 2026-12-05
+### Changed
+- The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.
+- Service worker cache `mellis-v48`.
+
 ## [1.39.1] — 2026-12-04
 ### Changed
 - **Link preview in English:** the card (`icons/og.png`) and its `og:description` now say "Learning games for 7-year-olds, hosted by two twin scientists." The image URL carries `?v=2` so chat apps fetch the new card.
