@@ -39,8 +39,11 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  // Chrome's own report when it skips a page-to-page view transition (the page still navigates; no app code takes part)
+  // is not an app error: emulated phones resize the viewport mid-navigation.
+  const browserNote = (t) => /^Transition was (aborted|skipped)/.test(t);
+  page.on('pageerror', (e) => { if (!browserNote(e.message)) errors.push(e.message); });
+  page.on('console', (m) => { if (m.type() === 'error' && !browserNote(m.text())) errors.push(m.text()); });
   // Muted from the start, so the test makes no noise; the first-frame probe records what the first frame would show.
   await page.addInitScript(() => {
     try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); } } catch (e) { /* ignore */ }
