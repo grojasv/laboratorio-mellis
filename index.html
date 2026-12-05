@@ -126,6 +126,8 @@
       background: var(--pill); color: var(--text);
       border-radius: 999px; padding: 4px 14px;
     }
+    /* bigger text on a two-column phone: a long name or tagline wraps, and a word too long for the card breaks, inside it */
+    .game .name, .game .tag { max-width: 100%; overflow-wrap: break-word; }
     .section-title { margin: 22px 4px 10px; font-size: clamp(1.4rem, 6vw, 1.9rem); color: var(--purple-text); }
     .shelf-title { display: flex; align-items: center; gap: 10px; color: var(--text); }
     .shelf-chip {

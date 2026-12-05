@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.44.1] — 2026-12-05
+### Fixed
+- **Bigger text on the hub:** a game's name too long for its card at a large text size (Laboratorio de pociones, Laboratorio de monstruos in Spanish) now wraps inside the card instead of being cut.
+- Service worker cache `laboratorio-mellis-1.44.1`.
+
 ## [1.44.0] — 2026-12-05
 ### Added
 - **The twins' own voice, in Spanish:** the lines the lab says most now play recordings instead of the phone's voice: the hub (greetings, jokes and facts, the twins' reactions, secrets), What's new, the Mellis rule's "oh, oh", and the instructions, praise and characters of the games and the Aprenem lessons. 748 clips, about 7.2 MB, recorded with the open-source Piper voice `es_ES-sharvard-medium` (speaker 1, a warm female voice from Spain) by `npm run speech` (`speech/phrases.mjs` says what is recorded; `.github/workflows/speech.yml` records a changed line on GitHub). Everything else is read by the phone's voice exactly as before: Catalan, English, lines built at run time (names, numbers, times), a character's voice with its own pitch, the lesson cards and Ràdio Mellis. The clips come down in the background when the lab is in Spanish and keep working offline (their own cache, `laboratorio-mellis-speech`, kept across releases).
