@@ -889,6 +889,15 @@
   });
   window.addEventListener('appinstalled', () => { installEvent = null; installListeners.forEach((fn) => fn(false)); });
   function onInstallable(fn) { installListeners.push(fn); fn(!!installEvent); }
+  // Where the browser cannot prompt (every iPhone browser, Firefox…), the families page shows how to
+  // do it by hand: the iPhone steps on an iPhone or iPad, the browser-menu steps everywhere else.
+  const INSTALL_HELP = {
+    installIOS: { ca: "A l'iPhone o l'iPad: toqueu Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' },
+    installOther: { ca: "Obriu el menú del navegador (⋮) i trieu «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».", es: 'Abrid el menú del navegador (⋮) y elegid «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
+  };
+  const standalone = () => !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installHelp = () => t(INSTALL_HELP[isIOS() ? 'installIOS' : 'installOther']);
   async function install() {
     if (!installEvent) return;
     installEvent.prompt();
@@ -900,7 +909,7 @@
   window.Mellis = {
     VERSION, LANGS, get lang() { return lang; }, setLang, t, onLang: (fn) => langListeners.push(fn),
     sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
-    onInstallable, install, round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
+    onInstallable, install, installHelp, standalone, round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = lang;
 })();

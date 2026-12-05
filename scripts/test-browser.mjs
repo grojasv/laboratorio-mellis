@@ -7,10 +7,13 @@
 // - a few representative pages, not all of them: Laboratori de pocions (a Mellis-rule game: a wrong answer breaks a
 //   heart, the 2nd miss on the same question shows the answer), Memory de la Nou (picker and board), Contes en veu alta
 //   (the bookshelf), Teatre de titelles (the wardrobe, with the unit files), Aprenem Els animals (a lesson unit),
-//   the families guide and the trophy room
-// - nothing wider than the screen, and the main buttons on screen, at 320×568 and 390×844 (the app is light only)
-// - the service worker: the cache named after the version, the first install does not reload, the hub and a game work
-//   offline, a new release reloads the hub once and deletes the old cache, and a game is never reloaded mid-play
+//   the families guide (with the install help: the browser's prompt, or the steps for an iPhone or another browser)
+//   and the trophy room
+// - nothing wider than the screen, and the main buttons on screen, at 320×568, 375×667 and 390×844 (the app is light only),
+//   with the fallback font (Google Fonts are stubbed), which is wider than Fredoka
+// - the service worker: the cache named after the version, the first install does not reload, a release in that same
+//   first session reloads the hub once (waiting while M.busy(true)) and deletes the old cache, the hub and a game work
+//   offline, and a game is never reloaded mid-play
 // Any page error or console error fails the test. Sound is muted and Google Fonts are stubbed, so it runs offline.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,8 +31,8 @@ const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
-async function test(name, { width = 390, height = 844, motion = 'no-preference', locale = 'ca-ES', sw = false } = {}, fn) {
-  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
+async function test(name, { width = 390, height = 844, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent } = {}, fn) {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
   // The hub loads Fredoka from Google Fonts: an empty stylesheet keeps the test offline and quiet.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const page = await ctx.newPage();
@@ -135,7 +138,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
     await onScreen(page, '#album-btn', 'animals: the album button');
 
     await page.goto(`${URL_}families/index.html`);
-    await fits(page, [...TOP, '.guide .btn', '.panel'], 'families');
+    await fits(page, [...TOP, '.guide .btn', '.panel', '#install-btn'], 'families');
+    await page.locator('#install-btn').click();
+    await fits(page, [...TOP, '#install-help'], 'families: install help');
 
     await page.goto(`${URL_}trophies/index.html`);
     await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
@@ -221,6 +226,30 @@ await test('hub: footer, mute, a card opens its game, back home without the intr
   await page.locator('#shelves .game').first().waitFor();
   assert.equal(await page.locator('.intro').count(), 0, 'coming back to the hub does not replay the intro');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.played'))), ['potions'], 'the game counts as played');
+});
+
+// ---------- install help, on the families page (for the parents, out of the children's way) ----------
+await test('install help: where the browser cannot prompt, the button shows the steps for this phone, in every language', {}, async (page) => {
+  await page.goto(`${URL_}families/index.html`);
+  assert.ok(await page.locator('#install-panel').isVisible(), 'the install section is there');
+  assert.ok(await page.locator('#install-help').isHidden());
+  await page.locator('#install-btn').click(); // no install prompt in a test browser: the help shows instead
+  assert.ok(await page.locator('#install-help').isVisible(), 'the steps show when the browser cannot prompt');
+  assert.match(await page.locator('#install-help').innerText(), /menú del navegador \(⋮\)/, 'the browser-menu steps, in Catalan');
+  await page.locator('#controls .flag[data-lang=es]').click();
+  assert.match(await page.locator('#install-help').innerText(), /Abrid el menú del navegador/);
+  await page.locator('#controls .flag[data-lang=en]').click();
+  assert.match(await page.locator('#install-help').innerText(), /Open the browser menu/);
+  assert.equal((await page.locator('#install-label').innerText()).trim(), 'Install the lab');
+  await page.locator('#install-btn').click();
+  assert.ok(await page.locator('#install-help').isHidden(), 'a second tap hides it');
+});
+await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }, async (page) => {
+  await page.goto(`${URL_}families/index.html`);
+  await page.locator('#install-btn').click();
+  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: toqueu Comparteix/);
+  await page.locator('#controls .flag[data-lang=en]').click();
+  assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
 });
 
 // ---------- the Mellis rule in a representative game ----------

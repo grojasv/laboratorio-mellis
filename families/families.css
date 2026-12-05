@@ -40,3 +40,10 @@
 .card .icon { font-size: 2rem; line-height: 1; }
 .card h4 { margin: 0; font-size: 1.1rem; }
 .card p:last-child { margin: 0; font-size: 0.95rem; }
+
+/* Install it as an app: the browser's prompt, or the steps by hand */
+.install-panel .install-lead { margin: 0 0 10px; }
+.install-help {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 16px;
+  background: var(--cream); border: 2px dashed var(--purple); font-weight: 600;
+}

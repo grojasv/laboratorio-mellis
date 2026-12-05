@@ -25,6 +25,12 @@
       'Unidades que siguen lo que se estudia en la escuela. Cada lección: explorar (tocar y escuchar) → hacer → comprobar → recompensa (cromos para el álbum de la unidad).',
       'Units that follow what they study at school. Each lesson: explore (tap and listen) → do → check → reward (cards for the unit album).'),
     tips: L('Consells per als adults', 'Consejos para los adultos', 'Tips for adults'),
+    installTitle: L('Instal·leu-lo com una app', 'Instaladlo como una app', 'Install it as an app'),
+    installLead: L(
+      "A la pantalla d'inici, el laboratori s'obre a pantalla completa, com una app, i funciona sense connexió.",
+      'En la pantalla de inicio, el laboratorio se abre a pantalla completa, como una app, y funciona sin conexión.',
+      'On the home screen, the lab opens full screen, like an app, and works offline.'),
+    install: L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab'),
   };
 
   const IDEA = [
@@ -45,9 +51,9 @@
       'Sin anuncios, sin cuentas y sin compras. Fotos, grabaciones y progreso se quedan en el dispositivo; no se envía nada a ningún sitio.',
       'No ads, no accounts, no purchases. Photos, recordings and progress stay on the device; nothing is sent anywhere.')],
     ['📲', L(
-      "Funciona sense connexió i es pot instal·lar com una app: a l'iPhone, Safari → Compartir → Afegeix a la pantalla d'inici; a Android, el botó 📲 del laboratori.",
-      'Funciona sin conexión y se puede instalar como una app: en iPhone, Safari → Compartir → Añadir a pantalla de inicio; en Android, el botón 📲 del laboratorio.',
-      'Works offline and can be installed as an app: on iPhone, Safari → Share → Add to Home Screen; on Android, the lab\'s 📲 button.')],
+      "Funciona sense connexió i es pot instal·lar com una app: just a dalt teniu com fer-ho.",
+      'Funciona sin conexión y se puede instalar como una app: justo arriba tenéis cómo hacerlo.',
+      'Works offline and can be installed as an app: see just above for how.')],
   ];
 
   const TIPS = [
@@ -105,7 +111,22 @@
       <div class="cards">${all.filter((g) => g.shelf === sh.id).map(card).join('')}</div>`).join('');
     $('tips-title').textContent = M.t(T.tips);
     $('tips').innerHTML = points(TIPS);
+    $('install-title').textContent = M.t(T.installTitle);
+    $('install-lead').textContent = M.t(T.installLead);
+    $('install-label').textContent = M.t(T.install);
+    $('install-help').textContent = M.installHelp();
   }
+
+  // Install: the browser's own prompt where it has one (Chrome, Android); elsewhere (every iPhone
+  // browser, Firefox…) the button shows the steps by hand. Nothing to show once it runs as an app.
+  let canPrompt = false;
+  $('install-panel').hidden = M.standalone();
+  M.onInstallable((can) => { canPrompt = can; });
+  $('install-btn').addEventListener('click', () => {
+    M.sounds.pop();
+    if (canPrompt) { M.install(); return; }
+    $('install-help').hidden = !$('install-help').hidden;
+  });
 
   // Share this page's link (the native share sheet: WhatsApp, mail…), or copy it.
   async function share() {
