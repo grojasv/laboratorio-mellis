@@ -63,3 +63,13 @@
 .backup-panel .kit-row { gap: 10px; }
 .backup-panel .btn { cursor: pointer; font-family: inherit; }
 .backup-panel .kit-bk-facts { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+/* Share a trophy (kit/share.js makes the card): pick one, an optional name typed for the card, then the kit's preview */
+.trophy-panel .trophy-lead, .trophy-panel .trophy-none { margin: 0 0 10px; }
+.trophy-form { display: grid; gap: 10px; }
+.trophy-form .field { display: grid; gap: 4px; min-width: 0; font-weight: 700; }
+.trophy-form select, .trophy-form input {
+  width: 100%; min-width: 0; font: inherit; font-weight: 600; color: var(--text); background: var(--surface);
+  border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px;
+}
+.trophy-form .btn { justify-self: start; cursor: pointer; font-family: inherit; }

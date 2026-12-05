@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.44.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.45.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -96,11 +96,48 @@
     clink() { tone(2100, 0, 0.09, 'triangle', 0.16); tone(3100, 0.03, 0.12, 'sine', 0.1); },
     whoosh() { tone(300, 0, 0.22, 'sine', 0.08, 900); },
   };
+  // A finished game or lesson (and the trophy it brings) is the kit's `win`, which ends on the twins' jingle (below);
+  // without kit/sound.js on the page (Ràdio Mellis keeps its own page as it was) the old fanfare plays.
+  const oldWin = sounds.win;
+  sounds.win = () => { if (!moment('win', { hush: true })) oldWin(); };
   // A right answer (match) or a finished round (win) makes every host on the page dance.
   ['match', 'win'].forEach((name) => {
     const play = sounds[name];
     sounds[name] = () => { play(); hostsDo('m-cheer', 900); };
   });
+
+  // ---------- The twins' sound identity (Kit.sound): their jingle and the shared moments ----------
+  // The jingle is in app.json "sound" (two voices in thirds on a xylophone). Moments only: the jingle when the twins are tapped
+  // on the hub, `win` at the end of a game or lesson, `notice` when What's new opens or the sound comes back on. Ordinary taps
+  // stay silent; the games keep their own effects (right answers, the Mellis rule's "oh oh", each game's own noises).
+  // One mute for everything (🔇 silences the kit's sounds and its vibration too), nothing before the first tap, never over the
+  // voice: a line asked for while a kit sound plays waits for it (speak, below), and a moment never starts under a line.
+  // One AudioContext: the kit plays through the lab's own (audio()), and the music ducks while a kit sound plays.
+  const KS = window.Kit && Kit.sound;
+  let unduck = 0;
+  if (KS) {
+    KS.start({
+      muted: () => muted,
+      context: () => audio(),
+      vibrate: () => !calm && !muted, // the moments buzz on Android, never while muted or with "reduce motion"
+      onPlay: (name, ms) => {
+        music.duck(true);
+        clearTimeout(unduck);
+        unduck = setTimeout(() => { if (!speakDone && !pendingLine) music.duck(false); }, ms);
+      },
+    });
+  }
+  // moment(name, { hush }) → ms it lasts (0 when nothing played). hush: the moment ends what is being said (a win
+  // closes the round; the line that comes with it waits for the sound). Without hush it never starts under a line.
+  function moment(name, opts) {
+    if (!KS) return 0;
+    const o = opts || {};
+    if (!o.hush && (speakDone || pendingLine)) return 0;
+    if (name === 'win' && KS.left()) KS.stop(); // a win takes over from a jingle still ringing (the twins' many-taps party)
+    const ms = KS.play(name, { overSpeech: !!o.hush });
+    if (ms && o.hush) hush();
+    return ms;
+  }
 
 
   // ---------- Background music (synthesized loops, no files) ----------
@@ -327,12 +364,12 @@
       refresh();
     }
     function toggle() { on = !on; save(MUSIC_KEY, on ? '1' : '0'); refresh(); }
-    // 🎵 button for a page (e.g. next to the hearts)
+    // 🎵 button for a page (e.g. next to the hearts); an ordinary tap, so silent: the music itself answers
     function button(el) {
       el.classList.add('music-btn');
       el.textContent = '🎵';
       el.setAttribute('aria-label', 'music');
-      el.addEventListener('click', () => { toggle(); sounds.pop(); });
+      el.addEventListener('click', () => { toggle(); });
       buttons.push(el);
       refresh();
     }
@@ -422,14 +459,35 @@
   }
   // Stops whatever is being said: a clip or the phone's voice.
   function hush() {
+    dropPending();
     if (Speech) Speech.stop();
     if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  // A line asked for while a kit sound plays (the jingle, a win) waits for it: the twins never talk over their jingle.
+  let pendingLine = 0, pendingOpts = null;
+  function dropPending() {
+    if (!pendingLine) return;
+    clearTimeout(pendingLine);
+    pendingLine = 0;
+    const o = pendingOpts;
+    pendingOpts = null;
+    if (o && o.onend) o.onend();         // onend still fires once for a line that never got said
   }
   // opts (optional): { onstart, onend, rate, pitch } — onend always fires once, even when muted,
   // when there is no voice, or when the engine forgets to report the end.
   // A line said with its own rate or pitch (a cuckoo's call) is a character's voice: always the phone's.
   let speakDone = null;
   function speak(text, voiceLang, opts) {
+    dropPending();                       // a new line replaces one still waiting
+    const wait = KS && !muted ? KS.left() : 0;
+    if (!wait) { sayNow(text, voiceLang, opts); return; }
+    if (speakDone) speakDone();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (Speech) Speech.stop();
+    pendingOpts = opts || null;
+    pendingLine = setTimeout(() => { pendingLine = 0; pendingOpts = null; sayNow(text, voiceLang, opts); }, wait);
+  }
+  function sayNow(text, voiceLang, opts) {
     const o = opts || {};
     if (speakDone) speakDone();          // a new line cancels the previous one
     let finished = false, timer = 0;
@@ -498,7 +556,7 @@
   function setMuted(value) {
     muted = value;
     save(MUTE_KEY, value ? '1' : '0');
-    if (value) hush();                   // a clip stops mid-line too
+    if (value) { hush(); if (KS) KS.stop(); } // a clip stops mid-line too, and a jingle mid-note
     music.refresh();
   }
 
@@ -518,10 +576,12 @@
     function refresh() {
       mute.textContent = muted ? '🔇' : '🔊';
     }
-    L.switcher(el); // a tap on a flag switches the language; the current one gets the class `active`
+    L.switcher(el); // a tap on a flag switches the language (silently: an ordinary tap); the current one gets the class `active`
     el.addEventListener('click', (e) => {
-      if (e.target.closest('.flag')) sounds.pop();
-      if (e.target.closest('.mute')) { setMuted(!muted); sounds.pop(); }
+      if (e.target.closest('.mute')) {
+        setMuted(!muted);
+        if (!muted) moment('notice', { hush: true }); // a soft ding: the sound is back
+      }
       refresh();
     });
     refresh();
@@ -602,7 +662,10 @@
 
   // Makes the twins inside `el` react to taps: a funny face + a jump.
   // onReact(expression, twinIndex) lets the page answer (e.g. in a speech bubble).
-  function playfulMascots(el, onReact) {
+  // opts.jingle (the hub): a tap plays the twins' jingle (kit/sound.js) instead of the face's own noise, and the line
+  // the page then says waits for it. Quick taps never stack it: one jingle rings at a time.
+  function playfulMascots(el, onReact, opts) {
+    const jingle = !!(opts && opts.jingle) && !!KS;
     const timers = [];
     el.addEventListener('click', (e) => {
       const kidEl = e.target.closest('.kid');
@@ -614,7 +677,8 @@
       setFace(kidEl, expr);
       const move = pick(['boing', 'spin', 'wobble']);
       kidEl.classList.remove('boing', 'spin', 'wobble'); void kidEl.getBBox(); kidEl.classList.add(move);
-      (REACTION_SOUNDS[expr] || sounds.pop)();
+      if (jingle) moment('jingle', { hush: true });
+      else (REACTION_SOUNDS[expr] || sounds.pop)();
       clearTimeout(timers[i]);
       timers[i] = setTimeout(() => { setFace(kidEl, 'happy'); kidEl.classList.remove(move); }, 2600);
       if (onReact) onReact(expr, i);
@@ -722,9 +786,10 @@
     return { start, wrong, stars: () => Math.max(1, hearts), get busy() { return busy; } };
   }
 
-  // ⭐⭐☆ for win screens: the stars drop in one by one, each with a higher note
+  // ⭐⭐☆ for win screens: the stars drop in one by one. The win screen's sound is the kit's `win` (sounds.win), so the stars
+  // drop quietly; only a page without kit/sound.js keeps their old rising notes, so the two never play on top of each other.
   function starsHTML(n) {
-    if (!calm) [659, 784, 1047].slice(0, n).forEach((f, i) => tone(f, 0.3 + i * 0.32, 0.22, 'triangle', 0.22));
+    if (!calm && !KS) [659, 784, 1047].slice(0, n).forEach((f, i) => tone(f, 0.3 + i * 0.32, 0.22, 'triangle', 0.22));
     return `<span class="stars${n === 3 ? ' gold' : ''}">` +
       [0, 1, 2].map((i) => `<span class="${i < n ? '' : 'off'}" style="--i:${i}">⭐</span>`).join('') + '</span>';
   }
@@ -1007,7 +1072,7 @@
 
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
-    sounds, music, speak, spoken, hush, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
+    sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
     onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = L.lang;

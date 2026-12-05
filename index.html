@@ -401,6 +401,7 @@
   <script src="kit/season.js"></script>
   <script src="kit/secrets.js"></script>
   <script src="kit/speech.js"></script>
+  <script src="kit/sound.js"></script>
   <script src="shared/app.js"></script>
   <script src="games.js"></script>
   <script src="news.js"></script>
@@ -461,19 +462,18 @@
     let deck = [];
     bubble.addEventListener('click', () => {
       if (!deck.length) deck = FUNNY.slice().sort(() => Math.random() - 0.5).filter((l) => l !== said);
-      M.sounds.pop();
       bubble.classList.add('tapped');
       sayLine(deck.pop(), true);
     });
 
-    // Twins: funny face + reaction; lots of quick taps start a party
+    // Twins: funny face + their jingle (kit/sound.js), then the reaction line; lots of quick taps start a party
     let taps = [];
     M.playfulMascots(mascots, (expr) => {
       const now = Date.now();
       taps = taps.filter((t) => now - t < 4000).concat(now);
       if (taps.length >= 7) { taps = []; party(); return; }
       sayLine(REACTIONS[expr], true);
-    });
+    }, { jingle: true });
     function party() {
       mascots.innerHTML = M.mascotsSVG('cheer');
       mascots.classList.add('party');
@@ -510,7 +510,8 @@
       mascot: '#mascots',
       line: () => { secret = M.pick(SECRETS.filter((l) => l !== secret)); return M.t(secret); },
       say: () => sayLine(secret, true),
-      sound: (name) => (name === 'tada' ? M.sounds.giggle : M.sounds.win)(),
+      // the secret: the jingle the taps started keeps ringing and the secret line waits for it; the party: the kit's win
+      sound: (name) => { if (name !== 'tada') M.sounds.win(); },
       art: partyArt,
     });
 
@@ -563,7 +564,7 @@
       document.getElementById('news-twins').innerHTML = M.mascotsSVG('cheer');
       renderNews();
       pop.hidden = false;
-      M.sounds.win();
+      M.moment('notice', { hush: true }); // a soft ding, then the twins read
       // the twins read the unseen news aloud (all of it if everything was seen), one after another
       const toRead = items.filter((n) => n.id > seenId());
       const say = (toRead.length ? toRead : items).slice().reverse().map((n) => `${M.t(n.title)} ${M.t(n.text)}`);
@@ -598,21 +599,20 @@
       document.getElementById('news-count').textContent = n;
       document.getElementById('news-all-label').textContent = M.t(NT.all);
     }
-    document.getElementById('news-banner').addEventListener('click', () => { M.sounds.pop(); openNews(unread()); });
+    // ordinary taps (the news buttons, install, a game card, skipping the intro) stay silent: sounds are for moments
+    document.getElementById('news-banner').addEventListener('click', () => { openNews(unread()); });
     // the bottom button shows the latest few, even if already seen
     // always available: the latest 5, with the unseen ones marked "NOU!"
     document.getElementById('news-all').addEventListener('click', () => {
-      M.sounds.pop();
       const fresh = unread();
       openNews(fresh.length > 5 ? fresh : NEWS.slice(-5));
     });
-    document.getElementById('news-ok').addEventListener('click', () => { M.sounds.pop(); closeNews(); });
+    document.getElementById('news-ok').addEventListener('click', () => { closeNews(); });
     document.getElementById('news-list').addEventListener('click', (e) => {
       const a = e.target.closest('.n-play');
       if (!a) return;
       e.preventDefault();
       store.set('mellis.news.seen', String(LAST_ID));
-      M.sounds.pop();
       setTimeout(() => { location.href = a.getAttribute('href'); }, 250);
     });
 
@@ -685,21 +685,20 @@
           `<p class="logo intro-logo"><span class="l1">LABORATORIO</span><span class="l2">${letters}</span></p>` +
           `<p class="intro-skip">${M.t(SKIP)}</p>`,
         ms: 2000, layerClass: 'intro', hubClass: '',
-        onSkip: () => M.sounds.pop(), // the kit makes sure the tap that skips it never opens what is under it (a game card)
+        // the kit makes sure the tap that skips it never opens what is under it (a game card)
         onEnd: () => done(),
       });
       return shown ? over : null;
     }
     M.onLang(render);
     M.onInstallable((can) => { document.getElementById('install').hidden = !can; });
-    document.getElementById('install').addEventListener('click', () => { M.sounds.pop(); M.install(); });
+    document.getElementById('install').addEventListener('click', () => { M.install(); });
 
     // Tap a card: it grows to fill the screen in the game's colour, then the game opens
     const onCard = (e) => {
       const card = e.target.closest('.game');
       if (!card) return;
       e.preventDefault();
-      M.sounds.pop();
       const go = () => { location.href = card.getAttribute('href'); };
       if (M.calm || !card.animate) {
         card.classList.remove('tap'); void card.offsetWidth; card.classList.add('tap');

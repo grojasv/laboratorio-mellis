@@ -60,6 +60,17 @@
       <p class="toast" id="backup-msg" role="status" hidden></p>
     </section>
 
+    <section class="panel trophy-panel" id="trophy-share">
+      <h3>🏆 <span id="trophy-title"></span></h3>
+      <p class="trophy-lead" id="trophy-lead"></p>
+      <div class="trophy-form" id="trophy-form">
+        <label class="field"><span id="trophy-pick-label"></span><select id="trophy-pick"></select></label>
+        <label class="field"><span id="trophy-name-label"></span><input id="trophy-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <button class="btn" id="trophy-btn" type="button">📤 <span id="trophy-btn-label"></span></button>
+      </div>
+      <p class="trophy-none" id="trophy-none" hidden></p>
+    </section>
+
     <section class="panel">
       <h3 id="idea-title"></h3>
       <ul class="points" id="idea"></ul>
@@ -88,6 +99,8 @@
   <script src="../kit/season.js"></script>
   <script src="../kit/secrets.js"></script>
   <script src="../kit/speech.js"></script>
+  <script src="../kit/sound.js"></script>
+  <script src="../kit/share.js"></script>
   <script src="../shared/app.js"></script>
   <script src="../games.js"></script>
   <script src="../shared/rewards.js"></script>

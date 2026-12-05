@@ -16,6 +16,9 @@
 // - the service worker: the cache named after the version, the first install does not reload, a release in that same
 //   first session reloads the hub once (waiting while M.busy(true)) and deletes the old cache, the hub and a game work
 //   offline, and a game is never reloaded mid-play
+// - kit 1.3: the twins' jingle on a tap (and the line after it), nothing before the first tap or while muted, ordinary taps
+//   silent, a game's win with quiet stars; the trophy share card (size, not blank, the twins, the longest texts, light and
+//   dark), Save without navigator.share, Share with it, a typed name never saved, and the panel and sheet at the floor
 // Any page error or console error fails the test. Sound is muted and Google Fonts are stubbed, so it runs offline.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -363,6 +366,212 @@ await test('secrets: five quick taps on the twins (each tap still makes a face),
   await page.waitForTimeout(400);
   assert.equal(await page.locator('.kit-party').count(), 0, 'no party in a game');
 });
+
+// ---------- kit 1.3: the twins' jingle and the shared moments (kit/sound.js through Mellis.moment) ----------
+// Counts what Web Audio is asked to make, what the phone is asked to vibrate, and when the phone's voice is asked to speak
+// (a stub that says each line at once). The tests run muted; these switch the sound on before the page loads.
+const audioProbe = () => {
+  window.__osc = 0; window.__vib = []; window.__said = [];
+  const A = window.AudioContext;
+  if (A) { const make = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__osc++; return make.call(this); }; }
+  Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value(p) { window.__vib.push(p); return true; } });
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices = () => []; // no voices, as on GitHub's runner: every line goes to speak()
+    speechSynthesis.speak = (u) => { if (u.text && u.text.trim()) window.__said.push([u.text, performance.now()]); setTimeout(() => u.onend && u.onend(), 30); };
+    speechSynthesis.cancel = () => {};
+  }
+};
+const soundOn = () => { try { localStorage.setItem('mellis.muted', '0'); } catch (e) { /* ignore */ } };
+const probe = (page) => page.evaluate(() => ({ osc: window.__osc, kitVib: window.__vib.filter(Array.isArray).length, last: window.__vib.filter(Array.isArray).pop() || null }));
+await test('sound: nothing before the first tap; a tap on the twins plays their jingle and vibrates, the line waits for it; ordinary taps stay silent', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await page.addInitScript(soundOn);
+  await hub(page);
+  assert.equal(await page.evaluate(() => Kit.sound.play('success')), 0, 'no sound before a gesture');
+  assert.equal((await probe(page)).osc, 0);
+  const t0 = await page.evaluate(() => performance.now());
+  await page.locator('#mascots .kid-b').click({ force: true });
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  const after = await probe(page);
+  assert.ok(after.osc >= 10, `the jingle scheduled its notes (${after.osc} oscillators)`);
+  assert.ok(after.last && after.last.length >= 5 && after.last.every((x) => x > 0), `vibrated with the jingle's pattern (${JSON.stringify(after.last)})`);
+  assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.left() > 600), 'the jingle rings for about a second');
+  await page.waitForFunction(() => window.__said.length > 0, null, { timeout: 3000 });
+  const [line, at] = await page.evaluate(() => window.__said[0]);
+  assert.ok(at - t0 > 800, `the reaction line waited for the jingle (${Math.round(at - t0)} ms): «${line}»`);
+  assert.ok((await page.evaluate(() => document.getElementById('greeting').textContent)).startsWith(line.trim()), `it is the line in the bubble («${line}»)`);
+  // ordinary taps: a language, the news button and its close button, What's new aside (a soft ding when it opens)
+  await page.waitForTimeout(1300);
+  let before = (await probe(page)).osc;
+  await page.locator('#controls .flag-es').click();
+  await page.locator('#controls .flag-ca').click();
+  assert.equal((await probe(page)).osc, before, 'a language tap makes no sound');
+  await page.locator('#news-all').click();
+  await page.locator('#news-pop:not([hidden])').waitFor();
+  assert.ok((await probe(page)).osc > before, 'What\'s new opens with a soft ding');
+  before = (await probe(page)).osc;
+  await page.locator('#news-ok').click();
+  assert.equal((await probe(page)).osc, before, 'closing it makes no sound');
+});
+await test('sound: muted means silent and still (the jingle too); the sound coming back is a soft ding', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await hub(page); // muted, as every test starts
+  await page.locator('#mascots .kid').first().click({ force: true });
+  await page.waitForTimeout(300);
+  assert.deepEqual(await probe(page), { osc: 0, kitVib: 0, last: null }, 'muted: no jingle, no vibration');
+  assert.equal(await page.evaluate(() => Kit.sound.play('win')), 0);
+  await page.locator('#controls .mute').click(); // sound on
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  await page.locator('#controls .mute').click(); // muted again: what rings stops
+  assert.equal(await page.evaluate(() => Kit.sound.left()), 0, 'muting cuts the sound');
+});
+await test('sound: a finished game is the kit\'s win (it ends on the jingle), the stars drop quietly, and the win line waits for it', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await page.addInitScript(soundOn);
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('.level').first().waitFor();
+  await page.keyboard.press('Shift'); // a first gesture
+  const r = await page.evaluate(async () => {
+    const o0 = window.__osc;
+    Mellis.starsHTML(3);
+    const stars = window.__osc - o0;
+    Mellis.speak('Una frase llarga que encara sona', 'ca');
+    Mellis.sounds.win();
+    const left = Kit.sound.left(), o1 = window.__osc;
+    const t0 = performance.now();
+    Mellis.speak('Molt bé!', 'ca');
+    await new Promise((res) => setTimeout(res, 2600));
+    const said = window.__said.filter(([t]) => t === 'Molt bé!').map(([, at]) => Math.round(at - t0));
+    return { stars, left, win: o1 - o0, said };
+  });
+  assert.equal(r.stars, 0, 'the stars make no sound of their own');
+  assert.ok(r.win >= 20 && r.left > 1500, `the win fanfare and the jingle (${r.win} oscillators, ${r.left} ms)`);
+  assert.equal(r.said.length, 1);
+  assert.ok(r.said[0] > r.left - 150, `the line came after the win (${r.said[0]} ms, the win lasts ${r.left} ms)`);
+});
+
+// ---------- kit 1.3: share a trophy (kit/share.js), from the families page (the trophy room links to it) ----------
+// A collection in every game, the longest names possible.
+const WON = {
+  'mellis.memory.pantry': JSON.stringify(Object.fromEntries(['classic', 'sums', 'friends', 'doubles', 'clock', 'money', 'english', 'mix'].flatMap((d) => [0, 1, 2, 3, 4].map((i) => [`${d}-${i}`, 2])))),
+  'mellis.memory.calendar': '{"0-0":2,"1-1":1}', 'mellis.potions.creatures': '["🐸","🦄"]', 'mellis.potions.gold': '["🦄"]',
+  'mellis.shop.items': '{"🍎":2}', 'mellis.monsters.album': '[{"g":true}]', 'mellis.detective.solved': '12', 'mellis.detective.gold': '1',
+  'mellis.clock.album': '{"a":2}', 'mellis.cheetah': '{"stars":21,"gold":true}', 'mellis.reading.done': '["a"]', 'mellis.reading.gold': '["a"]',
+  'mellis.puppets': '[{"name":"Lola","stickers":2,"units":{"u1":3}}]', 'mellis.passport.books': '[{"emoji":"📗"}]', 'mellis.crafts.board': '[{"img":"x"}]',
+  'mellis.animals.cards': '{"a":1}', 'mellis.body.stickers': '{"a":1}', 'mellis.town.learned': '{"places":{"a":1},"jobs":{"b":1}}', 'mellis.friends.stickers': '{"a":1}',
+};
+const seed = (page, data) => page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, data);
+// A card read back from its PNG: size, colours, whether the twins' box holds a drawing, every line inside the card.
+const readCard = (page, id, name) => page.evaluate(async ([id, name]) => {
+  const spec = Mellis.trophyCard(id, name);
+  const c = await Kit.share.card(spec);
+  const bmp = await createImageBitmap(c.blob);
+  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
+  const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
+  const px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
+  const colours = new Set();
+  for (let y = 5; y < bmp.height; y += 37) for (let x = 5; x < bmp.width; x += 37) colours.add(px(x, y));
+  let inked = 0, total = 0;
+  const m = c.layout.mascot;
+  if (m) { const bg = px(3, Math.round(m.y + m.h / 2)); for (let y = m.y; y < m.y + m.h; y += 9) for (let x = m.x; x < m.x + m.w; x += 9) { total++; if (px(x, y) !== bg) inked++; } }
+  const gm = c.canvas.getContext('2d'), out = [];
+  for (const b of c.layout.blocks) for (const l of b.lines) {
+    gm.font = `${b.weight} ${b.size.toFixed(1)}px ${getComputedStyle(document.body).fontFamily}`;
+    const w = gm.measureText(l.text).width;
+    if (w > c.layout.inner + 1 || l.y + b.size / 2 > c.layout.band.y) out.push(`${b.kind} «${l.text}» ${Math.round(w)} > ${c.layout.inner}`);
+  }
+  const words = [spec.title, spec.value, spec.label, ...spec.lines].join(' ').replace(/\s+/g, '');
+  return { type: c.blob.type, w: bmp.width, h: bmp.height, colours: colours.size, mascot: m ? inked / total : 0, cut: out, fits: c.layout.fits,
+    all: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)).join('').replace(/\s+/g, '') === words, text: c.text, file: c.name };
+}, [id, name]);
+for (const dark of [false, true]) await test('share: a trophy card is a PNG of the size, not blank, with the twins; the longest trophy, game and name in every language still fit', { dark }, async (page) => {
+  await page.goto(`${URL_}families/index.html`);
+  await seed(page, WON);
+  for (const lang of ['ca', 'es', 'en']) {
+    await page.evaluate((l) => localStorage.setItem('mellis.lang', l), lang);
+    await page.reload();
+    await page.locator('#trophy-pick option').first().waitFor({ state: 'attached' });
+    // the trophy whose card says the most in this language
+    const id = await page.evaluate(() => [...document.querySelectorAll('#trophy-pick option')].map((o) => o.value)
+      .map((id) => { const s = Mellis.trophyCard(id, 'Maria Antònia Ferrer Gil'); return [id, [s.title, s.label, ...s.lines].join(' ').length]; })
+      .sort((a, b) => b[1] - a[1])[0][0]);
+    const r = await readCard(page, id, 'Maria Antònia Ferrer Gil');
+    assert.equal(r.type, 'image/png');
+    assert.deepEqual([r.w, r.h], [1080, 1350], 'portrait');
+    assert.ok(r.colours >= 6, `not blank (${r.colours} colours)`);
+    assert.ok(r.mascot > 0.1, `the twins are drawn (${Math.round(r.mascot * 100)} % of their box)`);
+    assert.ok(r.fits, `${lang} ${id}: it fits`);
+    assert.deepEqual(r.cut, [], `${lang} ${id}: nothing cut`);
+    assert.ok(r.all, `${lang} ${id}: every word is on the card`);
+    assert.match(r.text, /Maria Antònia Ferrer Gil/, 'a typed name goes on the card');
+    assert.equal(r.file, `laboratorio-mellis-${id}.png`);
+  }
+  const plain = await readCard(page, 'memory', '   ');
+  assert.equal(plain.text.split('\n')[0], 'Look at this trophy!', 'no name typed: no name on the card');
+  assert.match(plain.text, /^Look at this trophy!\nNou's pantry: 40\/40\n🐿️ Nou's Memory\nCollection complete! 🏆\n🥇 40 golden prizes\nPlay it too on Laboratorio Mellis: https:\/\/grojasv\.github\.io\/laboratorio-mellis\/$/);
+});
+await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+  });
+  await page.goto(`${URL_}trophies/index.html`);
+  assert.ok(await page.locator('#room-share').isHidden(), 'nothing won yet: no share link in the trophy room');
+  await seed(page, WON);
+  await page.reload();
+  await page.locator('#room-share a').click(); // the trophy room sends the grown-ups to the families page
+  await page.waitForURL(/families\/index\.html#trophy-share$/);
+  await page.locator('#trophy-pick').selectOption('detective');
+  await page.locator('#trophy-name').fill('Júlia');
+  const before = await page.evaluate(() => Object.keys(localStorage).sort().join());
+  await page.locator('#trophy-btn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
+  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-detective.png');
+  const buf = readFileSync(await dl.path());
+  assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
+  await page.locator('.kit-sh-msg:not([hidden])').waitFor();
+  const copied = await page.evaluate(() => window.__copied);
+  assert.equal(copied.length, 1);
+  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nLladres atrapats: 10\/10\n\S+ Agència de detectives/);
+  assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
+  assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
+});
+await test('share: where the phone can share files, Share sends one PNG through navigator.share', {}, async (page) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, value: (d) => !!(d && d.files && d.files.length) });
+    Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text }); } });
+  });
+  await page.goto(`${URL_}families/index.html`);
+  await seed(page, WON);
+  await page.reload();
+  await page.locator('#trophy-btn').click();
+  await page.locator('.kit-sh-share:not([disabled])').click();
+  await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
+  const [s] = await page.evaluate(() => window.__shared);
+  assert.equal(s.files.length, 1);
+  assert.deepEqual(s.files[0].slice(0, 2), ['laboratorio-mellis-memory.png', 'image/png']);
+  assert.ok(s.files[0][2] > 20000, 'a real image');
+  assert.match(s.text, /^Mira quin trofeu!\n/, 'no name typed: none on the card');
+});
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
+  await test('share: the trophy panel, the trophy room\'s link and the preview sheet fit', { width, height, dark, text }, async (page) => {
+    await page.goto(`${URL_}trophies/index.html`);
+    await seed(page, WON);
+    await page.reload();
+    await fits(page, [...TOP, '#room-share a'], 'trophy room with its share link');
+    await page.goto(`${URL_}families/index.html#trophy-share`);
+    await page.locator('#trophy-pick option').first().waitFor({ state: 'attached' });
+    await fits(page, ['#trophy-share', '#trophy-pick', '#trophy-name', '#trophy-btn'], 'the trophy panel');
+    await page.locator('#trophy-btn').click();
+    await page.locator('.kit-sh-img').waitFor();
+    await page.locator('.kit-sh-img').evaluate((img) => img.decode());
+    await fits(page, ['.kit-sheet', '.kit-sh-hint', '.kit-sh-img', '.kit-sh-save'], 'share sheet');
+  });
+}
 
 // ---------- backup and restore (Kit.backup, on the families page) ----------
 // Realistic data: settings saved as plain strings, progress and collections as JSON, a photo on the craft board.

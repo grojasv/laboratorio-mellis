@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.45.0] — 2026-12-05
+### Added
+- **Kit 1.3.0** (from 1.2.1): the twins' own jingle and the shared moments (`kit/sound.js`), a share card for a trophy (`kit/share.js`), and the kit-update workflow (`.github/workflows/kit-update.yml`, the skeleton's), which syncs a newer kit, releases a patch with `kit/tools/release.mjs` and publishes it when `npm test` passes.
+- **The twins' jingle** (`app.json` `sound`: two voices in thirds on a xylophone, `wood` timbre, two semitones up, about 1 s): it plays when the twins are tapped on the hub (instead of each face's own noise), and the reaction line waits for it. Five quick taps still find the secret (the jingle keeps ringing, the secret line waits for it); the twins' many-taps party and the kit's party play the kit's `win`.
+- **A finished game or lesson** (every game's `M.sounds.win()`, which is where its trophy is won) plays the kit's `win`, a short fanfare that ends on the jingle, instead of the lab's old square-wave fanfare; the line said with it waits for it, and the stars on the win screen now drop without their own notes (they played on top of the fanfare). What's new opens with the kit's soft `notice` instead of the old fanfare, and switching the sound back on (🔊) gives the same soft ding. Android phones vibrate a short pattern with each of these moments.
+- **Share a trophy** (families page, new panel; the trophy room has a link to it, shown once something is won): pick a trophy, optionally type a name for the card (never saved), and the kit's preview sheet shows the card (the twins cheering in today's costume, the trophy's count, the trophy and its game, the gold prizes, the lab's name and address) with Share and Save image. Only what is chosen there goes on the card: no name unless one is typed, never a photo.
+- **Kit updates by themselves:** `.github/workflows/kit-update.yml` (the skeleton's, unchanged). `kit/tools/release.mjs` bumps this hub's version in every place `scripts/validate.mjs` checks (`shared/app.js`, `sw.js`, `CHANGELOG.md` in the ` — ` heading style); proved on a scratch copy with `npm test`.
+### Changed
+- `Mellis.speak` waits for a kit sound still playing before it speaks (a line replaced or hushed while it waits still gets its `onend`); new `Mellis.moment(name, { hush })` plays a kit moment, never under a line unless it is meant to end it. One AudioContext: the kit plays through the lab's own, and the music ducks while a kit sound plays. The 🔇 mute silences the kit's sounds and vibration too, and cuts a jingle mid-note.
+- **Ordinary taps are silent:** the language flags, the 🔇 button, the 🎵 button, the hub's speech bubble, game cards, What's new buttons, install, skipping the intro, the families page's install button and the trophy room's shelves no longer pop. The games keep their own effects (right answers, the Mellis rule's "oh oh", each game's own noises and buttons). Ràdio Mellis is unchanged (its page does not load `kit/sound.js`).
+- The families page's link-sharing button is now "Comparteix el laboratori" (it shares the lab's address, as before), so it is not mistaken for the trophy card.
+- `kit/sound.js` on every page that loads the shared core (but Ràdio Mellis), `kit/share.js` on the families page; both in `PRECACHE`.
+- Tests: the jingle on a tap (oscillators, a vibration pattern, the line after it), nothing before the first tap or while muted, ordinary taps silent, the win and the quiet stars; the trophy card (1080 × 1350, not blank, the twins drawn, the longest trophy, game and a 24-letter name in CA/ES/EN fit, light and dark), Save without `navigator.share`, Share with it, the name never saved, and the panel, the trophy room's link and the sheet at 360×640 (100 % and 130 %), 390×844 (160 %) and 640×360, light and dark.
+- Service worker cache `laboratorio-mellis-1.45.0`.
+
 ## [1.44.1] — 2026-12-05
 ### Fixed
 - **Bigger text on the hub:** a game's name too long for its card at a large text size (Laboratorio de pociones, Laboratorio de monstruos in Spanish) now wraps inside the card instead of being cut.

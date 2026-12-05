@@ -13,7 +13,7 @@
       'El Laboratorio Mellis es una colección de juegos para aprender para niños y niñas de 6 a 8 años, en catalán, castellano e inglés. Aquí tenéis, en pocas palabras, qué hace cada juego.',
       'Laboratorio Mellis is a collection of learning games for children aged 6 to 8, in Catalan, Spanish and English. Here is, in a few words, what each game does.'),
     open: L('Obre el laboratori', 'Abre el laboratorio', 'Open the lab'),
-    share: L('Comparteix', 'Comparte', 'Share'),
+    share: L('Comparteix el laboratori', 'Comparte el laboratorio', 'Share the lab'),
     copied: L('Enllaç copiat! ✅', '¡Enlace copiado! ✅', 'Link copied! ✅'),
     shareText: L(
       'Laboratorio Mellis: jocs per aprendre en català, castellà i anglès. Guia per a famílies:',
@@ -31,6 +31,24 @@
       'En la pantalla de inicio, el laboratorio se abre a pantalla completa, como una app, y funciona sin conexión.',
       'On the home screen, the lab opens full screen, like an app, and works offline.'),
     install: L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab'),
+    // Share a trophy: a card made on this device (kit/share.js), only with what is chosen here
+    trophyTitle: L('Compartiu un trofeu', 'Compartid un trofeo', 'Share a trophy'),
+    trophyLead: L(
+      "Feu una imatge d'un trofeu de la sala de trofeus, amb les Mellis de celebració, per enviar-la a qui vulgueu. Només hi surt el que trieu aquí: cap nom si no l'escriviu vosaltres, i mai cap foto. No s'envia res fins que la compartiu.",
+      'Haced una imagen de un trofeo de la sala de trofeos, con las Mellis de celebración, para enviarla a quien queráis. Solo sale lo que elijáis aquí: ningún nombre si no lo escribís vosotros, y nunca una foto. No se envía nada hasta que la compartáis.',
+      'Make a picture of a trophy from the trophy room, with the Mellis celebrating, to send to whoever you like. Only what you choose here goes on it: no name unless you type one, and never a photo. Nothing is sent until you share it.'),
+    trophyPick: L('Quin trofeu?', '¿Qué trofeo?', 'Which trophy?'),
+    trophyName: L('Un nom a la targeta (opcional, no es desa)', 'Un nombre en la tarjeta (opcional, no se guarda)', 'A name on the card (optional, not saved)'),
+    trophyMake: L('Fes la targeta', 'Haz la tarjeta', 'Make the card'),
+    trophyNone: L(
+      'Quan guanyin alguna cosa als jocs, aquí podreu compartir-ne el trofeu.',
+      'Cuando ganen algo en los juegos, aquí podréis compartir su trofeo.',
+      'Once something is won in the games, you can share its trophy here.'),
+    cardTitle: L('Mira quin trofeu!', '¡Mira qué trofeo!', 'Look at this trophy!'),
+    cardTitleName: L('Mira quin trofeu ha guanyat {name}!', '¡Mira qué trofeo ha ganado {name}!', 'Look at the trophy {name} won!'),
+    cardFull: L('Col·lecció completa! 🏆', '¡Colección completa! 🏆', 'Collection complete! 🏆'),
+    cardGold: L("🥇 {n} premis d'or", '🥇 {n} premios de oro', '🥇 {n} golden prizes'),
+    cardGold1: L("🥇 1 premi d'or", '🥇 1 premio de oro', '🥇 1 golden prize'),
   };
 
   // Backup (Kit.backup, set up in shared/app.js): the kit's section, in this page's words for the parents.
@@ -147,6 +165,7 @@
     $('install-help').textContent = M.installHelp();
     $('voice-title').textContent = Kit.t('spVoice');
     Kit.speech.section($('voice')); // the voices of the language in use
+    renderTrophies();
     $('backup-title').textContent = Kit.t('bkTitle');
     if (!$('backup').querySelector('.kit-bk-confirm')) Kit.backup.section($('backup'));
   }
@@ -157,7 +176,6 @@
   $('install-panel').hidden = M.standalone();
   M.onInstallable((can) => { canPrompt = can; });
   $('install-btn').addEventListener('click', () => {
-    M.sounds.pop();
     if (canPrompt) { M.install(); return; }
     $('install-help').hidden = !$('install-help').hidden;
   });
@@ -175,6 +193,60 @@
     $('copied').hidden = false;
     setTimeout(() => { $('copied').hidden = true; }, 2500);
   }
+  // ---------- Share a trophy: a card (kit/share.js) with the twins celebrating, the trophy and its game ----------
+  // The grown-ups' place in the lab: the trophy room links here. Only what is chosen on this page goes on the card: the
+  // trophy and the game, and a name only when one is typed for it (never saved). The kit shows the card before it is sent.
+  const games = () => [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
+  const won = () => games().map((g) => ({ g, r: window.MELLIS_REWARDS.read(g.id) })).filter((x) => x.r && x.r.items.length);
+  const count = (r) => (r.total ? `${r.have}/${r.total}` : `${r.have}`);
+  function renderTrophies() {
+    $('trophy-title').textContent = M.t(T.trophyTitle);
+    $('trophy-lead').textContent = M.t(T.trophyLead);
+    $('trophy-pick-label').textContent = M.t(T.trophyPick);
+    $('trophy-name-label').textContent = M.t(T.trophyName);
+    $('trophy-btn-label').textContent = M.t(T.trophyMake);
+    $('trophy-none').textContent = M.t(T.trophyNone);
+    const list = won(), pick = $('trophy-pick'), was = pick.value;
+    pick.innerHTML = '';
+    for (const { g, r } of list) {
+      const o = document.createElement('option');
+      o.value = g.id;
+      o.textContent = `${g.icon} ${M.t(r.name)} · ${M.t(g.name)} (${r.full ? '🏆 ' : ''}${count(r)})`;
+      pick.append(o);
+    }
+    if (list.some((x) => x.g.id === was)) pick.value = was;
+    $('trophy-form').hidden = !list.length;
+    $('trophy-none').hidden = !!list.length;
+  }
+  // The twins cheering, as a picture of their own (the arms are drawn by the lab's CSS on the page: here inline).
+  let appUrl = '';
+  Kit.app().then((j) => { appUrl = (j && j.url) || ''; }).catch(() => {});
+  const ARMS = '<style>.arm-o{fill:none;stroke:#3a3a5c;stroke-width:20;stroke-linecap:round}.arm{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round}</style>';
+  const twins = (pose) => M.mascotsSVG(pose).replace(/(<svg[^>]*>)/, `$1${ARMS}`);
+  // What goes on the card for a trophy: the headline (with the typed name, if any), the count, the trophy, its game.
+  function trophyCard(id, name) {
+    const x = won().find((w) => w.g.id === id);
+    if (!x) return null;
+    const { g, r } = x;
+    const who = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    const title = who ? M.t(T.cardTitleName).replace('{name}', who) : M.t(T.cardTitle);
+    const lines = [`${g.icon} ${M.t(g.name)}`, r.full ? M.t(T.cardFull) : '', r.gold ? (r.gold === 1 ? M.t(T.cardGold1) : M.t(T.cardGold).replace('{n}', r.gold)) : ''].filter(Boolean);
+    // The big number in the lab's pink (app.json's theme colour is the pale page colour, too light to read on the card).
+    const dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    return {
+      title, value: count(r), label: M.t(r.name), lines,
+      pose: 'cheer', mascot: twins, colors: { accent: dark ? '#ff8cc6' : '#c2187a' },
+      file: `laboratorio-mellis-${g.id}.png`,
+      // the message that goes with the image (the kit's default would join the headline and the number with a colon)
+      text: [title, `${M.t(r.name)}: ${count(r)}`, ...lines, appUrl ? Kit.t('shPlay', { name: M.NAME, url: appUrl }) : ''].filter(Boolean).join('\n'),
+    };
+  }
+  $('trophy-btn').addEventListener('click', () => {
+    const spec = trophyCard($('trophy-pick').value, $('trophy-name').value);
+    if (spec) Kit.share.open(spec);
+  });
+  M.trophyCard = trophyCard; // for the tests
+
   $('share').addEventListener('click', share);
   $('share-2').addEventListener('click', share);
 
@@ -182,4 +254,6 @@
   $('mascots').innerHTML = M.mascotsSVG('wave');
   M.onLang(render);
   render();
+  // From the trophy room's link: the panel, once the page above it is drawn
+  if (location.hash === '#trophy-share') requestAnimationFrame(() => $('trophy-share').scrollIntoView({ block: 'start' }));
 })();

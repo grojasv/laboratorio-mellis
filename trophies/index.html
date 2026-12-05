@@ -68,6 +68,14 @@
     .t-item.more { background: var(--ink); color: #fff; font-size: .8rem; font-weight: 700; }
     .t-empty { margin: 0; font-size: .95rem; font-weight: 700; color: #7a6a5a; }
     .full { background: #fff6cf; }
+    /* Sharing a trophy is for the grown-ups: a quiet link to the families page, where the card is made */
+    .room-share { margin: 16px 0 0; text-align: center; }
+    .room-share a {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+      background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 1rem;
+      border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; box-shadow: 0 3px 0 var(--ink);
+    }
+    .room-share a:active { transform: translateY(3px); box-shadow: none; }
     /* Dark theme: the same bookcase at night */
     @media (prefers-color-scheme: dark) {
       .case { background-color: #6b4426; }
@@ -91,6 +99,7 @@
       <div class="room-say"><p id="say"></p><div class="chips" id="chips"></div></div>
     </section>
     <div class="case" id="case"></div>
+    <p class="room-share" id="room-share" hidden><a href="../families/index.html#trophy-share">👪 <span id="share-link"></span></a></p>
   </main>
 
   <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
@@ -103,6 +112,7 @@
   <script src="../kit/season.js"></script>
   <script src="../kit/secrets.js"></script>
   <script src="../kit/speech.js"></script>
+  <script src="../kit/sound.js"></script>
   <script src="../shared/app.js"></script>
   <script src="../games.js"></script>
   <script src="../shared/rewards.js"></script>
@@ -116,6 +126,8 @@
         say: L('Mireu tot el que heu guanyat!', '¡Mirad todo lo que habéis ganado!', "Look at everything you've won!"),
         none: L('Encara no hi ha res. Juguem i omplim els prestatges!', 'Todavía no hay nada. ¡Juguemos y llenemos los estantes!', "Nothing here yet. Let's play and fill the shelves!"),
         empty: L('Encara buit. Juga per omplir-lo!', 'Todavía vacío. ¡Juega para llenarlo!', 'Still empty. Play to fill it!'),
+        // the share card is made on the families page (the grown-ups' place in the lab), not here
+        share: L('Per a famílies: compartiu un trofeu', 'Para familias: compartid un trofeo', 'For families: share a trophy'),
       };
       const MAX = 24; // tiles shown per shelf (the count always shows the real number)
       const games = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
@@ -146,6 +158,8 @@
         const gold = rows.reduce((n, x) => n + x.r.gold, 0);
         const full = rows.filter((x) => x.r.full).length;
         $('say').textContent = M.t(have ? TEXT.say : TEXT.none);
+        $('room-share').hidden = !have;
+        $('share-link').textContent = M.t(TEXT.share);
         $('chips').innerHTML = `<span class="chip">🏅 ${have}</span><span class="chip gold">🥇 ${gold}</span><span class="chip">🏆 ${full}</span>`;
         // shelves with something on them first, in the hub's order
         rows.sort((a, b) => (b.r.items.length > 0) - (a.r.items.length > 0));
@@ -155,7 +169,6 @@
       M.mountControls($('controls'));
       $('twins').innerHTML = M.mascotsSVG('cheer');
       $('twins').addEventListener('click', () => M.speak(M.t(TEXT.say).replace(/[¡!]/g, ''), M.lang));
-      $('case').addEventListener('click', (e) => { if (e.target.closest('.t-shelf')) M.sounds.pop(); });
       render();
       M.onLang(render);
       // coming back from a game with the back button: show what was just won

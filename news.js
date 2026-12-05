@@ -135,4 +135,10 @@ window.MELLIS_NEWS = [
   { id: 44, date: '2026-12-05', icon: '🗣️', type: 'change',
     title: { ca: 'Les Mellis tenen veu!', es: '¡Las Mellis tienen voz!', en: 'The Mellis have a voice!' },
     text: { ca: 'En castellà et parlen amb la seva pròpia veu', es: 'En castellano te hablan con su propia voz', en: 'In Spanish they talk to you in their own voice' } },
+  { id: 45, date: '2026-12-05', icon: '🎵', type: 'change',
+    title: { ca: 'Les Mellis tenen cançó!', es: '¡Las Mellis tienen canción!', en: 'The Mellis have a tune!' },
+    text: { ca: 'Toca-les i la sentiràs. També sona quan guanyes', es: 'Tócalas y la oirás. También suena cuando ganas', en: 'Tap them to hear it. It plays when you win too' } },
+  { id: 46, date: '2026-12-05', icon: '🏆', type: 'change',
+    title: { ca: 'Ensenya els teus trofeus!', es: '¡Enseña tus trofeos!', en: 'Show off your trophies!' },
+    text: { ca: 'Els grans en poden enviar una imatge a la família', es: 'Los mayores pueden enviar una imagen a la familia', en: 'Grown-ups can send a picture to the family' } },
 ];
