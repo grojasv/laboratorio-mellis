@@ -33,6 +33,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
 async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent } = {}, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY=backup node scripts/test-browser.mjs runs the tests whose name has it
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
   // The hub loads Fredoka from Google Fonts: an empty stylesheet keeps the test offline and quiet.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -306,6 +307,72 @@ await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/
   assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: toqueu Comparteix/);
   await page.locator('#controls .flag[data-lang=en]').click();
   assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
+});
+
+// ---------- backup and restore (Kit.backup, on the families page) ----------
+// Realistic data: settings saved as plain strings, progress and collections as JSON, a photo on the craft board.
+const PHOTO = `data:image/jpeg;base64,${'/9j/4AAQSkZJRgABAQ'.repeat(40)}`;
+const SAVED = {
+  'mellis.lang': 'es', 'mellis.muted': '1', 'mellis.music': '0',
+  'mellis.played': '["potions","memory","cheetah","puppets"]', 'mellis.recent': '["puppets","cheetah","memory","potions"]',
+  'mellis.news.seen': '41', 'mellis.news.base': '38',
+  'mellis.memory.pantry': '{"classic-0":2,"classic-1":1,"sums-3":1}', 'mellis.memory.opts': '{"size":12,"players":1}',
+  'mellis.potions.creatures': '["🐸","🦄","🐙"]', 'mellis.potions.gold': '["🦄"]',
+  'mellis.detective.solved': '3', 'mellis.detective.gold': '1',
+  'mellis.cheetah': '{"stars":11,"gold":true}',
+  'mellis.puppets': '[{"name":"Lola","color":"pink","stickers":4,"units":{"u1":3}}]',
+  'mellis.crafts.board': JSON.stringify([{ img: PHOTO, at: '2026-12-01' }]),
+};
+const snapshot = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mellis.') && k !== 'mellis.backupAt').sort().map((k) => [k, localStorage.getItem(k)])));
+await test('backup: export, wipe, import: every key comes back as it was; another app\'s file is refused', { locale: 'es-ES' }, async (page) => {
+  await page.goto(`${URL_}families/index.html`);
+  await page.evaluate((saved) => { localStorage.clear(); for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v); }, SAVED);
+  await page.reload();
+  const before = await snapshot(page);
+  assert.deepEqual(before, Object.fromEntries(Object.entries(SAVED).sort()), 'the data is in place');
+  assert.match(await page.locator('#backup-panel').innerText(), /Aún no habéis guardado ninguna copia/, 'the families\' words, in Spanish');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  assert.match(download.suggestedFilename(), /^laboratorio-mellis-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  assert.equal(file.app, 'laboratorio-mellis'); assert.equal(file.prefix, 'mellis'); assert.equal(file.version, VERSION);
+  assert.equal(file.raw?.lang, 'es', 'a plain-string value travels as it is');
+  assert.deepEqual(file.data.played, ['potions', 'memory', 'cheetah', 'puppets']);
+  assert.equal(file.data['crafts.board'][0].img, PHOTO, 'the photo is in the file');
+  await page.locator('#backup-msg:not([hidden])').waitFor();
+  assert.match(await page.locator('.kit-bk-last').innerText(), /Última copia/, 'it says when the last copy was made');
+  // a new phone: nothing saved
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  assert.deepEqual(await snapshot(page), {}, 'wiped');
+  // another app's backup is refused, and says whose it is
+  await page.locator('.kit-bk-import input').setInputFiles({ name: 'gym.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ rvlabs: 'backup', app: 'gym-coach', data: { log: [] } })) });
+  assert.match(await page.locator('.kit-bk-msg').innerText(), /gym-coach/);
+  await page.locator('.kit-bk-import input').setInputFiles(await download.path());
+  const facts = await page.locator('.kit-bk-facts').innerText();
+  assert.match(facts, /Juegos jugados: 4/, facts);
+  assert.match(facts, /Premios en la sala de trofeos: [1-9]\d*/, facts);
+  const reloaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await reloaded;
+  assert.deepEqual(await snapshot(page), before, 'every key is back, byte for byte');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'the language came back too');
+  await page.goto(URL_);
+  await page.locator('#shelves .game').first().waitFor();
+  assert.ok(+(await page.locator('#trophy-count').innerText()) > 0, 'the trophy room has the prizes again');
+});
+await test('backup: an older file of the app (without raw) imports too; cancel changes nothing', {}, async (page) => {
+  await page.goto(`${URL_}families/index.html`);
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mellis.played', '["clock"]'); });
+  await page.reload();
+  const old = { app: 'laboratorio-mellis', version: '1.40.0', at: '2026-11-30T10:00:00Z', data: { played: ['memory'], 'potions.creatures': ['🐸'] } };
+  await page.locator('.kit-bk-import input').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
+  await page.locator('.kit-bk-no').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.played')), '["clock"]', 'cancel keeps the data');
+  await page.locator('.kit-bk-import input').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
+  const reloaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await reloaded;
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.played')), '["memory"]');
 });
 
 // ---------- the Mellis rule in a representative game ----------

@@ -861,6 +861,24 @@
   // ---------- Seasonal costumes (Kit.season): the twins dress up on every page (app.json "costume": one anchor per twin) ----------
   Kit.season.start();
 
+  // ---------- Backup (Kit.backup): every mellis.* key to a file and back; the families page shows it (for the parents) ----------
+  Kit.backup.start({ more: false, describe: describeBackup });
+  // What a backup file holds, in the families' words, before they import it.
+  function describeBackup(data) {
+    const played = Array.isArray(data.played) ? data.played.length : 0;
+    let prizes = 0;
+    const R = window.MELLIS_REWARDS;
+    if (R) {
+      // The trophy-room readers read the device; for a moment they read the file instead.
+      const get = store.get;
+      store.get = (key, def) => { const v = data[key.slice(STORE.length + 1)]; return v == null ? def : v; };
+      try { R.ids.forEach((id) => { const r = R.read(id); if (r) prizes += r.items.length; }); } finally { store.get = get; }
+    }
+    const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
+    if (R) out.push(t({ ca: `Premis a la sala de trofeus: ${prizes}`, es: `Premios en la sala de trofeos: ${prizes}`, en: `Prizes in the trophy room: ${prizes}` }));
+    return out;
+  }
+
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
     sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,

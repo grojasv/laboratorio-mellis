@@ -33,6 +33,30 @@
     install: L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab'),
   };
 
+  // Backup (Kit.backup, set up in shared/app.js): the kit's section, in this page's words for the parents.
+  Kit.strings({
+    bkTitle: L('Feu-ne una còpia', 'Haced una copia', 'Keep a copy'),
+    bkHint: L(
+      "El progrés, els premis, les fotos i els ajustos del laboratori es desen només en aquest dispositiu. Deseu-ne una còpia en un fitxer de tant en tant, o per passar-la a un altre dispositiu. Les gravacions de la Ràdio Mellis no hi entren.",
+      'El progreso, los premios, las fotos y los ajustes del laboratorio se guardan solo en este dispositivo. Guardad una copia en un archivo de vez en cuando, o para pasarla a otro dispositivo. Las grabaciones de la Radio Mellis no entran.',
+      "The lab's progress, prizes, photos and settings are saved only on this device. Keep a copy in a file now and then, or to move it to another device. Radio Mellis recordings are not included."),
+    bkExport: L('Exporta les dades', 'Exportar los datos', 'Export the data'),
+    bkNever: L("Encara no n'heu desat cap còpia.", 'Aún no habéis guardado ninguna copia.', 'No copy saved yet.'),
+    bkAsk: L("Voleu canviar les dades d'aquest dispositiu per les de la còpia?", '¿Cambiar los datos de este dispositivo por los de la copia?', 'Replace the data on this device with the copy?'),
+    bkCounts: L("A la còpia: {n} dades desades. En aquest dispositiu: {m}, que s'esborren.", 'En la copia: {n} datos guardados. En este dispositivo: {m}, que se borran.', 'In the copy: {n} saved items. On this device: {m}, which are replaced.'),
+    bkReplace: L('Sí, canvia les dades', 'Sí, cambiar los datos', 'Yes, replace the data'),
+  });
+  // The kit's short messages (a copy saved) show in the backup panel, like this page's own "Link copied".
+  Kit.config({
+    toast: (text) => {
+      $('backup-msg').textContent = text;
+      $('backup-msg').hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $('backup-msg').hidden = true; }, 3500);
+    },
+  });
+  let toastTimer = 0;
+
   const IDEA = [
     ['🧒', L(
       'Va néixer per a dues germanes bessones de 7 anys (les Mellis) i el compartim amb qui el vulgui fer servir.',
@@ -115,6 +139,8 @@
     $('install-lead').textContent = M.t(T.installLead);
     $('install-label').textContent = M.t(T.install);
     $('install-help').textContent = M.installHelp();
+    $('backup-title').textContent = Kit.t('bkTitle');
+    if (!$('backup').querySelector('.kit-bk-confirm')) Kit.backup.section($('backup'));
   }
 
   // Install: the browser's own prompt where it has one (Chrome, Android); elsewhere (every iPhone

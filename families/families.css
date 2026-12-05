@@ -50,3 +50,10 @@
 
 /* A seasonal hat on the twins (kit/season.js) rises above their box: room for it under the top bar */
 html[data-season]:not([data-season="summer"]) .intro-twins { margin-top: 34px; }
+
+/* Keep a copy (kit/backup.js draws the section; the lab's buttons and words) */
+/* here --ink is the outline colour (dark in the dark theme), so the kit gets the text colour as its ink */
+.backup-panel { --kit-ink: var(--text); --kit-muted: var(--text); }
+.backup-panel .kit-row { gap: 10px; }
+.backup-panel .btn { cursor: pointer; font-family: inherit; }
+.backup-panel .kit-bk-facts { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
