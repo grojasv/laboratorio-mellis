@@ -265,8 +265,8 @@ await test('languages: Spanish from a Spanish phone', { locale: 'es-ES' }, async
 // ---------- the hub ----------
 await test('hub: footer, mute, a card opens its game, back home without the intro', {}, async (page) => {
   await hub(page);
-  assert.equal((await page.locator('.version #version').innerText()).trim(), `v${VERSION}`, 'the footer shows the version');
-  assert.equal(await page.locator('.version a.rvlabs').getAttribute('href'), 'https://rvlabs.app/');
+  assert.equal((await page.locator('.version .kit-ver-name').innerText()).trim(), `v${VERSION}`, 'the footer shows the version');
+  assert.equal(await page.locator('.version a.kit-lab').getAttribute('href'), 'https://rvlabs.app/');
   assert.equal((await page.locator('#controls .mute').innerText()).trim(), '🔇', 'muted for the test');
   await page.locator('#controls .mute').click();
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.muted')), '0', 'one tap unmutes, saved');
