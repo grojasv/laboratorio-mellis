@@ -1,0 +1,17 @@
+{
+  "id": "laboratorio-mellis",
+  "name": "Laboratorio Mellis",
+  "mascot": "The twins",
+  "title": "Laboratorio Mellis",
+  "short": "Mellis",
+  "pitch": "Learning games for 7-year-olds, hosted by two twin scientists.",
+  "description": "Jocs per aprendre amb les bessones científiques, en català, castellà i anglès.",
+  "langs": ["ca", "es", "en"],
+  "lang": "ca",
+  "colors": { "light": "#ffe9f5", "dark": "#1f1a3d", "theme": "#ffe9f5", "background": "#ffe9f5", "og": "#ff6fb5", "ogInk": "#ffffff", "icon": "#ffb3d9" },
+  "url": "https://grojasv.github.io/laboratorio-mellis/",
+  "repo": "https://github.com/grojasv/laboratorio-mellis",
+  "prefix": "mellis",
+  "birthday": "10-12",
+  "shelf": { "color": "#ffb3d9" }
+}

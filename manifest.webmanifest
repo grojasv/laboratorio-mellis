@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Laboratorio Mellis",
   "short_name": "Mellis",
-  "description": "Jocs per aprendre en català, castellà i anglès — learning games for kids.",
+  "description": "Jocs per aprendre amb les bessones científiques, en català, castellà i anglès.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,7 +10,11 @@
   "background_color": "#ffe9f5",
   "theme_color": "#ffe9f5",
   "lang": "ca",
-  "categories": ["education", "games", "kids"],
+  "categories": [
+    "education",
+    "games",
+    "kids"
+  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
