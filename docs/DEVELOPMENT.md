@@ -8,26 +8,40 @@ Plain HTML/CSS/JS, with no build step.
 
 ```
 index.html          hub
+app.json            what the app is (name, colours, languages, prefix, costume anchors): the source of the head tags, manifest and README header
+kit/                the RV Labs kit, vendored from rvlabs-skeleton (never edit; see below)
 games.js            game catalogue shown on the hub (+ guide texts for families/)
 families/           guide for families
 trophies/           trophy room: every game's rewards on shelves
 shared/rewards.js   reads each game's saved rewards (hub rings + trophy room)
 news.js             kid-friendly news (hub 🎁 button)
 CHANGELOG.md        technical changelog (SemVer)
-shared/app.js       language, sounds, mascots, confetti, Mellis rule, hosts (data-host), fly, store / pick / shuffle helpers (window.Mellis)
+shared/app.js       the kit set up for the lab, language, sounds, mascots, confetti, Mellis rule, hosts (data-host), fly, store / pick / shuffle helpers (window.Mellis)
 shared/styles.css   colours (light and dark tokens), flags, mascots
 shared/game.css     top bar, level picker, win screen for game pages
 games/<id>/         one folder per game
 learn/<unit>/       one folder per Aprenem unit (catalogue: MELLIS_LEARN in games.js)
 icons/              app icons: icon.svg (favicon, one twin's head), PNG fallbacks, og.png (link preview)
-docs/               these pages, plus mascot.svg and phones.png for the README
+docs/               these pages, PHONE-CHECK.md (what only a real phone can confirm), plus mascot.svg and phones.png for the README
 scripts/            dev tooling (Node + Chrome): validate, tests, icons, a static server
 SPEC.md             the plan, decisions and data formats
 ```
 
+## The RV Labs kit
+
+The behaviours every RV Labs app shares live in `kit/` (global `Kit`), vendored from the `rvlabs-skeleton` repo and checked by `kit/tools/check.mjs` against `kit/MANIFEST.json`: never edit it here. To take a new kit version, run `node scripts/sync.mjs <path to this repo>` from the skeleton, add any new file to `PRECACHE`, and run `npm test`. Every page that loads `shared/app.js` first loads `kit/kit.css` and `kit/core.js`, `update.js`, `install.js`, `i18n.js`, `footer.js`, `backup.js`, `season.js` and `secrets.js`; the hub also loads `kit/intro.js` in its `<head>`.
+
+`shared/app.js` sets the kit up (`Kit.config` with the `mellis` prefix) and keeps `window.Mellis` as the games' one entry point: `M.t`, `M.setLang` and the flags run on `Kit.i18n` (the language is still saved as the plain string `mellis.lang`), `M.busy`, `M.install`, `M.installHelp` and `M.standalone` on `Kit.update` and `Kit.install`. The kids' What's new stays the lab's own (`news.js`, read aloud, with play buttons and NEW! stickers), and so does the families page.
+
+`app.json` describes the app. `node kit/tools/app-json.mjs --write` rewrites the marked parts of `index.html`'s head, `manifest.webmanifest` and the README header from it; `npm test` fails if they disagree.
+
+- **Costumes** (`Kit.season`): from 1 December to 6 January the twins wear Santa hats, and other dates have their own: the lab's birthday (12 October, the first release; `birthday` in `app.json`), New Year, Sant Jordi, Halloween and summer (see the top of `kit/season.js`). Each twin is one anchor in `app.json` → `costume` (`.kid:not(.kid-b)` and `.kid-b`, with per-season tweaks), and every `svg.mascots` on any page is dressed, including ones drawn later. `?season=halloween` (or `none`) in the URL forces one. `npm run costumes` writes `costumes.png`, every season on every pose: look at it, light and dark, after any change to the twins.
+- **Backup** (`Kit.backup`): on the families page only, out of the girls' way. The file holds every `mellis.` key (settings, games played, news seen, every game's progress and collection, the craft board's photos); the import shows what the file holds (games played, trophy-room prizes) and asks before replacing. Ràdio Mellis recordings live in IndexedDB and are not included (the panel says so).
+- **Secrets** (`Kit.secrets`, hub only): five quick taps on the twins say a secret line (CA/ES/EN, in the twins' voice); the Konami code, or a long press on the version line, rains cheering twins in this season's costume. Every tap still makes a face, and the twins' own many-taps party stays. Never on a game or lesson page (busy).
+
 ## Installable app
 
-It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Android/Chrome the hub shows an "Install" button when the browser can prompt. The families page (`families/`, for the parents) has an *Install it as an app* section: its button opens the browser's prompt where there is one, and elsewhere shows the steps by hand, the iPhone ones on an iPhone or iPad (Share → *Add to Home Screen*) and the browser-menu ones everywhere else (`M.installHelp()` in `shared/app.js`).
+It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Android/Chrome the hub shows an "Install" button when the browser can prompt. The families page (`families/`, for the parents) has an *Install it as an app* section: its button opens the browser's prompt where there is one, and elsewhere shows the steps by hand, the iPhone ones on an iPhone or iPad (Share → *Add to Home Screen*) and the browser-menu ones everywhere else (`M.installHelp()`, on `Kit.install`). Its wording is the lab's own, set with `Kit.strings` in `shared/app.js`.
 
 `sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The app checks for a new version whenever it comes back to the screen; when a new version takes over, the page reloads once, but never while it is busy: a game or lesson page counts as busy the whole time it is open (it never reloads mid-play and gets the new code on the next page open), and `M.busy(true)` … `M.busy(false)` lets any page say so itself. Only the very first install (a page that loaded with no worker) is not a reason to reload: a release during that first session still reloads the hub. The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
 
@@ -43,9 +57,9 @@ It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Andr
 
 The hub (`index.html`) opens with a short intro: the twins drop into the lab, bubbles fizz and the name pops in, about 2 seconds in all. A tap anywhere skips it, and the hub's cards drop in as it fades.
 
-- It plays once per app open: a small script in the `<head>` checks the `sessionStorage` key `laboratorio-mellis.intro` before the first paint and adds `intro-on` to `<html>`, which hides the hub until the intro layer is on screen. A 3-second safety timer removes that class whatever happens.
-- It never plays with *reduce motion* on (the app has no other calm setting). `?intro` in the URL forces it, for testing and screenshots.
-- After it ends, the layer fades out with `pointer-events: none` and is removed, so it never blocks the hub.
+- It plays once per app open: `kit/intro.js` in the `<head>` checks the `sessionStorage` key `laboratorio-mellis.intro` before the first paint and adds `intro-on` to `<html>`, which hides the hub until the intro layer is on screen. A 3-second safety timer removes that class whatever happens. `Kit.intro.play` shows the lab's own intro layer.
+- It never plays with *reduce motion* on (the app has no other calm setting), not even with `?intro` in the URL, which otherwise forces it for testing and screenshots.
+- After it ends, the layer fades out with `pointer-events: none` and is removed, so it never blocks the hub. The tap that skips it is swallowed, so it never opens the card underneath.
 - Games never show it: it lives only in `index.html`.
 
 ## Releasing
@@ -68,7 +82,9 @@ The app is served by GitHub Pages from `main`. The link preview (`icons/og.png`,
 
 Dev tooling only: Node and Google Chrome, with `playwright-core` as the one dev dependency (`npm install` once). The app itself has no dependencies.
 
-- `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `scripts/test.mjs` (the puppet units' scene makers, run without a page) and `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families (with the install help) and trophies at 320×568, 375×667 and 390×844, offline and updates with the real service worker, also during the first session). It covers a few representative games, not all of them: check the others by hand at both sizes after a change.
+- `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `kit/tools/check.mjs` (the kit matches its manifest), `kit/tools/app-json.mjs` (app.json and what follows it agree), `scripts/test.mjs` (the puppet units' scene makers, run without a page), `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the costumes, the secrets, the backup round trip with realistic data, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families (with the install help) and trophies at 320×568, 375×667 and 390×844, offline and updates with the real service worker, also during the first session) and `scripts/test-phone.mjs` (an emulated iPhone and Android phone, touch only: every game and lesson by tap, install help per phone, safe-area insets, installed mode, sideways, a 125% system font, updates and offline). It covers a few representative games in depth, not all of them: check the others by hand at both sizes after a change. What only a real phone can confirm is in `docs/PHONE-CHECK.md`.
+- `ONLY=<words> node scripts/test-browser.mjs` (or `test-phone.mjs`) runs only the tests whose name has those words.
+- `node scripts/test-phone.mjs --live https://grojasv.github.io/laboratorio-mellis/` is the smoke check after a release: loads on both phones with no errors, the service worker serves the new version's cache, the kit is there.
 
 ## Run locally
 

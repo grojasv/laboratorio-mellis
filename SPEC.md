@@ -1,6 +1,6 @@
 # Laboratorio Mellis: spec
 
-What the app is today, written from the code (v1.40.0). The project rules for every change are in `CLAUDE.md`; how it is
+What the app is today, written from the code (v1.42.0). The project rules for every change are in `CLAUDE.md`; how it is
 built, released and tested is in `docs/DEVELOPMENT.md`; every game and lesson is described in `docs/GAMES.md`.
 The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md`); where this app differs, this page says so.
 
@@ -22,13 +22,14 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 | The Mellis rule | 3 hearts per round; a wrong answer breaks one, says "oh oh" and pauses 2 s, with no hint; the 2nd miss on the same question shows the answer; hearts left = stars, ⭐⭐⭐ = a golden reward; 0 hearts = the round restarts with new questions. Shared as `Mellis.round()`. Exceptions: Memory-style games, social-emotional stories, creative and family activities (see `CLAUDE.md`). |
 | Small phones | Every flow works at 320×568 and 390×844; the main action is on screen without scrolling; no sideways scroll. |
 | Sound | Effects and music made in the browser, every line read aloud by the phone's voice (Catalan falls back to a Spanish voice where needed). One mute for all, plus a music switch. |
-| Look | Light only: pastel lab, Fredoka from Google Fonts, ink outlines. Motion is skipped with *reduce motion*. |
+| Look | Pastel lab, light and dark (follows the device), Fredoka from Google Fonts, ink outlines. The twins wear seasonal costumes (`Kit.season`: Santa hats from 1 December to 6 January, and more). Motion is skipped with *reduce motion*. |
 | Offline | A service worker caches every file of every game (`PRECACHE`), so the whole lab works offline after the first visit. |
 | Releases | One version in `shared/app.js`, `CHANGELOG.md` and the cache name `laboratorio-mellis-<version>`; kid news in `news.js` only when the girls would notice. |
+| Shared kit | The RV Labs kit (`kit/`, vendored from `rvlabs-skeleton`, never edited here) runs languages, updates, install, the intro decision, the hub's version line, costumes, backup and secrets. `app.json` describes the app and is the source of the head tags, manifest and README header. The kids' What's new stays the lab's own. |
 
 ## Screens
 - **Hub** (`index.html`): the intro (the twins drop into the lab, about 2 s, once per app open), the twins with a speech
-  bubble (tap for jokes and facts; tap the twins for faces, many taps start a party), the 🎁 news banner when there is news,
+  bubble (tap for jokes and facts; tap the twins for faces, five quick taps tell a secret, many taps start a party; the Konami code or a long press on the version rains twins), the 🎁 news banner when there is news,
   the trophy-room door, the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
   per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
   A tapped card grows to fill the screen, then its game opens.
@@ -38,7 +39,8 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   Ràdio Mellis. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
-- **Per a famílies** (`families/`): what the lab is, every game with its guide text, tips, share.
+- **Per a famílies** (`families/`): what the lab is, install it as an app, a backup of everything saved on this device (save a
+  copy to a file, restore it here or on another phone), every game with its guide text, tips, share.
 - **Sala de trofeus** (`trophies/`): every game's collection on shelves, read by `shared/rewards.js`.
 - **What's new**: a pop-up on the hub with the kid news, read aloud.
 
@@ -72,7 +74,8 @@ window.MELLIS_NEWS = [{                     // oldest first; id keeps increasing
 - Every text is `{ ca, es, en }`, usually built with `L(ca, es, en)`.
 
 ### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
-The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays.
+The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays (`prefix` in `app.json`).
+A backup (families page) holds every `mellis.` key except `mellis.backupAt`; Ràdio Mellis recordings (IndexedDB) are not in it.
 
 | Key | What |
 |---|---|
@@ -81,11 +84,12 @@ The prefix predates the RV Labs standard (`<repo>.`); moving it would need a mig
 | `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
+| `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `laboratorio-mellis.intro` (sessionStorage) | the intro has played in this app open |
 
 ## Shell
 Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose:
-no toast, no in-app changelog, the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
+no toast on the children's screens (the families page shows the backup's messages in its own panel), no in-app changelog (the kids' What's new instead), the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
 and the service worker keeps its 3-second network timeout and cache-first images (for slow school and home networks).
 Dark theme: follows `prefers-color-scheme`, as in the skeleton; paper-like elements keep light paper and dark ink, and right/wrong feedback keeps its green and red.
 Updates: the app checks for a new version whenever it comes back to the screen; the hub reloads once to show it (also during the first session after the install), games and lessons never reload mid-play (`M.busy()`).

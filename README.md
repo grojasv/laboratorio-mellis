@@ -20,7 +20,8 @@
 - **Guessing never pays.** Three hearts per round, the second miss shows the answer, and hearts left become stars.
 - **Catalan, Spanish and English.** Every screen in all three, read aloud by the phone's voice.
 - **A trophy room** keeps every creature, sticker and badge she collects.
-- **Works offline** as an app on the phone, with a short guide for families.
+- **Works offline** as an app on the phone, with a short guide for families and a backup of everything she has saved.
+- **The twins dress up** for Christmas, Halloween, Sant Jordi and more, and they keep a secret or two.
 
 ## Run it locally
 
