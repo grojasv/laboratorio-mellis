@@ -23,9 +23,15 @@ let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
 const browser = await chromium.launch({ channel: 'chrome' });
 
-// The twins, drawn by the app's own code (about:blank, so no service worker and nothing saved).
-const page = await browser.newPage();
-await page.setContent('<!doctype html><html><body></body></html>');
+// The twins, drawn by the app's own code, on an empty page of a made-up origin: nothing else is served there, so no app.json
+// (the twins wear no seasonal costume: the icons stay the same all year), no service worker, and nothing saved in the app's storage.
+// shared/app.js configures the RV Labs kit as it loads, so the kit's scripts go first (core.js leads). (The kit cannot load on
+// about:blank: it works out the app's address from the page's.)
+const ctx = await browser.newContext({ serviceWorkers: 'block' });
+await ctx.route('**/*', (r) => (new URL(r.request().url()).pathname === '/' ? r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }) : r.fulfill({ status: 404, body: '' })));
+const page = await ctx.newPage();
+await page.goto('http://icons.invalid/');
+for (const f of ['core', 'update', 'install', 'i18n', 'footer', 'backup', 'season', 'secrets']) await page.addScriptTag({ content: readFileSync(join(root, `kit/${f}.js`), 'utf8') });
 await page.addScriptTag({ content: readFileSync(join(root, 'shared/app.js'), 'utf8') });
 const twins = await page.evaluate(() => ({ wave: window.Mellis.mascotsSVG('wave'), cheer: window.Mellis.mascotsSVG('cheer') }));
 await page.close();

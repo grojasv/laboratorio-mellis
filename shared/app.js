@@ -1,14 +1,21 @@
 // Shared helpers for the hub and every game: language, sound, mascots.
 // Classic script (no modules) so pages also work when opened straight from disk.
+// The shared RV Labs parts come from the kit (kit/, vendored from rvlabs-skeleton: never edit it here): every page that
+// loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
+// once for every page and keeps the lab's own parts.
 (function () {
   const VERSION = '1.41.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  // The names below come from app.json (node kit/tools/app-json.mjs checks them).
+  const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
+  const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
+  const NAME = 'Laboratorio Mellis';
   const LANGS = ['ca', 'es', 'en'];
-  const LANG_KEY = 'mellis.lang';
   const MUTE_KEY = 'mellis.muted';
   const gameMatch = location.pathname.match(/\/(?:games|learn)\/([^/]+)\//);
   const gameId = gameMatch ? gameMatch[1] : '';
   // "Reduce motion" on the device: no flying things, no confetti, no buzz
   const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
 
   function load(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -16,7 +23,7 @@
   function save(key, value) {
     try { localStorage.setItem(key, value); } catch (e) { /* private mode: ignore */ }
   }
-  // JSON storage for the games; never throws.
+  // JSON storage for the games, with full keys ('mellis.played'); never throws.
   // store.get(key, def) -> saved value, or def when missing/broken; store.set(key, value) -> true when saved
   const store = {
     get(key, def) {
@@ -27,26 +34,13 @@
     },
   };
 
-  // ---------- Language ----------
-  function guessLang() {
-    const nav = (navigator.language || '').slice(0, 2);
-    return LANGS.includes(nav) ? nav : 'ca';
-  }
-  let lang = LANGS.includes(load(LANG_KEY)) ? load(LANG_KEY) : guessLang();
-  const langListeners = [];
-
-  function setLang(next) {
-    if (!LANGS.includes(next)) return;
-    lang = next;
-    save(LANG_KEY, next);
-    document.documentElement.lang = next;
-    langListeners.forEach((fn) => fn(next));
-  }
-
+  // ---------- Language (Kit.i18n: the saved choice, else the phone's language, else Catalan) ----------
+  // 'mellis.lang' keeps its plain-string value ('ca'), as before the kit: the kit reads it as it is and writes it the same way.
+  const kitStore = Kit.store(STORE);
+  const L = Kit.i18n({ langs: LANGS, store: { get: (k, d) => kitStore.get(k, d), set: (k, v) => save(`${STORE}.${k}`, v) } });
+  const setLang = (next) => L.set(next);
   // t({ca:'…', es:'…', en:'…'}) -> string in the current language
-  function t(texts) {
-    return texts[lang] || texts.ca || texts.en;
-  }
+  const t = (texts) => L.t(texts);
 
   // ---------- Sound (synthesized, no files) ----------
   let ctx = null;
@@ -468,17 +462,14 @@
 
     const mute = el.querySelector('.mute');
     function refresh() {
-      el.querySelectorAll('.flag').forEach((b) =>
-        b.classList.toggle('active', b.dataset.lang === lang));
       mute.textContent = muted ? '🔇' : '🔊';
     }
+    L.switcher(el); // a tap on a flag switches the language; the current one gets the class `active`
     el.addEventListener('click', (e) => {
-      const flag = e.target.closest('.flag');
-      if (flag) { setLang(flag.dataset.lang); sounds.pop(); }
+      if (e.target.closest('.flag')) sounds.pop();
       if (e.target.closest('.mute')) { setMuted(!muted); sounds.pop(); }
       refresh();
     });
-    langListeners.push(refresh);
     refresh();
   }
 
@@ -649,7 +640,7 @@
       sounds.ohoh();
       buzz([30, 50, 30]);
       hostsDo('m-oops', 700);
-      speak(t(RULE_TEXT.ohoh).replace(/[¡!]/g, ''), lang);
+      speak(t(RULE_TEXT.ohoh).replace(/[¡!]/g, ''), L.lang);
       return new Promise((resolve) => {
         setTimeout(() => {
           oh.hidden = true;
@@ -667,7 +658,7 @@
       layer.querySelector('.out-btn span').textContent = t(RULE_TEXT.again);
       out.hidden = false;
       sounds.boing();
-      speak(t(RULE_TEXT.out).replace(/[¡!]/g, ''), lang);
+      speak(t(RULE_TEXT.out).replace(/[¡!]/g, ''), L.lang);
       layer.querySelector('.out-btn').onclick = () => {
         sounds.pop();
         out.hidden = true;
@@ -849,67 +840,28 @@
     store.set('mellis.recent', [gameMatch[1], ...recent.filter((id) => id !== gameMatch[1])].slice(0, 6));
   }
 
-  // ---------- Installable web app (offline + home-screen icon) ----------
-  // When a new version takes over, the page reloads once to run the new code, but never while
-  // she is busy: a game or lesson page counts as busy the whole time it is open (it gets the new
-  // code on the next page open, pages are fetched network-first). M.busy(true/false) lets a page
-  // say so itself; when it turns free with a new version waiting, it reloads then.
-  let busy = !!gameMatch, reloadPending = false;
-  function setBusy(b) {
-    busy = !!b;
-    if (!busy && reloadPending) location.reload();
-  }
-  const appScript = document.currentScript;
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && appScript) {
-    let hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register(new URL('../sw.js', appScript.src)).then((reg) => {
-      // Installed apps are often resumed from memory without a new page load, so look
-      // for a new version every time the app comes back to the screen.
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') reg.update().catch(() => { /* offline */ });
-      });
-    }).catch(() => { /* ignore */ });
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // The first install claims a page that was running without a worker: same code, no reload.
-      // Only that first change is skipped: a release that comes out while this page is still open
-      // (even in the very first session) must reload it too.
-      if (!hadController) { hadController = true; return; }
-      if (reloadPending) return;
-      reloadPending = true;
-      if (!busy) location.reload();
-    });
-  }
-  // Chrome/Android offer an install prompt we can trigger from our own button.
-  let installEvent = null;
-  const installListeners = [];
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    installEvent = e;
-    installListeners.forEach((fn) => fn(true));
-  });
-  window.addEventListener('appinstalled', () => { installEvent = null; installListeners.forEach((fn) => fn(false)); });
-  function onInstallable(fn) { installListeners.push(fn); fn(!!installEvent); }
-  // Where the browser cannot prompt (every iPhone browser, Firefox…), the families page shows how to
-  // do it by hand: the iPhone steps on an iPhone or iPad, the browser-menu steps everywhere else.
-  const INSTALL_HELP = {
+  // ---------- Updates (Kit.update): check on return, reload once when a new version takes over, never while busy ----------
+  // A game or lesson page counts as busy the whole time it is open (it gets the new code on the next page open, pages are
+  // fetched network-first). M.busy(true/false) lets any page say so itself; when it turns free with a new version waiting,
+  // it reloads then. Only the very first install is not a reason to reload.
+  Kit.update.start();
+  if (gameMatch) Kit.update.busy(true, 'page');
+  const setBusy = (b) => Kit.update.busy(!!b, 'app');
+
+  // ---------- Install (Kit.install): the browser's prompt where it has one ----------
+  // Where the browser cannot prompt (every iPhone browser, Firefox…), the families page shows how to do it by hand:
+  // the iPhone steps on an iPhone or iPad, the browser-menu steps everywhere else. The lab's own wording, for the parents.
+  Kit.strings({
+    install: { ca: "Instal·la el laboratori", es: 'Instala el laboratorio', en: 'Install the lab' },
     installIOS: { ca: "A l'iPhone o l'iPad: toqueu Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' },
     installOther: { ca: "Obriu el menú del navegador (⋮) i trieu «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».", es: 'Abrid el menú del navegador (⋮) y elegid «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
-  };
-  const standalone = () => !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const installHelp = () => t(INSTALL_HELP[isIOS() ? 'installIOS' : 'installOther']);
-  async function install() {
-    if (!installEvent) return;
-    installEvent.prompt();
-    await installEvent.userChoice;
-    installEvent = null;
-    installListeners.forEach((fn) => fn(false));
-  }
+  });
+  function onInstallable(fn) { Kit.install.onChange(fn); fn(Kit.install.can()); }
 
   window.Mellis = {
-    VERSION, LANGS, get lang() { return lang; }, setLang, t, onLang: (fn) => langListeners.push(fn),
+    VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
     sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
-    onInstallable, install, installHelp, standalone, round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
+    onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
-  document.documentElement.lang = lang;
+  document.documentElement.lang = L.lang;
 })();
