@@ -283,3 +283,7 @@ button:active { transform: scale(.92); }
   body .round-btn, body .music-btn { background: #f1ecff; color: var(--on-light); }
   .stars .off { filter: grayscale(1) brightness(1.6); opacity: .35; }
 }
+
+/* Seasonal costumes (kit/season.js, app.json "costume"): a hat or a rose that sticks out of the twins' box never takes a tap
+   meant for what is under it (a flag, a button) */
+.kit-costume { pointer-events: none; }

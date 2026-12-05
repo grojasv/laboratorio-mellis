@@ -6,12 +6,99 @@
   "short": "Mellis",
   "pitch": "Learning games for 7-year-olds, hosted by two twin scientists.",
   "description": "Jocs per aprendre amb les bessones científiques, en català, castellà i anglès.",
-  "langs": ["ca", "es", "en"],
+  "langs": [
+    "ca",
+    "es",
+    "en"
+  ],
   "lang": "ca",
-  "colors": { "light": "#ffe9f5", "dark": "#1f1a3d", "theme": "#ffe9f5", "background": "#ffe9f5", "og": "#ff6fb5", "ogInk": "#ffffff", "icon": "#ffb3d9" },
+  "colors": {
+    "light": "#ffe9f5",
+    "dark": "#1f1a3d",
+    "theme": "#ffe9f5",
+    "background": "#ffe9f5",
+    "og": "#ff6fb5",
+    "ogInk": "#ffffff",
+    "icon": "#ffb3d9"
+  },
   "url": "https://grojasv.github.io/laboratorio-mellis/",
   "repo": "https://github.com/grojasv/laboratorio-mellis",
   "prefix": "mellis",
   "birthday": "10-12",
-  "shelf": { "color": "#ffb3d9" }
+  "shelf": {
+    "color": "#ffb3d9"
+  },
+  "costume": [
+    {
+      "into": ".kid:not(.kid-b)",
+      "ink": "#3a3a5c",
+      "stroke": 3,
+      "head": {
+        "x": 100,
+        "y": 44,
+        "w": 74,
+        "tilt": -6
+      },
+      "eyes": {
+        "x": 100,
+        "y": 92,
+        "w": 46
+      },
+      "targets": "svg.mascots",
+      "preview": {
+        "scripts": [
+          "shared/app.js"
+        ],
+        "svg": "Mellis.mascotsSVG(pose)",
+        "poses": [
+          "wave",
+          "cheer",
+          "oops"
+        ],
+        "css": ".mascots .arm-o{fill:none;stroke:#3a3a5c;stroke-width:20;stroke-linecap:round}.mascots .arm{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round}"
+      },
+      "seasons": {
+        "halloween": {
+          "head": {
+            "w": 62,
+            "tilt": -8
+          }
+        },
+        "santjordi": {
+          "head": {
+            "tilt": -24
+          }
+        }
+      }
+    },
+    {
+      "into": ".kid-b",
+      "ink": "#3a3a5c",
+      "stroke": 3,
+      "head": {
+        "x": 180,
+        "y": 44,
+        "w": 74,
+        "tilt": 6
+      },
+      "eyes": {
+        "x": 180,
+        "y": 92,
+        "w": 46
+      },
+      "seasons": {
+        "halloween": {
+          "head": {
+            "w": 62,
+            "tilt": 8
+          }
+        },
+        "santjordi": {
+          "head": {
+            "tilt": 10
+          }
+        }
+      }
+    }
+  ]
 }

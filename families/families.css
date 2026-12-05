@@ -47,3 +47,6 @@
   margin: 12px 0 0; padding: 10px 12px; border-radius: 16px;
   background: var(--cream); border: 2px dashed var(--purple); font-weight: 600;
 }
+
+/* A seasonal hat on the twins (kit/season.js) rises above their box: room for it under the top bar */
+html[data-season]:not([data-season="summer"]) .intro-twins { margin-top: 34px; }

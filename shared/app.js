@@ -858,6 +858,9 @@
   });
   function onInstallable(fn) { Kit.install.onChange(fn); fn(Kit.install.can()); }
 
+  // ---------- Seasonal costumes (Kit.season): the twins dress up on every page (app.json "costume": one anchor per twin) ----------
+  Kit.season.start();
+
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
     sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
