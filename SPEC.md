@@ -1,6 +1,6 @@
 # Laboratorio Mellis: spec
 
-What the app is today, written from the code (v1.42.0). The project rules for every change are in `CLAUDE.md`; how it is
+What the app is today, written from the code (v1.43.0). The project rules for every change are in `CLAUDE.md`; how it is
 built, released and tested is in `docs/DEVELOPMENT.md`; every game and lesson is described in `docs/GAMES.md`.
 The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md`); where this app differs, this page says so.
 
@@ -75,7 +75,7 @@ window.MELLIS_NEWS = [{                     // oldest first; id keeps increasing
 
 ### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
 The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays (`prefix` in `app.json`).
-A backup (families page) holds every `mellis.` key except `mellis.backupAt`; Ràdio Mellis recordings (IndexedDB) are not in it.
+A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and in `extra.radio` the Ràdio Mellis shows (IndexedDB `mellis-radio`), newest first, up to 20 MB of audio (base64).
 
 | Key | What |
 |---|---|

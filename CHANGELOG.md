@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.43.0] — 2026-12-05
+### Added
+- **Ràdio Mellis shows in the backup:** the families page's copy now holds the Ràdio Mellis shows too (they live in IndexedDB, not with the rest), newest first, up to 20 MB of audio; an older show past that limit stays out. Putting a copy back replaces the shows on the device in one go; a copy from before 1.43.0 leaves them as they are. Before replacing, the copy says how many shows it holds.
+### Changed
+- **RV Labs kit 1.2.0** (was 1.0.0), and the lab's own workarounds for what the kit now does are gone: the twins' five quick taps are counted by the kit (no tap counter of the lab's own), the intro uses the kit's `kit-intro` class and hide rule (no `intro-on`), the kit swallows the tap that skips the intro, the families page leaves the room the kit measures for a seasonal hat (`--kit-hat-room-px`, instead of a fixed 34 px), and the backup's line about what a copy replaces is in plain words. `kit/speech.js` comes with the kit but the lab does not use it.
+- Three What's new entries read aloud are shorter (12 words at most).
+### Fixed
+- **The hub never grows wider than the phone** whatever the font (a wider fallback before Fredoka arrives, or another system's): the greeting bubble gives way to the twins and breaks only a word too long for it. The same for the two tabs of Contes en veu alta at 320 px.
+- Service worker cache `laboratorio-mellis-1.43.0`.
+
 ## [1.42.0] — 2026-12-05
 ### Added
 - **Costumes for the twins:** they dress up for the time of year, both of them, on every page where they appear: Santa hats from 1 December to 6 January, a witch hat at Halloween, a rose for Sant Jordi, a party hat on New Year's Day and on the lab's birthday (12 October), sunglasses in July and August. `?season=none` in the URL turns them off for one visit.

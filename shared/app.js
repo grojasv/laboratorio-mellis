@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.42.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.43.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -862,9 +862,79 @@
   Kit.season.start();
 
   // ---------- Backup (Kit.backup): every mellis.* key to a file and back; the families page shows it (for the parents) ----------
-  Kit.backup.start({ more: false, describe: describeBackup });
+  // The Ràdio Mellis shows (IndexedDB) travel in the same file, as `extra.radio`.
+  Kit.backup.start({ more: false, describe: describeBackup, collect: collectRadio, restore: restoreRadio, counts: backupCounts });
+  // What the copy replaces, in the families' words (they are addressed as a group on the families page).
+  function backupCounts(incoming, current) {
+    return t(current
+      ? { ca: "El que hi ha ara en aquest dispositiu s'esborra i es queda el de la còpia.", es: 'Lo que hay ahora en este dispositivo se borra y se queda lo de la copia.', en: 'What is on this device now is wiped and the copy takes its place.' }
+      : { ca: 'Aquest dispositiu encara no té res desat: es queda el de la còpia.', es: 'Este dispositivo aún no tiene nada guardado: se queda lo de la copia.', en: 'Nothing is saved on this device yet: the copy goes in as it is.' });
+  }
+
+  // Ràdio Mellis keeps its last shows (MAX_SHOWS = 5 in games/radio/radio.js) in IndexedDB 'mellis-radio', store 'shows':
+  // { id, date, storyId, lang, readers, parts, takes: [Blob | null] }. A backup holds the newest shows whose recordings
+  // add up to at most RADIO_MAX_BYTES (a few minutes of voice is a few MB; an older show past the limit stays out),
+  // the audio as base64. A restore puts them back in one transaction (all or nothing, so trying again is safe).
+  const RADIO_MAX_BYTES = 20 * 1024 * 1024;
+  function radioDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('mellis-radio', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('shows', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  const blobToData = (b) => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res({ type: b.type, base64: String(fr.result).slice(String(fr.result).indexOf(',') + 1) });
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(b);
+  });
+  const dataToBlob = ({ type, base64 }) => {
+    const bin = atob(base64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type });
+  };
+  async function collectRadio() {
+    // radio: null = the recordings could not be read (no IndexedDB here): a restore of this file leaves them alone
+    if (!window.indexedDB) return { radio: null };
+    let shows;
+    try {
+      const d = await radioDB();
+      shows = await new Promise((res, rej) => { const r = d.transaction('shows').objectStore('shows').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      d.close();
+    } catch (e) { return { radio: null }; }
+    shows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const radio = [];
+    let bytes = 0;
+    for (const sh of shows) {
+      const takes = Array.isArray(sh.takes) ? sh.takes : [];
+      const size = takes.reduce((n, b) => n + (b instanceof Blob ? b.size : 0), 0);
+      if (bytes + size > RADIO_MAX_BYTES) continue;
+      bytes += size;
+      radio.push({ ...sh, takes: await Promise.all(takes.map((b) => (b instanceof Blob ? blobToData(b) : null))) });
+    }
+    return { radio, left: shows.length - radio.length };
+  }
+  async function restoreRadio(extra) {
+    const list = extra && Array.isArray(extra.radio) ? extra.radio : null;
+    if (!list || !window.indexedDB) return; // an older copy (or one made where the recordings could not be read): they stay as they are
+    const shows = list.map((sh) => ({ ...sh, takes: (sh.takes || []).map((x) => (x && x.base64 != null ? dataToBlob(x) : null)) }));
+    const d = await radioDB();
+    try {
+      await new Promise((res, rej) => {
+        const tx = d.transaction('shows', 'readwrite'), st = tx.objectStore('shows');
+        st.clear();
+        shows.forEach((sh) => st.put(sh));
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+        tx.onabort = () => rej(tx.error || new Error('aborted'));
+      });
+    } finally { d.close(); }
+  }
+
   // What a backup file holds, in the families' words, before they import it.
-  function describeBackup(data) {
+  function describeBackup(data, file) {
     const played = Array.isArray(data.played) ? data.played.length : 0;
     let prizes = 0;
     const R = window.MELLIS_REWARDS;
@@ -876,6 +946,8 @@
     }
     const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
     if (R) out.push(t({ ca: `Premis a la sala de trofeus: ${prizes}`, es: `Premios en la sala de trofeos: ${prizes}`, en: `Prizes in the trophy room: ${prizes}` }));
+    const radio = file && file.extra && Array.isArray(file.extra.radio) ? file.extra.radio.length : null;
+    if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de la Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
     return out;
   }
 

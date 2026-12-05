@@ -68,7 +68,7 @@ async function test(name, phone, { sw = false, standalone = false, offlineFonts 
 }
 
 // ---------- helpers ----------
-const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('intro-on') && !document.querySelector('.intro'), null, { timeout: 6000 });
+const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 6000 });
 async function hub(page) {
   await page.goto(URL_);
   await page.locator('#shelves .game').first().waitFor({ state: 'attached' });

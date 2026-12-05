@@ -21,6 +21,10 @@ body.library {
   opacity: .55;
 }
 .tab.on { opacity: 1; background: var(--yellow); box-shadow: var(--shadow); }
+/* the twins and both tabs share one row: the tabs give way (smaller, then wrapping) rather than push the page wider,
+   whatever the font */
+.tab { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 360px) { .tabs { gap: 8px; } .tab { padding: 8px 12px; font-size: 1.1rem; } }
 
 .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr)); gap: 16px; }
 .book {

@@ -49,7 +49,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); } } catch (e) { /* ignore */ }
     requestAnimationFrame(() => {
       const top = document.querySelector('.topbar');
-      const covered = document.documentElement.classList.contains('intro-on') || !!document.querySelector('.intro');
+      const covered = document.documentElement.classList.contains('kit-intro') || !!document.querySelector('.intro');
       window.__firstFrame = { covered, hubShown: !!top && getComputedStyle(top).visibility !== 'hidden' && !document.querySelector('.intro') };
     });
   });
@@ -66,7 +66,7 @@ const playing = (page) => page.evaluate(() => !!document.querySelector('.intro:n
 async function hub(page, url = URL_) { // open the hub and wait until the intro (if any) is over
   await page.goto(url);
   await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-  await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on') && !document.querySelector('.intro'), null, { timeout: 4000 });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 4000 });
 }
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
 async function fits(page, selectors, where) {
@@ -214,12 +214,12 @@ await test('intro: never on a game page, even the first one opened', {}, async (
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('.level').first().waitFor();
   assert.equal(await page.locator('.intro').count(), 0, 'no intro outside the hub');
-  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))));
+  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('kit-intro'))));
 });
 await test('reduced motion: no intro, not even with ?intro (the RV Labs rule: reduce motion wins)', { motion: 'reduce' }, async (page) => {
   await page.goto(URL_);
   await page.locator('#shelves .game').first().waitFor();
-  assert.ok(!(await page.locator('.intro').count()) && !(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))), 'no intro with reduced motion');
+  assert.ok(!(await page.locator('.intro').count()) && !(await page.evaluate(() => document.documentElement.classList.contains('kit-intro'))), 'no intro with reduced motion');
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(`${URL_}?intro`);
   await page.locator('#shelves .game').first().waitFor();
@@ -368,9 +368,24 @@ const SAVED = {
   'mellis.crafts.board': JSON.stringify([{ img: PHOTO, at: '2026-12-01' }]),
 };
 const snapshot = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mellis.') && k !== 'mellis.backupAt').sort().map((k) => [k, localStorage.getItem(k)])));
-await test('backup: export, wipe, import: every key comes back as it was; another app\'s file is refused', { locale: 'es-ES' }, async (page) => {
+// Ràdio Mellis shows live in IndexedDB ('mellis-radio' → 'shows'), the audio as Blobs: put one there, or read them back.
+const radioDo = (page, put) => page.evaluate((put) => new Promise((res, rej) => {
+  const r = indexedDB.open('mellis-radio', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('shows', { keyPath: 'id' });
+  r.onerror = () => rej(r.error);
+  r.onsuccess = () => {
+    const d = r.result, tx = d.transaction('shows', 'readwrite'), st = tx.objectStore('shows');
+    if (put === 'clear') st.clear();
+    else if (put) st.put({ id: 's1', date: '2026-12-01T10:00:00.000Z', storyId: 'x', lang: 'ca', readers: ['m1'], parts: { a: 'm1' }, takes: [new Blob([new Uint8Array([1, 2, 3, 250, 0, 7])], { type: 'audio/webm' }), null] });
+    const all = st.getAll();
+    tx.oncomplete = async () => { d.close(); res(await Promise.all(all.result.map(async (sh) => ({ id: sh.id, takes: await Promise.all(sh.takes.map(async (b) => (b ? [b.type, ...new Uint8Array(await b.arrayBuffer())] : null))) })))); };
+    tx.onerror = () => rej(tx.error);
+  };
+}), put);
+await test('backup: export, wipe, import: every key and the Ràdio Mellis shows come back as they were; another app\'s file is refused', { locale: 'es-ES' }, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.evaluate((saved) => { localStorage.clear(); for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v); }, SAVED);
+  await radioDo(page, 'clear'); await radioDo(page, true);
   await page.reload();
   const before = await snapshot(page);
   assert.deepEqual(before, Object.fromEntries(Object.entries(SAVED).sort()), 'the data is in place');
@@ -382,10 +397,12 @@ await test('backup: export, wipe, import: every key comes back as it was; anothe
   assert.equal(file.raw?.lang, 'es', 'a plain-string value travels as it is');
   assert.deepEqual(file.data.played, ['potions', 'memory', 'cheetah', 'puppets']);
   assert.equal(file.data['crafts.board'][0].img, PHOTO, 'the photo is in the file');
+  assert.equal(file.extra?.radio?.length, 1, 'the Ràdio Mellis show is in the file');
   await page.locator('#backup-msg:not([hidden])').waitFor();
   assert.match(await page.locator('.kit-bk-last').innerText(), /Última copia/, 'it says when the last copy was made');
   // a new phone: nothing saved
   await page.evaluate(() => localStorage.clear());
+  await radioDo(page, 'clear');
   await page.reload();
   assert.deepEqual(await snapshot(page), {}, 'wiped');
   // another app's backup is refused, and says whose it is
@@ -395,18 +412,21 @@ await test('backup: export, wipe, import: every key comes back as it was; anothe
   const facts = await page.locator('.kit-bk-facts').innerText();
   assert.match(facts, /Juegos jugados: 4/, facts);
   assert.match(facts, /Premios en la sala de trofeos: [1-9]\d*/, facts);
+  assert.match(facts, /Emisiones de la Radio Mellis: 1/, facts);
   const reloaded = page.waitForEvent('load');
   await page.locator('.kit-bk-yes').click();
   await reloaded;
   assert.deepEqual(await snapshot(page), before, 'every key is back, byte for byte');
+  assert.deepEqual(await radioDo(page), [{ id: 's1', takes: [['audio/webm', 1, 2, 3, 250, 0, 7], null] }], 'the Ràdio Mellis show is back, byte for byte');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'the language came back too');
   await page.goto(URL_);
   await page.locator('#shelves .game').first().waitFor();
   assert.ok(+(await page.locator('#trophy-count').innerText()) > 0, 'the trophy room has the prizes again');
 });
-await test('backup: an older file of the app (without raw) imports too; cancel changes nothing', {}, async (page) => {
+await test('backup: an older file of the app (without raw or recordings) imports too; cancel changes nothing', {}, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mellis.played', '["clock"]'); });
+  await radioDo(page, 'clear'); await radioDo(page, true);
   await page.reload();
   const old = { app: 'laboratorio-mellis', version: '1.40.0', at: '2026-11-30T10:00:00Z', data: { played: ['memory'], 'potions.creatures': ['🐸'] } };
   await page.locator('.kit-bk-import input').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
@@ -417,6 +437,7 @@ await test('backup: an older file of the app (without raw) imports too; cancel c
   await page.locator('.kit-bk-yes').click();
   await reloaded;
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.played')), '["memory"]');
+  assert.equal((await radioDo(page)).length, 1, 'a file with no recordings leaves the shows on the device alone');
 });
 
 // ---------- the Mellis rule in a representative game ----------

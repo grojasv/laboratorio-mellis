@@ -27,8 +27,9 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <!-- The intro is decided here, before the first paint (a blocking script), so the hub never flashes before the twins drop in:
-       once per app open, on the hub only, never with reduce motion; ?intro forces it. It adds intro-on to <html>. -->
-  <script src="kit/intro.js" data-id="laboratorio-mellis" data-class="intro-on" data-ms="3000"></script>
+       once per app open, on the hub only, never with reduce motion; ?intro forces it. It adds kit-intro to <html>
+       (kit/kit.css then hides all but the intro layer). -->
+  <script src="kit/intro.js" data-id="laboratorio-mellis" data-ms="3000"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -55,6 +56,10 @@
       font-weight: 500;
       box-shadow: var(--shadow);
       margin-bottom: 28%;
+      /* the bubble takes what the twins leave and never pushes the page wider, whatever the font (a wider fallback font
+         before Fredoka arrives, or on another system): only a word too long for it is broken (no hyphens: they would split
+         words that fit too) */
+      min-width: 0; overflow-wrap: break-word;
     }
     .bubble-talk { cursor: pointer; transition: transform .12s; }
     .bubble-talk:active { transform: scale(.96); }
@@ -295,7 +300,6 @@
       75% { transform: translate(-26px, 87vh) rotate(225deg); } to { transform: translate(0, 116vh) rotate(300deg); } }
 
     /* Intro (once per app open, about 2 s): the twins drop into the lab, bubbles fizz, the name pops in. A tap skips it. */
-    .intro-on body > :not(.intro) { visibility: hidden; }
     .intro {
       position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px;
@@ -307,7 +311,7 @@
       transition: opacity .35s ease;
     }
     .intro.out { opacity: 0; pointer-events: none; }
-    .intro.skip { opacity: 0; transition-duration: .15s; } /* a tap: gone at once (it still takes that tap: see intro()) */
+    .intro.skip { opacity: 0; transition-duration: .15s; } /* a tap: gone at once (the kit swallows that tap) */
     .intro-twins { width: min(70vw, 330px); transform-origin: 50% 100%; animation: intro-drop .75s cubic-bezier(.3, 1.3, .5, 1) both; }
     @keyframes intro-drop {
       0% { transform: translateY(-110vh) rotate(-6deg); }
@@ -462,7 +466,6 @@
     // Twins: funny face + reaction; lots of quick taps start a party
     let taps = [];
     M.playfulMascots(mascots, (expr) => {
-      setTimeout(secretTap); // after this tap's own face and line, so the secret line wins
       const now = Date.now();
       taps = taps.filter((t) => now - t < 4000).concat(now);
       if (taps.length >= 7) { taps = []; party(); return; }
@@ -498,23 +501,15 @@
       svg.insertAdjacentHTML('afterbegin', ARMS);
       return svg.outerHTML;
     };
-    // The kit counts taps from a listener on the page, which misses a tap on a twin's face (the face is redrawn by then),
-    // so the lab counts the five quick taps itself (secretTap, from the twins' own tap handler) and the kit reacts.
+    // The kit counts the five quick taps itself (also on a twin's face, which the tap redraws) and reacts after this tap's
+    // own face and line, so the secret line wins.
     Kit.secrets.start({
-      mascot: '#mascots', taps: Infinity,
+      mascot: '#mascots',
       line: () => { secret = M.pick(SECRETS.filter((l) => l !== secret)); return M.t(secret); },
       say: () => sayLine(secret, true),
       sound: (name) => (name === 'tada' ? M.sounds.giggle : M.sounds.win)(),
       art: partyArt,
     });
-    let secretTaps = [];
-    function secretTap() {
-      const now = Date.now();
-      secretTaps = secretTaps.filter((x) => now - x < 2000).concat(now);
-      if (secretTaps.length < 5) return;
-      secretTaps = [];
-      if (!Kit.update.isBusy()) Kit.secrets.react(mascots);
-    }
 
     // ---------- What's new: news since this device last looked ----------
     const NEWS = (window.MELLIS_NEWS || []).slice().sort((a, b) => a.id - b.id);
@@ -687,13 +682,7 @@
           `<p class="logo intro-logo"><span class="l1">LABORATORIO</span><span class="l2">${letters}</span></p>` +
           `<p class="intro-skip">${M.t(SKIP)}</p>`,
         ms: 2000, layerClass: 'intro', hubClass: '',
-        onSkip: () => {
-          M.sounds.pop();
-          // The tap that skips the intro must never open what is under it (a game card): its click is swallowed.
-          const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
-          window.addEventListener('click', swallow, { capture: true, once: true });
-          setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 700);
-        },
+        onSkip: () => M.sounds.pop(), // the kit makes sure the tap that skips it never opens what is under it (a game card)
         onEnd: () => done(),
       });
       return shown ? over : null;

@@ -48,8 +48,8 @@
   background: var(--cream); border: 2px dashed var(--purple); font-weight: 600;
 }
 
-/* A seasonal hat on the twins (kit/season.js) rises above their box: room for it under the top bar */
-html[data-season]:not([data-season="summer"]) .intro-twins { margin-top: 34px; }
+/* A seasonal hat on the twins (kit/season.js) rises above their box: the kit measures how much, room for it under the top bar */
+.intro-twins { padding-top: var(--kit-hat-room-px, 0px); }
 
 /* Keep a copy (kit/backup.js draws the section; the lab's buttons and words) */
 /* here --ink is the outline colour (dark in the dark theme), so the kit gets the text colour as its ink */
