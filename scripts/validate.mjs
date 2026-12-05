@@ -1,0 +1,161 @@
+// Checks the data, the strings, the version and the offline list: node scripts/validate.mjs
+// - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name (laboratorio-mellis-x.y.z);
+//   one id for the repo, the intro key and the cache
+// - every file in the service worker's PRECACHE exists, and every file a page loads (hub, games, lessons, families,
+//   trophies) is in PRECACHE, so the whole lab works offline from the first visit
+// - the catalogue (games.js): unique ids, a page that exists, a known shelf, name, tagline and guide in CA, ES and EN
+// - the kids' news (news.js): ids that keep increasing, a date, an icon, title and text in CA, ES and EN, a known game
+// - every content file that loads without a page (games.js, news.js, the Aprenem data, the radio and reading stories,
+//   the puppet units): every { ca, es, en } text has all three languages
+// - spoken lines: the twins read the news aloud; lines over 12 words are listed as a warning only (changing them
+//   changes what the girls hear, so it is a content decision, not a fix)
+// - index.html has the tags in the RV Labs conventions, icons/og.png is 1200 × 630, the manifest is complete
+// The app is a hub of games for children: this script only reads files and never changes anything.
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
+import vm from 'node:vm';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFileSync(join(root, f), 'utf8');
+const json = (f) => JSON.parse(read(f));
+const has = (f) => existsSync(join(root, f));
+const LANGS = ['ca', 'es', 'en']; // CA is the app's default language
+const errors = [], warnings = [];
+const err = (m) => errors.push(m);
+const words = (s) => s.trim().split(/\s+/).length;
+const tri = (o, where) => { for (const l of LANGS) if (!o || typeof o[l] !== 'string' || !o[l].trim()) err(`${where}: missing ${l}`); };
+
+// Runs plain content files (they only set window.X) in a sandbox and returns that window.
+function load(...files) {
+  const ctx = vm.createContext({ window: {} });
+  for (const f of files) vm.runInContext(read(f), ctx, { filename: f });
+  return ctx.window;
+}
+
+// ---------- the version, the id and the changelog ----------
+const ID = json('package.json').name; // = the repo, the GitHub Pages folder
+const app = read('shared/app.js'), sw = read('sw.js'), html = read('index.html'), changelog = read('CHANGELOG.md');
+const VERSION = app.match(/const VERSION = '([^']+)'/)?.[1];
+const releases = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] [-—–] (\d{4}-\d{2}-\d{2})$/gm)].map((m) => m[1]);
+const CACHE = sw.match(/const CACHE = '([^']+)'/)?.[1];
+if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err(`shared/app.js: VERSION ${VERSION} is not x.y.z`);
+if (releases[0] !== VERSION) err(`shared/app.js VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
+if (CACHE !== `${ID}-${VERSION}`) err(`sw.js CACHE ${CACHE} != ${ID}-${VERSION}`);
+if (!html.includes(`'${ID}.intro'`)) err(`index.html: the intro key must be '${ID}.intro'`);
+
+// ---------- the service worker's file list ----------
+const precache = [...(sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1].replace(/^\.\//, ''));
+if (!precache.length) err('sw.js: no PRECACHE list');
+const listed = new Set(precache);
+if (listed.size !== precache.length) err('sw.js PRECACHE: a file is listed twice');
+for (const f of precache) if (f && !has(f)) err(`sw.js PRECACHE: ${f} does not exist`);
+const pages = execSync('git ls-files "*.html"', { cwd: root }).toString().trim().split('\n').filter(Boolean);
+for (const page of pages) {
+  if (!listed.has(page)) err(`${page} is not in sw.js PRECACHE`);
+  for (const m of read(page).matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"#?]+)/g)) {
+    if (/^(?:https?:|data:|mailto:)/.test(m[1])) continue;
+    const f = posix.normalize(posix.join(posix.dirname(page), m[1]));
+    if (!has(f)) err(`${page} loads ${f}, which does not exist`);
+    else if (!listed.has(f) && f !== 'icons/og.png') err(`${page} loads ${f}, which is not in sw.js PRECACHE`);
+  }
+}
+
+// ---------- the catalogue ----------
+const cat = load('games.js');
+const shelves = new Set((cat.MELLIS_SHELVES || []).map((s) => s.id));
+for (const s of cat.MELLIS_SHELVES || []) tri(s.name, `shelf ${s.id} name`);
+const gameIds = new Set();
+for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
+  const w = `games.js ${g.id}`;
+  if (!/^[a-z0-9-]+$/.test(g.id || '') || gameIds.has(g.id)) err(`${w}: id missing, not lower-case or repeated`);
+  gameIds.add(g.id);
+  if (!g.path || !has(g.path)) err(`${w}: path ${g.path} does not exist`);
+  else if (!listed.has(g.path)) err(`${w}: ${g.path} is not in sw.js PRECACHE`);
+  if (!shelves.has(g.shelf)) err(`${w}: shelf ${g.shelf} is not in MELLIS_SHELVES`);
+  if (!g.icon) err(`${w}: no icon`);
+  tri(g.name, `${w} name`);
+  tri(g.tagline, `${w} tagline`);
+  tri(g.guide, `${w} guide`);
+}
+
+// ---------- the kids' news ----------
+const news = load('news.js').MELLIS_NEWS || [];
+news.forEach((n, i) => {
+  const w = `news ${n.id}`;
+  if (!Number.isInteger(n.id) || (i && n.id <= news[i - 1].id)) err(`${w}: ids must be whole numbers that keep increasing`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date || '')) err(`${w}: date must be YYYY-MM-DD`);
+  if (!n.icon) err(`${w}: no icon`);
+  if (n.type === 'game' && !n.game) err(`${w}: type 'game' needs a game id`);
+  if (n.game && !gameIds.has(n.game)) err(`${w}: game ${n.game} is not in games.js`);
+  tri(n.title, `${w} title`);
+  tri(n.text, `${w} text`);
+  // Spoken lines: the twins read title + text aloud (emoji stripped). A warning only, see the top of this file.
+  for (const l of LANGS) if (n.text?.[l] && words(n.text[l]) > 12) warnings.push(`news ${n.id} ${l}: ${words(n.text[l])} words read aloud (over 12)`);
+});
+
+// ---------- every { ca, es, en } in the content files is complete ----------
+const CONTENT = [['games.js'], ['news.js'], ['learn/animals/animals-data.js'], ['learn/body/body-data.js'], ['learn/friends/friends-data.js'],
+  ['learn/town/town-data.js'], ['games/radio/radio-stories.js'], ['games/reading/stories.js'],
+  ['games/puppets/units/units.js', 'games/puppets/units/u1.js', 'games/puppets/units/u2.js']];
+let texts = 0;
+for (const files of CONTENT) {
+  const seen = new Set();
+  (function walk(v, where) {
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    if (!Array.isArray(v) && LANGS.some((l) => l in v)) {
+      texts++;
+      for (const l of LANGS) {
+        const x = v[l];
+        if (!(typeof x === 'string' && x.trim()) && !(Array.isArray(x) && x.length)) err(`${files[0]} ${where}: missing ${l}`);
+      }
+    }
+    for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
+  })(load(...files), 'window');
+}
+
+// ---------- index.html: browser-facing conventions ----------
+const tag = (re, what) => { const m = html.match(re); if (!m) err(`index.html: no ${what}`); return m?.[1]; };
+if (/(?:src|href)="\//.test(html)) err('index.html: an absolute path (/…): use relative paths, the app lives under /laboratorio-mellis/');
+tag(/<html lang="(ca)"/, '<html lang="ca"> (Catalan is the default language)');
+tag(/name="viewport" content="[^"]*viewport-fit=cover/, 'viewport with viewport-fit=cover (safe areas)');
+// The twins have no name of their own, so the title is the app's name alone (no " · Mascot").
+const title = tag(/<title>([^<]+)<\/title>/, '<title>');
+tag(/<meta name="description" content="([^"]{20,})">/, 'meta description (one sentence)');
+tag(/<meta name="theme-color" content="(#\w+)">/, 'theme-color (the app is light only)');
+tag(/<link rel="icon" href="(icons\/icon\.svg)" type="image\/svg\+xml">/, 'SVG favicon icons/icon.svg');
+tag(/<link rel="icon" href="(icons\/[\w-]+\.png)"[^>]*type="image\/png"/, 'PNG favicon fallback');
+tag(/<link rel="apple-touch-icon" href="([^"]+)">/, 'apple-touch-icon');
+tag(/<link rel="manifest" href="(manifest\.webmanifest)">/, 'manifest link');
+const ogUrl = tag(/<meta property="og:url" content="(https:\/\/[^"]+\/)">/, 'og:url');
+if (ogUrl && ogUrl !== `https://grojasv.github.io/${ID}/`) err(`index.html: og:url ${ogUrl} != https://grojasv.github.io/${ID}/`);
+tag(/<meta property="og:type" content="(website)">/, 'og:type website');
+if (tag(/<meta property="og:title" content="([^"]+)">/, 'og:title') !== title) err('index.html: og:title must match <title>');
+tag(/<meta property="og:description" content="([^"]+)">/, 'og:description');
+const ogImage = tag(/<meta property="og:image" content="([^"]+)">/, 'og:image');
+if (ogImage && !ogImage.startsWith(`${ogUrl}icons/og.png`)) err(`index.html: og:image must be ${ogUrl}icons/og.png (absolute)`);
+tag(/<meta property="og:image:width" content="(1200)">/, 'og:image:width 1200');
+tag(/<meta property="og:image:height" content="(630)">/, 'og:image:height 630');
+tag(/<meta name="twitter:card" content="(summary_large_image)">/, 'twitter:card summary_large_image');
+const png = (f) => { const b = readFileSync(join(root, f)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
+if (!has('icons/og.png')) err('icons/og.png is missing');
+else if (png('icons/og.png') !== '1200x630') err(`icons/og.png is ${png('icons/og.png')}, not 1200x630`);
+for (const [f, size] of [['icons/favicon-32.png', '32x32'], ['icons/apple-touch-icon.png', '180x180'], ['icons/icon-192.png', '192x192'],
+  ['icons/icon-512.png', '512x512'], ['icons/maskable-192.png', '192x192'], ['icons/maskable-512.png', '512x512']]) {
+  if (!has(f)) err(`${f} is missing`);
+  else if (png(f) !== size) err(`${f} is ${png(f)}, not ${size}`);
+}
+if (!has('docs/mascot.svg')) err('docs/mascot.svg is missing (the README mascot)');
+
+// ---------- manifest ----------
+const manifest = json('manifest.webmanifest');
+for (const k of ['name', 'short_name', 'description', 'start_url', 'scope', 'display', 'background_color', 'theme_color']) if (!manifest[k]) err(`manifest: no ${k}`);
+if (manifest.start_url !== './' || manifest.scope !== './') err('manifest: start_url and scope must be "./"');
+for (const i of manifest.icons || []) if (!has(i.src)) err(`manifest: ${i.src} does not exist`);
+if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
+
+if (warnings.length) console.warn(`warnings (not errors):\n  ${warnings.join('\n  ')}`);
+if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }
+console.log(`validate: ok (version ${VERSION}, ${gameIds.size} games and lessons, ${news.length} news, ${texts} CA/ES/EN texts, ${precache.length} PRECACHE files)`);
