@@ -12,16 +12,16 @@
 .actions.foot { margin-top: 26px; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px;
-  background: #fff; color: var(--ink); text-decoration: none;
+  background: var(--surface); color: var(--text); text-decoration: none;
   border: 3px solid var(--ink); border-radius: 999px; box-shadow: var(--shadow);
   padding: 9px 18px; font-size: 1.05rem; font-weight: 700;
 }
-.btn-main { background: var(--yellow); }
+.btn-main { background: var(--yellow); color: var(--on-light); }
 .btn:active { transform: translateY(4px); box-shadow: none; }
 .toast { margin: 10px 0 0; font-weight: 700; color: var(--teal); }
 
 .panel {
-  margin-top: 22px; background: #fff; border: 3px solid var(--ink); border-radius: 22px;
+  margin-top: 22px; background: var(--surface); border: 3px solid var(--ink); border-radius: 22px;
   padding: 14px 16px;
 }
 .panel h3, .sec { margin: 0 0 8px; font-size: 1.3rem; }
@@ -34,8 +34,8 @@
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .card {
   display: flex; gap: 12px; align-items: flex-start;
-  background: #fff; border: 3px solid var(--ink); border-left-width: 12px; border-radius: 18px;
-  padding: 12px 14px; color: var(--ink); text-decoration: none;
+  background: var(--surface); border: 3px solid var(--ink); border-left-width: 12px; border-radius: 18px;
+  padding: 12px 14px; color: var(--text); text-decoration: none;
 }
 .card .icon { font-size: 2rem; line-height: 1; }
 .card h4 { margin: 0; font-size: 1.1rem; }

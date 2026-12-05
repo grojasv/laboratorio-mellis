@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffe9f5">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffe9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1f1a3d" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,7 +45,7 @@
   <style>
     .hub { max-width: 900px; margin: 0 auto; padding: 0 16px 40px; }
     .logo { font-size: clamp(1.6rem, 6vw, 2.6rem); font-weight: 700; margin: 0; line-height: 1; }
-    .logo .l1 { color: var(--purple); display: block; font-size: 0.55em; letter-spacing: 0.06em; }
+    .logo .l1 { color: var(--purple-text); display: block; font-size: 0.55em; letter-spacing: 0.06em; }
     .logo .l2 {
       background: linear-gradient(90deg, var(--pink), var(--orange), var(--teal));
       -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -53,7 +55,7 @@
     .welcome .mascots { width: min(54vw, 320px); flex: none; }
     .bubble-talk {
       position: relative;
-      background: #fff;
+      background: var(--surface);
       border: 3px solid var(--ink);
       border-radius: 24px;
       padding: 14px 18px;
@@ -81,7 +83,7 @@
       position: absolute;
       left: -12px; bottom: 26px;
       width: 20px; height: 20px;
-      background: #fff;
+      background: var(--surface);
       border-left: 3px solid var(--ink);
       border-bottom: 3px solid var(--ink);
       border-bottom-left-radius: 4px;
@@ -124,11 +126,11 @@
     .game .name { font-size: 1.6rem; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
     .game .tag {
       font-size: 1.05rem; font-weight: 500;
-      background: rgba(255,255,255,.9); color: var(--ink);
+      background: var(--pill); color: var(--text);
       border-radius: 999px; padding: 4px 14px;
     }
-    .section-title { margin: 22px 4px 10px; font-size: clamp(1.4rem, 6vw, 1.9rem); color: var(--purple); }
-    .shelf-title { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+    .section-title { margin: 22px 4px 10px; font-size: clamp(1.4rem, 6vw, 1.9rem); color: var(--purple-text); }
+    .shelf-title { display: flex; align-items: center; gap: 10px; color: var(--text); }
     .shelf-chip {
       display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; flex: none;
       border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); font-size: .9em;
@@ -145,7 +147,7 @@
       width: 100%; margin: 0 0 18px;
       background: linear-gradient(90deg, #ffd23f, #ff9f1c);
       border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 7px 0 var(--ink);
-      padding: 12px; font-size: 1.35rem; font-weight: 700;
+      padding: 12px; font-size: 1.35rem; font-weight: 700; color: var(--on-light);
       animation: gift-bounce 1.6s ease-in-out infinite;
     }
     .news-banner:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
@@ -169,21 +171,21 @@
       background: conic-gradient(#ffd23f calc(var(--p) * 1%), rgba(255, 255, 255, .55) 0);
       border: 2px solid var(--ink); display: grid; place-items: center;
     }
-    .ring b { width: 22px; height: 22px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; font-size: .72rem; line-height: 1; }
+    .ring b { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); color: var(--text); display: grid; place-items: center; font-size: .72rem; line-height: 1; }
     .ring.full b { background: #ffd23f; font-size: .85rem; }
     /* Door to the trophy room */
     .trophy-door {
-      display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: var(--ink);
+      display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: var(--on-light);
       width: 100%; margin: 0 0 14px; background: linear-gradient(90deg, #ffe9a8, #ffd23f);
       border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
       padding: 8px 12px; font-size: 1.2rem; font-weight: 700;
       transition: transform .2s cubic-bezier(.3, 1.9, .6, 1);
     }
     .trophy-door:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
-    .trophy-door b { background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 1rem; }
+    .trophy-door b { color: var(--text); background: var(--surface); border: 3px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 1rem; }
     .hub-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
     .hub-foot .install { margin: 0; }
-    .families-link { color: var(--ink); text-decoration: none; font-size: 1rem; }
+    .families-link { color: var(--text); text-decoration: none; font-size: 1rem; }
     .version { text-align: center; margin: 14px 0 0; font-size: 0.75rem; opacity: 0.45; }
     .version .rvlabs { color: inherit; }
     .news-pop { position: fixed; inset: 0; z-index: 40; background: rgba(58, 58, 92, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -205,13 +207,13 @@
     .news-item {
       position: relative;
       display: flex; align-items: center; gap: 12px;
-      background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 10px 12px;
+      background: var(--surface); border: 3px solid var(--ink); border-radius: 20px; padding: 10px 12px;
     }
     .n-icon { font-size: 2.6rem; flex: none; }
     .n-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
     .n-text b { font-size: 1.25rem; }
     .n-text span { font-size: 1.1rem; }
-    .n-text small { color: var(--purple); font-size: .9rem; margin-top: 2px; }
+    .n-text small { color: var(--purple-text); font-size: .9rem; margin-top: 2px; }
     .n-play {
       flex: none; text-decoration: none; color: #fff;
       background: var(--teal); border: 3px solid var(--ink); border-radius: 16px;
@@ -252,13 +254,13 @@
     .news-ok {
       margin-top: 14px;
       background: var(--yellow); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
-      padding: 10px 28px; font-size: 1.4rem; font-weight: 700;
+      padding: 10px 28px; font-size: 1.4rem; font-weight: 700; color: var(--on-light);
     }
     .news-ok:active, .n-play:active { transform: translateY(4px); box-shadow: none; }
     .install {
       display: block;
       margin: 28px auto 0;
-      background: #fff;
+      background: var(--surface);
       border: 3px solid var(--ink);
       border-radius: 999px;
       box-shadow: var(--shadow);
@@ -335,6 +337,22 @@
       position: absolute; bottom: 30%; border-radius: 50%;
       border: 3px solid rgba(155, 93, 229, .35); background: rgba(255, 255, 255, .6);
       animation: intro-fizz 1.3s ease-out both;
+    }
+    /* Dark theme: the hub's sky turns to night-time versions of itself, the intro too */
+    @media (prefers-color-scheme: dark) {
+      body.sky-day { background-image:
+        radial-gradient(circle at 15% 20%, #2c3560 0 18%, transparent 19%), radial-gradient(circle at 85% 10%, #263a5c 0 14%, transparent 15%),
+        radial-gradient(circle at 80% 85%, #1d3a3a 0 20%, transparent 21%), linear-gradient(160deg, #1b2650 0%, #1d1b44 45%, #16303a 100%); }
+      body.sky-evening { background-image:
+        radial-gradient(circle at 15% 20%, #4a2c3a 0 18%, transparent 19%), radial-gradient(circle at 85% 10%, #4a3a2c 0 14%, transparent 15%),
+        radial-gradient(circle at 80% 85%, #3a2652 0 20%, transparent 21%), linear-gradient(160deg, #3a2238 0%, #33203f 50%, #251f4a 100%); }
+      body.sky-night { background-image:
+        radial-gradient(circle at 15% 20%, #2e2660 0 18%, transparent 19%), radial-gradient(circle at 85% 10%, #262c5c 0 14%, transparent 15%),
+        radial-gradient(circle at 80% 85%, #1f2a58 0 20%, transparent 21%), linear-gradient(160deg, #221c4e 0%, #1a1d48 55%, #141a3c 100%); }
+      .ring { background: conic-gradient(#ffd23f calc(var(--p) * 1%), rgba(255, 255, 255, .25) 0); }
+      .intro { background: var(--page); }
+      .intro i { border-color: rgba(183, 139, 255, .4); background: rgba(255, 255, 255, .1); }
+      .welcome .mascots, .news-twins, .intro-twins { filter: var(--halo); }
     }
     @keyframes intro-fizz { from { transform: translateY(40px) scale(.2); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-38vh) scale(1); opacity: 0; } }
   </style>
