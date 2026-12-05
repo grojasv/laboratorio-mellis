@@ -226,6 +226,14 @@
       .game .tag { font-size: clamp(.72rem, 3.3vw, .85rem); padding: 2px 8px; line-height: 1.2; }
       .section-title { margin: 18px 4px 8px; }
     }
+    /* Phones up to 410 px: the logo plus the 3 flags and the mute button need about 408 px with the big
+       buttons (with the fallback font, before Fredoka arrives), so the hub uses the compact top bar of
+       shared/styles.css (48 px buttons) a little wider than the game pages do */
+    @media (max-width: 410px) {
+      .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+      .controls { gap: 6px; }
+      .topbar .flag, .topbar .mute { width: 48px; height: 48px; border-radius: 15px; }
+    }
     /* Narrow phones (320 px): the logo plus the 3 flags and the mute button must fit the top bar */
     @media (max-width: 345px) {
       .logo { font-size: 1.35rem; }

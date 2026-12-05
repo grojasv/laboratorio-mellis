@@ -60,12 +60,6 @@ async function hub(page, url = URL_) { // open the hub and wait until the intro 
   await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
   await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on') && !document.querySelector('.intro'), null, { timeout: 4000 });
 }
-// Known problems, found by this test and reported, not fixed here (a fix changes what the girls see): they print as
-// warnings instead of failing. Anything else, or anything bigger, still fails.
-// - The hub's top bar is a few px too wide on 375–390 px phones: the mute button pokes past the right edge, so the page
-//   scrolls sideways a little (Fredoka: 375 px; the fallback font, before Fredoka arrives or with no network: 390 px).
-const KNOWN = [/^page is 39[0-4]px wide, screen 390px$/, /^#controls \.mute «.*» leaves the screen \(\d+ to 39[0-4]\)$/];
-const warned = new Set();
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
 async function fits(page, selectors, where) {
   const bad = await page.evaluate((sels) => {
@@ -85,9 +79,7 @@ async function fits(page, selectors, where) {
     }
     return out;
   }, selectors);
-  const known = bad.filter((m) => KNOWN.some((re) => re.test(m)));
-  for (const m of known) if (!warned.has(`${where}: ${m}`)) { warned.add(`${where}: ${m}`); console.warn(`! known, reported: ${where}: ${m}`); }
-  assert.deepEqual(bad.filter((m) => !known.includes(m)), [], where);
+  assert.deepEqual(bad, [], where);
 }
 // The main action is on screen without scrolling (CLAUDE.md, small phones).
 async function onScreen(page, selector, where) {
@@ -105,7 +97,7 @@ const answerOf = (text) => {
 };
 
 // ---------- every screen we cover, at both phone sizes ----------
-for (const [width, height] of [[320, 568], [390, 844]]) {
+for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height }, async (page) => {
     await hub(page);
     await fits(page, [...TOP, '.logo', '#mascots', '#greeting', '.trophy-door', '.shelf-title', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
