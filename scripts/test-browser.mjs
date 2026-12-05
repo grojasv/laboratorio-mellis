@@ -418,7 +418,7 @@ await test('backup: export, wipe, import: every key and the Ràdio Mellis shows 
   assert.deepEqual(await snapshot(page), {}, 'wiped');
   // another app's backup is refused, and says whose it is
   await page.locator('.kit-bk-import input').setInputFiles({ name: 'gym.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ rvlabs: 'backup', app: 'gym-coach', data: { log: [] } })) });
-  assert.match(await page.locator('.kit-bk-msg').innerText(), /gym-coach/);
+  await page.locator('.kit-bk-msg', { hasText: 'gym-coach' }).waitFor({ timeout: 3000 }); // the file is read in the background: wait for the message
   await page.locator('.kit-bk-import input').setInputFiles(await download.path());
   const facts = await page.locator('.kit-bk-facts').innerText();
   assert.match(facts, /Juegos jugados: 4/, facts);
