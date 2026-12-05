@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.45.1] — 2026-12-05
+### Changed
+- **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `laboratorio-mellis-1.45.1`.
+
 ## [1.45.0] — 2026-12-05
 ### Added
 - **Kit 1.3.0** (from 1.2.1): the twins' own jingle and the shared moments (`kit/sound.js`), a share card for a trophy (`kit/share.js`), and the kit-update workflow (`.github/workflows/kit-update.yml`, the skeleton's), which syncs a newer kit, releases a patch with `kit/tools/release.mjs` and publishes it when `npm test` passes.
