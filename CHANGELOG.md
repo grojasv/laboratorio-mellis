@@ -4,6 +4,20 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.42.0] — 2026-12-05
+### Added
+- **Costumes for the twins:** they dress up for the time of year, both of them, on every page where they appear: Santa hats from 1 December to 6 January, a witch hat at Halloween, a rose for Sant Jordi, a party hat on New Year's Day and on the lab's birthday (12 October), sunglasses in July and August. `?season=none` in the URL turns them off for one visit.
+- **Backup for families:** the families page has a new section to save everything the lab keeps on this device (games played, every game's progress and prizes, the craft board, settings) to a file, and to put it back here or on another phone. Before replacing anything it says what the file holds and asks. Ràdio Mellis recordings are not in the file (the section says so).
+- **Secrets on the hub:** the twins have a secret or two for quick fingers. A tap on them still does what it did; the secrets never show inside a game or a lesson.
+- **Phone check:** `npm test` now also runs the lab on an emulated iPhone and Android phone, touch only (`scripts/test-phone.mjs`), and `docs/PHONE-CHECK.md` lists what only a real phone can confirm.
+### Changed
+- **The RV Labs kit:** the lab now uses the kit shared by every RV Labs app (`kit/`, from `rvlabs-skeleton`) for languages, updates, install, the intro decision, the hub's version line, costumes, backup and secrets, instead of its own copies. It looks and works as before. `app.json` now describes the app, and the page tags, the manifest and the README header come from it. The manifest's description now reads "Jocs per aprendre amb les bessones científiques, en català, castellà i anglès." (it was "Jocs per aprendre en català, castellà i anglès — learning games for kids.").
+- With *reduce motion* on, `?intro` no longer forces the intro.
+### Fixed
+- **Sideways on a phone with a notch,** the top bar's home or mute button could sit under the notch; the top bar and the hub now keep clear of it.
+- The tap that skips the intro can no longer open the game card underneath it.
+- Service worker cache `laboratorio-mellis-1.42.0`.
+
 ## [1.41.0] — 2026-12-05
 ### Added
 - **Dark theme:** the lab follows the device's light or dark setting (`prefers-color-scheme`): the hub (its day, evening and night skies), the trophy room, the families page, every game and every Aprenem lesson. The address bar colour follows too (a light and a dark `theme-color` on every page). Colours are tokens in `shared/styles.css` (`--text`, `--surface`, `--on-light`, `--purple-text`, `--pill`, `--scrim`, `--page`…) with dark values under `@media (prefers-color-scheme: dark)`; each page adds a short dark block at the end of its CSS. Paper-like things (detective notes, puppet scripts, craft paper, the shop's price tags, bright yellow buttons) keep their light paper and dark ink, the round buttons stay light so the emoji read, and right and wrong answers keep their green and red. The light theme is unchanged.

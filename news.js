@@ -126,4 +126,10 @@ window.MELLIS_NEWS = [
   { id: 41, date: '2026-12-05', icon: '🌙', type: 'change',
     title: { ca: 'El laboratori de nit!', es: '¡El laboratorio de noche!', en: 'The lab at night!' },
     text: { ca: 'Si la tauleta està en mode fosc, el laboratori també', es: 'Si la tableta está en modo oscuro, el laboratorio también', en: 'If the tablet is in dark mode, so is the lab' } },
+  { id: 42, date: '2026-12-05', icon: '🎅', type: 'change',
+    title: { ca: 'Les Mellis es disfressen!', es: '¡Las Mellis se disfrazan!', en: 'The Mellis dress up!' },
+    text: { ca: 'Porten barret de Nadal, i amaguen un secret. El trobaràs?', es: 'Llevan gorro de Navidad y esconden un secreto. ¿Lo encontrarás?', en: "Santa hats on, and they're hiding a secret. Can you find it?" } },
+  { id: 43, date: '2026-12-05', icon: '💾', type: 'change',
+    title: { ca: 'Els teus premis, ben guardats!', es: '¡Tus premios, bien guardados!', en: 'Your prizes, kept safe!' },
+    text: { ca: 'Els grans en poden fer una còpia a la pàgina de famílies', es: 'Los mayores pueden hacer una copia en la página de familias', en: 'Grown-ups can save a copy on the families page' } },
 ];
