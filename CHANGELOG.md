@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.39.3] — 2026-12-05
+A tooling release: nothing changes on screen.
+### Added
+- **Checks before every release** (`npm test`, Node and Google Chrome only): `scripts/validate.mjs` checks that the version, the changelog and the cache name agree, that every file in the offline list exists and every file a page loads is in it, the game catalogue, the kids' news, every CA/ES/EN text in the content files, and the `index.html` tags. `scripts/test.mjs` tests the puppet units' scenes. `scripts/test-browser.mjs` opens the lab in real Chrome: the hub and its intro, the languages, a few representative games (Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals), the families guide and the trophy room at 320×568 and 390×844, and offline use and updates with the real service worker.
+- `scripts/make-icons.mjs` draws `docs/mascot.svg`, `icons/icon.svg` and the PNG icons from the twins in `shared/app.js`. The committed PNG icons are kept: the script's versions differ slightly.
+- `scripts/serve.mjs` (`npm start`) serves the app with Node; `package.json` holds the dev tooling only (`playwright-core`).
+- `SPEC.md`: the plan, decisions and data formats, as the app is today.
+### Changed
+- The service worker cache is named after the version: `laboratorio-mellis-1.39.3` (was `mellis-v48`). The old caches are still deleted when the new worker takes over. `CLAUDE.md` and `docs/DEVELOPMENT.md` say so in the release steps.
+
 ## [1.39.2] — 2026-12-05
 ### Changed
 - The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.

@@ -1,6 +1,6 @@
 # Laboratorio Mellis — project rules
 
-Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages under `/laboratorio-mellis/` (relative paths only). See `docs/DEVELOPMENT.md` for structure and `docs/GAMES.md` for every game and lesson.
+Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages under `/laboratorio-mellis/` (relative paths only). See `SPEC.md` for the plan, decisions and data formats, `docs/DEVELOPMENT.md` for structure and `docs/GAMES.md` for every game and lesson.
 
 ## The Mellis rule (every interactive game, current and future)
 
@@ -28,7 +28,8 @@ She must never need to know she has to scroll to continue.
 ## Changelogs (update on every change, in the same commit)
 - **`CHANGELOG.md`** — technical, Keep a Changelog + SemVer (new game/feature = minor, fix = patch). Add a new version section at the top.
 - **`news.js`** — kid-facing news for the hub's 🎁: only changes the girls would notice, a few words, emoji + CA/ES/EN, `id` always increasing, `type: 'game'` + `game: '<id>'` for new games (adds the "NOU!" card sticker until played). Pure technical changes don't go here.
-- Every release: bump `CACHE` in `sw.js` **and** `VERSION` in `shared/app.js` (shown in the hub footer, matches the CHANGELOG version). Add `news.js`/new files to `PRECACHE`.
+- Every release: bump `VERSION` in `shared/app.js` (shown in the hub footer, matches the CHANGELOG version) **and** set `CACHE` in `sw.js` to `laboratorio-mellis-<VERSION>` (e.g. `laboratorio-mellis-1.39.3`; never a counter). Add new files to `PRECACHE`.
+- `npm test` must pass before every commit (`npm install` once): `scripts/validate.mjs` (one version, cache name, every `PRECACHE` file exists and every page's files are in it, catalogue, news, CA/ES/EN texts, `index.html` tags), `scripts/test.mjs` (the puppet units) and `scripts/test-browser.mjs` (real Chrome: hub, intro, languages, a few games, both phone sizes, offline and updates). Tooling is Node and Google Chrome only (`playwright-core`): no uv, no Python.
 
 ## New ideas
 - When brainstorming new games or interactive lessons, check the references in `docs/DEVELOPMENT.md` → "Ideas & references" (e.g. the Marble curriculum) for topics and skills.
@@ -37,7 +38,7 @@ She must never need to know she has to scroll to continue.
 ## Other conventions
 - Languages CA / ES / EN everywhere (`Mellis.t({ca, es, en})`); Catalan forms are feminine where they refer to the girls.
 - Touch-first: big targets, no keyboard, works at 375 px wide.
-- New game: folder `games/<id>/`, entry in `games.js` **with a `shelf`** (hub shelf by school subject, see `MELLIS_SHELVES`) **and a `guide` text** (one or two short sentences for families, CA/ES/EN: what she does + what it practises; shown on `families/`, which lists every game automatically), files added to `PRECACHE` in `sw.js` (bump `CACHE`).
+- New game: folder `games/<id>/`, entry in `games.js` **with a `shelf`** (hub shelf by school subject, see `MELLIS_SHELVES`) **and a `guide` text** (one or two short sentences for families, CA/ES/EN: what she does + what it practises; shown on `families/`, which lists every game automatically), files added to `PRECACHE` in `sw.js` (a new release renames `CACHE`).
 - **Every game has a host**: put `data-host` on the element that holds its character and group the eyes in `<g class="eyes">`. The shared code (`shared/app.js`) makes it breathe, blink, watch the finger, hop on a tap, dance on a right answer and wobble on a wrong one. Don't re-implement these per game. Things that move from A to B use `Mellis.fly()`.
 - **Puppet Show units**: each English school unit is one file in `games/puppets/units/` (see the header of `units/units.js`): `id` (never rename: it keys saved stamps), `order` (newest = highest), poster, backdrop, costume and scene makers built with the shared templates. Add its `<script>` in `games/puppets/index.html`, its PRECACHE line in `sw.js`, and its costume in the `puppets` reader of `shared/rewards.js`.
 - **Collections**: a game with something to collect gets a reader in `shared/rewards.js` (name, total, items). The hub ring and the trophy room (`trophies/`) then show it with no other change. Update the reader when the game's collection grows.

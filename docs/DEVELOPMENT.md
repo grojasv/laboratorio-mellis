@@ -21,13 +21,15 @@ games/<id>/         one folder per game
 learn/<unit>/       one folder per Aprenem unit (catalogue: MELLIS_LEARN in games.js)
 icons/              app icons: icon.svg (favicon, one twin's head), PNG fallbacks, og.png (link preview)
 docs/               these pages, plus mascot.svg and phones.png for the README
+scripts/            dev tooling (Node + Chrome): validate, tests, icons, a static server
+SPEC.md             the plan, decisions and data formats
 ```
 
 ## Installable app
 
 It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On iPhone/iPad: Safari → Share → *Add to Home Screen*. On Android/Chrome: the hub shows an "Install" button (or menu → *Install app*).
 
-`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The app checks for a new version whenever it comes back to the screen; the hub then reloads itself (games never reload mid-play). The hub footer shows the running version (`VERSION` in `shared/app.js`) — bump it together with `CACHE` in `sw.js` on every release.
+`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The app checks for a new version whenever it comes back to the screen; the hub then reloads itself (games never reload mid-play). The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
 
 ## Adding a game
 
@@ -50,20 +52,32 @@ The hub (`index.html`) opens with a short intro: the twins drop into the lab, bu
 
 Every release, in the same commit (see `CLAUDE.md`):
 
-1. Bump `VERSION` in `shared/app.js` (shown in the hub footer) and `CACHE` in `sw.js`.
+1. Bump `VERSION` in `shared/app.js` (shown in the hub footer) and set `CACHE` in `sw.js` to `laboratorio-mellis-<VERSION>`.
 2. Add a version section at the top of `CHANGELOG.md` (new game or feature = minor, fix = patch).
 3. Add an entry to `news.js` when the girls would notice the change (`id` always increasing).
 4. Add new files to `PRECACHE` in `sw.js`.
+5. `npm test` passes.
 
 The app is served by GitHub Pages from `main`. The link preview (`icons/og.png`, 1200×630) and `docs/phones.png` are made with the shared RV Labs screenshot tools, outside this repo; redo them when the hub or the mascots change.
+
+## Icons
+
+`npm run icons` (`scripts/make-icons.mjs`) draws the twins with the app's own code in Google Chrome and writes `docs/mascot.svg` (the README mascot), `icons/icon.svg` (the favicon) and the PNG icons (the twins cheering on the pink-to-blue background; the maskable ones smaller). `--out <dir>` writes them somewhere else first, to compare. The committed PNGs were drawn before the script existed and differ from its output by a few pixels in placement and colour, so they were kept; run it (and look at the result) when the twins change.
+
+## Tests
+
+Dev tooling only: Node and Google Chrome, with `playwright-core` as the one dev dependency (`npm install` once). The app itself has no dependencies.
+
+- `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `scripts/test.mjs` (the puppet units' scene makers, run without a page) and `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families and trophies at 320×568 and 390×844, offline and updates with the real service worker). It covers a few representative games, not all of them: check the others by hand at both sizes after a change.
+- Known problems the browser test reports as warnings instead of failing are listed in `KNOWN` at the top of `scripts/test-browser.mjs`.
 
 ## Run locally
 
 ```bash
-python3 -m http.server 8000 --directory ..
+npm start
 ```
 
-Then open http://localhost:8000/laboratorio-mellis/.
+Then open http://localhost:8769/ (`scripts/serve.mjs`, no other tools). `python3 -m http.server 8000 --directory ..` and http://localhost:8000/laboratorio-mellis/ still work too.
 
 ## Ideas & references
 
