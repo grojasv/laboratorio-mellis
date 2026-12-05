@@ -13,10 +13,10 @@ body.passport-bg {
 }
 .go-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .go-btn:disabled { opacity: .45; }
-.go-btn.small { padding: 10px 14px; background: #fff; }
+.go-btn.small { padding: 10px 14px; background: var(--surface); }
 .go-btn.danger { background: #ffe0e0; color: #c0392b; text-shadow: none; font-size: 1.1rem; }
 .round-btn { width: 40px; height: 40px; border-radius: 50%; background: #fff3d6; border: 3px solid var(--ink); font-size: 1.1rem; display: grid; place-items: center; flex: none; }
-.task { width: 100%; margin: 0; background: #fff; border: 4px solid var(--ink); border-radius: 20px; padding: 8px 14px; font-size: clamp(1.1rem, 5vw, 1.45rem); font-weight: 700; text-align: center; box-shadow: var(--shadow); }
+.task { width: 100%; margin: 0; background: var(--surface); border: 4px solid var(--ink); border-radius: 20px; padding: 8px 14px; font-size: clamp(1.1rem, 5vw, 1.45rem); font-weight: 700; text-align: center; box-shadow: var(--shadow); }
 .w-help { margin: 0; font-weight: 600; text-align: center; }
 
 /* the passport cover */
@@ -28,16 +28,16 @@ body.passport-bg {
 .pass-head { margin: 0; font-size: clamp(1.15rem, 5.4vw, 1.6rem); padding-right: 62px; }
 #family .pass-head { color: #1d6f66; padding: 0; }
 .members { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.member { background: rgba(255, 255, 255, .92); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 1rem; }
+.member { background: rgba(255, 255, 255, .92); color: var(--text); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 1rem; }
 .member b { background: #ffd23f; border-radius: 999px; padding: 0 6px; margin-left: 2px; }
 .medals { display: flex; flex-wrap: wrap; gap: 6px; }
 .medal { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .25); border: 2px dashed rgba(255, 255, 255, .6); font-size: 1.3rem; filter: grayscale(1); opacity: .5; padding: 0; }
 .medal.got { background: #fff3c4; border: 3px solid #ffd23f; filter: none; opacity: 1; box-shadow: 0 0 10px #ffd23f; }
-.medal-name { margin: 0; background: #fff; color: var(--ink); border-radius: 12px; padding: 4px 10px; font-weight: 700; animation: pop-in .3s; }
+.medal-name { margin: 0; background: var(--surface); color: var(--text); border-radius: 12px; padding: 4px 10px; font-weight: 700; animation: pop-in .3s; }
 @keyframes pop-in { from { transform: scale(.85); opacity: 0; } }
 
 /* covers */
-.cover { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; border: 3px solid var(--ink); background: #fff; }
+.cover { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; border: 3px solid var(--ink); background: var(--surface); }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .c-emoji { width: 100%; height: 100%; display: grid; place-items: center; font-size: clamp(2.2rem, 11vw, 3.4rem); }
 .cover.big { width: min(42vw, 170px); }
@@ -64,17 +64,17 @@ body.passport-bg {
 .w-cover .cover:not(.big) { width: 90px; }
 .photo-btn { background: var(--orange); }
 .pick-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; width: 100%; }
-.pick { aspect-ratio: 1; background: #fff; border: 3px solid var(--ink); border-radius: 10px; font-size: clamp(1.2rem, 5.5vw, 1.6rem); padding: 0; }
+.pick { aspect-ratio: 1; background: var(--surface); border: 3px solid var(--ink); border-radius: 10px; font-size: clamp(1.2rem, 5.5vw, 1.6rem); padding: 0; }
 .pick.on, .swatch.on { outline: 4px solid var(--orange); outline-offset: 1px; }
 .pick-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--ink); padding: 0; }
 .title-in { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 700; padding: 10px 14px; border: 4px solid var(--ink); border-radius: 16px; text-align: center; }
 .readers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
-.reader { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 4px solid var(--ink); border-radius: 20px; padding: 10px 4px; font-weight: 700; font-size: 1.1rem; opacity: .6; }
+.reader { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 4px solid var(--ink); border-radius: 20px; padding: 10px 4px; font-weight: 700; font-size: 1.1rem; opacity: .6; }
 .reader.on { opacity: 1; background: #e3f7f3; outline: 4px solid #2a9d8f; }
 .reader.on::after { content: "✅"; font-size: 1rem; }
 .r-e { font-size: 2.6rem; }
-.rate-row { width: 100%; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.rate-row { width: 100%; background: var(--surface); border: 3px solid var(--ink); border-radius: 16px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
 .rate-row.small { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 6px; border-width: 2px; }
 .r-who { font-weight: 700; }
 .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -82,19 +82,19 @@ body.passport-bg {
 .face.on { filter: none; background: #fff3c4; border-color: var(--orange); transform: scale(1.12); }
 .face-name { margin: 0; font-size: 1.2rem; font-weight: 700; min-height: 1.4em; }
 .tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-.tag { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 2px; font-weight: 700; font-size: clamp(.75rem, 3.5vw, 1rem); line-height: 1.1; }
+.tag { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 3px solid var(--ink); border-radius: 16px; padding: 8px 2px; font-weight: 700; font-size: clamp(.75rem, 3.5vw, 1rem); line-height: 1.1; }
 .tag.on { background: #fff3c4; outline: 4px solid var(--orange); }
 .t-e { font-size: 1.9rem; }
 .w-nav { display: flex; gap: 12px; justify-content: center; width: 100%; }
-.w-nav .back { background: #fff; }
+.w-nav .back { background: var(--surface); }
 
 /* family */
 .f-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .f-row { display: flex; gap: 8px; align-items: center; }
-.f-emoji { width: 52px; height: 52px; flex: none; font-size: 2rem; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 0; }
+.f-emoji { width: 52px; height: 52px; flex: none; font-size: 2rem; background: var(--surface); border: 3px solid var(--ink); border-radius: 14px; padding: 0; }
 .f-name { flex: 1; min-width: 0; font: inherit; font-size: 1.2rem; font-weight: 700; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; }
 .f-del { width: 40px; height: 40px; flex: none; background: #ffe0e0; border: 3px solid var(--ink); border-radius: 12px; padding: 0; }
-.f-add { background: #fff; color: var(--ink); text-shadow: none; font-size: 1.1rem; }
+.f-add { background: var(--surface); color: var(--text); text-shadow: none; font-size: 1.1rem; }
 
 /* book page + stamped */
 .book-box { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 420px; width: 100%; }
@@ -104,7 +104,7 @@ body.passport-bg {
 .b-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 8px; }
 .chip { background: #fff3c4; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
 .b-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.close { background: var(--yellow); color: var(--ink); text-shadow: none; padding: 10px 16px; }
+.close { background: var(--yellow); color: var(--text); text-shadow: none; padding: 10px 16px; }
 .stamp-show { position: relative; display: flex; justify-content: center; margin: 6px 0 10px; }
 .stamp-word {
   position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-16deg);
@@ -136,7 +136,7 @@ body.passport-bg {
 .cube { position: relative; width: 110px; height: 110px; transform-style: preserve-3d; transition: transform 1.5s cubic-bezier(.2, .8, .3, 1); }
 .cube .f {
   position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.4rem;
-  background: #fff; border: 4px solid var(--ink); border-radius: 18px; backface-visibility: hidden;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 18px; backface-visibility: hidden;
   box-shadow: inset 0 0 0 6px #fff3c4;
 }
 .cube .front { transform: translateZ(55px); }
@@ -160,4 +160,19 @@ body.passport-bg {
   .pick-grid { gap: 4px; }
   .book-box .cover.big { width: 96px; }
   .b-title { font-size: 1.25rem; }
+}
+
+/* ---------- Dark theme: the passport's pages at night ---------- */
+@media (prefers-color-scheme: dark) {
+  body.passport-bg { background:
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(94, 220, 200, .07) 30px 32px),
+    linear-gradient(170deg, #15302e 0%, #1f1a3d 60%, #2a1d42 100%); background-attachment: fixed; }
+  .passport-bg .title, #family .pass-head, .dice-book { color: #7fe0d2; }
+  .go-btn.danger { background: #5a2430; color: #ffb0b0; }
+  .member, .member b, .medal.got, .face.on, .tag.on, .chip, .q-card { color: var(--on-light); --purple-text: #9b5de5; }
+  .reader.on { background: #1f4a44; }
+  .face { background: #3a3460; }
+  .f-del { background: #5a2430; }
+  .b-meta { color: #b8b4d6; }
+  .title-in { background: var(--surface); color: var(--text); }
 }

@@ -46,7 +46,7 @@ body.theatre {
 .card .c-play, .card .c-edit { width: 100%; font: inherit; font-weight: 700; border: 3px solid var(--ink); border-radius: 16px; cursor: pointer; }
 .card .c-play { background: var(--red, #e0245e); color: #fff; font-size: 1.15rem; padding: 10px 6px; box-shadow: 0 4px 0 #2a0e1b; }
 .card .c-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a0e1b; }
-.card .c-edit { background: #fff; color: var(--ink); font-size: .95rem; padding: 6px; margin-top: 2px; }
+.card .c-edit { background: var(--surface); color: var(--text); font-size: .95rem; padding: 6px; margin-top: 2px; }
 /* Which mode she is in: the workshop (making a puppet) or the show (playing) */
 .mode { width: fit-content; margin: 2px auto 8px; padding: 4px 14px; border: 3px solid #2a0e1b; border-radius: 999px; font-weight: 700; font-size: 1rem; }
 .mode.make { background: #ffe3a3; color: #5e3a1e; }
@@ -65,7 +65,7 @@ body.theatre {
 .prow { background: rgba(255, 255, 255, .12); border-radius: 16px; padding: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
 .popt {
   width: 52px; height: 52px; border-radius: 14px;
-  background: #fff; border: 3px solid var(--ink);
+  background: var(--surface); border: 3px solid var(--ink);
   display: grid; place-items: center; font-size: 1.5rem; padding: 2px;
 }
 .popt { overflow: hidden; }
@@ -75,30 +75,30 @@ body.theatre {
 
 /* ---------- About me ---------- */
 .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
-.dots span { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #2a0e1b; background: #fff; opacity: .5; }
+.dots span { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #2a0e1b; background: var(--surface); opacity: .5; }
 .dots span.done { background: var(--teal); opacity: 1; }
 .dots span.now { background: var(--yellow); opacity: 1; transform: scale(1.25); }
 .about-head, .host { display: flex; align-items: center; gap: 8px; }
 .mini-puppet { width: 78px; flex: none; aspect-ratio: 200 / 282; }
 .bubble {
   flex: 1; position: relative;
-  background: #fff; border: 4px solid var(--ink); border-radius: 20px;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
   padding: 8px 14px; box-shadow: 0 5px 0 #2a0e1b;
 }
 .bubble::before {
   content: ''; position: absolute; left: -12px; top: 50%;
-  width: 18px; height: 18px; background: #fff;
+  width: 18px; height: 18px; background: var(--surface);
   border-left: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
   transform: translateY(-50%) rotate(45deg);
 }
 .q-en { margin: 0; font-family: 'Andika', 'Fredoka', sans-serif; font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700; line-height: 1.25; }
 .q-en b { color: #c0392b; }
-.q-sub { margin: 2px 0 0; font-size: 1rem; color: var(--purple); }
+.q-sub { margin: 2px 0 0; font-size: 1rem; color: var(--purple-text); }
 
 .about-body { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .about-body.wide { grid-template-columns: 1fr; }
 .pick {
-  background: #fff; border: 4px solid var(--ink); border-radius: 20px;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
   box-shadow: 0 6px 0 #2a0e1b; padding: 8px 4px;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   font-family: 'Andika', sans-serif; font-weight: 700; font-size: 1.05rem;
@@ -110,7 +110,7 @@ body.theatre {
 .pick:active { transform: translateY(4px); }
 
 .name-box {
-  background: #fff; border: 4px solid var(--ink); border-radius: 18px;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 18px;
   min-height: 60px; display: grid; place-items: center;
   font-size: 2rem; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px;
 }
@@ -120,7 +120,7 @@ body.theatre {
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 .keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .key {
-  height: 46px; background: #fff; border: 3px solid var(--ink); border-radius: 12px;
+  height: 46px; background: var(--surface); border: 3px solid var(--ink); border-radius: 12px;
   font-size: 1.3rem; font-weight: 700; box-shadow: 0 4px 0 #2a0e1b; padding: 0;
 }
 .key:active { transform: translateY(3px); box-shadow: none; }
@@ -164,7 +164,7 @@ body.theatre {
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .opt {
-  background: #fff; border: 4px solid var(--ink); border-radius: 20px;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
   box-shadow: 0 7px 0 #2a0e1b; padding: 12px 6px; min-height: 72px;
   font-family: 'Andika', sans-serif; font-weight: 700; font-size: clamp(1.3rem, 6vw, 1.7rem);
   display: grid; place-items: center;
@@ -210,10 +210,10 @@ body.theatre {
 .showtime { margin: 0; text-align: center; font-size: 1.8rem; font-weight: 700; color: #ffd23f; text-shadow: 0 3px 0 #2a0e1b; }
 .final-puppet { width: min(42vw, 180px); aspect-ratio: 200 / 282; }
 .curtains.open { min-height: 0; }
-.line-box { background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #2a0e1b; padding: 12px 16px; text-align: center; }
+.line-box { background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #2a0e1b; padding: 12px 16px; text-align: center; }
 .line { margin: 0; font-family: 'Andika', sans-serif; font-size: clamp(1.5rem, 7vw, 2.1rem); font-weight: 700; line-height: 1.3; }
 .line b { color: #c0392b; }
-.line-sub { margin: 4px 0 0; color: var(--purple); font-size: 1rem; }
+.line-sub { margin: 4px 0 0; color: var(--purple-text); font-size: 1rem; }
 .mic-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .mic {
   display: flex; align-items: center; gap: 10px;
@@ -221,11 +221,11 @@ body.theatre {
   box-shadow: 0 7px 0 #2a0e1b; padding: 8px 22px 8px 12px;
   font-size: clamp(1.1rem, 4.8vw, 1.4rem); font-weight: 700;
 }
-.mic .mic-icon { font-size: 1.8rem; background: #fff; border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; border: 3px solid var(--ink); }
+.mic .mic-icon { font-size: 1.8rem; background: var(--surface); border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; border: 3px solid var(--ink); }
 .mic.live { background: #e03131; }
 .mic.live .mic-icon { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.12); } }
-.meter { width: 100%; height: 26px; background: #fff; border: 4px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.meter { width: 100%; height: 26px; background: var(--surface); border: 4px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--yellow), var(--pink)); transition: width .15s; }
 .mic-note { margin: 0; color: #ffe9c7; text-align: center; }
 .watch {
@@ -315,7 +315,7 @@ body.theatre {
 
 /* Unit picker */
 .units { display: flex; flex-direction: column; gap: 12px; }
-.unit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 4px solid #2a0e1b; border-radius: 20px; box-shadow: 0 6px 0 #2a0e1b; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.unit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 4px solid #2a0e1b; border-radius: 20px; box-shadow: 0 6px 0 #2a0e1b; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .unit:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
 .unit .u-icon { font-size: 2.2rem; line-height: 1; }
 .unit .u-name { flex: 1; font-size: 1.15rem; font-weight: 700; }
@@ -338,7 +338,7 @@ body.theatre {
 .unit.big .u-props { font-size: 1.5rem; }
 .u-stamps, .win-stamps { display: flex; gap: 5px; align-items: center; }
 .stamp { width: 30px; height: 30px; border: 3px dashed rgba(255, 255, 255, .8); border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; text-shadow: none; }
-.stamp.on { border-style: solid; background: #fff; border-color: #2a0e1b; transform: rotate(-8deg); }
+.stamp.on { border-style: solid; background: var(--surface); border-color: #2a0e1b; transform: rotate(-8deg); }
 .u-more { font-size: .9rem; font-weight: 700; }
 .u-costume { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 3px solid #2a0e1b; display: grid; place-items: center; font-size: 1.8rem; text-shadow: none; }
 .u-costume:not(.won) { filter: grayscale(1); opacity: .75; }
@@ -396,4 +396,14 @@ body.theatre {
   .unit.big { padding: 12px; }
   .unit.big .u-icon { font-size: 2.6rem; }
   .unit .u-icon { font-size: 1.8rem; }
+}
+
+/* ---------- Dark theme: the theatre is dark in both themes; paper cards and the yellow and pale
+   buttons keep their dark ink ---------- */
+@media (prefers-color-scheme: dark) {
+  .card, .pick.on, .key.wide, .u-costume, .opt.teach-no, .opt.teach-yes, .scene .photo-scene {
+    color: var(--on-light); --text: #3a3a5c; --surface: #fff; --purple-text: #9b5de5;
+  }
+  .q-en b, .line b { color: #ff8a7a; }
+  .u-left { color: #e0b0c0; }
 }

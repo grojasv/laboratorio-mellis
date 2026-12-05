@@ -8,7 +8,7 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .full svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .round-btn {
   width: 48px; height: 48px; border-radius: 50%;
-  background: #fff; border: 3px solid var(--ink);
+  background: var(--surface); border: 3px solid var(--ink);
   font-size: 1.4rem; display: grid; place-items: center; flex: none; padding: 0;
 }
 
@@ -18,8 +18,8 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .full.big { width: min(28vw, 120px); }
 .months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 420px; }
 .months button {
-  position: relative; height: 38px; padding: 0; border-radius: 12px; border: 3px solid var(--ink); background: #fff;
-  font: inherit; font-weight: 700; font-size: .9rem; color: var(--ink);
+  position: relative; height: 38px; padding: 0; border-radius: 12px; border: 3px solid var(--ink); background: var(--surface);
+  font: inherit; font-weight: 700; font-size: .9rem; color: var(--text);
 }
 .months button.on { background: var(--yellow); box-shadow: 0 3px 0 var(--ink); transform: translateY(-2px); }
 .months button.now::after { /* this month for real */
@@ -51,21 +51,21 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .scene .full { width: 54px; flex: none; }
 .bubble {
   flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 58px;
-  background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 5px 10px;
-  font: inherit; font-weight: 700; font-size: clamp(.88rem, 3.9vw, 1.15rem); line-height: 1.18; color: var(--ink);
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 18px; padding: 5px 10px;
+  font: inherit; font-weight: 700; font-size: clamp(.88rem, 3.9vw, 1.15rem); line-height: 1.18; color: var(--text);
 }
 .bubble #mission { flex: 1; }
 .bubble .again { font-size: 1.1rem; flex: none; }
 
-.cal { background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 0 6px 6px; overflow: hidden; }
+.cal { background: var(--surface); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 0 6px 6px; overflow: hidden; }
 .cal-title { margin: 0 -6px 4px; padding: 3px 0; text-align: center; font-weight: 700; font-size: 1.05rem; color: #fff; background: #e5383b; border-bottom: 3px solid var(--ink); }
 .dow, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-.dow span { text-align: center; font-weight: 700; font-size: .78rem; color: var(--purple); }
+.dow span { text-align: center; font-weight: 700; font-size: .78rem; color: var(--purple-text); }
 .dow .we { color: #e5383b; }
 .grid { --ch: 44px; margin-top: 2px; }
 .cell {
   position: relative; height: var(--ch); padding: 0; border-radius: 10px; border: 2px solid #d9d9e6; background: #fafaff;
-  font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink); display: grid; place-items: center;
+  font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--text); display: grid; place-items: center;
 }
 .cell.off { border-color: transparent; background: none; }
 .cell.we { background: #fff0f3; color: #e5383b; }
@@ -84,8 +84,8 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .opts.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opts.n7 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .opts button {
-  height: 44px; padding: 0 4px; border-radius: 14px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: #fff;
-  font: inherit; font-weight: 700; font-size: clamp(.8rem, 3.6vw, 1.1rem); color: var(--ink); white-space: nowrap;
+  height: 44px; padding: 0 4px; border-radius: 14px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: var(--surface);
+  font: inherit; font-weight: 700; font-size: clamp(.8rem, 3.6vw, 1.1rem); color: var(--text); white-space: nowrap;
 }
 .opts.n4 button { font-size: 1.15rem; }
 .opts.n7 button { font-size: clamp(.7rem, 3.3vw, 1.05rem); padding: 0 2px; }
@@ -99,7 +99,7 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .prize-one { display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 700; font-size: .9rem; }
 .sticker {
   display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: #fff; border: 2px solid var(--ink); font-size: 1.25rem; padding: 0;
+  background: var(--surface); border: 2px solid var(--ink); font-size: 1.25rem; padding: 0;
 }
 .sticker.big { width: 64px; height: 64px; font-size: 2.3rem; border-width: 3px; animation: pop-in-c .5s cubic-bezier(.3, 1.6, .6, 1); }
 .sticker.gold { background: radial-gradient(circle, #fff6c9, #ffd23f); box-shadow: 0 0 10px #ffd23f; }
@@ -108,7 +108,7 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 @keyframes wiggle { 30%, 70% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
 .album-count { margin: -10px 0 8px; font-weight: 700; color: #8d5a2b; }
 .cal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.cal-month { border: 3px solid var(--ink); border-radius: 14px; padding: 4px 2px; background: #fff; }
+.cal-month { border: 3px solid var(--ink); border-radius: 14px; padding: 4px 2px; background: var(--surface); }
 .cal-month.winter { background: #e3f1ff; } .cal-month.spring { background: #eafbe3; }
 .cal-month.summer { background: #fff4cf; } .cal-month.autumn { background: #ffe6cc; }
 .cal-name { display: block; font-weight: 700; font-size: .85rem; }
@@ -137,4 +137,24 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   .win .win-text { font-size: 1.4rem; margin: 4px 0 8px; }
   .album-box { padding: 12px; }
   .album-box .big-btn { width: 60px; height: 60px; font-size: 1.7rem; }
+}
+
+/* ---------- Dark theme: the same seasons at night ---------- */
+@media (prefers-color-scheme: dark) {
+  body.winter { background: linear-gradient(180deg, #17203f 0%, #1d2c52 70%, #2a3a5e 100%) fixed; }
+  body.spring { background: linear-gradient(180deg, #2a1d3a 0%, #1c3326 70%, #24452a 100%) fixed; }
+  body.summer { background: linear-gradient(180deg, #2c2a1c 0%, #16304a 70%, #3a3218 100%) fixed; }
+  body.autumn { background: linear-gradient(180deg, #2e2030 0%, #3a2618 70%, #4a2e18 100%) fixed; }
+  .months button.done { background: #1f4a3a; }
+
+  .progress span { background: rgba(255, 255, 255, .12); }
+  .dow .we { color: #ff7a7c; }
+  .cell { background: #3a3366; border-color: #4f477f; }
+  .cell.we { background: #4a2a48; color: #ff8a8c; }
+  .cell.ok, .opts button.ok, .cell.reveal, .opts button.reveal { background: #2fbf71; border-color: #b9f3d0; color: var(--on-light); }
+  .cell.mark, .months button.on { color: var(--on-light); }
+  .sticker.empty { background: rgba(255, 255, 255, .08); color: #8a84b0; }
+  .album-count { color: #e8b57e; }
+  .cal-month.winter { background: #24345a; } .cal-month.spring { background: #23402e; }
+  .cal-month.summer { background: #4a3f1e; } .cal-month.autumn { background: #4a3020; }
 }

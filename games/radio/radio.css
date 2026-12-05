@@ -5,7 +5,7 @@ body.studio {
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 22px),
     linear-gradient(180deg, #3d2b56 0%, #2b2140 100%);
   background-attachment: fixed;
-  color: var(--ink);
+  color: var(--text);
 }
 .studio .title { color: #ffd23f; text-shadow: 0 0 12px rgba(255, 210, 63, .5); }
 .screen { max-width: 640px; margin: 0 auto; padding: 0 14px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -16,7 +16,7 @@ body.studio {
 }
 .go-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1a1426; }
 .go-btn:disabled { opacity: .45; }
-.go-btn.back { background: #fff; color: var(--ink); text-shadow: none; }
+.go-btn.back { background: var(--surface); color: var(--text); text-shadow: none; }
 .nav { display: flex; gap: 12px; justify-content: center; width: 100%; }
 
 /* home */
@@ -25,7 +25,7 @@ body.studio {
 .stories { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .story, .saved {
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-  background: #fff; border: 4px solid var(--ink); border-left: 14px solid var(--c, var(--orange)); border-radius: 20px;
+  background: var(--surface); border: 4px solid var(--ink); border-left: 14px solid var(--c, var(--orange)); border-radius: 20px;
   box-shadow: 0 5px 0 #1a1426; padding: 8px 12px; font-weight: 600;
 }
 .story:active, .saved:active { transform: translateY(3px); }
@@ -44,7 +44,7 @@ body.studio {
 /* who */
 .story-chip { margin: 0; background: #ffd23f; border: 3px solid var(--ink); border-radius: 999px; padding: 2px 14px; font-weight: 700; }
 .members { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 10px; width: 100%; }
-.member { display: flex; flex-direction: column; align-items: center; background: #fff; border: 4px solid var(--ink); border-radius: 20px; padding: 10px; font-weight: 700; font-size: 1.1rem; opacity: .6; }
+.member { display: flex; flex-direction: column; align-items: center; background: var(--surface); border: 4px solid var(--ink); border-radius: 20px; padding: 10px; font-weight: 700; font-size: 1.1rem; opacity: .6; }
 .member.on { opacity: 1; outline: 5px solid #ffd23f; }
 .member.on::after { content: "🎙️"; }
 .m-e { font-size: 2.6rem; }
@@ -54,7 +54,7 @@ body.studio {
 .cast { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .role {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
-  background: #fff; border: 4px solid var(--ink); border-left: 12px solid var(--c); border-radius: 18px; padding: 6px 12px; font-weight: 700;
+  background: var(--surface); border: 4px solid var(--ink); border-left: 12px solid var(--c); border-radius: 18px; padding: 6px 12px; font-weight: 700;
 }
 .r-char { font-size: 2rem; }
 .r-name { font-size: 1.1rem; }
@@ -71,7 +71,7 @@ body.studio {
 .progress .bar { height: 100%; width: 0; background: #ffd23f; transition: width .3s; }
 .progress span { position: absolute; inset: 0; text-align: center; font-size: .75rem; font-weight: 700; color: #fff; line-height: 18px; }
 .l-card {
-  width: 100%; background: #fff; border: 4px solid var(--ink); border-top: 14px solid var(--c); border-radius: 22px;
+  width: 100%; background: var(--surface); border: 4px solid var(--ink); border-top: 14px solid var(--c); border-radius: 22px;
   box-shadow: 0 6px 0 #1a1426; padding: 10px 14px;
 }
 .l-card.new { animation: card-in .35s ease-out; }
@@ -113,7 +113,7 @@ body.studio {
 .stage-text { margin: 6px 0 0; font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 700; text-align: center; }
 .credits {
   width: 100%; height: 200px; overflow: hidden; background: #fff8dc; border: 4px solid var(--ink); border-top: 12px solid #e5383b; border-radius: 18px;
-  color: var(--ink); text-align: center;
+  color: var(--text); text-align: center;
 }
 .credits-roll { padding: 8px 10px; }
 .credits-roll p { margin: 0; }
@@ -142,4 +142,11 @@ body.studio {
   .stage { min-height: 160px; }
   .credits { height: 160px; }
   .stage-char { font-size: 3.2rem; }
+}
+
+/* ---------- Dark theme: the studio is dark in both themes; the cards go dark, the paper stays ---------- */
+@media (prefers-color-scheme: dark) {
+  .s-text small, .saved small { color: #c4bfe0; }
+  .l-name { color: color-mix(in srgb, var(--c) 55%, #fff); }  /* character colours include the dark ink */
+  .story-chip, .role.set, .l-who, .stage, .credits { color: var(--on-light); --text: #3a3a5c; --surface: #fff; --purple-text: #9b5de5; }
 }

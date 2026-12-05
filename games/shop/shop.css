@@ -11,7 +11,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .pig.big { width: min(30vw, 130px); }
 .round-btn {
   width: 48px; height: 48px; border-radius: 50%;
-  background: #fff; border: 3px solid var(--ink);
+  background: var(--surface); border: 3px solid var(--ink);
   font-size: 1.4rem; display: grid; place-items: center; flex: none;
 }
 .round-btn:active { transform: scale(0.9); }
@@ -20,7 +20,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .level-grid .level-name { font-size: clamp(1.1rem, 4.6vw, 1.5rem); line-height: 1.1; }
 .level-grid .level-sub { font-size: clamp(.78rem, 3.4vw, 1rem); padding: 1px 8px; white-space: nowrap; }
 .shelf-btn {
-  margin-top: 8px; background: #fff; border: 4px solid var(--ink); border-radius: 999px;
+  margin-top: 8px; background: var(--surface); border: 4px solid var(--ink); border-radius: 999px;
   box-shadow: var(--shadow); padding: 10px 22px; font-size: 1.3rem; font-weight: 700;
 }
 .shelf-btn:active { transform: translateY(4px); box-shadow: none; }
@@ -39,7 +39,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .progress { display: flex; gap: 5px; justify-content: center; }
 .progress span {
   width: clamp(24px, 7.4vw, 34px); height: clamp(24px, 7.4vw, 34px);
-  border-radius: 10px; border: 3px solid var(--ink); background: #fff;
+  border-radius: 10px; border: 3px solid var(--ink); background: var(--surface);
   display: grid; place-items: center; font-size: clamp(14px, 4.4vw, 20px); line-height: 1;
 }
 .progress span.full { background: #d8f5d0; animation: pop-in-c .35s; }
@@ -53,7 +53,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 @keyframes oops { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
 .bubble {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
-  background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow);
   padding: 8px 12px;
 }
 .item { font-size: clamp(40px, 13vw, 64px); line-height: 1; flex: none; }
@@ -61,12 +61,12 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .bubble-text p { margin: 0; font-size: clamp(.95rem, 4vw, 1.25rem); font-weight: 700; line-height: 1.15; }
 .tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px !important; }
 .price {
-  background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px;
+  color: var(--on-light); background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px;
   padding: 0 10px; font-size: clamp(1.4rem, 6.4vw, 2rem); white-space: nowrap;
 }
 .paid { display: inline-flex; align-items: center; gap: 4px; font-size: 1.2rem; }
 
-.task { margin: 0; font-size: clamp(1rem, 4.2vw, 1.3rem); font-weight: 700; color: var(--purple); text-align: center; }
+.task { margin: 0; font-size: clamp(1rem, 4.2vw, 1.3rem); font-weight: 700; color: var(--purple-text); text-align: center; }
 .tray {
   width: 100%; flex: 1; min-height: calc(var(--c) * 2 + 26px); max-height: 220px;
   display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: center;
@@ -80,7 +80,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .money {
   flex: none; display: grid; place-items: center; padding: 0;
   width: var(--c); height: var(--c); border-radius: 50%;
-  border: 3px solid var(--ink); color: var(--ink);
+  border: 3px solid var(--ink); color: var(--on-light);
   font-family: inherit; font-weight: 700; font-size: calc(var(--c) * .34); line-height: 1; white-space: nowrap;
   box-shadow: 0 4px 0 var(--ink);
 }
@@ -110,7 +110,7 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 .bag { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 16px; font-size: 2rem; }
 .bag span, .album-grid button {
   width: 52px; height: 52px; display: grid; place-items: center; line-height: 1; padding: 0;
-  background: #fff; border: 3px solid var(--ink); border-radius: 14px; font-size: 1.9rem;
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 14px; font-size: 1.9rem;
 }
 .bag span.gold, .album-grid button.gold { background: radial-gradient(circle, #fff6c9, #ffd23f); box-shadow: 0 0 10px 2px rgba(255, 210, 63, .8); }
 .album-box { width: min(520px, 100%); }
@@ -130,4 +130,14 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
   .tray { padding: 6px; }
   .pay { padding: 7px; }
   .pig.big { width: min(24vw, 96px); }
+}
+
+/* ---------- Dark theme: the shop with the lights on at night ---------- */
+@media (prefers-color-scheme: dark) {
+  body.shop { background: linear-gradient(180deg, #2e2440 0%, #3a2a2a 100%); }
+  .progress span.full { background: #2fbf71; }
+  .tray { background: rgba(255, 255, 255, .06); }
+  .tray .total { color: #5fe08f; }
+  .pay:disabled { background: #4a4766; color: #b8b4d6; }
+  .album-grid button.empty { background: #3a3460; text-shadow: 0 0 0 #6a6494; }
 }

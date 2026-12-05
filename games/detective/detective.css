@@ -69,7 +69,7 @@ body.agency {
 .task {
   flex: 1;
   margin: 0;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 20px;
   padding: 8px 14px;
@@ -127,7 +127,7 @@ body.agency {
 .choice {
   width: clamp(84px, 24vw, 110px); aspect-ratio: 1;
   border-radius: 24px;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   box-shadow: 0 7px 0 var(--ink);
   font-size: clamp(2.6rem, 11vw, 3.4rem);
@@ -159,7 +159,7 @@ body.agency {
   width: 100%; text-align: center;
   font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 700;
   border-bottom: 3px solid var(--ink);
-  min-height: 1.3em; color: var(--purple);
+  min-height: 1.3em; color: var(--purple-text);
 }
 .slot.now { border-color: var(--orange); background: #fff1d6; animation: nudge 1s ease-in-out infinite; }
 @keyframes nudge { 50% { transform: translateY(-4px); } }
@@ -168,14 +168,14 @@ body.agency {
 .key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
 .keybtn {
   display: flex; flex-direction: column; align-items: center;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 18px;
   box-shadow: 0 6px 0 var(--ink);
   padding: 6px 0;
 }
 .keybtn .sym { font-size: clamp(1.4rem, 6.5vw, 2rem); font-weight: 700; }
-.keybtn .let { font-size: clamp(1.2rem, 5.5vw, 1.6rem); font-weight: 700; color: var(--purple); }
+.keybtn .let { font-size: clamp(1.2rem, 5.5vw, 1.6rem); font-weight: 700; color: var(--purple-text); }
 .keybtn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 
 /* Clues + suspects */
@@ -201,7 +201,7 @@ body.agency {
 }
 .suspect {
   position: relative;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 18px;
   box-shadow: 0 5px 0 var(--ink);
@@ -235,7 +235,7 @@ body.agency {
 .prints { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: min(100%, 360px); }
 .print {
   aspect-ratio: 1;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 20px;
   box-shadow: 0 6px 0 var(--ink);
@@ -338,7 +338,7 @@ body.agency {
 }
 .room-tag {
   position: absolute; top: 2px; left: 2px; z-index: 1;
-  font-size: 1rem; background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 0 3px;
+  font-size: 1rem; background: var(--surface); border: 2px solid var(--ink); border-radius: 8px; padding: 0 3px;
 }
 
 /* ciphers */
@@ -346,7 +346,7 @@ body.agency {
 .note.mirror { flex-direction: row-reverse; }
 .note.mirror .sym { display: inline-block; transform: scaleX(-1); }
 .abc { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; width: 100%; }
-.abc span { background: #fffdf2; border-radius: 5px; text-align: center; font-weight: 700; font-size: clamp(.8rem, 3.4vw, 1rem); color: var(--ink); }
+.abc span { background: #fffdf2; border-radius: 5px; text-align: center; font-weight: 700; font-size: clamp(.8rem, 3.4vw, 1rem); color: var(--text); }
 .key.big { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .key.big .keybtn { padding: 2px 0; }
 
@@ -409,4 +409,13 @@ body.agency {
   .case-top .steps { gap: 5px; font-size: 1.2rem; }
   .case-top .case-hearts { font-size: 1.2rem; gap: 2px; }
   body:has(#lobby[hidden]) .rain { display: none; }
+}
+
+/* ---------- Dark theme: the agency is a night scene in both themes. Paper things (speech bubbles,
+   case files, notes, clue cards, rooms, mugshots) stay paper, with dark ink and white inside ---------- */
+@media (prefers-color-scheme: dark) {
+  .bubble, .file, .note, .clues li, .lens-view, .clue-card, .room, .abc span, .confess, .mug, .slot.now, .mud, .suspect.out {
+    color: var(--on-light); --text: #3a3a5c; --surface: #fff; --cream: #fff8ef; --purple-text: #9b5de5; --pill: rgba(255, 255, 255, .9);
+  }
+  .win-rank { color: #f0b27a; }
 }

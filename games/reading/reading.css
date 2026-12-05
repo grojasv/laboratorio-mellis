@@ -12,7 +12,7 @@ body.library {
 /* ---------- Shelf ---------- */
 .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
 .tab {
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 999px;
   padding: 8px 18px;
@@ -48,7 +48,7 @@ body.library {
 /* ---------- Reading ---------- */
 .read { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .chapter { display: flex; gap: 8px; }
-.chapter span { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; }
+.chapter span { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--ink); background: var(--surface); }
 .chapter span.done { background: var(--teal); }
 .chapter span.now { background: var(--yellow); transform: scale(1.25); }
 
@@ -87,7 +87,7 @@ body.library {
 }
 .mic .mic-icon {
   font-size: 2rem;
-  background: #fff; border-radius: 50%;
+  background: var(--surface); border-radius: 50%;
   width: 52px; height: 52px; display: grid; place-items: center;
   border: 3px solid var(--ink);
 }
@@ -100,7 +100,7 @@ body.library {
   position: relative;
   width: 100%;
   height: 34px;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 999px;
   overflow: hidden;
@@ -117,7 +117,7 @@ body.library {
 .after { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: pop-in-c .4s cubic-bezier(.3, 1.6, .6, 1); }
 .great { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--pink); }
 .listen {
-  background: #fff;
+  background: var(--surface);
   border: 3px solid var(--ink);
   border-radius: 999px;
   padding: 8px 18px;
@@ -130,7 +130,7 @@ body.library {
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .choice {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 22px;
   box-shadow: 0 7px 0 var(--ink);
@@ -146,11 +146,11 @@ body.library {
 
 /* ---------- Quiz ---------- */
 .quiz { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.q-head { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--purple); }
+.q-head { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--purple-text); }
 .q { margin: 0; font-family: 'Andika', sans-serif; font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 700; }
 .answers { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .answer {
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 20px;
   box-shadow: 0 6px 0 var(--ink);
@@ -175,4 +175,15 @@ body.library {
   .page p { font-size: clamp(1.15rem, 5vw, 1.6rem); line-height: 1.4; }
   .mic { padding: 6px 20px 6px 10px; }
   .mic .mic-icon { width: 42px; height: 42px; font-size: 1.6rem; }
+}
+
+/* ---------- Dark theme: the library at night, a dark page with light letters ---------- */
+@media (prefers-color-scheme: dark) {
+  body.library { background:
+    radial-gradient(circle at 12% 18%, #3a2350 0 14%, transparent 15%),
+    radial-gradient(circle at 90% 80%, #3a3322 0 18%, transparent 19%),
+    linear-gradient(170deg, #17203f 0%, #241c44 100%); background-attachment: fixed; }
+  .tab.on { color: var(--on-light); }
+  .page { background: #2a2450; }
+  .mic-note { color: #f0b27a; }
 }

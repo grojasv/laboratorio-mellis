@@ -38,7 +38,7 @@ body.night {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #fff;
+  background: var(--surface);
   border: 4px solid var(--ink);
   border-radius: 24px;
   box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
@@ -52,7 +52,7 @@ body.night {
   background: #f1e6ff;
   white-space: nowrap;
 }
-.order-hint { margin: 4px 0 0; font-size: 1rem; color: var(--purple); }
+.order-hint { margin: 4px 0 0; font-size: 1rem; color: var(--purple-text); }
 .order-btns { display: flex; flex-direction: column; gap: 6px; }
 .round-btn {
   width: 48px; height: 48px;
@@ -126,7 +126,7 @@ body.night {
   max-width: 76px;
   border-radius: 14px;
   border: 3px solid var(--ink);
-  background: #fff;
+  background: var(--surface);
   font-size: 1.4rem;
   font-weight: 700;
   display: grid; place-items: center;
@@ -139,7 +139,7 @@ body.night {
 
 .flash {
   position: fixed; inset: 0; z-index: 25;
-  background: #fff;
+  background: var(--surface);
   pointer-events: none;
   animation: flash 0.6s forwards;
 }
@@ -201,7 +201,7 @@ body.lab {
 .dr-say {
   position: absolute; bottom: 100%; left: 4px; margin-bottom: 6px;
   width: max-content; max-width: min(62vw, 260px);
-  background: #fff; border: 3px solid var(--ink); border-radius: 16px 16px 16px 4px;
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 16px 16px 16px 4px;
   padding: 6px 10px; font-weight: 700; font-size: 1rem; line-height: 1.2;
   animation: pop 0.3s;
 }
@@ -252,3 +252,11 @@ body.lab {
   .level-buttons .level { padding-top: 6px; padding-bottom: 6px; }
 }
 @media (max-height: 700px) { .win-dr { width: 52px; } .win .win-text { margin: 4px 0 8px; } .parade div { width: 58px; } }
+
+/* ---------- Dark theme: the lab is a night scene in both themes; only the paper order and the
+   yellow button keep their dark ink ---------- */
+@media (prefers-color-scheme: dark) {
+  .lab .order { color: var(--on-light); --purple-text: #9b5de5; }
+  .lab .order .round-btn { background: #fff3d6; }
+  .alive { color: var(--on-light); }
+}
