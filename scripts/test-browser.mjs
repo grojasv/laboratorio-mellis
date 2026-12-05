@@ -2,7 +2,7 @@
 // Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
 // A smoke test of what the app does today, not of every game. It covers:
 // - the hub: the intro (plays, covers the hub from the first frame, a tap skips it, no replay in the same session,
-//   ?intro forces it, not with reduced motion unless ?intro, never on a game page), the language switch (from the phone, by tap,
+//   ?intro forces it, never with reduced motion, never on a game page, the tap that skips it opens nothing), the language switch (from the phone, by tap,
 //   remembered, also in the games), What's new, the footer, mute, and a card opening its game
 // - a few representative pages, not all of them: Laboratori de pocions (a Mellis-rule game: a wrong answer breaks a
 //   heart, the 2nd miss on the same question shows the answer), Memory de la Nou (picker and board), Contes en veu alta
@@ -58,7 +58,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
 }
 
 // ---------- helpers ----------
-const playing = (page) => page.evaluate(() => !!document.querySelector('.intro:not(.out)'));
+const playing = (page) => page.evaluate(() => !!document.querySelector('.intro:not(.out):not(.skip)'));
 async function hub(page, url = URL_) { // open the hub and wait until the intro (if any) is over
   await page.goto(url);
   await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
@@ -212,13 +212,30 @@ await test('intro: never on a game page, even the first one opened', {}, async (
   assert.equal(await page.locator('.intro').count(), 0, 'no intro outside the hub');
   assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))));
 });
-await test('reduced motion: no intro (only ?intro still forces it, as docs/DEVELOPMENT.md says)', { motion: 'reduce' }, async (page) => {
+await test('reduced motion: no intro, not even with ?intro (the RV Labs rule: reduce motion wins)', { motion: 'reduce' }, async (page) => {
   await page.goto(URL_);
   await page.locator('#shelves .game').first().waitFor();
   assert.ok(!(await page.locator('.intro').count()) && !(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))), 'no intro with reduced motion');
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(`${URL_}?intro`);
-  await page.locator('.intro').waitFor(); // the app's own rule: ?intro is for testing and screenshots, and wins
+  await page.locator('#shelves .game').first().waitFor();
+  await page.waitForTimeout(300);
+  assert.ok(!(await page.locator('.intro').count()), '?intro does not override reduce motion');
+});
+await test('intro: the tap that skips it never opens the game under it (touch)', { width: 390, height: 844 }, async (page, ctx) => {
+  await page.goto(`${URL_}?intro`);
+  await page.locator('.intro').waitFor();
+  await page.waitForTimeout(400);
+  // a tap where a game card is, under the intro, held a little (the layer is gone before the finger lifts)
+  const box = await page.locator('#shelves .game').first().boundingBox();
+  const x = box.x + box.width / 2, y = Math.min(box.y + box.height / 2, 800);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await page.waitForTimeout(250);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.locator('.intro').waitFor({ state: 'detached', timeout: 1500 });
+  await page.waitForTimeout(400);
+  assert.ok(!/games\//.test(page.url()), `still on the hub (${page.url()})`);
 });
 
 // ---------- languages ----------

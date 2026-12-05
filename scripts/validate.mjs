@@ -43,7 +43,7 @@ const CACHE = sw.match(/const CACHE = '([^']+)'/)?.[1];
 if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err(`shared/app.js: VERSION ${VERSION} is not x.y.z`);
 if (releases[0] !== VERSION) err(`shared/app.js VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
 if (CACHE !== `${ID}-${VERSION}`) err(`sw.js CACHE ${CACHE} != ${ID}-${VERSION}`);
-if (!html.includes(`'${ID}.intro'`)) err(`index.html: the intro key must be '${ID}.intro'`);
+if (!html.includes(`<script src="kit/intro.js" data-id="${ID}"`)) err(`index.html: kit/intro.js must be in <head> with data-id="${ID}" (the intro key '${ID}.intro')`);
 
 // ---------- the service worker's file list ----------
 const precache = [...(sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1].replace(/^\.\//, ''));
