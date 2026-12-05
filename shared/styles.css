@@ -106,6 +106,9 @@ button:active { transform: scale(.92); }
   gap: 12px;
   padding: 12px 16px;
   padding-top: max(12px, env(safe-area-inset-top));
+  /* sideways on a phone with a notch: the flags and the home button stay clear of it */
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
 }
 .controls { display: flex; gap: 8px; margin-left: auto; }
 .flag, .mute, .home {

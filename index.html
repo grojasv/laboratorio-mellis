@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="kit/kit.css">
   <link rel="stylesheet" href="shared/styles.css">
   <style>
-    .hub { max-width: 900px; margin: 0 auto; padding: 0 16px 40px; }
+    .hub { max-width: 900px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
     .logo { font-size: clamp(1.6rem, 6vw, 2.6rem); font-weight: 700; margin: 0; line-height: 1; }
     .logo .l1 { color: var(--purple-text); display: block; font-size: 0.55em; letter-spacing: 0.06em; }
     .logo .l2 {
