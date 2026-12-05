@@ -1,0 +1,93 @@
+# Laboratorio Mellis: spec
+
+What the app is today, written from the code (v1.39.3). The project rules for every change are in `CLAUDE.md`; how it is
+built, released and tested is in `docs/DEVELOPMENT.md`; every game and lesson is described in `docs/GAMES.md`.
+The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md`); where this app differs, this page says so.
+
+## Goal
+1. **Learning games for two 7-year-old twin girls**, played on a phone or tablet: numbers, words and stories, English and
+   the world around them, on shelves by school subject. Most of the value is here.
+2. **Guessing never pays** (the Mellis rule): every game teaches, and a wrong tap costs something.
+3. **Families can follow along**: a guide that explains each game, and a trophy room that shows what she has collected.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Audience | Two girls of 7, and their family. Public on GitHub Pages; no accounts; everything stays on the device. |
+| Repo | `grojasv/laboratorio-mellis` → `https://grojasv.github.io/laboratorio-mellis/`. Pages from `main`, no build step, relative paths only. |
+| Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `families/` and `trophies/`. Shared code in `shared/`. |
+| Languages | CA / ES / EN everywhere (`Mellis.t({ ca, es, en })`). **Catalan is the default** (the phone's language if it is one of the three, else Catalan). Catalan forms are feminine where they refer to the girls. *Differs from the skeleton, where ES is the source.* |
+| Mascots | Two twin scientists in lab coats and goggles (pink and purple), with no names of their own, so the `<title>` is the app's name alone. Drawn in `shared/app.js` (`Mellis.mascotsSVG(mood)`); each game also has its own host character. *The skeleton keeps the mascot in `mascot.js`; here it stays in the core.* |
+| The Mellis rule | 3 hearts per round; a wrong answer breaks one, says "oh oh" and pauses 2 s, with no hint; the 2nd miss on the same question shows the answer; hearts left = stars, ⭐⭐⭐ = a golden reward; 0 hearts = the round restarts with new questions. Shared as `Mellis.round()`. Exceptions: Memory-style games, social-emotional stories, creative and family activities (see `CLAUDE.md`). |
+| Small phones | Every flow works at 320×568 and 390×844; the main action is on screen without scrolling; no sideways scroll. |
+| Sound | Effects and music made in the browser, every line read aloud by the phone's voice (Catalan falls back to a Spanish voice where needed). One mute for all, plus a music switch. |
+| Look | Light only: pastel lab, Fredoka from Google Fonts, ink outlines. Motion is skipped with *reduce motion*. |
+| Offline | A service worker caches every file of every game (`PRECACHE`), so the whole lab works offline after the first visit. |
+| Releases | One version in `shared/app.js`, `CHANGELOG.md` and the cache name `laboratorio-mellis-<version>`; kid news in `news.js` only when the girls would notice. |
+
+## Screens
+- **Hub** (`index.html`): the intro (the twins drop into the lab, about 2 s, once per app open), the twins with a speech
+  bubble (tap for jokes and facts; tap the twins for faces, many taps start a party), the 🎁 news banner when there is news,
+  the trophy-room door, the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
+  per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
+  A tapped card grows to fill the screen, then its game opens.
+- **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
+  La botiga de la Guardiola, Rellotgeria Tic-Tac, La cursa de la Chita. Words and stories: Agència de detectives,
+  Contes en veu alta, Passaport lector. English: Laboratori de monstres, Teatre de titelles. Family time: Taller Mellis,
+  Ràdio Mellis. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
+- **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
+  explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
+- **Per a famílies** (`families/`): what the lab is, every game with its guide text, tips, share.
+- **Sala de trofeus** (`trophies/`): every game's collection on shelves, read by `shared/rewards.js`.
+- **What's new**: a pop-up on the hub with the kid news, read aloud.
+
+## Data
+All content is in plain scripts that set a global; there are no JSON files. `scripts/validate.mjs` checks the formats below.
+
+### `games.js`: the catalogue
+```js
+window.MELLIS_GAMES = [{                    // the games (MELLIS_LEARN: the Aprenem units, same shape)
+  id: 'potions', shelf: 'maths', path: 'games/potions/index.html', icon: '🧪', color: '#2ec4b6',
+  name: { ca, es, en }, tagline: { ca, es, en },
+  guide: { ca, es, en },                    // one or two sentences for families: what she does + what it practises
+}];
+window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the hub's order
+```
+
+### `news.js`: What's new, for the girls
+```js
+window.MELLIS_NEWS = [{                     // oldest first; id keeps increasing, never reused
+  id: 40, date: '2026-12-04', icon: '🥽', type: 'game' | 'change',
+  game: 'calendar',                         // optional: a game id; type 'game' puts NEW! on its card until played
+  title: { ca, es, en }, text: { ca, es, en },
+}];
+```
+
+### Game content
+- `learn/<unit>/<unit>-data.js`: each unit's lessons, items and drawings (`window.ANIMALS`, `BODY_UNIT`, `TOWN`, `FRIENDS`).
+- `games/reading/stories.js` (`MELLIS_STORIES`), `games/radio/radio-stories.js` (`RADIO_STORIES`).
+- `games/puppets/units/*.js`: one file per English school unit, registered with `PuppetUnits.add({ id, order, icon, name,
+  poster, backdrop, costume, scenes })`; the format is at the top of `units/units.js`. `id` keys saved stamps: never rename.
+- Every text is `{ ca, es, en }`, usually built with `L(ca, es, en)`.
+
+### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
+The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays.
+
+| Key | What |
+|---|---|
+| `mellis.lang` | `ca`, `es` or `en` (plain string) |
+| `mellis.muted`, `mellis.music` | `'1'` / `'0'` |
+| `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
+| `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
+| `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
+| `laboratorio-mellis.intro` (sessionStorage) | the intro has played in this app open |
+
+## Shell
+Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose:
+no dark theme, no toast, no in-app changelog, no install help when the browser cannot prompt, the `mellis.` storage prefix,
+and the service worker keeps its 3-second network timeout and cache-first images (for slow school and home networks).
+Updates: the app checks for a new version whenever it comes back to the screen; the hub reloads once to show it, games never reload mid-play.
+
+## Later
+Ideas are collected in `docs/DEVELOPMENT.md` → "Ideas & references".
