@@ -124,7 +124,8 @@ tag(/name="viewport" content="[^"]*viewport-fit=cover/, 'viewport with viewport-
 // The twins have no name of their own, so the title is the app's name alone (no " · Mascot").
 const title = tag(/<title>([^<]+)<\/title>/, '<title>');
 tag(/<meta name="description" content="([^"]{20,})">/, 'meta description (one sentence)');
-tag(/<meta name="theme-color" content="(#\w+)">/, 'theme-color (the app is light only)');
+tag(/<meta name="theme-color" content="(#\w+)" media="\(prefers-color-scheme: light\)">/, 'theme-color for the light theme (with its media query)');
+tag(/<meta name="theme-color" content="(#\w+)" media="\(prefers-color-scheme: dark\)">/, 'theme-color for the dark theme (with its media query)');
 tag(/<link rel="icon" href="(icons\/icon\.svg)" type="image\/svg\+xml">/, 'SVG favicon icons/icon.svg');
 tag(/<link rel="icon" href="(icons\/[\w-]+\.png)"[^>]*type="image\/png"/, 'PNG favicon fallback');
 tag(/<link rel="apple-touch-icon" href="([^"]+)">/, 'apple-touch-icon');

@@ -9,7 +9,8 @@
 //   (the bookshelf), Teatre de titelles (the wardrobe, with the unit files), Aprenem Els animals (a lesson unit),
 //   the families guide (with the install help: the browser's prompt, or the steps for an iPhone or another browser)
 //   and the trophy room
-// - nothing wider than the screen, and the main buttons on screen, at 320×568, 375×667 and 390×844 (the app is light only),
+// - nothing wider than the screen, and the main buttons on screen, at 320×568, 375×667 and 390×844, light and dark,
+// - the dark theme: dark pages, text that reads, dark ink on the bright parts, the dark theme-color; light stays as it was
 //   with the fallback font (Google Fonts are stubbed), which is wider than Fredoka
 // - the service worker: the cache named after the version, the first install does not reload, a release in that same
 //   first session reloads the hub once (waiting while M.busy(true)) and deletes the old cache, the hub and a game work
@@ -31,8 +32,8 @@ const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
-async function test(name, { width = 390, height = 844, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent } = {}, fn) {
-  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent } = {}, fn) {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
   // The hub loads Fredoka from Google Fonts: an empty stylesheet keeps the test offline and quiet.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const page = await ctx.newPage();
@@ -52,7 +53,7 @@ async function test(name, { width = 390, height = 844, motion = 'no-preference',
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
   await ctx.close();
 }
 
@@ -100,8 +101,8 @@ const answerOf = (text) => {
 };
 
 // ---------- every screen we cover, at both phone sizes ----------
-for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
-  await test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height }, async (page) => {
+for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) for (const dark of [false, true]) {
+  await test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height, dark }, async (page) => {
     await hub(page);
     await fits(page, [...TOP, '.logo', '#mascots', '#greeting', '.trophy-door', '.shelf-title', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
     await page.locator('#news-all').click();
@@ -146,6 +147,44 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
     await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
   });
 }
+
+// ---------- the dark theme (follows the phone) ----------
+// Text against what is really behind it (the nearest opaque background), as WCAG computes it.
+const contrastOf = (page, sel) => page.locator(sel).first().evaluate((el) => {
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  let e = el, bg = null;
+  while (e && !bg) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] >= 0.9) bg = c; e = e.parentElement; }
+  const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg || [255, 255, 255]);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+});
+// The page's own colour: the last colour of the body's background (the base gradient under the scene).
+const pageIsDark = (page) => page.evaluate(() => { const c = [...getComputedStyle(document.body).backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].pop()?.[1]; return c ? c.split(',').slice(0, 3).map(Number).reduce((a, v) => a + v, 0) / 3 < 90 : false; });
+await test('dark theme: dark pages, light text that reads, the bright parts keep dark ink, the matching theme-color', { dark: true }, async (page) => {
+  await hub(page);
+  assert.equal(await page.locator('meta[name=theme-color][media="(prefers-color-scheme: dark)"]').count(), 1, 'a dark theme-color');
+  assert.ok(await pageIsDark(page), 'the hub sky is dark');
+  for (const sel of ['#trophy-label', '#news-banner-label']) assert.equal(await page.locator(sel).evaluate((e) => getComputedStyle(e).color), 'rgb(58, 58, 92)', `${sel}: dark ink on its yellow button`);
+  for (const sel of ['#greeting', '.game .tag', '#trophy-count', '.version']) assert.ok(await contrastOf(page, sel) >= 4.5, `${sel} reads in dark (${(await contrastOf(page, sel)).toFixed(2)})`);
+  await page.goto(`${URL_}games/potions/index.html`);
+  assert.ok(await contrastOf(page, '.level-sub') >= 4.5, 'the level cards\' pills read');
+  for (const path of ['games/calendar/', 'games/memory/', 'games/shop/', 'games/cheetah/', 'games/passport/', 'games/reading/', 'games/clock/', 'learn/animals/', 'learn/body/', 'learn/friends/', 'learn/town/', 'families/', 'trophies/']) {
+    await page.goto(`${URL_}${path}index.html`);
+    assert.ok(await pageIsDark(page), `${path} has a dark background`);
+  }
+  await page.goto(`${URL_}games/calendar/index.html`);
+  await page.locator('.level').first().click();
+  await page.locator('#grid button.cell').first().waitFor();
+  assert.ok(await contrastOf(page, '#grid button.cell:not(.off)') >= 4.5, 'the calendar days read');
+  await page.goto(`${URL_}games/shop/index.html`);
+  await page.locator('.level').first().click();
+  assert.ok(await contrastOf(page, '#price') >= 4.5, 'the price on its yellow tag keeps dark ink');
+});
+await test('light theme stays as it was', {}, async (page) => {
+  await hub(page);
+  assert.ok(!(await pageIsDark(page)), 'the hub sky is light');
+  assert.equal(await page.locator('#greeting').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+});
 
 // ---------- the intro ----------
 await test('intro: covers the hub from the first frame, a tap skips it, no replay, ?intro forces it, the hub works after', {}, async (page) => {
