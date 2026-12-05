@@ -31,7 +31,7 @@ body.town-bg {
 .bld.reveal { outline: 4px dashed #ffd23f; }
 .bld.visit { animation: pop-in .4s; }
 .bld.off { filter: grayscale(1); opacity: .45; }
-.b-job { position: absolute; bottom: -8px; right: -8px; font-size: 1.2rem; background: #fff; border: 2px solid var(--ink); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; }
+.b-job { position: absolute; bottom: -8px; right: -8px; font-size: 1.2rem; background: var(--surface); border: 2px solid var(--ink); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; }
 .walker {
   position: absolute; z-index: 3; width: 36px; height: 36px; font-size: 1.9rem; line-height: 1; pointer-events: none;
   transition: left .9s ease-in-out, top .9s ease-in-out; animation: waddle .3s ease-in-out infinite alternate;
@@ -52,4 +52,14 @@ body.town-bg {
   .town { gap: 7px; padding: 7px; }
   .groups.jobs .group { padding: 2px; }
   .groups.jobs .g-ex { font-size: 1.6rem; }
+}
+
+/* ---------- Dark theme: the town at night; the buildings keep their lit-up walls ---------- */
+@media (prefers-color-scheme: dark) {
+  body.town-bg { background:
+    radial-gradient(circle at 88% 8%, #f3f0d0 0 6%, transparent 6.5%),
+    linear-gradient(180deg, #16204a 0%, #1d2a52 40%, #1f3a2c 100%); background-attachment: fixed; }
+  .town-bg .title, .town-bg .unit-head h2, .town-bg .album-title { color: #ffb870; }
+  .town { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 5px), #5a6270 calc(25% - 5px) calc(25% + 5px)), #2f5a34; }
+  .bld { color: var(--on-light); }
 }

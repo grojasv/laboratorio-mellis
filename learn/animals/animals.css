@@ -24,7 +24,7 @@ body.meadow {
 .go-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 .say-row { display: flex; align-items: center; gap: 10px; width: 100%; }
 .task {
-  flex: 1; margin: 0; background: #fff; border: 4px solid var(--ink); border-radius: 20px;
+  flex: 1; margin: 0; background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
   padding: 8px 14px; font-size: clamp(1.05rem, 4.5vw, 1.4rem); font-weight: 700; line-height: 1.25; box-shadow: var(--shadow);
 }
 .fact {
@@ -42,7 +42,7 @@ body.meadow {
 .lessons { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .lesson {
   display: flex; align-items: center; gap: 10px; width: 100%;
-  background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
   padding: 10px 14px; text-align: left; font-weight: 700;
 }
 .lesson:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
@@ -64,7 +64,7 @@ body.meadow {
 .groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
 .group {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: #fff; border: 4px solid var(--c); border-radius: 20px; box-shadow: 0 5px 0 var(--ink);
+  background: var(--surface); border: 4px solid var(--c); border-radius: 20px; box-shadow: 0 5px 0 var(--ink);
   padding: 8px 4px; font-weight: 700;
 }
 .group:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
@@ -81,7 +81,7 @@ body.meadow {
 .big-face { width: clamp(110px, 34vw, 170px); height: clamp(90px, 28vw, 140px); display: grid; place-items: center; }
 .big-face .emoji { font-size: clamp(5rem, 24vw, 7.5rem); }
 .big-face svg { width: 100%; }
-.a-name { margin: 0; font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 700; background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 0 16px; }
+.a-name { margin: 0; font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 700; background: var(--surface); border: 3px solid var(--ink); border-radius: 999px; padding: 0 16px; }
 .choose-animal.jump .big-face { animation: hop .5s ease-in-out 2; }
 @keyframes hop { 50% { transform: translateY(-20px) rotate(-6deg); } }
 .opts-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
@@ -106,7 +106,7 @@ body.meadow {
 .odds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: min(100%, 420px); }
 .odd {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: #fff; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink);
   padding: 8px 4px; font-weight: 700; font-size: clamp(.95rem, 4vw, 1.15rem);
 }
 .odd .emoji { font-size: clamp(3rem, 15vw, 4.2rem); }
@@ -118,7 +118,7 @@ body.meadow {
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 66px), 1fr)); gap: 6px; width: 100%; }
 .card {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 104px; background: #fff; border: 4px solid var(--c, var(--ink)); border-radius: 14px;
+  min-height: 104px; background: var(--surface); border: 4px solid var(--c, var(--ink)); border-radius: 14px;
   box-shadow: 0 4px 0 var(--ink); padding: 4px 2px; font-weight: 700;
 }
 .card .emoji { font-size: 2rem; }
@@ -133,7 +133,7 @@ body.meadow {
 .win-twins { width: min(40vw, 160px); margin: -6px auto 0; }
 .win-new { margin: 6px 0; font-weight: 700; }
 .win-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
-.mini-card { width: 52px; height: 64px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 10px; font-size: 2rem; animation: pop-in .5s backwards; }
+.mini-card { width: 52px; height: 64px; display: grid; place-items: center; background: var(--surface); border: 3px solid var(--ink); border-radius: 10px; font-size: 2rem; animation: pop-in .5s backwards; }
 .mini-card svg { width: 90%; }
 .mini-card.gold { border-color: #ffd23f; box-shadow: 0 0 10px #ffd23f; }
 
@@ -148,7 +148,7 @@ body.meadow {
 .opts-birth { --n: 2; }
 .opts-diet .option, .opts-birth .option {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: #fff; border: 4px solid var(--c); border-radius: 50% 50% 22px 22px / 30% 30% 22px 22px;
+  background: var(--surface); border: 4px solid var(--c); border-radius: 50% 50% 22px 22px / 30% 30% 22px 22px;
   box-shadow: 0 5px 0 var(--ink); padding: 10px 4px 8px; font-size: clamp(.95rem, 4.2vw, 1.2rem);
 }
 .opts-diet .o-icon, .opts-birth .o-icon { font-size: clamp(2rem, 10vw, 2.8rem); }
@@ -196,16 +196,16 @@ body.meadow {
 }
 .slot.next { border-color: var(--orange); background: #fff1d6; animation: nudge 1s ease-in-out infinite; }
 @keyframes nudge { 50% { transform: translateY(-4px); } }
-.slot.full { border: 3px solid var(--ink); background: #fff; color: var(--ink); animation: pop-in .4s; }
+.slot.full { border: 3px solid var(--ink); background: var(--surface); color: var(--text); animation: pop-in .4s; }
 .slot .emoji, .piece .emoji { font-size: clamp(2.2rem, 11vw, 3rem); }
 .slot svg, .piece svg { width: 70%; max-height: 52px; }
 .slot span:not(.emoji), .piece span:not(.emoji) { font-size: clamp(.75rem, 3.4vw, 1rem); line-height: 1.1; text-align: center; }
 .slots .slot:not(:last-child) { position: relative; }
-.slots .slot:not(:last-child)::after { content: "➜"; position: absolute; right: -11px; top: 40%; font-size: .9rem; color: var(--ink); z-index: 1; }
+.slots .slot:not(:last-child)::after { content: "➜"; position: absolute; right: -11px; top: 40%; font-size: .9rem; color: var(--text); z-index: 1; }
 .pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 .piece {
   width: clamp(62px, 20vw, 100px); aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: #fff; border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); font-weight: 700; padding: 2px;
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); font-weight: 700; padding: 2px;
 }
 .piece:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .c-icons { font-size: .75rem; letter-spacing: 1px; }
@@ -220,4 +220,21 @@ body.meadow {
   .task { padding: 6px 12px; }
   .win-twins { width: 90px; }
   .opts-habitat .option { min-height: 50px; }
+}
+
+/* ---------- Dark theme: the meadow at night (shared by every lesson: they only add their own scene) ---------- */
+@media (prefers-color-scheme: dark) {
+  body.meadow { background:
+    radial-gradient(circle at 88% 8%, #f3f0d0 0 7%, rgba(243, 240, 208, .18) 7.5% 11%, transparent 11.5%),
+    radial-gradient(ellipse 80% 30% at 20% 100%, #2f5a34 0 60%, transparent 61%),
+    radial-gradient(ellipse 80% 28% at 85% 100%, #26502c 0 60%, transparent 61%),
+    linear-gradient(180deg, #16204a 0%, #1d2a52 60%, #1f3a34 100%); background-attachment: fixed; }
+  .meadow .title, .unit-head h2, .album-title { color: #8fe09a; }
+  .fact, .fact.over { background: #3a3366; }
+  .fact b { filter: brightness(1.5); }
+  .group.heard { background: color-mix(in srgb, var(--c) 30%, var(--surface)); }
+  .card.unknown { --c: #4a5a48; background: #2a3330; }
+  .opts-habitat [data-v="air"] { background: linear-gradient(#3a6a9a, #2c5480); color: #e8f6ff; }
+  .slot { background: rgba(255, 255, 255, .08); }
+  .slot.next { background: #4a3a22; }
 }

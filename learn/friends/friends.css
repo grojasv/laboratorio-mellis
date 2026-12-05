@@ -14,12 +14,12 @@ body.friends-bg {
 .scene {
   position: relative; width: 100%; height: clamp(84px, 22vw, 120px);
   display: flex; align-items: center; justify-content: center; gap: 14px;
-  background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
 }
 .scene.small { height: 76px; }
 .sc-place { font-size: clamp(2.6rem, 13vw, 4rem); }
 .sc-kid { font-size: clamp(2.6rem, 13vw, 4rem); }
-.sc-mood { font-size: 2.2rem; background: #fff; border: 3px solid var(--ink); border-radius: 50%; width: 52px; height: 52px; display: grid; place-items: center; }
+.sc-mood { font-size: 2.2rem; background: var(--surface); border: 3px solid var(--ink); border-radius: 50%; width: 52px; height: 52px; display: grid; place-items: center; }
 .sc-mood.show { animation: pop-in .4s; }
 .story-text { font-size: clamp(1rem, 4.3vw, 1.3rem); font-weight: 600; }
 .story-ask { margin: 0; font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 700; color: #c2185b; }
@@ -27,7 +27,7 @@ body.friends-bg {
 .choices { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .choice, .feeling {
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-  background: #fff; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
   padding: 8px 12px; font-weight: 700; font-size: clamp(.95rem, 4.2vw, 1.2rem); line-height: 1.2;
 }
 .choice:active, .feeling:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
@@ -50,4 +50,15 @@ body.friends-bg {
   .sc-mood { width: 44px; height: 44px; font-size: 1.8rem; }
   .choice { padding: 5px 10px; }
   .ch-e { font-size: 1.5rem; }
+}
+
+/* ---------- Dark theme ---------- */
+@media (prefers-color-scheme: dark) {
+  body.friends-bg { background:
+    radial-gradient(circle at 15% 15%, #3a3322 0 14%, transparent 15%),
+    radial-gradient(circle at 85% 80%, #44203a 0 18%, transparent 19%),
+    linear-gradient(170deg, #2c2420 0%, #2e1a36 60%, #221c44 100%); background-attachment: fixed; }
+  .friends-bg .title, .friends-bg .unit-head h2, .friends-bg .album-title, .friends-bg .album-sec, .story-ask { color: #ff8fbf; }
+  .fact.result.good { background: #1f4a30; }
+  .fact.result.bad { background: #4a2228; }
 }
