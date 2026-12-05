@@ -9,7 +9,7 @@ body.meadow {
 }
 .meadow .title { color: #2f7a3a; }
 
-.screen { max-width: 640px; margin: 0 auto; padding: 0 14px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.screen { max-width: 640px; margin: 0 auto; padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); /* sideways: clear of the notch */ display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 .round-btn {
   width: 46px; height: 46px; flex: none; border-radius: 50%;

@@ -51,6 +51,12 @@
 /* A seasonal hat on the twins (kit/season.js) rises above their box: the kit measures how much, room for it under the top bar */
 .intro-twins { padding-top: var(--kit-hat-room-px, 0px); }
 
+/* The voice picker (kit/speech.js draws it; the lab's buttons) */
+.voice-panel { --kit-ink: var(--text); }
+.voice-panel .kit-sp-hint { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+.voice-panel .btn { cursor: pointer; font-family: inherit; }
+.voice-panel .kit-sp-pick { border: 3px solid var(--ink); border-radius: 14px; background: var(--surface); color: var(--text); }
+
 /* Keep a copy (kit/backup.js draws the section; the lab's buttons and words) */
 /* here --ink is the outline colour (dark in the dark theme), so the kit gets the text colour as its ink */
 .backup-panel { --kit-ink: var(--text); --kit-muted: var(--text); }

@@ -9,7 +9,8 @@
 //   (the bookshelf), Teatre de titelles (the wardrobe, with the unit files), Aprenem Els animals (a lesson unit),
 //   the families guide (with the install help: the browser's prompt, or the steps for an iPhone or another browser)
 //   and the trophy room
-// - nothing wider than the screen, and the main buttons on screen, at 320×568, 375×667 and 390×844, light and dark,
+// - nothing wider than the screen at 360×640, 375×667, 390×844, 412×915, 640×360 and 844×390, light and dark, and with text at
+//   130 % on 360×640 and 160 % on 390×844; the main buttons on screen without scrolling in portrait at normal text,
 // - the dark theme: dark pages, text that reads, dark ink on the bright parts, the dark theme-color; light stays as it was
 //   with the fallback font (Google Fonts are stubbed), which is wider than Fredoka
 // - the service worker: the cache named after the version, the first install does not reload, a release in that same
@@ -32,12 +33,14 @@ const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent } = {}, fn) {
+// text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a phone's text-size setting sets it.
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent, text = 100 } = {}, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY=backup node scripts/test-browser.mjs runs the tests whose name has it
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
   // The hub loads Fredoka from Google Fonts: an empty stylesheet keeps the test offline and quiet.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const page = await ctx.newPage();
+  if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   const errors = [];
   // Chrome's own report when it skips a page-to-page view transition (the page still navigates; no app code takes part)
   // is not an app error: emulated phones resize the viewport mid-navigation.
@@ -46,6 +49,8 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
   page.on('console', (m) => { if (m.type() === 'error' && !browserNote(m.text())) errors.push(m.text()); });
   // Muted from the start, so the test makes no noise; the first-frame probe records what the first frame would show.
   await page.addInitScript(() => {
+    // the recorded voice keeps its clips in a cache of its own (`<id>-speech`), across releases: the app's shell caches are the others
+    window.shellCaches = () => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech')));
     try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); } } catch (e) { /* ignore */ }
     requestAnimationFrame(() => {
       const top = document.querySelector('.topbar');
@@ -57,7 +62,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
   await ctx.close();
 }
 
@@ -104,53 +109,59 @@ const answerOf = (text) => {
   return Function(`return (${left.replace(/[^\d+\- ]/g, '')})`)();
 };
 
-// ---------- every screen we cover, at both phone sizes ----------
-for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) for (const dark of [false, true]) {
-  await test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height, dark }, async (page) => {
-    await hub(page);
-    await fits(page, [...TOP, '.logo', '#mascots', '#greeting', '.trophy-door', '.shelf-title', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
-    await page.locator('#news-all').click();
-    await page.locator('#news-pop:not([hidden])').waitFor();
-    await fits(page, ['.news-box', '.news-item', '#news-ok'], 'What\'s new');
-    await onScreen(page, '#news-ok', 'What\'s new');
-    await page.locator('#news-ok').click();
-    assert.ok(await page.locator('#news-pop').isHidden(), 'Entesos! closes What\'s new');
+// ---------- every screen we cover, at every test size (the RV Labs floor: 360×640 portrait, 640×360 landscape) ----------
+// oneScreen: the main action is on screen without scrolling (portrait, normal text: CONVENTIONS.md § 10).
+async function everyScreen(page, oneScreen) {
+  await hub(page);
+  await fits(page, [...TOP, '.logo', '#mascots', '#greeting', '.trophy-door', '.shelf-title', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
+  await page.locator('#news-all').click();
+  await page.locator('#news-pop:not([hidden])').waitFor();
+  await fits(page, ['.news-box', '.news-item', '#news-ok'], 'What\'s new');
+  if (oneScreen) await onScreen(page, '#news-ok', 'What\'s new');
+  await page.locator('#news-ok').click();
+  assert.ok(await page.locator('#news-pop').isHidden(), 'Entesos! closes What\'s new');
 
-    await page.goto(`${URL_}games/potions/index.html`);
-    await fits(page, [...TOP, '#xiruca-levels', '.level'], 'potions: levels');
-    await page.locator('.level[data-level="1"]').click();
-    await page.locator('#answers .bottle').first().waitFor();
-    await fits(page, [...TOP, '#hearts', '#question', '.cauldron', '.bottle'], 'potions: a question');
-    await onScreen(page, '.bottle', 'potions: the answer bottles');
+  await page.goto(`${URL_}games/potions/index.html`);
+  await fits(page, [...TOP, '#xiruca-levels', '.level'], 'potions: levels');
+  await page.locator('.level[data-level="1"]').click();
+  await page.locator('#answers .bottle').first().waitFor();
+  await fits(page, [...TOP, '#hearts', '#question', '.cauldron', '.bottle'], 'potions: a question');
+  if (oneScreen) await onScreen(page, '.bottle', 'potions: the answer bottles');
 
-    await page.goto(`${URL_}games/memory/index.html`);
-    await fits(page, [...TOP, '#size-seg', '#players-seg', '.deck'], 'memory: picker');
-    await page.locator('.deck').first().click();
-    await page.locator('#board > *').first().waitFor();
-    await fits(page, [...TOP, '.status', '#board'], 'memory: board');
+  await page.goto(`${URL_}games/memory/index.html`);
+  await fits(page, [...TOP, '#size-seg', '#players-seg', '.deck'], 'memory: picker');
+  await page.locator('.deck').first().click();
+  await page.locator('#board > *').first().waitFor();
+  await fits(page, [...TOP, '.status', '#board'], 'memory: board');
 
-    await page.goto(`${URL_}games/reading/index.html`);
-    await page.locator('#books .book').first().waitFor();
-    await fits(page, [...TOP, '.tab', '#books .book'], 'reading: bookshelf');
+  await page.goto(`${URL_}games/reading/index.html`);
+  await page.locator('#books .book').first().waitFor();
+  await fits(page, [...TOP, '.tab', '#books .book'], 'reading: bookshelf');
 
-    await page.goto(`${URL_}games/puppets/index.html`);
-    await page.locator('#cards > *').first().waitFor();
-    await fits(page, [...TOP, '#pick-label', '#cards'], 'puppets: wardrobe');
+  await page.goto(`${URL_}games/puppets/index.html`);
+  await page.locator('#cards > *').first().waitFor();
+  await fits(page, [...TOP, '#pick-label', '#cards'], 'puppets: wardrobe');
 
-    await page.goto(`${URL_}learn/animals/index.html`);
-    await page.locator('#lessons .lesson').first().waitFor();
-    await fits(page, [...TOP, '#unit-title', '#lessons .lesson', '#album-btn'], 'animals: unit');
-    await onScreen(page, '#album-btn', 'animals: the album button');
+  await page.goto(`${URL_}learn/animals/index.html`);
+  await page.locator('#lessons .lesson').first().waitFor();
+  await fits(page, [...TOP, '#unit-title', '#lessons .lesson', '#album-btn'], 'animals: unit');
+  if (oneScreen) await onScreen(page, '#album-btn', 'animals: the album button');
 
-    await page.goto(`${URL_}families/index.html`);
-    await fits(page, [...TOP, '.guide .btn', '.panel', '#install-btn'], 'families');
-    await page.locator('#install-btn').click();
-    await fits(page, [...TOP, '#install-help'], 'families: install help');
+  await page.goto(`${URL_}families/index.html`);
+  await fits(page, [...TOP, '.guide .btn', '.panel', '#install-btn'], 'families');
+  await page.locator('#install-btn').click();
+  await fits(page, [...TOP, '#install-help'], 'families: install help');
 
-    await page.goto(`${URL_}trophies/index.html`);
-    await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
-  });
+  await page.goto(`${URL_}trophies/index.html`);
+  await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
 }
+const SIZES = [[360, 640], [375, 667], [390, 844], [412, 915], [640, 360], [844, 390]];
+const SCREENS = 'screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies';
+for (const [width, height] of SIZES) for (const dark of [false, true]) {
+  await test(SCREENS, { width, height, dark }, (page) => everyScreen(page, height > width));
+}
+await test(`${SCREENS}, text at 130 % on the floor`, { width: 360, height: 640, text: 130 }, (page) => everyScreen(page, false));
+await test(`${SCREENS}, text at 160 % on 390×844`, { width: 390, height: 844, text: 160 }, (page) => everyScreen(page, false));
 
 // ---------- the dark theme (follows the phone) ----------
 // Text against what is really behind it (the nearest opaque background), as WCAG computes it.
@@ -313,7 +324,7 @@ await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/
 });
 
 // ---------- seasonal costumes and secrets (Kit.season, Kit.secrets) ----------
-await test('costumes: each twin wears her own Santa hat in December, none with ?season=none, a hat never takes a tap', { width: 320, height: 568 }, async (page) => {
+await test('costumes: each twin wears her own Santa hat in December, none with ?season=none, a hat never takes a tap', { width: 360, height: 640 }, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
   assert.equal(await page.locator('#mascots .kid:not(.kid-b) .kit-costume-christmas').count(), 1, 'the first twin');
   assert.equal(await page.locator('#mascots .kid-b .kit-costume-christmas').count(), 1, 'the second twin');
@@ -472,11 +483,11 @@ await test('service worker: cache named after the version, no reload on first in
   await page.evaluate(() => { window.__same = 1; });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  assert.deepEqual(await page.evaluate(() => shellCaches()), [`${ID}-${VERSION}`], 'the cache is named after the version');
   // No reload in between: a release that comes out during the very first session must apply too.
   bumped = true; // a new release is out
   await page.evaluate(() => { Mellis.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
-  await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the page says it is busy');
   const reloaded = page.waitForEvent('load', { timeout: 10000 });
@@ -506,7 +517,7 @@ await test('service worker: an update never reloads a game mid-play, even in the
   await page.evaluate(() => { window.__same = 1; });
   bumped = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
   assert.ok(await page.locator('#play').isVisible(), 'still playing');

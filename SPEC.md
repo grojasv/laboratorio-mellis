@@ -20,8 +20,8 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 | Languages | CA / ES / EN everywhere (`Mellis.t({ ca, es, en })`). **Catalan is the default** (the phone's language if it is one of the three, else Catalan). Catalan forms are feminine where they refer to the girls. *Differs from the skeleton, where ES is the source.* |
 | Mascots | Two twin scientists in lab coats and goggles (pink and purple), with no names of their own, so the `<title>` is the app's name alone. Drawn in `shared/app.js` (`Mellis.mascotsSVG(mood)`); each game also has its own host character. *The skeleton keeps the mascot in `mascot.js`; here it stays in the core.* |
 | The Mellis rule | 3 hearts per round; a wrong answer breaks one, says "oh oh" and pauses 2 s, with no hint; the 2nd miss on the same question shows the answer; hearts left = stars, ⭐⭐⭐ = a golden reward; 0 hearts = the round restarts with new questions. Shared as `Mellis.round()`. Exceptions: Memory-style games, social-emotional stories, creative and family activities (see `CLAUDE.md`). |
-| Small phones | Every flow works at 320×568 and 390×844; the main action is on screen without scrolling; no sideways scroll. |
-| Sound | Effects and music made in the browser, every line read aloud by the phone's voice (Catalan falls back to a Spanish voice where needed). One mute for all, plus a music switch. |
+| Small phones | The RV Labs floor: every flow works at 360×640 upright and 640×360 sideways and above (also at 130 % text, and 160 % at 390×844); the main action is on screen without scrolling upright; no sideways scroll. Smaller screens are not supported. |
+| Sound | Effects and music made in the browser. Every line is read aloud: in Spanish, the fixed lines (the hub, What's new, the games' and lessons' instructions and praise) play recordings in the twins' own voice (Piper `es_ES-sharvard-medium`, speaker 1, made by `npm run speech`, about 7.2 MB); everything else (Catalan, English, lines built at run time, the lesson cards) is read by the phone's voice (Catalan falls back to a Spanish voice where needed), chosen on the families page. One mute for all (it stops a clip mid-line), plus a music switch. Ràdio Mellis uses the phone's voice only. |
 | Look | Pastel lab, light and dark (follows the device), Fredoka from Google Fonts, ink outlines. The twins wear seasonal costumes (`Kit.season`: Santa hats from 1 December to 6 January, and more). Motion is skipped with *reduce motion*. |
 | Offline | A service worker caches every file of every game (`PRECACHE`), so the whole lab works offline after the first visit. |
 | Releases | One version in `shared/app.js`, `CHANGELOG.md` and the cache name `laboratorio-mellis-<version>`; kid news in `news.js` only when the girls would notice. |
@@ -39,7 +39,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   Ràdio Mellis. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
-- **Per a famílies** (`families/`): what the lab is, install it as an app, a backup of everything saved on this device (save a
+- **Per a famílies** (`families/`): what the lab is, install it as an app, the phone's voice to use (`Kit.speech.section`), a backup of everything saved on this device (save a
   copy to a file, restore it here or on another phone), every game with its guide text, tips, share.
 - **Sala de trofeus** (`trophies/`): every game's collection on shelves, read by `shared/rewards.js`.
 - **What's new**: a pop-up on the hub with the kid news, read aloud.
@@ -85,10 +85,11 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
+| `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |
 | `laboratorio-mellis.intro` (sessionStorage) | the intro has played in this app open |
 
 ## Shell
-Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose:
+Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose (and accepted in `app.json` → `accept`, so the audit reports them as accepted):
 no toast on the children's screens (the families page shows the backup's messages in its own panel), no in-app changelog (the kids' What's new instead), the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
 and the service worker keeps its 3-second network timeout and cache-first images (for slow school and home networks).
 Dark theme: follows `prefers-color-scheme`, as in the skeleton; paper-like elements keep light paper and dark ink, and right/wrong feedback keeps its green and red.

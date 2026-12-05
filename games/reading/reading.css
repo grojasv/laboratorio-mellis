@@ -7,7 +7,7 @@ body.library {
 }
 .library .title { color: var(--blue); }
 
-.screen { max-width: 680px; margin: 0 auto; padding: 0 14px max(16px, env(safe-area-inset-bottom)); }
+.screen { max-width: 680px; margin: 0 auto; padding: 0 max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); /* sideways: clear of the notch */ }
 
 /* ---------- Shelf ---------- */
 .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }

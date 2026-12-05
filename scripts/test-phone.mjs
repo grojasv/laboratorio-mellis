@@ -2,7 +2,7 @@
 //   node scripts/test-phone.mjs --live <url>   the smoke check of a release that is live (loads, no errors, the service
 //                                              worker controls the page with this version's cache, the kit is there)
 // As close to a phone as Chrome gets without one: an iPhone (Safari's user agent, 390×844 and 375×667, DPR 3) and an
-// Android phone (Chrome's user agent, 412×915), touch only (taps, never a mouse, hover or keyboard). It covers:
+// Android phone (Chrome's user agent, 412×915, and the RV Labs floor 360×640 / 640×360), touch only (taps, never a mouse, hover or keyboard). It covers:
 // - every page by tap: each game and lesson opened from its card on the hub and left with its home button, the trophy
 //   room and the families page; a round of potions and a memory board played by tap
 // - the install help each phone gets on the families page (the iPhone's Share steps; the browser's own prompt on Android)
@@ -27,6 +27,8 @@ const PHONES = [
   { name: 'iPhone 390×844', ios: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 47, bottom: 34, left: 0, right: 0 }, side: { top: 0, bottom: 21, left: 47, right: 47 } },
   { name: 'iPhone 375×667', ios: true, viewport: { width: 375, height: 667 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 20, bottom: 0, left: 0, right: 0 }, side: { top: 0, bottom: 0, left: 0, right: 0 } },
   { name: 'Android 412×915', ios: false, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, userAgent: ANDROID_UA, insets: { top: 24, bottom: 16, left: 0, right: 0 }, side: { top: 0, bottom: 16, left: 24, right: 0 } },
+  // the RV Labs floor: the smallest common Android, 360×640 upright and 640×360 sideways (smaller screens are not supported)
+  { name: 'Android 360×640', ios: false, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, userAgent: ANDROID_UA, insets: { top: 24, bottom: 0, left: 0, right: 0 }, side: { top: 0, bottom: 0, left: 24, right: 0 } },
 ];
 
 const live = process.argv.includes('--live') ? process.argv[process.argv.indexOf('--live') + 1] : null;
@@ -249,7 +251,7 @@ for (const phone of PHONES) {
 }
 
 // ---------- sideways, notch and a bigger system font ----------
-for (const phone of [PHONES[0], PHONES[2]]) {
+for (const phone of [PHONES[0], PHONES[2], PHONES[3]]) {
   await test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
@@ -266,7 +268,7 @@ for (const phone of [PHONES[0], PHONES[2]]) {
     await fits(page, [...TOP, '#install-btn', '#backup-panel'], 'upright again');
   });
 }
-for (const phone of [PHONES[1], PHONES[2]]) {
+for (const phone of [PHONES[1], PHONES[2], PHONES[3]]) {
   await test('bigger text: the system font at 125%, nothing cut on the main screens', phone, {}, async (page, { cdp }) => {
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
     await hub(page);
@@ -294,14 +296,14 @@ for (const phone of [PHONES[0], PHONES[2]]) {
     bumped = false;
     await hub(page);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
-    assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`]);
+    assert.deepEqual(await page.evaluate(() => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech')))), [`${ID}-${VERSION}`]); // the recorded voice has a cache of its own
     await page.locator('#shelves a.game[href="games/potions/index.html"]').last().tap();
     await page.locator('.level[data-level="1"]').tap();
     await page.locator('#answers .bottle').first().waitFor();
     await page.evaluate(() => { window.__same = 1; });
     bumped = true; // a release is out while a child is playing
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+    await page.waitForFunction((v) => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech'))).then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
     await page.waitForTimeout(600);
     assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
     await page.locator('a.home').tap();

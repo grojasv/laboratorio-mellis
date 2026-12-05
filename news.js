@@ -132,4 +132,7 @@ window.MELLIS_NEWS = [
   { id: 43, date: '2026-12-05', icon: '💾', type: 'change',
     title: { ca: 'Els teus premis, ben guardats!', es: '¡Tus premios, bien guardados!', en: 'Your prizes, kept safe!' },
     text: { ca: 'Els grans en poden fer una còpia a la pàgina de famílies', es: 'Los mayores pueden hacer una copia en la página de familias', en: 'Grown-ups can save a copy on the families page' } },
+  { id: 44, date: '2026-12-05', icon: '🗣️', type: 'change',
+    title: { ca: 'Les Mellis tenen veu!', es: '¡Las Mellis tienen voz!', en: 'The Mellis have a voice!' },
+    text: { ca: 'En castellà et parlen amb la seva pròpia veu', es: 'En castellano te hablan con su propia voz', en: 'In Spanish they talk to you in their own voice' } },
 ];

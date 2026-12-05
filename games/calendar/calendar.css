@@ -37,7 +37,7 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 }
 .picker .level-icons { grid-row: span 2; font-size: 1.7rem; letter-spacing: 0; line-height: 1; min-width: 2.4rem; text-align: center; }
 .picker .level-name { font-size: 1.35rem; }
-.picker .level-sub { font-size: .95rem; white-space: nowrap; }
+.picker .level-sub { font-size: .95rem; text-wrap: balance; } /* one line, or two with bigger text */
 
 /* ---------- Play ---------- */
 .play { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 10px 10px; }

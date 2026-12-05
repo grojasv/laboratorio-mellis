@@ -21,7 +21,7 @@ body.agency {
 }
 @keyframes rain { to { background-position: 0 0, 0 0, -10px 40px, 0 0; } }
 
-.screen { max-width: 640px; margin: 0 auto; padding: 0 14px max(14px, env(safe-area-inset-bottom)); }
+.screen { max-width: 640px; margin: 0 auto; padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); /* sideways: clear of the notch */ }
 
 .round-btn {
   width: 46px; height: 46px; flex: none;

@@ -28,6 +28,13 @@
   "shelf": {
     "color": "#ffb3d9"
   },
+  "accept": {
+    "storage-prefix": "The girls' progress is saved under mellis. and the intro key is laboratorio-mellis.intro; moving them needs a migration, so they stay (SPEC.md, On the device).",
+    "mascot-file": "The twins are drawn by Mellis.mascotsSVG() in shared/app.js, which every page loads; the mascot stays in the core (SPEC.md, Mascots).",
+    "changelog-in-app": "No changelog in the app: the girls get their own What's new instead; CHANGELOG.md is for grown-ups (SPEC.md, Shell).",
+    "toast": "No toast on the children's screens; the families page shows the backup's messages in its own panel (SPEC.md, Shell).",
+    "kit-modules": "kit/news.js is not loaded: the lab keeps its own What's new for the girls in news.js, read aloud, with play buttons and NEW! stickers (SPEC.md, Shared kit)."
+  },
   "costume": [
     {
       "into": ".kid:not(.kid-b)",

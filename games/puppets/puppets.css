@@ -6,7 +6,7 @@ body.theatre {
   background-attachment: fixed;
 }
 .theatre .title { color: #ffd9a0; }
-.screen { max-width: 640px; margin: 0 auto; padding: 0 14px max(16px, env(safe-area-inset-bottom)); }
+.screen { max-width: 640px; margin: 0 auto; padding: 0 max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); /* sideways: clear of the notch */ }
 .lead { color: #ffe9c7; font-size: 1.5rem; font-weight: 700; text-align: center; margin: 4px 0 14px; }
 
 .round-btn {

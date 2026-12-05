@@ -19,11 +19,11 @@ Guessing must never pay. Use the shared `Mellis.round()` from `shared/app.js`; d
 
 She must never need to know she has to scroll to continue.
 
-1. **Test every flow at 320×568 and 390×844** (start → each step → win/overlays), not just the first screen.
+1. **The floor is 360×640 upright and 640×360 sideways** (the RV Labs rule; smaller screens are not supported and get no layouts of their own). Test every flow at 360×640 and 390×844 (start → each step → win/overlays), not just the first screen; `npm test` also checks 412×915, 844×390 and bigger text (130 % at 360×640, 160 % at 390×844).
 2. **Main action always on screen**: the continue / ➡️ / ▶️ button, the 🎙️ and the answer options must be visible without scrolling. Prefer compact layouts on short screens (`@media (max-height: 700–760px)`) over relying on scroll.
 3. If a screen can be taller than the phone (pickers, long lists), give its continue button `class="stick-bottom"` (shared, sticky to the bottom). Never let a floating button cover something she must tap (e.g. a keyboard) — put the button beside it instead (see the puppet name step).
 4. Never lock page scroll (`overflow: hidden` on `body`); only `overflow-x`. Overlays/pop-ups (`position: fixed`) must scroll inside when taller than the screen (`display: flex; overflow-y: auto` + `margin: auto` on the box).
-5. No horizontal overflow at 320 px (grids use `minmax(min(100%, Npx), 1fr)` with N small enough for 2 columns).
+5. No horizontal overflow at 360 px, also with bigger text (grids use `minmax(min(100%, Npx), 1fr)` with N small enough for 2 columns; sizes in `rem`, so the phone's text size reaches them).
 
 ## The RV Labs kit (`kit/`, shared with every RV Labs app)
 - **Never edit `kit/`**: it is vendored from the `rvlabs-skeleton` repo and `kit/tools/check.mjs` (in `npm test`) fails on any change. A kit bug or a missing option is fixed in the skeleton, then synced here: `node scripts/sync.mjs <path to laboratorio-mellis>` run from the skeleton. Add any new kit file to `PRECACHE` in `sw.js` and to the kit tags of every page.
@@ -32,11 +32,16 @@ She must never need to know she has to scroll to continue.
 - Every page that loads `shared/app.js` loads `kit/kit.css` and the kit scripts first (copy the tags from an existing page at the same folder depth).
 - Costumes must sit right on both twins (`npm run costumes` draws every season on every pose: look at it, light and dark). Secrets never fire on a game or lesson page.
 
+## The twins' voice (`Mellis.speak`, through `Kit.speech`)
+- Every spoken line goes through `M.speak(text, lang, opts)`; never call `speechSynthesis` directly (use `M.hush()` to stop). A Spanish line whose every sentence is recorded plays the clips (`speech/es/`); everything else (Catalan, English, texts built at run time, names) is read by the phone's voice as before. Mute (`M.setMuted`) stops a clip mid-line. Ràdio Mellis never plays clips.
+- What is recorded: every fixed Spanish text (`es:` / `L(ca, es, en)`) of the files listed in `speech/phrases.mjs`, plus each What's new item, in the form `M.spoken()` gives (emoji, ¡ ! ¿ « » and bold dropped). **Change a Spanish line there → `npm run speech`** (or push: `.github/workflows/speech.yml` records it); `npm test` fails while a line has no clip. A new file with spoken lines goes in `speech/phrases.mjs` and the workflow's `paths`. Keep the clips under about 10 MB (today about 7.2 MB).
+- Build spoken text from whole sentences; a part that changes (a name, a number) makes the line the phone's.
+
 ## Changelogs (update on every change, in the same commit)
 - **`CHANGELOG.md`** — technical, Keep a Changelog + SemVer (new game/feature = minor, fix = patch). Add a new version section at the top.
 - **`news.js`** — kid-facing news for the hub's 🎁: only changes the girls would notice, a few words, emoji + CA/ES/EN, `id` always increasing, `type: 'game'` + `game: '<id>'` for new games (adds the "NOU!" card sticker until played). Pure technical changes don't go here.
 - Every release: bump `VERSION` in `shared/app.js` (shown in the hub footer, matches the CHANGELOG version) **and** set `CACHE` in `sw.js` to `laboratorio-mellis-<VERSION>` (e.g. `laboratorio-mellis-1.39.3`; never a counter). Add new files to `PRECACHE`.
-- `npm test` must pass before every commit (`npm install` once): `scripts/validate.mjs` (one version, cache name, every `PRECACHE` file exists and every page's files are in it, catalogue, news, CA/ES/EN texts, `index.html` tags), `kit/tools/check.mjs` (the kit is untouched), `kit/tools/app-json.mjs` (app.json and what follows it agree), `scripts/test.mjs` (the puppet units), `scripts/test-browser.mjs` (real Chrome: hub, intro, languages, a few games, costumes, secrets, backup, both phone sizes, offline and updates) and `scripts/test-phone.mjs` (emulated iPhone and Android, touch only). What only a real phone can confirm: `docs/PHONE-CHECK.md`. Tooling is Node and Google Chrome only (`playwright-core`): no uv, no Python.
+- `npm test` must pass before every commit (`npm install` once): `scripts/validate.mjs` (one version, cache name, every `PRECACHE` file exists and every page's files are in it, catalogue, news, CA/ES/EN texts, `index.html` tags), `kit/tools/check.mjs` (the kit is untouched), `kit/tools/app-json.mjs` (app.json and what follows it agree), `kit/tools/speech.mjs --check` (every recorded line has its clip), `scripts/test.mjs` (the puppet units), `scripts/test-speech.mjs` (the twins' voice in real Chrome), `scripts/test-browser.mjs` (real Chrome: hub, intro, languages, a few games, costumes, secrets, backup, both phone sizes, offline and updates) and `scripts/test-phone.mjs` (emulated iPhone and Android, touch only). What only a real phone can confirm: `docs/PHONE-CHECK.md`. Tooling is Node and Google Chrome only (`playwright-core`): no uv, no Python.
 
 ## New ideas
 - When brainstorming new games or interactive lessons, check the references in `docs/DEVELOPMENT.md` → "Ideas & references" (e.g. the Marble curriculum) for topics and skills.

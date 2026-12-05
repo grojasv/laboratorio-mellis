@@ -398,6 +398,7 @@
   <script src="kit/backup.js"></script>
   <script src="kit/season.js"></script>
   <script src="kit/secrets.js"></script>
+  <script src="kit/speech.js"></script>
   <script src="shared/app.js"></script>
   <script src="games.js"></script>
   <script src="news.js"></script>
@@ -584,7 +585,7 @@
     }
     function closeNews() {
       document.getElementById('news-pop').hidden = true;
-      if (window.speechSynthesis) speechSynthesis.cancel();
+      M.hush(); // the twins stop reading, a recorded clip too
       store.set('mellis.news.seen', String(LAST_ID));
       renderNewsButtons();
     }

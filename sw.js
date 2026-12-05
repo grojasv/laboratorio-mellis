@@ -6,7 +6,9 @@
 // CACHE is named after the version: laboratorio-mellis-<VERSION in shared/app.js>, so every release changes this
 // file and the browser installs the new worker; activate deletes every older cache (the old mellis-vN ones too).
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
-const CACHE = 'laboratorio-mellis-1.43.0';
+// The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
+// `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
+const CACHE = 'laboratorio-mellis-1.44.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -96,6 +98,8 @@ const PRECACHE = [
   './kit/backup.js',
   './kit/season.js',
   './kit/secrets.js',
+  './kit/speech.js',
+  './speech/manifest.json',
   './kit/intro.js',
   './kit/kit.css',
   './manifest.webmanifest',
@@ -113,7 +117,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.endsWith('-speech')).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -131,6 +135,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const ours = url.origin === location.origin;
+  if (ours && /\/speech\/\w+\/[^/]+$/.test(url.pathname)) return; // a voice clip: kit/speech.js caches it itself
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!ours && !fonts) return;
   const networkFirst = ours && !/\.(png|jpe?g|svg|ico|webp|woff2?)$/i.test(url.pathname);

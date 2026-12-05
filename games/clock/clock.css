@@ -39,7 +39,7 @@ body.shop {
   padding: 0 12px max(12px, env(safe-area-inset-bottom));
   max-width: 640px; margin: 0 auto;
 }
-.status { display: flex; gap: 12px; align-items: center; }
+.status { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; align-items: center; } /* wraps with bigger text */
 .progress { display: flex; gap: 6px; font-size: 1.5rem; }
 .progress span { opacity: .3; filter: grayscale(1); transition: all .3s; }
 .progress span.done { opacity: 1; filter: none; transform: scale(1.15); }

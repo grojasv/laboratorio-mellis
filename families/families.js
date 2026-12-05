@@ -45,6 +45,13 @@
     bkAsk: L("Voleu canviar les dades d'aquest dispositiu per les de la còpia?", '¿Cambiar los datos de este dispositivo por los de la copia?', 'Replace the data on this device with the copy?'),
     bkReplace: L('Sí, canvia les dades', 'Sí, cambiar los datos', 'Yes, replace the data'),
   });
+  // The voice (Kit.speech): the phone's voice for everything that is not recorded, in this page's words for the parents.
+  Kit.strings({
+    spHint: L(
+      "En castellà, moltes frases de les Mellis estan gravades i sonen sempre igual. La resta (el català, l'anglès i el que canvia, com els noms) la llegeix la veu del dispositiu: trieu la que més us agradi. El botó 🔊 de dalt ho silencia tot.",
+      'En castellano, muchas frases de las Mellis están grabadas y suenan siempre igual. El resto (el catalán, el inglés y lo que cambia, como los nombres) lo lee la voz del dispositivo: elegid la que más os guste. El botón 🔊 de arriba lo silencia todo.',
+      "In Spanish, many of the Mellis' lines are recorded and always sound the same. The device's voice reads the rest (Catalan, English and whatever changes, like names): pick the one you like best. The 🔊 button at the top mutes everything."),
+  });
   // The kit's short messages (a copy saved) show in the backup panel, like this page's own "Link copied".
   Kit.config({
     toast: (text) => {
@@ -138,6 +145,8 @@
     $('install-lead').textContent = M.t(T.installLead);
     $('install-label').textContent = M.t(T.install);
     $('install-help').textContent = M.installHelp();
+    $('voice-title').textContent = Kit.t('spVoice');
+    Kit.speech.section($('voice')); // the voices of the language in use
     $('backup-title').textContent = Kit.t('bkTitle');
     if (!$('backup').querySelector('.kit-bk-confirm')) Kit.backup.section($('backup'));
   }

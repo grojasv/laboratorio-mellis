@@ -4,6 +4,19 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.44.0] — 2026-12-05
+### Added
+- **The twins' own voice, in Spanish:** the lines the lab says most now play recordings instead of the phone's voice: the hub (greetings, jokes and facts, the twins' reactions, secrets), What's new, the Mellis rule's "oh, oh", and the instructions, praise and characters of the games and the Aprenem lessons. 748 clips, about 7.2 MB, recorded with the open-source Piper voice `es_ES-sharvard-medium` (speaker 1, a warm female voice from Spain) by `npm run speech` (`speech/phrases.mjs` says what is recorded; `.github/workflows/speech.yml` records a changed line on GitHub). Everything else is read by the phone's voice exactly as before: Catalan, English, lines built at run time (names, numbers, times), a character's voice with its own pitch, the lesson cards and Ràdio Mellis. The clips come down in the background when the lab is in Spanish and keep working offline (their own cache, `laboratorio-mellis-speech`, kept across releases).
+- **The phone's voice can be chosen** on the families page (the kit's voice picker); by default it is now the best voice the phone has (natural and enhanced first, Apple's robotic voices last) instead of the first one listed.
+### Changed
+- `Mellis.speak` runs on the kit's voice (`kit/speech.js`, now loaded by every page); `Mellis.hush()` stops whatever is being said, a clip too, and the 🔊 mute stops a clip mid-line. New `Mellis.spoken(text)`: the one form a line is recorded and looked up in.
+- **RV Labs kit 1.2.1** (was 1.2.0), and **the smallest supported screen is now 360×640 upright and 640×360 sideways** (the RV Labs floor): the browser tests check every screen at 360×640, 375×667, 390×844, 412×915, 640×360 and 844×390, light and dark, and with the phone's text size at 130 % on 360×640 and 160 % on 390×844; the phone test adds an Android at 360×640 (upright, sideways and with bigger text). The 320×568 checks are gone.
+- `app.json` lists the differences from the RV Labs conventions that are kept on purpose (`accept`): the `mellis.` storage names and intro key, the twins drawn in `shared/app.js`, no changelog and no toast in the app, and the lab's own What's new instead of the kit's.
+### Fixed
+- **Bigger text:** with the phone's text size turned up, nothing runs off the side any more: the language flags and the mute button move under the title, the hearts and progress row of Rellotgeria Tic-Tac and Laboratori de monstres wraps, the level cards of El calendari d'en Full break their examples over two lines, and the sum in Laboratori de pocions stays within the screen.
+- **Sideways on a phone with a notch:** the lessons of Aprenem and the screens of Passaport lector, Agència de detectives, Contes en veu alta and Teatre de titelles keep clear of it (they already were on the hub and the top bar).
+- Service worker cache `laboratorio-mellis-1.44.0`.
+
 ## [1.43.0] — 2026-12-05
 ### Added
 - **Ràdio Mellis shows in the backup:** the families page's copy now holds the Ràdio Mellis shows too (they live in IndexedDB, not with the rest), newest first, up to 20 MB of audio; an older show past that limit stays out. Putting a copy back replaces the shows on the device in one go; a copy from before 1.43.0 leaves them as they are. Before replacing, the copy says how many shows it holds.

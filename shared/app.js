@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.43.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.44.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -341,7 +341,34 @@
     return { play, toggle, button, refresh, duck: (d) => { ducked = d; level(); }, get on() { return on; } };
   })();
 
-  // ---------- Speech (device text-to-speech) ----------
+  // ---------- Speech: the twins' recorded voice (Kit.speech), else the phone's voice ----------
+  // A line whose every sentence was recorded (Spanish: speech/manifest.json, made by `npm run speech` from speech/phrases.mjs)
+  // plays the clips; anything else (Catalan, English, texts built at run time, a name) is read by the phone's voice as before.
+  // Ràdio Mellis keeps the phone's voice only: it is the girls' own show and stops speech its own way (its page does not load
+  // kit/speech.js, and would not play clips if it did).
+  const Speech = window.Kit && Kit.speech;
+  const CLIP_LANGS = ['es'];
+  const clipsHere = !!Speech && gameId !== 'radio';
+  if (Speech) {
+    Speech.start({ id: ID, prefix: STORE, preload: false, more: false });
+    // the clips of the language in use come down in the background (only Spanish has clips: other languages fetch nothing)
+    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => Speech.preload(L.lang).catch(() => {}), 2500); };
+    fetchClips();
+    L.onChange(fetchClips);
+  }
+  // The form of a line that is recorded and looked up: the lab's spoken lines drop emoji, ¡ ! ¿ « » “ ” " … and **bold**
+  // (some pages before calling speak, some not), so one form covers them all. speech/phrases.mjs uses this same function.
+  // spoken:start
+  function spoken(text) {
+    return String(text == null ? '' : text)
+      .replace(/\*\*(.+?)\*\*/g, (_, w) => w.toLowerCase())
+      .replace(/\p{Extended_Pictographic}|️|‍/gu, '')
+      .replace(/[¡!¿«»“”"…]/g, '')
+      .replace(/\bNO\b/g, 'no').replace(/\bSÍ\b/g, 'sí')
+      .replace(/\s+/g, ' ').trim();
+  }
+  // spoken:end
+
   let voices = [];
   function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
   if (window.speechSynthesis) {
@@ -362,9 +389,19 @@
     return voices.find((v) => lc(v.lang) === want) ||
       voices.find((v) => lc(v.lang).split('-')[0] === primary) || null;
   }
+  // The phone's voice for a language: the one picked on the families page, else the kit's best (natural and enhanced
+  // voices first, Apple's robotic ones last). Catalan with no Catalan voice (or one that failed) gets a Spanish one.
+  function bestVoice(primary) {
+    if (!Speech || !VOICE_TAGS[primary]) return null;
+    const v = Speech.voice(primary);
+    if (v && primary === 'ca' && caBroken && lc(v.lang).startsWith('ca')) return Speech.voice('es');
+    return v;
+  }
   // The voice to use for a tag: its own, else the fallback language's. null = none.
   function pickVoice(tag) {
     const primary = lc(tag).split('-')[0];
+    const best = bestVoice(primary);
+    if (best) return best;
     const fallback = VOICE_FALLBACK[primary];
     const own = primary === 'ca' && caBroken ? null : voiceFor(tag);
     return own || (fallback ? voiceFor(fallback) : null);
@@ -383,8 +420,14 @@
     if (lang === 'ca' && caBroken) return false;
     return !voices.length || !!voiceFor(VOICE_TAGS[lang] || lang);
   }
+  // Stops whatever is being said: a clip or the phone's voice.
+  function hush() {
+    if (Speech) Speech.stop();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
   // opts (optional): { onstart, onend, rate, pitch } — onend always fires once, even when muted,
   // when there is no voice, or when the engine forgets to report the end.
+  // A line said with its own rate or pitch (a cuckoo's call) is a character's voice: always the phone's.
   let speakDone = null;
   function speak(text, voiceLang, opts) {
     const o = opts || {};
@@ -400,6 +443,18 @@
     };
     const estimate = 600 + text.length * 75;   // fallback if onend never comes
     const tag = VOICE_TAGS[voiceLang] || voiceLang || 'en-GB';
+    const primary = lc(tag).split('-')[0];
+    const line = spoken(text);
+    if (!muted && clipsHere && !o.rate && !o.pitch && CLIP_LANGS.includes(primary) && Speech.has(line, primary)) {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      speakDone = done;
+      music.duck(true);
+      if (o.onstart) o.onstart();
+      timer = setTimeout(done, estimate * 3);  // a clip that never reports its end
+      Speech.say(line, { lang: primary, rate: 0.85, pitch: 1.1, onEnd: done }).catch(done);
+      return;
+    }
+    if (Speech) Speech.stop();           // a clip still playing stops for the phone's voice
     const voice = window.speechSynthesis ? pickVoice(tag) : null;
     if (muted || !window.speechSynthesis || (voices.length && !voice)) {
       if (o.onstart) o.onstart();
@@ -432,7 +487,6 @@
     music.duck(true);
     if (o.onstart) o.onstart();
     timer = setTimeout(done, estimate * 1.6);
-    const primary = lc(tag).split('-')[0];
     say(voice, primary === 'ca' && !caBroken && (!voice || lc(voice.lang).startsWith('ca')));
   }
   // iOS only speaks after a tap: say nothing once inside the first tap to unlock it.
@@ -444,7 +498,7 @@
   function setMuted(value) {
     muted = value;
     save(MUTE_KEY, value ? '1' : '0');
-    if (value && window.speechSynthesis) speechSynthesis.cancel();
+    if (value) hush();                   // a clip stops mid-line too
     music.refresh();
   }
 
@@ -953,7 +1007,7 @@
 
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
-    sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
+    sounds, music, speak, spoken, hush, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
     onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = L.lang;

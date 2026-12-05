@@ -103,6 +103,7 @@ button:active { transform: scale(.92); }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* large text (a phone's text-size setting): the flags and mute go under the title instead of off the screen */
   gap: 12px;
   padding: 12px 16px;
   padding-top: max(12px, env(safe-area-inset-top));
