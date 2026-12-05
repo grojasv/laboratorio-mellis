@@ -1,6 +1,6 @@
 # Laboratorio Mellis: spec
 
-What the app is today, written from the code (v1.39.3). The project rules for every change are in `CLAUDE.md`; how it is
+What the app is today, written from the code (v1.40.0). The project rules for every change are in `CLAUDE.md`; how it is
 built, released and tested is in `docs/DEVELOPMENT.md`; every game and lesson is described in `docs/GAMES.md`.
 The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md`); where this app differs, this page says so.
 
@@ -85,9 +85,9 @@ The prefix predates the RV Labs standard (`<repo>.`); moving it would need a mig
 
 ## Shell
 Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose:
-no dark theme, no toast, no in-app changelog, no install help when the browser cannot prompt, the `mellis.` storage prefix,
+no dark theme, no toast, no in-app changelog, the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
 and the service worker keeps its 3-second network timeout and cache-first images (for slow school and home networks).
-Updates: the app checks for a new version whenever it comes back to the screen; the hub reloads once to show it, games never reload mid-play.
+Updates: the app checks for a new version whenever it comes back to the screen; the hub reloads once to show it (also during the first session after the install), games and lessons never reload mid-play (`M.busy()`).
 
 ## Later
 Ideas are collected in `docs/DEVELOPMENT.md` → "Ideas & references".

@@ -4,6 +4,17 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.40.0] — 2026-12-05
+### Added
+- **Install help for families:** the families page (`families/`) has an *Install it as an app* section. Its button opens the browser's own install prompt where there is one (Chrome, Android); where the browser cannot prompt (every iPhone browser, Firefox…) it shows the steps by hand, in CA/ES/EN: on an iPhone or iPad, Share → *Add to Home Screen*; elsewhere, the browser menu (⋮) → *Install app*. It is hidden once the lab runs as an app. The hub's 📲 button (shown only when the browser can prompt) stays as it was.
+- `M.busy(true/false)` in `shared/app.js`: a page can say it is in the middle of something, so a new version waits.
+### Fixed
+- **Updates during the first session:** after a first install, later versions were ignored until the app was reopened (the "had a worker at load" flag was fixed at page load). Now only that first takeover is skipped; a release that comes out while the lab is still open reloads the hub once, as on later visits. Games and lessons still never reload mid-play: their page counts as busy and gets the new code on the next page open.
+- **The hub was 2–3 px too wide at 375 px** (and at 390 px with the fallback font, before Fredoka arrives): the mute button poked past the right edge and the page scrolled sideways. Up to 410 px the hub's top bar now uses the compact 48 px flag and mute buttons that narrow phones already had.
+### Changed
+- The browser test covers both fixes and the install help: an update during the very first session (waiting while `M.busy(true)`, then one reload), a game opened first that is never reloaded mid-play, the screens at 375×667 too, and no "known problem" allowance any more.
+- Service worker cache `laboratorio-mellis-1.40.0`.
+
 ## [1.39.3] — 2026-12-05
 A tooling release: nothing changes on screen.
 ### Added

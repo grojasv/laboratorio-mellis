@@ -6,7 +6,7 @@
 // CACHE is named after the version: laboratorio-mellis-<VERSION in shared/app.js>, so every release changes this
 // file and the browser installs the new worker; activate deletes every older cache (the old mellis-vN ones too).
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
-const CACHE = 'laboratorio-mellis-1.39.3';
+const CACHE = 'laboratorio-mellis-1.40.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',

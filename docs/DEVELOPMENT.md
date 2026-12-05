@@ -27,9 +27,9 @@ SPEC.md             the plan, decisions and data formats
 
 ## Installable app
 
-It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On iPhone/iPad: Safari → Share → *Add to Home Screen*. On Android/Chrome: the hub shows an "Install" button (or menu → *Install app*).
+It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Android/Chrome the hub shows an "Install" button when the browser can prompt. The families page (`families/`, for the parents) has an *Install it as an app* section: its button opens the browser's prompt where there is one, and elsewhere shows the steps by hand, the iPhone ones on an iPhone or iPad (Share → *Add to Home Screen*) and the browser-menu ones everywhere else (`M.installHelp()` in `shared/app.js`).
 
-`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The app checks for a new version whenever it comes back to the screen; the hub then reloads itself (games never reload mid-play). The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
+`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The app checks for a new version whenever it comes back to the screen; when a new version takes over, the page reloads once, but never while it is busy: a game or lesson page counts as busy the whole time it is open (it never reloads mid-play and gets the new code on the next page open), and `M.busy(true)` … `M.busy(false)` lets any page say so itself. Only the very first install (a page that loaded with no worker) is not a reason to reload: a release during that first session still reloads the hub. The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
 
 ## Adding a game
 
@@ -68,8 +68,7 @@ The app is served by GitHub Pages from `main`. The link preview (`icons/og.png`,
 
 Dev tooling only: Node and Google Chrome, with `playwright-core` as the one dev dependency (`npm install` once). The app itself has no dependencies.
 
-- `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `scripts/test.mjs` (the puppet units' scene makers, run without a page) and `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families and trophies at 320×568 and 390×844, offline and updates with the real service worker). It covers a few representative games, not all of them: check the others by hand at both sizes after a change.
-- Known problems the browser test reports as warnings instead of failing are listed in `KNOWN` at the top of `scripts/test-browser.mjs`.
+- `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `scripts/test.mjs` (the puppet units' scene makers, run without a page) and `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families (with the install help) and trophies at 320×568, 375×667 and 390×844, offline and updates with the real service worker, also during the first session). It covers a few representative games, not all of them: check the others by hand at both sizes after a change.
 
 ## Run locally
 
