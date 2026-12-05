@@ -309,6 +309,47 @@ await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/
   assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
 });
 
+// ---------- seasonal costumes and secrets (Kit.season, Kit.secrets) ----------
+await test('costumes: each twin wears her own Santa hat in December, none with ?season=none, a hat never takes a tap', { width: 320, height: 568 }, async (page) => {
+  await hub(page, `${URL_}?season=christmas`);
+  assert.equal(await page.locator('#mascots .kid:not(.kid-b) .kit-costume-christmas').count(), 1, 'the first twin');
+  assert.equal(await page.locator('#mascots .kid-b .kit-costume-christmas').count(), 1, 'the second twin');
+  for (const sel of ['#controls .flag[data-lang=ca]', '#controls .mute', '#greeting']) {
+    const ok = await page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4)); });
+    assert.ok(ok, `${sel} still takes its tap`);
+  }
+  await page.goto(`${URL_}games/reading/index.html?season=halloween`);
+  await page.locator('#twins .kit-costume-halloween').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('#twins .kit-costume').count(), 2, 'the twins in a game are dressed too');
+  await hub(page, `${URL_}?season=none`);
+  assert.equal(await page.locator('.kit-costume').count(), 0);
+});
+await test('secrets: five quick taps on the twins (each tap still makes a face), the party, never in a game', {}, async (page) => {
+  await hub(page);
+  const kid = page.locator('#mascots .kid-b');
+  for (let i = 0; i < 4; i++) await kid.click({ force: true });
+  assert.ok(await kid.getAttribute('data-expr'), 'a tap still makes a face');
+  await kid.click({ force: true });
+  await page.waitForFunction(() => /secret|Abracadabra/.test(document.getElementById('greeting').textContent), null, { timeout: 2000 }).catch(() => {});
+  const said = (await page.locator('#greeting').innerText()).trim();
+  assert.ok(['botó secret', 'Abracadabra', 'científiques secretes'].some((w) => said.includes(w)), `a secret line (${said})`);
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.locator('.kit-party img').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party never takes a tap');
+  await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
+  // a long press on the version, for phones
+  await page.locator('.kit-ver-name').scrollIntoViewIfNeeded();
+  const v = await page.locator('.kit-ver-name').boundingBox();
+  await page.mouse.move(v.x + v.width / 2, v.y + v.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
+  await page.locator('.kit-party').waitFor({ state: 'attached' });
+  // a game page is busy the whole time it is open: no party there
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('.level').first().waitFor();
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.kit-party').count(), 0, 'no party in a game');
+});
+
 // ---------- backup and restore (Kit.backup, on the families page) ----------
 // Realistic data: settings saved as plain strings, progress and collections as JSON, a photo on the craft board.
 const PHOTO = `data:image/jpeg;base64,${'/9j/4AAQSkZJRgABAQ'.repeat(40)}`;

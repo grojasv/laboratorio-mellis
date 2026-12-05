@@ -462,6 +462,7 @@
     // Twins: funny face + reaction; lots of quick taps start a party
     let taps = [];
     M.playfulMascots(mascots, (expr) => {
+      setTimeout(secretTap); // after this tap's own face and line, so the secret line wins
       const now = Date.now();
       taps = taps.filter((t) => now - t < 4000).concat(now);
       if (taps.length >= 7) { taps = []; party(); return; }
@@ -474,6 +475,45 @@
       M.confetti();
       sayLine(PARTY, true);
       setTimeout(() => { mascots.classList.remove('party'); mascots.innerHTML = M.mascotsSVG('wave'); }, 3500);
+    }
+
+    // ---------- Secrets (Kit.secrets): five quick taps on the twins, and the party (the Konami code, or a long press on the version) ----------
+    // The kit only listens: every tap still makes a face and a line as before (and many taps still start the twins' own party).
+    // Never on a game or lesson page: they count as busy the whole time they are open.
+    const SECRETS = [
+      L('Ens has trobat el botó secret del laboratori! 🤫', '¡Nos has encontrado el botón secreto del laboratorio! 🤫', "You found the lab's secret button! 🤫"),
+      L('Abracadabra! Una poció de rialles per a tu! 🧪', '¡Abracadabra! ¡Una poción de risas para ti! 🧪', 'Abracadabra! A giggle potion just for you! 🧪'),
+      L('Xxt! Som científiques secretes. No ho diguis a ningú! 🕵️', '¡Chis! Somos científicas secretas. ¡No se lo digas a nadie! 🕵️', "Shh! We're secret scientists. Don't tell anyone! 🕵️"),
+    ];
+    let secret = null;
+    // What rains in the party: the twins cheering, dressed for the season, as a standalone picture (arm styles inline,
+    // a taller box so a hat fits).
+    const ARMS = '<style>.arm-o{fill:none;stroke:#3a3a5c;stroke-width:20;stroke-linecap:round}.arm{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round}</style>';
+    const partyArt = () => {
+      const box = document.createElement('div');
+      box.innerHTML = M.mascotsSVG('cheer');
+      const svg = box.firstElementChild;
+      Kit.season.dress(svg);
+      svg.setAttribute('viewBox', '30 -40 240 235');
+      svg.insertAdjacentHTML('afterbegin', ARMS);
+      return svg.outerHTML;
+    };
+    // The kit counts taps from a listener on the page, which misses a tap on a twin's face (the face is redrawn by then),
+    // so the lab counts the five quick taps itself (secretTap, from the twins' own tap handler) and the kit reacts.
+    Kit.secrets.start({
+      mascot: '#mascots', taps: Infinity,
+      line: () => { secret = M.pick(SECRETS.filter((l) => l !== secret)); return M.t(secret); },
+      say: () => sayLine(secret, true),
+      sound: (name) => (name === 'tada' ? M.sounds.giggle : M.sounds.win)(),
+      art: partyArt,
+    });
+    let secretTaps = [];
+    function secretTap() {
+      const now = Date.now();
+      secretTaps = secretTaps.filter((x) => now - x < 2000).concat(now);
+      if (secretTaps.length < 5) return;
+      secretTaps = [];
+      if (!Kit.update.isBusy()) Kit.secrets.react(mascots);
     }
 
     // ---------- What's new: news since this device last looked ----------
