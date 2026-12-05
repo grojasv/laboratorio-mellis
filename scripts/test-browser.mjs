@@ -256,7 +256,7 @@ await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answe
 });
 
 // ---------- the service worker: offline and updates ----------
-await test('service worker: cache named after the version, no reload on first install, offline, an update reloads the hub once', { sw: true }, async (page, ctx) => {
+await test('service worker: cache named after the version, no reload on first install, a release in that same session waits while busy, then reloads once, offline', { sw: true }, async (page, ctx) => {
   bumped = false;
   await hub(page);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
@@ -264,18 +264,20 @@ await test('service worker: cache named after the version, no reload on first in
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
   assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
-  // The app reacts to updates only in a page that was already controlled when it loaded (see the report: a release
-  // during the very first session waits for the next app open). So reload once, then release.
-  await page.reload();
-  await page.locator('#shelves .game').first().waitFor();
-  await page.evaluate(() => { window.__same = 1; });
+  // No reload in between: a release that comes out during the very first session must apply too.
   bumped = true; // a new release is out
+  await page.evaluate(() => { Mellis.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
+  await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the page says it is busy');
   const reloaded = page.waitForEvent('load', { timeout: 10000 });
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // the app comes back to the screen
+  await page.evaluate(() => Mellis.busy(false));
   await reloaded;
   await page.locator('#shelves .game').first().waitFor();
-  assert.equal(await page.evaluate(() => window.__same), undefined, 'the hub reloaded to show the new version');
-  await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 5000, polling: 200 });
+  assert.equal(await page.evaluate(() => window.__same), undefined, 'the hub reloaded to show the new version once it was free');
+  await page.evaluate(() => { window.__same = 2; });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 2, 'only once');
   bumped = false;
   await ctx.setOffline(true);
   await page.reload();
@@ -286,20 +288,24 @@ await test('service worker: cache named after the version, no reload on first in
   await page.locator('#lessons .lesson').first().waitFor();
   await ctx.setOffline(false);
 });
-await test('service worker: an update never reloads a game mid-play', { sw: true }, async (page) => {
+await test('service worker: an update never reloads a game mid-play, even in the first session; home gets the new version', { sw: true }, async (page) => {
   bumped = false;
-  await page.goto(`${URL_}games/potions/index.html`);
+  await page.goto(`${URL_}games/potions/index.html`); // the very first page opened, no worker yet
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
-  await page.reload();
   await page.locator('.level[data-level="1"]').click();
   await page.locator('#answers .bottle').first().waitFor();
   await page.evaluate(() => { window.__same = 1; });
   bumped = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForFunction((v) => caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction((v) => caches.keys().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
   assert.ok(await page.locator('#play').isVisible(), 'still playing');
+  await page.locator('a.home').click();
+  await page.locator('#shelves .game').first().waitFor();
+  await page.evaluate(() => { window.__same = 3; });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 3, 'the hub opened with the new version does not reload again');
   bumped = false;
 });
 

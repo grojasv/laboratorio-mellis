@@ -850,9 +850,18 @@
   }
 
   // ---------- Installable web app (offline + home-screen icon) ----------
+  // When a new version takes over, the page reloads once to run the new code, but never while
+  // she is busy: a game or lesson page counts as busy the whole time it is open (it gets the new
+  // code on the next page open, pages are fetched network-first). M.busy(true/false) lets a page
+  // say so itself; when it turns free with a new version waiting, it reloads then.
+  let busy = !!gameMatch, reloadPending = false;
+  function setBusy(b) {
+    busy = !!b;
+    if (!busy && reloadPending) location.reload();
+  }
   const appScript = document.currentScript;
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && appScript) {
-    const hadController = !!navigator.serviceWorker.controller;
+    let hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register(new URL('../sw.js', appScript.src)).then((reg) => {
       // Installed apps are often resumed from memory without a new page load, so look
       // for a new version every time the app comes back to the screen.
@@ -860,13 +869,14 @@
         if (document.visibilityState === 'visible') reg.update().catch(() => { /* offline */ });
       });
     }).catch(() => { /* ignore */ });
-    // A new version took over. The hub reloads to show it; games never reload mid-play,
-    // they get the new code on the next page open (pages are fetched network-first).
-    let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || gameMatch || reloading) return;
-      reloading = true;
-      location.reload();
+      // The first install claims a page that was running without a worker: same code, no reload.
+      // Only that first change is skipped: a release that comes out while this page is still open
+      // (even in the very first session) must reload it too.
+      if (!hadController) { hadController = true; return; }
+      if (reloadPending) return;
+      reloadPending = true;
+      if (!busy) location.reload();
     });
   }
   // Chrome/Android offer an install prompt we can trigger from our own button.
@@ -890,7 +900,7 @@
   window.Mellis = {
     VERSION, LANGS, get lang() { return lang; }, setLang, t, onLang: (fn) => langListeners.push(fn),
     sounds, music, speak, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
-    onInstallable, install, round, starsHTML, store, pick, shuffle, fly, host, buzz, calm,
+    onInstallable, install, round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = lang;
 })();
