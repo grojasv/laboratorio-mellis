@@ -123,4 +123,7 @@ window.MELLIS_NEWS = [
   { id: 40, date: '2026-12-04', icon: '🥽', type: 'change',
     title: { ca: 'Les Mellis entren de cop!', es: '¡Las Mellis entran de golpe!', en: 'The Mellis drop in!' },
     text: { ca: "Quan obres el laboratori, et venen a saludar", es: 'Cuando abres el laboratorio, vienen a saludarte', en: 'When you open the lab, they come to say hi' } },
+  { id: 41, date: '2026-12-05', icon: '🌙', type: 'change',
+    title: { ca: 'El laboratori de nit!', es: '¡El laboratorio de noche!', en: 'The lab at night!' },
+    text: { ca: 'Si la tauleta està en mode fosc, el laboratori també', es: 'Si la tableta está en modo oscuro, el laboratorio también', en: 'If the tablet is in dark mode, so is the lab' } },
 ];

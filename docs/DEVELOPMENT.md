@@ -15,7 +15,7 @@ shared/rewards.js   reads each game's saved rewards (hub rings + trophy room)
 news.js             kid-friendly news (hub 🎁 button)
 CHANGELOG.md        technical changelog (SemVer)
 shared/app.js       language, sounds, mascots, confetti, Mellis rule, hosts (data-host), fly, store / pick / shuffle helpers (window.Mellis)
-shared/styles.css   colours, flags, mascots
+shared/styles.css   colours (light and dark tokens), flags, mascots
 shared/game.css     top bar, level picker, win screen for game pages
 games/<id>/         one folder per game
 learn/<unit>/       one folder per Aprenem unit (catalogue: MELLIS_LEARN in games.js)

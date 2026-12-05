@@ -85,8 +85,9 @@ The prefix predates the RV Labs standard (`<repo>.`); moving it would need a mig
 
 ## Shell
 Shared with every RV Labs app (`docs/CONVENTIONS.md` in `rvlabs-skeleton`), with these differences, reported and kept on purpose:
-no dark theme, no toast, no in-app changelog, the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
+no toast, no in-app changelog, the `mellis.` storage prefix, the install help on the families page (for the parents) rather than in the hub's footer,
 and the service worker keeps its 3-second network timeout and cache-first images (for slow school and home networks).
+Dark theme: follows `prefers-color-scheme`, as in the skeleton; paper-like elements keep light paper and dark ink, and right/wrong feedback keeps its green and red.
 Updates: the app checks for a new version whenever it comes back to the screen; the hub reloads once to show it (also during the first session after the install), games and lessons never reload mid-play (`M.busy()`).
 
 ## Later

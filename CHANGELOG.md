@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.41.0] — 2026-12-05
+### Added
+- **Dark theme:** the lab follows the device's light or dark setting (`prefers-color-scheme`): the hub (its day, evening and night skies), the trophy room, the families page, every game and every Aprenem lesson. The address bar colour follows too (a light and a dark `theme-color` on every page). Colours are tokens in `shared/styles.css` (`--text`, `--surface`, `--on-light`, `--purple-text`, `--pill`, `--scrim`, `--page`…) with dark values under `@media (prefers-color-scheme: dark)`; each page adds a short dark block at the end of its CSS. Paper-like things (detective notes, puppet scripts, craft paper, the shop's price tags, bright yellow buttons) keep their light paper and dark ink, the round buttons stay light so the emoji read, and right and wrong answers keep their green and red. The light theme is unchanged.
+### Changed
+- `scripts/validate.mjs` requires both `theme-color` tags on every page; the browser test checks every screen size in dark too, the contrast of the hub's texts, a dark background on every page, and that the light theme stays as it was.
+- Service worker cache `laboratorio-mellis-1.41.0`.
+
 ## [1.40.0] — 2026-12-05
 ### Added
 - **Install help for families:** the families page (`families/`) has an *Install it as an app* section. Its button opens the browser's own install prompt where there is one (Chrome, Android); where the browser cannot prompt (every iPhone browser, Firefox…) it shows the steps by hand, in CA/ES/EN: on an iPhone or iPad, Share → *Add to Home Screen*; elsewhere, the browser menu (⋮) → *Install app*. It is hidden once the lab runs as an app. The hub's 📲 button (shown only when the browser can prompt) stays as it was.
