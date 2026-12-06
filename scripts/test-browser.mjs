@@ -341,6 +341,33 @@ await test('costumes: each twin wears her own Santa hat in December, none with ?
   await hub(page, `${URL_}?season=none`);
   assert.equal(await page.locator('.kit-costume').count(), 0);
 });
+await test('costumes: the Sant Jordi rose is tucked by each twin\'s outer ear, clear of her goggles, in every pose', { width: 360, height: 640 }, async (page) => {
+  await hub(page, `${URL_}?season=santjordi`);
+  for (const pose of ['wave', 'cheer', 'oops']) {
+    await page.evaluate((p) => { const d = document.createElement('div'); d.id = `rose-${p}`; d.style.cssText = 'position:fixed;inset:20px auto auto 20px;width:320px;z-index:99999;background:#fff'; d.innerHTML = Mellis.mascotsSVG(p); document.body.append(d); }, pose);
+    await page.locator(`#rose-${pose} .kit-costume-santjordi`).nth(1).waitFor({ state: 'attached' });
+    const kids = await page.locator(`#rose-${pose} .kid`).evaluateAll((all) => all.map((kid) => {
+      const box = (el) => el.getBoundingClientRect();
+      const rose = box(kid.querySelector('.kit-costume-santjordi'));
+      const head = box(kid.querySelector('circle[r="38"]'));
+      // Points on each lens and just outside its outline: none of them may land on the rose.
+      const touched = [...kid.querySelectorAll('circle[r="11"]')].some((lens) => {
+        const g = box(lens), cx = (g.left + g.right) / 2, cy = (g.top + g.bottom) / 2, rr = g.width / 2 + 2;
+        return [[0, 0], ...Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)])]
+          .some(([dx, dy]) => document.elementFromPoint(cx + dx * rr, cy + dy * rr)?.closest('.kit-costume-santjordi'));
+      });
+      return { b: kid.classList.contains('kid-b'), rose, head, touched };
+    }));
+    for (const { b, rose, head, touched } of kids) {
+      const who = `${pose}, ${b ? 'second' : 'first'} twin`;
+      const mid = (rose.left + rose.right) / 2, centre = (head.left + head.right) / 2, r = head.width / 2;
+      assert.ok(b ? mid > centre + r * 0.7 : mid < centre - r * 0.7, `${who}: the rose is on her outer side (${Math.round(mid)} vs head ${Math.round(centre)})`);
+      assert.ok(!touched, `${who}: the rose touches her goggles`);
+      assert.ok(rose.top > head.top, `${who}: the rose sits by the ear, not on top of the head`);
+    }
+    await page.evaluate((p) => document.getElementById(`rose-${p}`).remove(), pose);
+  }
+});
 await test('secrets: five quick taps on the twins (each tap still makes a face), the party, never in a game', {}, async (page) => {
   await hub(page);
   const kid = page.locator('#mascots .kid-b');

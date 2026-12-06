@@ -34,6 +34,7 @@
     }
   },
   "shelf": {
+    "blurb": "Learning games for 7-year-olds, hosted by two twin scientists who read every screen aloud. Thirteen games, thirteen lessons and a trophy room to fill.",
     "color": "#ffb3d9"
   },
   "accept": {
@@ -81,7 +82,10 @@
         },
         "santjordi": {
           "head": {
-            "tilt": -24
+            "x": 36,
+            "y": 98,
+            "w": 56,
+            "tilt": 10
           }
         }
       }
@@ -110,7 +114,10 @@
         },
         "santjordi": {
           "head": {
-            "tilt": 10
+            "x": 218,
+            "y": 113,
+            "w": 56,
+            "tilt": -50
           }
         }
       }

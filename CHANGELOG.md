@@ -4,6 +4,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.45.4] — 2026-12-06
+### Fixed
+- **Sant Jordi rose:** on 23 April (and with `?season=santjordi`) the rose sat on top of each twin's head, touching her goggles; it is tucked by her outer ear now, like a flower behind the ear, in every pose (`app.json` `costume` `seasons.santjordi`; no other season moves). A browser test checks it stays by the ear and off the goggles.
+- `app.json` `shelf.blurb`: the rvlabs.app shelf's blurb, copied from the website so the two agree.
+- Service worker cache `laboratorio-mellis-1.45.4`.
+
 ## [1.45.3] — 2026-12-06
 ### Changed
 - **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
