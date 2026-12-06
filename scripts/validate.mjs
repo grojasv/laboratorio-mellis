@@ -4,8 +4,9 @@
 // - every file in the service worker's PRECACHE exists, and every file a page loads (hub, games, lessons, families,
 //   trophies) is in PRECACHE, so the whole lab works offline from the first visit
 // - the catalogue (games.js): unique ids, a page that exists, a known shelf, name, tagline and guide in CA, ES and EN
-// - the kids' news (news.js): ids that keep increasing, a date, an icon, title and text in CA, ES and EN, a known game
-// - every content file that loads without a page (games.js, news.js, the Aprenem data, the radio and reading stories,
+// - the kids' news (data/news.json): valid JSON, newest first with ids that keep increasing, a date, an emoji, title and text
+//   in CA, ES and EN, a known game, a version (x.y.z) when it has one
+// - every content file that loads without a page (games.js, data/news.json, the Aprenem data, the radio and reading stories,
 //   the puppet units): every { ca, es, en } text has all three languages
 // - spoken lines: the twins read the news aloud; lines over 12 words are listed as a warning only (changing them
 //   changes what the girls hear, so it is a content decision, not a fix)
@@ -82,12 +83,17 @@ for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
 }
 
 // ---------- the kids' news ----------
-const news = load('news.js').MELLIS_NEWS || [];
+// data/news.json, newest first (the RV Labs standard; the hub sorts by id itself). The hub fetches it, and so does rvlabs.app.
+let news = [];
+try { news = json('data/news.json'); } catch (e) { err(`data/news.json: not valid JSON (${e.message})`); }
+if (!Array.isArray(news)) { err('data/news.json: must be an array'); news = []; }
 news.forEach((n, i) => {
   const w = `news ${n.id}`;
-  if (!Number.isInteger(n.id) || (i && n.id <= news[i - 1].id)) err(`${w}: ids must be whole numbers that keep increasing`);
+  if (!Number.isInteger(n.id) || (i && n.id >= news[i - 1].id)) err(`${w}: ids must be whole numbers that keep increasing, the newest first in the file`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date || '')) err(`${w}: date must be YYYY-MM-DD`);
-  if (!n.icon) err(`${w}: no icon`);
+  if (!n.emoji) err(`${w}: no emoji`);
+  if ('icon' in n) err(`${w}: 'icon' is now 'emoji'`);
+  if ('version' in n && !/^\d+\.\d+\.\d+$/.test(n.version)) err(`${w}: version ${n.version} is not x.y.z`);
   if (n.type === 'game' && !n.game) err(`${w}: type 'game' needs a game id`);
   if (n.game && !gameIds.has(n.game)) err(`${w}: game ${n.game} is not in games.js`);
   tri(n.title, `${w} title`);
@@ -97,7 +103,7 @@ news.forEach((n, i) => {
 });
 
 // ---------- every { ca, es, en } in the content files is complete ----------
-const CONTENT = [['games.js'], ['news.js'], ['learn/animals/animals-data.js'], ['learn/body/body-data.js'], ['learn/friends/friends-data.js'],
+const CONTENT = [['games.js'], ['data/news.json'], ['learn/animals/animals-data.js'], ['learn/body/body-data.js'], ['learn/friends/friends-data.js'],
   ['learn/town/town-data.js'], ['games/radio/radio-stories.js'], ['games/reading/stories.js'],
   ['games/puppets/units/units.js', 'games/puppets/units/u1.js', 'games/puppets/units/u2.js']];
 let texts = 0;
@@ -114,7 +120,7 @@ for (const files of CONTENT) {
       }
     }
     for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
-  })(load(...files), 'window');
+  })(files[0].endsWith('.json') ? json(files[0]) : load(...files), files[0].endsWith('.json') ? 'news' : 'window');
 }
 
 // ---------- the twins' recorded voice ----------

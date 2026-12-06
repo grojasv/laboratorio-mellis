@@ -24,7 +24,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 | Sound | Effects and music made in the browser. Every line is read aloud: in Spanish, the fixed lines (the hub, What's new, the games' and lessons' instructions and praise) play recordings in the twins' own voice (Piper `es_ES-sharvard-medium`, speaker 1, made by `npm run speech`, about 8 MB); everything else (Catalan, English, lines built at run time, the lesson cards) is read by the phone's voice (Catalan falls back to a Spanish voice where needed), chosen on the families page. One mute for all (it stops a clip mid-line, a jingle too), plus a music switch. The twins have their own jingle (kit 1.3 `Kit.sound`, `app.json` `sound`): a tap on them on the hub, and at the end of every game and lesson inside the kit's `win`; ordinary taps are silent, the games keep their own effects, and a line always waits for the jingle. Ràdio Mellis uses the phone's voice only. |
 | Look | Pastel lab, light and dark (follows the device), Fredoka from Google Fonts, ink outlines. The twins wear seasonal costumes (`Kit.season`: Santa hats from 1 December to 6 January, and more). Motion is skipped with *reduce motion*. |
 | Offline | A service worker caches every file of every game (`PRECACHE`), so the whole lab works offline after the first visit. |
-| Releases | One version in `shared/app.js`, `CHANGELOG.md` and the cache name `laboratorio-mellis-<version>`; kid news in `news.js` only when the girls would notice. |
+| Releases | One version in `shared/app.js`, `CHANGELOG.md` and the cache name `laboratorio-mellis-<version>`; kid news in `data/news.json` only when the girls would notice. |
 | Shared kit | The RV Labs kit (`kit/`, vendored from `rvlabs-skeleton`, never edited here) runs languages, updates, install, the intro decision, the hub's version line, costumes, backup and secrets. `app.json` describes the app and is the source of the head tags, manifest and README header. The kids' What's new stays the lab's own. |
 
 ## Screens
@@ -57,13 +57,18 @@ window.MELLIS_GAMES = [{                    // the games (MELLIS_LEARN: the Apre
 window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the hub's order
 ```
 
-### `news.js`: What's new, for the girls
+### `data/news.json`: What's new, for the girls
+The RV Labs file (the skeleton's conventions): the hub fetches it (offline from the service worker's cache), and rvlabs.app
+reads it to show the newest lines in the lab's pane. A JSON array, **newest first**; `id` keeps increasing, never reused.
 ```js
-window.MELLIS_NEWS = [{                     // oldest first; id keeps increasing, never reused
-  id: 40, date: '2026-12-04', icon: '🥽', type: 'game' | 'change',
-  game: 'calendar',                         // optional: a game id; type 'game' puts NEW! on its card until played
-  title: { ca, es, en }, text: { ca, es, en },
-}];
+[{
+  "id": 40, "version": "1.39.0",            // version: the release it ships in (left out on 1–10, written after the fact)
+  "date": "2026-12-04", "emoji": "🥽",
+  "title": { "ca", "es", "en" }, "text": { "ca", "es", "en" },
+  "type": "game" | "change",
+  "game": "calendar",                       // optional: a game id; type "game" puts NEW! on its card until played
+  "path": "learn/…/index.html"              // optional: where its play button goes when it is not games/<game>/
+}]
 ```
 
 ### Game content

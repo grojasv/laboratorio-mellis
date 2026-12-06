@@ -1,12 +1,12 @@
 # Records the spoken lines again whenever they change, with the open-source Piper voice (kit/tools/speech.mjs, docs/SPEECH.md).
-# Nobody has to remember: change a Spanish line in the hub, a game, a lesson or news.js, push, and the clips follow in a commit of
+# Nobody has to remember: change a Spanish line in the hub, a game, a lesson or data/news.json, push, and the clips follow in a commit of
 # their own. speech/phrases.mjs records every game and lesson of games.js by itself (games/** and learn/** below); a file elsewhere
 # that it reads needs its path here too.
 name: Record the voice
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'news.js', 'shared/app.js', 'trophies/index.html', 'games/**/*.js', 'learn/**/*.js', 'speech/config.json', 'speech/phrases.mjs', 'kit/tools/speech.mjs']
+    paths: ['index.html', 'data/news.json', 'shared/app.js', 'trophies/index.html', 'games/**/*.js', 'learn/**/*.js', 'speech/config.json', 'speech/phrases.mjs', 'kit/tools/speech.mjs']
   workflow_dispatch:
 permissions:
   contents: write

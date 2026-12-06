@@ -2,7 +2,14 @@
 
 All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/) — new game or feature = minor, fix = patch.
 
-The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
+The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
+
+## [1.46.1] — 2026-12-06
+### Changed
+- **What's new moves to `data/news.json`**, the RV Labs family file, so rvlabs.app can read the lab's newest lines in its pane (`news.js` and `window.MELLIS_NEWS` are gone). The items are the same 47, newest first now; `icon` is called `emoji`, and 37 of them carry the `version` they shipped in (from the release each one was added with; items 1–10 were written after the fact in 1.9.0, so they have none). `title`, `type`, `game` and `path` stay.
+- The hub fetches the file (from the service worker's cache when offline: `data/news.json` is in `PRECACHE`) and draws the cards, the ⭐ Today row and the NEW! stickers once it has arrived; the 🎁 buttons wait for it too. What the girls see and hear is unchanged: the gift button and its count, the stickers until a game is played, the read-aloud and the play buttons.
+- `scripts/validate.mjs` checks the JSON (valid, ids increasing with the newest first, a date, an emoji, title and text in CA/ES/EN, known games, `version` as x.y.z). `speech/phrases.mjs`, the speech test and the voice workflow's `paths` read `data/news.json`; the texts did not change, so no clip was recorded again.
+- Service worker cache `laboratorio-mellis-1.46.1`.
 
 ## [1.46.0] — 2026-12-06
 ### Changed

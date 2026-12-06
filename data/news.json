@@ -1,0 +1,825 @@
+[
+  {
+    "id": 47,
+    "version": "1.45.2",
+    "date": "2026-12-06",
+    "emoji": "💬",
+    "title": {
+      "ca": "Les Mellis parlen més clar!",
+      "es": "¡Las Mellis hablan más claro!",
+      "en": "The Mellis speak more clearly!"
+    },
+    "text": {
+      "ca": "En castellà ara fan una pausa entre frase i frase",
+      "es": "En castellano ahora paran entre una frase y otra",
+      "en": "In Spanish they now pause between sentences"
+    },
+    "type": "change"
+  },
+  {
+    "id": 46,
+    "version": "1.45.0",
+    "date": "2026-12-05",
+    "emoji": "🏆",
+    "title": {
+      "ca": "Ensenya els teus trofeus!",
+      "es": "¡Enseña tus trofeos!",
+      "en": "Show off your trophies!"
+    },
+    "text": {
+      "ca": "Els grans en poden enviar una imatge a la família",
+      "es": "Los mayores pueden enviar una imagen a la familia",
+      "en": "Grown-ups can send a picture to the family"
+    },
+    "type": "change"
+  },
+  {
+    "id": 45,
+    "version": "1.45.0",
+    "date": "2026-12-05",
+    "emoji": "🎵",
+    "title": {
+      "ca": "Les Mellis tenen cançó!",
+      "es": "¡Las Mellis tienen canción!",
+      "en": "The Mellis have a tune!"
+    },
+    "text": {
+      "ca": "Toca-les i la sentiràs. També sona quan guanyes",
+      "es": "Tócalas y la oirás. También suena cuando ganas",
+      "en": "Tap them to hear it. It plays when you win too"
+    },
+    "type": "change"
+  },
+  {
+    "id": 44,
+    "version": "1.44.0",
+    "date": "2026-12-05",
+    "emoji": "🗣️",
+    "title": {
+      "ca": "Les Mellis tenen veu!",
+      "es": "¡Las Mellis tienen voz!",
+      "en": "The Mellis have a voice!"
+    },
+    "text": {
+      "ca": "En castellà et parlen amb la seva pròpia veu",
+      "es": "En castellano te hablan con su propia voz",
+      "en": "In Spanish they talk to you in their own voice"
+    },
+    "type": "change"
+  },
+  {
+    "id": 43,
+    "version": "1.42.0",
+    "date": "2026-12-05",
+    "emoji": "💾",
+    "title": {
+      "ca": "Els teus premis, ben guardats!",
+      "es": "¡Tus premios, bien guardados!",
+      "en": "Your prizes, kept safe!"
+    },
+    "text": {
+      "ca": "Els grans en poden fer una còpia a la pàgina de famílies",
+      "es": "Los mayores pueden hacer una copia en la página de familias",
+      "en": "Grown-ups can save a copy on the families page"
+    },
+    "type": "change"
+  },
+  {
+    "id": 42,
+    "version": "1.42.0",
+    "date": "2026-12-05",
+    "emoji": "🎅",
+    "title": {
+      "ca": "Les Mellis es disfressen!",
+      "es": "¡Las Mellis se disfrazan!",
+      "en": "The Mellis dress up!"
+    },
+    "text": {
+      "ca": "Porten barret de Nadal, i amaguen un secret. El trobaràs?",
+      "es": "Llevan gorro de Navidad y esconden un secreto. ¿Lo encontrarás?",
+      "en": "Santa hats on, and they're hiding a secret. Can you find it?"
+    },
+    "type": "change"
+  },
+  {
+    "id": 41,
+    "version": "1.41.0",
+    "date": "2026-12-05",
+    "emoji": "🌙",
+    "title": {
+      "ca": "El laboratori de nit!",
+      "es": "¡El laboratorio de noche!",
+      "en": "The lab at night!"
+    },
+    "text": {
+      "ca": "Si la tauleta està en mode fosc, el laboratori també",
+      "es": "Si la tableta está en modo oscuro, el laboratorio también",
+      "en": "If the tablet is in dark mode, so is the lab"
+    },
+    "type": "change"
+  },
+  {
+    "id": 40,
+    "version": "1.39.0",
+    "date": "2026-12-04",
+    "emoji": "🥽",
+    "title": {
+      "ca": "Les Mellis entren de cop!",
+      "es": "¡Las Mellis entran de golpe!",
+      "en": "The Mellis drop in!"
+    },
+    "text": {
+      "ca": "Quan obres el laboratori, et venen a saludar",
+      "es": "Cuando abres el laboratorio, vienen a saludarte",
+      "en": "When you open the lab, they come to say hi"
+    },
+    "type": "change"
+  },
+  {
+    "id": 39,
+    "version": "1.38.0",
+    "date": "2026-11-22",
+    "emoji": "🎟️",
+    "title": {
+      "ca": "Titelles: entrades i vestits!",
+      "es": "Títeres: ¡entradas y disfraces!",
+      "en": "Puppets: tickets and costumes!"
+    },
+    "text": {
+      "ca": "3 espectacles d'una unitat = un vestit. Compte, el titella s'equivoca!",
+      "es": "3 espectáculos de una unidad = un disfraz. ¡Ojo, el títere falla!",
+      "en": "3 shows in a unit = a costume. Spot the puppet’s mistakes!"
+    },
+    "type": "change"
+  },
+  {
+    "id": 38,
+    "version": "1.37.0",
+    "date": "2026-11-22",
+    "emoji": "🎭",
+    "title": {
+      "ca": "Titelles: Unit 2 At the school!",
+      "es": "Títeres: Unit 2 At the school!",
+      "en": "Puppets: Unit 2 At the school!"
+    },
+    "text": {
+      "ca": "Tria la unitat de l'escola: què sap fer i on és?",
+      "es": "Elige la unidad del cole: ¿qué sabe hacer y dónde está?",
+      "en": "Pick the school unit: what can they do and where are they?"
+    },
+    "type": "change"
+  },
+  {
+    "id": 37,
+    "version": "1.36.0",
+    "date": "2026-11-13",
+    "emoji": "📅",
+    "title": {
+      "ca": "Joc nou: El calendari d'en Full!",
+      "es": "¡Juego nuevo: El calendario de Hojita!",
+      "en": "New game: Paige's Calendar!"
+    },
+    "text": {
+      "ca": "Missions amb els dies, els mesos i les festes",
+      "es": "Misiones con los días, los meses y las fiestas",
+      "en": "Missions with days, months and holidays"
+    },
+    "type": "game",
+    "game": "calendar"
+  },
+  {
+    "id": 36,
+    "version": "1.35.0",
+    "date": "2026-11-13",
+    "emoji": "🐿️",
+    "title": {
+      "ca": "Memory nou de trinca!",
+      "es": "¡Memory nuevo del todo!",
+      "en": "A brand-new Memory!"
+    },
+    "text": {
+      "ca": "Juga sola o per torns i omple el rebost de la Nou",
+      "es": "Juega sola o por turnos y llena la despensa de Nou",
+      "en": "Play alone or in turns and fill Nou's pantry"
+    },
+    "type": "game",
+    "game": "memory"
+  },
+  {
+    "id": 35,
+    "version": "1.34.0",
+    "date": "2026-11-13",
+    "emoji": "🏆",
+    "title": {
+      "ca": "Nova: la sala de trofeus!",
+      "es": "¡Nueva: la sala de trofeos!",
+      "en": "New: the trophy room!"
+    },
+    "text": {
+      "ca": "Tots els premis junts, i cada joc ensenya quants en tens",
+      "es": "Todos los premios juntos, y cada juego enseña cuántos tienes",
+      "en": "All your prizes together, and each game shows how many you have"
+    },
+    "type": "change"
+  },
+  {
+    "id": 34,
+    "version": "1.33.0",
+    "date": "2026-11-13",
+    "emoji": "✨",
+    "title": {
+      "ca": "Tot es mou més!",
+      "es": "¡Todo se mueve más!",
+      "en": "Everything moves more!"
+    },
+    "text": {
+      "ca": "Els personatges et miren i ballen, i les estrelles van caient",
+      "es": "Los personajes te miran y bailan, y las estrellas van cayendo",
+      "en": "The characters watch you and dance, and the stars drop in"
+    },
+    "type": "change"
+  },
+  {
+    "id": 33,
+    "version": "1.32.0",
+    "date": "2026-11-12",
+    "emoji": "🎭",
+    "title": {
+      "ca": "Escenes noves al teatre!",
+      "es": "¡Escenas nuevas en el teatro!",
+      "en": "New scenes at the Puppet Show!"
+    },
+    "text": {
+      "ca": "Menjar, roba i família en anglès",
+      "es": "Comida, ropa y familia en inglés",
+      "en": "Food, clothes and family in English"
+    },
+    "type": "change",
+    "game": "puppets"
+  },
+  {
+    "id": 32,
+    "version": "1.31.0",
+    "date": "2026-11-12",
+    "emoji": "🛒",
+    "title": {
+      "ca": "Nou: La botiga de la Guardiola!",
+      "es": "¡Nuevo: La tienda de Hucha!",
+      "en": "New: Penny's Shop!"
+    },
+    "text": {
+      "ca": "Paga amb euros i torna el canvi",
+      "es": "Paga con euros y devuelve el cambio",
+      "en": "Pay with euros and give the change"
+    },
+    "type": "game",
+    "game": "shop"
+  },
+  {
+    "id": 31,
+    "version": "1.30.0",
+    "date": "2026-10-31",
+    "emoji": "🐆",
+    "title": {
+      "ca": "La Chita ja no para!",
+      "es": "¡Chita ya no para!",
+      "en": "Chita doesn't stop now!"
+    },
+    "text": {
+      "ca": "Tria el carril bo abans que arribi la porta",
+      "es": "Elige el carril bueno antes de que llegue la puerta",
+      "en": "Pick the right lane before the gate arrives"
+    },
+    "type": "change",
+    "game": "cheetah"
+  },
+  {
+    "id": 30,
+    "version": "1.29.0",
+    "date": "2026-10-31",
+    "emoji": "🗂️",
+    "title": {
+      "ca": "Tot més ordenat!",
+      "es": "¡Todo más ordenado!",
+      "en": "All tidied up!"
+    },
+    "text": {
+      "ca": "Números, lletres, English, el món i fem en família",
+      "es": "Números, letras, English, el mundo y en familia",
+      "en": "Numbers, words, English, our world and family time"
+    },
+    "type": "change"
+  },
+  {
+    "id": 29,
+    "version": "1.28.0",
+    "date": "2026-10-31",
+    "emoji": "🐆",
+    "title": {
+      "ca": "Nou: La cursa de la Chita!",
+      "es": "¡Nuevo: La carrera de Chita!",
+      "en": "New: Chita's Dash!"
+    },
+    "text": {
+      "ca": "Corre per la sabana, salta roques i encerta les portes",
+      "es": "Corre por la sabana, salta rocas y acierta las puertas",
+      "en": "Race the savanna, jump rocks, pick the right gates"
+    },
+    "type": "game",
+    "game": "cheetah"
+  },
+  {
+    "id": 28,
+    "version": "1.27.0",
+    "date": "2026-10-31",
+    "emoji": "🕵️‍♀️",
+    "title": {
+      "ca": "Tres casos nous de la detectiva Lupa!",
+      "es": "¡Tres casos nuevos de la detective Lupa!",
+      "en": "Three new Detective Lupa cases!"
+    },
+    "text": {
+      "ca": "Una girafa, un dinosaure i una biblioteca misteriosa",
+      "es": "Una jirafa, un dinosaurio y una biblioteca misteriosa",
+      "en": "A giraffe, a dinosaur and a mysterious library"
+    },
+    "type": "change",
+    "game": "radio"
+  },
+  {
+    "id": 27,
+    "version": "1.26.0",
+    "date": "2026-10-31",
+    "emoji": "✂️",
+    "title": {
+      "ca": "Nou: Taller Mellis!",
+      "es": "¡Nuevo: Taller Mellis!",
+      "en": "New: Mellis Craft Workshop!"
+    },
+    "text": {
+      "ca": "Fantasmes, mòmies, flocs de neu i estrelles de paper",
+      "es": "Fantasmas, momias, copos de nieve y estrellas de papel",
+      "en": "Paper ghosts, mummies, snowflakes and stars"
+    },
+    "type": "game",
+    "game": "crafts"
+  },
+  {
+    "id": 26,
+    "version": "1.25.0",
+    "date": "2026-10-31",
+    "emoji": "📻",
+    "title": {
+      "ca": "Ràdio Mellis amb crèdits!",
+      "es": "¡Radio Mellis con créditos!",
+      "en": "Radio Mellis with credits!"
+    },
+    "text": {
+      "ca": "Al final surten els vostres noms, com al cine",
+      "es": "Al final salen vuestros nombres, como en el cine",
+      "en": "Your names roll at the end, like at the movies"
+    },
+    "type": "change",
+    "game": "radio"
+  },
+  {
+    "id": 25,
+    "version": "1.24.0",
+    "date": "2026-10-25",
+    "emoji": "🧙‍♀️",
+    "title": {
+      "ca": "Pocions noves amb la Xiruca!",
+      "es": "¡Pociones nuevas con Xiruca!",
+      "en": "New potions with Xiruca!"
+    },
+    "text": {
+      "ca": "Dobles, salts màgics i un jardí de criatures",
+      "es": "Dobles, saltos mágicos y un jardín de criaturas",
+      "en": "Doubles, magic hops and a creature garden"
+    },
+    "type": "change",
+    "game": "potions"
+  },
+  {
+    "id": 24,
+    "version": "1.23.0",
+    "date": "2026-10-25",
+    "emoji": "🐿️",
+    "title": {
+      "ca": "Memory nou amb la Nou!",
+      "es": "¡Memory nuevo con Nou!",
+      "en": "New Memory with Nou!"
+    },
+    "text": {
+      "ca": "Dies de la setmana, 12 mesos i adhesius pel calendari",
+      "es": "Días de la semana, 12 meses y pegatinas para el calendario",
+      "en": "Days of the week, 12 months and calendar stickers"
+    },
+    "type": "change",
+    "game": "memory"
+  },
+  {
+    "id": 23,
+    "version": "1.21.0",
+    "date": "2026-10-25",
+    "emoji": "🕰️",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Rellotgeria Tic-Tac: rellotges de pizza i cucuts bojos",
+      "es": "Relojería Tic-Tac: relojes de pizza y cucos locos",
+      "en": "Tic-Tac Clock Shop: pizza clocks and silly cuckoos"
+    },
+    "type": "game",
+    "game": "clock"
+  },
+  {
+    "id": 22,
+    "version": "1.19.0",
+    "date": "2026-10-25",
+    "emoji": "📻",
+    "title": {
+      "ca": "Nou: Ràdio Mellis!",
+      "es": "¡Nuevo: Radio Mellis!",
+      "en": "New: Radio Mellis!"
+    },
+    "text": {
+      "ca": "Feu teatre radiofònic amb veus boges",
+      "es": "Haced radioteatro con voces locas",
+      "en": "Make a radio play with silly voices"
+    },
+    "type": "game",
+    "game": "radio"
+  },
+  {
+    "id": 21,
+    "version": "1.18.0",
+    "date": "2026-10-25",
+    "emoji": "🎲",
+    "title": {
+      "ca": "El dau dels llibres!",
+      "es": "¡El dado de los libros!",
+      "en": "The book dice!"
+    },
+    "text": {
+      "ca": "Tira el dau i parlem del llibre",
+      "es": "Tira el dado y hablamos del libro",
+      "en": "Roll it and talk about the book"
+    },
+    "type": "change",
+    "game": "passport"
+  },
+  {
+    "id": 20,
+    "version": "1.17.0",
+    "date": "2026-10-25",
+    "emoji": "🛂",
+    "title": {
+      "ca": "Nou: Passaport lector!",
+      "es": "¡Nuevo: Pasaporte lector!",
+      "en": "New: Reading passport!"
+    },
+    "text": {
+      "ca": "Segella els llibres que llegiu",
+      "es": "Sella los libros que leéis",
+      "en": "Stamp the books you read"
+    },
+    "type": "game",
+    "game": "passport"
+  },
+  {
+    "id": 19,
+    "version": "1.16.0",
+    "date": "2026-10-22",
+    "emoji": "💛",
+    "title": {
+      "ca": "Nou: bons amics!",
+      "es": "¡Nuevo: buenos amigos!",
+      "en": "New: good friends!"
+    },
+    "text": {
+      "ca": "Què faria un bon amic?",
+      "es": "¿Qué haría un buen amigo?",
+      "en": "What would a good friend do?"
+    },
+    "type": "game",
+    "game": "friends",
+    "path": "learn/friends/index.html"
+  },
+  {
+    "id": 18,
+    "version": "1.16.0",
+    "date": "2026-10-22",
+    "emoji": "🏘️",
+    "title": {
+      "ca": "Nou: el meu poble!",
+      "es": "¡Nuevo: mi pueblo!",
+      "en": "New: my town!"
+    },
+    "text": {
+      "ca": "Llocs i oficis del Poble Mellis",
+      "es": "Sitios y oficios del Pueblo Mellis",
+      "en": "Places and jobs in Mellis Town"
+    },
+    "type": "game",
+    "game": "town",
+    "path": "learn/town/index.html"
+  },
+  {
+    "id": 17,
+    "version": "1.15.0",
+    "date": "2026-10-22",
+    "emoji": "🫀",
+    "title": {
+      "ca": "Nou: el cos humà!",
+      "es": "¡Nuevo: el cuerpo humano!",
+      "en": "New: the human body!"
+    },
+    "text": {
+      "ca": "Sentits, esquelet, menjar i hàbits",
+      "es": "Sentidos, esqueleto, comida y hábitos",
+      "en": "Senses, skeleton, food and habits"
+    },
+    "type": "game",
+    "game": "body",
+    "path": "learn/body/index.html"
+  },
+  {
+    "id": 16,
+    "version": "1.14.0",
+    "date": "2026-10-22",
+    "emoji": "🥚",
+    "title": {
+      "ca": "3 lliçons noves d'animals!",
+      "es": "¡3 lecciones nuevas de animales!",
+      "en": "3 new animal lessons!"
+    },
+    "text": {
+      "ca": "Què mengen, com neixen i on viuen",
+      "es": "Qué comen, cómo nacen y dónde viven",
+      "en": "Food, babies and homes"
+    },
+    "type": "change",
+    "game": "animals",
+    "path": "learn/animals/index.html"
+  },
+  {
+    "id": 15,
+    "version": "1.13.0",
+    "date": "2026-10-22",
+    "emoji": "🐾",
+    "title": {
+      "ca": "Nou: Aprenem!",
+      "es": "¡Nuevo: Aprendemos!",
+      "en": "New: Let's learn!"
+    },
+    "text": {
+      "ca": "Els animals, com a l'escola",
+      "es": "Los animales, como en el cole",
+      "en": "Animals, like at school"
+    },
+    "type": "game",
+    "game": "animals",
+    "path": "learn/animals/index.html"
+  },
+  {
+    "id": 14,
+    "version": "1.12.0",
+    "date": "2026-10-22",
+    "emoji": "🎵",
+    "title": {
+      "ca": "Ara hi ha música!",
+      "es": "¡Ahora hay música!",
+      "en": "Now there is music!"
+    },
+    "text": {
+      "ca": "Toca 🎵 per apagar-la",
+      "es": "Toca 🎵 para apagarla",
+      "en": "Tap 🎵 to turn it off"
+    },
+    "type": "change"
+  },
+  {
+    "id": 13,
+    "version": "1.12.0",
+    "date": "2026-10-22",
+    "emoji": "🦉",
+    "title": {
+      "ca": "Casos nous de detectives!",
+      "es": "¡Casos nuevos de detectives!",
+      "en": "New detective cases!"
+    },
+    "text": {
+      "ca": "Sospitosos que parlen i el Mussol",
+      "es": "Sospechosos que hablan y el Búho",
+      "en": "Talking suspects and the Owl"
+    },
+    "type": "change",
+    "game": "detective"
+  },
+  {
+    "id": 12,
+    "version": "1.11.0",
+    "date": "2026-10-22",
+    "emoji": "🧪",
+    "title": {
+      "ca": "Monstres més difícils!",
+      "es": "¡Monstruos más difíciles!",
+      "en": "Harder monsters!"
+    },
+    "text": {
+      "ca": "Ales, cues, ratlles i la Doctora Bombolles",
+      "es": "Alas, colas, rayas y la Doctora Burbujas",
+      "en": "Wings, tails, stripes and Dr. Bubbles"
+    },
+    "type": "change",
+    "game": "monsters"
+  },
+  {
+    "id": 11,
+    "version": "1.10.0",
+    "date": "2026-10-17",
+    "emoji": "🤪",
+    "title": {
+      "ca": "El titella fa el pallasso!",
+      "es": "¡El títere hace el payaso!",
+      "en": "The puppet is super silly!"
+    },
+    "text": {
+      "ca": "Mira com acaba l'espectacle",
+      "es": "Mira cómo acaba el espectáculo",
+      "en": "See how the show ends"
+    },
+    "type": "change",
+    "game": "puppets"
+  },
+  {
+    "id": 10,
+    "date": "2026-10-17",
+    "emoji": "🎭",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Teatre de titelles",
+      "es": "Teatro de títeres",
+      "en": "Puppet Show"
+    },
+    "type": "game",
+    "game": "puppets"
+  },
+  {
+    "id": 9,
+    "date": "2026-10-17",
+    "emoji": "⭐",
+    "title": {
+      "ca": "3 estrelles = premi daurat!",
+      "es": "¡3 estrellas = premio dorado!",
+      "en": "3 stars = golden prize!"
+    },
+    "text": {
+      "ca": "Sense cap error",
+      "es": "Sin ningún error",
+      "en": "With no mistakes"
+    },
+    "type": "change"
+  },
+  {
+    "id": 8,
+    "date": "2026-10-17",
+    "emoji": "❤️",
+    "title": {
+      "ca": "Ara tens 3 cors!",
+      "es": "¡Ahora tienes 3 corazones!",
+      "en": "Now you have 3 hearts!"
+    },
+    "text": {
+      "ca": "Compte amb els errors!",
+      "es": "¡Cuidado con los errores!",
+      "en": "Careful with mistakes!"
+    },
+    "type": "change"
+  },
+  {
+    "id": 7,
+    "date": "2026-10-13",
+    "emoji": "📲",
+    "title": {
+      "ca": "Ara és una app!",
+      "es": "¡Ahora es una app!",
+      "en": "It's an app now!"
+    },
+    "text": {
+      "ca": "I funciona sense internet",
+      "es": "Y funciona sin internet",
+      "en": "And it works without internet"
+    },
+    "type": "change"
+  },
+  {
+    "id": 6,
+    "date": "2026-10-12",
+    "emoji": "😜",
+    "title": {
+      "ca": "Toca les Mellis!",
+      "es": "¡Toca a las Mellis!",
+      "en": "Tap the Mellis!"
+    },
+    "text": {
+      "ca": "Fan cares divertides",
+      "es": "Hacen caras divertidas",
+      "en": "They make funny faces"
+    },
+    "type": "change"
+  },
+  {
+    "id": 5,
+    "date": "2026-10-12",
+    "emoji": "📖",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Contes en veu alta",
+      "es": "Cuentos en voz alta",
+      "en": "Read-aloud Stories"
+    },
+    "type": "game",
+    "game": "reading"
+  },
+  {
+    "id": 4,
+    "date": "2026-10-12",
+    "emoji": "🕵️",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Agència de detectives",
+      "es": "Agencia de detectives",
+      "en": "Detective Agency"
+    },
+    "type": "game",
+    "game": "detective"
+  },
+  {
+    "id": 3,
+    "date": "2026-10-12",
+    "emoji": "🎃",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Laboratori de monstres",
+      "es": "Laboratorio de monstruos",
+      "en": "Monster Lab"
+    },
+    "type": "game",
+    "game": "monsters"
+  },
+  {
+    "id": 2,
+    "date": "2026-10-12",
+    "emoji": "🧪",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Laboratori de pocions",
+      "es": "Laboratorio de pociones",
+      "en": "Potion Lab"
+    },
+    "type": "game",
+    "game": "potions"
+  },
+  {
+    "id": 1,
+    "date": "2026-10-12",
+    "emoji": "🗓️",
+    "title": {
+      "ca": "Joc nou!",
+      "es": "¡Juego nuevo!",
+      "en": "New game!"
+    },
+    "text": {
+      "ca": "Memory dels mesos",
+      "es": "Memory de los meses",
+      "en": "Months Memory"
+    },
+    "type": "game",
+    "game": "memory"
+  }
+]

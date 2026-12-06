@@ -14,7 +14,7 @@ games.js            game catalogue shown on the hub (+ guide texts for families/
 families/           guide for families
 trophies/           trophy room: every game's rewards on shelves
 shared/rewards.js   reads each game's saved rewards (hub rings + trophy room)
-news.js             kid-friendly news (hub 🎁 button)
+data/news.json      kid-friendly news (hub 🎁 button; rvlabs.app reads it too)
 speech/            the twins' recorded voice: config.json (the Piper voice), phrases.mjs (what is recorded), manifest.json and es/ (the clips)
 CHANGELOG.md        technical changelog (SemVer)
 shared/app.js       the kit set up for the lab, language, sounds, mascots, confetti, Mellis rule, hosts (data-host), fly, store / pick / shuffle helpers (window.Mellis)
@@ -32,7 +32,7 @@ SPEC.md             the plan, decisions and data formats
 
 The behaviours every RV Labs app shares live in `kit/` (global `Kit`), vendored from the `rvlabs-skeleton` repo and checked by `kit/tools/check.mjs` against `kit/MANIFEST.json`: never edit it here. To take a new kit version, run `node scripts/sync.mjs <path to this repo>` from the skeleton, add any new file to `PRECACHE`, and run `npm test`. Every page that loads `shared/app.js` first loads `kit/kit.css` and `kit/core.js`, `update.js`, `install.js`, `i18n.js`, `footer.js`, `backup.js`, `season.js`, `secrets.js`, `speech.js` and `sound.js` (all but Ràdio Mellis, whose page stays as it was); the families page also loads `share.js`; the hub also loads `kit/intro.js` in its `<head>`.
 
-`shared/app.js` sets the kit up (`Kit.config` with the `mellis` prefix) and keeps `window.Mellis` as the games' one entry point: `M.t`, `M.setLang` and the flags run on `Kit.i18n` (the language is still saved as the plain string `mellis.lang`), `M.busy`, `M.install`, `M.installHelp` and `M.standalone` on `Kit.update` and `Kit.install`. The kids' What's new stays the lab's own (`news.js`, read aloud, with play buttons and NEW! stickers), and so does the families page.
+`shared/app.js` sets the kit up (`Kit.config` with the `mellis` prefix) and keeps `window.Mellis` as the games' one entry point: `M.t`, `M.setLang` and the flags run on `Kit.i18n` (the language is still saved as the plain string `mellis.lang`), `M.busy`, `M.install`, `M.installHelp` and `M.standalone` on `Kit.update` and `Kit.install`. The kids' What's new stays the lab's own (its items in `data/news.json`, read aloud, with play buttons and NEW! stickers), and so does the families page.
 
 `app.json` describes the app. `node kit/tools/app-json.mjs --write` rewrites the marked parts of `index.html`'s head, `manifest.webmanifest` and the README header from it; `npm test` fails if they disagree.
 
@@ -80,7 +80,7 @@ Every release, in the same commit (see `CLAUDE.md`):
 
 1. Bump `VERSION` in `shared/app.js` (shown in the hub footer) and set `CACHE` in `sw.js` to `laboratorio-mellis-<VERSION>`.
 2. Add a version section at the top of `CHANGELOG.md` (new game or feature = minor, fix = patch).
-3. Add an entry to `news.js` when the girls would notice the change (`id` always increasing).
+3. Add an entry at the top of `data/news.json` when the girls would notice the change (`id` always increasing, `version` the new one).
 4. Add new files to `PRECACHE` in `sw.js`.
 5. `npm test` passes.
 

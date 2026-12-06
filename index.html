@@ -414,7 +414,6 @@
   <script src="kit/sound.js"></script>
   <script src="shared/app.js"></script>
   <script src="games.js"></script>
-  <script src="news.js"></script>
   <script src="shared/rewards.js"></script>
   <script>
     const M = window.Mellis;
@@ -526,8 +525,19 @@
     });
 
     // ---------- What's new: news since this device last looked ----------
-    const NEWS = (window.MELLIS_NEWS || []).slice().sort((a, b) => a.id - b.id);
-    const LAST_ID = NEWS.length ? NEWS[NEWS.length - 1].id : 0;
+    // The items live in data/news.json (newest first; rvlabs.app reads the same file). It is fetched, so nothing below reads
+    // NEWS before it has arrived: the first render waits for newsReady (offline the service worker answers from PRECACHE),
+    // and the news buttons wait for it too. If it never comes, the hub still shows after a few seconds, without news.
+    let NEWS = [], LAST_ID = 0;
+    const newsLoad = fetch('data/news.json')
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((list) => {
+        NEWS = list.slice().sort((a, b) => a.id - b.id);
+        LAST_ID = NEWS.length ? NEWS[NEWS.length - 1].id : 0;
+        startNews();
+      })
+      .catch(() => { /* no news this time: no banner, no stickers, nothing marked seen */ });
+    const newsReady = Promise.race([newsLoad, new Promise((r) => setTimeout(r, 4000))]);
     const NT = {
       banner: L('Hi ha coses noves!', '¡Hay cosas nuevas!', "There's something new!"),
       all: L('Novetats', 'Novedades', "What's new"),
@@ -545,16 +555,21 @@
       set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
     };
     // First visit ever: nothing is "new" (everything is). A device that already has
-    // progress from before the news existed gets the latest 3 items.
-    if (store.get('mellis.news.seen') === null) {
-      let returning = false;
-      try { returning = Object.keys(localStorage).some((k) => k.startsWith('mellis.') && !k.startsWith('mellis.news') && k !== 'mellis.played' && k !== 'mellis.recent'); } catch (e) { /* ignore */ }
-      const start = returning ? Math.max(0, LAST_ID - 3) : LAST_ID;
-      store.set('mellis.news.seen', String(start));
-      store.set('mellis.news.base', String(start));
+    // progress from before the news existed gets the latest 3 items. Runs once the news have arrived (it needs LAST_ID).
+    let baseId = 0;
+    function startNews() {
+      if (store.get('mellis.news.seen') === null && LAST_ID) {
+        let returning = false;
+        try { returning = Object.keys(localStorage).some((k) => k.startsWith('mellis.') && !k.startsWith('mellis.news') && k !== 'mellis.played' && k !== 'mellis.recent'); } catch (e) { /* ignore */ }
+        const start = returning ? Math.max(0, LAST_ID - 3) : LAST_ID;
+        store.set('mellis.news.seen', String(start));
+        store.set('mellis.news.base', String(start));
+      }
+      baseId = +store.get('mellis.news.base') || 0;
+      if (rendered) render(); // the news came after the hub showed (a very slow network): the banner and stickers follow
     }
     const seenId = () => +store.get('mellis.news.seen') || 0;
-    const baseId = +store.get('mellis.news.base') || 0;
+    const markSeen = () => { if (LAST_ID) store.set('mellis.news.seen', String(LAST_ID)); };
     const played = () => Mellis.store.get('mellis.played', []);
     const unread = () => NEWS.filter((n) => n.id > seenId());
     // "NOU!" sticker: a game announced after this device started, not played yet
@@ -590,7 +605,7 @@
       document.getElementById('news-ok-label').textContent = M.t(NT.ok);
       document.getElementById('news-list').innerHTML = items.length ? items.map((n) => `
         <div class="news-item">
-          <span class="n-icon">${n.icon}</span>
+          <span class="n-icon">${n.emoji}</span>
           ${n.id > seenId() ? `<span class="n-new">${M.t(NT.sticker)}</span>` : ''}
           <span class="n-text"><b>${M.t(n.title)}</b><span>${M.t(n.text)}</span><small>${ago(n.date)}</small></span>
           ${n.game ? `<a class="n-play" href="${n.path || `games/${n.game}/index.html`}">▶ ${M.t(NT.play)}</a>` : ''}
@@ -599,7 +614,7 @@
     function closeNews() {
       document.getElementById('news-pop').hidden = true;
       M.hush(); // the twins stop reading, a recorded clip too
-      store.set('mellis.news.seen', String(LAST_ID));
+      markSeen();
       renderNewsButtons();
     }
     function renderNewsButtons() {
@@ -610,23 +625,25 @@
       document.getElementById('news-all-label').textContent = M.t(NT.all);
     }
     // ordinary taps (the news buttons, install, a game card, skipping the intro) stay silent: sounds are for moments
-    document.getElementById('news-banner').addEventListener('click', () => { openNews(unread()); });
+    document.getElementById('news-banner').addEventListener('click', () => { newsReady.then(() => openNews(unread())); });
     // the bottom button shows the latest few, even if already seen
     // always available: the latest 5, with the unseen ones marked "NOU!"
-    document.getElementById('news-all').addEventListener('click', () => {
+    document.getElementById('news-all').addEventListener('click', () => newsReady.then(() => {
       const fresh = unread();
       openNews(fresh.length > 5 ? fresh : NEWS.slice(-5));
-    });
+    }));
     document.getElementById('news-ok').addEventListener('click', () => { closeNews(); });
     document.getElementById('news-list').addEventListener('click', (e) => {
       const a = e.target.closest('.n-play');
       if (!a) return;
       e.preventDefault();
-      store.set('mellis.news.seen', String(LAST_ID));
+      markSeen();
       setTimeout(() => { location.href = a.getAttribute('href'); }, 250);
     });
 
+    let rendered = false;
     function render() {
+      rendered = true;
       bubble.textContent = M.t(said);
       renderNewsButtons();
       if (!document.getElementById('news-pop').hidden) renderNews();
@@ -668,15 +685,18 @@
     const TROPHIES = L('Sala de trofeus', 'Sala de trofeos', 'Trophy room');
     const INSTALL = L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab');
     const FAMILIES = L('Per a famílies', 'Para familias', 'For families');
-    render();
-    // only the first render drops the cards in (not a language change); after the intro when it plays
+    // only the first render drops the cards in (not a language change); after the intro when it plays. The first render
+    // waits for the news (the NEW! stickers and the ⭐ Today row need them); from the offline cache that is a moment.
     const shelvesEl = document.getElementById('shelves');
     const dropIn = () => {
       shelvesEl.classList.add('drop');
       setTimeout(() => shelvesEl.classList.remove('drop'), 2500);
     };
-    const introDone = intro();
-    if (introDone) introDone.then(dropIn); else dropIn();
+    newsReady.then(() => {
+      render();
+      const introDone = intro();
+      if (introDone) introDone.then(dropIn); else dropIn();
+    });
 
     // ---------- Intro: the twins drop into the lab and the name pops in (about 2 s, a tap skips it) ----------
     // kit/intro.js in the <head> decided whether it plays (once per app open, never with reduce motion, ?intro forces it);
