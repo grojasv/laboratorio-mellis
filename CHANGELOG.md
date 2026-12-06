@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.45.3] — 2026-12-06
+### Changed
+- **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `laboratorio-mellis-1.45.3`.
+
 ## [1.45.2] — 2026-12-06
 ### Fixed
 - **The twins' Spanish voice keeps its sentences apart.** The recorded form of a line (`Mellis.spoken`) dropped every ! and …, so two sentences ran into one recording ("Oh, oh No quedan corazones", "Hola Somos las Mellis"); now a ! or … between two sentences becomes a full stop. 95 lines were recorded again as separate sentences (198 clips recorded, 96 stale ones removed; about 8 MB in all). The pages that dropped ! by hand before speaking (the Mellis rule, the trophy room, eight games and the four Aprenem units) pass the line through `M.spoken()` instead, so the phone's voice gets the pause too. Ràdio Mellis is unchanged. What's new tells the girls (news 47).
