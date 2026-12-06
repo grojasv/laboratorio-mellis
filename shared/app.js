@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.45.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.45.2'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -41,6 +41,38 @@
   const setLang = (next) => L.set(next);
   // t({ca:'…', es:'…', en:'…'}) -> string in the current language
   const t = (texts) => L.t(texts);
+
+  // Screen-reader names in the language in use. The pages write an icon button's aria-label as an English key
+  // (aria-label="home"); these say it in CA / ES / EN, at load, after a language switch and on buttons drawn later.
+  const A11Y = {
+    home: { ca: 'Inici', es: 'Inicio', en: 'Home' }, sound: { ca: 'So', es: 'Sonido', en: 'Sound' },
+    music: { ca: 'Música', es: 'Música', en: 'Music' }, back: { ca: 'Enrere', es: 'Atrás', en: 'Back' },
+    levels: { ca: 'Nivells', es: 'Niveles', en: 'Levels' }, decks: { ca: 'Baralles', es: 'Barajas', en: 'Decks' },
+    listen: { ca: 'Escolta', es: 'Escuchar', en: 'Listen' }, album: { ca: 'Àlbum', es: 'Álbum', en: 'Album' },
+    board: { ca: 'Suro', es: 'Tablón', en: 'Board' }, hint: { ca: 'Pista', es: 'Pista', en: 'Hint' },
+    pantry: { ca: 'Rebost', es: 'Despensa', en: 'Pantry' }, wardrobe: { ca: 'Armari', es: 'Armario', en: 'Wardrobe' },
+    family: { ca: 'Família', es: 'Familia', en: 'Family' }, card: { ca: 'Carta', es: 'Carta', en: 'Card' },
+    'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Caught thieves' },
+    'one player': { ca: 'Una jugadora', es: 'Una jugadora', en: 'One player' },
+    'two players': { ca: 'Dues jugadores', es: 'Dos jugadoras', en: 'Two players' },
+    'hold to record': { ca: 'Mantén premut per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
+  };
+  function a11y() {
+    document.querySelectorAll('[aria-label]').forEach((el) => {
+      const k = el.dataset.a11y || el.getAttribute('aria-label');
+      if (!A11Y[k]) return;
+      el.dataset.a11y = k;
+      const said = t(A11Y[k]);
+      if (el.getAttribute('aria-label') !== said) el.setAttribute('aria-label', said);
+    });
+  }
+  L.onChange(a11y);
+  document.addEventListener('DOMContentLoaded', () => {
+    a11y();
+    let queued = false;
+    new MutationObserver(() => { if (!queued) { queued = true; Promise.resolve().then(() => { queued = false; a11y(); }); } })
+      .observe(document.body, { childList: true, subtree: true });
+  });
 
   // ---------- Sound (synthesized, no files) ----------
   let ctx = null;
@@ -400,6 +432,10 @@
     return String(text == null ? '' : text)
       .replace(/\*\*(.+?)\*\*/g, (_, w) => w.toLowerCase())
       .replace(/\p{Extended_Pictographic}|️|‍/gu, '')
+      // a ! or … that ends a sentence with another after it becomes a full stop, so the two stay two sentences
+      // ('¡Oh, oh! ¡No quedan corazones!' → 'Oh, oh. No quedan corazones', never 'Oh, oh No quedan corazones')
+      .replace(/(\?)?[!…]+[»”"]?(?=\s+[¡¿«“"]*[\p{Lu}\p{N}])/gu, (_, q) => q || '.')
+      .replace(/\s+([.,](?!\.))/g, '$1')   // an emoji dropped before a stop leaves no space behind
       .replace(/[¡!¿«»“”"…]/g, '')
       .replace(/\bNO\b/g, 'no').replace(/\bSÍ\b/g, 'sí')
       .replace(/\s+/g, ' ').trim();
@@ -562,19 +598,21 @@
 
   // ---------- Shared UI bits ----------
   const LANG_LABELS = { ca: 'CA', es: 'ES', en: 'EN' };
+  const LANG_NAMES = { ca: 'Català', es: 'Español', en: 'English' }; // each language says its own name
 
   // Renders the 3 flag buttons + mute button into `el`.
   function mountControls(el) {
     el.classList.add('controls');
     el.innerHTML =
       LANGS.map((l) =>
-        `<button class="flag flag-${l}" data-lang="${l}" aria-label="${l}">` +
+        `<button class="flag flag-${l}" data-lang="${l}" aria-label="${LANG_NAMES[l]}">` +
         `<span>${LANG_LABELS[l]}</span></button>`).join('') +
       '<button class="mute" aria-label="sound"></button>';
 
     const mute = el.querySelector('.mute');
     function refresh() {
       mute.textContent = muted ? '🔇' : '🔊';
+      mute.setAttribute('aria-pressed', String(!muted)); // "Sound", pressed while it is on
     }
     L.switcher(el); // a tap on a flag switches the language (silently: an ordinary tap); the current one gets the class `active`
     el.addEventListener('click', (e) => {
@@ -758,7 +796,7 @@
       sounds.ohoh();
       buzz([30, 50, 30]);
       hostsDo('m-oops', 700);
-      speak(t(RULE_TEXT.ohoh).replace(/[¡!]/g, ''), L.lang);
+      speak(spoken(t(RULE_TEXT.ohoh)), L.lang);
       return new Promise((resolve) => {
         setTimeout(() => {
           oh.hidden = true;
@@ -776,7 +814,7 @@
       layer.querySelector('.out-btn span').textContent = t(RULE_TEXT.again);
       out.hidden = false;
       sounds.boing();
-      speak(t(RULE_TEXT.out).replace(/[¡!]/g, ''), L.lang);
+      speak(spoken(t(RULE_TEXT.out)), L.lang);
       layer.querySelector('.out-btn').onclick = () => {
         sounds.pop();
         out.hidden = true;

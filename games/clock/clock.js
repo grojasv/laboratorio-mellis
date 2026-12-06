@@ -648,7 +648,7 @@
     $('win').hidden = false;
     M.sounds.win();
     M.confetti();
-    M.speak(M.t(TEXT.win).replace(/[¡!]/g, ''), M.lang);
+    M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
 
   // ---------- Album ----------

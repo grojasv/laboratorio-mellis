@@ -24,7 +24,7 @@ games/<id>/         one folder per game
 learn/<unit>/       one folder per Aprenem unit (catalogue: MELLIS_LEARN in games.js)
 icons/              app icons: icon.svg (favicon, one twin's head), PNG fallbacks, og.png (link preview)
 docs/               these pages, PHONE-CHECK.md (what only a real phone can confirm), plus mascot.svg and phones.png for the README
-scripts/            dev tooling (Node + Chrome): validate, tests, icons, a static server
+scripts/            dev tooling (Node + Chrome): validate, tests, icons, the README phones (shots.mjs, frame.mjs), a static server
 SPEC.md             the plan, decisions and data formats
 ```
 
@@ -46,7 +46,7 @@ The behaviours every RV Labs app shares live in `kit/` (global `Kit`), vendored 
 
 `M.speak(text, lang, opts)` (in `shared/app.js`) says every line. With `kit/speech.js` loaded (every page loads it before `shared/app.js`), a Spanish line whose every sentence has a recording plays the clips through `Kit.speech.say`; any other line (Catalan, English, a line built at run time such as a name or a time, a character's voice with its own pitch, anything on Ràdio Mellis) is read by the phone's voice exactly as before: rate 0.85, pitch 1.1, a Spanish voice for Catalan when the phone has no working Catalan one. The phone's voice is the one picked on the families page (`Kit.speech.section`), else the kit's best (natural and enhanced voices first, Apple's robotic ones last). Mute (`M.setMuted(true)`) and `M.hush()` stop a clip mid-line.
 
-- **What is recorded:** `speech/phrases.mjs` reads every fixed Spanish text (`es: '…'` and `L(ca, es, en)`, without `{n}` or `${…}`) of the hub, the Mellis rule, the trophy room, the games (not Ràdio Mellis, Contes en veu alta or the puppets, which never speak Spanish) and the lessons' scripts, plus every What's new item read as one line. Each is keyed in the form `M.spoken()` gives (emoji, ¡ ! ¿ « » “ ” " … and **bold** dropped), the same function for the recording and for the app, so every page's own stripping before `M.speak` lands on the same key. Left to the phone's voice: the lesson cards (`learn/<unit>/<unit>-data.js`) and the stories, to keep the clips under about 10 MB.
+- **What is recorded:** `speech/phrases.mjs` reads every fixed Spanish text (`es: '…'` and `L(ca, es, en)`, without `{n}` or `${…}`) of the hub, the Mellis rule, the trophy room and the scripts of every game and lesson in the catalogue (`games.js`: a new game or lesson is recorded with no change anywhere; only the ones in `NOT_RECORDED` at the top of `speech/phrases.mjs` are left out, each with its reason: Ràdio Mellis, Contes en veu alta and the puppets, which never speak Spanish), plus every What's new item read as one line. Each is keyed in the form `M.spoken()` gives (emoji, ¡ ! ¿ « » “ ” " … and **bold** dropped, but a ! or … between two sentences becomes a full stop, so «¡Oh, oh! ¡No quedan corazones!» is two sentences and never one run-on), the same function for the recording and for the app. A page passes its line through `M.spoken()` when it wants it plain; never strip ! by hand (`scripts/validate.mjs` fails on it, as it does on a game missing from the recordings). Left to the phone's voice: the lesson cards (`learn/<unit>/<unit>-data.js`) and the stories, to keep the clips under about 10 MB.
 - **The voice:** Piper `es_ES-sharvard-medium`, speaker 1 (female), at speed 1: two young twin girls, so a warm female voice from Spain, clear and unhurried for 7-year-olds (Sello in bitacora uses the same speaker slower, 0.92, as a calm old journal).
 - **Recording:** `npm run speech` (`kit/tools/speech.mjs`, the dev dependency `sherpa-onnx-node` 1.13.8, `afconvert` on a Mac) records what is missing and removes what is stale; on GitHub, `.github/workflows/speech.yml` does it when one of those files changes and commits the clips. `npm test` fails while a recorded sentence has no clip.
 - **Offline:** clips come down in the background when the lab is in Spanish (`Kit.speech.preload('es')`) into their own cache, `laboratorio-mellis-speech`, kept across releases; `sw.js` leaves that cache and the clip requests alone.
@@ -84,7 +84,7 @@ Every release, in the same commit (see `CLAUDE.md`):
 4. Add new files to `PRECACHE` in `sw.js`.
 5. `npm test` passes.
 
-The app is served by GitHub Pages from `main`. The link preview (`icons/og.png`, 1200×630) and `docs/phones.png` are made with the shared RV Labs screenshot tools, outside this repo; redo them when the hub or the mascots change.
+The app is served by GitHub Pages from `main`. `docs/phones.png` (the README's phones) is made by `node scripts/shots.mjs`: the hub, the Potion Lab and the pizza clock in English, light, with no seasonal costume, framed by `scripts/frame.mjs` (the skeleton's); redo it when the hub or the twins change. The link preview (`icons/og.png`, 1200×630) is made with the shared RV Labs tools, outside this repo.
 
 ## Icons
 

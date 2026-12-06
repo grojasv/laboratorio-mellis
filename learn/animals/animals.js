@@ -68,7 +68,7 @@
   const save = M.store.set;
   const face = (a) => a.svg || `<span class="emoji">${a.e}</span>`;
   const pic = (p) => (p.startsWith('<svg') ? p : `<span class="emoji">${p}</span>`);
-  const say = (text, opts) => M.speak(text.replace(/[🦴¡!¿]/gu, '').replace(/\bNO\b/g, 'no'), M.lang, opts);
+  const say = (text, opts) => M.speak(M.spoken(text), M.lang, opts);
   function loadCards() {
     const cards = load(CARDS_KEY);
     Object.values(cards).forEach((c) => { if (c.g) { c.group = 1; delete c.g; } }); // v1.13 stored the group as "g"

@@ -25,7 +25,7 @@
   const { shuffle } = M;
   const load = (key) => M.store.get(key, {});
   const save = M.store.set;
-  const say = (text, opts) => M.speak(text.replace(/[¡!¿«»“”]/g, ''), M.lang, opts);
+  const say = (text, opts) => M.speak(M.spoken(text), M.lang, opts);
   const adj = (mood, kid) => (M.lang === 'en' ? FEELINGS[mood].adj.en : FEELINGS[mood].adj[M.lang][kid.f ? 1 : 0]);
 
   // ---------- Screens ----------

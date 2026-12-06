@@ -135,7 +135,7 @@
 
   function say(line, speak) {
     $('line').textContent = line;
-    if (speak) M.speak(speak.replace(/[¡!¿]/g, ''), M.lang);
+    if (speak) M.speak(M.spoken(speak), M.lang);
   }
   function bob(cls) {
     const el = $('who');
@@ -248,7 +248,7 @@
     renderText();
     M.sounds.win();
     M.confetti();
-    M.speak(M.t(TEXT.win).replace(/[¡!]/g, ''), M.lang);
+    M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
 
   // ---------- Album ----------

@@ -367,7 +367,7 @@
     $('dr').classList.remove('talk'); void $('dr').offsetWidth; $('dr').classList.add('talk');
     clearTimeout(drTimer);
     const hide = () => { drTimer = setTimeout(() => { el.hidden = true; }, 1800); };
-    if (speak) M.speak(text.replace(/[¡!]/g, ''), M.lang, { onend: () => { hide(); if (then) then(); } });
+    if (speak) M.speak(M.spoken(text), M.lang, { onend: () => { hide(); if (then) then(); } });
     else { hide(); if (then) then(); }
   }
 
@@ -533,7 +533,7 @@
     $('win').hidden = false;
     M.sounds.win();
     M.confetti();
-    M.speak(M.t(DR.party).replace(/[¡!]/g, ''), M.lang);
+    M.speak(M.spoken(M.t(DR.party)), M.lang);
   }
 
   // ---------- Album screen ----------

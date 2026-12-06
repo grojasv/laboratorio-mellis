@@ -328,7 +328,7 @@
   }
   function say(line, speak) {
     $('mission').textContent = line;
-    if (speak) M.speak(line.replace(/[¡!¿]/g, '').replace(/\p{Extended_Pictographic}️?/gu, ''), M.lang);
+    if (speak) M.speak(M.spoken(line), M.lang);
   }
   function renderMission(speak) {
     say(q.text(), speak);
@@ -400,7 +400,7 @@
     $('win').hidden = false;
     M.sounds.win();
     M.confetti(['📅', '📄', ...got.map((k) => STICKERS[pageM][+k.split('-')[1]])]);
-    M.speak(M.t(TEXT.win).replace(/[¡!]/g, ''), M.lang);
+    M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
   function showLevels() {
     $('play').hidden = true; $('win').hidden = true; $('levels').hidden = false;

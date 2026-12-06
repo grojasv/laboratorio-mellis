@@ -196,7 +196,11 @@
       animation: news-in .4s cubic-bezier(.3, 1.6, .6, 1);
     }
     @keyframes news-in { from { transform: scale(.5); opacity: 0; } }
-    .news-twins { width: 46%; margin: 0 auto; }
+    /* the twins' seasonal hat stands above their drawing: the room the kit measures (a share of their height, which is
+       0.8 of their width) keeps it inside the box, which scrolls and would cut it */
+    .news-twins { --w: 46; width: calc(var(--w) * 1%); margin: 0 auto; padding-top: max(0px, calc(var(--kit-hat-room, 0) * var(--w) * .8% - 12px)); box-sizing: content-box; }
+    /* sideways: smaller twins, so the first item shows above the sticky button */
+    @media (max-height: 500px) { .news-twins { --w: 24; } .news-head { margin-top: 0; } }
     .news-head { margin: 4px 0 12px; font-size: 1.8rem; font-weight: 700; color: var(--pink); }
     .news-list { display: flex; flex-direction: column; gap: 10px; text-align: left; }
     .n-new {
@@ -243,6 +247,12 @@
       /* the longest word of a greeting must fit the speech bubble */
       .welcome .mascots { width: 42vw; }
       .bubble-talk { padding: 10px 12px; font-size: 1rem; overflow-wrap: anywhere; }
+    }
+    /* Bigger text on a phone (em here is the phone's text size: 20em is 360 px at 113 % and more): the twins give the
+       speech bubble room, so a long word ("científiques") stays whole instead of breaking in the middle */
+    @media (max-width: 20em) and (orientation: portrait) {
+      .welcome .mascots { width: 38vw; }
+      .bubble-talk { padding: 10px 12px; }
     }
     @media (max-width: 380px) {
       .news-item { flex-wrap: wrap; gap: 8px; }

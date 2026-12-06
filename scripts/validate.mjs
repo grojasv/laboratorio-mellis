@@ -11,7 +11,7 @@
 //   changes what the girls hear, so it is a content decision, not a fix)
 // - index.html has the tags in the RV Labs conventions, icons/og.png is 1200 × 630, the manifest is complete
 // The app is a hub of games for children: this script only reads files and never changes anything.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
@@ -115,6 +115,33 @@ for (const files of CONTENT) {
     for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
   })(load(...files), 'window');
 }
+
+// ---------- the twins' recorded voice ----------
+// Every game and lesson of the catalogue has its Spanish recorded (speech/phrases.mjs reads them from games.js), unless it is
+// named in NOT_RECORDED with its reason; a name there must still be in the catalogue.
+const speech = await import(join(root, 'speech/phrases.mjs'));
+const recorded = new Set(speech.FILES(root));
+for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
+  if (speech.NOT_RECORDED[g.id] || !g.path) continue;
+  const dir = posix.dirname(g.path);
+  const js = readdirSync(join(root, dir)).filter((f) => f.endsWith('.js') && !f.endsWith('-data.js'));
+  for (const f of js) if (!recorded.has(`${dir}/${f}`)) err(`speech/phrases.mjs: ${dir}/${f} (${g.id}) is not recorded and not in NOT_RECORDED`);
+}
+for (const id of Object.keys(speech.NOT_RECORDED)) if (!gameIds.has(id)) err(`speech/phrases.mjs: NOT_RECORDED ${id} is not in games.js`);
+// The form a line is recorded and looked up in (Mellis.spoken) keeps a sentence break where it drops a "!" or "…", and no
+// page drops them by hand before speaking (that ran two sentences into one: "Oh, oh No quedan corazones").
+const spoken = new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();
+for (const [line, want] of [['¡Oh, oh! ¡No quedan corazones!', 'Oh, oh. No quedan corazones'], ['¿¡Eh?! ¿Ya está?', 'Eh? Ya está?'],
+  ['Columna vertebral 🦴. ¡Los otros, no!', 'Columna vertebral. Los otros, no'], ['¡Hala… qué bonito!', 'Hala qué bonito'], ['Pensando… ¡Ya está!', 'Pensando. Ya está']]) {
+  if (spoken(line) !== want) err(`shared/app.js spoken(${JSON.stringify(line)}) = ${JSON.stringify(spoken(line))}, not ${JSON.stringify(want)}`);
+}
+// (Ràdio Mellis is left as it is: it never plays clips.)
+const pageScripts = [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])].filter((g) => g.id !== 'radio' && g.path)
+  .flatMap((g) => readdirSync(join(root, posix.dirname(g.path))).filter((x) => x.endsWith('.js')).map((x) => `${posix.dirname(g.path)}/${x}`));
+for (const f of ['index.html', 'trophies/index.html', 'families/families.js', ...pageScripts]) {
+  if (/\.replace\(\/\[[^\]]*!/.test(read(f))) err(`${f}: drops "!" by hand before speaking; pass the line through M.spoken() instead`);
+}
+if (/\.replace\(\/\[[^\]]*!/.test(app.slice(app.indexOf('// spoken:end')))) err('shared/app.js: drops "!" by hand before speaking; use spoken()');
 
 // ---------- index.html: browser-facing conventions ----------
 const tag = (re, what) => { const m = html.match(re); if (!m) err(`index.html: no ${what}`); return m?.[1]; };

@@ -107,7 +107,7 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const say = (t) => M.speak(M.t(t).replace(/[¡!¿…]/g, ''), M.lang);
+  const say = (t) => M.speak(M.spoken(M.t(t)), M.lang);
   let craft = null, step = 0, cheer = 0, lastPin = null;
 
   // ---------- Cork board (localStorage: small JPEGs) ----------
@@ -203,7 +203,7 @@
     M.sounds.win();
     M.confetti();
     tisoSay(SAY.photo, false);
-    M.speak(`${M.t(TEXT.finished)} ${M.t(SAY.photo)}`.replace(/[¡!¿]/g, ''), M.lang);
+    M.speak(M.spoken(`${M.t(TEXT.finished)} ${M.t(SAY.photo)}`), M.lang);
   }
   function renderDone() {
     $('done-model').innerHTML = model(craft);

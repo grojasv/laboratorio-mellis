@@ -141,4 +141,7 @@ window.MELLIS_NEWS = [
   { id: 46, date: '2026-12-05', icon: '🏆', type: 'change',
     title: { ca: 'Ensenya els teus trofeus!', es: '¡Enseña tus trofeos!', en: 'Show off your trophies!' },
     text: { ca: 'Els grans en poden enviar una imatge a la família', es: 'Los mayores pueden enviar una imagen a la familia', en: 'Grown-ups can send a picture to the family' } },
+  { id: 47, date: '2026-12-06', icon: '💬', type: 'change',
+    title: { ca: 'Les Mellis parlen més clar!', es: '¡Las Mellis hablan más claro!', en: 'The Mellis speak more clearly!' },
+    text: { ca: 'En castellà ara fan una pausa entre frase i frase', es: 'En castellano ahora paran entre una frase y otra', en: 'In Spanish they now pause between sentences' } },
 ];

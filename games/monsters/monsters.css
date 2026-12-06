@@ -158,6 +158,13 @@ body.night {
   .dr { width: 58px; }
 }
 
+/* Sideways (640 × 360): the play screen is taller than the phone, so the stage keeps room for the monster, Doctor Bubbles
+   and It's alive! instead of shrinking to nothing under the order card (they covered its words); the page scrolls */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play { height: auto; }
+  .stage { flex: none; min-height: 190px; }
+}
+
 /* ---------- The lab (play screen) ---------- */
 body.lab {
   background:

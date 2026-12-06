@@ -64,6 +64,10 @@
 .backup-panel .btn { cursor: pointer; font-family: inherit; }
 .backup-panel .kit-bk-facts { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
 
+/* The kit's preview sheet for the card is drawn on the page, not in a panel: the same text colour (and the lab's box colour),
+   else its title and hint were dark on dark in the dark theme */
+.kit-sheet { --kit-ink: var(--text); --kit-muted: var(--text); --kit-card: var(--surface); }
+
 /* Share a trophy (kit/share.js makes the card): pick one, an optional name typed for the card, then the kit's preview */
 .trophy-panel .trophy-lead, .trophy-panel .trophy-none { margin: 0 0 10px; }
 .trophy-form { display: grid; gap: 10px; }

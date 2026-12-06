@@ -168,7 +168,7 @@
 
       M.mountControls($('controls'));
       $('twins').innerHTML = M.mascotsSVG('cheer');
-      $('twins').addEventListener('click', () => M.speak(M.t(TEXT.say).replace(/[¡!]/g, ''), M.lang));
+      $('twins').addEventListener('click', () => M.speak(M.spoken(M.t(TEXT.say)), M.lang));
       render();
       M.onLang(render);
       // coming back from a game with the back button: show what was just won

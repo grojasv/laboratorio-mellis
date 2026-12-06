@@ -27,7 +27,7 @@
   const load = M.store.get;
   const save = M.store.set;
   const learnedState = () => { const s = load(LEARNED_KEY, {}); s.places = s.places || {}; s.jobs = s.jobs || {}; return s; };
-  const say = (text, opts) => M.speak(text.replace(/[¡!¿]/g, '').replace(/\bNO\b/g, 'no'), M.lang, opts);
+  const say = (text, opts) => M.speak(M.spoken(text), M.lang, opts);
   const jobAt = (p) => TEXT.worksAt[M.lang](M.t(p.job.the), M.t(p.in));
 
   // ---------- The town map ----------

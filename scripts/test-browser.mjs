@@ -684,6 +684,87 @@ await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answe
   assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
 });
 
+// ---------- what the polish pass of 1.45.2 fixed (each stays fixed) ----------
+const box = (page, sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+for (const [width, height] of [[360, 640], [640, 360]]) {
+  await test(`What's new: the twins' seasonal hat stays inside the box (${width}×${height})`, { width, height }, async (page) => {
+    for (const season of ['christmas', 'newyear', 'halloween']) {
+      await hub(page, `${URL_}?season=${season}`);
+      await page.locator('#news-all').click();
+      await page.locator('#news-twins svg [class*="kit-costume"]').first().waitFor({ state: 'attached' });
+      await page.waitForTimeout(500); // the box has popped in
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('.news-box').getBoundingClientRect();
+        let top = Infinity;
+        document.querySelectorAll('#news-twins svg *').forEach((e) => { const b = e.getBoundingClientRect(); if (b.height) top = Math.min(top, b.top); });
+        return { box: box.top, top };
+      });
+      assert.ok(r.top >= r.box, `${season}: the hat is cut by the box (${Math.round(r.top)} < ${Math.round(r.box)})`);
+      if (height < 500) {
+        const first = await box(page, '.news-item'), ok = await box(page, '#news-ok');
+        assert.ok(first.top < ok.top, 'sideways: the first item starts above the sticky button');
+      }
+    }
+  });
+}
+await test('hub: at 130 % the speech bubble keeps every word whole', { width: 360, height: 640, text: 130 }, async (page) => {
+  await hub(page);
+  const broken = await page.evaluate(() => {
+    const g = document.getElementById('greeting');
+    g.textContent = "Hola, científiques! Toca'ns i farem cares divertides!";
+    const node = g.firstChild, out = [];
+    for (const m of node.textContent.matchAll(/\S+/g)) {
+      const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push(m[0]);
+    }
+    return out;
+  });
+  assert.deepEqual(broken, [], 'words broken across lines');
+});
+await test('clock: the green ring that shows the answer is round, like the clock', { width: 360, height: 640 }, async (page) => {
+  await page.goto(`${URL_}games/clock/index.html`);
+  await page.locator('.level[data-level="1"]').click();
+  await page.locator('#clock-wrap svg').waitFor();
+  await page.evaluate(() => document.getElementById('clock-wrap').classList.add('reveal'));
+  assert.equal(await page.locator('#clock-wrap').evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '50%');
+});
+await test('Bons amics: a result never leaves the story peeking out above it', { width: 360, height: 640 }, async (page) => {
+  await page.goto(`${URL_}learn/friends/index.html`);
+  await page.locator('button.lesson').first().waitFor();
+  await page.evaluate(() => { document.getElementById('story').hidden = false; const m = document.getElementById('story-msg'); m.textContent = 'Short.'; m.hidden = false; });
+  assert.equal(await page.locator('#story .say-row').evaluate((e) => getComputedStyle(e).visibility), 'hidden');
+});
+await test('Monster Lab sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
+  await page.goto(`${URL_}games/monsters/index.html`);
+  await page.locator('.level').first().click();
+  await page.locator('#order-en b').first().waitFor();
+  const order = await box(page, '.order');
+  assert.ok(!overlap(order, await box(page, '#dr')), 'Doctor Bubbles covers the order');
+  assert.ok(!overlap(order, await box(page, '#alive')), 'It\'s alive! covers the order');
+});
+await test('share sheet in the dark theme: its title and hint read (light text on the dark box)', { dark: true }, async (page) => {
+  await page.addInitScript(() => { localStorage.setItem('mellis.potions.creatures', '["🐉"]'); });
+  await page.goto(`${URL_}families/`);
+  await page.locator('#trophy-btn').click();
+  await page.locator('.kit-sheet[open] .kit-sheet-head h2').waitFor();
+  const [ink, bg] = await page.locator('.kit-sheet[open]').evaluate((d) => [getComputedStyle(d.querySelector('h2')).color, getComputedStyle(d).backgroundColor]);
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  assert.ok(lum(ink) - lum(bg) > 120, `title ${ink} on ${bg}`);
+});
+await test('screen readers: the icon buttons are named in the language in use', { locale: 'es-ES' }, async (page) => {
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('#controls .mute').waitFor();
+  assert.equal(await page.locator('.topbar .home').getAttribute('aria-label'), 'Inicio');
+  assert.equal(await page.locator('#controls [data-lang="ca"]').getAttribute('aria-label'), 'Català');
+  assert.equal(await page.locator('#controls .mute').getAttribute('aria-label'), 'Sonido');
+  assert.equal(await page.locator('#controls .mute').getAttribute('aria-pressed'), 'false', 'muted: the sound is not on');
+  await page.locator('#controls [data-lang="en"]').click();
+  await page.waitForFunction(() => document.querySelector('.topbar .home').getAttribute('aria-label') === 'Home');
+  await page.goto(`${URL_}games/memory/index.html`);
+  assert.equal(await page.locator('[data-players="2"]').getAttribute('aria-label'), 'Two players');
+});
+
 // ---------- the service worker: offline and updates ----------
 await test('service worker: cache named after the version, no reload on first install, a release in that same session waits while busy, then reloads once, offline', { sw: true }, async (page, ctx) => {
   bumped = false;

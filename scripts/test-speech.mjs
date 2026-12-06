@@ -25,14 +25,15 @@ const spoken = new Function(`${app.slice(app.indexOf('// spoken:start'), app.ind
 const recorded = (text) => Speech.sentences(spoken(text)).every((s) => manifest.clips.es[Speech.key(s)]);
 await test('the recordings are complete, and they cover the hub, the Mellis rule and What\'s new', () => {
   execFileSync('node', [join(ROOT, 'kit/tools/speech.mjs'), '--check'], { stdio: 'pipe' });
-  for (const line of ['¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', '¿Sabes qué? ¡Los pulpos tienen tres corazones! 🐙', '¡Oh, oh!', '¡Oh, oh! ¡No quedan corazones!'.replace(/[¡!]/g, '')]) {
+  for (const line of ['¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', '¿Sabes qué? ¡Los pulpos tienen tres corazones! 🐙', '¡Oh, oh!', '¡Oh, oh! ¡No quedan corazones!']) {
     assert.ok(recorded(line), `recorded: ${line}`);
   }
   const box = { window: {} };
   new Function('window', readFileSync(join(ROOT, 'news.js'), 'utf8'))(box.window);
   for (const n of box.window.MELLIS_NEWS) assert.ok(recorded(`${n.title.es} ${n.text.es}`), `What's new ${n.id} is recorded`);
   assert.ok(!recorded('Hola, Lola.'), 'a name is left to the phone');
-  assert.equal(spoken('¡Muy **BIEN**! 🎉 «Hola»… ¿Sí? NO.'), 'Muy bien Hola Sí? no.', 'one spoken form, whatever each page stripped before');
+  assert.equal(spoken('¡Muy **BIEN**! 🎉 «Hola»… ¿Sí? NO.'), 'Muy bien. Hola. Sí? no.', 'one spoken form, and a dropped ! or … still ends its sentence');
+  assert.deepEqual(Speech.sentences(spoken('¡Oh, oh! ¡No quedan corazones!')), ['Oh, oh.', 'No quedan corazones'], 'two sentences, never one run-on');
 });
 
 // ---------- 2. the browser ----------

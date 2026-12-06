@@ -43,6 +43,9 @@ body.friends-bg {
 /* the result covers the story text, so the choices never move */
 .story-stage { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .story-stage .fact.over { top: auto; bottom: 0; font-size: clamp(1rem, 4.4vw, 1.25rem); }
+/* a result shorter than the story would leave the story's first line peeking out above it: the story steps aside (its
+   room stays, so nothing moves) */
+.story-stage:has(.fact.over:not([hidden])) .say-row { visibility: hidden; }
 
 @media (max-height: 700px) {
   .scene { height: 70px; }

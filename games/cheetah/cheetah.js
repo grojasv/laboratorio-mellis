@@ -91,7 +91,7 @@
   const persist = () => { M.store.set(STORE, S); };
   const owned = (kind, it) => (it.gold ? S.gold : S.stars >= it.need);
   const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  const say = (t, opts) => M.speak(String(typeof t === 'string' ? t : M.t(t)).replace(/[¡!¿]/g, ''), M.lang, opts);
+  const say = (t, opts) => M.speak(M.spoken(typeof t === 'string' ? t : M.t(t)), M.lang, opts);
 
   // ---------- Questions ----------
   function numQ(i) {

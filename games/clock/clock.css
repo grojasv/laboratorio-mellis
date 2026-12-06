@@ -129,6 +129,8 @@ body.shop {
 .clock .pizza-num { font-size: 15px; fill: #fff; stroke: var(--ink); stroke-width: 3; paint-order: stroke; }
 .clock .mnum { font: 700 10px Fredoka, sans-serif; fill: #3a86ff; text-anchor: middle; dominant-baseline: central; }
 .clock-wrap.reveal .clock { filter: drop-shadow(0 0 12px #2ec4b6); animation: pop .5s 2; }
+/* the shared green ring of .reveal follows the round clock, not its square box */
+.clock-wrap.reveal { border-radius: 50%; }
 @keyframes pop { 50% { transform: scale(1.05); } }
 .now-label {
   display: block; width: max-content; max-width: 92vw; margin: 0 auto 4px; text-align: center;

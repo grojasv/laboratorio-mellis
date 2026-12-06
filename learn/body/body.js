@@ -33,7 +33,7 @@
   const load = (key) => M.store.get(key, {});
   const save = M.store.set;
   const pic = (p) => (p.startsWith('<svg') ? p : `<span class="emoji">${p}</span>`);
-  const say = (text, opts) => M.speak(text.replace(/[¡!¿«»"]/g, '').replace(/\bNO\b/g, 'no').replace(/\bSÍ\b/g, 'sí'), M.lang, opts);
+  const say = (text, opts) => M.speak(M.spoken(text), M.lang, opts);
   const nameOf = (it) => M.t(it.name || it.the);
 
   // the sentence after an answer

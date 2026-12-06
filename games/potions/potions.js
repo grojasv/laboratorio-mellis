@@ -422,7 +422,7 @@
       renderText();
       M.sounds.win();
       M.confetti();
-      M.speak(`${M.t(TEXT.win).replace(/[¡!]/g, '')} ${M.t(creature)}`, M.lang);
+      M.speak(M.spoken(`${M.t(TEXT.win)} ${M.t(creature)}`), M.lang);
     }, 800);
   }
 

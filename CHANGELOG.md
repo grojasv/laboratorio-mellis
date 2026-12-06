@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.45.2] — 2026-12-06
+### Fixed
+- **The twins' Spanish voice keeps its sentences apart.** The recorded form of a line (`Mellis.spoken`) dropped every ! and …, so two sentences ran into one recording ("Oh, oh No quedan corazones", "Hola Somos las Mellis"); now a ! or … between two sentences becomes a full stop. 95 lines were recorded again as separate sentences (198 clips recorded, 96 stale ones removed; about 8 MB in all). The pages that dropped ! by hand before speaking (the Mellis rule, the trophy room, eight games and the four Aprenem units) pass the line through `M.spoken()` instead, so the phone's voice gets the pause too. Ràdio Mellis is unchanged. What's new tells the girls (news 47).
+- **Every game and lesson is recorded by itself:** `speech/phrases.mjs` reads the games and lessons from `games.js` instead of a list to keep by hand; only the ones in its `NOT_RECORDED` (Ràdio Mellis, Contes en veu alta, the puppets) are left out, each with its reason. `scripts/validate.mjs` fails when a game's script is not recorded, when `NOT_RECORDED` names a game that is gone, and when a page strips ! by hand before speaking.
+- **What's new:** the twins' seasonal hat was cut by the top of the box at every size; the box leaves the room the kit measures for it (`--kit-hat-room`). Sideways (640 × 360) the twins are smaller, so the first item shows above the sticky button.
+- **Hub at bigger text:** at 130 % on a 360 px phone the speech bubble broke words in the middle ("científiq-ues"); the twins give it room when the text is big.
+- **Monster Lab sideways (640 × 360):** Doctor Bubbles and It's alive! covered the order's words; the stage keeps its room and the page scrolls.
+- **Rellotgeria Tic-Tac:** the green ring that shows the right time was a square around the round clock; it is round now.
+- **Bons amics:** a short result left the story's first line peeking out above it; the story steps aside while the result shows.
+- **Share a trophy, dark theme:** the preview sheet's title and hint were dark on dark; they take the lab's text colour.
+- **Screen readers:** the icon buttons (home, sound, music, back, listen, album, hint…) were named in English in every language; they are named in Catalan, Spanish or English with the page, the flags say their language's name, and the sound button says whether it is on. Memory's player buttons say one or two players.
+- Removed the `share-card` entry from `app.json` `accept` (the audit finds the families page's card by itself since kit 1.3.1).
+- README: new phones (`docs/phones.png`), made by the new `scripts/shots.mjs` with the skeleton's `scripts/frame.mjs`; docs say how the recordings follow the catalogue. New browser tests for each fix.
+- Service worker cache `laboratorio-mellis-1.45.2`.
+
 ## [1.45.1] — 2026-12-05
 ### Changed
 - **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

@@ -2,23 +2,47 @@
 // here is read by the phone's voice, as before: Catalan and English, texts built at run time (names, numbers, a time) and
 // the lesson cards' contents. Ràdio Mellis is never recorded (it is the girls' own show).
 // The lab keeps its texts in its scripts as { ca, es, en } and L(ca, es, en), so this reads every fixed Spanish text of the
-// files below (one with {n} or ${…} in it is built at run time: left out) in the form the lab says it: Mellis.spoken(), the
+// hub, the trophy room and every game and lesson of the catalogue (games.js; a new one is recorded with no change here) (one with {n} or ${…} in it is built at run time: left out) in the form the lab says it: Mellis.spoken(), the
 // function between the "spoken:" markers in shared/app.js. A sentence the lab never says costs a small clip and nothing else.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
+// The games whose Spanish is never recorded, and why. Every other game and lesson in games.js is recorded by itself: a new
+// one needs no line here (scripts/validate.mjs fails if a name here is not in the catalogue any more).
+export const NOT_RECORDED = {
+  radio: "Ràdio Mellis is the girls' own show: never clips",
+  reading: 'Contes en veu alta never speaks Spanish (the girls read the stories)',
+  puppets: 'the puppets speak English only',
+};
+
+// The catalogue (games.js): every game (MELLIS_GAMES) and every Aprenem unit (MELLIS_LEARN), each by the folder of its page.
+export function catalogue(root) {
+  const box = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), box);
+  const dir = (e) => e.path.split('/').slice(0, -1).join('/');
+  return {
+    games: (box.window.MELLIS_GAMES || []).map((g) => ({ id: g.id, dir: dir(g) })),
+    lessons: (box.window.MELLIS_LEARN || []).map((u) => ({ id: u.id, dir: dir(u) })),
+  };
+}
+
+const scripts = (root, dir, keep = () => true) =>
+  readdirSync(join(root, dir)).filter((f) => f.endsWith('.js') && keep(f)).sort().map((f) => `${dir}/${f}`);
+
 // What is recorded, most heard first (the clips stay under about 10 MB).
-const FILES = (root) => [
-  'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
-  'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
-  'trophies/index.html',
-  // the games' instructions, praise and characters (not Ràdio Mellis; Contes en veu alta and the puppets never speak Spanish)
-  ...['calendar', 'cheetah', 'clock', 'crafts', 'detective', 'memory', 'monsters', 'passport', 'potions', 'shop']
-    .flatMap((g) => readdirSync(join(root, 'games', g)).filter((f) => f.endsWith('.js')).map((f) => `games/${g}/${f}`)),
-  // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, use the phone's voice)
-  ...['animals', 'body', 'friends', 'town'].map((u) => `learn/${u}/${u}.js`),
-];
+export const FILES = (root) => {
+  const { games, lessons } = catalogue(root);
+  return [
+    'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
+    'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
+    'trophies/index.html',
+    // the games' instructions, praise and characters
+    ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir)),
+    // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, use the phone's voice)
+    ...lessons.filter((u) => !NOT_RECORDED[u.id]).flatMap((u) => scripts(root, u.dir, (f) => !f.endsWith('-data.js'))),
+  ];
+};
 
 const STR = String.raw`(?:'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\])*\x60)`;
 const literal = (s) => (s[0] === '`' ? (s.includes('${') ? null : s.slice(1, -1)) : vm.runInNewContext(s));

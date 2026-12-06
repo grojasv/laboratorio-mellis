@@ -41,8 +41,7 @@
     "mascot-file": "The twins are drawn by Mellis.mascotsSVG() in shared/app.js, which every page loads; the mascot stays in the core (SPEC.md, Mascots).",
     "changelog-in-app": "No changelog in the app: the girls get their own What's new instead; CHANGELOG.md is for grown-ups (SPEC.md, Shell).",
     "toast": "No toast on the children's screens; the families page shows the backup's messages in its own panel (SPEC.md, Shell).",
-    "kit-modules": "kit/news.js is not loaded: the lab keeps its own What's new for the girls in news.js, read aloud, with play buttons and NEW! stickers (SPEC.md, Shared kit).",
-    "share-card": "The trophy card is shared by a grown-up from the families page (families/families.js, which loads kit/share.js; the trophy room links there); the audit only reads the root, shared/ and games/*/, not a hub's other rooms."
+    "kit-modules": "kit/news.js is not loaded: the lab keeps its own What's new for the girls in news.js, read aloud, with play buttons and NEW! stickers (SPEC.md, Shared kit)."
   },
   "costume": [
     {
