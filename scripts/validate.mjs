@@ -16,6 +16,7 @@ import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import vm from 'node:vm';
+import { checkIcons } from '../kit/tools/icons.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -183,6 +184,7 @@ for (const k of ['name', 'short_name', 'description', 'start_url', 'scope', 'dis
 if (manifest.start_url !== './' || manifest.scope !== './') err('manifest: start_url and scope must be "./"');
 for (const i of manifest.icons || []) if (!has(i.src)) err(`manifest: ${i.src} does not exist`);
 if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
+for (const m of checkIcons(root)) err(m);
 
 if (warnings.length) console.warn(`warnings (not errors):\n  ${warnings.join('\n  ')}`);
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }

@@ -4,6 +4,17 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `news.js` (shown on the hub's 🎁 button).
 
+## [1.46.0] — 2026-12-06
+### Changed
+- **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).
+- The icon is drawn by the kit's shared recipe (`kit/tools/icons.mjs`): both twins cheering, as they are drawn in the app, bigger, on one flat violet (`#a560ae`), with a thicker outline; no gradient and no bubbles. The favicon shows the pair too, not one twin's head. The maskable set is fitted inside the safe circle.
+- `docs/mascot.svg` is in the frame all the RV Labs apps share (238 × 220, the same size, the feet on one line).
+- The twins' outlines are slightly heavier, to match the other RV Labs mascots: the coat, the head and the hair go from 3 to 3.6; the rest of the drawing is unchanged.
+- On the dark theme the twins wear the kit's thin warm rim (`--kit-rim`) instead of the blurred lilac halo; where their box wore the halo as well (the intro, What's new, the small twins) there is one line now, not two.
+- The name under the icon stays `Mellis`; the hub's `apple-mobile-web-app-title` tag is now written by `app-json.mjs`.
+- `scripts/validate.mjs` checks the icons with the kit's `checkIcons()`.
+- Service worker cache `laboratorio-mellis-1.46.0`.
+
 ## [1.45.4] — 2026-12-06
 ### Fixed
 - **Sant Jordi rose:** on 23 April (and with `?season=santjordi`) the rose sat on top of each twin's head, touching her goggles; it is tucked by her outer ear now, like a flower behind the ear, in every pose (`app.json` `costume` `seasons.santjordi`; no other season moves). A browser test checks it stays by the ear and off the goggles.

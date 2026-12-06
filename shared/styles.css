@@ -38,7 +38,7 @@
     --shadow: 0 6px 0 rgba(0, 0, 0, .45);
     --pill: rgba(20, 16, 44, .9);
     --scrim: rgba(6, 4, 18, .66);
-    --halo: drop-shadow(0 0 1.5px rgba(236, 228, 255, .85)) drop-shadow(0 0 1px rgba(236, 228, 255, .6));
+    --halo: var(--kit-rim);
     --page:
       radial-gradient(circle at 15% 20%, #3a2350 0 18%, transparent 19%),
       radial-gradient(circle at 85% 10%, #1c3550 0 14%, transparent 15%),
@@ -279,6 +279,7 @@ button:active { transform: scale(.92); }
   .bubbles span { border-color: rgba(183, 139, 255, .28); background: rgba(255, 255, 255, .06); }
   .flag span { color: var(--on-light); }                 /* the flags keep their white label pill */
   .mascots, .mini-twins { filter: var(--halo); }        /* the twins' ink outline would vanish on the night sky */
+  .mini-twins .mascots, .news-twins .mascots, .intro-twins .mascots { filter: none; } /* their box wears the rim: one thin line, not two */
   #mellis-rule .ohoh { background: rgba(10, 8, 26, .4); }
   #mellis-rule .ohoh-text, #mellis-rule .out-text { color: #ff6b6b; }
   #mellis-rule .out { background: var(--scrim); }

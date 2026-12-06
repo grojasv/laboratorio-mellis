@@ -22,7 +22,7 @@ shared/styles.css   colours (light and dark tokens), flags, mascots
 shared/game.css     top bar, level picker, win screen for game pages
 games/<id>/         one folder per game
 learn/<unit>/       one folder per Aprenem unit (catalogue: MELLIS_LEARN in games.js)
-icons/              app icons: icon.svg (favicon, one twin's head), PNG fallbacks, og.png (link preview)
+icons/              app icons: icon.svg and the PNGs (both twins on one flat violet, drawn by the kit), og.png (link preview)
 docs/               these pages, PHONE-CHECK.md (what only a real phone can confirm), plus mascot.svg and phones.png for the README
 scripts/            dev tooling (Node + Chrome): validate, tests, icons, the README phones (shots.mjs, frame.mjs), a static server
 SPEC.md             the plan, decisions and data formats
@@ -88,7 +88,7 @@ The app is served by GitHub Pages from `main`. `docs/phones.png` (the README's p
 
 ## Icons
 
-`npm run icons` (`scripts/make-icons.mjs`) draws the twins with the app's own code in Google Chrome and writes `docs/mascot.svg` (the README mascot), `icons/icon.svg` (the favicon) and the PNG icons (the twins cheering on the pink-to-blue background; the maskable ones smaller). `--out <dir>` writes them somewhere else first, to compare. The committed PNGs were drawn before the script existed and differ from its output by a few pixels in placement and colour, so they were kept; run it (and look at the result) when the twins change.
+`npm run icons` (`scripts/make-icons.mjs`) draws the twins with the app's own code in Google Chrome and hands them to the kit's shared recipe (`kit/tools/icons.mjs`), which writes the icons (both twins cheering, big, on the flat violet `app.json` `colors.icon`, with a thicker outline; the maskable ones fitted inside the safe circle), the manifest's icon list and `docs/mascot.svg` (the twins waving, in the 238 × 220 frame all the RV Labs apps share). `--out <dir>` writes them somewhere else first, to compare; run it (and look at the result) when the twins change.
 
 ## Tests
 

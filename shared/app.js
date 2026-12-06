@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.45.4'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.46.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -648,11 +648,11 @@
       return `
       <g class="kid${flip ? ' kid-b' : ''}" data-x="${x}">
         ${arm}
-        <path d="M${x - 30} 190 q0 -62 30 -64 q30 2 30 64 z" fill="#ffffff" stroke="#3a3a5c" stroke-width="3"/>
+        <path d="M${x - 30} 190 q0 -62 30 -64 q30 2 30 64 z" fill="#ffffff" stroke="#3a3a5c" stroke-width="3.6"/>
         <path d="M${x - 9} 128 l9 18 l9 -18" fill="none" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
         <circle cx="${x + 14}" cy="160" r="3" fill="#ff6fb5"/>
-        <circle cx="${x}" cy="88" r="38" fill="#ffd9b8" stroke="#3a3a5c" stroke-width="3"/>
-        <path d="${hair}" fill="#6b3f2a" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="${x}" cy="88" r="38" fill="#ffd9b8" stroke="#3a3a5c" stroke-width="3.6"/>
+        <path d="${hair}" fill="#6b3f2a" stroke="#3a3a5c" stroke-width="3.6" stroke-linejoin="round"/>
         ${bow(x - 40)}${bow(x + 40)}
         <rect x="${x - 38}" y="62" width="76" height="8" rx="4" fill="#3a3a5c"/>
         <circle cx="${x - 14}" cy="64" r="11" fill="${goggles}" stroke="#3a3a5c" stroke-width="3"/>
