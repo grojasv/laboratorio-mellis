@@ -103,11 +103,9 @@ body.shop {
 }
 .counter .tictac { width: 64px; flex: none; }
 /* The customer's request (the kit's .kit-bubble): the customer stands at the top right of the shop, so the tail points up at them,
-   34 px from the bubble's right end. The bubble sits in a slot of its own width: the kit turns a percentage --kit-tail-at into a
-   min-width too, and a percentage there is of the parent, which here would be the whole counter. */
-.bubble-slot { flex: 1; min-width: 0; margin-bottom: 8px; }
+   34 px from the bubble's right end (a percentage --kit-tail-at only places the tail since kit 1.6.1, so no wrapper is needed). */
 .bubble {
-  display: flow-root;
+  display: flow-root; flex: 1; min-width: 0; margin-bottom: 8px;
   --kit-tail-at: calc(100% - 34px);
   --kit-bubble-edge-width: 4px; --kit-bubble-radius: 20px; --kit-bubble-shadow: drop-shadow(0 5px 0 rgba(58, 58, 92, .3));
   --kit-bubble-pad-y: 6px; --kit-bubble-pad-x: 6px;

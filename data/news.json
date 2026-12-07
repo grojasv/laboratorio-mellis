@@ -14,6 +14,11 @@
       "es": "Ahora vive en mellis.rvlabs.app. Si lo teníais instalado, instaladlo otra vez desde allí",
       "en": "It now lives at mellis.rvlabs.app. If you had it installed, install it again from there"
     },
+    "say": {
+      "ca": "S'ha mudat. Demana a un adult que el torni a instal·lar",
+      "es": "Se ha mudado. Pide a un adulto que lo instale otra vez",
+      "en": "It has moved. Ask a grown-up to install it again"
+    },
     "type": "change"
   },
   {

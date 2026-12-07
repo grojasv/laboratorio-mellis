@@ -583,7 +583,7 @@
       M.moment('notice', { hush: true }); // a soft ding, then the twins read
       // the twins read the unseen news aloud (all of it if everything was seen), one after another
       const toRead = items.filter((n) => n.id > seenId());
-      const say = (toRead.length ? toRead : items).slice().reverse().map((n) => `${M.t(n.title)} ${M.t(n.text)}`);
+      const say = (toRead.length ? toRead : items).slice().reverse().map((n) => `${M.t(n.title)} ${M.t(n.say || n.text)}`); // say: the spoken form, when the written text has what a voice reads badly (an address)
       (function next() {
         const line = say.shift();
         if (!line || pop.hidden) return;

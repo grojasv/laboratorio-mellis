@@ -60,6 +60,6 @@ export default function phrases({ root }) {
   const spoken = new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();
   const es = FILES(root).flatMap((f) => spanish(read(f)));
   // What's new: the twins read each item's title and text as one line (index.html, openNews)
-  for (const n of JSON.parse(read('data/news.json'))) es.push(`${n.title.es} ${n.text.es}`);
+  for (const n of JSON.parse(read('data/news.json'))) es.push(`${n.title.es} ${(n.say || n.text).es}`); // say: the spoken form, when there is one
   return { es: es.map(spoken).filter((s) => /\p{L}/u.test(s)) };
 }

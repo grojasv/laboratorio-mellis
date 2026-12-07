@@ -148,8 +148,8 @@ button:active { transform: scale(.92); }
   --lab-flag-label: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18'%3E%3Crect width='26' height='18' rx='6' fill='%23fff' fill-opacity='.94'/%3E%3C/svg%3E") center / 2em 1.4em no-repeat;
   --lab-flag-wash: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .55));
 }
-/* custom properties only on the kit's buttons: --kl-bg is the kit's resting background (it has no public token per button) */
-.langs > [data-lang] { --kl-bg: var(--lab-flag-label), var(--lab-flag-wash), var(--lab-flag); --kit-langs-on-bg: var(--lab-flag-label), var(--lab-flag); }
+/* custom properties only on the kit's buttons: each one's own background, at rest and when current (kit 1.6.1's per-button tokens) */
+.langs > [data-lang] { --kit-lang-bg: var(--lab-flag-label), var(--lab-flag-wash), var(--lab-flag); --kit-lang-on-bg: var(--lab-flag-label), var(--lab-flag); }
 .langs > [data-lang="ca"] { --lab-flag: var(--flag-ca); }
 .langs > [data-lang="es"] { --lab-flag: var(--flag-es); }
 .langs > [data-lang="en"] { --lab-flag: var(--flag-en); }

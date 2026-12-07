@@ -28,7 +28,7 @@ await test('the recordings are complete, and they cover the hub, the Mellis rule
   for (const line of ['¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', '¿Sabes qué? ¡Los pulpos tienen tres corazones! 🐙', '¡Oh, oh!', '¡Oh, oh! ¡No quedan corazones!']) {
     assert.ok(recorded(line), `recorded: ${line}`);
   }
-  for (const n of JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'))) assert.ok(recorded(`${n.title.es} ${n.text.es}`), `What's new ${n.id} is recorded`);
+  for (const n of JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'))) assert.ok(recorded(`${n.title.es} ${(n.say || n.text).es}`), `What's new ${n.id} is recorded`);
   assert.ok(!recorded('Hola, Lola.'), 'a name is left to the phone');
   assert.equal(spoken('¡Muy **BIEN**! 🎉 «Hola»… ¿Sí? NO.'), 'Muy bien. Hola. Sí? no.', 'one spoken form, and a dropped ! or … still ends its sentence');
   assert.deepEqual(Speech.sentences(spoken('¡Oh, oh! ¡No quedan corazones!')), ['Oh, oh.', 'No quedan corazones'], 'two sentences, never one run-on');

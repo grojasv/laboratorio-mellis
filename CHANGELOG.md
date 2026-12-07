@@ -4,6 +4,15 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.46.5] — 2026-12-07
+### Fixed
+- **What's new 49 is read aloud without the address.** The voice splits sentences at every dot, so «mellis.rvlabs.app» was said as «mellis.» / «rvlabs.» / «app.» with pauses. A What's new item may now carry `say` ({ ca, es, en }), what the twins read instead of `text` (the hub's read-aloud and the recordings use it; the written line and rvlabs.app keep `text`). Line 49 says «Se ha mudado. Pide a un adulto que lo instale otra vez» (CA «S'ha mudat. Demana a un adult que el torni a instal·lar», EN «It has moved. Ask a grown-up to install it again»), and still shows the address. Two clips recorded, the four stale ones removed. `scripts/validate.mjs` fails an item whose spoken line has an address (a word.word, ://, an @) and no `say`.
+- The language flags use kit 1.6.1's documented per-button tokens `--kit-lang-bg` / `--kit-lang-on-bg` instead of the kit's internal `--kl-bg` (drawn exactly as before).
+- Clock shop: the `.bubble-slot` wrapper is gone; kit 1.6.1 no longer turns a percentage `--kit-tail-at` into the bubble's min-width (the bubble keeps its place and width at 360 × 640 and 390 × 844).
+- Calendar: the 12 month buttons (32 px tall on short phones) get a 40 px tap, nothing drawn or moved: an invisible `::before` (the `::after` is the «this month» dot, so not `kit-tap`), the first row growing up and the second down so the two rows meet without overlapping (the audit's `tap-size`).
+- Memory de la Nou: the picker's pairs and players buttons (38 × 34 px on short phones) get a 40 × 40 tap the same way, 3 px up and down inside the pill and 1 px to each side (half the gap). The audit's `tap-size` passes (189 controls).
+- Service worker cache `laboratorio-mellis-1.46.5`.
+
 ## [1.46.4] — 2026-12-07
 ### Changed
 - **Kit 1.6.1** (from 1.5.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

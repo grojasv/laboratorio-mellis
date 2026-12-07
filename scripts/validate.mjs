@@ -5,7 +5,8 @@
 //   trophies) is in PRECACHE, so the whole lab works offline from the first visit
 // - the catalogue (games.js): unique ids, a page that exists, a known shelf, name, tagline and guide in CA, ES and EN
 // - the kids' news (data/news.json): valid JSON, newest first with ids that keep increasing, a date, an emoji, title and text
-//   in CA, ES and EN, a known game, a version (x.y.z) when it has one
+//   in CA, ES and EN, a known game, a version (x.y.z) when it has one; what is read aloud (`say` or else `text`) has no
+//   address (a spoken form `say` for an item whose written line has one)
 // - every content file that loads without a page (games.js, data/news.json, the Aprenem data, the radio and reading stories,
 //   the puppet units): every { ca, es, en } text has all three languages
 // - spoken lines: the twins read the news aloud; lines over 12 words are listed as a warning only (changing them
@@ -103,7 +104,12 @@ news.forEach((n, i) => {
   tri(n.title, `${w} title`);
   tri(n.text, `${w} text`);
   // Spoken lines: the twins read title + text aloud (emoji stripped). A warning only, see the top of this file.
-  for (const l of LANGS) if (n.text?.[l] && words(n.text[l]) > 12) warnings.push(`news ${n.id} ${l}: ${words(n.text[l])} words read aloud (over 12)`);
+  // `say` (optional): what is read aloud instead of `text`, when the written line has what a voice reads badly (an address,
+  // an email: the voice splits sentences at every dot). A written line with an address must have a `say`.
+  if ('say' in n) tri(n.say, `${w} say`);
+  const said = n.say || n.text;
+  for (const l of LANGS) if (said?.[l] && words(said[l]) > 12) warnings.push(`news ${n.id} ${l}: ${words(said[l])} words read aloud (over 12)`);
+  for (const l of LANGS) if (said?.[l] && /\p{L}\.\p{L}|:\/\/|\w@\w/u.test(said[l])) err(`${w} ${l}: the line read aloud has an address (read as pieces, a pause at every dot)${n.say ? '' : ': give the item a spoken form, say: { ca, es, en }'}`);
 });
 
 // ---------- every { ca, es, en } in the content files is complete ----------

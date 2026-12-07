@@ -65,6 +65,8 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
   "id": 40, "version": "1.39.0",            // version: the release it ships in (left out on 1–10, written after the fact)
   "date": "2026-12-04", "emoji": "🥽",
   "title": { "ca", "es", "en" }, "text": { "ca", "es", "en" },
+  "say": { "ca", "es", "en" },              // optional: read aloud instead of text, when text has what a voice reads badly
+                                            // (an address: the voice pauses at every dot); validate.mjs asks for it then
   "type": "game" | "change",
   "game": "calendar",                       // optional: a game id; type "game" puts NEW! on its card until played
   "path": "learn/…/index.html"              // optional: where its play button goes when it is not games/<game>/

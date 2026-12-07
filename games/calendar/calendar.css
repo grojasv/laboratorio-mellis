@@ -27,6 +27,12 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   background: var(--pink); border: 2px solid var(--ink);
 }
 .months button.done { background: #eafff3; }
+/* A 40 px tap on a 32 px month (short phones), nothing drawn or moved: an invisible ::before (::after is the "now" dot, so not the
+   kit's .kit-tap). The two rows are 5 px apart, so the first row grows up and the second down, and they meet without overlapping.
+   Insets count from inside the 3 px border: 7 px up and 1 down for the first row, 2 up and 6 down for the second. */
+.months button::before { content: ""; position: absolute; left: -3px; right: -3px; }
+.months button:nth-child(-n+6)::before { top: -10px; bottom: -4px; }
+.months button:nth-child(n+7)::before { top: -5px; bottom: -9px; }
 .months button.done.on { background: var(--yellow); }
 .picker .level-buttons { gap: 10px; max-width: 520px; }
 .picker .level-buttons .level {
