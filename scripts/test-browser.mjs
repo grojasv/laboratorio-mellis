@@ -105,7 +105,7 @@ async function onScreen(page, selector, where) {
   }).map((e) => `${sel} «${e.textContent.trim().slice(0, 16)}» at ${Math.round(e.getBoundingClientRect().top)}–${Math.round(e.getBoundingClientRect().bottom)} of ${innerHeight}`), selector);
   assert.deepEqual(off, [], `${where}: the main action is off screen`);
 }
-const TOP = ['.topbar', '#controls .flag', '#controls .mute'];
+const TOP = ['.topbar', '#controls .langs button', '#controls .mute'];
 // The answer to a sum written as "7 + 5 = ?" (Laboratori de pocions, level 1).
 const answerOf = (text) => {
   const [left] = text.replace(/−/g, '-').split('=');
@@ -172,7 +172,9 @@ const contrastOf = (page, sel) => page.locator(sel).first().evaluate((el) => {
   const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
   const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   let e = el, bg = null;
-  while (e && !bg) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] >= 0.9) bg = c; e = e.parentElement; }
+  // the kit's speech bubble (kit 1.5) paints its fill as the first layer of its background-image
+  const fill = (x) => x.classList.contains('kit-bubble') && rgb(getComputedStyle(x).backgroundImage.match(/rgba?\([^)]+\)/)?.[0] || '');
+  while (e && !bg) { const c = rgb(getComputedStyle(e).backgroundColor), f = fill(e); if (c.length === 3 || c[3] >= 0.9) bg = c; else if (f && f.length >= 3) bg = f.slice(0, 3); e = e.parentElement; }
   const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg || [255, 255, 255]);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 });
@@ -201,7 +203,7 @@ await test('dark theme: dark pages, light text that reads, the bright parts keep
 await test('light theme stays as it was', {}, async (page) => {
   await hub(page);
   assert.ok(!(await pageIsDark(page)), 'the hub sky is light');
-  assert.equal(await page.locator('#greeting').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+  assert.match(await page.locator('#greeting').evaluate((e) => getComputedStyle(e).backgroundImage), /^linear-gradient\(rgb\(255, 255, 255\)/, 'the twins\' bubble is white');
 });
 
 // ---------- the intro ----------
@@ -257,21 +259,23 @@ await test('intro: the tap that skips it never opens the game under it (touch)',
 });
 
 // ---------- languages ----------
-await test('languages: CA by default, EN by tap, remembered, also in the games', { locale: 'fr-FR' }, async (page) => {
+await test('languages: English when the phone speaks none of the three (kit 1.5), CA by tap, remembered, also in the games', { locale: 'fr-FR' }, async (page) => {
   await hub(page);
-  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'Catalan when the phone speaks none of the three');
-  assert.equal((await page.locator('#trophy-label').innerText()).trim(), 'Sala de trofeus');
-  await page.locator('#controls .flag[data-lang=en]').click();
-  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'English when the phone speaks none of the three');
   assert.equal((await page.locator('#trophy-label').innerText()).trim(), 'Trophy room');
-  assert.ok(await page.locator('#controls .flag[data-lang=en]').evaluate((b) => b.classList.contains('active')), 'the EN flag is marked');
+  await page.locator('#controls .langs [data-lang=ca]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca');
+  assert.equal((await page.locator('#trophy-label').innerText()).trim(), 'Sala de trofeus');
+  await page.locator('#controls .langs [data-lang=en]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  assert.equal(await page.locator('#controls .langs [data-lang=en]').getAttribute('aria-pressed'), 'true', 'the EN flag is marked');
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.lang')), 'en', 'saved');
   await page.reload();
   await page.locator('#shelves .game').first().waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
   await page.goto(`${URL_}games/potions/index.html`);
   assert.equal((await page.locator('#title').innerText()).trim(), 'Potion Lab', 'the games follow the choice');
-  await page.locator('#controls .flag[data-lang=es]').click();
+  await page.locator('#controls .langs [data-lang=es]').click();
   assert.equal((await page.locator('#title').innerText()).trim(), 'Laboratorio de pociones');
 });
 await test('languages: Spanish from a Spanish phone', { locale: 'es-ES' }, async (page) => {
@@ -310,9 +314,9 @@ await test('install help: where the browser cannot prompt, the button shows the 
   await page.locator('#install-btn').click(); // no install prompt in a test browser: the help shows instead
   assert.ok(await page.locator('#install-help').isVisible(), 'the steps show when the browser cannot prompt');
   assert.match(await page.locator('#install-help').innerText(), /menú del navegador \(⋮\)/, 'the browser-menu steps, in Catalan');
-  await page.locator('#controls .flag[data-lang=es]').click();
+  await page.locator('#controls .langs [data-lang=es]').click();
   assert.match(await page.locator('#install-help').innerText(), /Abrid el menú del navegador/);
-  await page.locator('#controls .flag[data-lang=en]').click();
+  await page.locator('#controls .langs [data-lang=en]').click();
   assert.match(await page.locator('#install-help').innerText(), /Open the browser menu/);
   assert.equal((await page.locator('#install-label').innerText()).trim(), 'Install the lab');
   await page.locator('#install-btn').click();
@@ -322,7 +326,7 @@ await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/
   await page.goto(`${URL_}families/index.html`);
   await page.locator('#install-btn').click();
   assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: toqueu Comparteix/);
-  await page.locator('#controls .flag[data-lang=en]').click();
+  await page.locator('#controls .langs [data-lang=en]').click();
   assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
 });
 
@@ -331,7 +335,7 @@ await test('costumes: each twin wears her own Santa hat in December, none with ?
   await hub(page, `${URL_}?season=christmas`);
   assert.equal(await page.locator('#mascots .kid:not(.kid-b) .kit-costume-christmas').count(), 1, 'the first twin');
   assert.equal(await page.locator('#mascots .kid-b .kit-costume-christmas').count(), 1, 'the second twin');
-  for (const sel of ['#controls .flag[data-lang=ca]', '#controls .mute', '#greeting']) {
+  for (const sel of ['#controls .langs [data-lang=ca]', '#controls .mute', '#greeting']) {
     const ok = await page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4)); });
     assert.ok(ok, `${sel} still takes its tap`);
   }
@@ -430,8 +434,8 @@ await test('sound: nothing before the first tap; a tap on the twins plays their 
   // ordinary taps: a language, the news button and its close button, What's new aside (a soft ding when it opens)
   await page.waitForTimeout(1300);
   let before = (await probe(page)).osc;
-  await page.locator('#controls .flag-es').click();
-  await page.locator('#controls .flag-ca').click();
+  await page.locator('#controls .langs [data-lang=es]').click();
+  await page.locator('#controls .langs [data-lang=ca]').click();
   assert.equal((await probe(page)).osc, before, 'a language tap makes no sound');
   await page.locator('#news-all').click();
   await page.locator('#news-pop:not([hidden])').waitFor();
@@ -845,6 +849,92 @@ await test('service worker: an update never reloads a game mid-play, even in the
   assert.equal(await page.evaluate(() => window.__same), 3, 'the hub opened with the new version does not reload again');
   bumped = false;
 });
+
+// ---------- the language switch (kit 1.5): the kit's, CA · ES · EN, 44 × 44 to tap, the flags only CSS, the mute beside it ----------
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, false]]) {
+  await test('language switch (kit 1.5): CA · ES · EN with their flags, 44 × 44 taps that never overlap, the mute beside it, the top bar fits', { width, height, text, dark }, async (page) => {
+    for (const url of [URL_, `${URL_}games/clock/index.html`, `${URL_}learn/animals/index.html`, `${URL_}trophies/index.html`]) {
+      if (url === URL_) await hub(page); else await page.goto(url);
+      await page.locator('#controls .langs button').first().waitFor();
+      const s = await page.evaluate(() => {
+        const g = document.querySelector('#controls .langs'), btns = [...g.querySelectorAll('button')];
+        const taps = btns.map((b) => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'); return { l: r.left, r: r.right, w: r.width, h: r.height + 2 * Math.max(0, -parseFloat(a.top)) }; });
+        return {
+          kit: g.classList.contains('kit-langs') && g.getAttribute('role') === 'group', langs: btns.map((b) => b.dataset.lang), labels: btns.map((b) => b.getAttribute('aria-label')),
+          flags: btns.map((b) => /gradient/.test(getComputedStyle(b).backgroundImage)), pressed: btns.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.lang),
+          taps, muteOutside: !g.querySelector('.mute') && !!document.querySelector('#controls > .mute'), lang: document.documentElement.lang,
+        };
+      });
+      assert.ok(s.kit, `${url}: the kit's switch`);
+      assert.deepEqual(s.langs, ['ca', 'es', 'en'], `${url}: CA · ES · EN`);
+      assert.deepEqual(s.labels, ['Català', 'Español', 'English'], `${url}: each says its own name`);
+      assert.deepEqual(s.flags, [true, true, true], `${url}: each wears its flag`);
+      assert.deepEqual(s.pressed, [s.lang], `${url}: the language in use is pressed`);
+      assert.ok(s.muteOutside, `${url}: the mute button is beside the switch, not in it`);
+      for (const [i, t] of s.taps.entries()) {
+        assert.ok(t.w >= 44 && t.h >= 44, `${url}: ${s.langs[i]} takes a 44 × 44 tap (${t.w.toFixed(1)} × ${t.h.toFixed(1)})`);
+        if (i) assert.ok(t.l >= s.taps[i - 1].r - 0.5, `${url}: ${s.langs[i]}'s tap does not overlap ${s.langs[i - 1]}'s`);
+      }
+      await fits(page, TOP, url);
+    }
+  });
+}
+
+// ---------- the speech bubbles (kit 1.5): the kit's .kit-bubble, the tail where the speaker is, steady from one line to three ----------
+const SHORT = 'Hola!', LONG = 'Benvingudes al laboratori! Compte, que les pocions fan bombolles i el gat del costat vol tastar-les totes!';
+// The tail's middle along its side, from the bubble's box, and whether the page fits.
+const tailIn = (page, sel, text) => page.evaluate(([sel, text]) => {
+  const b = document.querySelector(sel), target = b.querySelector('.req, #mission, #line') || b;
+  target.textContent = text;
+  const cs = getComputedStyle(b), t = getComputedStyle(b, '::before'), side = b.dataset.tail, r = b.getBoundingClientRect();
+  const along = side === 'left' || side === 'right' ? parseFloat(t.top) + parseFloat(cs.borderTopWidth) : parseFloat(t.left) + parseFloat(cs.borderLeftWidth);
+  const lines = Math.round((target === b ? b : target).getBoundingClientRect().height / parseFloat(getComputedStyle(target).lineHeight || 20));
+  return { kit: b.classList.contains('kit-bubble'), side, along, top: r.top, height: r.height, lines, wide: document.documentElement.scrollWidth > innerWidth, content: t.content };
+}, [sel, text]);
+for (const [width, height, season] of [[360, 640, 'none'], [390, 844, 'christmas'], [360, 640, 'christmas']]) {
+  await test(`bubble (kit 1.5): the twins' tail on the right twin's mouth, one line or four (${season})`, { width, height, motion: 'reduce' }, async (page) => {
+    await hub(page, `${URL_}?season=${season}`);
+    const seen = [];
+    for (const text of [SHORT, LONG]) {
+      const t = await tailIn(page, '#greeting', text);
+      assert.ok(t.kit && t.side === 'left' && t.content === '""', 'the hub\'s bubble is the kit\'s, its tail on the left');
+      assert.ok(!t.wide, `«${text.slice(0, 10)}»: nothing wider than the screen`);
+      const { tail, mouth, gap } = await page.evaluate(() => {
+        const b = document.getElementById('greeting'), r = b.getBoundingClientRect();
+        const m = document.querySelector('#mascots .kid-b .face > :last-child').getBoundingClientRect(), face = document.querySelector('#mascots .kid-b circle[r="38"]').getBoundingClientRect();
+        return { tail: r.top + parseFloat(getComputedStyle(b, '::before').top) + parseFloat(getComputedStyle(b).borderTopWidth), mouth: m.top + m.height / 2, gap: r.left - face.right };
+      });
+      assert.ok(Math.abs(tail - mouth) <= 8, `«${text.slice(0, 10)}»: the tail at ${tail.toFixed(1)}, the right twin's mouth at ${mouth.toFixed(1)}`);
+      assert.ok(gap >= 12, `the bubble leaves the tail its room beside her face (${gap.toFixed(1)}px)`);
+      seen.push(t);
+    }
+    assert.ok(seen[1].height > seen[0].height + 40, 'the long line takes more lines');
+    assert.ok(Math.abs(seen[0].along - seen[1].along) < 0.5 && Math.abs(seen[0].top - seen[1].top) < 0.5, 'the bubble and its tail stay put from one line to four');
+  });
+}
+// Every game whose character speaks in a bubble: the kit's, the tail on the side its speaker is, steady for a short and a long line.
+const GAME_BUBBLES = [
+  ['games/cheetah/index.html', null, '#home-say', 'left'],
+  ['games/detective/index.html', null, '#owl-lobby-say', 'left'],
+  ['games/potions/index.html', '.level', '#say', 'bottom'],
+  ['games/clock/index.html', '.level', '#bubble', 'top'],
+  ['games/shop/index.html', '.level', '#play .bubble', 'left'],
+  ['games/calendar/index.html', '.level', '#bubble', 'left'],
+];
+for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
+  await test('bubble (kit 1.5): every game\'s speech bubble is the kit\'s, its tail steady from one line to three, nothing sideways', { width, height, text, motion: 'reduce' }, async (page) => {
+    for (const [path, start, sel, side] of GAME_BUBBLES) {
+      await page.goto(URL_ + path);
+      if (start) await page.locator(start).first().click();
+      await page.locator(sel).waitFor();
+      const a = await tailIn(page, sel, SHORT), b = await tailIn(page, sel, LONG);
+      assert.ok(a.kit && a.side === side && a.content === '""', `${path}: the kit's bubble, its tail ${side} (${a.side})`);
+      assert.ok(b.height > a.height, `${path}: the long line is longer`);
+      assert.ok(Math.abs(a.along - b.along) < 0.5, `${path}: the tail stays put (${a.along} → ${b.along})`);
+      assert.ok(!a.wide && !b.wide, `${path}: nothing wider than the screen`);
+    }
+  });
+}
 
 await browser.close();
 await server.close();

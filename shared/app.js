@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.46.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.46.2'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -34,7 +34,7 @@
     },
   };
 
-  // ---------- Language (Kit.i18n: the saved choice, else the phone's language, else Catalan) ----------
+  // ---------- Language (Kit.i18n: the saved choice, else the first of CA, ES, EN in the phone's languages, else English) ----------
   // 'mellis.lang' keeps its plain-string value ('ca'), as before the kit: the kit reads it as it is and writes it the same way.
   const kitStore = Kit.store(STORE);
   const L = Kit.i18n({ langs: LANGS, store: { get: (k, d) => kitStore.get(k, d), set: (k, v) => save(`${STORE}.${k}`, v) } });
@@ -597,24 +597,17 @@
   }
 
   // ---------- Shared UI bits ----------
-  const LANG_LABELS = { ca: 'CA', es: 'ES', en: 'EN' };
-  const LANG_NAMES = { ca: 'Català', es: 'Español', en: 'English' }; // each language says its own name
-
-  // Renders the 3 flag buttons + mute button into `el`.
+  // The language switch (CA · ES · EN, kit 1.5) and the mute button beside it, in `el`. The kit builds the switch inside its
+  // own empty element (L.switcher replaces whatever is in it); its flags are only CSS (shared/styles.css, the --kit-langs-* tokens).
   function mountControls(el) {
     el.classList.add('controls');
-    el.innerHTML =
-      LANGS.map((l) =>
-        `<button class="flag flag-${l}" data-lang="${l}" aria-label="${LANG_NAMES[l]}">` +
-        `<span>${LANG_LABELS[l]}</span></button>`).join('') +
-      '<button class="mute" aria-label="sound"></button>';
-
+    el.innerHTML = '<div class="langs kit-langs"></div><button class="mute" aria-label="sound"></button>';
     const mute = el.querySelector('.mute');
     function refresh() {
       mute.textContent = muted ? '🔇' : '🔊';
       mute.setAttribute('aria-pressed', String(!muted)); // "Sound", pressed while it is on
     }
-    L.switcher(el); // a tap on a flag switches the language (silently: an ordinary tap); the current one gets the class `active`
+    L.switcher(el.querySelector('.langs')); // a tap on a flag switches the language (silently: an ordinary tap)
     el.addEventListener('click', (e) => {
       if (e.target.closest('.mute')) {
         setMuted(!muted);

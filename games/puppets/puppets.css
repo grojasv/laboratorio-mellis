@@ -78,18 +78,17 @@ body.theatre {
 .dots span { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #2a0e1b; background: var(--surface); opacity: .5; }
 .dots span.done { background: var(--teal); opacity: 1; }
 .dots span.now { background: var(--yellow); opacity: 1; transform: scale(1.25); }
-.about-head, .host { display: flex; align-items: center; gap: 8px; }
-.mini-puppet { width: 78px; flex: none; aspect-ratio: 200 / 282; }
+/* The puppet on the left, its speech bubble on the right (the kit's .kit-bubble): the bubble's top is fixed from the puppet's top,
+   so the tail stays on its mouth (y 112 of the viewBox's -24…258: 68 % of the puppet's width below its top) with one line or three. */
+.about-head, .host { --pw: 78px; display: flex; align-items: flex-start; gap: 14px; }
+.host { --pw: 88px; }
+.about-head > .round-btn, .host > .round-btn { align-self: center; }
+.mini-puppet { width: var(--pw, 78px); flex: none; aspect-ratio: 200 / 282; }
 .bubble {
-  flex: 1; position: relative;
-  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
-  padding: 8px 14px; box-shadow: 0 5px 0 #2a0e1b;
-}
-.bubble::before {
-  content: ''; position: absolute; left: -12px; top: 50%;
-  width: 18px; height: 18px; background: var(--surface);
-  border-left: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
-  transform: translateY(-50%) rotate(45deg);
+  flex: 1;
+  --kit-tail-at: 32px; margin-top: max(0px, calc(var(--pw) * .68 - var(--kit-tail-at)));
+  --kit-bubble-edge-width: 4px; --kit-bubble-radius: 20px; --kit-bubble-shadow: drop-shadow(0 5px 0 #2a0e1b);
+  --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 14px;
 }
 .q-en { margin: 0; font-family: 'Andika', 'Fredoka', sans-serif; font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700; line-height: 1.25; }
 .q-en b { color: #c0392b; }
@@ -160,7 +159,7 @@ body.theatre {
   border: 8px solid #b9772f; border-radius: 10px; box-shadow: inset 0 0 0 3px #7a4a17, 0 6px 0 rgba(0, 0, 0, .25);
   transform: rotate(-3deg);
 }
-.host-puppet { width: 88px; flex: none; aspect-ratio: 200 / 282; }
+.host-puppet { width: var(--pw); flex: none; aspect-ratio: 200 / 282; }
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .opt {
@@ -178,7 +177,7 @@ body.theatre {
   .scene .feel-scene { width: 96px; }
   .scene .bag-scene { font-size: 4rem; }
   .scene .photo-scene { font-size: 3.4rem; padding: 6px 12px 10px; }
-  .host-puppet { width: 66px; }
+  .host { --pw: 66px; }
   .opt { min-height: 62px; padding: 8px 6px; }
   .opt.pic { height: 88px; }
 }

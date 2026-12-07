@@ -122,7 +122,7 @@ async function clearOfInsets(page, ins, where, root = 'body') {
   assert.deepEqual(bad, [], where);
 }
 const insets = (cdp, i) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: i });
-const TOP = ['.topbar', '#controls .flag', '#controls .mute'];
+const TOP = ['.topbar', '#controls .langs button', '#controls .mute'];
 
 // ---------- the live smoke check (after a release) ----------
 if (live) {
@@ -156,9 +156,9 @@ for (const phone of PHONES) {
     await hub(page);
     await fits(page, [...TOP, '#mascots', '#greeting', '.trophy-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
     await clearOfInsets(page, phone.insets, 'hub');
-    await page.locator('#controls .flag[data-lang=es]').tap();
+    await page.locator('#controls .langs [data-lang=es]').tap();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'a tap on a flag');
-    await page.locator('#controls .flag[data-lang=ca]').tap();
+    await page.locator('#controls .langs [data-lang=ca]').tap();
     await page.locator('#mascots .kid-b').tap({ force: true });
     assert.ok(await page.locator('#mascots .kid-b').getAttribute('data-expr'), 'a tap on a twin');
     await page.locator('#news-all').tap();

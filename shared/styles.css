@@ -9,6 +9,7 @@
   --cream: #fff8ef;
   --radius: 28px;
   --shadow: 0 6px 0 rgba(58, 58, 92, 0.25);
+  --drop: drop-shadow(0 6px 0 rgba(58, 58, 92, 0.25)); /* --shadow as a filter: the kit's speech bubble wears it, tail and all */
   /* Light and dark: --ink is the chunky outline and shadow colour, --text the text, --surface the
      white of cards, buttons and panels. --on-light is the dark text on bright fills (yellow, white
      pills), which stays dark in both themes. */
@@ -36,6 +37,7 @@
     --cream: #262049;
     --purple-text: #c6a6ff;
     --shadow: 0 6px 0 rgba(0, 0, 0, .45);
+    --drop: drop-shadow(0 6px 0 rgba(0, 0, 0, .45));
     --pill: rgba(20, 16, 44, .9);
     --scrim: rgba(6, 4, 18, .66);
     --halo: var(--kit-rim);
@@ -98,7 +100,12 @@ button:active { transform: scale(.92); }
   to { transform: translateY(-115vh) translateX(20px); }
 }
 
-/* Top bar: language flags + mute */
+/* Every speech bubble is the kit's (.kit-bubble, kit 1.5): a white box with the chunky outline and the page's text (set here, on
+   the bubble, so a page that repaints --surface or --text on a part of it repaints its bubbles too); each game sets its width,
+   corners, room and tail with the --kit-bubble-* tokens and --kit-tail-at */
+.kit-bubble { --kit-bubble-bg: var(--surface); --kit-bubble-edge: var(--ink); --kit-bubble-ink: var(--text); }
+
+/* Top bar: the language switch (the kit's, kit 1.5) + mute */
 .topbar {
   display: flex;
   align-items: center;
@@ -111,8 +118,63 @@ button:active { transform: scale(.92); }
   padding-left: max(16px, env(safe-area-inset-left));
   padding-right: max(16px, env(safe-area-inset-right));
 }
-.controls { display: flex; gap: 8px; margin-left: auto; }
-.flag, .mute, .home {
+.controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* The flags' art: the switch's buttons and the reading passport's book-language picker wear it */
+:root {
+  --flag-ca: repeating-linear-gradient(180deg, #fcdd09 0 6px, #da121a 6px 12px);
+  --flag-es: linear-gradient(180deg, #aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75%);
+  --flag-en:
+    linear-gradient(90deg, transparent 42%, #c8102e 42% 58%, transparent 58%),
+    linear-gradient(180deg, transparent 40%, #c8102e 40% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 36%, #fff 36% 64%, transparent 64%),
+    linear-gradient(180deg, transparent 34%, #fff 34% 66%, transparent 66%),
+    #012169;
+}
+/* The language switch is the kit's (CA · ES · EN, its size and 44 × 44 taps): the lab sets only its look, through the tokens.
+   Separate chunky buttons like the other top-bar buttons, each its flag with the letters on a white label; the languages not
+   in use are washed out (as the old flags were at half opacity), the one in use in full colour. */
+.langs {
+  --kit-langs-gap: 6px;
+  --kit-langs-radius: 13px;
+  --kit-langs-edge: var(--ink);
+  --kit-langs-edge-width: 3px;
+  --kit-langs-shadow: var(--shadow);
+  --kit-langs-ink: var(--on-light);
+  --kit-langs-on-ink: var(--on-light);
+  --kit-langs-weight: 700;
+  --kit-langs-size: .82rem;
+  --kit-langs-ring: var(--text);
+  /* the white label behind the letters (a rounded box, in em so it grows with the phone's text size) */
+  --lab-flag-label: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18'%3E%3Crect width='26' height='18' rx='6' fill='%23fff' fill-opacity='.94'/%3E%3C/svg%3E") center / 2em 1.4em no-repeat;
+  --lab-flag-wash: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .55));
+}
+/* custom properties only on the kit's buttons: --kl-bg is the kit's resting background (it has no public token per button) */
+.langs > [data-lang] { --kl-bg: var(--lab-flag-label), var(--lab-flag-wash), var(--lab-flag); --kit-langs-on-bg: var(--lab-flag-label), var(--lab-flag); }
+.langs > [data-lang="ca"] { --lab-flag: var(--flag-ca); }
+.langs > [data-lang="es"] { --lab-flag: var(--flag-es); }
+.langs > [data-lang="en"] { --lab-flag: var(--flag-en); }
+.mute, .home {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s;
+  border: 3px solid var(--ink);
+  background: var(--surface);
+  font-size: 1.6rem;
+}
+.mute:active, .home:active { transform: scale(0.9); }
+@media (max-width: 370px) {
+  .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .controls { gap: 6px; }
+  .mute, .home { width: 48px; height: 48px; border-radius: 15px; }
+}
+
+/* The reading passport's book-language picker (not the app's language: the book's) */
+.flag {
   width: 56px;
   height: 56px;
   border-radius: 18px;
@@ -131,23 +193,10 @@ button:active { transform: scale(.92); }
 }
 .flag { opacity: 0.55; }
 .flag.active { opacity: 1; transform: scale(1.1); }
-.flag-ca { background: repeating-linear-gradient(180deg, #fcdd09 0 6px, #da121a 6px 12px); }
-.flag-es { background: linear-gradient(180deg, #aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75%); }
-.flag-en {
-  background:
-    linear-gradient(90deg, transparent 42%, #c8102e 42% 58%, transparent 58%),
-    linear-gradient(180deg, transparent 40%, #c8102e 40% 60%, transparent 60%),
-    linear-gradient(90deg, transparent 36%, #fff 36% 64%, transparent 64%),
-    linear-gradient(180deg, transparent 34%, #fff 34% 66%, transparent 66%),
-    #012169;
-}
-.mute, .home { background: var(--surface); font-size: 1.6rem; }
-.flag:active, .mute:active, .home:active { transform: scale(0.9); }
-@media (max-width: 370px) {
-  .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
-  .controls { gap: 6px; }
-  .flag, .mute, .home { width: 48px; height: 48px; border-radius: 15px; }
-}
+.flag-ca { background: var(--flag-ca); }
+.flag-es { background: var(--flag-es); }
+.flag-en { background: var(--flag-en); }
+.flag:active { transform: scale(0.9); }
 
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
@@ -278,6 +327,7 @@ button:active { transform: scale(.92); }
 @media (prefers-color-scheme: dark) {
   .bubbles span { border-color: rgba(183, 139, 255, .28); background: rgba(255, 255, 255, .06); }
   .flag span { color: var(--on-light); }                 /* the flags keep their white label pill */
+  .langs { --lab-flag-wash: linear-gradient(rgb(20 16 44 / .5), rgb(20 16 44 / .5)); } /* the languages not in use dim into the night */
   .mascots, .mini-twins { filter: var(--halo); }        /* the twins' ink outline would vanish on the night sky */
   .mini-twins .mascots, .news-twins .mascots, .intro-twins .mascots { filter: none; } /* their box wears the rim: one thin line, not two */
   #mellis-rule .ohoh { background: rgba(10, 8, 26, .4); }

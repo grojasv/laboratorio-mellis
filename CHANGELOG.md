@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.46.2] — 2026-12-07
+### Changed
+- **Kit 1.5.0** (from 1.4.0): one language switch and one speech bubble for every RV Labs app, both owned by the kit.
+- **The language switch is the kit's** (`L.switcher`: CA · ES · EN, 40 px buttons with 44 × 44 taps that never overlap, `aria-pressed`). `M.mountControls` now puts it in its own empty `.langs` element with the mute button beside it (the kit replaces whatever is inside). The flags stay, as CSS only on the kit's buttons (`--kit-langs-*` tokens and a per-language background): each flag with its letters on a white label, the languages not in use washed out, the one in use in full colour. The old 56 px flag buttons and their rules are gone; the reading passport's book-language picker keeps its own flags (`data-book-lang`).
+- **The first open follows the phone**: the first of CA, ES and EN in its languages, else **English** (it was Catalan; accepted by the owner).
+- **Every speech bubble is the kit's** (`.kit-bubble` + `data-tail`, `--kit-bubble-*` tokens), with its tail joined to the outline and aimed at whoever speaks, at the same place for one line or four: the twins on the hub (the right twin's mouth; the bubble's top is fixed from their feet, and a seasonal hat no longer touches the top bar), the puppet show (the puppet's mouth), La cursa de la Chita (Chita's mouth), the detective (Agent Mussol's beak; a suspect's answer and the thief's confession point up at them; the uneven corners go), Laboratori de pocions (down at Xiruca), the clock shop (up at the customer), the Guardiola shop (the piggy's snout or the customer) and the calendar (Full's mouth). The hub's 👆 hint is its own element now, and the bubbles pop out of their tail.
+- `scripts/validate.mjs` runs the kit's `langProblems` and `bubbleProblems` over every page, script and stylesheet; browser tests for the switch (order, names, flags, taps, mute beside it, at 360 px and 130 % text) and the bubbles (the twins' tail on the mouth, bare and in a hat; every game's tail steady from one line to three, nothing sideways).
+- The stale clip for «Español» (the old flag table) is removed; the new What's new line is recorded.
+- Service worker cache `laboratorio-mellis-1.46.2`.
+
 ## [1.46.1] — 2026-12-06
 ### Changed
 - **What's new moves to `data/news.json`**, the RV Labs family file, so rvlabs.app can read the lab's newest lines in its pane (`news.js` and `window.MELLIS_NEWS` are gone). The items are the same 47, newest first now; `icon` is called `emoji`, and 37 of them carry the `version` they shipped in (from the release each one was added with; items 1–10 were written after the fact in 1.9.0, so they have none). `title`, `type`, `game` and `path` stay.

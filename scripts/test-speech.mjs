@@ -165,7 +165,7 @@ await browserTest('the families page: the voice picker lists the phone\'s voices
   await page.evaluate(() => Mellis.speak('Hola, Lola.', 'es'));
   await page.waitForFunction(() => window.__said.length === 1);
   assert.equal(await page.evaluate(() => window.__said[0].voice), 'Paulina');
-  await page.locator('#controls .flag[data-lang=ca]').click();
+  await page.locator('#controls .langs [data-lang=ca]').click();
   assert.match(await page.locator('#voice').innerText(), /veu del dispositiu/, 'in the page\'s language');
   assert.deepEqual(page.errors, []);
 });

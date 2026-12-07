@@ -16,17 +16,16 @@ body.savanna {
 .count:empty { display: none; }
 
 /* home */
-.host-row { display: flex; align-items: center; gap: 10px; width: 100%; }
-.host-row .tools { display: flex; flex-direction: column; gap: 10px; }
-.chita-host { width: 120px; flex: none; }
+/* Chita on the left, her speech bubble beside her (the kit's .kit-bubble): the bubble's top is fixed from Chita's top, so the tail
+   stays on her mouth (y 78 of the viewBox's 170, 160 wide: 49 % of her width below her top) with one line or three. */
+.host-row { --cw: 120px; display: flex; align-items: flex-start; gap: 14px; width: 100%; }
+.host-row .tools { display: flex; flex-direction: column; gap: 10px; align-self: center; }
+.chita-host { width: var(--cw, 120px); flex: none; }
 .chita-host svg { width: 100%; display: block; overflow: visible; }
 .say {
-  position: relative; flex: 1; margin: 0; background: var(--surface); border: 3px solid var(--ink); border-radius: 18px;
-  padding: 8px 12px; font-weight: 700; font-size: 1.05rem;
-}
-.say::before {
-  content: ''; position: absolute; left: -11px; top: 50%; margin-top: -8px;
-  border: 8px solid transparent; border-right: 10px solid var(--ink); border-left: 0;
+  flex: 1; margin: 0; font-weight: 700; font-size: 1.05rem;
+  --kit-tail-at: 30px; margin-top: max(0px, calc(var(--cw) * .49 - var(--kit-tail-at)));
+  --kit-bubble-edge-width: 3px; --kit-bubble-radius: 18px; --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 12px;
 }
 .modes { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .mode {
@@ -129,7 +128,7 @@ body.savanna {
 .wardrobe-box { padding: 14px; }
 
 @media (max-height: 700px) {
-  .chita-host { width: 92px; }
+  .host-row { --cw: 92px; }
   .mode { padding: 6px 12px; }
   .m-e { font-size: 1.8rem; }
   .question { min-height: 52px; }

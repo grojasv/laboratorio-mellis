@@ -10,6 +10,8 @@
 //   the puppet units): every { ca, es, en } text has all three languages
 // - spoken lines: the twins read the news aloud; lines over 12 words are listed as a warning only (changing them
 //   changes what the girls hear, so it is a content decision, not a fix)
+// - the language switch and the speech bubbles are the kit's (kit 1.5): no language buttons or switch styles of the lab's own,
+//   no first-open default of its own, no bubble tail or outline of its own (every page, script and stylesheet outside kit/)
 // - index.html has the tags in the RV Labs conventions, icons/og.png is 1200 × 630, the manifest is complete
 // The app is a hub of games for children: this script only reads files and never changes anything.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -18,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import vm from 'node:vm';
 import { checkIcons } from '../kit/tools/icons.mjs';
+import { langProblems } from '../kit/tools/langs.mjs';
+import { bubbleProblems } from '../kit/tools/bubble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -191,6 +195,26 @@ if (manifest.start_url !== './' || manifest.scope !== './') err('manifest: start
 for (const i of manifest.icons || []) if (!has(i.src)) err(`manifest: ${i.src} does not exist`);
 if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
 for (const m of checkIcons(root)) err(m);
+
+// ---------- the language switch, the first open and the speech bubbles (kit 1.5, the skeleton's docs/CONVENTIONS.md § 4) ----------
+// The kit builds the switch (L.switcher: CA · ES · EN) and draws the bubbles (.kit-bubble, data-tail); the lab sets only their tokens.
+const SKIP = new Set(['node_modules', 'kit', 'docs', 'speech', 'icons', 'scripts', 'data']);
+const own = (function walk(d) {
+  return readdirSync(join(root, d), { withFileTypes: true }).flatMap((e) => {
+    if (e.name.startsWith('.')) return [];
+    const p = d === '.' ? e.name : `${d}/${e.name}`;
+    if (e.isDirectory()) return d === '.' && SKIP.has(e.name) ? [] : walk(p);
+    return /\.(html|js|css)$/.test(e.name) && p !== 'sw.js' ? [p] : [];
+  });
+})('.');
+const ofType = (ext) => own.filter((f) => f.endsWith(ext)).map(read).join('\n');
+const ownHtml = ofType('.html');
+const inlineOf = (tag) => [...ownHtml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'g'))].map((m) => m[1]).join('\n');
+const ownSources = { html: ownHtml, js: `${ofType('.js')}\n${inlineOf('script')}`, css: `${ofType('.css')}\n${inlineOf('style')}` };
+for (const m of langProblems(ownSources)) err(`language switch: ${m}`);
+for (const m of bubbleProblems(ownSources)) err(`speech bubble: ${m}`);
+if (!/\.switcher\(/.test(read('shared/app.js'))) err('shared/app.js: the language switch must be the kit\'s (L.switcher(el) on an empty element)');
+if (!/class="[^"]*\bkit-bubble\b[^"]*" data-tail="(?:left|right|top|bottom|none)"/.test(read('index.html'))) err('index.html: the twins\' bubble must be the kit\'s: <p class="… kit-bubble" data-tail="…">');
 
 if (warnings.length) console.warn(`warnings (not errors):\n  ${warnings.join('\n  ')}`);
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }

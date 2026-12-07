@@ -227,7 +227,7 @@
     const el = $('say');
     el.textContent = M.t(line);
     el.hidden = false;
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     if (speak) M.speak(M.t(line), M.lang);
   }
   function catSay(line) {

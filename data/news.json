@@ -1,5 +1,22 @@
 [
   {
+    "id": 48,
+    "version": "1.46.2",
+    "date": "2026-12-07",
+    "emoji": "💬",
+    "title": {
+      "ca": "Bombolles que parlen!",
+      "es": "¡Bocadillos que hablan!",
+      "en": "Talking bubbles!"
+    },
+    "text": {
+      "ca": "La punta de cada bombolla assenyala qui parla. I el laboratori s'obre en l'idioma del mòbil",
+      "es": "La punta de cada bocadillo señala quién habla. Y el laboratorio se abre en el idioma del móvil",
+      "en": "The tip of each bubble points at who is talking. And the lab opens in your phone's language"
+    },
+    "type": "change"
+  },
+  {
     "id": 47,
     "version": "1.45.2",
     "date": "2026-12-06",

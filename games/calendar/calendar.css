@@ -47,12 +47,15 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
 .progress { display: flex; gap: 4px; margin-left: auto; }
 .progress span { width: 15px; height: 19px; border: 2px solid var(--ink); border-radius: 4px; background: rgba(255, 255, 255, .6); }
 .progress span.full { background: var(--yellow); }
-.scene { display: flex; align-items: center; gap: 8px; }
-.scene .full { width: 54px; flex: none; }
+/* Full on the left, his speech bubble beside him (the kit's .kit-bubble, a button: a tap says it again): both tops aligned, the
+   tail at his mouth (y 76 of the viewBox's 108, 100 wide: 76 % of his width below his top) with one line or three */
+.scene { --fw: 54px; display: flex; align-items: flex-start; gap: 14px; }
+.scene .full { width: var(--fw); flex: none; }
 .bubble {
-  flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 58px;
-  background: var(--surface); border: 3px solid var(--ink); border-radius: 18px; padding: 5px 10px;
-  font: inherit; font-weight: 700; font-size: clamp(.88rem, 3.9vw, 1.15rem); line-height: 1.18; color: var(--text);
+  flex: 1; display: flex; align-items: center; gap: 6px; text-align: left;
+  --kit-tail-at: calc(var(--fw) * .76);
+  --kit-bubble-edge-width: 3px; --kit-bubble-radius: 18px; --kit-bubble-pad-y: 5px; --kit-bubble-pad-x: 10px;
+  font: inherit; font-weight: 700; font-size: clamp(.88rem, 3.9vw, 1.15rem); line-height: 1.18;
 }
 .bubble #mission { flex: 1; }
 .bubble .again { font-size: 1.1rem; flex: none; }
@@ -126,8 +129,8 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   .picker .level-name { font-size: 1.2rem; }
   .picker .level-sub { font-size: .85rem; padding: 1px 10px; }
   .play { gap: 5px; }
-  .scene .full { width: 46px; }
-  .bubble { min-height: 50px; padding: 3px 8px; }
+  .scene { --fw: 46px; }
+  .bubble { --kit-bubble-pad-y: 3px; --kit-bubble-pad-x: 8px; }
   .cal-title { font-size: .95rem; padding: 1px 0; margin-bottom: 2px; }
   .grid { --ch: 33px; }
   .grid.six { --ch: 29px; }

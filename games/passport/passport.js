@@ -153,7 +153,7 @@
       html = `<div class="w-cover"><span class="cover">${coverHTML(draft)}</span></div>
         <input class="title-in" id="title-in" maxlength="60" placeholder="${M.t(TEXT.titlePh)}" value="${esc(draft.title)}" autocomplete="off">
         <p class="w-help">${M.t(TEXT.readIn)}</p>
-        <div class="pick-row">${Object.keys(LANGS).map((l) => `<button class="flag flag-${l}${draft.lang === l ? ' active' : ''}" data-lang="${l}"><span>${LANGS[l]}</span></button>`).join('')}</div>`;
+        <div class="pick-row">${Object.keys(LANGS).map((l) => `<button class="flag flag-${l}${draft.lang === l ? ' active' : ''}" data-book-lang="${l}"><span>${LANGS[l]}</span></button>`).join('')}</div>`;
     } else if (name === 'readers') {
       html = `<div class="readers">${fam.map((m) => `<button class="reader${draft.readers[m.id] !== undefined ? ' on' : ''}" data-m="${m.id}"><span class="r-e">${m.e}</span><span>${m.name ? esc(m.name) : ''}</span></button>`).join('')}</div>`;
     } else if (name === 'rate') {
@@ -172,12 +172,12 @@
 
   $('w-body').addEventListener('click', (e) => {
     const t = e.target;
-    const pickE = t.closest('[data-emoji]'), sw = t.closest('[data-color]'), lang = t.closest('[data-lang]');
+    const pickE = t.closest('[data-emoji]'), sw = t.closest('[data-color]'), lang = t.closest('[data-book-lang]');
     const reader = t.closest('.reader'), face = t.closest('.face'), tag = t.closest('.tag');
     if (t.closest('#photo-btn')) { $('photo-in').click(); return; }
     if (pickE) { draft.emoji = pickE.dataset.emoji; draft.cover = null; }
     else if (sw) { draft.color = sw.dataset.color; draft.cover = null; }
-    else if (lang) { draft.title = $('title-in').value; draft.lang = lang.dataset.lang; }
+    else if (lang) { draft.title = $('title-in').value; draft.lang = lang.dataset.bookLang; }
     else if (reader) {
       const id = reader.dataset.m;
       if (draft.readers[id] !== undefined) delete draft.readers[id]; else draft.readers[id] = 2;

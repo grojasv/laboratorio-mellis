@@ -44,8 +44,11 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 }
 .progress span.full { background: #d8f5d0; animation: pop-in-c .35s; }
 
-.scene { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
-.who { flex: none; width: clamp(64px, 20vw, 100px); font-size: clamp(52px, 16vw, 80px); line-height: 1; text-align: center; }
+/* The one who speaks on the left (Guardiola the piggy bank, or a customer's emoji), the speech bubble beside them (the kit's
+   .kit-bubble): both tops aligned, the tail at their mouth (the piggy's snout: 64 % of her width below her top; an emoji's
+   mouth: about 65 % of its size), whatever the bubble holds. */
+.scene { --ww: clamp(64px, 20vw, 100px); --wf: clamp(52px, 16vw, 80px); display: flex; align-items: flex-start; gap: 14px; width: 100%; }
+.who { flex: none; width: var(--ww, clamp(64px, 20vw, 100px)); font-size: var(--wf, clamp(52px, 16vw, 80px)); line-height: 1; text-align: center; }
 .who svg { width: 100%; display: block; overflow: visible; }
 .who.hop { animation: hop .45s; }
 .who.oops { animation: oops .5s; }
@@ -53,9 +56,10 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 @keyframes oops { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
 .bubble {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
-  background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow);
-  padding: 8px 12px;
+  --kit-tail-at: max(34px, calc(var(--wf) * .65));
+  --kit-bubble-edge-width: 4px; --kit-bubble-radius: 22px; --kit-bubble-shadow: var(--drop); --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 12px;
 }
+.scene:has(.who svg) .bubble { --kit-tail-at: max(34px, calc(var(--ww) * .64)); }
 .item { font-size: clamp(40px, 13vw, 64px); line-height: 1; flex: none; }
 .bubble-text { min-width: 0; }
 .bubble-text p { margin: 0; font-size: clamp(.95rem, 4vw, 1.25rem); font-weight: 700; line-height: 1.15; }
@@ -124,9 +128,9 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
 @media (max-height: 700px) {
   .play { --c: clamp(38px, 12vw, 48px); gap: 6px; }
   .status .round-btn { width: 34px; height: 34px; font-size: 1rem; }
-  .who { font-size: 48px; width: 56px; }
+  .scene { --ww: 56px; --wf: 48px; }
   .item { font-size: 40px; }
-  .bubble { padding: 6px 10px; border-width: 3px; }
+  .bubble { --kit-bubble-pad-y: 6px; --kit-bubble-pad-x: 10px; --kit-bubble-edge-width: 3px; }
   .tray { padding: 6px; }
   .pay { padding: 7px; }
   .pig.big { width: min(24vw, 96px); }

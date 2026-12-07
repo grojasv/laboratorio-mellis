@@ -281,16 +281,20 @@ body.agency {
 }
 
 /* ---------- Agent Mussol + speech bubbles ---------- */
-.owl-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
-.owl { width: clamp(80px, 26vw, 120px); flex: none; animation: sway 3s ease-in-out infinite; }
+/* Agent Mussol on the left, his speech bubble beside him (the kit's .kit-bubble): the bubble's top is fixed from his top, so the
+   tail stays on his beak (y 64 of the viewBox's 130, 120 wide: 53 % of his width below his top) with one line or three. Paper in
+   both themes (the dark theme below keeps its ink dark). */
+.owl-row { --ow: clamp(80px, 26vw, 120px); display: flex; align-items: flex-start; gap: 14px; width: 100%; max-width: 460px; }
+.owl { width: var(--ow, clamp(80px, 26vw, 120px)); flex: none; animation: sway 3s ease-in-out infinite; }
 .owl svg { width: 100%; display: block; }
 .owl.small { width: 60px; animation: none; }
 @keyframes sway { 50% { transform: rotate(-4deg); } }
 .bubble {
-  position: relative; margin: 0;
-  background: #fffdf2; border: 3px solid var(--ink); border-radius: 18px 18px 18px 4px;
-  padding: 8px 12px; font-weight: 700; font-size: clamp(1rem, 4.2vw, 1.2rem); line-height: 1.25; text-align: left;
+  margin: 0;
+  --kit-bubble-bg: #fffdf2; --kit-bubble-edge-width: 3px; --kit-bubble-radius: 18px; --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 12px;
+  font-weight: 700; font-size: clamp(1rem, 4.2vw, 1.2rem); line-height: 1.25; text-align: left;
 }
+.owl-row .bubble { --kit-tail-at: 30px; margin-top: max(0px, calc(var(--ow) * .53 - var(--kit-tail-at))); }
 .owl-row.brief { margin-bottom: -6px; }
 
 /* ---------- Lobby ---------- */
@@ -354,7 +358,8 @@ body.agency {
 .talk-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .talk-face { width: min(36vw, 150px); }
 .talk-face svg { width: 100%; display: block; }
-.talk-text { font-size: clamp(1.1rem, 5vw, 1.4rem); border-radius: 18px; text-align: center; }
+/* the suspect's answer: the tail up at their face, centred above it */
+.talk-text { font-size: clamp(1.1rem, 5vw, 1.4rem); text-align: center; margin-top: 4px; --kit-tail-at: 50%; }
 .talk-buttons { display: flex; gap: 16px; }
 
 /* arrest */
@@ -374,7 +379,8 @@ body.agency {
 @keyframes net-drop { from { transform: translateY(-160%); opacity: 0; } to { transform: none; opacity: 1; } }
 .caught-item { font-size: 3rem; animation: give-back 1s ease-out 1.6s both; }
 @keyframes give-back { from { transform: translateX(-60px) scale(.3); opacity: 0; } }
-.confess { margin: 10px auto; max-width: 320px; border-radius: 18px; text-align: center; background: #fff3c4; }
+/* the thief's confession: the tail up at the thief, who stands left of the middle (the thing given back is on the right) */
+.confess { margin: 14px auto 10px; max-width: 320px; text-align: center; --kit-bubble-bg: #fff3c4; --kit-tail-at: calc(50% - 1.8rem); }
 
 /* gallery of caught thieves */
 .gallery-box { max-width: 560px; width: 100%; }
@@ -397,7 +403,8 @@ body.agency {
 .gallery-empty { font-size: 1.2rem; font-weight: 700; }
 
 @media (max-height: 700px) {
-  .owl { width: 72px; }
+  .owl-row { --ow: 72px; }
+  .owl { width: var(--ow, 72px); }
   .case-level { padding: 6px 14px; }
   .suspects.eight { width: max(220px, min(100%, 460px, calc((100dvh - 400px) * 1.37))); }
   .talk-face { width: 100px; }
