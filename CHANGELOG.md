@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.46.3] — 2026-12-07
+### Changed
+- New address: https://mellis.rvlabs.app/ (the old one redirects; data saved at the old address stays there). Kit 1.5.1.
+- Service worker cache `laboratorio-mellis-1.46.3`.
+
 ## [1.46.2] — 2026-12-07
 ### Changed
 - **Kit 1.5.0** (from 1.4.0): one language switch and one speech bubble for every RV Labs app, both owned by the kit.

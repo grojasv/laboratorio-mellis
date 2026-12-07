@@ -63,7 +63,7 @@ It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Andr
 2. Add an entry to `games.js` and follow the Mellis rule (`Mellis.round()`).
 3. Give the game a host: put `data-host` on the element that holds the character and group its eyes in `<g class="eyes">`. It then breathes, blinks, watches the finger and reacts to right and wrong answers with no extra code. No character of its own? Use the twins (`<div class="mini-twins" data-host>` + `Mellis.mascotsSVG('wave')`).
 4. Add its files to `PRECACHE` in `sw.js` so it works offline from the start.
-5. Use only relative paths. Pages are served under `/laboratorio-mellis/`.
+5. Use only relative paths. The lab is served from the root of its own address, `https://mellis.rvlabs.app/`, and locally from a folder too.
 
 ## The intro
 
@@ -96,7 +96,7 @@ Dev tooling only: Node and Google Chrome, with `playwright-core` and `sherpa-onn
 
 - `npm test` runs, in order: `scripts/validate.mjs` (the version in `shared/app.js`, `CHANGELOG.md` and the cache name; every `PRECACHE` file exists and every file a page loads is in `PRECACHE`; the catalogue and the news; every CA/ES/EN text in the content files; the `index.html` tags and icon sizes), `kit/tools/check.mjs` (the kit matches its manifest), `kit/tools/app-json.mjs` (app.json and what follows it agree), `kit/tools/speech.mjs --check` (every recorded Spanish line has its clip, nothing stale), `scripts/test.mjs` (the puppet units' scene makers, run without a page), `scripts/test-speech.mjs` (real Chrome with faked phone voices and silent clips: a recorded line plays its clips, everything else falls back to the phone's voice as before, What's new, mute stopping a clip, Ràdio Mellis, the families page's voice picker), `scripts/test-browser.mjs` (real Chrome: the hub and its intro, languages, What's new, the footer and mute, the costumes, the secrets, the backup round trip with realistic data, the Mellis rule in Laboratori de pocions, Memory de la Nou, Contes en veu alta, Teatre de titelles, Els animals, families (with the install help) and trophies at 360×640, 375×667, 390×844, 412×915, 640×360 and 844×390, light and dark, and with text at 130 % on 360×640 and 160 % on 390×844, offline and updates with the real service worker, also during the first session) and `scripts/test-phone.mjs` (an emulated iPhone and Android phones (412×915 and the 360×640 floor), touch only: every game and lesson by tap, install help per phone, safe-area insets, installed mode, sideways, a 125% system font, updates and offline). It covers a few representative games in depth, not all of them: check the others by hand at both sizes after a change. What only a real phone can confirm is in `docs/PHONE-CHECK.md`.
 - `ONLY=<words> node scripts/test-browser.mjs` (or `test-phone.mjs`) runs only the tests whose name has those words.
-- `node scripts/test-phone.mjs --live https://grojasv.github.io/laboratorio-mellis/` is the smoke check after a release: loads on both phones with no errors, the service worker serves the new version's cache, the kit is there.
+- `node scripts/test-phone.mjs --live https://mellis.rvlabs.app/` is the smoke check after a release: loads on both phones with no errors, the service worker serves the new version's cache, the kit is there.
 
 ## Run locally
 

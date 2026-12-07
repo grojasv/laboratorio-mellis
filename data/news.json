@@ -1,5 +1,22 @@
 [
   {
+    "id": 49,
+    "version": "1.46.3",
+    "date": "2026-12-07",
+    "emoji": "🏠",
+    "title": {
+      "ca": "El laboratori té casa nova!",
+      "es": "¡El laboratorio tiene casa nueva!",
+      "en": "The lab has a new home!"
+    },
+    "text": {
+      "ca": "Ara viu a mellis.rvlabs.app. Si el teníeu instal·lat, instal·leu-lo una altra vegada des d'allà",
+      "es": "Ahora vive en mellis.rvlabs.app. Si lo teníais instalado, instaladlo otra vez desde allí",
+      "en": "It now lives at mellis.rvlabs.app. If you had it installed, install it again from there"
+    },
+    "type": "change"
+  },
+  {
     "id": 48,
     "version": "1.46.2",
     "date": "2026-12-07",

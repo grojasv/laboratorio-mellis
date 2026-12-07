@@ -539,7 +539,7 @@ for (const dark of [false, true]) await test('share: a trophy card is a PNG of t
   }
   const plain = await readCard(page, 'memory', '   ');
   assert.equal(plain.text.split('\n')[0], 'Look at this trophy!', 'no name typed: no name on the card');
-  assert.match(plain.text, /^Look at this trophy!\nNou's pantry: 40\/40\n🐿️ Nou's Memory\nCollection complete! 🏆\n🥇 40 golden prizes\nPlay it too on Laboratorio Mellis: https:\/\/grojasv\.github\.io\/laboratorio-mellis\/$/);
+  assert.match(plain.text, /^Look at this trophy!\nNou's pantry: 40\/40\n🐿️ Nou's Memory\nCollection complete! 🏆\n🥇 40 golden prizes\nPlay it too on Laboratorio Mellis: https:\/\/mellis\.rvlabs\.app\/$/);
 });
 await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
   await page.addInitScript(() => {

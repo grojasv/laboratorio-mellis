@@ -22,7 +22,8 @@
     "icon": "#a560ae",
     "ink": "#3a3a5c"
   },
-  "url": "https://grojasv.github.io/laboratorio-mellis/",
+  "subdomain": "mellis",
+  "url": "https://mellis.rvlabs.app/",
   "repo": "https://github.com/grojasv/laboratorio-mellis",
   "prefix": "mellis",
   "birthday": "10-12",

@@ -6,7 +6,7 @@
 <p align="center">Learning games for 7-year-olds, hosted by two twin scientists.</p>
 
 <p align="center">
-  <a href="https://grojasv.github.io/laboratorio-mellis/"><b>▶ Play</b></a>
+  <a href="https://mellis.rvlabs.app/"><b>▶ Play</b></a>
   &nbsp;·&nbsp; CA · ES · EN
   &nbsp;·&nbsp; installs on your phone
 </p>

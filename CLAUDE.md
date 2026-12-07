@@ -1,6 +1,6 @@
 # Laboratorio Mellis — project rules
 
-Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages under `/laboratorio-mellis/` (relative paths only). See `SPEC.md` for the plan, decisions and data formats, `docs/DEVELOPMENT.md` for structure and `docs/GAMES.md` for every game and lesson.
+Learning games for 7-year-old twin girls ("les Mellis"). Plain HTML/CSS/JS, no build step, GitHub Pages at the root of its own subdomain, `https://mellis.rvlabs.app/` (relative paths only). See `SPEC.md` for the plan, decisions and data formats, `docs/DEVELOPMENT.md` for structure and `docs/GAMES.md` for every game and lesson.
 
 ## The Mellis rule (every interactive game, current and future)
 

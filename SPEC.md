@@ -15,7 +15,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 | Topic | Decision |
 |---|---|
 | Audience | Two girls of 7, and their family. Public on GitHub Pages; no accounts; everything stays on the device. |
-| Repo | `grojasv/laboratorio-mellis` → `https://grojasv.github.io/laboratorio-mellis/`. Pages from `main`, no build step, relative paths only. |
+| Repo | `grojasv/laboratorio-mellis` → `https://mellis.rvlabs.app/`. Pages from `main`, no build step, relative paths only. |
 | Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `families/` and `trophies/`. Shared code in `shared/`. |
 | Languages | CA / ES / EN everywhere (`Mellis.t({ ca, es, en })`). The first open follows the phone (kit 1.5, the RV Labs rule): the first of CA, ES and EN in the phone's languages, else **English** (accepted by the owner on 2026-12-07; before 1.46.2 it was Catalan). Catalan stays the source language of the content (`<html lang="ca">` before the script runs). Catalan forms are feminine where they refer to the girls. *Differs from the skeleton, where ES is the source.* |
 | Mascots | Two twin scientists in lab coats and goggles (pink and purple), with no names of their own, so the `<title>` is the app's name alone. Drawn in `shared/app.js` (`Mellis.mascotsSVG(mood)`); each game also has its own host character. *The skeleton keeps the mascot in `mascot.js`; here it stays in the core.* |

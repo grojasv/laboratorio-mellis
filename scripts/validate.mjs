@@ -41,7 +41,7 @@ function load(...files) {
 }
 
 // ---------- the version, the id and the changelog ----------
-const ID = json('package.json').name; // = the repo, the GitHub Pages folder
+const ID = json('package.json').name; // = the repo (the cache name and the intro key use it)
 const app = read('shared/app.js'), sw = read('sw.js'), html = read('index.html'), changelog = read('CHANGELOG.md');
 const VERSION = app.match(/const VERSION = '([^']+)'/)?.[1];
 const releases = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] [-—–] (\d{4}-\d{2}-\d{2})$/gm)].map((m) => m[1]);
@@ -156,7 +156,7 @@ if (/\.replace\(\/\[[^\]]*!/.test(app.slice(app.indexOf('// spoken:end')))) err(
 
 // ---------- index.html: browser-facing conventions ----------
 const tag = (re, what) => { const m = html.match(re); if (!m) err(`index.html: no ${what}`); return m?.[1]; };
-if (/(?:src|href)="\//.test(html)) err('index.html: an absolute path (/…): use relative paths, the app lives under /laboratorio-mellis/');
+if (/(?:src|href)="\//.test(html)) err('index.html: an absolute path (/…): use relative paths, so the app works at its own address (mellis.rvlabs.app) and from a folder on a local server');
 tag(/<html lang="(ca)"/, '<html lang="ca"> (Catalan is the default language)');
 tag(/name="viewport" content="[^"]*viewport-fit=cover/, 'viewport with viewport-fit=cover (safe areas)');
 // The twins have no name of their own, so the title is the app's name alone (no " · Mascot").
@@ -169,7 +169,8 @@ tag(/<link rel="icon" href="(icons\/[\w-]+\.png)"[^>]*type="image\/png"/, 'PNG f
 tag(/<link rel="apple-touch-icon" href="([^"]+)">/, 'apple-touch-icon');
 tag(/<link rel="manifest" href="(manifest\.webmanifest)">/, 'manifest link');
 const ogUrl = tag(/<meta property="og:url" content="(https:\/\/[^"]+\/)">/, 'og:url');
-if (ogUrl && ogUrl !== `https://grojasv.github.io/${ID}/`) err(`index.html: og:url ${ogUrl} != https://grojasv.github.io/${ID}/`);
+const appUrl = json('app.json').url;
+if (ogUrl && ogUrl !== appUrl) err(`index.html: og:url ${ogUrl} != ${appUrl} (app.json url)`);
 tag(/<meta property="og:type" content="(website)">/, 'og:type website');
 if (tag(/<meta property="og:title" content="([^"]+)">/, 'og:title') !== title) err('index.html: og:title must match <title>');
 tag(/<meta property="og:description" content="([^"]+)">/, 'og:description');
