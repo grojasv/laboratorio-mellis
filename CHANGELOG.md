@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.46.4] — 2026-12-07
+### Changed
+- **Kit 1.6.1** (from 1.5.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `laboratorio-mellis-1.46.4`.
+
 ## [1.46.3] — 2026-12-07
 ### Changed
 - New address: https://mellis.rvlabs.app/ (the old one redirects; data saved at the old address stays there). Kit 1.5.1.
