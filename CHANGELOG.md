@@ -4,6 +4,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.47.0] — 2026-12-12
+### Changed
+- **Detective Agency** now takes players to six illustrated places. A case combines one of 36 mysteries, a cast drawn from 20 animals, three to five clues and a choice of 15 minigames. A rolling history keeps consecutive visits varied. Golden cases open a passage to a second location.
+- Play solo or take turns with two notebooks. Earn office decorations, owl outfits and a compass that can swap one puzzle per case. Previous case counts, gold badges and gallery stickers carry over. All three levels are available immediately.
+- Added generator and touch-flow tests, Spanish voice clips, offline scene art and WebP support in the local server. Service worker cache `laboratorio-mellis-1.47.0`.
+
 ## [1.46.5] — 2026-12-07
 ### Fixed
 - **What's new 49 is read aloud without the address.** The voice splits sentences at every dot, so «mellis.rvlabs.app» was said as «mellis.» / «rvlabs.» / «app.» with pauses. A What's new item may now carry `say` ({ ca, es, en }), what the twins read instead of `text` (the hub's read-aloud and the recordings use it; the written line and rvlabs.app keep `text`). Line 49 says «Se ha mudado. Pide a un adulto que lo instale otra vez» (CA «S'ha mudat. Demana a un adult que el torni a instal·lar», EN «It has moved. Ask a grown-up to install it again»), and still shows the address. Two clips recorded, the four stale ones removed. `scripts/validate.mjs` fails an item whose spoken line has an address (a word.word, ://, an @) and no `say`.

@@ -82,9 +82,9 @@ window.MELLIS_GAMES = [
     name: { ca: 'Agència de detectives', es: 'Agencia de detectives', en: 'Detective Agency' },
     tagline: { ca: 'Pistes, codis i empremtes', es: 'Pistas, códigos y huellas', en: 'Clues, codes & prints' },
     guide: {
-      ca: "Resol casos amb petjades, codis secrets i pistes. Treballa la lògica i la lectura atenta.",
-      es: "Resuelve casos con huellas, códigos secretos y pistas. Trabaja la lógica y la lectura atenta.",
-      en: "Solve cases with footprints, secret codes and clues. Practises logic and careful reading.",
+      ca: "Investiga sis llocs, sola o en parella. Treballa la lògica i la lectura atenta.",
+      es: "Investiga seis lugares, sola o en pareja. Trabaja la lógica y la lectura atenta.",
+      en: "Investigate six places solo or in pairs. Practises logic and careful reading.",
     },
   },
   {

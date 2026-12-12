@@ -1,5 +1,21 @@
 [
   {
+    "id": 50,
+    "version": "1.47.0",
+    "date": "2026-12-12",
+    "emoji": "🔍",
+    "title": {
+      "ca": "Detectives, tenim un cas!",
+      "es": "¡Detectives, tenemos un caso!",
+      "en": "Detectives, we have a case!"
+    },
+    "text": {
+      "ca": "Exploreu sis llocs i resoleu misteris soles o en equip!",
+      "es": "¡Explorad seis lugares y resolved misterios solas o en equipo!",
+      "en": "Explore six places and solve mysteries solo or together!"
+    }
+  },
+  {
     "id": 49,
     "version": "1.46.3",
     "date": "2026-12-07",

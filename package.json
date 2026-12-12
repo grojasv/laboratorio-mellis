@@ -3,7 +3,7 @@
   "private": true,
   "description": "Dev tooling only: the app itself has no build step and no dependencies.",
   "scripts": {
-    "test": "node scripts/validate.mjs && node kit/tools/check.mjs && node kit/tools/app-json.mjs && node kit/tools/speech.mjs --check && node scripts/test.mjs && node scripts/test-speech.mjs && node scripts/test-browser.mjs && node scripts/test-phone.mjs",
+    "test": "node scripts/validate.mjs && node kit/tools/check.mjs && node kit/tools/app-json.mjs && node kit/tools/speech.mjs --check && node scripts/test.mjs && node scripts/test-detective.mjs && node scripts/test-detective-browser.mjs && node scripts/test-speech.mjs && node scripts/test-browser.mjs && node scripts/test-phone.mjs",
     "start": "node scripts/serve.mjs 8769",
     "icons": "node scripts/make-icons.mjs",
     "costumes": "node kit/tools/costumes.mjs --out costumes.png",

@@ -1,0 +1,159 @@
+/* Each clue opens on a warm sheet of paper. Keep the controls usable with either theme. */
+.dp {
+  --dp-ink: #243345;
+  --dp-teal: #185965;
+  --dp-gold: #ffcd62;
+  --dp-paper: #fff9e8;
+  width: min(100%, 620px);
+  margin: auto;
+  padding: clamp(10px, 2.8vw, 22px) 9px;
+  color: var(--dp-ink);
+  background: #fff0cf;
+  border-radius: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: clamp(12px, 2.2vh, 23px);
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.16;
+}
+.dp button { border: 0; color: var(--dp-ink); padding: 0; min-height: 44px; font-weight: inherit; }
+.dp button:focus-visible, .dp [tabindex]:focus-visible { outline: 3px dashed #bb4227; outline-offset: 3px; }
+.dp .dp-prompt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  font-size: clamp(1rem, 3.9vw, 1.33rem);
+  text-wrap: balance;
+  max-width: 100%;
+}
+.dp-prompt span:first-child { font-size: 19px; background: #f8dba4; border-radius: 50%; padding: 5px; }
+.dp-scene, .dp-keys { display: flex; justify-content: center; align-items: center; gap: 8px; width: min(100%, 450px); min-width: 0; }
+.dp-scene { font-size: clamp(24px, 6vw, 38px); }
+.dp-scene svg { display: block; width: auto; height: clamp(114px, 20vh, 172px); }
+.dp-keys > button, .dp .dp-play {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: clamp(50px, 8vh, 70px);
+  padding: 6px;
+  background: var(--dp-gold);
+  box-shadow: 0 4px #b77531;
+  border-radius: 15px;
+  flex: 1 1 0;
+  max-width: 104px;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+}
+.dp .dp-play, .dp .dp-undo { background: var(--dp-teal); color: white; box-shadow: 0 4px #112f40; max-width: 54px; }
+.dp .dp-play:disabled { opacity: .6; }
+.dp .dp-right { background: #a4eac6; box-shadow: 0 0 0 4px #248357; }
+.dp .dp-wait { opacity: .58; }
+.dp .dp-lit { color: #fff; background: #985498; box-shadow: 0 0 0 5px white, 0 0 14px 5px #ffae00; transform: scale(1.08); }
+.dp-keys button svg { width: 100%; max-height: 74px; }
+.dp-dark, .dp-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 320px);
+  border-radius: 14px;
+  background: #286475;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.dp-dark span, .dp-map span { display: grid; place-items: center; height: clamp(43px, 7vh, 60px); }
+.dp-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 48px at var(--beam-x, 12.5%) var(--beam-y, 16.67%), #ffe79b22 52%, #ffdf754d 66%, #102233 100%);
+}
+.dp-solved .dp-dark::after { display: none; }
+.dp-specimen { padding: 4px 20px; background: var(--dp-paper); border-radius: 10px; transform: rotate(-5deg); box-shadow: 0 3px 6px #422a1733; }
+.dp-1 .dp-keys button { background: var(--dp-paper); }
+.dp-1 .dp-keys button.dp-right { background: #a4eac6; }
+.dp-1 .dp-specimen svg { height: clamp(95px, 16vh, 140px); }
+.dp-slots { display: flex; gap: 4px; padding: 6px; border-radius: 10px; color: white; background: var(--dp-teal); }
+.dp-slots span { display: grid; place-items: center; background: #ffffff20; width: clamp(32px, 9.5vw, 44px); height: 45px; border-radius: 6px; }
+.dp-slots.dp-right { color: var(--dp-ink); }
+.dp-2 .dp-keys { align-items: flex-end; }
+.dp-2 .dp-keys > button:not(.dp-undo) { border-top: 6px solid #fff9e882; min-height: clamp(74px, 13vh, 115px); }
+.dp-2 .dp-keys > button:nth-child(2):not(.dp-lit) { background: #f49783; }
+.dp-2 .dp-keys > button:nth-child(3):not(.dp-lit) { background: #b1dbd2; }
+.dp-2 .dp-keys > button:nth-child(4):not(.dp-lit,.dp-undo) { background: #c4b1f8; }
+.dp-mirror {
+  border-radius: 50%;
+  border: 7px solid #b56e39;
+  box-shadow: 0 0 0 4px #f0bf74;
+  background: linear-gradient(45deg, #c3ecf2 32%, #effaf8 32% 38%, #c3ecf2 38% 50%, #effaf8 50% 63%, #c3ecf2 63%);
+  transform: scaleX(-1);
+  padding: 28px;
+  font-size: clamp(32px, 9vw, 48px);
+  letter-spacing: 3px;
+}
+.dp-3 .dp-keys button, .dp-13 .dp-keys button { font-size: clamp(.85rem, 3.9vw, 1.3rem); padding-inline: 1px; }
+.dp-4 .dp-scene { gap: 3px; background: white; padding: 6px; box-shadow: 0 4px 7px #4825232e; width: min(100%, 360px); }
+.dp-4 .dp-scene button { flex: 1; background: none; min-width: 0; }
+.dp-4 .dp-scene svg { width: 100%; height: auto; overflow: hidden; }
+.dp-4 .dp-held { outline: 4px solid #b94a28; transform: translateY(-6px); }
+.dp-4 .dp-keys button { max-width: none; flex: 0 1 auto; padding: 6px 18px; font-size: 1.1rem; }
+.dp-bell { font-size: 60px; padding: 6px; border-radius: 50%; }
+.dp-6 .dp-scene { flex-direction: column; gap: 5px; }
+.dp-map { width: min(100%, 256px); background: #bcdfbb; cursor: default; }
+.dp-map span { border: 1px dashed #538972; height: clamp(36px, 6.2vh, 54px); }
+.dp-route { font: 900 26px/1 system-ui; color: var(--dp-teal); }
+.dp-strip, .dp-scarf, .dp-legend, .dp-box { display: flex; align-items: center; justify-content: space-evenly; width: 100%; }
+.dp-strip { padding: 15px 0; background: #c2e0dd; border: 6px solid white; box-shadow: 0 4px 7px #4825232e; }
+.dp-7 .dp-keys button { font-size: clamp(26px, 7vw, 36px); gap: 10px; }
+.dp-7 .dp-keys button span { position: relative; border-radius: 12px; background: var(--dp-paper); width: 100%; padding: 6px 0; }
+.dp-7 .dp-keys button span::after { content: ''; position: absolute; bottom: -7px; left: 47%; border: 4px solid transparent; border-top-color: var(--dp-paper); }
+.dp-8 .dp-scene { flex-direction: column; }
+.dp-legend { background: var(--dp-paper); padding: 8px 0; border-radius: 12px; font-size: clamp(18px, 5vw, 26px); }
+.dp-scarf { color: white; background: #953444; border-block: 4px dashed #ffbf78; padding: 14px 0; font-size: clamp(23px, 6.8vw, 35px); }
+.dp-10 .dp-keys { gap: 4px; }
+.dp-10 .dp-keys > button { padding: 0; min-width: 0; font-size: clamp(24px, 6vw, 38px); }
+.dp-11 .dp-scene { background: radial-gradient(circle closest-side, #ffdb8d 98%, transparent); }
+.dp-lock { width: min(58%, 190px); background: #759599; box-shadow: inset 0 0 0 5px #4f767c; border-radius: 16px; padding: 12px; }
+.dp-lock svg { width: 100%; height: auto; }
+.dp-12 .dp-keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 310px; }
+.dp-12 .dp-keys button { max-width: none; }
+.dp-12 .dp-keys svg { max-height: 50px; }
+.dp-box { flex-wrap: wrap; max-width: 245px; padding: 8px; background: #163f50; border: 8px ridge #cc8247; border-radius: 18px; }
+.dp-box span { width: 25%; }
+@media (max-width: 455px) {
+  .dp-3 .dp-keys, .dp-13 .dp-keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .dp-3 .dp-keys button, .dp-13 .dp-keys button { max-width: none; font-size: 1rem; }
+  .dp-3 .dp-keys button:nth-child(3):last-child, .dp-13 .dp-keys button:nth-child(3):last-child { grid-column: span 2; }
+}
+@media (max-height: 700px) {
+  .dp { gap: 10px; padding-block: 8px 12px; }
+  .dp-12 .dp-lock { width: 130px; }
+  .dp-12 .dp-keys svg { max-height: 40px; }
+  .dp .dp-prompt { font-size: .96rem; }
+  .dp-13 .dp-scene svg { height: 105px; }
+}
+@media (max-height: 490px) and (min-width: 500px) {
+  .dp { grid-template-columns: 1fr 1fr; gap: 6px 16px; align-items: center; }
+  .dp .dp-prompt { grid-column: 1 / -1; }
+  .dp-keys { gap: 5px; }
+  .dp-keys button { min-height: 44px; padding: 3px; }
+  .dp-0 .dp-keys, .dp-2 .dp-keys, .dp-8 .dp-keys { flex-wrap: wrap; }
+  .dp-2 .dp-keys .dp-undo, .dp-8 .dp-keys .dp-undo { min-height: 44px; }
+  .dp-3 .dp-keys, .dp-13 .dp-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dp-3 .dp-keys button, .dp-13 .dp-keys button { max-width: none; font-size: 1rem; }
+  .dp-3 .dp-keys button:nth-child(3):last-child, .dp-13 .dp-keys button:nth-child(3):last-child { grid-column: span 2; }
+  .dp-6 .dp-map span { height: 35px; }
+  .dp-10 .dp-strip { border-width: 2px; }
+  .dp-10 .dp-keys { flex-wrap: wrap; }
+  .dp-10 .dp-keys button { min-width: 60px; }
+  .dp-8 .dp-scene { gap: 4px; }
+  .dp-8 .dp-legend { padding-block: 3px; }
+  .dp-8 .dp-slots span { height: 32px; }
+  .dp-slots span { width: clamp(22px, 4vw, 28px); }
+  .dp-scene, .dp-10 .dp-keys button, .dp-scarf { font-size: 24px; }
+  .dp-2 .dp-keys button:not(.dp-undo) { min-height: 65px; }
+}
