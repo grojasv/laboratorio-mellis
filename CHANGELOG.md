@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.48.0] — 2026-12-12
+### Changed
+- The pink and blue twin detectives alternate the first turn in team cases. All 15 puzzles have spoken directions and optional worked examples. The shared suspect notebook reveals one reminder every five seconds of viewing time.
+- Updated the Spanish recordings and service worker cache `laboratorio-mellis-1.48.0`.
+
 ## [1.47.0] — 2026-12-12
 ### Changed
 - **Detective Agency** now takes players to six illustrated places. A case combines one of 36 mysteries, a cast drawn from 20 animals, three to five clues and a choice of 15 minigames. A rolling history keeps consecutive visits varied. Golden cases open a passage to a second location.

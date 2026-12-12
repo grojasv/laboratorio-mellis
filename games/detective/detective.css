@@ -132,3 +132,25 @@ main svg, main img { display: block; width: 100%; }
   #mellis-rule .out-twins { width: 46%; }
   .lobby .row:last-child { color: var(--text); }
 }
+.twin { display: inline-block; vertical-align: middle; width: 30px; }
+.twin .arm-o, .twin .arm { fill: none; stroke: #342535; stroke-width: 20; }
+.twin .arm { stroke: white; stroke-width: 14; }
+.handoff .twin { width: min(35vw, 22dvh); }
+#team { padding: 0; white-space: nowrap; }
+#team[aria-pressed=false] .twin:last-child { opacity: .46; }
+#status:has(#active:not([hidden])) { gap: 4px; padding-inline: 5px; }
+#status:has(#active:not([hidden])) button { padding-inline: 6px; font-size: min(.97rem, 4vw); }
+.covered { padding: 8px; border: 2px dashed #cda772; border-radius: 12px; background: #ffe4ad; }
+.covered b { font-variant-numeric: tabular-nums; }
+.board h2 { font-size: clamp(1rem, 4vw, 1.4rem); }
+@media (orientation:landscape) and (max-height:520px) {
+  .handoff .twin { width: 17dvh; }
+  .covered { padding: 4px; }
+}
+.practice { display: flex; gap: 8px; font-size: clamp(24px, 6vw, 36px); }
+.practice span { background: white; border-radius: 12px; padding: 8px; }
+.practice span:nth-child(2) { background: #a4e4cc; }
+@media (orientation:landscape) and (max-height:520px) {
+  .practice { font-size: 22px; }
+  .boardExample .paper p { font-size: 1rem; }
+}

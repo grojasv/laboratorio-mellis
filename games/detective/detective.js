@@ -46,6 +46,7 @@
   if (!Array.isArray(album)) album = [];
   if (!(suitAt[outfit] <= solved)) outfit = 0;
   let level = 1, team = false, game, screen, dispose, round;
+  let starter = load('nextStarter', 1) === 2 ? 2 : 1;
   const paintOwl = () => { $('owl').innerHTML = art.owl(outfit); };
   function render(fn, ...args) {
     if (dispose) dispose();
@@ -58,6 +59,9 @@
     $('view').replaceChildren();
     $('title').textContent = labels.agency();
     if (game) {
+      const active = fn === reveal ? turn(game.found.indexOf(args[0])) : turn();
+      $('active').hidden = !team || fn === handoff || complete() && fn !== reveal;
+      $('active').innerHTML = $('active').hidden ? '' : twin(active);
       $('book').textContent = '📓 ' + game.found.length + '/' + game.clues.length;
       $('book').hidden = team && !complete();
       $('back').textContent = '← ' + labels.back();
@@ -68,7 +72,7 @@
     window.scrollTo(0, 0);
   }
   function lobby() {
-    const greeting = L('On investiguem avui?', '¿Dónde investigamos hoy?', 'Where shall we investigate?');
+    const greeting = L('Tria un lloc per investigar.', 'Elige un lugar para investigar.', 'Pick a place to investigate.');
     $('owl-lobby-say').textContent = greeting;
     on('owl-lobby-say', () => say(greeting));
     on('owl', () => say(greeting));
@@ -77,7 +81,7 @@
     $('view').innerHTML = `
       <div class="settings">
         ${levels.map((text, i) => `<button class="difficulty" data-id="${i+1}" aria-pressed="${level===i+1}">${text}</button>`).join('')}
-        <button id="team" aria-pressed="${team}" aria-label="${L('Dues jugadores','Dos jugadoras','Two players')}">${team?'👭 2':'👤 ⇄ 👭'}</button>
+        <button id="team" aria-pressed="${team}" aria-label="${L('Dues jugadores','Dos jugadoras','Two players')}">${twin(1)}${twin(2)}</button>
       </div>
       <div class="places">${C.locations.map(p => `<button class="place" data-id="${p.id}"><img src="${image(p.id)}" alt=""><span>${t(p.name)}</span></button>`).join('')}</div>
       <div class="row launch">${btn('random', '🎲 ' + labels.newCase())}</div>
@@ -91,6 +95,7 @@
     on('random', () => start());
     on('office', () => render(office));
     on('gallery', () => render(gallery));
+    say(greeting);
   }
   function home() { game = null; render(lobby); }
   function start(destination) {
@@ -99,34 +104,42 @@
     const golden = solved > 0 && ((solved + 1) % 5 === 0 || Math.random() < .09);
     const second = golden ? pick(C.locations.filter(p => p.id !== mystery.location)).id : null;
     const [bonus, spare] = shuffle(puzzles.icons.map((_, i) => i).filter(i => !mystery.clues.some(c => c.puzzle === i)));
-    game = { ...mystery, golden, second, bonus, spare, notebook: 0, locationNow: mystery.location, crossed: false,
+    game = { ...mystery, golden, second, bonus, spare, starter, shown: 0, remaining: 5000, locationNow: mystery.location, crossed: false,
       found: [], crossedOut: new Set(), pins: shuffle([...spots[mystery.location]]) };
+    if (team) {
+      starter = 3 - starter;
+      save('nextStarter', starter);
+    }
     round = M.round({ heartsEl: $('hearts'), onOut: () => start() });
     round.start();
     render(team ? handoff : scene);
-    if (!team) say(t(game.title));
   }
   const complete = () => game.found.length === game.clues.length;
-  const turn = () => 1 + game.found.length % 2;
-  const player = n => (n === 1 ? '🦊 ' : '🐼 ') + labels.detective() + ' ' + n;
+  const turn = (index = game.found.length) => 1 + (game.starter - 1 + index) % 2;
+  const player = n => labels.detective() + ' ' + n;
+  const twin = n => `<span class="twin" role="img" aria-label="${player(n)}" data-twin="${n}">${art.twin(n)}</span>`;
   function handoff() {
-    $('view').innerHTML = `<div class="paper"><div class="hero-icon">${turn()===1?'🦊':'🐼'}</div>
-      <h2>${player(turn())}</h2><p>${L('Mira la teva pista i recorda-la!', '¡Mira tu pista y recuérdala!', 'Look at your clue and remember it!')}</p>
+    const action = L('Troba una pista i recorda-la!', '¡Encuentra una pista y recuérdala!', 'Find a clue and remember it!');
+    $('view').innerHTML = `<div class="paper">${twin(turn())}
+      <h2>${player(turn())}</h2><p>${action}</p>
       ${btn('pass', labels.next() + ' →')}</div>`;
-    on('pass', () => render(scene));
+    on('pass', () => render(passageDue() ? tunnel : scene));
     on('back', () => render(leave, screen));
-    say($('view').innerText);
+    say(player(turn()) + '. ' + action);
   }
   function leave(resume) {
     $('book').hidden = true;
     $('view').innerHTML = `<div class="paper"><h2>${L('Deixem el cas?', '¿Dejamos el caso?', 'Leave this case?')}</h2>
       <div class="row">${btn('resume', labels.next())}${btn('quit','🏠 '+labels.back(),'soft')}</div></div>`;
     on('back', resume); on('resume', resume); on('quit', home);
+    say($('view').querySelector('h2').textContent);
   }
   function scene() {
     on('back', () => render(leave, screen));
     const { locationNow, found, pins, clues, golden } = game;
     const place = placeName(locationNow);
+    const action = complete() ? L('Toca els sospitosos.', 'Toca a los sospechosos.', 'Tap Suspects.') :
+      L('Toca una pista!', '¡Toca una pista!', 'Tap a clue!');
     $('view').innerHTML = `
       <div class="scene-head"><small>${team ? player(turn()) : golden ? '🌟 '+labels.golden() : place}</small>
         <button id="question">${game.item} ${t(game.title)} 🔊</button></div>
@@ -138,9 +151,11 @@
           return `<button class="pin${done?' found':''}" data-id="${i}" style="left:${x}%;top:${y}%" aria-label="${labels.clue()} ${i+1}">${done?'✓':puzzles.icons[c.puzzle]}</button>`;
         }).join('')}
       </div>
-      <div class="row foot"><span>${complete()?labels.compare():L('Toca una pista!', '¡Toca una pista!', 'Tap a clue!')}</span>
+      <div class="row foot"><span>${action}</span>
       ${!team || complete()?btn('suspects', labels.suspects()+' →'):place}</div>`;
-    on('question', () => say(t(game.title)));
+    const read = () => say(t(game.title) + ' ' + action);
+    on('question', read);
+    if (found.length) say(action); else read();
     if ($('suspects')) on('suspects', () => render(board));
     each('pin', id => render(found.includes(+id) ? reveal : puzzle, +id));
   }
@@ -167,27 +182,29 @@
           game.crossed = true;
           game.locationNow = game.second;
           game.pins = shuffle([...spots[game.second]]);
-          render(team ? handoff : scene);
+          render(scene);
         } else {
           game.found.push(i);
+          if (complete()) { game.shown = 0; game.remaining = 5000; }
           render(reveal, i);
         }
       },
     });
   }
+  const passageDue = () => game.golden && !game.crossed && game.found.length >= 2;
   function reveal(i) {
     const c = game.clues[i];
     $('book').hidden = true;
     const next = () => {
       if (complete()) render(board);
-      else if (game.golden && !game.crossed && game.found.length >= 2) render(tunnel);
-      else render(team ? handoff : scene);
+      else render(team ? handoff : passageDue() ? tunnel : scene);
     };
     on('back', next);
-    $('view').innerHTML = `<div class="paper"><small>${team?player(1+game.found.indexOf(i)%2):labels.clue()+' '+(game.found.indexOf(i)+1)}</small>
+    $('view').innerHTML = `<div class="paper"><small>${team?player(turn(game.found.indexOf(i))):labels.clue()+' '+(game.found.indexOf(i)+1)}</small>
       <div class="hero-icon">${c.icon}</div><h2>${t(c.text)}</h2>
       <div class="row">${btn('listen','🔊','soft')}${btn('next', (complete() ? team ? labels.compare() : labels.suspects() : team ? labels.pass() : labels.next())+' →')}</div></div>`;
-    on('listen', () => say(t(c.text))); on('next', next); say(t(c.text));
+    const remember = () => say(L('Recorda aquesta pista.', 'Recuerda esta pista.', 'Remember this clue.') + ' ' + t(c.text));
+    on('listen', remember); on('next', next); remember();
   }
   function tunnel() {
     $('book').hidden = true;
@@ -196,24 +213,81 @@
       <img class="destination" src="${image(game.second)}" alt="">
       ${btn('unlock', '🔑 '+placeName(game.second)+' →')}</div>`;
     on('unlock', () => render(puzzle, -1));
-    say(labels.tunnel()+' '+placeName(game.second));
+    say(L('Toca la clau per obrir el passadís.', 'Toca la llave para abrir el pasadizo.', 'Tap the key to open the passage.'));
+  }
+  // Only time spent looking at the lineup counts. Asking a suspect a question,
+  // changing languages or putting the phone away preserves the current countdown.
+  function reminders(state) {
+    const notes = $('view').querySelector('.notes');
+    let timer, since;
+    function paint() {
+      notes.innerHTML = state.found.map((i, n) => {
+        const c = state.clues[i];
+        if (n < state.shown) return `<button class="note" data-id="${i}">${c.icon} ${t(c.text)}</button>`;
+        return `<span class="covered">${n === state.shown ? '⏳ <b id="seconds"></b>' : '🔒'}</span>`;
+      }).join('');
+      each('note', i => say(t(state.clues[i].text)));
+    }
+    function pause() {
+      clearTimeout(timer);
+      if (since != null) state.remaining = Math.max(0, state.remaining - (performance.now() - since));
+      since = null;
+    }
+    function tick() {
+      pause();
+      if (document.hidden || state.shown >= state.found.length) return;
+      if (state.remaining <= 0) {
+        state.shown++;
+        state.remaining = 5000;
+        paint();
+        if (state.shown === state.found.length) return;
+      }
+      $('seconds').textContent = Math.ceil(state.remaining / 1000);
+      since = performance.now();
+      timer = setTimeout(tick, state.remaining % 1000 || 1000);
+    }
+    paint();
+    tick();
+    document.addEventListener('visibilitychange', tick);
+    dispose = () => { pause(); document.removeEventListener('visibilitychange', tick); };
   }
   function board() {
-    const { people, clues, found, crossedOut } = game;
-    const prompt = complete() ? team ? labels.compare() : L('Qui encaixa?', '¿Quién encaja?', 'Who fits?') : labels.suspects();
-    $('book').hidden = true;
+    const { people, crossedOut } = game;
+    const prompt = complete() ? L('Toca qui encaixa amb totes les pistes.', 'Toca a quien encaja con todas las pistas.', 'Tap the suspect who fits every clue.') :
+      L('Toca algú per investigar.', 'Toca a alguien para investigar.', 'Tap a suspect to investigate.');
+    $('book').hidden = false;
+    $('book').textContent = '💡 ' + L('Mostra-m’ho', 'Muéstrame', 'Show me');
+    on('book', () => render(boardExample));
     $('view').innerHTML = `
       <div class="paper"><h2>${prompt}</h2>
-      <div class="notes">${team?btn('swap',game.notebook?'🐼 → 🦊':'🦊 → 🐼','soft'):''}
-      ${found.map((i,n) => `<button class="note" data-id="${i}" ${team && n%2!==game.notebook?'hidden':''}>${team?(n%2?'🐼':'🦊'):''}${clues[i].icon} ${t(clues[i].text)}</button>`).join('')}</div>
       <div class="lineup ${people.length > 4 ? 'many':''}">${people.map((p,i) =>
         `<button class="person${crossedOut.has(i)?' out':''}" data-id="${i}" aria-label="${p.name}, ${[0,1,2,3,4].map(b=>t(C.feature(p.look,b).text)).join(', ')}">${art.face(p.id,p.look)}${p.name}</button>`).join('')}</div>
+      <div class="notes"></div>
       ${complete()?'':btn('search','🔍 '+labels.next())}</div>`;
     if ($('search')) on('search', () => render(scene));
-    if ($('swap')) on('swap', () => { game.notebook = 1 - game.notebook; render(board); });
-    each('note', i => say(t(clues[i].text)));
+    reminders(game);
     each('person', i => render(talk, +i));
-    if (complete()) say(prompt);
+    say(prompt);
+  }
+  function boardExample() {
+    $('book').hidden = true;
+    const example = L('Busco botes i paraigua. Només el pollet té totes dues coses!',
+      'Busco botas y paraguas. ¡Solo el pollito tiene las dos cosas!',
+      'I need boots and an umbrella. Only the chick has both!');
+    $('view').innerHTML = `<div class="paper">
+      <strong>${L('Exemple', 'Ejemplo', 'Example')} · 👢 + ☂️</strong>
+      <div class="practice"><span>🐧<br>👢 🎒</span><span>🐥<br>👢 ☂️</span><span>🐬<br>👟 ☂️</span></div>
+      <p>${example}</p>
+      <div class="row">${btn('replay', '↻ '+L('Repeteix','Repetir','Replay'),'soft')}${btn('try', L('Em toca!', '¡Mi turno!', 'My turn!'))}</div></div>`;
+    const replay = () => {
+      if (!M.calm) $('view').querySelector('.practice span:nth-child(2)').animate(
+        [{ background: 'white' }, { background: '#a4e4cc' }], { delay: 1200, duration: 300, fill: 'backwards' });
+      say(example);
+    };
+    on('back', () => render(board));
+    on('try', () => render(board));
+    on('replay', replay);
+    replay();
   }
   function talk(i) {
     const p = game.people[i], crossed = game.crossedOut.has(i);
@@ -226,7 +300,8 @@
     $('cross').setAttribute('aria-label', crossed ? L('Recupera','Recuperar','Restore') : L('Descarta','Descartar','Rule out'));
     on('portrait', () => say(t(p.line)));
     on('cross', () => { if (crossed) game.crossedOut.delete(i); else game.crossedOut.add(i); render(board); });
-    say(t(p.line));
+    say(complete() ? L('Si encaixa, toca la lupa.', 'Si encaja, toca la lupa.', 'If they match, tap the magnifying glass.') :
+      L('Toca la creu per descartar.', 'Toca la cruz para descartar.', 'Tap the cross to rule them out.'));
     if (!complete()) return;
     on('accuse', async () => {
       if (round.busy || game.closed) return;
@@ -282,6 +357,7 @@
     });
     each('suit', id => { outfit = +id; save('outfit',outfit); render(office); });
     on('return', home);
+    say(L('Tria la decoració i el vestit.', 'Elige la decoración y el traje.', 'Pick decorations and an outfit.'));
   }
   function gallery() {
     const page = album.map((entry,i) => {
@@ -295,6 +371,7 @@
       <div class="archive">${page}</div>${page?'':'<p>'+L('Resol un cas per començar!', '¡Resuelve un caso para empezar!', 'Solve a case to start!')+'</p>'}`;
     each('memory', i => render(memory, +i));
     on('return', home);
+    say(album.some(entry => entry?.id) ? L('Toca una foto per recordar el cas.', 'Toca una foto para recordar el caso.', 'Tap a photo to revisit a case.') : L('Resol un cas per començar!', '¡Resuelve un caso para empezar!', 'Solve a case to start!'));
   }
   function memory(i) {
     const entry = album[i], mystery = C.stories.find(s=>s.id===entry.id);

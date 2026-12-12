@@ -89,13 +89,16 @@ async function solve(page, team) {
         await tap(page, '#resume');
       }
       await tap(page, '#pass');
+      assert.equal(await page.locator('#active .twin').getAttribute('data-twin'), String(1 + i % 2));
       assert.equal(await page.locator('#suspects, .pin.found').count(), 0, 'keep clues private');
     }
     assert.equal(await page.locator(pins).count(), round.clues.length - i);
     const clue = round.clues[Number(await page.locator(pins).first().getAttribute('data-id'))];
     await tap(page, pins);
+    if (team) assert.equal(await page.locator('#active .twin').getAttribute('data-twin'), String(1 + i % 2));
     puzzles.push(await page.locator('#hit').evaluate(el => Number(el.parentElement.dataset.puzzle)));
     await tap(page, '#hit');
+    if (team) assert.equal(await page.locator('#active .twin').getAttribute('data-twin'), String(1 + i % 2));
     assert.equal(await page.locator('#view h2').textContent(), clue.text[await page.evaluate(() => Mellis.lang)]);
     await tap(page, '#next');
     if (i === 1 && before === 4) {
@@ -112,12 +115,22 @@ async function solve(page, team) {
   assert.deepEqual(puzzles.sort(), round.clues.map(c => c.puzzle).sort());
   await fits(page, '.person[data-id]');
   assert.equal(await page.locator('.person[data-id]').count(), round.people.length);
-  assert.equal(await page.locator('.note').count(), round.clues.length);
-  if (team) {
-    const visible = () => page.locator('.note:visible').evaluateAll(notes => notes.map(note => Number(note.dataset.id)));
-    assert.deepEqual(await visible(), [0, 2, 4]);
-    await tap(page, '#swap');
-    assert.deepEqual(await visible(), [1, 3]);
+  assert.equal(await page.locator('.note, #swap').count(), 0);
+  assert.equal(await page.locator('.covered').count(), round.clues.length);
+  if (!before) {
+    await tap(page, '#book');
+    await tap(page, '#replay');
+    await tap(page, '#try');
+    await page.waitForTimeout(3000);
+    assert.equal(await page.locator('.note').count(), 0);
+    await page.locator('.note').first().waitFor();
+    assert.equal(await page.locator('.note').count(), 1);
+    await tap(page, '.person[data-id="0"]');
+    await page.waitForTimeout(5200);
+    await tap(page, '#back');
+    assert.equal(await page.locator('.note').count(), 1);
+    await page.locator('.note').nth(1).waitFor({ timeout: 6000 });
+    assert.deepEqual(await page.locator('.note').evaluateAll(ns => ns.map(n => n.dataset.id)), ['0','1']);
   }
   await tap(page, '.person[data-id="' + round.answer + '"]');
   await tap(page, '#accuse');
@@ -179,6 +192,11 @@ async function solo(page) {
   await tap(page, '#random');
   await tap(page, '.pin[data-id="0"]');
   await fits(page, '.dp-keys button');
+  const puzzle = await page.locator('.dp-scene').innerHTML();
+  await tap(page, '.dp-help');
+  await tap(page, '.dp-demo button:first-of-type');
+  await tap(page, '.dp-demo button:last-of-type');
+  assert.equal(await page.locator('.dp-scene').innerHTML(), puzzle);
   const total = Number((await page.locator('.dp-prompt').textContent()).match(/\d+/)[0]);
   const missing = total - await page.locator('.dp-box span').count();
   await page.locator('.dp-keys').getByRole('button', { name: String(missing), exact: true }).tap();
@@ -196,6 +214,7 @@ async function pair(page) {
   await tap(page, '#again');
   assert.notEqual((await current(page)).id, first.id);
   await fits(page, '#pass');
+  assert.equal(await page.locator('.handoff .twin').getAttribute('data-twin'), '2');
 }
 
 async function golden(page) {

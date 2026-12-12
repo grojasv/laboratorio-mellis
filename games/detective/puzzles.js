@@ -16,12 +16,56 @@
     return range(count).map(i => start + i);
   };
 
+  // Worked examples use their own objects. Keep the sample clock off the answer buttons.
+  function example(id, keys) {
+    const word = L('MAR', 'MAR', 'SEA');
+    const mirror = '<span style="display:inline-block;transform:scaleX(-1)">' + word + '</span>';
+    return [
+      ['🔦　🪙 🍄 🪙', '🪙 🪙 → 2', L('Amb la llum trobo dues monedes. Toco el dos.', 'Con la luz encuentro dos monedas. Toco el dos.', 'I find two coins with the light. I tap two.')],
+      ['◎　　◉　◎', '◎ = ◎', L('Busco el mateix centre buit.', 'Busco el mismo centro vacío.', 'I match the empty centres.')],
+      ['▶　🟠　🟣', '👆 🟠 → 🟣', L('Primer sona el taronja i després el lila. Repeteixo aquest ordre.', 'Primero suena el naranja y después el morado. Repito ese orden.', 'Orange plays first, then purple. I tap them in that order.')],
+      [mirror, word, L('El mirall gira les lletres. Hi diu mar.', 'El espejo gira las letras. Dice mar.', 'The mirror flips the letters. It says sea.')],
+      ['🌳　🚂　🛤️', '🚂　🌳　🛤️', L('Toco l’arbre i el tren per intercanviar-los.', 'Toco el árbol y el tren para intercambiarlos.', 'I tap the tree and the train to swap them.')],
+      ['▶　🥁 🥁 🥁', '👆 3', L('Sento tres cops. Toco el tres.', 'Oigo tres golpes. Toco el tres.', 'I hear three beats. I tap three.')],
+      ['🐾　🌷　⚽', '→ →　⚽', L('Faig dos passos a la dreta i arribo a la pilota.', 'Doy dos pasos a la derecha y llego al balón.', 'Two steps right take me to the ball.')],
+      ['📷　🍐 🍇', '🐥 💬 🍋', L('La llimona no surt a la foto. Trio el pollet que l’ha vist.', 'El limón no sale en la foto. Elijo al pollito que lo ha visto.', 'There’s no lemon in the photo. I pick the chick who saw one.')],
+      ['🍎 = 5　🍐 = 6', '🍐 🍎 → 6 5', L('Pera i poma. Toco sis i després cinc.', 'Pera y manzana. Toco seis y después cinco.', 'Pear then apple. I tap six, then five.')],
+      ['🍉 🍋 🍉 ❓', '🍉 🍋 🍉 🍋', L('Després de la síndria sempre ve la llimona.', 'Después de la sandía siempre viene el limón.', 'Lemon always comes after watermelon.')],
+      ['🚗 🚙 🚗', '🚗 🚜 🚗', L('Al mig ara hi ha un tractor. El toco.', 'En el centro ahora hay un tractor. Lo toco.', 'The middle car became a tractor. I tap the tractor.')],
+      ['<span style="filter:brightness(0)">🦒</span>', '🦒', L('El coll llarg em diu que és una girafa.', 'El cuello largo me dice que es una jirafa.', 'The long neck tells me it’s a giraffe.')],
+      ['🔒　▃ ▇ ▃', '🗝️　▃ ▇ ▃', L('La dent més llarga va al mig.', 'El diente más largo va en el centro.', 'The tallest tooth goes in the middle.')],
+      [...keys.children].some(b => b.textContent === '5:00')
+        ? ['🕙', '10:00', L('L’agulla curta apunta al deu i la llarga al dotze. Són les deu.', 'La aguja corta apunta al diez y la larga al doce. Son las diez.', 'The short hand points to ten and the long hand to twelve. It’s ten o’clock.')]
+        : ['🕔', '5:00', L('L’agulla curta apunta al cinc i la llarga al dotze. Són les cinc.', 'La aguja corta apunta al cinco y la larga al doce. Son las cinco.', 'The short hand points to five and the long hand to twelve. It’s five o’clock.')],
+      ['🍒 🍒 🍒 🍒', '🍒 🍒 → 4 − 2 = 2', L('De quatre cireres en queden dues. En falten dues.', 'De cuatro cerezas quedan dos. Faltan dos.', 'Four cherries, two left. Two are missing.')],
+    ][id];
+  }
+
   function mount(el, { id, level = 1, wrong, win }) {
     const root = document.createElement('div');
     root.className = 'dp dp-' + id;
     root.innerHTML = '<button type="button" class="dp-prompt"></button><div class="dp-scene"></div><div class="dp-keys"></div>';
     el.replaceChildren(root);
     const [prompt, scene, keys] = root.children;
+    const demo = document.createElement('dialog');
+    demo.className = 'dp-demo';
+    const show = button(root, '💡 ' + L('Mostra-m’ho', 'Muéstrame', 'Show me'), () => {
+      const [before, after, line] = example(id, keys);
+      demo.innerHTML = `<strong>${L('Exemple', 'Ejemplo', 'Example')}</strong>
+        <div class="sample">${before}</div><div class="result">${after}</div><p>${line}</p>`;
+      const replay = () => {
+        const result = demo.querySelector('.result');
+        if (!M.calm) result.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1 }], { delay: 800, duration: 350, fill: 'backwards' });
+        say(line);
+      };
+      button(demo, '↻ ' + L('Repeteix', 'Repetir', 'Replay'), replay);
+      button(demo, L('Em toca!', '¡Mi turno!', 'My turn!'), () => demo.close());
+      demo.showModal();
+      replay();
+    });
+    show.className = 'dp-help';
+    root.append(demo);
+    demo.onclose = () => { if (!closed) { M.hush(); show.focus(); } };
     const timers = new Set();
     let closed = false, busy = false, playing = false, audio;
     function later(fn, ms) {
@@ -33,6 +77,7 @@
     }
     function cleanup() {
       closed = true;
+      if (demo.open) demo.close();
       timers.forEach(clearTimeout);
       if (audio) audio.close();
       root.remove();
@@ -134,7 +179,7 @@
     }
 
     function fingerprints() {
-      ask(L('Quina empremta és igual?', '¿Qué huella es igual?', 'Which fingerprint matches?'));
+      ask(L('Toca l’empremta igual.', 'Toca la huella idéntica.', 'Tap the matching fingerprint.'));
       const marks = ['M8 21L29 37', 'M31 49L52 29', 'M30 9V30', 'M10 45H40', 'M42 12L27 27'];
       // Broken ridges, plus a short gap crossing them in a different place on each print.
       const print = i => svg('0 0 60 70', '<g fill="none" stroke="#284656" stroke-width="2.7" stroke-linecap="round">' +
@@ -178,7 +223,7 @@
     }
 
     function melody() {
-      ask(L('Escolta i repeteix la melodia.', 'Escucha y repite la melodía.', 'Listen and play the tune back.'));
+      ask(L('Prem el triangle i repeteix les notes en ordre.', 'Pulsa el triángulo y repite las notas en orden.', 'Press play and repeat the notes in order.'));
       const notes = range(count).map(i => i + 1);
       const tune = range(level + 2).map(() => pick(notes));
       function note(value) {
@@ -200,7 +245,7 @@
     }
 
     function mirror() {
-      ask(L('Llegeix la nota del mirall.', 'Lee la nota del espejo.', 'Read the mirror note.'));
+      ask(L('Toca la paraula que veus al mirall.', 'Toca la palabra que ves en el espejo.', 'Tap the word shown in the mirror.'));
       const words = M.t({
         ca: [['SOL', 'SAL', 'GOL', 'GEL'], ['GAT', 'GOS', 'GOT', 'GAS'], ['PALA', 'PILA', 'POMA', 'POTA'], ['CASA', 'CARA', 'CAMA', 'CAPA'], ['MALA', 'MOLA', 'MULA', 'MIRA']],
         es: [['SOL', 'SAL', 'GOL', 'GEL'], ['PAN', 'PAZ', 'PAR', 'PEZ'], ['CASA', 'CAMA', 'CARA', 'CAPA'], ['LOBO', 'LORO', 'LODO', 'LOMO'], ['PALA', 'PILA', 'PELO', 'PATO']],
@@ -249,7 +294,7 @@
     }
 
     function bells() {
-      ask(L('Quants cops sona la campana?', '¿Cuántas veces suena la campana?', 'How many times does the bell ring?'));
+      ask(L('Prem el triangle i compta els tocs de campana.', 'Pulsa el triángulo y cuenta las campanadas.', 'Press play and count the rings.'));
       const n = pick(range(2 + level)) + level + 1;
       scene.innerHTML = '<div class="dp-bell">🔔</div>';
       choices(list(n, count), n);
@@ -257,7 +302,7 @@
     }
 
     function tracks() {
-      ask(L('Surt de les petjades. On arribes?', 'Sal de las huellas. ¿Adónde llegas?', 'Start at the paw prints. Where do you end up?'));
+      ask(L('Des de les petjades, segueix les fletxes i toca on arribes.', 'Desde las huellas, sigue las flechas y toca adónde llegas.', 'Follow the arrows from the paw prints. Tap where you land.'));
       const map = sample(objects, 12);
       let pos = pick(range(map.length));
       map[pos] = '🐾';
@@ -280,7 +325,7 @@
     }
 
     function witnesses() {
-      ask(L('Qui diu que ha vist una cosa que no surt a la foto?', '¿Quién vio algo que no sale en la foto?', 'Who saw something missing from the photo?'));
+      ask(L('Toca qui ha vist una cosa que falta a la foto.', 'Toca a quien vio algo que falta en la foto.', 'Tap whoever saw something missing from the photo.'));
       const [absent, ...photo] = sample(objects, count + level);
       const animals = sample(['🦊', '🐰', '🐯', '🐨', '🐹', '🐸'], count);
       const claims = shuffle([absent, ...sample(photo, count - 1)]);
@@ -289,7 +334,7 @@
     }
 
     function cipher() {
-      ask(L('Desxifra el codi de la caixa forta.', 'Descifra el código de la caja fuerte.', 'Crack the safe code.'));
+      ask(L('Canvia els dibuixos per números i toca’ls en ordre.', 'Cambia los dibujos por números y tócalos en orden.', 'Match each picture to a number. Tap the numbers in order.'));
       const digits = shuffle(range(count).map(i => i + 1));
       const signs = sample(['☀️', '🌙', '⭐', '☁️', '🌈', '⚡'], count);
       const code = range(level + 1).map(() => pick(digits));
@@ -299,7 +344,7 @@
     }
 
     function pattern() {
-      ask(L('Quin dibuix falta a la bufanda?', '¿Qué dibujo falta en la bufanda?', 'Which shape is missing from the scarf?'));
+      ask(L('Toca el dibuix que falta a la bufanda.', 'Toca el dibujo que falta en la bufanda.', 'Tap the missing shape on the scarf.'));
       const shapes = sample(['🌸', '🍀', '🌟', '🍒', '💙', '🦋'], count);
       const [a, b, c] = shapes;
       const unit = level === 1 ? [a, b] : level === 2 ? pick([[a, b, c], [a, a, b]]) : pick([[a, b, c, b], [a, b, a, c]]);
@@ -322,7 +367,7 @@
     }
 
     function shadow() {
-      ask(L('De qui és aquesta ombra?', '¿De quién es esta sombra?', 'Whose shadow is this?'));
+      ask(L('Toca l’animal que fa aquesta ombra.', 'Toca el animal que hace esta sombra.', 'Tap the animal that matches the shadow.'));
       // Solid SVG profiles stay legible on systems with monochrome emoji.
       const animals = ['🐰', '🐱', '🐻', '🐘', '🐭'];
       const heads = [
@@ -339,7 +384,7 @@
     }
 
     function keysFit() {
-      ask(L('Quina clau encaixa al pany?', '¿Qué llave encaja en la cerradura?', 'Which key fits the lock?'));
+      ask(L('Toca la clau que encaixa al pany.', 'Toca la llave que encaja en la cerradura.', 'Tap the key that fits the lock.'));
       const teeth = level + 2;
       const variants = sample(range(2 ** teeth - 2).map(i => i + 1), count);
       const answer = pick(variants);
@@ -355,7 +400,7 @@
     }
 
     function clock() {
-      ask(L('A quina hora va passar?', '¿A qué hora pasó?', 'When did it happen?'));
+      ask(L('Toca l’hora que marca el rellotge.', 'Toca la hora que marca el reloj.', 'Tap the time shown on the clock.'));
       const hour = pick(range(12)) + 1;
       const min = pick([[0], [0, 30], [0, 15, 30, 45]][level - 1]);
       const hand = (angle, length, width, color) => '<path transform="rotate(' + angle +

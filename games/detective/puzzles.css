@@ -157,3 +157,27 @@
   .dp-scene, .dp-10 .dp-keys button, .dp-scarf { font-size: 24px; }
   .dp-2 .dp-keys button:not(.dp-undo) { min-height: 65px; }
 }
+.dp .dp-help, .dp-demo button {
+  padding: 6px 12px; border-radius: 14px; color: white; background: var(--dp-teal);
+}
+.dp .dp-help { grid-column: 1 / -1; }
+.dp-demo {
+  background: var(--dp-paper); color: var(--dp-ink); border: 3px solid var(--dp-teal);
+  width: min(92vw, 405px); max-height: 92dvh; padding: 16px; border-radius: 22px;
+  overflow-y: auto; text-align: center;
+}
+.dp-demo::backdrop { background: #0e2332c9; }
+.dp-demo .sample, .dp-demo .result { margin-top: 10px; font-size: clamp(22px,6.6vw,32px); padding: 10px 0; }
+.dp-demo .result { border-radius: 15px; background: #d3efdb; }
+.dp-demo p { text-wrap: balance; }
+.dp-demo button { margin: 3px; }
+.dp-demo button:last-child { background: var(--dp-gold); color: var(--dp-ink); }
+@media (max-height: 490px) and (min-width:500px) {
+  .dp { padding-block: 4px 8px; gap: 5px 10px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .dp .dp-prompt { padding-right: 120px; }
+  .dp .dp-help { grid-row: 1; grid-column: 1 / -1; justify-self: end; padding-inline: 6px; font-size: .85rem; }
+  .dp .dp-prompt { grid-row: 1; }
+  .dp-demo { padding: 8px; }
+  .dp-demo .sample, .dp-demo .result { margin-top: 4px; padding: 5px 0; }
+  .dp-demo p { margin: 8px 0; }
+}

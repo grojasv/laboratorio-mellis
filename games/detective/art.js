@@ -359,5 +359,25 @@
       desk() + item(0) + item(1) + item(4) + item(5));
   }
 
-  window.DArt = { face, owl, office };
+  // Reuse the lab's own faces, bows and goggles. Dress only these local copies.
+  const twins = [];
+  function twin(n) {
+    if (twins[n]) return twins[n];
+    const sheet = document.createElement('template');
+    sheet.innerHTML = window.Mellis.mascotsSVG('wave');
+    const kid = sheet.content.querySelectorAll('.kid')[n - 1];
+    kid.querySelectorAll('.flask,.wave').forEach(el => el.remove());
+    const color = n === 1 ? '#ef5495' : '#3284dd';
+    const light = n === 1 ? '#ffc5de' : '#a9e3ff';
+    const portrait = kid.innerHTML.replaceAll('#9b5de5', color).replaceAll('#d4b8ff', light);
+    const cap = path('M17 37Q21 5 60 5Q99 5 103 37Z',color,3) +
+      line('M46 8Q34 17 35 33M74 8Q86 17 85 33',light,4) +
+      dot(60,6,4,light,2) + path('M12 38Q60 25 108 38L99 45Q60 36 21 45Z',light,3);
+    const lens = line('M96 123L114 148',ink,10) + line('M96 123L114 148',honey,5) +
+      dot(87,109,20,'#bdf3ff99',4) + line('M74 107Q76 98 84 97',white,4);
+    const scarf = path('M39 108Q60 118 81 108L84 119L74 123L84 143L71 147L62 124Q48 124 36 119Z',color,3);
+    twins[n] = svg('120 158', group('translate('+(60-Number(kid.dataset.x))+' -18)',portrait) + cap + scarf + lens);
+    return twins[n];
+  }
+  window.DArt = { face, owl, office, twin };
 })();

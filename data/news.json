@@ -1,5 +1,21 @@
 [
   {
+    "id": 51,
+    "version": "1.48.0",
+    "date": "2026-12-12",
+    "emoji": "🕵️",
+    "title": {
+      "ca": "Les bessones detectives!",
+      "es": "¡Las gemelas detectives!",
+      "en": "Twin detectives!"
+    },
+    "text": {
+      "ca": "Mira exemples i recorda les pistes abans que apareguin!",
+      "es": "¡Mira ejemplos y recuerda las pistas antes de que aparezcan!",
+      "en": "Try examples and remember clues before they appear!"
+    }
+  },
+  {
     "id": 50,
     "version": "1.47.0",
     "date": "2026-12-12",
