@@ -166,7 +166,8 @@ for (const phone of PHONES) {
     await clearOfInsets(page, phone.insets, 'What\'s new', '#news-pop');
     await page.locator('#news-ok').tap();
     const paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('#shelves a.game')].map((a) => a.getAttribute('href')))]);
-    assert.equal(paths.length, 17, '13 games and 4 lessons on the shelves');
+    const catalogue = await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].map(g => g.path));
+    assert.deepEqual(paths.sort(), catalogue.sort(), 'every game and lesson on the shelves');
     for (const path of paths) {
       const card = page.locator(`#shelves a.game[href="${path}"]`).last();
       await card.scrollIntoViewIfNeeded();

@@ -1,5 +1,19 @@
 [
   {
+    "id": 52,
+    "version": "1.49.0",
+    "date": "2026-12-18",
+    "type": "game",
+    "game": "pop-pam-pum",
+    "emoji": "🐙",
+    "title": { "ca": "Pop, pam, pum!", "es": "¡Pop, pam, pum!", "en": "Pop, pam, pum!" },
+    "text": {
+      "ca": "Feu una orquestra amb en Pum i col·leccioneu discos!",
+      "es": "¡Montad una orquesta con Pum y coleccionad discos!",
+      "en": "Start a band with Pum and collect records!"
+    }
+  },
+  {
     "id": 51,
     "version": "1.48.0",
     "date": "2026-12-12",

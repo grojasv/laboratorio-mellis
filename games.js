@@ -185,6 +185,20 @@ window.MELLIS_GAMES = [
       en: "A family radio play: everyone reads a character, then you listen back with funny voices. Practises reading with expression.",
     },
   },
+  {
+    id: 'pop-pam-pum',
+    shelf: 'make',
+    path: 'games/pop-pam-pum/index.html',
+    icon: '🐙',
+    color: '#008d94',
+    name: { ca: 'Pop, pam, pum!', es: 'Pop, pam, pum!', en: 'Pop, pam, pum!' },
+    tagline: { ca: 'Una orquestra en família', es: 'Una orquesta en familia', en: 'The Octopus Orchestra' },
+    guide: {
+      ca: "Inventeu ritmes amb les mans, els genolls i els peus i feu torns per dirigir l’orquestra. Practiqueu la pulsació, la coordinació i l’escolta.",
+      es: "Inventad ritmos con las manos, las rodillas y los pies y turnaos para dirigir la orquesta. Practicáis el pulso, la coordinación y la escucha.",
+      en: "Make rhythms with claps, knee taps and stomps and take turns conducting. Practise keeping a steady beat, coordinating and listening to each other.",
+    },
+  },
 ];
 
 // "Aprenem" (we learn): school subjects as short interactive lessons, one card per unit.

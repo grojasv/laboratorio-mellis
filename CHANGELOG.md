@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.49.0] — 2026-12-18
+### Added
+- **Pop, pam, pum!** in Family time. Three players build four-beat patterns, play along at 72 or 90 BPM, take turns conducting and finish a song with Pum. Collect 12 illustrated covers and replay the patterns on the device.
+- The band schedules synthesised sounds on the shared audio clock and follows the lab mute. Added Spanish recordings, album progress, phone checks and offline files in `laboratorio-mellis-1.49.0`.
+
+### Fixed
+- Kept the hub’s new-game sticker inside the card at phone sizes and with larger text.
+
 ## [1.48.0] — 2026-12-12
 ### Changed
 - The pink and blue twin detectives alternate the first turn in team cases. All 15 puzzles have spoken directions and optional worked examples. The shared suspect notebook reveals one reminder every five seconds of viewing time.

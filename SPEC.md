@@ -36,7 +36,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 - **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
   La botiga de la Guardiola, Rellotgeria Tic-Tac, La cursa de la Chita. Words and stories: Agència de detectives,
   Contes en veu alta, Passaport lector. English: Laboratori de monstres, Teatre de titelles. Family time: Taller Mellis,
-  Ràdio Mellis. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
+  Ràdio Mellis, Pop, pam, pum! Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
 - **Per a famílies** (`families/`): what the lab is, install it as an app, the phone's voice to use (`Kit.speech.section`), a backup of everything saved on this device (save a
@@ -90,6 +90,7 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.muted`, `mellis.music` | `'1'` / `'0'` |
 | `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
+| `mellis.pop-pam-pum.records` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order. The low bit plays on beat one. |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |

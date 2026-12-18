@@ -80,6 +80,11 @@
       const books = S.get('mellis.passport.books', []);
       return { name: L('Llibres segellats', 'Libros sellados', 'Stamped books'), total: 0, items: books.map((b) => ({ e: b.emoji || '📗' })) };
     },
+    'pop-pam-pum'() {
+      const songs = S.get('mellis.pop-pam-pum.records', []);
+      const covers = [...new Set(songs.map(s => s.cover))].filter(i => Number.isInteger(i) && i >= 0 && i < 12);
+      return { name: L('Els nostres discos', 'Nuestros discos', 'Our records'), total: 12, items: repeat('💿', covers.length, 0) };
+    },
     crafts() {
       return { name: L('El suro de manualitats', 'El corcho de manualidades', 'The craft board'), total: 0, items: repeat('📌', S.get('mellis.crafts.board', []).length, 0) };
     },

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#008d94" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#008d94" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mellis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Pop, pam, pum! · Laboratorio Mellis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐙</text></svg>">
+  <link rel="stylesheet" href="../../kit/kit.css">
+  <link rel="stylesheet" href="../../shared/styles.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="pum.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <h1 class="title" id="title"></h1>
+    <div id="controls"></div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <h2>Pop, pam, pum!</h2>
+      <div id="pum" data-host></div>
+      <div id="gesture" aria-hidden="true"></div>
+      <button id="say" aria-label="listen">💬</button>
+    </section>
+    <section id="panel"></section>
+  </main>
+
+  <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
+  <script src="../../kit/core.js"></script>
+  <script src="../../kit/update.js"></script>
+  <script src="../../kit/install.js"></script>
+  <script src="../../kit/i18n.js"></script>
+  <script src="../../kit/footer.js"></script>
+  <script src="../../kit/backup.js"></script>
+  <script src="../../kit/season.js"></script>
+  <script src="../../kit/secrets.js"></script>
+  <script src="../../kit/speech.js"></script>
+  <script src="../../kit/sound.js"></script>
+  <script src="../../shared/app.js"></script>
+  <script src="art.js"></script>
+  <script src="band.js"></script>
+  <script src="pum.js"></script>
+</body>
+</html>

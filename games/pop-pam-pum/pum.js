@@ -1,0 +1,275 @@
+// mellis.pop-pam-pum.records: newest first, {cover, bpm, patterns}.
+// One row per instrument, one bit per beat. Every take survives repeat covers.
+(function () {
+  const M = window.Mellis, band = PumBand(M);
+  const L = (ca, es, en) => M.t({ ca, es, en });
+  const $ = id => document.getElementById(id);
+  const key = 'mellis.pop-pam-pum.records';
+  const saved = M.store.get(key, []);
+  const songs = Array.isArray(saved) ? saved.filter(s => s && Number.isInteger(s.cover) && s.cover >= 0 && s.cover < 12 &&
+    [72, 90].includes(s.bpm) && Array.isArray(s.patterns) && s.patterns.length === 3 &&
+    s.patterns.every(p => Number.isInteger(p) && p >= 0 && p < 16)) : [];
+  const covers = () => new Set(songs.map(s => s.cover));
+  const beats = [0, 1, 2, 3], roles = [0, 1, 2];
+  const icons = ['👏', '🥁', '🦶'];
+  const names = () => [L('Rosa', 'Rosa', 'Pink'), L('Lila', 'Lila', 'Purple'), L('Adult', 'Adulto', 'Grown-up')];
+  const actions = () => [L('Pica de mans', 'Da palmas', 'Clap'), L('Pica els genolls', 'Toca las rodillas', 'Tap knees'),
+    L('Trepitja o fes BUM!', 'Pisa o di ¡BUM!', 'Stomp or say BOOM!')];
+  const cues = () => [L('Fluix', 'Suave', 'Soft'), L('Fort', 'Fuerte', 'Loud'), L('Quietes!', '¡Quietos!', 'Freeze!')];
+  const symbols = ['🐭', '🦖', '🧊'];
+  const starter = [5, 10, 1];
+  let screen = 'home', patterns, bpm = 72, keep = false, turn, cue, paused, beat, page = 0, record;
+  let choices, saving = false, stored = true;
+  const player = part => (part + songs.length - (screen === 'replay' ? record + 1 : 0)) % 3;
+  const music = () => screen === 'replay' ? songs[record] : { patterns, bpm };
+  const timed = () => ['edit', 'play', 'conduct', 'finale', 'replay'].includes(screen);
+  const length = () => ({ play: 100, conduct: bpm / 2, finale: 40 }[screen] || Infinity);
+
+  function instruction() {
+    switch (screen) {
+      case 'home': return L('Soc en Pum! Poseu el mòbil al mig.', '¡Soy Pum! Poned el móvil en el centro.', "I’m Pum! Put the phone in the middle.");
+      case 'edit': return L('Toca els cercles per fer el teu ritme.', 'Toca los círculos para crear tu ritmo.', 'Tap the circles to make your rhythm.');
+      case 'play': return L('Seguiu les bombolles.', 'Seguid las burbujas.', 'Follow the bubbles.');
+      case 'pass': return L('Agafa el mòbil. Tria com han de tocar els altres!', 'Coge el móvil. ¡Elige cómo tocan los demás!', 'Take the phone. Choose how the others play!');
+      case 'conduct': return L('Tu dirigeixes!', '¡Tú diriges!', 'You conduct!');
+      case 'finale': return L('Gran final!', '¡Gran final!', 'Grand finale!');
+      case 'choose': return L('Trieu una portada!', '¡Elegid una portada!', 'Pick a cover!');
+      case 'album': return !stored ? L('No hi ha espai per desar el disc.', 'No hay espacio para guardar el disco.', 'No room to save the record.') :
+        songs.length ? L('Els nostres discos', 'Nuestros discos', 'Our records') :
+          L('Fem el primer disc!', '¡Hagamos el primer disco!', 'Let’s make our first record!');
+      case 'replay': return L('Torneu a tocar!', '¡Tocad otra vez!', 'Play along again!');
+    }
+  }
+
+  function say() {
+    let line = instruction();
+    // Each sentence keeps exactly the punctuation used for its Spanish recording.
+    const who = [
+      L('Torn de la bessona rosa.', 'Turno de la gemela rosa.', 'Pink twin’s turn.'),
+      L('Torn de la bessona lila.', 'Turno de la gemela lila.', 'Purple twin’s turn.'),
+      L('Torn de la persona adulta.', 'Turno de la persona adulta.', 'Grown-up’s turn.'),
+    ];
+    if (screen === 'edit') {
+      const how = [
+        L('Pica de mans.', 'Da palmas.', 'Clap your hands.'),
+        L('Pica els genolls.', 'Toca las rodillas.', 'Tap your knees.'),
+        L('Trepitja o fes bum.', 'Pisa o di bum.', 'Stomp or say boom.'),
+      ];
+      line = [who[player(turn)], how[turn], line].join(' ');
+    }
+    if (screen === 'pass') line = who[turn] + ' ' +
+      L('Agafa el mòbil. Ratolí, fluix. Dinosaure, fort. Gel, tothom quiet!', 'Coge el móvil. Ratón, suave. Dinosaurio, fuerte. Hielo, todos quietos!', 'Take the phone. Mouse means soft. Dinosaur means loud. Ice means freeze!');
+    if (screen === 'home') line += ' ' +
+      L('Trieu els colors i feu una orquestra!', '¡Elegid los colores y montad una orquesta!', 'Pick your colours and start a band!');
+    if (screen === 'play') line += ' ' +
+      L('Toqueu quan s’encengui el vostre color.', 'Tocad cuando se ilumine vuestro color.', 'Play when your colour lights up.');
+    M.speak(M.spoken(line), M.lang, { onstart: () => band.duck(true), onend: () => band.duck(false) });
+  }
+
+  function enter(next) {
+    band.stop();
+    M.hush();
+    band.duck(false);
+    screen = next;
+    paused = false;
+    beat = -1;
+    cue = -1;
+    if (next === 'choose') {
+      const owned = covers();
+      choices = M.shuffle(Array.from({ length: 12 }, (_, i) => i))
+        .sort((a, b) => Number(owned.has(a)) - Number(owned.has(b))).slice(0, 3);
+      M.sounds.win();
+      M.confetti(['🎵', '💿', '🫧']);
+    }
+    render();
+    if (timed()) run();
+    if (!['home', 'conduct', 'replay'].includes(next)) say();
+    window.scrollTo(0, 0);
+  }
+
+  // Four count-in beats, then 8 bars together, 8 fading and 8 for the family.
+  // Pum's wooden pulse stays until the finale's two-bar handoff.
+  function score(n) {
+    const count = screen === 'play' && n < 4;
+    const handoff = screen === 'finale' && n >= 32;
+    const roll = screen === 'finale' && n >= 28 && n < 32;
+    const parts = music().patterns.map((mask, i) => !count && !handoff &&
+      (screen !== 'edit' || i <= turn) && !!(mask & (1 << (n % 4))));
+    const gain = screen === 'play' && !keep ? Math.max(0, Math.min(1, (68 - n) / 32)) : 1;
+    return { parts, gain, tick: handoff ? 0 : count ? 1.4 : .7, count, roll, handoff };
+  }
+
+  function run() {
+    band.start({
+      bpm: music().bpm, length: length(), from: Math.max(0, beat), score,
+      show(n, note) { beat = n; light(note); },
+      done() {
+        if (screen === 'play') { turn = 0; enter('pass'); }
+        else if (screen === 'conduct') enter(++turn < 3 ? 'pass' : 'finale');
+        else enter('choose');
+      },
+    });
+    dynamics();
+  }
+
+  function dynamics() {
+    band.dynamics([.27, 1.18, 0][cue] ?? .85);
+    document.querySelectorAll('[data-cue]').forEach(el => el.setAttribute('aria-pressed', Number(el.dataset.cue) === cue));
+    $('stage').dataset.cue = cue;
+    $('gesture').textContent = symbols[cue] || '';
+    if ($('signal')) $('signal').textContent = cue < 0 ? instruction() : symbols[cue] + ' ' + cues()[cue];
+  }
+
+  function light(note) {
+    const step = beat % 4;
+    document.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('lit', Number(el.dataset.step) === step));
+    $('pum').classList.toggle('point', note.handoff);
+    $('pum').classList.toggle('swing', step % 2 === 0 && cue !== 2);
+    for (const [i, part] of ['clap', 'drum', 'bass'].entries()) {
+      const strike = (note.parts[i] || (i === 1 && note.roll)) && cue !== 2 && note.gain > 0;
+      for (const arm of document.querySelectorAll('.' + part)) {
+        arm.classList.remove('strike');
+        if (strike) { arm.getBoundingClientRect(); arm.classList.add('strike'); }
+      }
+    }
+    if ($('progress')) $('progress').value = beat + 1;
+    if (screen === 'conduct') $('time').textContent = Math.ceil((length() - beat) * 60 / bpm) + ' s';
+    if (screen === 'play' || screen === 'finale') {
+      const label = note.handoff || !note.gain ? L('Ara vosaltres!', '¡Ahora vosotros!', 'Your turn!') :
+        note.count ? L('A punt?', '¿Listos?', 'Ready?') : instruction();
+      if ($('prompt').textContent !== label) {
+        $('prompt').textContent = label;
+        if (note.handoff || !note.gain) M.speak(M.spoken(label), M.lang);
+      }
+    }
+  }
+
+  const btn = (id, text, cls = '') => `<button id="${id}" class="${cls}">${text}</button>`;
+  const back = () => '<button id="back" aria-label="back">↩</button>';
+  const badge = i => `<b class="person p${i}">${names()[i]}</b>`;
+  const job = i => `<div class="job">${badge(player(i))}<span>${icons[i]} ${actions()[i]}</span></div>`;
+  const keepButton = () => `<button id="keep" aria-pressed="${keep}">${keep ? '☑' : '☐'} ${L('En Pum sempre toca', 'Pum siempre toca', 'Keep Pum playing')}</button>`;
+  const row = cells => `<div class="row">${cells}</div>`;
+  const prompt = () => `<h3 id="prompt">${instruction()}</h3>`;
+  function bubbles(edit) {
+    return `<div class="beats">${beats.map(i => edit ?
+      `<button class="beat p${player(turn)}" data-step="${i}" aria-pressed="${!!(patterns[turn] & (1 << i))}">${i + 1}</button>` :
+      `<span class="beat" data-step="${i}">${i + 1}</span>`).join('')}</div>`;
+  }
+  function chart() {
+    return `<div class="chart">${roles.map(i => `<div class="track p${player(i)}"><strong>${icons[i]}</strong>${beats.map(k =>
+      `<span data-step="${k}" class="${music().patterns[i] & (1 << k) ? 'hit' : ''}"></span>`).join('')}</div>`).join('')}</div>`;
+  }
+  const pause = () => btn('pause', paused ? '▶' : 'Ⅱ');
+  const progress = () => `<progress id="progress" max="${length()}" value="${beat + 1}"></progress>`;
+  const album = () => `<button id="album" aria-label="album">💿 ${covers().size}/12</button>`;
+  const sleeve = i => `<span class="vinyl">${PumArt.sleeve(i)}</span>`;
+
+  function panel() {
+    switch (screen) {
+      case 'home':
+        return prompt() + `<div class="parts">${roles.map(job).join('')}</div>` +
+          row(`<button id="speed" aria-pressed="${bpm === 90}">${bpm === 72 ? '🐢' : '🐇'} ${bpm} ⇄</button>` + keepButton()) +
+          row(album() + btn('start', '▶ ' + L('Som-hi!', '¡Vamos!', 'Let’s play!'), 'go'));
+      case 'edit':
+        return job(turn) + prompt() + bubbles(true) +
+          row(back() + pause() + btn('next', turn === 2 ? L('Toquem!', '¡A tocar!', 'Play!') : L('Passa el mòbil', 'Pasa el móvil', 'Pass it on') + ' ➜', 'go'));
+      case 'play':
+      case 'finale':
+        return prompt() + bubbles(false) + chart() + row(pause() + progress()) + (screen === 'play' ? keepButton() : '');
+      case 'pass':
+        return row(badge(turn) + '<strong>🎶 30 s</strong>') + prompt() +
+          row(symbols.map((s, i) => `<span class="example">${s} ${cues()[i]}</span>`).join('')) +
+          btn('conduct', '▶ ' + L('Dirigeixo!', '¡Dirijo!', 'My turn!'), 'go');
+      case 'conduct':
+        return row(badge(turn) + '<strong id="signal" aria-live="polite"></strong><strong id="time">30 s</strong>') + bubbles(false) +
+          row(symbols.map((s, i) => `<button class="cue" data-cue="${i}"><span>${s}</span>${cues()[i]}</button>`).join('')) +
+          row(pause() + progress());
+      case 'choose':
+        return prompt() + `<div class="records">${choices.map((i, k) =>
+          `<button data-cover="${i}" aria-label="${L('Portada', 'Portada', 'Cover')} ${k + 1}">${sleeve(i)}</button>`).join('')}</div>` +
+          `<div id="target">💿 ${covers().size}/12</div>`;
+      case 'album':
+        return prompt() + `<div class="records">${songs.slice(page * 6, page * 6 + 6).map((s, k) =>
+          `<button data-song="${page * 6 + k}">${sleeve(s.cover)}<small>▶ ${songs.length - page * 6 - k}</small></button>`).join('')}</div>` +
+          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Nova cançó', 'Otra canción', 'New song'), 'go') +
+          (songs.length > (page + 1) * 6 ? btn('nextPage', '▶') : ''));
+      case 'replay':
+        return row(sleeve(songs[record].cover) + prompt()) + bubbles(false) + chart() + row(back() + pause());
+    }
+  }
+
+  function render() {
+    document.body.dataset.screen = screen;
+    $('panel').innerHTML = panel();
+    $('pum').classList.remove('swing', 'point');
+    if (timed()) {
+      $('pause').setAttribute('aria-label', paused ? L('Continua', 'Continúa', 'Resume') : L('Pausa', 'Pausa', 'Pause'));
+      if (beat >= 0) light(score(beat));
+    }
+    dynamics();
+  }
+
+  function togglePause() {
+    paused = !paused;
+    if (paused) { band.stop(); M.hush(); band.duck(false); }
+    else run();
+    render();
+  }
+
+  async function collect(button) {
+    saving = true;
+    const cover = Number(button.dataset.cover);
+    songs.unshift({ cover, patterns: patterns.slice(), bpm });
+    stored = M.store.set(key, songs);
+    await M.fly(button.firstElementChild, $('target'), { spin: 360, scale: .35, lift: 30 });
+    saving = false;
+    page = 0;
+    enter('album');
+  }
+
+  $('panel').addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button || saving) return;
+    const data = button.dataset;
+    if ('step' in data) {
+      patterns[turn] ^= 1 << data.step;
+      button.setAttribute('aria-pressed', !!(patterns[turn] & (1 << data.step)));
+    } else if ('cue' in data) {
+      cue = cue === +data.cue ? -1 : +data.cue;
+      dynamics();
+    } else if ('cover' in data) collect(button);
+    else if ('song' in data) { record = +data.song; enter('replay'); }
+    else switch (button.id) {
+      case 'start': patterns = starter.slice(); turn = 0; enter('edit'); break;
+      case 'home': enter('home'); break;
+      case 'album': page = 0; enter('album'); break;
+      case 'speed': bpm = bpm === 72 ? 90 : 72; render(); break;
+      case 'keep': keep = !keep; render(); break;
+      case 'next': enter(++turn === 3 ? 'play' : 'edit'); break;
+      case 'back':
+        if (screen === 'replay') enter('album');
+        else if (turn > 0) { turn--; enter('edit'); }
+        else enter('home');
+        break;
+      case 'pause': togglePause(); break;
+      case 'conduct': enter('conduct'); break;
+      case 'nextPage': page++; render(); break;
+      case 'prevPage': page--; render(); break;
+    }
+  });
+
+  $('title').textContent = 'Pop, pam, pum!';
+  $('pum').innerHTML = PumArt.pum();
+  $('say').onclick = say;
+  M.mountControls($('controls'));
+  M.onLang(() => { M.hush(); band.duck(false); render(); });
+  window.addEventListener('mellis-mute', band.volume);
+  function suspend() {
+    if (timed() && !paused) togglePause();
+    M.hush();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  window.addEventListener('pagehide', suspend);
+  render();
+})();
