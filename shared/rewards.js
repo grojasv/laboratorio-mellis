@@ -24,6 +24,13 @@
   ];
   // Chita's wardrobe: [emoji, stars needed]
   const WARDROBE = [['🧣', 3], ['💖', 4], ['🎀', 6], ['🧢', 10], ['⭐', 12], ['🦸‍♀️', 15], ['🌈', 18], ['👑', 21]];
+  // La baralla de la Pica: 48 Wonder Cards (same ids/emojis as games/cards/*-data.js)
+  const WONDERS = {
+    w01: '🫒', w02: '⛪', w03: '🐠', w04: '🐪', w05: '🦙', w06: '🧱', w07: '🌈', w08: '🏛️', w09: '🗻', w10: '🕌', w11: '🦜', w12: '🌌',
+    s01: '☀️', s02: '🌕', s03: '🔴', s04: '🟠', s05: '🪐', s06: '☄️', s07: '🧑‍🚀', s08: '🛰️', s09: '🔵', s10: '🌀', s11: '🌑', s12: '✨',
+    d01: '🦏', d02: '🦔', d03: '🦕', d04: '🛡️', d05: '🪶', d06: '🎺', d07: '📏', d08: '⛵', d09: '🪽', d10: '🌊', d11: '🐦', d12: '🦖',
+    i01: '🛞', i02: '🧭', i03: '📜', i04: '🚲', i05: '💡', i06: '🔭', i07: '📖', i08: '🎈', i09: '🔬', i10: '✈️', i11: '👆', i12: '🚀',
+  };
 
   const READERS = {
     memory() {
@@ -94,6 +101,11 @@
     },
     crafts() {
       return { name: L('El suro de manualitats', 'El corcho de manualidades', 'The craft board'), total: 0, items: repeat('📌', S.get('mellis.crafts.board', []).length, 0) };
+    },
+    cards() {
+      const a = S.get('mellis.cards.album', {});
+      const items = keys(a).filter((id) => WONDERS[id]).map((id) => ({ e: WONDERS[id], g: a[id] === 2 }));
+      return { name: L("L'àlbum de la Pica", 'El álbum de Pica', "Pip's Wonder Album"), total: 48, items };
     },
     animals() {
       return { name: L("Cartes d'animals", 'Cartas de animales', 'Animal cards'), total: 35, items: repeat('🐾', keys(S.get('mellis.animals.cards', {})).length, 0) };

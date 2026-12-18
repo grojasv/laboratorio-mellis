@@ -213,6 +213,20 @@ window.MELLIS_GAMES = [
       en: "One player holds the phone on their forehead and the others describe the card without saying the word. Practises describing, listening and working things out, with the lessons' words.",
     },
   },
+  {
+    id: 'cards',
+    shelf: 'make',
+    path: 'games/cards/index.html',
+    icon: '🃏',
+    color: '#1f8a68',
+    name: { ca: 'La baralla de la Pica', es: 'La baraja de Pica', en: "Pip's Card Deck" },
+    tagline: { ca: 'Cartes en equip i cromos de meravelles', es: 'Cartas en equipo y cromos de maravillas', en: 'Team card combos & Wonder Cards' },
+    guide: {
+      ca: "Un joc de cartes cooperatiu per a 2 o 3 jugadors: combineu les mans obertes i el mercat per superar 5 objectius i obrir un sobre de cromos. Treballa càlcul mental, classificació, vocabulari i jugar en equip.",
+      es: "Un juego de cartas cooperativo para 2 o 3 jugadores: combinad las manos abiertas y el mercado para superar 5 objetivos y abrir un sobre de cromos. Trabaja cálculo mental, clasificación, vocabulario y jugar en equipo.",
+      en: "A cooperative card game for 2 or 3 players: combine open hands and the market to beat 5 targets and rip open a Wonder Card booster pack. Practises mental maths, sorting, vocabulary and teamwork.",
+    },
+  },
 ];
 
 // "Aprenem" (we learn): school subjects as short interactive lessons, one card per unit.

@@ -83,5 +83,96 @@ test('puppets: every scene, many times over, has a question, the answer among 2�
   assert.ok(made > 0);
 });
 
+// ---------- La baralla de la Pica: 48 Wonder Cards + constructive dealing + booster pack ----------
+const cardScripts = [
+  'learn/animals/animals-data.js',
+  'learn/body/body-data.js',
+  'learn/town/town-data.js',
+  'games/cards/wonders-data.js',
+  'games/cards/space-data.js',
+  'games/cards/dinos-data.js',
+  'games/cards/inventions-data.js',
+  'games/cards/cards-engine.js',
+];
+const cardsCtx = vm.createContext({ window: { Mellis: { shuffle, pick } } });
+for (const f of cardScripts) vm.runInContext(readFileSync(join(root, f), 'utf8'), cardsCtx, { filename: f });
+const { PICA_WONDERS: WONDERS, PICA_ENGINE: PICA } = cardsCtx.window;
+
+test('cards: 48 Wonder Cards across 4 sets of 12 with unique ids, exact rarities, CA/ES/EN facts and unique SVG ids', () => {
+  assert.equal(WONDERS.length, 48, `expected 48 Wonder Cards, got ${WONDERS.length}`);
+  const ids = new Set(), nums = new Set(), svgIds = new Set();
+  const bySet = {};
+  for (const c of WONDERS) {
+    assert.ok(/^[\w-]+$/.test(c.id) && !ids.has(c.id), `card id ${c.id} missing or repeated`);
+    assert.ok(Number.isInteger(c.num) && c.num >= 1 && c.num <= 48 && !nums.has(c.num), `card ${c.id}: invalid/duplicate num ${c.num}`);
+    ids.add(c.id); nums.add(c.num);
+    (bySet[c.set] = bySet[c.set] || []).push(c);
+    assert.ok(str(c.emoji) && str(c.color), `card ${c.id}: emoji and color`);
+    for (const l of LANGS) {
+      assert.ok(str(c.name?.[l]), `card ${c.id}: missing name.${l}`);
+      assert.ok(str(c.fact?.[l]), `card ${c.id}: missing fact.${l}`);
+      assert.ok(!/https?:|@/.test(c.fact[l]), `card ${c.id}: url/email in fact.${l}`);
+    }
+    assert.ok(!/[¡¿]/.test(c.fact.ca) && !/[¡¿]/.test(c.name.ca), `card ${c.id}: opening ¡/¿ in Catalan`);
+    assert.ok(str(c.svg) && c.svg.includes('viewBox="0 0 160 120"'), `card ${c.id}: SVG viewBox 160x120`);
+    assert.ok(!/<(?:text|script|style)\b/i.test(c.svg), `card ${c.id}: forbidden SVG tag`);
+    for (const m of c.svg.matchAll(/\bid="([^"]+)"/g)) {
+      assert.ok(!svgIds.has(m[1]), `card ${c.id}: duplicate SVG id "${m[1]}" across the 48 cards`);
+      svgIds.add(m[1]);
+    }
+  }
+  assert.deepEqual(Object.keys(bySet).sort(), ['dinos', 'inventions', 'space', 'wonders']);
+  for (const [set, list] of Object.entries(bySet)) {
+    assert.equal(list.length, 12, `set ${set} has ${list.length} cards`);
+    const counts = { common: 0, rare: 0, legendary: 0 };
+    list.forEach((c) => { counts[c.rarity] = (counts[c.rarity] || 0) + 1; });
+    assert.deepEqual(counts, { common: 7, rare: 4, legendary: 1 }, `set ${set} rarity split`);
+  }
+});
+
+test('cards: constructive dealing guarantees >= 1 valid combo across all decks, difficulties and 2/3 players', () => {
+  for (const deck of ['numbers', 'nature', 'words', 'mix']) {
+    for (const difficulty of ['starter', 'expert']) {
+      for (const players of [2, 3]) {
+        for (let run = 0; run < 15; run++) {
+          const session = PICA.dealSession({ deck, difficulty, players, count: 5 });
+          assert.equal(session.length, 5);
+          for (const deal of session) {
+            const w = `${deck}/${difficulty}/${players}p/${deal.target.id}`;
+            assert.equal(deal.hands.length, players, `${w}: hands count`);
+            assert.equal(deal.market.length, 2, `${w}: market count`);
+            const allCards = [...deal.hands.flat(), ...deal.market];
+            assert.equal(new Set(allCards.map((c) => c.uid)).size, allCards.length, `${w}: duplicate cards on table`);
+            for (const h of deal.hands) assert.equal(h.length, 3, `${w}: hand size 3`);
+            for (const l of LANGS) assert.ok(str(deal.target.title?.[l]), `${w}: title.${l}`);
+            const solved = PICA.findValidCombo(deal.hands, deal.market, deal.target);
+            assert.ok(solved && deal.target.check(solved.combo), `${w}: unsolvable deal!`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('cards: booster pack respects star count, 3-star golden foil guarantee and duplicate fusion', () => {
+  for (const stars of [1, 2, 3]) {
+    const res = PICA.openBooster(stars, {}, WONDERS);
+    assert.equal(res.drawn.length, stars);
+    if (stars === 3) {
+      const last = res.drawn[2];
+      assert.equal(last.gold, true, '3-star last card must be Golden Foil');
+      assert.equal(res.nextAlbum[last.card.id], 2);
+    }
+  }
+  // Duplicate fusion: if every card is owned at level 1, any drawn card must fuse to level 2!
+  const allOwned = Object.fromEntries(WONDERS.map((c) => [c.id, 1]));
+  const fused = PICA.openBooster(2, allOwned, WONDERS);
+  for (const d of fused.drawn) {
+    assert.equal(d.gold, true);
+    assert.equal(d.status, 'fused');
+    assert.equal(fused.nextAlbum[d.card.id], 2);
+  }
+});
+
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
 if (failed) process.exit(1);

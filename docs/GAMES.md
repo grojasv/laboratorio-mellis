@@ -1,6 +1,6 @@
 # Games and lessons
 
-Everything in Laboratorio Mellis, as listed in `games.js`: 15 games (`MELLIS_GAMES`) and 4 Aprenem units with 13 lessons (`MELLIS_LEARN`). Back to the [README](../README.md).
+Everything in Laboratorio Mellis, as listed in `games.js`: 16 games (`MELLIS_GAMES`) and 4 Aprenem units with 13 lessons (`MELLIS_LEARN`). Back to the [README](../README.md).
 
 ## The hub
 
@@ -22,6 +22,7 @@ Everything in Laboratorio Mellis, as listed in `games.js`: 15 games (`MELLIS_GAM
 | 🐆 La cursa de la Chita | 3-lane savanna runner: tap/swipe lanes, jump rocks, she never stops: a few seconds to be in the right answer's lane when the gate arrives, the 3 answers shown big over the sky, ⚡ to sprint; the pace adapts (faster after right gates, slower after misses). 10 gates per race: 🔢 sums/doubles/take-aways/missing numbers rising in difficulty, 🔤 picture → spelling and heard words, 🎲 mixed. Mellis rule on gates, golden Chita at ⭐⭐⭐, wardrobe unlocks (scarf, bow, cap, cape, crown, trails) and best times. Savanna marimba tune |
 | 📖 Contes en veu alta | Funny branching stories to read **out loud** (short/long). A voice meter fills while she reads, she can play back her own voice, and a question at the end adds the book to her shelf. Stories live in `games/reading/stories.js` |
 | 🎭 Teatre de titelles | English from the school's *Back to School* unit: build your puppet, answer *All about me*, then the puppet hosts 6 scenes per show out of 8 topics (feelings, weather, seasons, school things, counting to 20, plus everyday food, clothes and family). The finale is a puppet show where she reads her own *All about me* aloud and the puppet lip-syncs to her recording |
+| 🃏 La baralla de la Pica | Cooperative family card game for 2 or 3 players hosted by Pica the magpie dealer. Pick players from `mellis.passport.family`, an optional "grown-up plays last" rule, a deck (🔢 Numbers, 🐾 Nature & World reusing Aprenem data, 🔤 Words/English, 🎲 Mix) and Starter/Expert. Combine open hands and a 2-card market to beat 5 targets (standard Mellis rule: 3 shared hearts, 2nd miss highlights mismatched slots + a valid combo). Winning rips open a 3D foil booster pack (⭐=1, ⭐⭐=2, ⭐⭐⭐=3 with last guaranteed Golden Foil; duplicates fuse to gold) for 48 numbered Wonder Cards in *L'àlbum de la Pica* (`mellis.cards.album`: World Wonders, Space, Dinosaurs, Inventions) |
 
 ## Llegim (we read)
 

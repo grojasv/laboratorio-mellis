@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e6f9f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#192a2e" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mellis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>La baralla de la Pica · Laboratorio Mellis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../kit/kit.css">
+  <link rel="stylesheet" href="../../shared/styles.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="cards.css">
+</head>
+<body class="felt-bg">
+  <header class="topbar">
+    <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <h1 class="title" id="title"></h1>
+    <div id="controls"></div>
+  </header>
+
+  <!-- 1. Setup: players, adult-plays-last, deck & difficulty -->
+  <main id="setup" class="setup">
+    <div class="setup-head">
+      <button class="round-btn album-pill" id="album-btn" aria-label="album">
+        <span>📖</span><small id="album-badge">0/48</small>
+      </button>
+      <div class="pica-hero">
+        <div class="pica big" id="pica-setup" data-host></div>
+        <p class="kit-bubble pica-bubble" id="setup-say" data-tail="left"></p>
+      </div>
+      <button class="round-btn" id="music-setup" aria-label="music"></button>
+    </div>
+
+    <section class="setup-panel setup-family">
+      <div class="panel-row">
+        <span class="panel-label" id="who-label"></span>
+        <button class="adult-toggle" id="adult-rule-btn" type="button" aria-pressed="true"></button>
+      </div>
+      <div class="family-chips" id="family-chips"></div>
+    </section>
+
+    <section class="setup-panel setup-decks">
+      <div class="panel-row">
+        <span class="panel-label" id="deck-label"></span>
+        <div class="seg" id="diff-seg" role="group">
+          <button type="button" data-diff="starter" id="diff-starter"></button>
+          <button type="button" data-diff="expert" id="diff-expert"></button>
+        </div>
+      </div>
+      <div class="decks" id="decks"></div>
+    </section>
+
+    <button class="start-btn" id="start-btn" type="button">
+      <span>🃏</span> <span id="start-label"></span>
+    </button>
+  </main>
+
+  <!-- 2. Play table: status + target, teammates, felt mat with Pica dealer & growing pouch, hand + Juguem! -->
+  <main id="play" class="play" hidden>
+    <div class="play-head">
+      <div class="status">
+        <button class="round-btn sm" id="back-btn" aria-label="back">⬅️</button>
+        <div id="hearts"></div>
+        <div class="prog-pips" id="progress"></div>
+        <button class="round-btn sm" id="music-play" aria-label="music"></button>
+      </div>
+
+      <div class="target-bar" id="target-bar">
+        <span class="target-ico" id="target-ico">🎯</span>
+        <div class="target-copy">
+          <span class="target-sub" id="target-sub"></span>
+          <strong class="target-title" id="target-title"></strong>
+        </div>
+        <button class="round-btn sm say-btn" id="say-target-btn" aria-label="listen">🔊</button>
+      </div>
+    </div>
+
+    <div class="reveal-bar" id="reveal-bar" hidden></div>
+
+    <div class="play-left">
+      <div class="teammates" id="teammates"></div>
+
+      <section class="felt-table" id="felt-table">
+        <div class="felt-dealer">
+          <div class="pica dealer" id="pica-play" data-host></div>
+          <div class="market-wrap">
+            <span class="market-label" id="market-label"></span>
+            <div class="market-cards" id="market-cards"></div>
+          </div>
+          <div class="pack-pouch" id="pack-pouch" aria-hidden="true">
+            <span class="pouch-spade">♠️</span>
+            <span class="pouch-count" id="pouch-count">0/5</span>
+          </div>
+        </div>
+        <div class="felt-banner" id="felt-banner" hidden></div>
+        <div class="slots-row" id="slots"></div>
+      </section>
+    </div>
+
+    <section class="hand-tray play-right">
+      <div class="turn-head">
+        <div class="turn-tabs" id="turn-tabs"></div>
+        <span class="swap-hint" id="swap-hint"></span>
+      </div>
+      <div class="hand-cards" id="hand-cards"></div>
+      <button class="play-btn" id="play-btn" type="button" disabled>
+        <span class="play-ico">🃏</span>
+        <span id="play-label"></span>
+      </button>
+    </section>
+  </main>
+
+  <!-- 3. Foil Booster Pack opening -->
+  <main id="pack" class="pack" hidden>
+    <div class="pack-side">
+      <div class="pack-head">
+        <div class="pica" id="pica-pack" data-host></div>
+        <p class="kit-bubble pica-bubble" id="pack-say" data-tail="left"></p>
+      </div>
+      <div class="pack-stars" id="pack-stars"></div>
+      <div class="pack-actions" id="pack-actions" hidden>
+        <button class="big-btn" id="pack-again" style="background:var(--pink)" aria-label="again">🔁</button>
+        <button class="big-btn" id="pack-album-btn" style="background:var(--teal)" aria-label="album">📖</button>
+        <a class="big-btn" href="../../index.html" style="background:var(--yellow)" aria-label="home">🏠</a>
+      </div>
+    </div>
+
+    <div class="pack-main">
+      <div class="foil-stage" id="foil-stage">
+        <div class="foil-burst" id="foil-burst" hidden></div>
+        <button class="foil-pack" id="rip-btn" type="button">
+          <span class="foil-top" id="foil-top">✂️ · · · · · · · · ·</span>
+          <span class="foil-body">
+            <span class="foil-emblem">♠️</span>
+            <span class="foil-brand" id="foil-brand"></span>
+            <span class="foil-step" id="foil-step"></span>
+            <span class="foil-cta" id="rip-label"></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="pack-cards" id="pack-cards" hidden></div>
+      <div class="pack-fact" id="pack-fact" hidden></div>
+    </div>
+  </main>
+
+  <!-- 4. L'Àlbum de la Pica (48 Wonder Cards, 4 tabbed sets of 12) -->
+  <main id="album" class="album" hidden>
+    <div class="album-head">
+      <button class="round-btn sm" id="album-back" aria-label="back">⬅️</button>
+      <h2 class="album-title" id="album-title"></h2>
+      <span class="album-count" id="album-count">0/48</span>
+    </div>
+    <div class="album-tabs" id="album-tabs" role="tablist"></div>
+    <div class="album-grid" id="album-grid"></div>
+  </main>
+
+  <!-- Wonder Card detail modal -->
+  <div id="card-modal" class="win" hidden>
+    <div class="win-box modal-box">
+      <div class="modal-card-wrap" id="modal-card-wrap"></div>
+      <div class="modal-info">
+        <h3 class="modal-name" id="modal-name"></h3>
+        <p class="modal-fact" id="modal-fact"></p>
+        <div class="win-buttons">
+          <button class="big-btn" id="modal-listen" style="background:var(--teal)" aria-label="listen">🔊</button>
+          <button class="big-btn" id="modal-close" style="background:var(--yellow)">👍</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
+  <script src="../../kit/core.js"></script>
+  <script src="../../kit/update.js"></script>
+  <script src="../../kit/install.js"></script>
+  <script src="../../kit/i18n.js"></script>
+  <script src="../../kit/footer.js"></script>
+  <script src="../../kit/backup.js"></script>
+  <script src="../../kit/season.js"></script>
+  <script src="../../kit/secrets.js"></script>
+  <script src="../../kit/speech.js"></script>
+  <script src="../../kit/sound.js"></script>
+  <script src="../../shared/app.js"></script>
+  <!-- Aprenem data reused for the Nature & World play deck -->
+  <script src="../../learn/animals/animals-data.js"></script>
+  <script src="../../learn/body/body-data.js"></script>
+  <script src="../../learn/town/town-data.js"></script>
+  <!-- 48 Wonder Cards (4 sets × 12) -->
+  <script src="wonders-data.js"></script>
+  <script src="space-data.js"></script>
+  <script src="dinos-data.js"></script>
+  <script src="inventions-data.js"></script>
+  <!-- Engine & UI -->
+  <script src="cards-engine.js"></script>
+  <script src="cards.js"></script>
+</body>
+</html>

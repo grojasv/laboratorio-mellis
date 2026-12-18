@@ -37,8 +37,8 @@ export const FILES = (root) => {
     'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
     'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
     'trophies/index.html',
-    // the games' instructions, praise and characters
-    ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir)),
+    // the games' instructions, praise and characters (large card-fact data files in *-data.js use the phone's voice, like learn/)
+    ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),
     // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, use the phone's voice)
     ...lessons.filter((u) => !NOT_RECORDED[u.id]).flatMap((u) => scripts(root, u.dir, (f) => !f.endsWith('-data.js'))),
   ];

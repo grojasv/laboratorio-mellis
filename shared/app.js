@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.50.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.51.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -51,6 +51,7 @@
     listen: { ca: 'Escolta', es: 'Escuchar', en: 'Listen' }, album: { ca: 'Àlbum', es: 'Álbum', en: 'Album' },
     board: { ca: 'Suro', es: 'Tablón', en: 'Board' }, hint: { ca: 'Pista', es: 'Pista', en: 'Hint' },
     pantry: { ca: 'Rebost', es: 'Despensa', en: 'Pantry' }, wardrobe: { ca: 'Armari', es: 'Armario', en: 'Wardrobe' },
+    again: { ca: 'Una altra partida', es: 'Otra partida', en: 'Play again' },
     family: { ca: 'Família', es: 'Familia', en: 'Family' }, card: { ca: 'Carta', es: 'Carta', en: 'Card' },
     'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Caught thieves' },
     'one player': { ca: 'Una jugadora', es: 'Una jugadora', en: 'One player' },
@@ -844,6 +845,7 @@
     shop: ['🪙', '💶', '🛒'], calendar: ['📅', '📄', '⭐'], memory: ['🌰', '🍂', '🌸'], potions: ['🫧', '✨', '🧪'], monsters: ['🎃', '👻', '🦇'],
     detective: ['🔍', '👣', '🕵️'], clock: ['⏰', '🐦', '🍕'], cheetah: ['🐾', '⚡', '🏁'], reading: ['📖', '⭐', '🎈'],
     puppets: ['🎭', '🎀', '⭐'], hat: ['🎩', '👒', '⭐'], radio: ['🎙️', '🎵', '📻'], passport: ['📚', '🛂', '⭐'], crafts: ['✂️', '⭐', '🎨'],
+    cards: ['🃏', '♠️', '✨'],
     animals: ['🐾', '🦋', '🐞'], body: ['💪', '❤️', '🍎'], town: ['🏠', '🌳', '🚲'], friends: ['💛', '🤝', '🌈'],
   };
   function confetti(emojis) {

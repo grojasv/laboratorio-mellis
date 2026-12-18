@@ -116,11 +116,16 @@ async function clearOfInsets(page, ins, where, root = 'body') {
       if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom <= 0 || r.top >= H) continue;
       let fixed = false;
       for (let x = e; x; x = x.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(x).position)) { fixed = true; break; }
+      // what a box that scrolls cuts off is not on screen: only the part inside it counts (a long What's new list)
+      let bottom = r.bottom;
+      for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+        if (['auto', 'scroll', 'hidden'].includes(getComputedStyle(x).overflowY)) bottom = Math.min(bottom, x.getBoundingClientRect().bottom);
+      }
       const label = `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''} «${e.textContent.trim().slice(0, 16)}»`;
       // 4px of slack at the top: the chosen flag is drawn 10% bigger (scale), its box stays below the inset
       if (r.top < ins.top - 4) out.push(`${label} under the top inset (${Math.round(r.top)} < ${ins.top})`);
       if (r.left < ins.left - 1 || r.right > W - ins.right + 1) out.push(`${label} under a side inset (${Math.round(r.left)} to ${Math.round(r.right)})`);
-      if (fixed && r.bottom > H - ins.bottom + 1) out.push(`${label} under the home bar (${Math.round(r.bottom)} > ${H - ins.bottom})`);
+      if (fixed && bottom > H - ins.bottom + 1) out.push(`${label} under the home bar (${Math.round(bottom)} > ${H - ins.bottom})`);
     }
     return out;
   }, [ins, root]);

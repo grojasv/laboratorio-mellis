@@ -4,6 +4,15 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.51.0] — 2026-12-18
+### Added
+- **La baralla de la Pica** (`games/cards/`): cooperative family card game for 2 or 3 players on the *Family time* shelf, hosted by Pica the magpie dealer. Combine open hands and a 2-card market to solve 5 targets across 4 decks (Numbers, Nature & World reusing Aprenem data, Words/English, and Mix) with Starter/Expert levels, an optional "grown-up plays last" rule, and the standard Mellis rule (`Mellis.round()`).
+- **L'àlbum de la Pica**: 48 numbered Wonder Cards across 4 sets of 12 (World Wonders incl. Serra de Tramuntana, Space, Dinosaurs, Inventions) with custom SVG art and CA/ES/EN fun facts. Winning opens a 3D foil booster pack (⭐=1, ⭐⭐=2, ⭐⭐⭐=3 with guaranteed Golden Foil; duplicates fuse to gold), stored in `mellis.cards.album` and read by `shared/rewards.js`.
+- Extended `speech/phrases.mjs` so game `*-data.js` files use the phone voice (like Aprenem lessons) while Pica's Spanish host/UI lines are recorded; added constructive-deal and Wonder Card unit tests in `scripts/test.mjs`, browser checks, and `docs/PHONE-CHECK.md` notes. Service worker cache `laboratorio-mellis-1.51.0`.
+
+### Fixed
+- What's new keeps clear of the notch and the home bar when a long list fills it (three new games at once): the pop-up's padding follows the phone's safe areas. The phone check measures only what a scrolling box shows.
+
 ## [1.50.0] — 2026-12-18
 ### Added
 - **Què tinc al cap?** (`games/hat/`, 🎨 Family time): a family guessing game on one phone, hosted by Capell the vain top hat (ES Sombrerín, EN Hatty). 2 to 4 of the passport family (`mellis.passport.family`, as Ràdio Mellis) and one of six decks; each player in turn holds the phone on their forehead, sideways, screen out, and the others make them guess the card by describing it without the word. Every card names its describer (her colour and face, alternating); the describers tap ✅ or ⏭️. 60 s per turn: the phone is drawn as the hat itself (the crown fills the screen with Capell's face and feather on top, the fuse burns along its gold band, the brim runs along the bottom edge), so whoever holds it up is wearing it; the word is fitted as big as its card allows, to be read from across the table; a small ⏹️ ends a turn started by mistake when a finger stays on it for a second. Then then the guessed cards fly into the hat (`Mellis.fly`) and the passed ones are shown. The family's total gives the stars and one of 12 hats per round (`mellis.hat.hats`, golden on ⭐⭐⭐; reader in `shared/rewards.js`, so the hub ring and the trophy room show it).

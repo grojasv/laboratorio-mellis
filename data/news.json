@@ -1,5 +1,23 @@
 [
   {
+    "id": 55,
+    "version": "1.51.0",
+    "date": "2026-12-18",
+    "emoji": "🃏",
+    "type": "game",
+    "game": "cards",
+    "title": {
+      "ca": "La baralla de la Pica!",
+      "es": "¡La baraja de Pica!",
+      "en": "Pip's Card Deck!"
+    },
+    "text": {
+      "ca": "Jugueu cartes en equip i obriu sobres de cromos de meravelles!",
+      "es": "¡Jugad cartas en equipo y abrid sobres de cromos de maravillas!",
+      "en": "Play card combos together and open Wonder Card packs!"
+    }
+  },
+  {
     "id": 54,
     "version": "1.50.0",
     "date": "2026-12-18",

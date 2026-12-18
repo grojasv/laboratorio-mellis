@@ -1066,6 +1066,7 @@ const GAME_BUBBLES = [
   ['games/clock/index.html', '.level', '#bubble', 'top'],
   ['games/shop/index.html', '.level', '#play .bubble', 'left'],
   ['games/calendar/index.html', '.level', '#bubble', 'left'],
+  ['games/cards/index.html', null, '#setup-say', 'left'],
 ];
 for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
   await test('bubble (kit 1.5): every game\'s speech bubble is the kit\'s, its tail steady from one line to three, nothing sideways', { width, height, text, motion: 'reduce' }, async (page) => {
@@ -1081,6 +1082,241 @@ for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640
     }
   });
 }
+
+// ---------- La baralla de la Pica: setup, adult-plays-last, table, album, sideways (640×360 & 844×390) & Mellis rule ----------
+const inViewport = (page, sels, where) => page.evaluate(([sels, where]) => {
+  const bad = [], H = innerHeight, W = innerWidth;
+  for (const sel of sels) {
+    const el = document.querySelector(sel);
+    if (!el) { bad.push(`${sel} missing`); continue; }
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) { bad.push(`${sel} zero-sized`); continue; }
+    if (r.top < -1 || r.bottom > H + 1) bad.push(`${sel} outside height (${Math.round(r.top)}..${Math.round(r.bottom)} vs ${H})`);
+    if (r.left < -1 || r.right > W + 1) bad.push(`${sel} outside width (${Math.round(r.left)}..${Math.round(r.right)} vs ${W})`);
+  }
+  return { bad, where };
+}, [sels, where]).then(({ bad, where }) => assert.deepEqual(bad, [], where));
+
+for (const [width, height, text, dark] of [
+  [360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, false],
+  [640, 360, 100, true], [844, 390, 100, false],
+]) {
+  await test('cards: setup, table and album fit on phone sizes in light and dark', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await page.goto(`${URL_}games/cards/index.html`);
+    await page.evaluate(() => {
+      localStorage.setItem('mellis.cards.album', JSON.stringify({ w01: 1, s12: 2, d12: 1, i12: 2 }));
+      localStorage.setItem('mellis.passport.family', JSON.stringify([
+        { id: 'm1', e: '👧', name: 'Olivia' }, { id: 'm2', e: '👧🏻', name: 'Martina' }, { id: 'm3', e: '👩', name: 'Mama' },
+      ]));
+    });
+    await page.reload();
+    await page.locator('#start-btn').waitFor();
+    await fits(page, [...TOP, '#start-btn', '#decks'], 'cards setup');
+    // Start button must never overlap deck buttons
+    const overlap = await page.evaluate(() => {
+      const a = document.getElementById('start-btn').getBoundingClientRect();
+      const b = document.getElementById('decks').getBoundingClientRect();
+      return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
+    });
+    assert.equal(overlap, false, 'start button never covers decks');
+    if (height <= 500) await inViewport(page, ['#start-btn', '#decks'], 'cards setup sideways above fold');
+    assert.equal((await page.locator('#album-badge').innerText()).trim(), '4/48');
+    // Open album and inspect all 4 tabs + card modal
+    await page.locator('#album-btn').click();
+    await page.locator('#album:not([hidden])').waitFor();
+    assert.equal(await page.locator('#album-grid .album-cell').count(), 12, '12 cards on wonders tab');
+    await fits(page, [...TOP, '#album-tabs'], 'cards album');
+    await page.locator('#album-grid .album-cell:not([disabled])').first().click();
+    await page.locator('#card-modal:not([hidden])').waitFor();
+    await fits(page, ['#modal-close'], 'cards detail modal');
+    if (height <= 500) await inViewport(page, ['#modal-name', '#modal-fact', '#modal-close'], 'cards modal sideways above fold');
+    await page.locator('#modal-close').click();
+    await page.locator('#album-back').click();
+    // Start a 3-player game with adult-plays-last ON
+    await page.locator('#start-btn').click();
+    await page.locator('#play:not([hidden])').waitFor();
+    await fits(page, ['#target-bar', '#hand-cards', '#play-btn'], 'cards table');
+    if (text === 100) await inViewport(page, ['#target-bar', '#slots', '#hand-cards', '#play-btn'], 'cards table above fold');
+    // Teammates' names are not cut to 1-2 letters
+    const mateNames = await page.locator('#teammates .mate-who').allInnerTexts();
+    assert.ok(mateNames.some((n) => n.includes('Martina') || n.includes('Olivia')), `full teammate names shown (${mateNames.join(', ')})`);
+    assert.ok(await page.locator('#turn-tabs .turn-tab.locked').count() === 1, 'adult seat is locked until kids place');
+    // Place kid 1 and kid 2 cards -> adult unlocks
+    await page.locator('#hand-cards [data-hand]').first().click();
+    await page.locator('#hand-cards [data-hand]').first().click();
+    assert.equal(await page.locator('#turn-tabs .turn-tab.locked').count(), 0, 'adult seat unlocks once kids placed');
+    await page.locator('#hand-cards [data-hand]').first().click();
+    assert.ok(!(await page.locator('#play-btn').isDisabled()), 'Juguem! enabled once all 3 slots filled');
+  });
+}
+
+const parseNumCard = (txt) => ({ num: +(txt.match(/\d+/) || [0])[0], suit: (txt.match(/🌋|🦕|🚀|💡/) || [''])[0] });
+const matchesNumTarget = (title, pair) => {
+  const [a, b] = pair;
+  const sumM = title.match(/(\d+)/);
+  if (/Sumeu|Sumad|Add up/i.test(title) && sumM) return a.num + b.num === +sumM[1];
+  if (/seguits|seguidos|in a row/i.test(title)) return Math.abs(a.num - b.num) === 1;
+  if (/mateix color|mismo color|same colour/i.test(title)) return a.suit === b.suit;
+  if (/diferents|distintos|different/i.test(title)) return a.suit !== b.suit;
+  if (/parells|pares|even/i.test(title)) return a.num % 2 === 0 && b.num % 2 === 0;
+  if (/senars|impares|odd/i.test(title)) return a.num % 2 === 1 && b.num % 2 === 1;
+  if (/iguals|iguales|matching/i.test(title)) return a.num === b.num;
+  return false;
+};
+
+for (const [width, height, dark] of [[360, 640, false], [640, 360, true]]) {
+  await test('cards: Pica tap quip, Market swap, full 5-target round, 3-tap foil pack rip and 3D flips into album', { width, height, dark, motion: 'reduce' }, async (page) => {
+    await page.goto(`${URL_}games/cards/index.html`);
+    await page.evaluate(() => { localStorage.removeItem('mellis.cards.album'); });
+    await page.reload();
+    await page.locator('#start-btn').waitFor();
+    // Tapping Pica drops a magpie quip
+    const beforeSay = (await page.locator('#setup-say').innerText()).trim();
+    await page.locator('#pica-setup').click();
+    assert.notEqual((await page.locator('#setup-say').innerText()).trim(), beforeSay, 'Pica says a quip when tapped');
+    // Switch to 2 players (deselect 3rd chip) for fast full-round playtest on Numbers deck
+    await page.locator('#family-chips .fam-chip.on').last().click();
+    await page.locator('#start-btn').click();
+    await page.locator('#play:not([hidden])').waitFor();
+    // Test Market swap: tap market card 0 then hand card 0
+    const m0Before = parseNumCard(await page.locator('#market-cards [data-market="0"]').innerText());
+    const h0Before = parseNumCard(await page.locator('#hand-cards [data-hand="0"]').innerText());
+    await page.locator('#market-cards [data-market="0"]').click();
+    await page.locator('#hand-cards [data-hand="0"]').click();
+    assert.deepEqual(parseNumCard(await page.locator('#hand-cards [data-hand="0"]').innerText()), m0Before, 'Market card moved to hand');
+    assert.deepEqual(parseNumCard(await page.locator('#market-cards [data-market="0"]').innerText()), h0Before, 'Hand card moved to market');
+    // Swap back so original deal is intact, then solve all 5 targets!
+    await page.locator('#market-cards [data-market="0"]').click();
+    await page.locator('#hand-cards [data-hand="0"]').click();
+
+    for (let t = 0; t < 5; t++) {
+      await page.waitForFunction((n) => document.querySelector('#target-sub')?.textContent.includes(`${n}/5`), t + 1, { timeout: 6000 });
+      const title = (await page.locator('#target-title').innerText()).trim();
+      const p0Hand = (await page.locator('#hand-cards [data-hand]').allInnerTexts()).map(parseNumCard);
+      const market = (await page.locator('#market-cards [data-market]').allInnerTexts()).map(parseNumCard);
+      const p1Hand = (await page.locator('#teammates .mini-pill').allInnerTexts()).map(parseNumCard);
+      let plan = null;
+      for (let i = 0; i < p0Hand.length && !plan; i++) {
+        for (let j = 0; j < p1Hand.length && !plan; j++) {
+          if (matchesNumTarget(title, [p0Hand[i], p1Hand[j]])) plan = { swap: null, i, j };
+        }
+      }
+      if (!plan) {
+        for (let hi = 0; hi < p0Hand.length && !plan; hi++) {
+          for (let mi = 0; mi < market.length && !plan; mi++) {
+            for (let j = 0; j < p1Hand.length && !plan; j++) {
+              if (matchesNumTarget(title, [market[mi], p1Hand[j]])) plan = { swap: { p: 0, hi, mi }, i: hi, j };
+            }
+          }
+        }
+      }
+      if (!plan) {
+        for (let i = 0; i < p0Hand.length && !plan; i++) {
+          for (let hj = 0; hj < p1Hand.length && !plan; hj++) {
+            for (let mi = 0; mi < market.length && !plan; mi++) {
+              if (matchesNumTarget(title, [p0Hand[i], market[mi]])) plan = { swap: { p: 1, hi: hj, mi }, i, j: hj };
+            }
+          }
+        }
+      }
+      assert.ok(plan, `Target ${t + 1} (${title}) must be solvable from visible hands + market`);
+      if (plan.swap && plan.swap.p === 0) {
+        await page.locator(`#market-cards [data-market="${plan.swap.mi}"]`).click();
+        await page.locator(`#hand-cards [data-hand="${plan.swap.hi}"]`).click();
+      }
+      await page.locator(`#hand-cards [data-hand="${plan.i}"]`).click();
+      if (plan.swap && plan.swap.p === 1) {
+        await page.locator(`#market-cards [data-market="${plan.swap.mi}"]`).click();
+        await page.locator(`#hand-cards [data-hand="${plan.swap.hi}"]`).click();
+      }
+      await page.locator(`#hand-cards [data-hand="${plan.j}"]`).click();
+      await page.locator('#play-btn:not([disabled])').click();
+    }
+
+    // Foil booster pack arrives with 3 stars!
+    await page.locator('#pack:not([hidden])').waitFor({ timeout: 6000 });
+    await fits(page, ['#rip-btn'], 'cards foil pack');
+    await inViewport(page, ['#rip-btn'], 'cards foil pack above fold');
+    // 3-tap cooperative countdown rip: 1 -> 2 -> 3 RIP!
+    await page.locator('#rip-btn').click();
+    await page.locator('#rip-btn').click();
+    await page.locator('#rip-btn').click();
+    await page.locator('#pack-cards:not([hidden]) .flip-wrap').first().waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('#pack-cards .flip-wrap').count(), 3, '3-star pack reveals 3 Wonder Cards');
+    // Flip all 3 Wonder Cards
+    for (let i = 0; i < 3; i++) await page.locator(`#pack-cards .flip-wrap[data-pack-i="${i}"]`).click();
+    await page.locator('#pack-fact:not([hidden])').waitFor();
+    await page.locator('#pack-actions:not([hidden])').waitFor();
+    await fits(page, ['#pack-album-btn', '#pack-again'], 'cards pack flipped');
+    await inViewport(page, ['#pack-cards', '#pack-again', '#pack-album-btn'], 'cards pack flipped above fold');
+    // Fly into Album and verify 3 cards saved (including 1 golden foil!)
+    await page.locator('#pack-album-btn').click();
+    await page.locator('#album:not([hidden])').waitFor();
+    const album = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.cards.album') || '{}'));
+    assert.equal(Object.keys(album).length, 3, '3 Wonder Cards saved in mellis.cards.album');
+    assert.ok(Object.values(album).includes(2), '3-star pack includes at least 1 Golden Foil card');
+  });
+}
+
+await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo without awarding, 0 hearts restarts fresh', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/cards/index.html`);
+  await page.locator('#family-chips .fam-chip.on').last().click(); // 2 players
+  await page.locator('#start-btn').click();
+  await page.locator('#play:not([hidden])').waitFor();
+
+  const pickWrongPair = async () => {
+    const title = (await page.locator('#target-title').innerText()).trim();
+    const p0Hand = (await page.locator('#hand-cards [data-hand]').allInnerTexts()).map(parseNumCard);
+    const p1Hand = (await page.locator('#teammates .mini-pill').allInnerTexts()).map(parseNumCard);
+    for (let i = 0; i < p0Hand.length; i++) {
+      for (let j = 0; j < p1Hand.length; j++) {
+        if (!matchesNumTarget(title, [p0Hand[i], p1Hand[j]])) return [i, j];
+      }
+    }
+    return null;
+  };
+
+  // Ensure Target 1 has a wrong combo available (if a rare deal had all pairs valid, restart)
+  let wrong = await pickWrongPair();
+  for (let tries = 0; !wrong && tries < 5; tries++) {
+    await page.locator('#back-btn').click();
+    await page.locator('#start-btn').click();
+    await page.locator('#play:not([hidden])').waitFor();
+    wrong = await pickWrongPair();
+  }
+  assert.ok(wrong, 'found a wrong pair on Target 1');
+
+  // 1st miss -> breaks heart 1, 2s pause, no hint, cards bounce back
+  await page.locator(`#hand-cards [data-hand="${wrong[0]}"]`).click();
+  await page.locator(`#hand-cards [data-hand="${wrong[1]}"]`).click();
+  await page.locator('#play-btn:not([disabled])').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1, null, { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelectorAll('#slots .filled').length === 0, null, { timeout: 4000 });
+  assert.ok(await page.locator('#reveal-bar').isHidden(), '1st miss shows no hint/reveal');
+  assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'still on Target 1 after 1st miss');
+
+  // 2nd miss on same target -> reveals valid combo, marks target missed (pouch stays 0/5), advances to Target 2
+  await page.locator(`#hand-cards [data-hand="${wrong[0]}"]`).click();
+  await page.locator(`#hand-cards [data-hand="${wrong[1]}"]`).click();
+  await page.locator('#play-btn:not([disabled])').click();
+  await page.locator('#reveal-bar:not([hidden])').waitFor({ timeout: 5000 });
+  assert.ok(await page.locator('#slots .slot.bad').count() >= 1, '2nd miss highlights mismatched slot(s)');
+  assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'missed target is NOT awarded to pack pouch');
+  await page.waitForFunction(() => document.querySelector('#target-sub')?.textContent.includes('2/5'), null, { timeout: 5000 });
+  assert.equal(await page.locator('#progress .pip.missed').count(), 1, 'Target 1 pip marked missed (not gold)');
+
+  // 3rd miss (0 hearts) -> silly-sad twins overlay -> fresh deal with 3 hearts and 1/5!
+  const wrong2 = await pickWrongPair();
+  assert.ok(wrong2, 'found a wrong pair on Target 2');
+  await page.locator(`#hand-cards [data-hand="${wrong2[0]}"]`).click();
+  await page.locator(`#hand-cards [data-hand="${wrong2[1]}"]`).click();
+  await page.locator('#play-btn:not([disabled])').click();
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 5000 });
+  await page.locator('#mellis-rule .out .out-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 0, null, { timeout: 4000 });
+  assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'restarted at Target 1/5 with 3 hearts');
+  assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
+});
 
 await browser.close();
 await server.close();
