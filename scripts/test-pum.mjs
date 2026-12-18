@@ -18,7 +18,11 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   page.setDefaultTimeout(4000);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: font } });
-  await page.addInitScript(() => localStorage.setItem('mellis.muted', '1'));
+  const family = locale === 'en' ? ['Eva', 'Violeta', 'Marc'] : [];
+  await page.addInitScript(names => {
+    localStorage.setItem('mellis.muted', '1');
+    localStorage.setItem('mellis.passport.family', JSON.stringify(names.map((name,i) => ({name, e: i === 2 ? '👨' : '👧'}))));
+  }, family);
   await page.goto(server.url + 'games/pop-pam-pum/index.html');
   assert.equal(await page.evaluate(() => Mellis.lang), locale);
   if (locale === 'es') {
@@ -48,19 +52,31 @@ async function play(width, height, font, locale, colorScheme, bpm) {
     assert.deepEqual(bad, [], `${screen} at ${width}×${height}, ${font}px, ${locale}`);
   }
   await check('home');
+  if (family.length) assert.deepEqual(await page.locator('.person').allTextContents(), family);
   await tap('#say');
   if (bpm === 90) await tap('#speed');
   await tap('#start');
   await check('edit');
-  await tap('.beat');
+  assert.equal(await page.locator('.beat').first().innerText(), '👏');
   await tap('#pause');
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    window.taps = [];
+    AudioBufferSourceNode.prototype.start = function (when) { taps.push(this.buffer.duration); start.call(this, when); };
+    Mellis.setMuted(false);
+  });
+  await tap('.beat');
+  assert.deepEqual(await page.evaluate(() => taps.map(t => Math.round(t * 100))), [19]);
+  await page.evaluate(() => Mellis.setMuted(true));
   await tap('#pause');
   await tap('#next');
   await check('edit');
   await tap('#back');
   assert.equal(await page.locator('.beat').first().getAttribute('aria-pressed'), 'false');
   await tap('#next');
+  await tap('[data-step="2"]');
   await tap('#next');
+  await tap('[data-step="2"]');
   await check('edit');
   await page.evaluate(() => {
     const ac = Mellis.audio();
@@ -79,7 +95,11 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   const step = 60 / bpm;
   await advance(4 * step);
   assert.equal(await page.locator('.beat.lit').innerText(), '1');
-  await advance(64 * step);
+  await advance(2 * step);
+  assert.deepEqual(await page.locator('#hits span').allTextContents(), ['👏','🥁','🦶']);
+  await check('play');
+  await advance(62 * step);
+  assert.equal(await page.locator('#hits').innerText(), '🦶', 'keep the cue through the fade');
   assert.equal(await page.locator('#prompt').innerText(), {ca:'Ara vosaltres!', es:'¡Ahora vosotros!', en:'Your turn!'}[locale]);
   await tap('#keep');
   assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'true');
@@ -100,20 +120,34 @@ async function play(width, height, font, locale, colorScheme, bpm) {
     await advance(step);
   }
   await check('finale');
-  await advance(.09 + 28 * step);
+  await page.locator('.shades').waitFor();
+  await advance(.1 + 28 * step);
+  await page.locator('[data-phase=roll]').waitFor();
   const roll = await page.evaluate(() => notes.slice(-6));
   assert.ok(Math.abs(roll[5][0] - roll[0][0] - step * 5 / 6) < .001, 'six taps in the drumroll');
   const before = await page.evaluate(() => notes.length);
   await advance(4 * step + .01);
   await page.locator('#pum.point').waitFor();
-  await advance(8 * step);
+  await check('finale');
+  await advance(7 * step);
   assert.equal(await page.evaluate(() => notes.length), before, 'live ending');
+  await advance(step);
+  await check('bow');
+  assert.ok(await page.evaluate(n => notes.length >= n + 10, before), 'applause');
+  await advance(.1 + 3 * step);
   await check('choose');
   assert.equal(await page.locator('[data-cover]').count(), 3);
   const cover = Number(await page.locator('[data-cover]').first().getAttribute('data-cover'));
   await tap('[data-cover]');
+  await page.locator('#deck:not(.dropping) .platter').waitFor();
+  await check('encore');
+  if (family.length) assert.deepEqual(await page.locator('#label .person').allTextContents(), family);
+  const take = await page.evaluate(() => notes.slice(-2).map(([, duration]) => duration));
+  assert.ok(take[0] < .1 && take[1] > .4, 'first beat plays the saved bass and pulse');
+  await advance(4 * step + .1);
   await check('album');
-  assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), [{cover, patterns: [4,10,1], bpm}]);
+  assert.match(await page.locator('#total').innerText(), /1\/12/);
+  assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), [{cover, patterns: [4,14,5], bpm}]);
   if (locale === 'es') assert.deepEqual(await page.evaluate(() => unrecorded), [], 'Spanish prompts have clips');
   await page.reload();
   await page.addScriptTag({ url: server.url + 'shared/rewards.js' });
@@ -122,7 +156,7 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   await tap('#album');
   await tap('[data-song]');
   await check('replay');
-  assert.equal(await page.locator('.hit').count(), 4);
+  assert.equal(await page.locator('.hit').count(), 6);
   await tap('#back');
   await tap('#home');
   await check('home');

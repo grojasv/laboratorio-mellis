@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.49.1] — 2026-12-18
+### Changed
+- **Pop, pam, pum!** reads names from the Reading Passport and plays a sample as each beat is edited. Large colour-coded instruments, matching arms and screen edges mark every hit, even during the silent bars.
+- Stage lights, a rising drumroll, a handoff, applause and a bow lead to a spinning record with the players’ names and a four-beat encore. Added Spanish recordings and expanded the touch and audio checks. Service worker cache `laboratorio-mellis-1.49.1`.
+
 ## [1.49.0] — 2026-12-18
 ### Added
 - **Pop, pam, pum!** in Family time. Three players build four-beat patterns, play along at 72 or 90 BPM, take turns conducting and finish a song with Pum. Collect 12 illustrated covers and replay the patterns on the device.

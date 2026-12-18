@@ -47,6 +47,25 @@
       if (output) output.disconnect();
       output = null;
     }
+    function hit(index, when, gain, rate = 1) {
+      if (!output || !gain) return;
+      const source = ac.createBufferSource(), gainNode = ac.createGain();
+      source.buffer = sounds[index];
+      source.playbackRate.value = rate;
+      gainNode.gain.value = gain;
+      source.connect(gainNode).connect(output);
+      source.start(when);
+    }
+    function tap(index) {
+      if (M.isMuted() || !ac) return;
+      M.audio(); // resume from a tap even while the loop is paused
+      if (!output) {
+        output = ac.createGain();
+        output.connect(ac.destination);
+        volume();
+      }
+      hit(index, now(), 1);
+    }
     function start({ bpm, length = Infinity, score, show, done, from = 0 }) {
       stop();
       ac = M.audio();
@@ -59,18 +78,10 @@
         volume();
       }
       const beat = 60 / bpm;
-      const origin = now() + .09 - from * beat;
+      // A quick cover pick can land before the twins' win jingle ends.
+      const origin = now() + Kit.sound.left() / 1000 + .09 - from * beat;
       let next = from;
       const queue = [];
-      function hit(index, when, gain, rate = 1) {
-        if (!output || !gain) return;
-        const source = ac.createBufferSource(), gainNode = ac.createGain();
-        source.buffer = sounds[index];
-        source.playbackRate.value = rate;
-        gainNode.gain.value = gain;
-        source.connect(gainNode).connect(output);
-        source.start(when);
-      }
       function pump() {
         const t = now();
         if (t >= origin + length * beat) {
@@ -84,8 +95,14 @@
           if (when >= t - .025) {
             if (note.tick) hit(3, when, note.tick, next % 4 ? .88 : 1.15);
             note.parts.forEach((on, i) => { if (on) hit(i, when, note.gain); });
+            if (note.applause) {
+              // Scatter short claps like a little audience, with different pitches.
+              for (let j = 0; j < 11; j++) {
+                hit(0, when + beat * (j + Math.random()) / 11, .8 - next * .18, .72 + Math.random() * .65);
+              }
+            }
             if (note.roll) {
-              for (let j = 0; j < 6; j++) hit(1, when + beat * j / 6, .24 + .09 * j, 1.35);
+              for (let j = 0; j < 6; j++) hit(1, when + beat * j / 6, .28 + .11 * (next % 4) + .04 * j, 1 + .14 * (next % 4));
             }
           }
           queue.push({ n: next++, when, note });
@@ -98,7 +115,7 @@
       pump();
     }
     return {
-      start, stop, volume,
+      start, stop, volume, tap,
       dynamics(value) { level = value; volume(); },
       duck(value) { speaking = value; volume(); },
     };

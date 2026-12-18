@@ -1,5 +1,19 @@
 [
   {
+    "id": 53,
+    "version": "1.49.1",
+    "date": "2026-12-18",
+    "type": "change",
+    "game": "pop-pam-pum",
+    "emoji": "💿",
+    "title": { "ca": "Un bis!", "es": "¡Otra vez!", "en": "Encore!" },
+    "text": {
+      "ca": "En Pum es posa les ulleres i toca el vostre disc!",
+      "es": "¡Pum se pone las gafas y toca vuestro disco!",
+      "en": "Pum puts on his shades and plays your record!"
+    }
+  },
+  {
     "id": 52,
     "version": "1.49.0",
     "date": "2026-12-18",
