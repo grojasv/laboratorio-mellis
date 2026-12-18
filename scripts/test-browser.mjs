@@ -90,7 +90,12 @@ async function fits(page, selectors, where) {
         const text = `${sel} «${e.textContent.trim().slice(0, 24)}»`;
         if (r.left < -1 || r.right > W + 1) out.push(`${text} leaves the screen (${Math.round(r.left)} to ${Math.round(r.right)})`);
         const cs = getComputedStyle(e);
-        if (e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible' && cs.overflowX !== 'auto' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
+        // a new game's NOU! ribbon crosses its card's corner and is clipped there on purpose: it is not cut text
+        const ribbon = e.querySelector(':scope > .new-sticker');
+        if (ribbon) ribbon.style.display = 'none';
+        const cut = e.scrollWidth > e.clientWidth + 1;
+        if (ribbon) ribbon.style.display = '';
+        if (cut && cs.overflow !== 'visible' && cs.overflowX !== 'auto' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
       }
     }
     return out;
@@ -713,6 +718,147 @@ await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answe
   await page.locator(`#answers .bottle[data-n="${answerOf(q2)}"]`).click();
   await page.waitForFunction((q) => document.getElementById('question').innerText !== q, q2, { timeout: 8000 });
   assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
+});
+
+// ---------- Què tinc al cap?: the family judges (the Mellis rule's exception 9) ----------
+// Every screen of a round at the floor, upright (the turn turns itself sideways) and sideways, with bigger text and dark.
+for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 100, true], [640, 360, 100, false], [844, 390, 100, true], [360, 640, 130, false], [390, 844, 160, false]]) {
+  await test('hat: a round of Què tinc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the family total gives the stars and a hat)', { width, height, text, dark }, async (page) => {
+    const upright = height > width, oneScreen = upright && text === 100;
+    const state = () => page.evaluate(() => { const s = window.__hat(); return { screen: s.screen, turn: s.turn, total: s.total, playing: s.playing, out: s.out, hearts: s.hearts, got: s.got.length, card: s.current && s.current.k, won: s.won }; });
+    await page.goto(`${URL_}games/hat/index.html`);
+    await page.evaluate(() => localStorage.setItem('mellis.passport.family', JSON.stringify([{ id: 'm1', e: '👧', name: 'Ona' }, { id: 'm2', e: '👧🏻', name: 'Mar' }, { id: 'm3', e: '👩', name: 'Mama' }, { id: 'm4', e: '👨', name: 'Papa' }])));
+    await page.reload();
+    await fits(page, [...TOP, '#capell', '#say', '.member', '.deck', '#go', '#open-album'], 'hat: setup');
+    assert.equal(await page.locator('.member.on').count(), 3, 'the two girls and one grown-up to start with');
+    assert.ok(await page.locator('#go').isDisabled(), 'no start without a deck');
+    const decks = await page.evaluate(() => window.__hat().decks.map((d) => [d.id, d.cards.length, new Set(d.cards.map((c) => c.k)).size, d.cards.every((c) => c.pic && c.name.ca && c.name.es && c.name.en)]));
+    for (const [id, n, unique, whole] of decks) assert.ok(n >= 20 && unique === n && whole, `the ${id} deck: ${n} cards, each once, with a picture and CA/ES/EN`);
+    await page.locator('.deck[data-id=animals]').click();
+    if (oneScreen) await onScreen(page, '#go', 'hat: setup');
+    if (!upright) { // sideways: the start row is on screen and never sits on a deck or a player
+      await onScreen(page, '#go, #open-album, .deck, .member', 'hat: setup sideways');
+      const covered = await page.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const nav = [...document.querySelectorAll('#go, #open-album')].map(r);
+        return [...document.querySelectorAll('.deck, .member')].filter((e) => nav.some((n) => hit(n, r(e)))).length;
+      });
+      assert.equal(covered, 0, 'hat: no deck or player under the start row');
+    }
+    await page.evaluate(() => window.__hat.speed(5000, 40));
+    await page.locator('#go').click();
+    await fits(page, [...TOP, '.wearer', '.steps li', '.teller', '#ready'], 'hat: pass the phone');
+    if (oneScreen) await onScreen(page, '#ready', 'hat: pass the phone');
+    assert.equal(await page.locator('.teller').count(), 2, 'the two others describe');
+
+    // turn 1: the layout, then three passes
+    await page.locator('#ready').click();
+    await page.waitForFunction(() => window.__hat().playing);
+    const lay = await page.evaluate(() => {
+      const r = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+      return { W: innerWidth, H: innerHeight, stage: r('.stage'), got: r('#got'), skip: r('#skip'), card: r('#card'), gl: r('.grip-l'), gr: r('.grip-r'), brim: r('.brim'), word: r('#card-word'), scroll: document.documentElement.scrollWidth };
+    });
+    const inside = (b) => b.l >= -1 && b.t >= -1 && b.r <= lay.W + 1 && b.b <= lay.H + 1;
+    const apart = (a, b) => a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
+    assert.ok(Math.abs(lay.stage.w - lay.W) < 2 && Math.abs(lay.stage.h - lay.H) < 2, 'the turn fills the screen, upright or sideways');
+    for (const k of ['got', 'skip', 'card', 'word', 'brim']) assert.ok(inside(lay[k]), `hat: ${k} is on screen`);
+    assert.ok(Math.min(lay.got.w, lay.got.h, lay.skip.w, lay.skip.h) >= 100, 'two huge buttons');
+    assert.ok(apart(lay.got, lay.skip) && apart(lay.got, lay.card) && apart(lay.skip, lay.card), 'the buttons and the card never overlap');
+    for (const g of [lay.gl, lay.gr]) {
+      assert.ok(Math.min(g.w, g.h) >= 56, 'a grip zone wide enough for the fingers');
+      assert.ok(apart(g, lay.got) && apart(g, lay.skip) && apart(g, lay.card), 'nothing to tap under the wearer\'s fingers');
+    }
+    // the grips are the short edges of the sideways screen
+    if (upright) assert.ok(lay.gl.t < 1 || lay.gl.b > lay.H - 1, 'upright: the screen turned itself, the grips are at the top and bottom');
+    else assert.ok(lay.gl.l < 1 && lay.gr.r > lay.W - 1, 'sideways: the grips are left and right');
+    // the hat: the brim runs along the bottom edge of the sideways screen, the crown fills the rest
+    const hat = await page.evaluate(() => { const r = (s) => document.querySelector(s); return { brimTop: r('.brim').offsetTop, bandTop: r('.band').offsetTop, cardBottom: r('#card').offsetTop + r('#card').offsetHeight, stage: r('.stage').offsetHeight, crown: r('.crown').offsetHeight }; });
+    assert.ok(hat.cardBottom <= hat.bandTop + 1 && hat.bandTop < hat.brimTop && hat.crown > hat.stage * 0.85, 'the crown, then its gold band, then the brim at the bottom');
+    // the word is read from across the table: as big as the card allows, never cut
+    const word = await page.evaluate(() => { const w = document.getElementById('card-word'), c = document.getElementById('card'); return { size: parseFloat(getComputedStyle(w).fontSize) / document.querySelector('.stage').offsetHeight, cutW: w.scrollWidth > w.clientWidth + 1, cutH: c.scrollHeight > c.clientHeight + 1, text: w.textContent }; });
+    assert.ok(word.size >= 0.085 && !word.cutW && !word.cutH, `the word «${word.text}» is big (${(word.size * 100).toFixed(1)} % of the screen's short side) and whole`);
+    const first = (await state()).card;
+    await page.locator('#skip').click();
+    await page.waitForTimeout(120);
+    let s = await state();
+    assert.equal(s.hearts, 2, 'a pass breaks a heart at once');
+    assert.notEqual(s.card, first, 'and the next card is up with no pause');
+    assert.ok(await page.locator('#mellis-rule .ohoh:not([hidden])').count() === 0, 'no oh-oh layer over a timed turn');
+    await page.waitForTimeout(400);
+    await page.locator('#got').click();
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('#tally').innerText(), '1', 'a guessed card counts');
+    await page.locator('#skip').click();
+    await page.waitForTimeout(400);
+    await page.locator('#skip').click();
+    s = await state();
+    assert.ok(s.out && !s.playing && s.hearts === 0, 'the 3rd pass ends the turn early');
+    await page.locator('#summary:not([hidden])').waitFor();
+    assert.match(await page.locator('#sum-say').innerText(), /No queden cors/, 'Capell says the hearts ran out');
+    assert.equal(await page.locator('#pile .mini').count(), 1, 'the guessed card');
+    assert.equal(await page.locator('#missed .mini').count(), 3, 'and the three passed ones, so she sees what they were');
+    await fits(page, [...TOP, '#sum-say', '.mini', '#sum-next'], 'hat: after a turn');
+    if (oneScreen) await onScreen(page, '#sum-next', 'hat: after a turn');
+
+    // turns 2 and 3: guessed cards until the time runs out
+    for (const turn of [1, 2]) {
+      await page.locator('#sum-next').click();
+      assert.equal((await state()).turn, turn, 'the next one wears the hat');
+      await page.locator('#ready').click();
+      await page.waitForFunction(() => window.__hat().playing);
+      for (let i = 0; i < 7; i++) { await page.locator('#got').click(); await page.waitForTimeout(380); }
+      await page.locator('#summary:not([hidden])').waitFor({ timeout: 8000 });
+      assert.match(await page.locator('#sum-say').innerText(), /^Temps!/, 'time is up');
+    }
+    await page.locator('#sum-next').click();
+    await page.locator('#win:not([hidden])').waitFor();
+    s = await state();
+    assert.equal(s.total, 15, '1 + 7 + 7 cards for the family');
+    assert.deepEqual(s.won, { stars: 3, hat: 0, gold: true }, '15 cards in 3 turns: three stars and the first hat, golden');
+    assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 3);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.hat.hats'))), { 0: 2 }, 'the hat is saved');
+    await fits(page, ['.win-box', '#win-text', '.big-btn'], 'hat: the family total');
+    if (oneScreen || (!upright && text === 100)) await onScreen(page, '.big-btn, #win-text, .fam, .crowned', 'hat: the family total');
+    await page.locator('#to-album').click();
+    assert.equal(await page.locator('#album-grid button.gold').count(), 1, 'the golden hat is in the collection');
+    await fits(page, ['.album-box', '#album-grid button'], 'hat: the collection');
+    // the trophy room reads it
+    await page.goto(`${URL_}trophies/index.html`);
+    const r = await page.evaluate(() => { const x = window.MELLIS_REWARDS.read('hat'); return [x.have, x.total, x.gold]; });
+    assert.deepEqual(r, [1, 12, 1], 'the trophy room shows 1 of 12 hats, golden');
+  });
+}
+await test('hat: two players (one describes every card), a slow round gives one star and a plain hat; the timed turn keeps the Mellis rule\'s own layers away', { width: 360, height: 640 }, async (page) => {
+  await page.goto(`${URL_}games/hat/index.html`);
+  await page.locator('.member.on').nth(2).click();
+  assert.equal(await page.locator('.member.on').count(), 2);
+  await page.locator('.member.on').first().click();
+  assert.ok(await page.locator('#go').isDisabled(), 'one player is not enough');
+  await page.locator('.member').first().click();
+  await page.locator('.deck[data-id=all]').click();
+  await page.evaluate(() => window.__hat.speed(700, 30, 250));
+  await page.locator('#go').click();
+  for (const turn of [0, 1]) {
+    assert.equal(await page.locator('.teller').count(), 1, 'one describer');
+    if (turn === 1) await page.evaluate(() => window.__hat.speed(20000, 30, 250)); // a long turn, started by mistake
+    await page.locator('#ready').click();
+    if (turn === 1) { // ⏹️ for the grown-up: a brush does nothing, a finger that stays ends the turn
+      await page.waitForFunction(() => window.__hat().playing);
+      await page.locator('#stop').dispatchEvent('pointerdown');
+      await page.waitForTimeout(80);
+      await page.locator('#stop').dispatchEvent('pointerup');
+      await page.waitForTimeout(350);
+      assert.ok((await page.evaluate(() => window.__hat().playing)), 'a brush on ⏹️ does not stop the turn');
+      await page.locator('#stop').dispatchEvent('pointerdown');
+      await page.waitForFunction(() => !window.__hat().playing, null, { timeout: 2000 });
+    }
+    await page.locator('#summary:not([hidden])').waitFor({ timeout: 6000 });
+    assert.equal(await page.locator('#missed .mini').count(), 1, 'the card that was up when the time ran out is shown');
+    await page.locator('#sum-next').click();
+  }
+  const won = await page.evaluate(() => window.__hat().won);
+  assert.deepEqual(won, { stars: 1, hat: 0, gold: false }, 'no cards: one star, and still a (plain) hat for playing');
+  assert.equal(await page.locator('#mellis-rule .out:not([hidden])').count(), 0, 'never the "no hearts" restart layer');
 });
 
 // ---------- what the polish pass of 1.45.2 fixed (each stays fixed) ----------

@@ -76,6 +76,13 @@
       const costumes = list.flatMap((p) => COSTUMES.filter(([u]) => ((p.units || {})[u] || 0) >= 3).map(([, e]) => ({ e, g: true })));
       return { name: L('Adhesius dels titelles', 'Pegatinas de los títeres', 'Puppet stickers'), total: 0, items: repeat('🎭', list.length, 0).concat(costumes, repeat('⭐', stars, stars)) };
     },
+    hat() {
+      // Capell's hats, one per round (same order as HATS in games/hat/hat.js)
+      const HATS = ['🎩', '👒', '🧢', '⛑️', '🎓', '🤠', '🥳', '🧙‍♀️', '👩‍🍳', '💂', '🎅', '👑'];
+      const a = S.get('mellis.hat.hats', {});
+      const items = keys(a).map((i) => ({ e: HATS[i], g: a[i] === 2 })).filter((i) => i.e);
+      return { name: L("Els barrets d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
+    },
     passport() {
       const books = S.get('mellis.passport.books', []);
       return { name: L('Llibres segellats', 'Libros sellados', 'Stamped books'), total: 0, items: books.map((b) => ({ e: b.emoji || '📗' })) };

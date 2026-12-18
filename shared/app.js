@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.49.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.50.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -764,6 +764,9 @@
   }
 
   // round = M.round({ heartsEl, onOut }) ... round.start(), round.wrong(key), round.stars()
+  // quick: true is for a timed turn the family judges (Què tinc al cap?): the heart breaks with its sound and wrong() resolves
+  // at once with { reveal: false, out } (out = no hearts left). No pause, no voice, no reveal and no "no hearts" layer: the
+  // clock is running and the game ends the turn itself.
   function round(opts) {
     let hearts = HEARTS, misses = {}, busy = false;
     function draw(broken) {
@@ -778,6 +781,15 @@
     // { reveal: true } on the 2nd miss of `key`, or never if the hearts ran out.
     function wrong(key) {
       if (busy) return new Promise(() => {});
+      if (opts.quick) {
+        if (hearts <= 0) return Promise.resolve({ reveal: false, out: true });
+        hearts--;
+        draw(hearts);
+        sounds.ohoh();
+        buzz([30, 50, 30]);
+        hostsDo('m-oops', 700);
+        return Promise.resolve({ reveal: false, out: hearts <= 0 });
+      }
       busy = true;
       hearts--;
       misses[key] = (misses[key] || 0) + 1;
@@ -815,7 +827,7 @@
         opts.onOut();
       };
     }
-    return { start, wrong, stars: () => Math.max(1, hearts), get busy() { return busy; } };
+    return { start, wrong, stars: () => Math.max(1, hearts), get busy() { return busy; }, get hearts() { return hearts; } };
   }
 
   // ⭐⭐☆ for win screens: the stars drop in one by one. The win screen's sound is the kit's `win` (sounds.win), so the stars
@@ -831,7 +843,7 @@
   const CONFETTI = {
     shop: ['🪙', '💶', '🛒'], calendar: ['📅', '📄', '⭐'], memory: ['🌰', '🍂', '🌸'], potions: ['🫧', '✨', '🧪'], monsters: ['🎃', '👻', '🦇'],
     detective: ['🔍', '👣', '🕵️'], clock: ['⏰', '🐦', '🍕'], cheetah: ['🐾', '⚡', '🏁'], reading: ['📖', '⭐', '🎈'],
-    puppets: ['🎭', '🎀', '⭐'], radio: ['🎙️', '🎵', '📻'], passport: ['📚', '🛂', '⭐'], crafts: ['✂️', '⭐', '🎨'],
+    puppets: ['🎭', '🎀', '⭐'], hat: ['🎩', '👒', '⭐'], radio: ['🎙️', '🎵', '📻'], passport: ['📚', '🛂', '⭐'], crafts: ['✂️', '⭐', '🎨'],
     animals: ['🐾', '🦋', '🐞'], body: ['💪', '❤️', '🍎'], town: ['🏠', '🌳', '🚲'], friends: ['💛', '🤝', '🌈'],
   };
   function confetti(emojis) {

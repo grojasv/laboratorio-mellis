@@ -114,7 +114,7 @@ news.forEach((n, i) => {
 
 // ---------- every { ca, es, en } in the content files is complete ----------
 const CONTENT = [['games.js'], ['data/news.json'], ['learn/animals/animals-data.js'], ['learn/body/body-data.js'], ['learn/friends/friends-data.js'],
-  ['learn/town/town-data.js'], ['games/radio/radio-stories.js'], ['games/reading/stories.js'],
+  ['learn/town/town-data.js'], ['games/radio/radio-stories.js'], ['games/reading/stories.js'], ['games/hat/hat-data.js'],
   ['games/puppets/units/units.js', 'games/puppets/units/u1.js', 'games/puppets/units/u2.js']];
 let texts = 0;
 for (const files of CONTENT) {

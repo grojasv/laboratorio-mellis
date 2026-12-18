@@ -92,7 +92,12 @@ async function fits(page, selectors, where) {
         const text = `${sel} «${e.textContent.trim().slice(0, 24)}»`;
         if (r.left < -1 || r.right > W + 1) out.push(`${text} leaves the screen (${Math.round(r.left)} to ${Math.round(r.right)})`);
         const cs = getComputedStyle(e);
-        if (e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible' && cs.overflowX !== 'auto' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
+        // a new game's NOU! ribbon crosses its card's corner and is clipped there on purpose: it is not cut text
+        const ribbon = e.querySelector(':scope > .new-sticker');
+        if (ribbon) ribbon.style.display = 'none';
+        const cut = e.scrollWidth > e.clientWidth + 1;
+        if (ribbon) ribbon.style.display = '';
+        if (cut && cs.overflow !== 'visible' && cs.overflowX !== 'auto' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
       }
     }
     return out;

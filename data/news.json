@@ -1,5 +1,23 @@
 [
   {
+    "id": 54,
+    "version": "1.50.0",
+    "date": "2026-12-18",
+    "emoji": "🎩",
+    "title": {
+      "ca": "Joc nou: Què tinc al cap?",
+      "es": "Juego nuevo: ¿Qué tengo en la cabeza?",
+      "en": "New game: What's on my head?"
+    },
+    "text": {
+      "ca": "Posa't el mòbil al front i endevina la carta en família!",
+      "es": "¡Ponte el móvil en la frente y adivina la carta en familia!",
+      "en": "Hold the phone on your forehead and guess the card together!"
+    },
+    "type": "game",
+    "game": "hat"
+  },
+  {
     "id": 53,
     "version": "1.49.1",
     "date": "2026-12-18",

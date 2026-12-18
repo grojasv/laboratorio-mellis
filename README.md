@@ -16,7 +16,7 @@
 
 ## What it does
 
-- **14 games and 13 lessons.** Numbers, words and stories, English and the world, on shelves by school subject.
+- **15 games and 13 lessons.** Numbers, words and stories, English and the world, on shelves by school subject.
 - **Guessing never pays.** Three hearts per round, the second miss shows the answer, and hearts left become stars.
 - **Catalan, Spanish and English.** Every screen in all three, read aloud: in Spanish the twins speak with their own recorded voice, the rest is read by the phone's voice.
 - **A trophy room** keeps every creature, sticker and badge she collects.
