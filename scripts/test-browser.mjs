@@ -1440,6 +1440,30 @@ await test('press: the proof never says what is wrong; the press jams at the fir
   assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
 });
+for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160, 'ca'], [360, 640, 100, 'ca'], [640, 360, 100, 'en']]) {
+  await test('press: on the bench nothing moves while she works, the joined line stays in one row, and the drawing is the same right or wrong', { width, height, text, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+    await press(page, null);
+    const places = () => page.evaluate(() => [...document.querySelectorAll('#bench, #done, .compose, .tray, .slot-t, .cell, .strip-read, .broken, .gap')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom].map(Math.round); }));
+    for (const book of ['gorilla', 'mouse', 'ghost', 'croc']) {
+      await page.evaluate((b) => window.__press.play(b), book);
+      for (let i = 0; i < 4; i++) {
+        const where = `${book} (${lang}), line ${i + 1}`;
+        await page.waitForFunction((n) => window.__press.state.at === n, i);
+        const row = () => page.evaluate(() => { const s = document.getElementById('strip-read'); return !s || (s.offsetHeight < parseFloat(getComputedStyle(s).fontSize) * 1.6 && s.offsetWidth <= s.parentElement.clientWidth); });
+        const was = await places(), drawing = await page.locator('#peek').innerHTML();
+        assert.ok(await row(), `${where}: joined, in one row`);
+        await page.evaluate(() => window.__press.answer(false));
+        assert.equal(await page.locator('#peek').innerHTML(), drawing, `${where}: the drawing says nothing`);
+        await page.evaluate(() => window.__press.answer(true));
+        assert.ok(await row(), `${where}: cut, in one row`);
+        const now = await places();
+        assert.ok(was.length === now.length && was.every((r, k) => r.every((v, q) => Math.abs(v - now[k][q]) <= 1)), `${where}: something moved`);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${where}: no scroll`);
+        await page.locator('#done').click();
+      }
+    }
+  });
+}
 await test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__press); await page.evaluate(() => window.__press.speed(0.05)); };
   const look = () => page.evaluate(() => { const s = window.__press.state; return JSON.stringify({ phase: s.phase, book: s.book, at: s.at, hearts: s.hearts, bench: document.querySelector(s.phase === 'work' ? '#bench' : '#paper').innerText, lines: s.lines.map((l) => [window.PRESS_CORE.printed(l), l.jams, l.printed]) }); });

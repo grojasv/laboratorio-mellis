@@ -126,6 +126,7 @@
     const j = job(), l = line();
     show('work');
     drawMini();
+    $('peek').innerHTML = A.scene(book.id, { act: j.at + 1, still: true });
     drawBench(true);
     say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang]);
     spokenKinds[l.kind + lang] = true;
@@ -142,13 +143,14 @@
     const l = line(), el = $('bench');
     el.className = `bench bench-${l.kind}${fresh ? ' enter' : ''}`;
     if (l.kind === 'c') drawCut(l, el, fresh); else if (l.kind === 'b') drawBuild(l, el); else drawGaps(l, el);
+    $('peek').parentElement.classList.toggle('tiny', $('peek').offsetHeight < 46);   // no room for a drawing (very big text)
     ready();
   }
 
   // Cut: the whole letter is the button ("a new word starts here"); the letters never move, only the words' edges and colours
   function drawCut(l, el, fresh) {
     if (fresh || !el.querySelector('.letters')) {
-      el.innerHTML = `<p class="strip-read" id="strip-read"></p><div class="letters">${l.cells.map((c, i) => `<button class="cell" data-i="${i}"><span>${esc(c)}</span></button>`).join('')}</div>`
+      el.innerHTML = `<p class="strip-read"><span id="strip-read"></span></p><div class="letters" style="--cols:${l.cells.length > 18 ? 7 : 6}">${l.cells.map((c, i) => `<button class="cell" data-i="${i}"><span>${esc(c)}</span></button>`).join('')}</div>`
         + (/[’'-]/.test(l.text) ? `<p class="tip">💡 ${esc(t(LABEL.tip))}</p>` : '');
       el.querySelectorAll('.cell').forEach((b) => { b.onclick = () => cutAt(+b.dataset.i, b); });
     }
@@ -159,7 +161,18 @@
       b.classList.toggle('ends', i + 1 === l.cells.length || l.ans.has(i + 1));
       b.dataset.w = l.ans.size < 2 ? 'x' : w % 3;
     });
-    $('strip-read').textContent = C.printed(l);
+    fitStrip(l);
+  }
+  // The stuck-together line always fits in one row (a lone "!" never drops to the next one), as big as it can be, with room
+  // for the spaces she adds: the size changes only if she cuts far more than any line needs
+  function fitStrip(l) {
+    const s = $('strip-read'), room = s.parentElement.clientWidth - 16;
+    s.style.fontSize = '';
+    const top = parseFloat(getComputedStyle(s).fontSize);
+    const fit = (text) => { s.textContent = text; const w = s.offsetWidth; if (w > room) s.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(s).fontSize) * room / w * 10) / 10}px`; };
+    s.style.fontSize = `${top}px`;
+    fit(l.cells.join('') + '\u00a0'.repeat(5));
+    fit(C.printed(l).replace(/ /g, '\u00a0'));
   }
   function cutAt(i, b) {
     const l = line();
@@ -183,12 +196,15 @@
   function drawBuild(l, el, landed) {
     const [open, close] = C.marks(l.text);
     // the marks never leave their word: they are glued to the first and the last piece
-    const pieces = l.ans.map((ti, n) => `<button class="tile up${n < l.fixed ? ' fixed' : ''}${n === landed ? ' land' : ''}" data-n="${n}">${esc(n ? l.tiles[ti] : C.cap(l.tiles[ti]))}</button>`)
+    const pieces = l.ans.map((ti, n) => `<button class="tile up${n < l.fixed ? ' fixed' : ''}" data-n="${n}">${esc(n ? l.tiles[ti] : C.cap(l.tiles[ti]))}</button>`)
       .concat(l.order.filter((ti) => !l.ans.includes(ti)).map(() => '<i class="hole"></i>'));
     if (open) pieces[0] = `<span class="glue"><b>${open}</b>${pieces[0]}</span>`;
     pieces.push(`<span class="glue">${pieces.pop()}<b>${close}</b></span>`);
+    const from = landed == null ? null : el.querySelector(`.tray [data-t="${l.ans[landed]}"]`).getBoundingClientRect();
     el.innerHTML = `<div class="compose">${pieces.join('')}</div>`
-      + `<div class="tray">${l.order.map((ti) => `<button class="tile${l.ans.includes(ti) ? ' gone' : ''}" data-t="${ti}">${esc(l.tiles[ti])}</button>`).join('')}</div>`;
+      + `<div class="tray">${l.order.map((ti) => `<span class="slot-t"><button class="tile${l.ans.includes(ti) ? ' gone' : ''}" data-t="${ti}">${esc(l.tiles[ti])}</button></span>`).join('')}</div>`;
+    keepRows(l, el);
+    if (from) slide(el.querySelector(`.compose [data-n="${landed}"]`), from);
     el.querySelectorAll('.tray .tile').forEach((b) => { b.onclick = () => {
       const ti = +b.dataset.t;
       if (l.ans.includes(ti)) return;
@@ -197,12 +213,43 @@
       drawBuild(l, el, l.ans.length - 1); ready();
     }; });
     el.querySelectorAll('.compose .tile').forEach((b) => { b.onclick = () => {
-      const n = +b.dataset.n;
+      const n = +b.dataset.n, ti = l.ans[n], was = b.getBoundingClientRect();
       if (n < l.fixed) { bump(b); M.sounds.boing(); return; }
       l.ans.splice(n, 1);
       M.sounds.flip();
       drawBuild(l, el); ready();
+      slide(el.querySelector(`.tray [data-t="${ti}"]`), was);
     }; });
+  }
+  // The composing stick is as tall as its fullest order needs, from the first tile: nothing on the bench moves under her finger
+  function keepRows(l, el) {
+    // smaller tiles where the phone is short and they would need three rows (the few longest lines)
+    el.classList.remove('snug', 'tight');
+    for (const c of ['snug', 'tight']) if (rowsFor(l, el) > (innerHeight < 500 ? 1 : 2)) el.classList.add(c);
+    const box = el.querySelector('.compose'), css = getComputedStyle(box), px = (k) => parseFloat(css[k]), rows = rowsFor(l, el);
+    box.style.minHeight = `${rows * el.querySelector('.tray .tile').offsetHeight + (rows - 1) * px('rowGap') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') * 2}px`;
+  }
+  function rowsFor(l, el) {
+    const box = el.querySelector('.compose'), css = getComputedStyle(box), gap = parseFloat(css.columnGap), px = (k) => parseFloat(css[k]);
+    const room = box.clientWidth - px('paddingLeft') - px('paddingRight'), w = {};
+    el.querySelectorAll('.tray .tile').forEach((b) => { w[b.dataset.t] = b.offsetWidth; });
+    const marks = [...box.querySelectorAll('.glue > b')].map((b) => b.offsetWidth + 4), last = marks.pop(), first = marks[0] || 0;
+    const fixed = [...box.querySelectorAll('.tile.fixed')].map((b) => b.offsetWidth);
+    let most = 1;
+    for (const p of C.permutations(l.order)) {
+      const row = fixed.concat(p.map((ti) => w[ti]));
+      row[0] += first + (fixed.length ? 0 : 6); row[row.length - 1] += last;
+      let rows = 1, x = 0;
+      row.forEach((n) => { if (x && x + gap + n > room - 1) { rows++; x = n; } else x += (x ? gap : 0) + n; });
+      most = Math.max(most, rows);
+    }
+    return most;
+  }
+  // A tile travels from where it was to where it is
+  function slide(b, from) {
+    if (M.calm || !b || !b.animate) return;
+    const to = b.getBoundingClientRect();
+    b.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, zIndex: 3 }, { transform: 'translate(0, -6px) scale(1.06)', offset: 0.75 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3, .9, .5, 1)' });
   }
 
   // Repair: one gap at a time, two or three letter groups to fill it
@@ -219,6 +266,12 @@
     });
     el.innerHTML = `<p class="broken">${words.filter(Boolean).map((w) => `<span>${w}</span>`).join(' ')}</p>`
       + `<div class="chips">${l.gaps[gapAt].show.map((o) => `<button class="chip${l.ans[gapAt] === o ? ' on' : ''}" data-o="${esc(o)}">${seen(o)}</button>`).join('')}</div>`;
+    // each gap is as wide as its widest letters from the start: the words stay where they are
+    const probe = document.createElement('button');
+    probe.className = 'gap filled probe';
+    el.querySelector('.broken').appendChild(probe);
+    el.querySelectorAll('.gap:not(.probe)').forEach((b, i) => { b.style.minWidth = `${Math.max(...l.gaps[i].opts.map((o) => { probe.innerHTML = seen(o); return probe.offsetWidth; }))}px`; });
+    probe.remove();
     el.querySelectorAll('.gap').forEach((b) => { b.onclick = () => { gapAt = +b.dataset.g; M.sounds.flip(); drawGaps(l, el, -1); }; });
     el.querySelectorAll('.chip').forEach((b) => { b.onclick = () => {
       const at = gapAt;
@@ -229,6 +282,11 @@
       drawGaps(l, el, at); ready();
     }; });
   }
+
+  // the phone turns, or the lab's font arrives late: measure again
+  const again = () => { if (phase === 'work') drawBench(); };
+  addEventListener('resize', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
 
   $('done').onclick = () => {
     const j = job(), l = line();
