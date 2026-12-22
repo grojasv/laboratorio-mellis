@@ -5,6 +5,8 @@
   const FAMILY_KEY = 'mellis.passport.family';     // shared with the passport, so member ids match
   const PENDING_KEY = 'mellis.passport.pending';   // a book for the passport to pre-fill
   const MAX_SHOWS = 5;
+  const NEW_PLAYS = ['kings', 'throne', 'stripes', 'santantoni'];   // «NOU!» until she opens each one
+  const OPENED_KEY = 'mellis.radio.opened';        // story ids
   const RATE = 22050;                              // final show: mono, 22 kHz WAV (plays everywhere)
   // No hearts here: reading aloud is creative, there are no wrong answers.
 
@@ -27,7 +29,7 @@
     share: L('Compartir', 'Compartir', 'Share'),
     passport: L('Al passaport', 'Al pasaporte', 'To the passport'),
     again: L('Una altra', 'Otra', 'Another'),
-    empty: L('Encara no heu gravat cap emissió.', 'Todavía no habéis grabado ninguna emisión.', "You haven't recorded a show yet."),
+    isNew: L('NOU!', '¡NUEVO!', 'NEW!'),
     reader: L('Lector', 'Lector', 'Reader'),
     cast: L('Repartiment', 'Reparto', 'Starring'),
   };
@@ -88,23 +90,30 @@
   let story = null, readers = [], parts = {}, takes = [], idx = 0, saved = [];
   async function renderHome() {
     P.home();
-    $('mine-title').textContent = M.t(TEXT.mine);
+    const opened = M.store.get(OPENED_KEY, []);
     $('stories').innerHTML = STORIES.map((s) => {
       const w = s.lines.reduce((n, x) => n + words(x.t[M.lang]), 0);
       return `<button class="story" data-id="${s.id}" style="--c:${s.color}">
         <span class="s-emoji">${s.emoji}</span>
         <span class="s-text"><b>${M.t(s.title)}</b><small>${M.t(s.blurb)}</small>
-        <span class="s-cast">${s.cast.map((c) => c.e).join('')} · ⏱️ ${Math.round(w / 75)}′</span></span></button>`;
+        <span class="s-cast">${s.cast.map((c) => c.e).join('')} · ⏱️ ${Math.round(w / 75)}′</span></span>
+        ${NEW_PLAYS.includes(s.id) && !opened.includes(s.id) ? `<span class="s-new">${M.t(TEXT.isNew)}</span>` : ''}</button>`;
     }).join('');
     saved = (await allShows()).sort((a, b) => b.date.localeCompare(a.date));
     const plays = saved.filter(s => !s.premiere);
     if (!$('home').hidden) P.shelf(saved.filter(s => s.premiere));
-    $('mine').innerHTML = plays.length ? plays.map((sh) => {
+    // Her own things come first. When they push the plays below the screen, this takes her there.
+    $('to-plays').hidden = !saved.length && $('resume').hidden;
+    $('to-plays').ariaLabel = $('plays').textContent;
+    $('to-plays').innerHTML = '🎭' + (NEW_PLAYS.some((id) => !opened.includes(id)) ? `<span class="s-new">${M.t(TEXT.isNew)}</span>` : '');
+    $('mine-title').hidden = $('mine').hidden = !plays.length;
+    $('mine-title').textContent = `${M.t(TEXT.mine)} · ${plays.length}`;
+    $('mine').innerHTML = plays.map((sh) => {
       const s = STORIES.find((x) => x.id === sh.storyId);
       const fam = family();
       const who = sh.readers.map((id) => (fam.find((m) => m.id === id) || {}).e || '🙂').join('');
       return s ? `<button class="saved" data-id="${esc(sh.id)}"><span class="s-emoji small">${s.emoji}</span><span><b>${M.t(s.title)}</b><small>${new Date(sh.date).toLocaleDateString()} · ${who}</small></span><span class="play">▶️</span></button>` : '';
-    }).join('') : `<p class="empty">${M.t(TEXT.empty)}</p>`;
+    }).join('');
   }
   const P = window.RadioPremiere({ $, esc, show, wait, replay: replaySaved, clunk: () => sfxLive('clunk'),
     media(value) {
@@ -144,12 +153,17 @@
     renderWho();
     say(M.t(P.who));
   };
+  $('to-plays').onclick = () => {
+    M.sounds.pop();
+    $('plays').scrollIntoView({ behavior: M.calm ? 'auto' : 'smooth' });
+  };
   $('stories').addEventListener('click', (e) => {
     const b = e.target.closest('.story');
     if (!b) return;
     M.sounds.pop();
     writing = false;
     story = STORIES.find((s) => s.id === b.dataset.id);
+    M.store.set(OPENED_KEY, [...new Set([...M.store.get(OPENED_KEY, []), story.id])]);
     readers = [];
     show('who');
     renderWho();

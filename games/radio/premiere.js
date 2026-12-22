@@ -65,7 +65,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
     $('newsstand').hidden = !shows.length;
     $('newsstand').innerHTML = `<h2 class="mine-title">${t('Les nostres estrenes', 'Nuestros estrenos', 'Our premieres')} · ${shows.length}</h2>
       <div class="shelf">${shows.map(({ premiere: p, cover: blob, takes, date }, i) =>
-        `<div><button data-show="${i}"><strong>${M.t(posterTitle(p.reels))}</strong>${cover(p, blob)}<small>${authors(p)}</small><span>${takes.some(Boolean) ? '▶️' : '🎙️ ' + live()} ${new Date(date).toLocaleDateString(M.lang, { day: 'numeric', month: 'short' })}</span></button>
+        `<div><button data-show="${i}"><strong>${M.t(posterTitle(p.reels))}</strong>${cover(p, blob)}<small>${authors(p)}</small><span>${takes.some(Boolean) ? '▶️' : `<i role="img" aria-label="${live()}">🎙️</i>`} ${new Date(date).toLocaleDateString(M.lang, { day: 'numeric', month: 'short' })}</span></button>
           ${blob ? `<button data-page="${i}" aria-label="${viewPage()}">🔍</button>` : ''}</div>`).join('')}</div>`;
     $('newsstand').onclick = e => {
       const page = e.target.closest('[data-page]');

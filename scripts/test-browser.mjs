@@ -745,6 +745,43 @@ async function resumeRadio(page, selector) {
   assert.deepEqual(await snapshot(), before, 'resume at the same step, with the same pictures and progress');
 }
 
+// Whoever reads sees the line and the microphone together, without scrolling.
+for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) for (const text of [100, 130]) {
+  await test('radio: every line of the family plays fits beside the microphone', { width, height, text }, async page => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+    });
+    await page.goto(`${URL_}games/radio/index.html`);
+    const fresh = await page.locator('.story .s-new').count();
+    assert.equal(fresh, 4, 'four new plays');
+    await page.locator('.story').first().tap();
+    assert.deepEqual(await page.evaluate(() => Mellis.store.get('mellis.radio.opened', [])), ['kings']);
+    await page.locator('.member').first().tap();
+    await page.locator('#who-next').tap();
+    // the roulette is not under test: go straight to the first line
+    await page.evaluate(() => document.getElementById('roles-go').click());
+    await page.locator('#mic').waitFor();
+    for (const lang of ['ca', 'es', 'en']) {
+      await page.locator(`.langs [data-lang=${lang}]`).tap();
+      const off = await page.evaluate(lang => {
+        const out = [], $ = id => document.getElementById(id);
+        for (const story of RADIO_STORIES) for (const line of story.lines) {
+          const c = story.cast.find(x => x.id === line.who);
+          $('l-char').textContent = c.e;
+          $('l-name').textContent = c.name[lang];
+          $('l-text').textContent = line.t[lang];
+          const mic = $('mic').getBoundingClientRect(), card = $('l-card').getBoundingClientRect(), said = $('l-text').getBoundingClientRect();
+          const apart = mic.left >= card.right || mic.top >= card.bottom;
+          if (mic.bottom > innerHeight || said.bottom > innerHeight || card.top < 0 || !apart || $('l-text').scrollWidth > $('l-text').clientWidth + 1)
+            out.push(`${story.id}: ${line.t[lang]} (mic ${Math.round(mic.bottom)}, line ${Math.round(said.bottom)} of ${innerHeight})`);
+        }
+        return out;
+      }, lang);
+      assert.deepEqual(off, [], lang);
+    }
+  });
+}
+
 async function paperStory(page, pair) {
   await page.goto(`${URL_}games/radio/index.html`);
   await page.locator('#premiere-door').tap();

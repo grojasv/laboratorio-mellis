@@ -84,7 +84,7 @@
 @keyframes sleepy { from { transform: translateX(-190%); } 30% { transform: none; } 42% { transform: rotate(-14deg); } 54%,to { transform: rotate(80deg); } }
 [data-bow="2"] .event { display: block; background: #160f3f99; animation: ice 1.4s 1.2s both; }
 [data-bow="2"] .event i { display: none; }
-[data-bow="2"] .set::after { content: '💤'; position: absolute; z-index: 4; left: 60%; top: 24%; font-size: 17cqh; animation: snore 1s 2.3s infinite alternate both; }
+[data-bow="2"] .set::after { content: '💤'; position: absolute; z-index: 4; left: 60%; top: 24%; font-size: 17cqh; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 4px #fffc); animation: snore 1s 2.3s infinite alternate both; }
 @keyframes snore { from { opacity: 0; transform: scale(.55) translateY(40%); } }
 [data-beat="4"]:not([data-bow="2"]) .flowers { display: block; }
 

@@ -134,7 +134,8 @@
   width: 100%; background: #adffea; border: 4px solid var(--ink); box-shadow: 0 6px #19142d;
   border-radius: 20px; color: var(--on-light); padding: 8px; font-size: 1.15rem;
 }
-#resume span { display:block; font-size:2rem; }
+#resume { display:flex; align-items:center; justify-content:center; gap:4px 12px; flex-wrap:wrap; }
+#resume span { font-size:1.75rem; line-height:1.2; }
 .p-head { display:flex; align-items:center; gap:6px; justify-content:space-between; width:100%; }
 .p-head h2 { flex: 1; }
 #premiere .p-head button { padding: 0; min-height: 44px; min-width: 44px; border-width: 3px; border-radius: 50%; }
@@ -201,6 +202,7 @@
 .shelf strong { font-size:.94rem; }
 .shelf [data-show] { padding:9px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; }
 @media (max-height: 700px) {
+  .shelf .poster, .shelf .page-photo { height: 70px; }
   #premiere, #who.writing, #read.writing { gap: 14px; }
   #premiere .go-btn, .writing .go-btn { font-size: 1rem; padding: 8px 12px; }
   .writing .end-btns .go-btn { font-size: .9rem; }
