@@ -1422,6 +1422,10 @@ await test('press: the proof never says what is wrong; the press jams at the fir
   await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
   assert.deepEqual(await Promise.all([0, 1, 2, 3].map(async (i) => (await pressLines(page, i)).printed)), [true, false, false, false], 'line 1 stays printed, the press stopped at line 2');
   assert.equal(await page.locator('.pl.shown').count(), 0, 'the 1st miss shows nothing');
+  assert.equal(await page.locator('#beam i.lit').count(), 1, 'one lamp for the printed line');
+  const pencil = await page.locator('.pl.stuck .pl-pen').boundingBox();
+  assert.ok(pencil.width >= 44 && pencil.height >= 44, 'a big pencil on the stuck line');
+  assert.equal(await page.locator('.pl.stuck').count(), 1, 'and only on that one');
   // the same answer again does not even try: no heart lost
   await page.locator('#lever').click();
   assert.equal(await page.locator('#hearts .lost').count(), 1);

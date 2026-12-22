@@ -101,6 +101,7 @@ const PRECACHE = [
   './games/press/index.html',
   './games/press/press-art.js',
   './games/press/press-core.js',
+  './games/press/press-life.js',
   './games/press/press-data.js',
   './games/press/press-scenes.css',
   './games/press/press.css',

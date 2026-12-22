@@ -324,11 +324,15 @@
       ${arm('M66 110 Q52 128 54 139', '#ffd23f', 54, 141)}${arm('M94 110 Q108 128 106 139', '#ff9f1c', 106, 141)}
       ${pose === 'pull' ? '' : arm('M44 86 Q14 84 14 58', '#3fb36b', 13, 54, 'wave-arm')}
       <g class="t-stamp">${arm('M116 86 Q144 84 146 62', '#e5383b', 146, 60)}<g transform="translate(146 40) rotate(8)"><rect x="-15" y="-15" width="30" height="28" rx="5" fill="#e8c79a"/><path d="M-6 7 L0 -9 L6 7 M-4 2 H4" fill="none" stroke-width="4"/></g></g>
+      <path class="t-drop" d="M80 6 q9 12 0 16 q-9 -4 0 -16" stroke-width="2.5"/>
       <path d="M80 12 Q88 24 104 34 Q128 50 124 82 Q120 116 80 116 Q40 116 36 82 Q32 50 56 34 Q72 24 80 12" fill="#4b4fb8"/>
       <path d="M52 46 Q42 58 44 74" fill="none" stroke="#8d92f0" stroke-width="8"/><circle cx="49" cy="88" r="3.5" fill="#8d92f0" stroke="none"/>
       <path d="M46 48 Q80 24 114 48 L112 56 Q80 38 48 56 Z" fill="#ffd23f"/><path d="M50 56 Q80 40 110 56 Q118 66 106 66 Q80 54 54 66 Q42 66 50 56" fill="#2ec4b6" fill-opacity=".9"/>
       <g class="eyes"><ellipse cx="65" cy="80" rx="11.5" ry="13" fill="#fff"/><ellipse cx="95" cy="80" rx="11.5" ry="13" fill="#fff"/><circle cx="67" cy="82" r="6" fill="${I}" stroke="none"/><circle cx="97" cy="82" r="6" fill="${I}" stroke="none"/><circle cx="69.5" cy="79" r="2.2" fill="#fff" stroke="none"/><circle cx="99.5" cy="79" r="2.2" fill="#fff" stroke="none"/></g>
       <path d="M70 99 Q80 110 91 98 Z" fill="#ff8fbd"/><circle cx="50" cy="97" r="6" fill="#ff8fbd" opacity=".8" stroke="none"/><circle cx="110" cy="97" r="6" fill="#ff8fbd" opacity=".8" stroke="none"/>
+      <g class="w w2" fill="none"><circle cx="65" cy="81" r="15" stroke="#ff6fb5" stroke-width="5"/><circle cx="95" cy="81" r="15" stroke="#ff6fb5" stroke-width="5"/><path d="M80 80 h1 M50 78 l-10 -5 M110 78 l10 -5" stroke="#ff6fb5" stroke-width="5"/></g>
+      <path class="w w3" d="M80 98 q-8 -8 -18 -1 q-10 6 -18 -2 q3 16 18 14 q12 -1 18 -7 q6 6 18 7 q15 2 18 -14 q-8 8 -18 2 q-10 -7 -18 1" fill="${I}" stroke="none"/>
+      <g class="w w4"><path d="M46 34 L58 -2 L76 16 L90 -8 L100 16 L118 4 L116 38 Q80 18 46 34" fill="#fffdf5"/><path d="M58 24 h10 M76 20 h12 M96 24 h10" stroke-width="2.5" stroke="#7d7da3"/></g>
       <path d="M116 104 q9 4 6 12 q-8 2 -9 -6 z" fill="#ff6fb5" stroke="none" opacity=".9"/>
     </svg>`;
   }
@@ -336,5 +340,5 @@
   // A splat of ink
   const splat = (c) => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-6 -34 Q4 -48 12 -30 Q22 -26 34 -34 Q46 -34 36 -20 Q26 -8 40 -2 Q50 6 36 12 Q24 12 26 24 Q30 40 16 36 Q6 24 -4 34 Q-14 48 -20 34 Q-20 22 -34 24 Q-48 20 -36 8 Q-24 2 -38 -8 Q-44 -22 -28 -20 Q-14 -18 -6 -34" fill="${c}"/><circle cx="42" cy="-40" r="5" fill="${c}"/><circle cx="-42" cy="38" r="4" fill="${c}"/><circle cx="40" cy="36" r="6" fill="${c}"/></svg>`;
 
-  window.PressArt = { scene, tinta, splat, guest, guestsOf, ids: ORDER };
+  window.PressArt = { STAR, scene, shadow, tinta, splat, guest, guestsOf, ids: ORDER };
 })();

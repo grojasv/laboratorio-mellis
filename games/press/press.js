@@ -2,9 +2,10 @@
 // letter gaps), reads the whole page in the proof, changes what she likes, and pulls the lever: the lines print one by one and
 // the press jams at the first wrong one (the Mellis rule, M.round, keyed by that line). A printed page comes alive.
 // Nothing is marked before the lever, and the proof never says whether a line is wrong (CLAUDE.md, the Mellis rule, 10).
-// The lines and their checks: press-core.js. The texts of the pages: press-data.js. The drawings: press-art.js, press-scenes.css.
+// The lines and their checks: press-core.js. The texts of the pages: press-data.js. The drawings: press-art.js, press-scenes.css. How
+// Tinta and the press move (never a sign of right or wrong): press-life.js.
 (function () {
-  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, BOOKS = window.PRESS_BOOKS;
+  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, T = window.PressLife, BOOKS = window.PRESS_BOOKS;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -102,6 +103,7 @@
 
   function newPage(not, id) {
     run++;
+    T.stop();
     busy = false;
     lang = M.lang;
     book = id ? BOOKS.find((b) => b.id === id) : C.next(BOOKS, level, lang, saved(), not || setup().last);
@@ -126,6 +128,7 @@
     const j = job(), l = line();
     show('work');
     drawMini();
+    T.dress(j.editing ? 4 : j.at + 1);
     $('peek').innerHTML = A.scene(book.id, { act: j.at + 1, still: true });
     drawBench(true);
     say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang]);
@@ -178,7 +181,7 @@
     const l = line();
     bump(b);
     if (!i) { M.sounds.boing(); return; }                 // the first letter always starts a word
-    if (l.ans.has(i)) { l.ans.delete(i); M.sounds.flip(); } else { l.ans.add(i); M.sounds.clink(); M.buzz(12); snip(b); }
+    if (l.ans.has(i)) { l.ans.delete(i); M.sounds.flip(); T.did('back'); } else { l.ans.add(i); M.sounds.clink(); M.buzz(12); snip(b); T.did('cut'); }
     drawCut(l, $('bench'));
     ready();
   }
@@ -209,14 +212,14 @@
       const ti = +b.dataset.t;
       if (l.ans.includes(ti)) return;
       l.ans.push(ti);
-      M.sounds.pop(); M.buzz(8);
+      M.sounds.pop(); M.buzz(8); T.did('tile');
       drawBuild(l, el, l.ans.length - 1); ready();
     }; });
     el.querySelectorAll('.compose .tile').forEach((b) => { b.onclick = () => {
       const n = +b.dataset.n, ti = l.ans[n], was = b.getBoundingClientRect();
       if (n < l.fixed) { bump(b); M.sounds.boing(); return; }
       l.ans.splice(n, 1);
-      M.sounds.flip();
+      M.sounds.flip(); T.did('back');
       drawBuild(l, el); ready();
       slide(el.querySelector(`.tray [data-t="${ti}"]`), was);
     }; });
@@ -276,7 +279,7 @@
     el.querySelectorAll('.chip').forEach((b) => { b.onclick = () => {
       const at = gapAt;
       l.ans[at] = b.dataset.o;
-      M.sounds.pop(); M.buzz(8);
+      M.sounds.pop(); M.buzz(8); T.did('letter');
       const open = l.ans.indexOf(null);
       if (open >= 0) gapAt = open;
       drawGaps(l, el, at); ready();
@@ -291,12 +294,14 @@
   $('done').onclick = () => {
     const j = job(), l = line();
     if (busy || !C.complete(l)) return;
+    const r = $('bench').getBoundingClientRect(), from = { getBoundingClientRect: () => r };   // where it was: the bench is redrawn for the next line
     M.sounds.whoosh();
-    if (j.editing) { j.editing = false; j.step = 'proof'; openProof(proofKey(j), true); return; }
-    M.fly($('bench'), $('mini').children[j.at], { html: '<span class="fly-line"></span>', ms: 420 });
-    if (j.at < C.LINES - 1) { j.at++; openLine(); return; }
+    if (j.editing) { j.editing = false; j.step = 'proof'; openProof(proofKey(j), true); T.carry(j.at, C.printed(l), from, $('paper').children[j.at]); return; }
+    const at = j.at;
+    if (at < C.LINES - 1) { j.at++; openLine(); T.carry(at, C.printed(l), from, $('mini')); return; }
     j.step = 'proof';
     openProof('proof');
+    T.carry(at, C.printed(l), from, $('paper').children[at]);
   };
 
   // ---------- The proof: the whole page as clean print, and the press ----------
@@ -308,9 +313,10 @@
     j.lines.forEach((l) => { if (!C.isRight(l)) l.wasWrong = true; });
     keep();
     show('proof');
+    T.dress(4);
     drawPaper();
     say(key, quiet);
-    $('knob').style.removeProperty('--pull');
+    lever.style.removeProperty('--pull');
     scrollTo(0, 0);
   }
   function drawPaper() {
@@ -328,8 +334,11 @@
     }; });
     $('lever-label').textContent = t(LABEL.print);
     $('lever').classList.toggle('blocked', !!stuck);
-    $('machine').classList.remove('running', 'jammed');
+    $('machine').classList.remove('running', 'jammed', 'done');
+    $('machine').classList.toggle('asleep', !!stuck);
+    lamps();
   }
+  const lamps = () => { const j = job(); [...$('beam').querySelectorAll('i')].forEach((x, i) => x.classList.toggle('lit', j.lines[i].printed)); };
 
   // The lever: pull the ball down, or just tap
   let drag = null;
@@ -339,14 +348,14 @@
     if (!drag || busy) return;
     drag.d = Math.max(0, Math.min(1, (e.clientY - drag.y) / 44));
     knob.classList.add('held');
-    knob.style.setProperty('--pull', drag.d);
+    lever.style.setProperty('--pull', drag.d);
   });
   const letGo = () => {
     if (!drag) return;
     const pulled = drag.d > 0.6;
     drag = null;
     knob.classList.remove('held');
-    if (pulled) pull(); else knob.style.removeProperty('--pull');
+    if (pulled) pull(); else lever.style.removeProperty('--pull');
   };
   lever.addEventListener('pointerup', letGo);
   lever.addEventListener('pointercancel', letGo);
@@ -358,7 +367,7 @@
     if (stuckLine()) {                                     // the jammed line has to change first
       M.sounds.boing();
       bump(lever); bump($('paper').querySelector('.stuck'));
-      knob.style.removeProperty('--pull');
+      lever.style.removeProperty('--pull');
       say('stuck');
       return;
     }
@@ -367,24 +376,31 @@
     pageLang = lang;
     M.hush();
     say('printing', true);
-    knob.style.setProperty('--pull', 1);
+    lever.style.setProperty('--pull', 1);
     M.sounds.whoosh(); M.buzz(25);
     $('machine').classList.remove('jammed');
     $('machine').classList.add('running');
-    await wait(450);
+    T.pump(true);
+    T.puff($('machine'));
+    await wait(420);
     for (let i = 0; i < j.lines.length; i++) {
       if (!go()) return;
       const l = j.lines[i], row = $('paper').children[i];
       if (l.printed) continue;
+      // each line in its own ink, and the press shakes more with every one
+      $('machine').style.setProperty('--ink-now', T.INKS[i]);
+      $('machine').style.setProperty('--power', i + 1);
+      T.feed(i, $('roller'));
       roll(row);
       M.sounds.tick();
-      await wait(620);
+      await wait(600);
       if (!go()) return;
       if (!C.isRight(l)) {
         l.jams++;
         l.jamAns = answer(l);
         $('machine').classList.remove('running');
         $('machine').classList.add('jammed');
+        T.pump(false);
         row.classList.add('stuck');
         splash(row);
         M.sounds.raspberry();
@@ -395,7 +411,7 @@
         if (!go()) return;
         if (!reveal) {
           busy = false;
-          knob.style.removeProperty('--pull');
+          lever.style.removeProperty('--pull');
           drawPaper();
           say('jam');
           if (lang !== M.lang) switchLang();
@@ -411,17 +427,23 @@
         await wait(1500);
         if (!go()) return;
         $('machine').classList.add('running');
+        T.pump(true);
       }
       l.printed = true;
       keep();
-      row.classList.add('printed');
+      row.classList.add('printed', 'wet');
+      lamps();
+      T.puff($('machine'));
       row.querySelector('.pl-pen').textContent = '';
       M.sounds.clink();
-      await wait(330);
+      await wait(290);
     }
     if (!go()) return;
+    T.pump(false);
     $('machine').classList.remove('running');
-    await wait(250);
+    $('machine').classList.add('done');                    // the last clank, and out comes the page
+    M.sounds.match(); M.buzz([20, 40, 60]);
+    await wait(420);
     if (go()) finish();
   }
   function roll(row) {
@@ -607,6 +629,8 @@
 
   function goSetup(quiet) {
     run++;
+    T.stop();
+    T.dress(1);
     busy = false;
     $('living').hidden = $('shelf').hidden = true;
     show('setup');
@@ -648,7 +672,7 @@
   // 3 gatecrashers, .unlock() every book, .speed(.2) quicker
   window.__press = {
     get state() { return { phase, busy, level, lang, book: book && book.id, hearts: round.hearts, at: book && jobs[lang] ? job().at : 0, sheet, lines: book && jobs[lang] ? job().lines : [] }; },
-    speed(f) { speed = f; },
+    speed(f) { speed = f; T.speed = f; },
     play(id, times) { if (times != null) M.store.set(BOOKS_KEY, { ...saved(), [id]: { ...(saved()[id] || {}), [M.lang]: times } }); newPage(null, id); },
     solve() { job().lines.forEach((l) => C.solve(l)); job().step = 'proof'; job().editing = false; openProof('proof', true); },
     answer(right) { const l = line(); if (right) C.solve(l); else if (l.kind === 'c') l.ans = new Set([0, 1]); else if (l.kind === 'b') l.ans = [...l.ans.slice(0, l.fixed), ...l.order]; else l.ans = l.gaps.map((g) => g.opts.find((o) => o !== g.right)); drawBench(true); },
