@@ -3,12 +3,12 @@
 // the game show it small and flat; the pop-up book stands the layers up in 3D (repair.css).
 (function () {
   const INK = '#3a3a5c';
-  const W = 320, H = 200;   // the back page
+  const W = 320, H = 200, UP = -120;   // the back page; the pop-up shows it taller, up to y = UP (sky, wall)
   const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
   const p = (d, fill, extra) => `<path d="${d}" fill="${fill}" ${extra || ''}/>`;
   const c = (x, y, r, fill, extra) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra || ''}/>`;
   const box = (x, y, w, h, fill, r, extra) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r || 0}" fill="${fill}" ${extra || ''}/>`;
-  const sky = (a, b) => box(0, 0, W, H, a) + p(`M0 120 Q80 100 160 118 T320 112 V200 H0 z`, b);
+  const sky = (a, b) => box(0, UP, W, H - UP, a) + p(`M0 120 Q80 100 160 118 T320 112 V200 H0 z`, b);
   const cloud = (x, y, s, fill) => `<g transform="translate(${x} ${y}) scale(${s || 1})">${p('M-26 10 a12 12 0 0 1 4 -23 a17 17 0 0 1 32 -4 a13 13 0 0 1 16 27 z', fill || '#fff')}</g>`;
   const star = (x, y, s) => p(`M${x} ${y - 5 * s} l${1.5 * s} ${3.5 * s} ${3.5 * s} ${1.5 * s} ${-3.5 * s} ${1.5 * s} ${-1.5 * s} ${3.5 * s} ${-1.5 * s} ${-3.5 * s} ${-3.5 * s} ${-1.5 * s} ${3.5 * s} ${-1.5 * s} z`, '#fff3b0');
   const stars = (list) => list.map(([x, y, s]) => star(x, y, s || 1)).join('');
@@ -19,7 +19,7 @@
   const tuft = (x, col) => p(`M${x} 44 q-3 -14 -9 -18 q9 2 11 12 q1 -14 7 -20 q-1 12 -3 20 q4 -9 10 -10 q-7 6 -8 16 z`, col);
   const flower = (x, y, col) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${x}" cy="${y - 6}" r="4.4" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`).join('') + c(x, y, 3.6, '#ffd23f');
   const window_ = (x, y, glass) => box(x, y, 62, 56, '#fff', 5) + box(x + 5, y + 5, 52, 46, glass, 3) + box(x + 29, y + 5, 4, 46, '#fff') + box(x + 5, y + 26, 52, 4, '#fff');
-  const room = (wall, stripe, floor) => box(0, 0, W, H, wall) + Array.from({ length: 8 }, (_, i) => box(i * 42 + 8, 0, 12, 150, stripe)).join('') + box(0, 150, W, 50, floor) + box(0, 146, W, 7, '#fff');
+  const room = (wall, stripe, floor) => box(0, UP, W, H - UP, wall) + Array.from({ length: 8 }, (_, i) => box(i * 42 + 8, UP, 12, 150 - UP, stripe)).join('') + box(0, 150, W, 50, floor) + box(0, 146, W, 7, '#fff');
   const wavy = (y, a, b) => `M-10 ${y} ` + Array.from({ length: 9 }, (_, i) => `q10 ${-a} 20 0 t20 0`).join(' ') + ` V${b} H-10 z`;
 
   // Each place: the back page (320 × 200), a middle strip and a front strip (320 × 80, only paper that stands up)
@@ -38,7 +38,7 @@
       `<g stroke="#fff" stroke-width="4">${box(8, 26, 160, 13, '#c78b5c', 5)}${box(24, 38, 12, 42, '#a56a43')}${box(140, 38, 12, 42, '#a56a43')}</g>`, hill('M30 82 q130 -34 260 0 z', '#2ec4b6')],
     nightkitchen: () => [room('#4a4a86', '#54549a', '#6b5688') + window_(30, 26, '#232354') + c(74, 46, 8, '#fff3b0') + star(48, 60, .8) + box(206, 16, 80, 138, '#a9c6e8', 8, `stroke="#fff" stroke-width="4"`) + box(206, 62, 80, 4, '#fff') + box(215, 36, 6, 18, '#5f7596', 3) + box(215, 74, 6, 26, '#5f7596', 3) + p('M286 16 l34 22 v120 l-34 -4 z', '#fff3b0', 'opacity=".5"'),
       `<g stroke="#fff" stroke-width="4">${box(8, 28, 140, 13, '#96688a', 5)}${box(24, 40, 12, 40, '#7b5273')}${box(120, 40, 12, 40, '#7b5273')}</g>`, hill('M30 82 q130 -34 260 0 z', '#8f7bea')],
-    space: () => [box(0, 0, W, H, '#1c1b4a') + stars([[30, 40, 1.4], [84, 88], [120, 30, .8], [168, 72, 1.3], [210, 24], [296, 96, 1.2], [250, 130, .8], [60, 140, .9]]) + c(252, 52, 30, '#ff9f1c') + p('M206 62 Q252 82 300 38 Q254 64 206 62', '#ffd23f') + c(56, 62, 13, '#ff6fb5'),
+    space: () => [box(0, UP, W, H - UP, '#1c1b4a') + stars([[50, -20], [140, -40, 1.2], [230, -14, .8], [280, -50, 1.2]]) + stars([[30, 40, 1.4], [84, 88], [120, 30, .8], [168, 72, 1.3], [210, 24], [296, 96, 1.2], [250, 130, .8], [60, 140, .9]]) + c(252, 52, 30, '#ff9f1c') + p('M206 62 Q252 82 300 38 Q254 64 206 62', '#ffd23f') + c(56, 62, 13, '#ff6fb5'),
       hill('M-6 80 Q160 -20 326 80 z', '#f3e9c0') + c(110, 52, 9, '#ddcf9b') + c(200, 48, 12, '#ddcf9b') + c(156, 66, 6, '#ddcf9b'), hill('M-6 82 q50 -40 110 0 z', '#cbbf90') + hill('M216 82 q56 -46 112 0 z', '#cbbf90')],
     rain: () => [sky('#8ea9c9', '#a9cf9e') + cloud(70, 44, 1.5, '#dfe7f2') + cloud(180, 36, 1.7, '#eef2f8') + cloud(282, 50, 1.3, '#dfe7f2') + [...Array(22)].map((_, i) => p(`M${(i * 47) % 320} ${66 + (i * 29) % 70} l-4 12`, 'none', 'stroke="#3a86ff" stroke-width="3" stroke-linecap="round"')).join('') + house(262, 160, 1.2, '#ffe0b8', '#9b5de5'),
       hill('M-6 80 V44 Q80 14 170 40 T326 30 V80 z', '#6fbb73') + tree(48, 52, .9, '#4da657'), grass('#4da657') + flower(74, 40, '#ffd23f') + flower(250, 40, '#ff6fb5')],
@@ -52,18 +52,18 @@
       hill('M-6 80 V46 Q80 22 170 42 T326 36 V80 z', '#7fcf73'), grass('#54b36a') + flower(46, 40, '#fff') + flower(276, 38, '#ff6fb5')],
     school: () => [room('#dff1e4', '#d1ead8', '#e3b98b') + box(70, 26, 180, 88, '#a56a43', 6) + box(78, 34, 164, 72, '#2f6b50', 3) + '<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M98 54 v28 M114 60 q8 -10 14 0 q0 8 -14 20 h15 M148 56 h12 l-8 10 q10 2 6 12 q-5 6 -12 1 M182 70 h12 M188 64 v12 M212 56 q-10 12 0 24 q10 -12 0 -24"/></g>',
       `<g stroke="#fff" stroke-width="4">${[20, 200].map((x) => box(x, 28, 96, 13, '#ff9f1c', 5) + box(x + 12, 40, 10, 40, '#c9772a') + box(x + 74, 40, 10, 40, '#c9772a')).join('')}</g>`, hill('M30 82 q130 -34 260 0 z', '#8f7bea')],
-    party: () => [box(0, 0, W, H, '#3b2470') + p('M160 -10 L40 200 H120 z', '#ff6fb5', 'opacity=".45"') + p('M160 -10 L200 200 H290 z', '#2ec4b6', 'opacity=".45"') + p('M160 -10 L128 200 H196 z', '#ffd23f', 'opacity=".4"') + c(160, 30, 21, '#dfe7f2') + [...Array(9)].map((_, i) => box(145 + (i % 3) * 11, 16 + Math.floor(i / 3) * 11, 8, 8, ['#ff6fb5', '#fff', '#2ec4b6', '#ffd23f'][i % 4], 1)).join('') + stars([[40, 40], [270, 48, 1.2], [90, 80, .8], [240, 100, .8]]),
+    party: () => [box(0, UP, W, H - UP, '#3b2470') + p('M160 -120 V10', 'none', 'stroke="#dfe7f2" stroke-width="3"') + p('M160 -10 L40 200 H120 z', '#ff6fb5', 'opacity=".45"') + p('M160 -10 L200 200 H290 z', '#2ec4b6', 'opacity=".45"') + p('M160 -10 L128 200 H196 z', '#ffd23f', 'opacity=".4"') + c(160, 30, 21, '#dfe7f2') + [...Array(9)].map((_, i) => box(145 + (i % 3) * 11, 16 + Math.floor(i / 3) * 11, 8, 8, ['#ff6fb5', '#fff', '#2ec4b6', '#ffd23f'][i % 4], 1)).join('') + stars([[40, 40], [270, 48, 1.2], [90, 80, .8], [240, 100, .8]]),
       `<g stroke="#fff" stroke-width="4">${box(8, 0, 54, 78, '#5a4b9a', 7)}${box(258, 0, 54, 78, '#5a4b9a', 7)}</g>` + [35, 285].map((x) => c(x, 20, 10, '#c9bdff') + c(x, 52, 17, '#c9bdff') + c(x, 52, 7, INK)).join(''), hill('M-6 82 V58 H326 V82 z', '#ff6fb5') + [...Array(8)].map((_, i) => box(i * 42 + 2, 62, 20, 20, '#ffd23f')).join('')],
     home: () => [room('#ffe0ea', '#ffd3e2', '#d9a679') + window_(230, 30, '#ffd9a0') + box(28, 40, 90, 9, '#a56a43', 3) + box(36, 20, 9, 20, '#3a86ff') + box(47, 16, 9, 24, '#ffd23f') + box(58, 22, 9, 18, '#2ec4b6') + c(96, 31, 9, '#ff9f1c'),
       `<g stroke="#fff" stroke-width="4" stroke-linejoin="round">${p('M176 78 V34 q0 -18 18 -18 h92 q18 0 18 18 V78 z', '#2ec4b6')}${p('M168 78 V48 q0 -10 10 -10 t10 10 v10 h104 V48 q0 -10 10 -10 t10 10 V78 z', '#23a094')}</g>`, hill('M20 82 q140 -40 280 0 z', '#ff9f1c')],
-    stage: () => [box(0, 0, W, H, '#5b1f4f') + p('M160 -20 L70 200 H250 z', '#fff3b0', 'opacity=".45"') + p('M0 0 H92 Q86 100 30 160 L0 170 z', '#d8344f') + p('M320 0 H228 Q234 100 290 160 L320 170 z', '#d8344f') + p('M0 0 H320 V22 Q300 40 280 22 T240 22 T200 22 T160 22 T120 22 T80 22 T40 22 T0 22 z', '#b3223d') + stars([[130, 60, 1.2], [196, 74], [160, 44, .8]]),
+    stage: () => [box(0, UP, W, H - UP, '#5b1f4f') + p('M160 -120 L60 200 H260 z', '#fff3b0', 'opacity=".45"') + p('M0 -120 H92 Q86 90 30 160 L0 170 z', '#d8344f') + p('M24 -120 Q30 40 10 160 M56 -120 Q58 60 28 150', 'none', 'stroke="#b3223d" stroke-width="6"') + p('M320 -120 H228 Q234 90 290 160 L320 170 z', '#d8344f') + p('M296 -120 Q290 40 310 160 M264 -120 Q262 60 292 150', 'none', 'stroke="#b3223d" stroke-width="6"') + p('M0 0 H320 V22 Q300 40 280 22 T240 22 T200 22 T160 22 T120 22 T80 22 T40 22 T0 22 z', '#b3223d') + stars([[130, 60, 1.2], [196, 74], [160, 44, .8]]),
       `<g stroke="#fff" stroke-width="4">${box(100, 24, 120, 56, '#ffd23f', 5)}${box(24, 44, 82, 36, '#dfe7f2', 5)}${box(214, 52, 82, 28, '#f0a56b', 5)}</g>`, hill('M-6 82 V54 H326 V82 z', '#a56a43') + [...Array(7)].map((_, i) => c(26 + i * 45, 66, 7, '#fff3b0')).join('')],
   };
   // The colour of the ground, for the page the pop-up stands on
   const GROUND = { village: '#7fcf73', forest: '#3f7f5e', bedroom: '#e3b98b', laundry: '#c9d6df', garden: '#4da66f', kitchen: '#e2a77a', nightkitchen: '#8d74a8', space: '#cbbf90', rain: '#6fbb73',
     mountain: '#a6b46f', sea: '#3a9fe0', sunny: '#7fcf73', rainbow: '#7fcf73', school: '#e3b98b', party: '#7a5bc4', home: '#d9a679', stage: '#c58a5c' };
   const cache = {};
-  const layers = (place) => cache[place] || (cache[place] = (([back, mid, front]) => ({ back: svg(W, H, back), mid: svg(W, 80, mid), front: svg(W, 80, front) }))(PLACES[place]()));
+  const layers = (place) => cache[place] || (cache[place] = (([back, mid, front]) => ({ back: svg(W, H, back), tall: svg(W, H, back).replace(`0 0 ${W} ${H}`, `0 ${UP} ${W} ${H - UP}`), mid: svg(W, 80, mid), front: svg(W, 80, front) }))(PLACES[place]()));
 
   // Pictures that are not an emoji
   const DRAWN = {

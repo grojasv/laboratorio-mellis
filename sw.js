@@ -109,6 +109,8 @@ const PRECACHE = [
   './games/reading/reading.js',
   './games/reading/stories.js',
   './games/reading/repair.css',
+  './games/reading/repair-pop.css',
+  './games/reading/repair-pop.js',
   './games/reading/repair.js',
   './games/reading/repair-art.js',
   './games/reading/repair-data.js',

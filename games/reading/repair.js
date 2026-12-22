@@ -1,7 +1,7 @@
 // "El conte desendreçat" (The pages fell out): the wind blows the pages out of a book she has read and she repairs it.
 //   gust → order (4 strips, tap two to swap, or drag) → words (2 gaps, 3 words each) → look again → close the book
 //   → marking (the Mellis rule) → the golden clasp → the pop-up book of her story → the restored book on the shelf.
-// Content and logic: repair-data.js. Paper art: repair-art.js. reading.js starts it (the end of a story, or the shelf).
+// Content and logic: repair-data.js. Paper art: repair-art.js. The pop-up: repair-pop.js. reading.js starts it (the end of a story, or the shelf).
 //
 // Marking: the order is one question ('order') and each gap another ('w' + strip number). They are marked one by one and it
 // stops at the first wrong one, without saying which: only the 2nd miss on the same one shows it. Then she looks at her page
@@ -23,7 +23,6 @@ window.MellisRepair = function (api) {
     showWord: L('Mira: aquí hi va aquesta paraula.', 'Mira: aquí va esta palabra.', 'Look: this is the word that fits here.'),
     close: L('Tanca el llibre', 'Cierra el libro', 'Close the book'),
     reorder: L("Canvia l'ordre", 'Cambiar el orden', 'Change the order'),
-    voice: L('La teva veu', 'Tu voz', 'Your voice'),
     done: L('Llibre restaurat!', '¡Libro restaurado!', 'Book restored!'),
     gold: L("Llibre d'or!", '¡Libro de oro!', 'Golden book!'),
     next: L('Continua', 'Continuar', 'Go on'), again: L('Una altra ventada', 'Otra ráfaga de viento', 'Another gust of wind'),
@@ -43,7 +42,7 @@ window.MellisRepair = function (api) {
   let token = 0;           // a new job (or leaving) cancels what was still running
   let failed = [];         // sheets that ran out of hearts since the page opened, oldest first
   let picked = [];         // the choices of an old book
-  let stars = 0;
+  let stars = 0, fresh = false; // fresh: she has just repaired it
 
   $('fil').innerHTML = ART.FIL;
   let tale = 0;
@@ -144,7 +143,7 @@ window.MellisRepair = function (api) {
     const root = $('repair');
     root.dataset.stage = stage;
     tailSide();
-    if (stage === 'pop') { renderPage(); return; }
+    if (stage === 'pop') { popup.render(); return; }
     if (said) say(said);
     $('r-hearts').hidden = stage === 'pick';
     ({ pick: drawPick, order: drawOrder, words: drawStory, look: drawStory, show: shown === 'order' ? drawOrder : drawStory }[stage])();
@@ -326,7 +325,7 @@ window.MellisRepair = function (api) {
       api.saveBook(job.story.id, { path });
       start({ story: job.story, path, which: nextSheet(job.story.id) });
     }
-    if (b.id === 'pop-next') nextPage();
+    if (b.id === 'pop-next') popup.next();
   });
   $('r-back').addEventListener('click', () => { M.sounds.pop(); leave(); api.shelf(job.story.id); });
 
@@ -357,7 +356,20 @@ window.MellisRepair = function (api) {
     const was = active;
     toWords();
     const now = document.querySelector(`.gap[data-gap="${was}"]`);
-    if (now) now.classList.add('stitch');
+    if (now) { now.classList.add('stitch'); sew(now); }
+  }
+  // Fil sews the word to the page: a pink thread from the needle to the word, and a hop. Nothing waits for it.
+  function sew(gap) {
+    if (M.calm) return;
+    const f = $('fil').getBoundingClientRect(), g = gap.getBoundingClientRect(), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const x = f.right - f.width * .1, y = f.top + f.height * .3, X = g.left + g.width / 2, Y = g.top + g.height / 2;
+    svg.setAttribute('class', 'thread');
+    svg.innerHTML = `<path pathLength="1" d="M${x} ${y} C${x + 70} ${y - 30} ${X + 60} ${(y + Y) / 2} ${X} ${Y}"/>`;
+    document.body.appendChild(svg);
+    const fil = $('fil').firstElementChild;
+    fil.animate([{ transform: 'none' }, { transform: 'translateY(-12px) rotate(14deg) scale(1.12)', offset: .3 }, { transform: 'rotate(-10deg)', offset: .65 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+    svg.firstChild.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0, offset: .45 }, { strokeDashoffset: 0, offset: .6 }, { strokeDashoffset: -1 }], { duration: 760, easing: 'ease-in-out', fill: 'both' }).onfinish = () => svg.remove();
+    setTimeout(() => svg.remove(), 1200);
   }
 
   // ---------- Marking ----------
@@ -389,7 +401,8 @@ window.MellisRepair = function (api) {
     stars = round.stars();
     const { story, path, which } = job, old = api.book(story.id).fixed;
     api.saveBook(story.id, { fixed: { path, sheet: which, stars: Math.max(stars, (old && old.stars) || 0) } });
-    popUp(true);
+    fresh = true;
+    popUp();
   }
 
   // ---------- The closed book: the gust, the closing, the clasp ----------
@@ -403,7 +416,8 @@ window.MellisRepair = function (api) {
     if (M.calm) return;
     box.className = 'bind gust';
     box.innerHTML = bindHTML(job.story) + [18, 34, 52, 70, 84].map((y, i) => `<svg class="wind" style="top:${y}%;--i:${i}" viewBox="0 0 200 40"><path d="M0 24 H130 q26 0 26 -12 t-14 -9 t-6 14"/></svg>`).join('') +
-      job.sheet.strips.map((s, i) => `<span class="leafy" style="--i:${i};--x:${[-38, 36, -30, 40][i]}vw;--y:${[-30, -22, 26, 32][i]}vh">${ART.thumb(s)}</span>`).join('');
+      job.sheet.strips.map((s, i) => `<span class="leafy" style="--i:${i};--x:${[-38, 36, -30, 40][i]}vw;--y:${[-30, -22, 26, 32][i]}vh">${ART.thumb(s)}</span>`).join('') +
+      `<span class="bind-fil runs">${ART.FIL}</span>`;       // Fil runs after them
     box.hidden = false;
     M.sounds.pop();
     box.onclick = () => skip && skip();
@@ -423,10 +437,10 @@ window.MellisRepair = function (api) {
     M.sounds.flip();
   }
   // Closing always starts the same way; only a finished book stays shut.
-  async function closeBook(good) {
+  async function closeBook(good, n) {
     const box = $('bind'), me = token;
     box.className = 'bind closing';
-    box.innerHTML = bindHTML(job.story);
+    box.innerHTML = bindHTML(job.story) + `<span class="bind-fil holds">${ART.FIL}</span>`;   // Fil jumps on the cover to press it
     box.hidden = false;
     M.sounds.whoosh();
     await wait(750);
@@ -442,7 +456,7 @@ window.MellisRepair = function (api) {
       if (me === token) box.hidden = true;
       return;
     }
-    box.classList.add('snap', 'r' + round.stars());
+    box.classList.add('snap', 'r' + (n || round.stars()));
     M.sounds.clink();
     M.buzz([20, 40, 60]);
     setTimeout(() => M.sounds.match(), M.calm ? 0 : 260);
@@ -451,95 +465,20 @@ window.MellisRepair = function (api) {
     if (me === token) box.hidden = true;
   }
 
-  // ---------- The pop-up book ----------
-  // One scene per strip, in her order. With her recordings of this reading still in memory (and the sound on), the scenes
-  // follow her voice: each part of the story plays while its strips move, and a part with no strip gets a scene of its own.
-  let pages = [], at = 0, fresh = false, voiced = false, turnTimer = 0, player = null;
-  function popUp(isNew) {
-    const strips = job.sheet.strips, order = job.order || [0, 1, 2, 3];
-    const voice = M.isMuted() ? null : api.voice(job.story.id, job.path);
-    fresh = isNew;
-    voiced = !!voice;
-    if (voiced) {
-      pages = job.path.flatMap((node) => {
-        const mine = strips.map((s, i) => ({ s, i })).filter(({ s }) => s.node === node), rec = voice[node];
-        const list = mine.map(({ s, i }) => ({ place: s.place, pic: s.pic, strip: i }));
-        if (!list.length && rec) list.push({ place: R.BOOKS[job.story.id][node].place, pic: scenePic(job.story.nodes[node].scene), strip: null });
-        list.forEach((pg, k) => { pg.rec = k === 0 ? rec : null; pg.ms = rec ? rec.ms / list.length : 0; });
-        return list;
-      });
-    } else pages = order.map((i) => ({ place: strips[i].place, pic: strips[i].pic, strip: i }));
+  // ---------- The pop-up book (repair-pop.js) ----------
+  const popup = window.MellisPopup({ voice: api.voice, sentence: (i) => sentence(i, true), close: (n) => closeBook(true, n), onEnd: finish });
+  function popUp() {
     stage = 'pop';
     $('repair').dataset.stage = 'pop';
     $('rwin').hidden = true;
     api.show('repair');
-    $('r-body').innerHTML = `<div class="theatre" id="theatre"><div class="tilt"><div class="board"></div></div></div><p class="cap" id="cap"></p>`;
-    $('r-foot').innerHTML = `<span class="r-dots" id="r-dots"></span><button class="r-go" id="pop-next">➡️</button>`;
-    window.scrollTo(0, 0);
-    at = -1;
-    nextPage();
+    popup.open({ story: job.story, path: job.path, strips: job.sheet.strips, order: job.order || [0, 1, 2, 3], stars: stars || api.book(job.story.id).fixed.stars, fresh });
   }
-  // The pictures over a page of the story ('🥛🦜🧀'), as actors
-  const scenePic = (text) => (text.match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu) || ['📖']).slice(0, 3).map((e, k) => e + ['hop', 'sway', 'shake'][k]).join(' ');
-  function sceneHTML(pg) {
-    const l = ART.layers(pg.place);
-    return `<div class="floor" style="--ground:${ART.GROUND[pg.place]}"></div><div class="leaf"><div class="leaf-in">${l.back}</div><div class="leaf-rev"></div></div>
-      <div class="lay mid">${l.mid}</div><div class="lay cast">${ART.actors(pg.pic).map((a, i) => `<span class="act mv-${a.move || 'none'}" style="--i:${i}">${ART.actorHTML(a)}</span>`).join('')}</div>
-      <div class="lay front">${l.front}</div>`;
-  }
-  function nextPage() {
-    clearTimeout(turnTimer);
-    const me = token;
-    at++;
-    if (at >= pages.length) { stopVoice(); finish(); return; }
-    const pg = pages[at], tilt = document.querySelector('.tilt'), old = tilt.querySelector('.sc:not(.out)');
-    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), M.calm ? 0 : 620); }
-    const sc = document.createElement('div');
-    sc.className = 'sc' + (old ? ' next' : ' first');
-    sc.innerHTML = sceneHTML(pg);
-    tilt.appendChild(sc);
-    M.sounds.flip();
-    if (!voiced) setTimeout(() => { if (me === token && stage === 'pop') M.sounds.boing(); }, M.calm ? 0 : 380);
-    renderPage();
-    if (!voiced) return;
-    if (pg.rec) {
-      stopVoice();
-      const p = player = new Audio(pg.rec.url);
-      const last = pages.findIndex((x, i) => i > at && x.rec);
-      // the end of this part: on to the next part (its strips may still be waiting for their turn)
-      p.onended = () => { if (player !== p || me !== token) return; const to = last < 0 ? pages.length : last; if (to > at + 1) at = to - 1; player = null; nextPage(); };
-      p.play().catch(() => { voiced = false; renderPage(); });   // the phone would not play it: her finger turns the pages
-    }
-    const more = pages[at + 1];
-    if (more && !more.rec && more.ms) turnTimer = setTimeout(() => { if (me === token && voiced) nextPage(); }, pg.ms);
-  }
-  function renderPage() {
-    const pg = pages[at];
-    if (!pg || !$('cap')) return;
-    $('cap').innerHTML = (voiced ? `<span class="my-voice">🎙️ ${M.t(TEXT.voice)} <i></i><i></i><i></i><i></i></span>` : '') + (pg.strip == null ? '' : `<span>${sentence(pg.strip, true)}</span>`);
-    $('r-dots').innerHTML = pages.map((_, i) => `<i class="${i < at ? 'done' : i === at ? 'now' : ''}"></i>`).join('');
-    $('pop-next').setAttribute('aria-label', M.t(TEXT.next));
-  }
-  function stopVoice() { clearTimeout(turnTimer); if (player) { const p = player; player = null; p.pause(); } }
-  window.addEventListener('mellis-mute', () => { if (M.isMuted() && player) { stopVoice(); voiced = false; renderPage(); } });
-  // A finger looks around the book
-  let look = null;
-  $('r-body').addEventListener('pointerdown', (e) => { if (stage === 'pop' && e.target.closest('.theatre')) look = { x: e.clientX }; });
-  window.addEventListener('pointermove', (e) => {
-    const t = look && document.querySelector('.tilt');
-    if (!t) return;
-    t.classList.add('held');
-    t.style.setProperty('--ry', `${Math.max(-28, Math.min(28, (e.clientX - look.x) * .25))}deg`);
-  });
-  window.addEventListener('pointerup', () => { const t = look && document.querySelector('.tilt'); look = null; if (t) { t.classList.remove('held'); t.style.removeProperty('--ry'); } });
-  // …and a tap on a character makes it jump
-  $('r-body').addEventListener('click', (e) => { const a = stage === 'pop' && e.target.closest('.act'); if (!a) return; M.sounds.giggle(); a.classList.remove('hey'); void a.offsetWidth; a.classList.add('hey'); });
 
   // ---------- The end ----------
   function finish() {
     drawWin();
     $('rwin').hidden = false;
-    if (fresh) { M.sounds.win(); M.confetti(); fresh = false; }
   }
   function drawWin() {
     const best = api.book(job.story.id).fixed.stars;
@@ -551,7 +490,7 @@ window.MellisRepair = function (api) {
     $('rwin-shelf').setAttribute('aria-label', M.t(TEXT.shelf));
   }
   $('rwin-again').addEventListener('click', () => { M.sounds.pop(); open(job.story.id); });
-  $('rwin-pop').addEventListener('click', () => { M.sounds.pop(); popUp(false); });
+  $('rwin-pop').addEventListener('click', () => { M.sounds.pop(); fresh = false; popUp(); });
   $('rwin-shelf').addEventListener('click', () => { M.sounds.pop(); leave(); api.shelf(job.story.id, true); });
 
   // A restored book opened from the shelf: straight to its pop-up
@@ -561,9 +500,10 @@ window.MellisRepair = function (api) {
     busy = false;
     stars = 0;
     job = { story: storyOf(id), path: fixed.path, which: fixed.sheet, sheet: R.sheet(id, fixed.path, fixed.sheet) };
-    popUp(false);
+    fresh = false;
+    popUp();
   }
-  function leave() { token++; busy = false; drag = null; stopVoice(); $('bind').hidden = true; $('rwin').hidden = true; }
+  function leave() { token++; busy = false; drag = null; popup.stop(); $('bind').hidden = true; $('rwin').hidden = true; }
 
   return { open, openPop, leave, render() { if (!job) return; render(); if (!$('rwin').hidden) drawWin(); } };
 };

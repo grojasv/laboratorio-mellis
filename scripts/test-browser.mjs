@@ -1406,7 +1406,10 @@ await test('repair: a whole story read aloud, the offer, the repair by tapping, 
   await page.locator('#bind.snap.r3').waitFor();
   await page.waitForFunction(() => document.getElementById('repair').dataset.stage === 'pop');
   await page.locator('.my-voice').waitFor();
-  assert.equal(await page.locator('.act').count() > 0, true, 'characters stand up');
+  assert.equal(await page.locator('.cast .act').count() > 0, true, 'characters stand up');
+  await page.waitForFunction(() => +document.getElementById('theatre').style.getPropertyValue('--loud') > .3); // they move with her voice…
+  await page.locator('#theatre[data-moment]').waitFor();           // …and something happens halfway
+  await page.locator('.sign').waitFor({ timeout: 40000 });
   await page.locator('#rwin:not([hidden])').waitFor({ timeout: 40000 }); // her voice turns the pages by itself
   const { fixed } = (await savedBooks(page)).dragon;
   assert.deepEqual(fixed, { path: ['start', 'a', 'e1'], sheet: 'A', stars: 3 });
@@ -1419,13 +1422,22 @@ await test('repair: a whole story read aloud, the offer, the repair by tapping, 
   await page.locator('.my-voice').waitFor(); // still in memory
   await page.evaluate(() => Mellis.setMuted(true));
   await page.waitForFunction(() => !document.querySelector('.my-voice')); // muted: the voice stops and her finger turns the pages
-  while (await page.locator('#rwin').isHidden()) { await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  while (!await page.locator('.sign').count()) { await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  await page.locator('#pop-next').click();                          // the last ➡️ needs no waiting for the bows
+  await page.locator('#rwin:not([hidden])').waitFor({ timeout: 1000 });
   await page.reload();
   await page.evaluate(() => Mellis.setMuted(false));
   await page.locator('.fix[data-fix="dragon"]').click();
   await stage(page, 'pop');
   assert.equal(await page.locator('.my-voice').count(), 0, 'her voice is never saved');
-  for (let i = 0; i < 4; i++) { assert.equal(await page.locator('#r-dots .done').count(), i); await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  // somebody hides in the first scene: found, that friend stays to the end; then everybody bows and the book closes by itself
+  await page.waitForTimeout(1500);                                  // the scene stands up
+  assert.ok((await page.locator('.sur').boundingBox()).width >= 44);
+  await page.locator('.sur').click({ force: true });
+  await page.locator('.friend').waitFor();
+  for (let i = 0; i < 4; i++) { assert.equal(await page.locator('#r-dots .done').count(), i); assert.equal(await page.locator('.sc:not(.out) .friend').count(), 1); await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  assert.equal(await page.locator('.sign').innerText(), 'Fi!');
+  await page.locator('#bind.snap.r3').waitFor();
   await page.locator('#rwin:not([hidden])').waitFor();
 });
 
@@ -1533,6 +1545,7 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   await stage(page, 'pop');
   assert.equal((await savedBooks(page)).alien.fixed.stars, 1, 'hearts left = stars');
   for (let i = 0; i < 4; i++) { await page.locator('#pop-next').click(); await page.waitForTimeout(40); }
+  await page.locator('#rwin:not([hidden])').waitFor();
   assert.equal(await page.locator('#rwin-text').innerText(), 'Llibre restaurat!');
   await page.locator('#rwin-shelf').click();
   await page.locator('#books .book.restored.r1[data-id="alien"]').waitFor();
@@ -1675,7 +1688,9 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100
     for (let i = 0; i < 4; i++) {
       await page.waitForTimeout(80);
       await fits(page, ['.cap', '#pop-next'], 'the pop-up book');
-      await onScreen(page, '.cap, #pop-next', 'the pop-up book');
+      await onScreen(page, '.cap, #pop-next, .sc:not(.out) .cast .act', 'the pop-up book');
+      const [floor, words] = await page.evaluate(() => ['.sc:not(.out) .floor', '.cap'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.right, y: r.bottom, l: r.left, t: r.top }; }));
+      assert.ok(floor.y < words.t || floor.x < words.l + 8, 'the book never covers her words');
       await page.locator('#pop-next').click();
     }
     await page.locator('#rwin:not([hidden])').waitFor();
