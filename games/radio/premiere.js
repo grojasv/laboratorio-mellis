@@ -3,7 +3,10 @@
 window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcast, replay, pickAuthors, media, clunk }) {
   const M = window.Mellis, { reels, roll, detective, patterns, posterTitle, demos, reactions } = window.RADIO_PROMPTS;
   const L = (ca, es, en) => ({ ca, es, en });
-  const t = (ca, es, en) => M.t(L(ca, es, en));
+  // «revisa-la» stays on one line: she is learning to write it. An invisible joiner after
+  // the hyphen forbids the break, and never reaches the voice.
+  const whole = (text) => text.replaceAll('-', '-\u2060');
+  const t = (ca, es, en) => whole(M.t(L(ca, es, en)));
   const title = L('La meva estrena', 'Mi estreno', 'My premiere');
   const who = L('Qui escriu?', '¿Quién escribe?', "Who's writing?");
   const headings = [L('Qui?', '¿Quién?', 'Who?'), L('On?', '¿Dónde?', 'Where?'), L('Ai, no!', '¡Oh, no!', 'Oh no!')];
@@ -29,7 +32,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
   const action = (id, label, cls = '') => `<button id="${id}" class="go-btn ${cls}">${label}</button>`;
   const panel = $('premiere');
   let draft, step, changed, spinning, rollingIndex, check, pattern, photo, photoError, busy;
-  const say = (text) => M.speak(M.spoken(text), M.lang);
+  const say = (text) => M.speak(M.spoken(text.replaceAll('\u2060', '')), M.lang);
   const listener = (id, fn) => $(id).onclick = fn;
 
   // A miniature stage on each cover. Keep only URLs in the DOM, never image bytes in localStorage.
@@ -256,7 +259,9 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       if (!M.calm) await wait(j === order[0] ? 650 : 320);
       const reel = panel.querySelector(`[data-reel="${j}"]`);
       reel.querySelector('.drum').innerHTML = `<i>${pictures(draft)[j].e}</i>`;
-      reel.querySelector('b').textContent = M.t(pictures(draft)[j].name);
+      const name = reel.querySelector('b');
+      name.textContent = M.t(pictures(draft)[j].name);
+      name.style.setProperty('--n', Math.max(...name.textContent.split(' ').map(word => word.length)));
       reel.classList.add('land');
       clunk();
       M.buzz(25);
@@ -276,15 +281,15 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       const drum = rolling ? `<div class="rolling">${M.shuffle(reels[i].slice()).map(x => '<i>' + x.e + '</i>').join('')}</div>` :
         `<i>${spun ? c.e : '❔'}</i>`;
       const caption = rolling || !spun ? '…' : M.t(c.name);
-      const long = caption.split(' ').some(word => word.length >= 9);
+      const longest = Math.max(...caption.split(' ').map(word => word.length));
       return `<${tag} class="reel" data-reel="${i}">${slots ? '<small>' + M.t(headings[i]) + '</small>' : ''}
-        <div class="drum">${drum}</div><b class="${long ? 'long' : ''}">${caption}</b>${canSpin ? '<span>↻</span>' : ''}</${tag}>`;
+        <div class="drum">${drum}</div><b style="--n:${longest}">${caption}</b>${canSpin ? '<span>↻</span>' : ''}</${tag}>`;
     }).join('')}</div>`;
   }
   function machine() {
-    const label = M.lang === 'ca' && spun && !spinning ? reactions[draft.reels[2]]
-      : t('La màquina de contes', 'La máquina de cuentos', 'Story machine');
-    panel.innerHTML = heading(label) +
+    const quip = M.lang === 'ca' && spun && !spinning && reactions[draft.reels[2]];
+    panel.innerHTML = heading(quip ? `<span class="quip">${quip}</span>` :
+      t('La màquina de contes', 'La máquina de cuentos', 'Story machine')) +
       `<div class="machine">${strip(true)}</div>` +
       (!spun || (spinning && !changed) ? `<button id="lever" ${spinning ? 'disabled' : ''}>
         <span><i></i></span>${t('Estira la palanca!', '¡Tira de la palanca!', 'Pull the lever!')} ↓</button>` :
@@ -355,6 +360,8 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
   function drawCheck() {
     const sample = M.t(demos[samples[Math.min(check, 2)]]);
     const words = sample.split(' ');
+    const one = (text) => `style="--n:${text.length}"`; // sized to fill one line
+    let fit = one(sample);
     const cards = [
       [t('El dit', 'El dedo', 'Finger spaces'), t('Posa el dit entre les paraules. Hi cap?', 'Pon el dedo entre las palabras. ¿Hay espacio?', 'Put a finger between words. Is there a space?'),
         `<span class="spacing">${words[0]} <span class="walk">${words[1]}</span> ${words[2]}</span>`],
@@ -366,16 +373,17 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
     if (check === 3) {
       if (!pattern || pattern.lang !== M.lang) pattern = { lang: M.lang, item: detective(draft.reels, M.lang) };
       const [letters, ...examples] = pattern.item;
+      fit = one(examples.join(' · '));
       cards.push([t('Detectiva de lletres', 'Detective de letras', 'Spelling detective'),
         t(`Cerca una paraula amb «${letters}» i revisa-la. Si no en trobes cap, continua!`,
           `Busca una palabra con «${letters}» y revísala. Si no hay ninguna, ¡sigue!`,
           `Find a word with “${letters}” and check it. None? Carry on!`),
-        `<div class="lens">🔎 ${letters}</div>` + examples.map(w => w.replace(letters, `<mark>${letters}</mark>`)).join(' · ')]);
+        `<div class="lens"><b>${letters}</b></div>` + examples.map(w => w.replace(letters, `<mark>${letters}</mark>`)).join(' · ')]);
     }
     const [label, prompt, demo] = cards[check];
     panel.innerHTML = heading(`<small>${check + 1}/4</small> ${label}`) +
-      `<article class="paper"><div class="demo" data-demo="${check}">${demo}</div><p>${prompt}</p></article>
-      <div class="check-list"><p>${t('Toca cada frase quan la revisis.', 'Toca cada frase al revisarla.', 'Tap each sentence as you check it.')}</p>
+      `<article class="paper"><div class="demo" data-demo="${check}" ${fit}>${demo}</div><p>${prompt}</p></article>
+      <div class="check-list"><p>${t('Toca cada frase que ja has revisat.', 'Toca cada frase que ya has revisado.', 'Tap each sentence you have checked.')}</p>
       <div class="ticks">${cuePics.map((icon, i) => `<button data-tick="${i}">${i + 1} ${icon}<i>✓</i></button>`).join('')}</div></div>
       <div class="nav" id="answers">${action('fine', t('Està bé', 'Está bien', 'It’s fine'))}
       ${action('fixed', t('He fet un canvi!', '¡He hecho un cambio!', 'I fixed something!'))}</div>`;
@@ -391,20 +399,21 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       update();
       checkpoint();
     });
-    listener('fine', praise);
-    listener('fixed', praise);
+    listener('fine', () => praise(t('Quina traça!', '¡Buena revisión!', 'Great checking!')));
+    listener('fixed', () => praise(t('Ull de linx!', '¡Ojo de lince!', 'Eagle eyes!')));
     say(prompt);
   }
-  function praise() {
+  // The cheer takes the place of the two answers she has just used, then the next card comes.
+  async function praise(cheer) {
+    M.hush();
     M.sounds.match();
+    $('answers').innerHTML = `<p class="praise" role="status">🙌 ${cheer}</p>`;
+    coaches.innerHTML = M.mascotsSVG('cheer');
+    panel.inert = true;
+    await wait(900);
+    panel.inert = false;
     if (check < 3) { check++; go('check'); }
     else go('robot');
-    const note = document.createElement('span');
-    note.className = 'praise';
-    note.role = 'status';
-    note.textContent = '🙌 ' + t('Quina traça!', '¡Buena revisión!', 'Great checking!');
-    coaches.append(note);
-    setTimeout(() => note.remove(), 1150);
   }
 
   // Keep the entire sheet, including sideways pages. Canvas also strips camera metadata.
@@ -480,22 +489,35 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
     listener('air', () => { clean(); broadcast(photo); });
   }
 
-  function scene(p, beat, isLive) {
+  // The audience can call the hero back three times, each time in a sillier way.
+  const chants = [
+    L('Un altre! Un altre!', '¡Otra! ¡Otra!', 'Encore! Encore!'),
+    L('Un altre més!', '¡Otra más!', 'One more!'),
+    L('El darrer!', '¡La última!', 'Last one!'),
+  ];
+  const bows = [L('Gràcies!', '¡Gracias!', 'Thank you!'), L('Uep!', '¡Eh, hola!', 'Hello there!'), L('Bona nit!', '¡Buenas noches!', 'Good night!')];
+  function chant(n) {
+    $('encore').hidden = !chants[n];
+    if (chants[n]) $('encore').innerHTML = `<i>👏</i>${M.t(chants[n])}<i>👏</i>`;
+  }
+  function scene(p, beat, isLive, bow) {
     const reader = isLive && beat >= 0 && beat < 3 && p.authors[beat % p.authors.length];
-    window.RadioTheatre.play(pictures(p), beat, M.t(posterTitle(p.reels)), beats[beat] && M.t(beats[beat]));
-    $('show-title').hidden = beat < -1;
+    const label = beat === 4 ? bows[bow] : beats[beat];
+    window.RadioTheatre.play(pictures(p), beat, M.t(posterTitle(p.reels)), label && M.t(label), bow);
+    $('show-title').hidden = beat < -1 || beat === 4;
     $('live-line').hidden = $('live-nav').hidden = !reader;
     $('cue-back').hidden = beat === 0;
     $('cue-back').ariaLabel = t('Frase anterior', 'Frase anterior', 'Previous sentence');
     if (reader) $('live-line').textContent = reader.e + ' ' + reader.name + ' · ' + M.t(cues[beat]);
     $('cue').textContent = beat === 2 ? '👏 ' + t('Fi!', '¡Fin!', 'The end!') : t('Següent', 'Siguiente', 'Next') + ' ➜';
   }
+  // The whole poster, big enough to show around, with her page pinned to it.
   function credits(p, blob) {
-    $('credits-roll').innerHTML = `<div class="credit-art">${cover(p, blob)}</div>
-      <div><small>${by()}</small><b>${authors(p)}</b></div>`;
-    if (blob) {
+    $('credits-roll').innerHTML = `<div class="book"><b>${M.t(posterTitle(p.reels))}</b>
+      <div class="credit-art">${cover(p)}</div><p><small>${by()}</small> <strong>${authors(p)}</strong></p></div>`;
+    if (blob instanceof Blob) {
       const open = document.createElement('button');
-      open.textContent = '🔍';
+      open.innerHTML = `<img alt="" src="${source(blob)}"><span>🔍</span>`;
       open.ariaLabel = viewPage();
       open.onclick = () => enlarge(blob);
       $('credits-roll').querySelector('.credit-art').append(open);
@@ -509,7 +531,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       if (busy) panel.querySelectorAll('button').forEach(b => b.disabled = true);
     }
   }
-  return { home, shelf, title, who, begin, story, chooseCover, scene, credits, refresh, clean,
+  return { home, shelf, title, who, begin, story, chooseCover, scene, credits, chants, chant, whole, start, refresh, clean,
     questions, finish, selectAuthors, saveLine, back: () => go('robot'), reset: () => { step = null; },
     state: () => ({ step, draft, check, changed, spinning, pattern, photo, ticks, spun, peeking }) };
 };

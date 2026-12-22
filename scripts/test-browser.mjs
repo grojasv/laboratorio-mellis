@@ -713,6 +713,25 @@ await test('radio: a cover and its takes count together towards the 20 MB backup
   assert.deepEqual(radio.map(s => s.id), ['s1'], 'skip the whole oversize show, still include the smaller play');
 });
 
+// She is learning to write these words: none may break over two lines, above all «revisa-la».
+async function wholeWords(page, where) {
+  const split = await page.evaluate(() => {
+    const out = [], walk = document.createTreeWalker(document.querySelector('main:not([hidden])'), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      if (!node.parentElement.checkVisibility({ visibilityProperty: true })) continue;
+      for (const m of node.data.matchAll(/[\p{L}·’'\u2060-]{2,}/gu)) {
+        const range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        if (new Set([...range.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 8))).size > 1) out.push(m[0]);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(split, [], `${where}: words cut in two`);
+}
+
 async function resumeRadio(page, selector) {
   const snapshot = () => page.evaluate(() => Mellis.store.get('mellis.radio.draft', null));
   const before = await snapshot();
@@ -751,6 +770,8 @@ async function paperStory(page, pair) {
   await page.locator('button.reel').nth(1).tap();
   await page.locator('#keep:enabled').waitFor();
   const second = await page.evaluate(() => __radio().premiere.draft.reels);
+  await wholeWords(page, 'the three pictures');
+  assert.ok(await page.locator('.quip').evaluate(e => +getComputedStyle(e).zIndex > 50), "the twins' line is read in front of the confetti");
   assert.deepEqual(second.map((n, i) => n !== first[i]), [false, true, false]);
   assert.equal(await page.locator('button.reel').count(), 0, 'only one swap');
   if (pair) await resumeRadio(page, '#keep');
@@ -767,6 +788,7 @@ async function paperStory(page, pair) {
     await page.locator('#skip').tap();
   }
   await onScreen(page, '#written', 'paper mission');
+  await wholeWords(page, 'paper mission');
   assert.equal(await page.locator('.line').count(), 3);
   assert.equal(await page.evaluate(() => __radio().premiere.pattern), null);
   await page.locator('#written').tap();
@@ -799,9 +821,17 @@ async function paperStory(page, pair) {
       assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'ca');
     }
     await onScreen(page, '#fine, #fixed', 'both choices on the check card');
+    await wholeWords(page, `check card ${i + 1}`);
+    const demo = await page.locator('.demo').evaluate(e => ({ wide: e.scrollWidth - e.clientWidth, size: parseFloat(getComputedStyle(e).fontSize) }));
+    assert.ok(demo.wide < 2 && demo.size > 24, `the example is big and on one line: ${JSON.stringify(demo)}`);
     await page.locator(i % 2 ? '#fine' : '#fixed').tap();
-    await page.locator('.praise').waitFor();
+    const praise = await page.locator('.praise').boundingBox();
+    const above = await page.locator('.ticks').boundingBox();
+    assert.ok(praise.y >= above.y + above.height, 'the praise covers nothing');
+    await onScreen(page, '.praise', 'praise');
+    await page.waitForFunction(i => i === 3 ? __radio().premiere.step === 'robot' : __radio().premiere.check === i + 1, i);
   }
+  await wholeWords(page, 'robot reader');
   if (pair) await resumeRadio(page, '#ready');
   await page.locator(pair ? '#ready' : '#skip').tap();
 }
@@ -822,6 +852,7 @@ await test('radio: a live premiere without microphone access, solo, with wake lo
   await page.locator('#skip').tap();
   await page.locator('#air').tap();
   await page.locator('#cue').waitFor();
+  assert.ok(await page.locator('#on-air').isVisible(), 'she is reading live: the sign is lit');
   assert.ok(await page.evaluate(() => window.__said.some(([s]) => s === Mellis.spoken(__radio().story.title.ca))), 'the twins announce the poster title');
   for (let i = 0; i < 3; i++) {
     assert.equal(await page.evaluate(() => __radio().beat), i);
@@ -840,6 +871,19 @@ await test('radio: a live premiere without microphone access, solo, with wake lo
   }
   await page.locator('#again').waitFor();
   assert.ok(await page.locator('#share').isHidden(), 'no audio to share');
+  assert.ok(await page.locator('#on-air').isHidden(), 'the show is over: the sign is off');
+  await onScreen(page, '.credits .book, #encore, #replay, #again', 'end of the show');
+  await wholeWords(page, 'end of the show');
+  assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the hero is big on the poster');
+  const bows = [];
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#encore').tap();
+    bows.push(await page.locator('.act').textContent());
+    assert.ok(await page.locator('.actor').isVisible() && await page.locator('#show-end').isHidden());
+    await page.locator('#show-end').waitFor();
+  }
+  assert.equal(new Set(bows).size, 3, 'three different bows');
+  assert.ok(await page.locator('#encore').isHidden(), 'then the hero sleeps');
   await page.locator('#again').tap();
   await page.locator('[data-show]').tap();
   await page.locator('#cue').waitFor();
@@ -852,7 +896,8 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
     // Real MediaRecorder, an oscillator instead of a physical microphone.
     navigator.mediaDevices.getUserMedia = async () => {
       const ctx = new AudioContext(), out = ctx.createMediaStreamDestination(), tone = ctx.createOscillator();
-      tone.connect(out);
+      window.volume = ctx.createGain();
+      tone.connect(window.volume).connect(out);
       tone.start();
       return out.stream;
     };
@@ -865,8 +910,13 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
     await onScreen(page, '#l-prompt, #mic', 'recording');
     const r = await page.locator('#mic').boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.evaluate(() => { window.volume.gain.value = 0.6; });
     await page.mouse.down();
     await page.waitForTimeout(550);
+    if (!i) {
+      await page.evaluate(() => { window.volume.gain.value = 0.2; }); // a loud start and a soft end
+      await page.waitForTimeout(550);
+    }
     await page.mouse.up();
   }
   await page.locator('#air').waitFor();
@@ -888,7 +938,29 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
   await page.locator('#pause').waitFor();
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.radio.draft', null)), null);
   assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0 && t.levels.some(v => v > 0)) && __radio().wavBlob.size > 10000));
+  // The hero follows the recording itself: big on her loud words, small on the soft ones, still when she is silent.
+  assert.ok((await page.locator('#scene').boundingBox()).width > 520, 'sideways the stage takes nearly the whole width');
+  assert.match(await page.locator('#on-air').textContent(), /Estrena/, 'a recording is a premiere, not live');
+  const seen = await page.evaluate(async () => {
+    const out = [], hero = document.querySelector('.actor b'), ev = __radio().timeline[0];
+    const clip = await new AudioContext().decodeAudioData(await __radio().takes[0].arrayBuffer());
+    const rms = (from, to) => Math.sqrt(clip.getChannelData(0).slice(from * clip.length, to * clip.length).reduce((n, v) => n + v * v, 0) / ((to - from) * clip.length));
+    while (__radio().beat < 1) {
+      const level = +document.getElementById('scene').style.getPropertyValue('--level');
+      if (__radio().beat === 0) out.push([level, new DOMMatrix(getComputedStyle(hero).transform).d]);
+      await new Promise(requestAnimationFrame);
+    }
+    const mean = a => a.reduce((n, v) => n + v, 0) / a.length, n = ev.levels.length;
+    return { frames: out, loud: mean(Array.from(ev.levels.slice(n * .15, n * .35))), soft: mean(Array.from(ev.levels.slice(n * .65, n * .85))), take: [rms(.15, .35), rms(.65, .85)] };
+  });
+  assert.ok(seen.take[0] > seen.take[1] * 2, `the recording is loud, then soft: ${seen.take}`);
+  assert.ok(seen.loud > seen.soft + 0.25, `so is what moves the hero: ${seen.loud} ${seen.soft}`);
+  assert.ok(seen.frames.some(([level, size]) => level > 0.8 && size > 1.2), 'the hero grows on her loud words');
+  assert.ok(seen.frames.some(([level, size]) => !level && size < 1.02), 'and rests in the silence');
   await page.locator('#stop').tap();
+  assert.ok(await page.locator('#on-air').isHidden());
+  assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the poster keeps its hero when there is a photo');
+  await onScreen(page, '.credits .book, #encore, #share, #to-passport, #replay, #again', 'end of the show sideways');
   await page.locator('.credit-art button').tap();
   await page.locator('#page-zoom').tap();
   await page.locator('#page-close').tap();
@@ -917,10 +989,15 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
   await page.locator('[data-page]').tap();
   await page.locator('#page-close').tap();
   await page.locator('[data-show]').tap();
+  await page.locator('#pause').waitFor();
+  assert.ok(await page.locator('#on-air').isHidden(), 'an old recording is not live');
   await page.locator('#stop').tap();
   await page.locator('#again').tap();
   await page.locator('.saved').tap();
+  await page.locator('#pause').waitFor();
+  assert.ok(await page.locator('#on-air').isHidden(), 'nor is an older family play');
   await page.locator('#stop').tap();
+  assert.ok(await page.locator('#encore').isHidden(), 'the encore belongs to her premieres');
   await page.locator('#again').tap();
   await page.locator('.story').first().tap();
   await page.locator('.member').first().tap();

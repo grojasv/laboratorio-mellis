@@ -87,9 +87,10 @@ window.RadioTheatre = (function () {
         <aside data-host="quiet">${M.mascotsSVG('cheer')}</aside></div>
       <div class="flowers">${particles(12, i => ['🌷','🌼','🌹'][i%3])}</div></div>`;
   }
-  function play(cards, beat, title, label) {
+  function play(cards, beat, title, label, bow) {
     if (beat === -5 || (beat === -4 && stage.dataset.beat !== '-5') || !stage.querySelector('.actor')) mount(cards);
     stage.dataset.beat = beat;
+    stage.dataset.bow = bow ?? '';
     stage.querySelector('.announcement strong').textContent = title;
     stage.querySelector('.announcement span').textContent = beat === -5 ? '🎙️' : beat < -1 ? -1 - beat : '🎶';
     stage.querySelector('.act').textContent = label || '';

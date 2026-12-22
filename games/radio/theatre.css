@@ -75,22 +75,37 @@
 .shoes i { top: calc(15% + var(--y)); animation: kick .55s infinite alternate; }
 @keyframes kick { to { transform: translate(-10cqw,-12cqh) rotate(-56deg); } }
 
+/* Encores: a somersault, a visit from the ceiling and, at last, bed. */
+[data-beat="4"] .actor { animation: tumble 3s .7s both; }
+@keyframes tumble { from { transform: translateX(-190%); } 22% { transform: none; } 34% { transform: scaleY(.6) rotate(16deg); } 44% { transform: none; } 58% { transform: translateY(-55%) rotate(190deg); } 72%,80% { transform: rotate(360deg); } 88% { transform: rotate(360deg) scaleY(.7); } to { transform: rotate(360deg); } }
+[data-beat="4"][data-bow="1"] .actor { animation-name: dangle; bottom: 45%; }
+@keyframes dangle { from { transform: translateY(-260%) rotate(180deg); } 24% { transform: translateY(6%) rotate(180deg); } 32% { transform: translateY(-10%) rotate(180deg); } 40%,56% { transform: rotate(158deg); } 48%,64% { transform: rotate(202deg); } 74% { transform: translateY(12%) rotate(180deg); } to { transform: translateY(-260%) rotate(180deg); } }
+[data-beat="4"][data-bow="2"] .actor { animation-name: sleepy; transform: rotate(80deg); }
+@keyframes sleepy { from { transform: translateX(-190%); } 30% { transform: none; } 42% { transform: rotate(-14deg); } 54%,to { transform: rotate(80deg); } }
+[data-bow="2"] .event { display: block; background: #160f3f99; animation: ice 1.4s 1.2s both; }
+[data-bow="2"] .event i { display: none; }
+[data-bow="2"] .set::after { content: '💤'; position: absolute; z-index: 4; left: 60%; top: 24%; font-size: 17cqh; animation: snore 1s 2.3s infinite alternate both; }
+@keyframes snore { from { opacity: 0; transform: scale(.55) translateY(40%); } }
+[data-beat="4"]:not([data-bow="2"]) .flowers { display: block; }
+
 /* Gold-edged velvet drapes slide apart for the jingle and meet again after the bow. */
 .velvet, .valance {
   background: repeating-linear-gradient(90deg,#680c39 0,#e82258 6cqw,#a60942 10cqw,#5a0933 12cqw);
   box-shadow: 0 6px 12px #29143c66; z-index: 5; border-bottom: 5px solid #ffd472;
 }
 .velvet { top:0; bottom: 13%; width:51%; transition: transform 1s cubic-bezier(.4,0,.2,1); }
-.velvet.left { left:0; border-right: 4px solid #ecaf45; border-radius:0 0 18% 0; transform: translateX(-84%); }
-.velvet.right { right:0; border-left: 4px solid #ecaf45; border-radius:0 0 0 18%; transform: translateX(84%); }
+.velvet.left { left:0; border-right: 4px solid #ecaf45; border-radius:0 0 18% 0; --open: -84%; transform: translateX(var(--open)); }
+.velvet.right { right:0; border-left: 4px solid #ecaf45; border-radius:0 0 0 18%; --open: 84%; transform: translateX(var(--open)); }
 .valance { top: -11%; height: 20%; width: 112%; left:-6%; border-radius: 50%; }
 #scene:is([data-beat="-5"],[data-beat="-4"],[data-beat="-3"],[data-beat="-2"],[data-beat="3"]) .velvet { transform: none; }
 #scene[data-beat="3"] .velvet { transition-delay: 1.7s; }
+#scene[data-beat="4"] .velvet { animation: reopen 4.4s both; }
+@keyframes reopen { 0%,3%,96%,100% { transform: none; } 24%,78% { transform: translateX(var(--open)); } }
 .announcement { inset: 12% 6% 20%; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 4cqh; z-index: 7; text-align:center; }
 #scene:is([data-beat="-5"],[data-beat="-4"],[data-beat="-3"],[data-beat="-2"]) .announcement { display: flex; }
 .announcement strong { padding: .5em; border: 3px solid #ffce58; border-radius: 16px; background:#39215a; box-shadow:0 4px #50112f; font-size: 1.18rem; line-height: 1.12; text-wrap: balance; }
 .announcement span { font-size: min(32cqw,26cqh); line-height: 1; color:#fff19e; text-shadow: 0 6px #661243; }
-.act { z-index:6; top: 4%; left:50%; transform:translateX(-50%); background: #411749; border: 2px solid #ffe27d; border-radius: 999px; padding: 3px 14px; }
+.act { white-space:nowrap; z-index:6; top: 4%; left:50%; transform:translateX(-50%); background: #411749; border: 2px solid #ffe27d; border-radius: 999px; padding: 3px 14px; }
 .act:empty { display: none; }
 .crowd { inset: 85% 0 0; display: flex; z-index: 8; align-items: end; justify-content: space-around; background: linear-gradient(transparent 25%,#170d30 76%); }
 .crowd > div { position:relative; border-radius:50% 50% 0 0; height: 58%; width: 14%; background: #1d102f; }
@@ -100,12 +115,13 @@
 .crowd i { bottom: 58%; left:0; width: 39%; height: 100%; background: inherit; border-radius: 99px; transform-origin: bottom; }
 .crowd i+i { left:auto; right:0; }
 [data-beat="1"] .crowd > div { transform: rotate(-12deg); }
-[data-beat="3"] .crowd > div, [data-beat="3"] .crowd aside { animation: clap .32s ease-in-out infinite alternate; }
-[data-beat="3"] .crowd > div:nth-child(even) { animation-delay: -.2s; }
-[data-beat="3"] .crowd i { height: 175%; animation: hands .22s infinite alternate; }
-[data-beat="3"] .crowd i+i { animation-direction: alternate-reverse; }
+:is([data-beat="3"],[data-beat="4"]) .crowd :is(div,aside) { animation: clap .32s ease-in-out infinite alternate; }
+:is([data-beat="3"],[data-beat="4"]) .crowd > div:nth-child(even) { animation-delay: -.2s; }
+:is([data-beat="3"],[data-beat="4"]) .crowd i { height: 175%; animation: hands .22s infinite alternate; }
+:is([data-beat="3"],[data-beat="4"]) .crowd i+i { animation-direction: alternate-reverse; }
 @keyframes clap { to { transform: translateY(-3cqh); } }
 @keyframes hands { from { transform: rotate(32deg); } to { transform: rotate(-32deg); } }
+#scene[data-bow="2"] .crowd :is(div,aside,i) { animation-duration: 1.4s; } /* shhh… */
 .flowers { z-index: 9; }
 .flowers i { bottom: -16%; animation: throw 2.3s infinite; }
 @keyframes throw { 50% { transform: translate(-10cqw,-67cqh) rotate(135deg); } 100% { transform: translate(-15cqw,5cqh) rotate(260deg); } }
@@ -113,12 +129,13 @@
 #live-nav { display:flex; gap:8px; justify-content:center; }
 #live-line { color: white; font-weight:700; font-size:1.04rem; text-align:center; overflow-wrap:anywhere; }
 @media (orientation: landscape) and (max-height: 500px) {
-  .writing .radio-box { min-height: calc(100dvh - 90px); }
+  .writing .radio-box { min-height: calc(100dvh - 92px); }
   #scene { min-height: 210px; height: 100%; }
   .actor { bottom: 29%; }
-  .crowd aside { width:27cqh; }
+  .crowd aside { width:27cqh; left:45%; }
+  .crowd > div { width:min(14%,25cqh); }
+  .live .actor { bottom:36%; }
   .announcement strong { font-size: 1rem; }
-  .writing .show-title { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #scene * { transition:none; animation:none !important; }

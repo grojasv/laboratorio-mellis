@@ -182,7 +182,7 @@
     $('members').innerHTML = family().map((m) =>
       `<button class="member${readers.includes(m.id) ? ' on' : ''}" aria-pressed="${readers.includes(m.id)}" data-m="${esc(m.id)}"><span class="m-e">${esc(m.e)}</span><span>${esc(m.name)}</span></button>`).join('');
     $('who-max').textContent = writing ? M.t(L('Una o dues persones', 'Una o dos personas', 'One or two people')) : `👥 ${readers.length} / ${story.cast.length}`;
-    $('who-next').textContent = writing ? '🎲 ' + M.t(TEXT.start) : '➡️';
+    $('who-next').textContent = writing ? '🎲 ' + P.whole(M.t(TEXT.start)) : '➡️';
     $('who-next').disabled = !readers.length;
   }
   const authors = () => readers.map(id => family().find(m => m.id === id) || story?.premiere?.authors.find(m => m.id === id));
@@ -490,15 +490,26 @@
     }
   }
   const COUNT = 0.6;
-  let beat = null, live = false, savedOK = true;
+  let beat = null, live = false, fresh = false, bows = 0, savedOK = true;
   function setBeat(n) {
     if (beat === n) return;
     beat = n;
-    P.scene(story.premiere, n, live);
+    P.scene(story.premiere, n, live, bows);
+  }
+  // The sign lights only while it tells the truth: someone reading now, or a first broadcast.
+  function sign() {
+    $('show').classList.toggle('live', live);
+    $('show').classList.toggle('ended', !$('show-end').hidden);
+    $('on-air').hidden = !$('show-end').hidden || beat === 4 || !(live || fresh);
+    $('on-air').textContent = story.premiere && !live ? '⭐ ' + P.start() : M.t(TEXT.onAir);
   }
   // With no mic there is no script the phone can read. The performer advances
   // each cue herself, even on a replay. Only the opening count-in is timed.
   async function announce(isLive) {
+    live = isLive;
+    beat = null;
+    bows = 0;
+    sign();
     if (story.premiere) {
       $('making').hidden = $('credits').hidden = true;
       $('scene').hidden = false;
@@ -511,7 +522,6 @@
     else playWav();
   }
   async function liveShow() {
-    live = true;
     $('making').hidden = $('stage').hidden = $('credits').hidden = $('show-end').hidden = true;
     $('scene').hidden = false;
     for (let n = -4; n < -1; n++) {
@@ -535,6 +545,26 @@
       if (liveOut) score(liveOut.context, liveOut.context.currentTime, 2, liveOut);
     }
   }
+  // Another bow: the curtain opens again for a few seconds, then the end screen is back.
+  $('encore').onclick = async () => {
+    M.hush();
+    $('show-end').hidden = $('credits').hidden = true;
+    $('scene').hidden = false;
+    $('scene').classList.remove('paused');
+    $('scene').style.setProperty('--level', 0);
+    beat = null;
+    setBeat(4);
+    sign();
+    sfxLive(bows < 2 ? 'applause' : 'outro');
+    if (bows < 2) sfxLive(story.lines[0].sfx);
+    await wait(4400);
+    bows++;
+    $('show-end').hidden = false;
+    sign();
+    endLabels();
+    P.clean();
+    rollCredits();
+  };
   $('cue').onclick = nextCue;
   $('cue-back').onclick = () => {
     if (beat > 0 && beat < 3) {
@@ -660,6 +690,7 @@
     M.hush();
     beat = null;
     live = false;
+    fresh = isNew;
     savedOK = true;
     if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; }
     wavBlob = null;
@@ -668,9 +699,9 @@
     $('stage').hidden = !!story.premiere;
     $('credits').hidden = $('scene').hidden = $('live-nav').hidden = true;
     $('show-title').hidden = false;
-    $('on-air').textContent = M.t(TEXT.onAir);
     $('show-title').textContent = `${story.emoji} ${M.t(story.title)}`;
     $('show-end').hidden = true;
+    sign();
     $('show-ctrl').hidden = true;
     const recorded = takes.some(Boolean);
     if (isNew && story.premiere) {
@@ -748,13 +779,18 @@
     $('stage-char').classList.remove('talking');
     $('show-ctrl').hidden = true;
     $('show-end').hidden = false;
+    fresh = false;
+    sign();
     endLabels();
     rollCredits();
     M.confetti();
+    if (story.premiere) say(M.t(P.chants[0]));
   }
   function endLabels() {
     $('scene').hidden = $('live-line').hidden = $('live-nav').hidden = true;
     $('share').hidden = live;
+    if (story.premiere) P.chant(bows);
+    else $('encore').hidden = true;
     $('end-text').textContent = savedOK ? M.t(TEXT.done) : M.t(L("No s’ha pogut desar.", 'No se ha podido guardar.', 'Could not save this show.'));
     $('share').textContent = '📤 ' + M.t(TEXT.share);
     $('to-passport').textContent = '🛂 ' + M.t(TEXT.passport);
@@ -765,7 +801,7 @@
     $('stage').hidden = true;
     $('credits').hidden = false;
     $('credits-roll').getAnimations().forEach(a => a.cancel());
-    if (story.premiere) { P.credits(story.premiere, cover); return; }
+    if (story.premiere) { $('show-title').hidden = true; P.credits(story.premiere, cover); return; }
     const cast = story.cast.map((c) => {
       const m = family().find((x) => x.id === parts[c.id]);
       return `<p class="cr-line"><span class="cr-e">${c.e}</span><b style="color:${c.color}">${esc(M.t(c.name))}</b>${m ? `<span>${esc(memberLabel(m))}</span>` : ''}</p>`;
@@ -845,11 +881,11 @@
     if (!$('read').hidden) renderLine();
     P.refresh();
     if (!$('show').hidden && story.premiere) {
-      $('on-air').textContent = M.t(TEXT.onAir);
+      sign();
       $('show-title').textContent = story.emoji + ' ' + M.t(story.title);
       $('making-text').textContent = M.t(TEXT.making);
       if (!$('show-end').hidden) { endLabels(); P.clean(); rollCredits(); }
-      else if (beat != null) P.scene(story.premiere, beat, live);
+      else if (beat != null) P.scene(story.premiere, beat, live, bows);
     }
   }
   M.mountControls($('controls'));
