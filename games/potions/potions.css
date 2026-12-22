@@ -361,44 +361,63 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .finale-skip:active { transform: none; }
 
+/* Clipped full-viewport effect layer so flying drops, numbers & sparks NEVER widen the page */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 60;
+}
+
 /* ---------- Shelf Play (Levels 7 & 8) ---------- */
 .play.play--shelf {
-  gap: clamp(5px, 1.1vh, 10px);
-  padding: 0 6px max(10px, env(safe-area-inset-bottom));
-  height: calc(100dvh - 74px);
-  justify-content: space-between;
+  gap: clamp(4px, 1vh, 9px);
+  padding: 0 5px max(8px, env(safe-area-inset-bottom));
+  height: calc(100dvh - 72px);
+  justify-content: flex-start;
+  overflow-x: clip;
 }
 .play.play--shelf .lab {
-  flex: 1 1 168px;
-  min-height: 118px;
-  max-height: 210px;
+  flex: 0 0 auto;
+  height: clamp(134px, 23vh, 178px);
+  min-height: 126px;
 }
 .play.play--series .lab {
-  flex: 1 1 138px;
-  min-height: 104px;
-  max-height: 168px;
+  height: clamp(112px, 19vh, 142px);
+  min-height: 108px;
 }
-.play.play--shelf .lab .xiruca { width: clamp(66px, 21vw, 96px); }
-.play.play--shelf .lab .cat { width: clamp(54px, 17vw, 76px); }
-.play.play--shelf .cauldron { max-height: 146px; }
+.play.play--shelf .lab .xiruca { width: clamp(66px, 20vw, 94px); }
+.play.play--shelf .lab .cat { width: clamp(54px, 16vw, 74px); }
+.play.play--shelf .cauldron { max-height: 136px; }
+.play.play--series .lab .xiruca { width: clamp(58px, 17vw, 80px); }
+.play.play--series .lab .cat { width: clamp(46px, 14vw, 64px); }
+.play.play--series .cauldron { max-height: 104px; }
 .play.play--shelf .say {
-  --xw: clamp(66px, 21vw, 96px);
-  bottom: calc(var(--xw) * 1.3 + 8px);
-  max-width: 60%;
+  --xw: clamp(66px, 20vw, 94px);
+  bottom: calc(var(--xw) * 1.28 + 6px);
+  max-width: 66%;
   font-size: clamp(min(.84rem, 3.5vw), 3.6vw, 1.02rem);
 }
+.play.play--series .say {
+  --xw: clamp(58px, 17vw, 80px);
+  bottom: calc(var(--xw) * 1.28 + 6px);
+}
 .play.play--shelf .xi-loupe {
-  --xw: clamp(66px, 21vw, 96px);
+  --xw: clamp(66px, 20vw, 94px);
+}
+.play.play--series .xi-loupe {
+  --xw: clamp(58px, 17vw, 80px);
 }
 
 .shelf-stage {
   width: 100%;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: clamp(6px, 1.3vh, 12px);
+  justify-content: space-evenly;
+  gap: clamp(5px, 1.1vh, 10px);
 }
 
 /* Direction / task banner */
@@ -463,24 +482,24 @@ body:has(#play:not([hidden])) .jars { display: none; }
   75% { transform: translateY(-3px) rotate(-1deg); }
 }
 
-/* Magnifying-glass big neutral readout floating above the shelf */
+/* Magnifying-glass big neutral readout positioned directly over the inspected bottle */
 .loupe-readout {
   position: absolute;
   left: 50%;
-  top: -20px;
+  top: -26px;
   transform: translateX(-50%);
   z-index: 20;
-  padding: 5px 18px;
+  padding: 4px 16px;
   border-radius: 999px;
   border: 3.5px solid var(--ink);
   background: #fffdf2;
   color: var(--on-light);
   box-shadow: 0 5px 0 var(--ink), 0 0 18px rgba(255, 224, 115, .85);
-  font-size: clamp(1.25rem, 5.8vw, 1.85rem);
+  font-size: clamp(1.2rem, 5.4vw, 1.8rem);
   font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
-  animation: loupe-read-pop .22s cubic-bezier(.3, 1.6, .6, 1);
+  animation: loupe-read-pop .2s cubic-bezier(.3, 1.6, .6, 1);
 }
 @keyframes loupe-read-pop {
   from { transform: translateX(-50%) scale(.75); opacity: .4; }
@@ -498,8 +517,8 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .play--series .shelf-slots {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(3px, 1.1vw, 8px);
-  padding: 14px 2px 0;
+  gap: clamp(4px, 1.2vw, 8px);
+  padding: 14px 0 0;
 }
 
 .shelf-plank {
@@ -671,22 +690,22 @@ body:has(#play:not([hidden])) .jars { display: none; }
   letter-spacing: -0.028em;
 }
 
-/* Series (6-bottle row) sizing */
+/* Series (6-bottle row) generous sizing for small fingers */
 .play--series .s-bottle {
-  height: clamp(66px, 11.2vh, 84px);
-  border-radius: 14px 14px 20px 20px;
+  height: clamp(72px, 12.2vh, 92px);
+  border-radius: 15px 15px 22px 22px;
   border-width: 3px;
   box-shadow: 0 4px 0 var(--ink);
   padding: 3px 1px;
 }
 .play--series .s-bottle::before {
   top: -12px;
-  width: 18px;
+  width: 20px;
   height: 10px;
   border-width: 2.5px;
 }
 .play--series .s-bottle .b-num {
-  font-size: clamp(min(1.1rem, 4.5vw), 4.5vw, 1.55rem);
+  font-size: clamp(min(1.22rem, 5vw), 5vw, 1.68rem);
 }
 
 /* Fixed series bottles: jewel-toned per shelf with brass-capped cork & riveted bottom rim so placed bottles still POP */
@@ -777,7 +796,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 /* Level 8 gap sockets */
 .shelf-gap {
   width: 100%;
-  min-height: clamp(66px, 11.2vh, 84px);
+  min-height: clamp(72px, 12.2vh, 92px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -786,12 +805,12 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .gap-empty {
   width: 100%;
-  height: clamp(66px, 11.2vh, 84px);
-  border-radius: 14px 14px 20px 20px;
+  height: clamp(72px, 12.2vh, 92px);
+  border-radius: 15px 15px 22px 22px;
   border: 3px dashed #ffe399;
   background: rgba(255, 245, 200, .14);
   color: #ffe399;
-  font-size: clamp(1.35rem, 5.5vw, 1.9rem);
+  font-size: clamp(1.45rem, 5.8vw, 2rem);
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -809,18 +828,19 @@ body:has(#play:not([hidden])) .jars { display: none; }
   transform: scale(1.05);
 }
 
-/* Level 8 bottom bottle rack */
+/* Level 8 bottom bottle rack: 2 spacious rows of 3 upright so every rack bottle is wide (>=96px) & effortless to grab! */
 .bottle-rack {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--rack-cols, 5), minmax(0, 1fr));
-  gap: clamp(5px, 1.5vw, 10px);
-  padding: 16px 8px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px 10px;
+  padding: 18px 10px 10px;
   border-radius: 20px;
   border: 3px solid var(--ink);
   background: rgba(20, 42, 48, .42);
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, .1);
-  align-items: end;
+  align-items: flex-end;
   transition: background .15s, box-shadow .15s;
 }
 .bottle-rack.is-over {
@@ -828,6 +848,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   box-shadow: 0 0 0 3px #ffd23f;
 }
 .rack-spot {
+  flex: 0 0 calc((100% - 20px) / 3);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -835,17 +856,21 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .rack-empty {
   width: 100%;
-  height: clamp(60px, 10.2vh, 76px);
-  border-radius: 14px 14px 20px 20px;
+  height: clamp(56px, 9.2vh, 72px);
+  border-radius: 16px 16px 22px 22px;
   border: 2.5px dashed rgba(255, 255, 255, .35);
   background: rgba(255, 255, 255, .06);
   color: rgba(255, 255, 255, .55);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   display: grid;
   place-items: center;
 }
 .bottle-rack .s-bottle {
-  height: clamp(60px, 10.2vh, 76px);
+  height: clamp(56px, 9.2vh, 72px);
+  border-radius: 16px 16px 24px 24px;
+}
+.bottle-rack .s-bottle .b-num {
+  font-size: clamp(min(1.42rem, 6vw), 6vw, 1.92rem);
 }
 
 /* Floating drag clone */
@@ -1081,24 +1106,26 @@ body:has(#play:not([hidden])) .jars { display: none; }
   .bottle { height: 84px; }
   .creature { width: 130px; height: 130px; font-size: 80px; }
 
-  /* Make great use of 360x640 upright height: big characters + big readable Level 7 bottles! */
-  .play.play--shelf { gap: 5px; height: calc(100dvh - 72px); padding: 0 5px max(8px, env(safe-area-inset-bottom)); }
-  .play.play--order .lab { flex: 1 1 162px; min-height: 124px; max-height: 186px; }
-  .play.play--series .lab { flex: 1 1 118px; min-height: 98px; max-height: 142px; }
-  .play.play--shelf .lab .xiruca { width: 70px; }
-  .play.play--shelf .lab .cat { width: 56px; }
-  .play.play--shelf .cauldron { max-height: 122px; }
-  .play.play--series .lab .xiruca { width: 60px; }
-  .play.play--series .lab .cat { width: 48px; }
-  .play.play--series .cauldron { max-height: 102px; }
-  .play.play--shelf .say { --xw: 70px; bottom: 94px; max-width: 66%; }
-  .play.play--series .say { --xw: 60px; bottom: 80px; max-width: 66%; }
-  .play.play--shelf .xi-loupe { --xw: 70px; width: 40px; height: 40px; font-size: 1.2rem; bottom: 20px; }
-  .play.play--series .xi-loupe { --xw: 60px; width: 38px; height: 38px; font-size: 1.15rem; bottom: 16px; }
+  /* Make full use of 360x640 upright height: zero dead band, big characters, big readable Level 7 & 8 bottles! */
+  .play.play--shelf { gap: 4px; height: calc(100dvh - 70px); padding: 0 4px max(6px, env(safe-area-inset-bottom)); }
+  .play.play--order .lab { height: 146px; min-height: 132px; }
+  .play.play--series .lab { height: 106px; min-height: 98px; }
+  .play.play--order .lab .xiruca { width: 72px; }
+  .play.play--order .lab .cat { width: 58px; }
+  .play.play--order .cauldron { max-height: 122px; }
+  .play.play--series .lab .xiruca { width: 56px; }
+  .play.play--series .lab .cat { width: 44px; }
+  .play.play--series .cauldron { max-height: 90px; }
+  .play.play--order .say { --xw: 72px; bottom: 96px; max-width: 68%; }
+  .play.play--series .say { --xw: 56px; bottom: 72px; max-width: 72%; }
+  .play.play--order .xi-loupe { --xw: 72px; width: 40px; height: 40px; font-size: 1.2rem; bottom: 20px; }
+  .play.play--series .xi-loupe { --xw: 56px; width: 38px; height: 38px; font-size: 1.15rem; bottom: 12px; }
 
-  .play--order .s-bottle { height: 112px; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 62px; min-height: 62px; }
-  .bottle-rack .s-bottle, .rack-empty { height: 56px; }
+  .play--order .s-bottle { height: 116px; }
+  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 64px; min-height: 64px; }
+  .bottle-rack { gap: 11px 8px; padding: 13px 8px 6px; }
+  .rack-spot { flex-basis: calc((100% - 16px) / 3); }
+  .bottle-rack .s-bottle, .rack-empty { height: 50px; }
   .stir-btn { min-height: 46px; padding: 6px 18px; }
   .inspect-btn { width: 46px; height: 46px; font-size: 1.3rem; }
 }
@@ -1169,14 +1196,51 @@ body:has(#play:not([hidden])) .jars { display: none; }
   .play--order .s-bottle .b-word { font-size: .9rem; }
   .play--order .s-bottle .b-word.is-long { font-size: .82rem; }
   .play--order .s-bottle .b-expr { font-size: 1rem; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 54px; min-height: 54px; }
-  .play--series .s-bottle .b-num { font-size: 1.1rem; }
-  .bottle-rack { padding: 12px 6px 6px; gap: 5px; }
-  .bottle-rack .s-bottle, .rack-empty { height: 48px; }
+  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 56px; min-height: 56px; }
+  .play--series .s-bottle .b-num { font-size: 1.15rem; }
+  /* Sideways: plenty of horizontal room in the right column for a single wide row of 5–6 rack bottles (>=58px each) */
+  .bottle-rack { display: grid; grid-template-columns: repeat(var(--rack-cols, 5), minmax(0, 1fr)); padding: 12px 6px 6px; gap: 6px; }
+  .rack-spot { flex: auto; }
+  .bottle-rack .s-bottle, .rack-empty { height: 50px; }
+  .bottle-rack .s-bottle .b-num { font-size: 1.15rem; }
   .stir-bar { min-height: 44px; }
   .stir-btn { min-height: 42px; min-width: 170px; font-size: 1.05rem; padding: 5px 16px; }
   .inspect-btn { width: 42px; height: 42px; font-size: 1.2rem; }
-  .loupe-readout { top: -36px; font-size: 1.2rem; padding: 3px 14px; }
+  .loupe-readout { top: -24px; font-size: 1.15rem; padding: 3px 13px; }
+
+  /* Two-column win card on short sideways screens (all levels): creature on the left, title/stars/name/buttons on the right! */
+  .win { padding: 10px 16px; }
+  .win-box {
+    width: min(560px, 100%);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto auto;
+    column-gap: 20px;
+    row-gap: 4px;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+  .win-box .creature {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 126px;
+    height: 126px;
+    font-size: 76px;
+    margin: 0;
+  }
+  .win-box .win-text {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1.45rem;
+    margin: 0;
+    line-height: 1.15;
+  }
+  .win-box #win-stars { grid-column: 2; grid-row: 2; margin: 0; }
+  .win-box .creature-name { grid-column: 2; grid-row: 3; margin: 0 0 4px; font-size: 1.15rem; }
+  .win-box .win-buttons { grid-column: 2; grid-row: 4; gap: 12px; }
+  .win-box .big-btn { width: 64px; height: 64px; font-size: 1.9rem; border-radius: 18px; }
 }
 
 /* ---------- Reduced motion ---------- */

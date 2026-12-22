@@ -1387,6 +1387,13 @@ await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mi
   await page.locator('#loupe-readout:not([hidden])').waitFor({ timeout: 2000 });
   const firstLabel = await page.locator('#shelf-slots .s-bottle[data-slot="0"]').getAttribute('data-label');
   assert.equal((await page.locator('#loupe-readout').innerText()).trim(), firstLabel, 'magnifying glass shows exact label as written');
+  const loupeAligned = await page.evaluate(() => {
+    const b = document.querySelector('#shelf-slots .s-bottle[data-slot="0"]').getBoundingClientRect();
+    const r = document.getElementById('loupe-readout').getBoundingClientRect();
+    const bc = b.left + b.width / 2, rc = r.left + r.width / 2;
+    return { inBounds: r.left >= 0 && r.right <= innerWidth + 1, nearBottle: Math.abs(rc - bc) <= Math.max(24, r.width / 2) };
+  });
+  assert.ok(loupeAligned.inBounds && loupeAligned.nearBottle, 'magnifying glass bubble is centered on its bottle and inside screen');
 
   // 2nd miss on same shelf -> reveals right order and advances to shelf 2 (done === 1)
   await page.locator('#stir-btn').click();
@@ -1489,6 +1496,13 @@ await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis 
     for (const step of plan) {
       await page.locator(`#bottle-rack .s-bottle[data-rack-id="${step.id}"]`).click();
       await page.locator(`.shelf-gap[data-gap="${step.g}"]`).click();
+    }
+    if (s === 0) {
+      // Optional magnifying glass in Level 8 makes Xiruca mention looking at the jumps (hint-free!)
+      await page.locator('#inspect-btn:not([hidden])').click();
+      await page.locator('#loupe-readout:not([hidden])').waitFor({ timeout: 2000 });
+      const sayTxt = (await page.locator('#say').innerText()).toLowerCase();
+      assert.ok(/salt/.test(sayTxt), `Level 8 loupe says something about jumps (got: "${sayTxt}")`);
     }
     await page.locator('#stir-btn').click();
     if (s < 4) {

@@ -116,6 +116,17 @@
       { ca: 'Compte! Ara del gran al petit!', es: '¡Ojo! ¡Ahora del grande al pequeño!', en: 'Watch out! Largest to smallest now!' },
       { ca: "Ara a l'inrevés! Del gran al petit!", es: '¡Ahora al revés! ¡Del grande al pequeño!', en: 'Backwards now! Largest to smallest!' },
     ],
+    // Hint-free magnifying-glass lines (Catalan first, Mallorca natural)
+    loupeOrder: [
+      { ca: "Llegim la fila d'esquerra a dreta!", es: '¡Leemos la fila de izquierda a derecha!', en: "Let's read the shelf left to right!" },
+      { ca: 'A veure com han quedat les ampolles!', es: '¡A ver cómo han quedado las botellas!', en: "Let's check how the bottles line up!" },
+    ],
+    loupeSeries: [
+      { ca: 'Miram els salts un per un!', es: '¡Miramos los saltos uno por uno!', en: "Let's check the jumps one by one!" },
+      { ca: 'A veure si tots els salts són iguals!', es: '¡A ver si todos los saltos son iguales!', en: "Let's see if every jump is the same!" },
+      { ca: 'Comprovam els salts de la fila!', es: '¡Comprobamos los saltos de la fila!', en: "Let's check the jumps along the row!" },
+      { ca: 'Un salt, un altre salt… mira bé!', es: 'Un salto, otro salto… ¡mira bien!', en: 'One jump, another jump… look closely!' },
+    ],
     yes: [
       { ca: 'Bombolles!', es: '¡Burbujas!', en: 'Bubbles!' },
       { ca: 'Perfecte!', es: '¡Perfecto!', en: 'Perfect!' },
@@ -521,7 +532,11 @@
     $('xi-loupe').classList.add('scanning');
     $('inspect-btn').classList.add('scanning');
     const readout = $('loupe-readout');
+    const shelf = $('wood-shelf');
     const stepMs = M.calm ? 260 : 500;
+
+    // Hint-free voice nudge: in Level 8 Xiruca talks about checking the jumps; in Level 7 about reading the row!
+    xiSay(pick(level === 8 ? XI.loupeSeries : XI.loupeOrder), true);
 
     bottles.forEach((btn, idx) => {
       const tid = setTimeout(() => {
@@ -532,6 +547,14 @@
         // Always show the EXACT label as written — never computes sums/doubles, never hints right/wrong!
         readout.textContent = btn.dataset.label || btn.textContent.trim();
         readout.hidden = false;
+        // Centre directly over THIS bottle, clamped inside the viewport at both ends
+        const sr = shelf.getBoundingClientRect();
+        const br = btn.getBoundingClientRect();
+        const halfW = readout.offsetWidth / 2;
+        const desired = (br.left + br.width / 2) - sr.left;
+        const minLeft = (6 + halfW) - sr.left;
+        const maxLeft = (window.innerWidth - 6 - halfW) - sr.left;
+        readout.style.left = `${Math.max(minLeft, Math.min(maxLeft, desired)).toFixed(1)}px`;
         readout.style.animation = 'none'; void readout.offsetWidth; readout.style.animation = '';
       }, idx * stepMs);
       loupeTimers.push(tid);
@@ -572,7 +595,7 @@
         p.style.background = i % 3 === 0 ? '#ffd23f' : color;
         p.style.border = '2px solid var(--ink)';
       }
-      document.body.appendChild(p);
+      ($('fx-layer') || document.body).appendChild(p);
       setTimeout(() => p.remove(), 1200);
     }
   }
@@ -587,7 +610,7 @@
       drop.style.background = color;
       drop.style.left = from.left + from.width / 2 - 19 + 'px';
       drop.style.top = from.top + 'px';
-      document.body.appendChild(drop);
+      ($('fx-layer') || document.body).appendChild(drop);
       const dx = to.left + to.width / 2 - (from.left + from.width / 2);
       const dy = to.top + to.height * 0.3 - from.top;
       const anim = drop.animate([
@@ -614,7 +637,7 @@
     badge.style.top = (from.top + 8) + 'px';
     badge.style.borderColor = 'var(--ink)';
     badge.style.boxShadow = `0 4px 0 var(--ink), 0 0 16px ${color}`;
-    document.body.appendChild(badge);
+    ($('fx-layer') || document.body).appendChild(badge);
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height * 0.25 - from.top;
     const anim = badge.animate([
@@ -1473,7 +1496,7 @@
       fx.style.top = (cy + rand(-18, 12)) + 'px';
       fx.style.setProperty('--dx', rand(-55, 55) + 'px');
       fx.style.setProperty('--dy', rand(-85, -24) + 'px');
-      document.body.appendChild(fx);
+      ($('fx-layer') || document.body).appendChild(fx);
       setTimeout(() => fx.remove(), 1250);
     }
   }
