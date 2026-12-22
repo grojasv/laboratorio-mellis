@@ -10,7 +10,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - **`npm test` is much shorter.** Tests that repeated another one, or checked decoration, are gone; the rest run several at a time (`scripts/run.mjs`, `scripts/pool.mjs`), one run at a time per computer. What stays and what a new game brings: `docs/DEVELOPMENT.md`, "Tests". Service worker cache `laboratorio-mellis-1.55.1`.
 
 ### Fixed
-- **Contes en veu alta**: in the pop-up book, the hidden friend stands closer to the edge, so it no longer touches an actor on phones with wider emoji (Android).
+- **Contes en veu alta**: in the pop-up book, the hidden friend is a little smaller and closer to the edge, so it no longer touches an actor on phones with wider emoji (Android).
 
 ## [1.55.0] — 2026-12-22
 ### Added
