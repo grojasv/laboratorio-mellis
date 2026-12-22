@@ -9,6 +9,9 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - **The fonts come with the app** (`shared/fonts/`: Fredoka, and Andika for the stories and the puppets; about 55 KB, SIL Open Font License) instead of Google Fonts. The letters are the same on the first visit and offline, and no page calls Google any more.
 - **`npm test` is much shorter.** Tests that repeated another one, or checked decoration, are gone; the rest run several at a time (`scripts/run.mjs`, `scripts/pool.mjs`), one run at a time per computer. What stays and what a new game brings: `docs/DEVELOPMENT.md`, "Tests". Service worker cache `laboratorio-mellis-1.55.1`.
 
+### Fixed
+- **Contes en veu alta**: in the pop-up book, the hidden friend stands closer to the edge, so it no longer touches an actor on phones with wider emoji (Android).
+
 ## [1.55.0] — 2026-12-22
 ### Added
 - **La impremta boja** (The Silly Press), a language game. Tinta the ink octopus prints silly four-line pages: cut stuck-together words, build sentences from tiles, repair missing letters, reread the proof and pull the lever. The book's pencil sketch follows each line, and Tinta carries it to the page. The press jams at the first wrong line; the finished page comes alive and answers to taps. Its lines are shown in the biggest letters that fit, and Tinta asks her once per new book to read the page to someone at home. Twelve books to collect and reread, first seen in shadow; 48 pages (24 in Catalan), three levels, gatecrashers on later printings and a stamp for catching her own mistake. Her own check comes first: nothing is marked before she pulls the lever.
