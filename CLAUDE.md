@@ -15,6 +15,7 @@ Guessing must never pay. Use the shared `Mellis.round()` from `shared/app.js`; d
 7. Exception — **social-emotional stories** (e.g. Aprenem *Bons amics*): no hearts; a wrong choice shows its consequence (the friend's feeling + why) and she picks again; stars from first-try choices.
 8. Exception — **creative / family activities** with no right answer (Ràdio Mellis, including La meva estrena, Passaport lector, Taller Mellis): no hearts at all.
 9. Exception — **games the family judges** (Què tinc al cap?: the answer is spoken between people, so the phone can't check it): each wearer's timed turn has 3 hearts through `Mellis.round({ quick: true })` (no 2 s pause, no voice, no reveal: the clock is running). A pass (⏭️) breaks a heart; 0 hearts ends that turn early, with no restart (the next person takes the hat). Stars come from the family's total of guessed cards (3 per turn = ⭐⭐, 5 per turn = ⭐⭐⭐), ⭐⭐⭐ = a golden hat. The host is silent while a card is up.
+10. **Checking before handing in**: a game may collect several unmarked answers (La impremta boja's page). Before she submits it offers a review, but never says whether, or how many, are wrong; each answer is then marked under the normal rule.
 
 ## Small phones (every screen, current and future)
 

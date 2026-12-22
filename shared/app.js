@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.54.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.55.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -777,7 +777,13 @@
         `<span class="${i < hearts ? '' : 'lost'}${i === broken ? ' breaking' : ''}">${i < hearts ? '❤️' : '🤍'}` +
         (i === broken ? '<i class="hb hb-l">❤️</i><i class="hb hb-r">❤️</i>' : '') + '</span>').join('');
     }
-    function start() { hearts = HEARTS; misses = {}; busy = false; draw(); }
+    // start(was) goes on with a round the game kept in storage: was = { [key]: misses }, one heart per miss
+    function start(was) {
+      misses = { ...(was || {}) };
+      hearts = Math.max(1, HEARTS - Object.values(misses).reduce((a, n) => a + n, 0));
+      busy = false;
+      draw();
+    }
     // Call on every wrong answer. Resolves after the pause with
     // { reveal: true } on the 2nd miss of `key`, or never if the hearts ran out.
     function wrong(key) {

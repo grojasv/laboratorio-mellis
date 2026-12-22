@@ -1,5 +1,23 @@
 [
   {
+    "id": 59,
+    "version": "1.55.0",
+    "date": "2026-12-22",
+    "emoji": "🖨️",
+    "type": "game",
+    "game": "press",
+    "title": {
+      "ca": "La impremta boja",
+      "es": "La imprenta loca",
+      "en": "The Silly Press"
+    },
+    "text": {
+      "ca": "Fes pàgines boges amb na Tinta i mira com cobren vida!",
+      "es": "¡Haz páginas locas con Tinta y mira cómo cobran vida!",
+      "en": "Make silly pages with Inky and watch them come alive!"
+    }
+  },
+  {
     "id": 58,
     "version": "1.54.0",
     "date": "2026-12-22",

@@ -31,6 +31,8 @@
     d01: '🦏', d02: '🦔', d03: '🦕', d04: '🛡️', d05: '🪶', d06: '🎺', d07: '📏', d08: '⛵', d09: '🪽', d10: '🌊', d11: '🐦', d12: '🦖',
     i01: '🛞', i02: '🧭', i03: '📜', i04: '🚲', i05: '💡', i06: '🔭', i07: '📖', i08: '🎈', i09: '🔬', i10: '✈️', i11: '👆', i12: '🚀',
   };
+  // La impremta boja: the twelve books (same ids as games/press/press-data.js)
+  const PRESS = { dog: '🐶', cow: '🐮', ghost: '👻', penguin: '🐧', snail: '🐌', dragon: '🐲', robot: '🤖', mouse: '🐭', giraffe: '🦒', pirate: '🏴‍☠️', croc: '🐊', gorilla: '🦍' };
 
   const READERS = {
     memory() {
@@ -111,6 +113,11 @@
       const a = S.get('mellis.cards.album', {});
       const items = keys(a).filter((id) => WONDERS[id]).map((id) => ({ e: WONDERS[id], g: a[id] === 2 }));
       return { name: L("L'àlbum de la Pica", 'El álbum de Pica', "Pip's Wonder Album"), total: 48, items };
+    },
+    press() {
+      const a = S.get('mellis.press.books', {});
+      const items = keys(PRESS).filter((id) => a[id]).map((id) => ({ e: PRESS[id], g: !!a[id].g }));
+      return { name: L('Els llibres de na Tinta', 'Los libros de Tinta', "Inky's books"), total: 12, items };
     },
     animals() {
       return { name: L("Cartes d'animals", 'Cartas de animales', 'Animal cards'), total: 35, items: repeat('🐾', keys(S.get('mellis.animals.cards', {})).length, 0) };

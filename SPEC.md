@@ -34,7 +34,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
   A tapped card grows to fill the screen, then its game opens.
 - **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
-  La botiga de la Guardiola, Rellotgeria Tic-Tac, La cursa de la Chita. Words and stories: Agència de detectives,
+  La botiga de la Guardiola, Rellotgeria Tic-Tac, La cursa de la Chita. Words and stories: La impremta boja, Agència de detectives,
   Contes en veu alta, Passaport lector. English: Laboratori de monstres, Teatre de titelles. Family time: Taller Mellis,
   Ràdio Mellis, Pop, pam, pum!, Què tinc al cap?. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
@@ -79,6 +79,8 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
   story, and in Catalan two more with other missing words (A2, B2); the format and the writing rules are at the top of the file and `scripts/test.mjs` checks every path. A new story needs its entry here.
 - `games/reading/stories.js` (`MELLIS_STORIES`; three `questions` per story, the right option first), `games/radio/radio-stories.js` (`RADIO_STORIES`), `games/hat/hat-data.js` (`HAT_CARDS`: the cards
   of Què tinc al cap? that are not in an Aprenem unit file; written with `W(ca, es, en)`, never recorded: a card is never read aloud).
+- `games/press/press-data.js` (`PRESS_BOOKS`: the 12 books of La impremta boja, pages of four lines per language (two per book in Catalan), each with its gaps, tiles and accepted
+  orders; the format is at the top of the file; `node scripts/press-check.mjs` lists every order and filling to review).
 - `games/puppets/units/*.js`: one file per English school unit, registered with `PuppetUnits.add({ id, order, icon, name,
   poster, backdrop, costume, scenes })`; the format is at the top of `units/units.js`. `id` keys saved stamps: never rename.
 - Every text is `{ ca, es, en }`, usually built with `L(ca, es, en)`.
@@ -98,6 +100,8 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.radio.premieres` | Number of saved paper stories for the trophy room (the shows themselves live in IndexedDB) |
 | `mellis.pop-pam-pum.records` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order. The low bit plays on beat one. |
 | `mellis.reading.books` | Contes en veu alta, by story id: `{ path, q, sheet, fixed }`. `path` = the node ids of her last reading (missing in books from before it was saved: the game asks her what happened), `q` = the index of the question asked last, `sheet` = the repair sheet given last (`A`, `B`, and in Catalan `A2`, `B2`: the same strips with other missing words), `fixed` = the restored book, `{ path, sheet, stars }` (its stars never go down). `mellis.reading.done` and `.gold` stay as they were |
+| `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
+| `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |

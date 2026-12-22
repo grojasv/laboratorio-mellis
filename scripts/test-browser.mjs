@@ -1416,6 +1416,7 @@ const GAME_BUBBLES = [
   ['games/shop/index.html', '.level', '#play .bubble', 'left'],
   ['games/calendar/index.html', '.level', '#bubble', 'left'],
   ['games/cards/index.html', null, '#setup-say', 'left'],
+  ['games/press/index.html', null, '#say', 'left'],
 ];
 for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
   await test('bubble (kit 1.5): every game\'s speech bubble is the kit\'s, its tail steady from one line to three, nothing sideways', { width, height, text, motion: 'reduce' }, async (page) => {
@@ -2086,6 +2087,338 @@ for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', '
     }
   });
 }
+
+// ---------- La impremta boja: a whole page, the proof, the lever, the jam, the living page, the shelf ----------
+const press = async (page, book = 'dog') => {
+  await page.goto(`${URL_}games/press/index.html`);
+  await page.waitForFunction(() => window.__press);
+  await page.evaluate((b) => { window.__press.speed(0.05); if (b) window.__press.play(b); }, book);
+};
+const pressLines = (page, i) => page.evaluate((n) => { const l = window.__press.state.lines[n]; return { printed: l.printed, right: window.PRESS_CORE.isRight(l), text: window.PRESS_CORE.printed(l) }; }, i);
+// Works the four lines with the test hook; wrong: the lines to get wrong
+const pressPage = async (page, wrong = []) => {
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction((n) => window.__press.state.phase === 'work' && window.__press.state.at === n, i);
+    await page.evaluate((ok) => window.__press.answer(ok), !wrong.includes(i));
+    await page.locator('#done:not([disabled])').click();
+  }
+  await page.locator('#paper .pl').nth(3).waitFor();
+};
+for (const [width, height, text, dark, lang] of [
+  [360, 640, 100, false, 'ca'], [360, 640, 130, true, 'es'], [390, 844, 100, true, 'en'], [390, 844, 160, false, 'ca'], [640, 360, 100, false, 'es'], [844, 390, 100, true, 'ca'],
+]) {
+  await test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+    const main = (sel, where) => text <= 130 ? onScreen(page, sel, where) : Promise.resolve();
+    await press(page, null);
+    await fits(page, [...TOP, '#say', '.lvl', '.lvl-name', '#open-shelf'], 'press: start');
+    await main('.lvl, #open-shelf', 'press: start');
+    // the longest page of each kind of task
+    for (const book of ['croc', 'giraffe', 'gorilla']) {
+      await page.evaluate((b) => window.__press.play(b), book);
+      for (let i = 0; i < 4; i++) {
+        const where = `press: ${book}, line ${i + 1}`;
+        await page.waitForFunction((n) => window.__press.state.at === n, i);
+        await main('#done, .cell, .tile, .gap, .chip', where);
+        await page.evaluate(() => window.__press.answer(true));
+        await fits(page, ['#bench', '#bench > *', '#bench button', '#done'], where);
+        await main('#done, .cell, .tile, .gap, .chip', `${where}, done`);
+        const small = await page.evaluate(() => [...document.querySelectorAll('.cell, .tray .tile:not(.gone), .gap, .chip')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length);
+        assert.equal(small, 0, `${where}: every target is 44 px or more`);
+        await page.locator('#done').click();
+      }
+      await page.locator('#paper .pl').nth(3).waitFor();
+      await fits(page, ['.pl', '.pl-text', '#lever', '#lever-label'], `press: ${book}, proof`);
+      await main('.pl, #lever', `press: ${book}, proof`);
+    }
+    await page.locator('#lever').click();
+    await page.locator('#living-buttons:not(.later)').waitFor();
+    await fits(page, ['#sheet', '.tl', '#living-buttons .big-btn', '#prize-text'], 'press: living page');
+    await main('#living-buttons .big-btn', 'press: living page');
+    await page.evaluate(() => window.__press.unlock());
+    await page.locator('#open-shelf').click();
+    await fits(page, ['.shelf-box', '.book', '#close-shelf'], 'press: shelf');
+    assert.equal(await page.locator('#books .book:not(.shut)').count(), 12, 'twelve books');
+  });
+}
+await test('press: a page by touch: tap the letters, the tiles and the gaps, read the proof, pull the lever; the page comes alive and the book is hers', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page, null);
+  await page.evaluate(() => { window.__press.play('dog'); });
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction((n) => window.__press.state.at === n, i);
+    const l = await page.evaluate((n) => { const x = window.__press.state.lines[n]; return { kind: x.kind, right: x.right && [...x.right], tiles: x.tiles, fixed: x.fixed, gaps: x.gaps && x.gaps.map((g) => g.right) }; }, i);
+    assert.ok(await page.locator('#done').isDisabled(), 'nothing to hand in yet');
+    if (l.kind === 'c') {
+      await page.locator('.cell').nth(1).click(); await page.locator('.cell').nth(1).click(); // a cut she takes back
+      for (const c of l.right.slice(1)) await page.locator('.cell').nth(c).click();
+    } else if (l.kind === 'b') {
+      const tap = (w) => page.locator('.tray .tile:not(.gone)').filter({ hasText: new RegExp(`^${w}$`) }).click();
+      await tap(l.tiles[l.tiles.length - 1]);
+      await page.locator('.compose .tile').nth(l.fixed).click(); // back to the tray
+      for (const w of l.tiles.slice(l.fixed)) await tap(w);
+    } else for (const [n, g] of l.gaps.entries()) { await page.locator('.gap').nth(n).click(); await page.locator(`.chip[data-o="${g}"]`).click(); }
+    assert.ok((await pressLines(page, i)).right, `line ${i + 1} is right`);
+    await page.locator('#done').click();
+  }
+  assert.equal(await page.locator('#paper .pl').count(), 4, 'the whole page in the proof');
+  await page.locator('#lever').click();
+  await page.locator('#living-buttons:not(.later)').waitFor();
+  assert.equal(await page.locator('#beam i.lit').count(), 4, 'a lamp for each printed line');
+  assert.equal(await page.locator('#pic .tap-me').count(), 1, 'a finger asks her to tap the drawing');
+  await page.locator('#pic').click();
+  assert.equal(await page.locator('.tap-me').count(), 0, 'and goes at the first tap');
+  assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, 'three stars');
+  assert.equal(await page.locator('#colour .sc.on4').count(), 1, 'the drawing has told its four moments');
+  assert.ok(await page.locator('#stamp').isHidden(), 'nothing to catch, no stamp');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, g: 1 } });
+  await page.locator('#to-shelf').click();
+  assert.equal(await page.locator('#books .book:not(.shut)').count(), 1);
+  await page.locator('#books .book:not(.shut)').click();
+  await page.locator('#living-buttons:not(.later)').waitFor();
+  assert.equal(await page.locator('#tale .tl').count(), 4, 'the book opens and reads again');
+  await page.locator('#again').click();
+  assert.ok(await page.locator('#shelf').isVisible(), 'and back to the shelf');
+});
+await test('press: the proof never says what is wrong; the press jams at the first wrong line, printed lines stay, the 2nd miss shows it, a mistake she catches earns the stamp', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  const looks = () => page.evaluate(() => [...document.querySelectorAll('#paper .pl')].map((e) => e.className).concat(document.getElementById('lever').className, document.getElementById('say').textContent));
+  await pressPage(page);
+  const clean = await looks();
+  await press(page);
+  await pressPage(page, [1, 2]);
+  assert.deepEqual(await looks(), clean, 'a page with mistakes looks and sounds just like a clean one');
+  // she catches line 3 herself
+  await page.locator('#paper .pl').nth(2).click();
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+  assert.deepEqual(await Promise.all([0, 1, 2, 3].map(async (i) => (await pressLines(page, i)).printed)), [true, false, false, false], 'line 1 stays printed, the press stopped at line 2');
+  assert.equal(await page.locator('.pl.shown').count(), 0, 'the 1st miss shows nothing');
+  assert.equal(await page.locator('#beam i.lit').count(), 1, 'one lamp for the printed line');
+  const pencil = await page.locator('.pl.stuck .pl-pen').boundingBox();
+  assert.ok(pencil.width >= 44 && pencil.height >= 44, 'a big pencil on the stuck line');
+  assert.equal(await page.locator('.pl.stuck').count(), 1, 'and only on that one');
+  // the same answer again does not even try: no heart lost
+  await page.locator('#lever').click();
+  assert.equal(await page.locator('#hearts .lost').count(), 1);
+  assert.ok(!(await page.evaluate(() => window.__press.state.busy)), 'the lever waits for a change');
+  await page.locator('#paper .pl').nth(0).click();
+  assert.ok(await page.locator('#proof').isVisible(), 'a printed line is dry: it does not open');
+  // another wrong answer: the 2nd miss shows the line and the rest prints
+  await page.locator('#paper .pl').nth(1).click();
+  await page.evaluate(() => { const l = window.__press.state.lines[1]; l.ans = l.gaps.map((g, i) => (i ? g.opts.find((o) => o !== g.right) : g.right)); });
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.locator('.pl.shown').waitFor({ timeout: 6000 });
+  assert.ok((await pressLines(page, 1)).right, 'the right line is shown');
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one heart left, one star');
+  assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
+});
+for (const [width, height] of [[360, 640], [640, 360], [844, 390]]) {
+  await test('press: a closed book shows who is inside, all in shadow, with a "?"; the start, the shelf and the jammed press do not scroll', { width, height, motion: 'reduce' }, async (page) => {
+    await press(page, null);
+    const still = (where) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight).then((n) => assert.ok(n <= 0, `${where} scrolls by ${n} px`));
+    await still('the start');
+    await page.locator('#open-shelf').click();
+    const shut = await page.evaluate(() => [...document.querySelectorAll('#books .book.shut .cover')].map((c) => [!!c.querySelector('svg'), c.querySelector('i').textContent, c.querySelector('svg').outerHTML]));
+    assert.equal(shut.length, 12);
+    assert.ok(shut.every(([svg, mark]) => svg && mark === '?'), 'a shadow and a "?" on each');
+    assert.equal(new Set(shut.map((x) => x[2])).size, 12, 'twelve different shadows');
+    await still('the shelf');
+    await page.evaluate(() => window.__press.play('snail'));
+    await pressPage(page, [1]);
+    await still('the proof');
+    await page.locator('#lever').click();
+    await page.locator('#machine.asleep').waitFor();
+    await still('the jammed press');
+  });
+}
+for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160, 'ca'], [360, 640, 100, 'ca'], [640, 360, 100, 'en']]) {
+  await test('press: on the bench nothing moves while she works, the joined line stays in one row, and the drawing is the same right or wrong', { width, height, text, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+    await press(page, null);
+    const places = () => page.evaluate(() => [...document.querySelectorAll('#bench, #done, .compose, .tray, .slot-t, .cell, .strip-read, .broken, .gap')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom].map(Math.round); }));
+    for (const book of ['gorilla', 'mouse', 'ghost', 'croc']) {
+      await page.evaluate((b) => window.__press.play(b), book);
+      for (let i = 0; i < 4; i++) {
+        const where = `${book} (${lang}), line ${i + 1}`;
+        await page.waitForFunction((n) => window.__press.state.at === n, i);
+        const row = () => page.evaluate(() => { const s = document.getElementById('strip-read'); return !s || (s.offsetHeight < parseFloat(getComputedStyle(s).fontSize) * 1.6 && s.offsetWidth <= s.parentElement.clientWidth); });
+        const was = await places(), drawing = await page.locator('#peek').innerHTML();
+        assert.ok(await row(), `${where}: joined, in one row`);
+        await page.evaluate(() => window.__press.answer(false));
+        assert.equal(await page.locator('#peek').innerHTML(), drawing, `${where}: the drawing says nothing`);
+        await page.evaluate(() => window.__press.answer(true));
+        assert.ok(await row(), `${where}: cut, in one row`);
+        const now = await places();
+        assert.ok(was.length === now.length && was.every((r, k) => r.every((v, q) => Math.abs(v - now[k][q]) <= 1)), `${where}: something moved`);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${where}: no scroll`);
+        await page.locator('#done').click();
+      }
+    }
+  });
+}
+for (const [width, height, text, lang] of [[360, 640, 100, 'ca'], [360, 640, 130, 'es'], [390, 844, 100, 'ca'], [640, 360, 100, 'ca']]) {
+  await test('press: the hearts are never covered; the page is read in big letters, in the press and finished; nothing scrolls while it shakes, and nothing jumps when the buttons come', { width, height, text, locale: `${lang}-ES` }, async (page) => {
+    await press(page);
+    await page.evaluate(() => window.__press.speed(0.6));
+    const px = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const least = height === 844 ? 26 : 20;
+    for (let i = 0; i < 4; i++) {
+      await page.waitForFunction((n) => window.__press.state.at === n, i);
+      const covered = await page.evaluate(() => { const [h, m, p] = ['hearts', 'mini', 'peek'].map((id) => document.getElementById(id).getBoundingClientRect()); return [h, m].some((r) => r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom); });
+      assert.ok(!covered, `line ${i + 1}: the sketch covers the hearts or the little page`);
+      await page.evaluate((ok) => window.__press.answer(ok), i !== 3);
+      await page.locator('#done').click();
+    }
+    assert.ok(await page.evaluate(() => +getComputedStyle(document.getElementById('say')).zIndex > +getComputedStyle(window.PressLife.stage()).zIndex), "Tinta's arm goes behind her words");
+    assert.ok(await px('.pl-text') >= least, `the proof: ${await px('.pl-text')} px`);
+    await page.evaluate(() => { window.most = 0; window.tops = new Set(); (function look() { const e = document.documentElement; window.most = Math.max(window.most, e.scrollHeight - innerHeight, e.scrollWidth - innerWidth); window.tops.add(document.getElementById('machine').offsetTop); if (window.__press.state.phase === 'proof') requestAnimationFrame(look); })(); });
+    await page.evaluate(() => window.__press.pull());
+    await page.locator('.pl.stuck .ink-blot').waitFor();
+    assert.deepEqual(await page.evaluate(() => [window.most, window.tops.size]), [0, 1], 'no scroll while the press shakes, and it stays in its place');
+    await page.evaluate(() => { window.__press.speed(0.1); window.__press.solve(); window.__press.pull(); });
+    await page.locator('#living .tl').first().waitFor();
+    const places = () => page.evaluate(() => [...document.querySelectorAll('.tl, #pic, #living-buttons')].map((e) => [e.offsetTop, e.offsetHeight]).join(' '));
+    const before = await places();
+    assert.ok(await px('.tl') >= least, `the finished page: ${await px('.tl')} px`);
+    await page.locator('#living-buttons:not(.later)').waitFor();
+    await page.locator('.prize.asks').waitFor();
+    assert.equal(await places(), before, 'the lines, the drawing and the buttons keep their places');
+    assert.ok(await page.evaluate(() => document.getElementById('living').scrollHeight <= document.getElementById('living').clientHeight), 'and all of it on screen');
+  });
+}
+await test('press: a new book asks once to be read to someone at home; the sign that is never cut at is said in words', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page, null);
+  await page.evaluate(() => { window.said = []; const speak = window.Mellis.speak; window.Mellis.speak = (text, ...more) => { window.said.push(text); return speak(text, ...more); }; });
+  const print = async () => { await page.evaluate(() => { window.said.length = 0; window.__press.play('cow'); window.__press.solve(); window.__press.pull(); }); await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 }); await page.waitForTimeout(300); return page.evaluate(() => window.said.join(' | ')); };
+  assert.match(await print(), /Llegeix la pàgina a algú de casa!/);
+  assert.equal(await page.locator('#prize-text').textContent(), 'Llegeix la pàgina a algú de casa!');
+  assert.doesNotMatch(await print(), /algú de casa/, 'only the first time');
+  assert.equal(await page.locator('.prize-who').count(), 0);
+  await page.evaluate(() => { localStorage.clear(); window.said.length = 0; window.__press.play('cow'); window.__press.answer(true); });
+  await page.locator('#done').click();
+  assert.equal(await page.locator('.tip').innerText().then((x) => x.replace(/\s+/g, ' ').trim()), "' L'apòstrof no es talla mai.");
+  assert.equal(await page.evaluate(() => window.said[window.said.length - 1]), "Toca la lletra on comença cada paraula. L'apòstrof no es talla mai.");
+});
+await test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__press); await page.evaluate(() => window.__press.speed(0.05)); };
+  const look = () => page.evaluate(() => { const s = window.__press.state; return JSON.stringify({ phase: s.phase, book: s.book, at: s.at, hearts: s.hearts, bench: document.querySelector(s.phase === 'work' ? '#bench' : '#paper').innerText, lines: s.lines.map((l) => [window.PRESS_CORE.printed(l), l.jams, l.printed]) }); });
+  const same = async (what) => { const was = await look(); await reload(); assert.equal(await look(), was, what); };
+  await press(page);
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.evaluate(() => window.__press.answer(false));
+  await same('in the middle of line 2');
+  // out to the books and back
+  await page.locator('#leave').click();
+  await page.locator('#resume').click();
+  assert.equal(await page.evaluate(() => window.__press.state.at), 1);
+  await page.locator('#done').click();
+  for (let i = 2; i < 4; i++) { await page.evaluate(() => window.__press.answer(true)); await page.locator('#done').click(); }
+  await same('in the proof');
+  // the lever goes down and the phone reloads at once: the press goes on and jams all the same
+  await page.evaluate(() => { window.__press.speed(1); window.__press.pull(); });
+  await reload();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await reload(); // during the oh-oh
+  assert.equal(await page.locator('#hearts .lost').count(), 1, 'the heart stays lost');
+  assert.equal(await page.locator('.pl.stuck').count(), 1, 'and the line stuck');
+  await same('jammed');
+  await page.locator('.pl.stuck').click();
+  await page.evaluate(() => { const l = window.__press.state.lines[1]; l.ans = l.gaps.map((g, i) => (i ? g.opts.find((o) => o !== g.right) : g.right)); });
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 2);
+  await reload(); // during the 2nd miss: the line is shown and the page prints
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one star, as before the reload');
+  await reload();
+  assert.ok(await page.locator('#setup').isVisible(), 'a printed page is not in progress any more');
+  // no hearts left: a reload is not a way back to the page
+  await page.evaluate(() => window.__press.play('cow'));
+  await pressPage(page, [0, 1, 2]);
+  for (let n = 1; n <= 3; n++) {
+    await page.locator('#lever').click();
+    await page.waitForFunction((k) => document.querySelectorAll('#hearts .lost').length === k, n);
+    if (n === 3) break;
+    await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+    await page.locator('#paper .pl').nth(n - 1).click();
+    await page.evaluate(() => window.__press.answer(true));
+    await page.locator('#done').click();
+  }
+  await reload();
+  assert.ok(await page.locator('#setup').isVisible());
+  // odd data in storage: the start, as if nothing were there
+  for (const odd of ['{"v":1,"id":"dog","lang":"ca","jobs":{"ca":7}}', '"x"', '{broken', '[1]']) {
+    await page.evaluate((o) => { localStorage.setItem('mellis.press.page', o); localStorage.setItem('mellis.press.books', o); localStorage.setItem('mellis.press.setup', o); }, odd);
+    await reload();
+    assert.equal(await page.locator('#levels .lvl').count(), 3, odd);
+    await page.locator('#levels .lvl').first().click();
+    assert.ok(await page.locator('#bench').isVisible(), odd);
+  }
+});
+await test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  await pressPage(page, [0, 1, 2]);
+  for (let n = 1; n <= 3; n++) {
+    await page.locator('#lever').click();
+    await page.waitForFunction((k) => document.querySelectorAll('#hearts .lost').length === k, n);
+    if (n === 3) break;
+    await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+    const at = n - 1; // each jam is on the next line: she puts the jammed one right
+    await page.locator('#paper .pl').nth(at).click();
+    await page.evaluate(() => window.__press.answer(true));
+    await page.locator('#done').click();
+  }
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').click({ timeout: 6000 });
+  const s = await page.evaluate(() => { const x = window.__press.state; return { phase: x.phase, book: x.book, hearts: x.hearts, saved: localStorage.getItem('mellis.press.books') }; });
+  assert.ok(s.phase === 'work' && s.book !== 'dog' && s.hearts === 3 && !s.saved, `a new page with three hearts (${JSON.stringify(s)})`);
+  await page.evaluate(() => { window.__press.play('cow', 1); window.__press.solve(); });
+  await page.locator('#lever').click();
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#colour .guest').count(), 1, 'someone sneaked in');
+});
+await test('press: the longest pages end with their buttons on screen with bigger text; Catalan has two pages that take turns', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+  const end = async (lang, book, times) => {
+    await page.evaluate(([l, b, n]) => { window.Mellis.setLang(l); window.__press.play(b, n); window.__press.solve(); }, [lang, book, times]);
+    await page.locator('#lever').click();
+    await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+    await onScreen(page, '#living-buttons .big-btn', `press: ${book} (${lang}), the end`);
+    return (await page.locator('#tale').innerText()).trim();
+  };
+  await press(page, null);
+  const [a, b, again] = [await end('ca', 'croc', 0), await end('ca', 'croc', 1), await end('ca', 'croc', 2)];
+  assert.notEqual(a, b, 'the second time is the other page');
+  assert.equal(a, again, 'then the first one comes back');
+  await end('es', 'croc', 0);
+  await end('es', 'gorilla', 0);
+});
+await test('press: changing the language in the middle gives that language\'s page, keeps the other one as she left it, and the hearts', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.locator('#controls [data-lang="es"]').click();
+  let s = await page.evaluate(() => { const x = window.__press.state; return { at: x.at, lang: x.lang, book: x.book, text: x.lines[0].text }; });
+  assert.ok(s.at === 0 && s.lang === 'es' && s.book === 'dog' && /perro/.test(s.text), JSON.stringify(s));
+  await pressPage(page, [0]);
+  await page.locator('#controls [data-lang="ca"]').click();
+  assert.equal(await page.evaluate(() => window.__press.state.at), 1, 'the Catalan page is where she left it');
+  await page.locator('#controls [data-lang="es"]').click();
+  assert.ok(await page.locator('#proof').isVisible(), 'and the Spanish one in its proof');
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await page.evaluate(() => window.Mellis.setLang('en')); // while the press is jammed: it waits, then changes
+  await page.waitForFunction(() => !window.__press.state.busy && window.__press.state.lang === 'en', null, { timeout: 6000 });
+  assert.equal(await page.locator('#hearts .lost').count(), 1, 'the heart stays lost');
+  await page.evaluate(() => window.__press.solve());
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => window.__press.state.phase === 'living');
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('#tale .tl').first().innerText(), /hungry/);
+});
 
 // ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
 for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, false], [360, 640, 130, false], [390, 844, 100, true]]) {

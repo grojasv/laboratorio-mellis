@@ -4,6 +4,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.55.0] — 2026-12-22
+### Added
+- **La impremta boja** (The Silly Press), a language game. Tinta the ink octopus prints silly four-line pages: cut stuck-together words, build sentences from tiles, repair missing letters, reread the proof and pull the lever. The book's pencil sketch follows each line, and Tinta carries it to the page. The press jams at the first wrong line; the finished page comes alive and answers to taps. Its lines are shown in the biggest letters that fit, and Tinta asks her once per new book to read the page to someone at home. Twelve books to collect and reread, first seen in shadow; 48 pages (24 in Catalan), three levels, gatecrashers on later printings and a stamp for catching her own mistake. Her own check comes first: nothing is marked before she pulls the lever.
+- A page left halfway, or a reload, comes back exactly as it was, with its hearts (`Mellis.round().start()` accepts saved misses).
+- `scripts/press-check.mjs` lists every accepted order and filling to review. Unit and browser tests. Service worker cache `laboratorio-mellis-1.55.0`.
+
 ## [1.54.0] — 2026-12-22
 ### Added
 - **Contes en veu alta**: *El conte desendreçat*. The wind blows the pages out of a book she has read; she puts four strips of her own branch in order, picks two missing linking words, reads the page again and closes the book. It opens as a pop-up theatre that moves with her own voice, with a hidden friend and a curtain call. Repaired books stand on the shelf bound in bronze, silver or gold.
