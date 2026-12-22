@@ -56,7 +56,6 @@ async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.route('**/speech/es/*', (r) => r.fulfill({ body: wav(clipSeconds), contentType: 'audio/wav' }));
   // The phone's voices and what was said and played: window.__said, window.__played (and the players, to see one stop).
   await page.addInitScript(([voices, muted, lang]) => {

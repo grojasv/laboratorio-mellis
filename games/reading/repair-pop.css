@@ -57,10 +57,10 @@ body:has(.repair[data-stage="pop"]:not([hidden])) .topbar { position: relative; 
 .dim .leaf-in, .dim .floor, .dim .lay:not(.cast), .dim .act:not(.star) { filter: brightness(.42) saturate(.8); }
 
 /* who hides there? */
-.sur { position: absolute; right: 3%; bottom: calc(var(--w) * -.01); min-width: 46px; min-height: 46px; display: grid; place-items: center; padding: 0; background: none; border: 0; font-size: calc(var(--w) * .15); animation: peep 2.2s ease-in-out infinite; }
+.sur { position: absolute; right: 0; bottom: calc(var(--w) * -.01); min-width: 46px; min-height: 46px; display: grid; place-items: center; padding: 0; background: none; border: 0; font-size: calc(var(--w) * .12); animation: peep 2.2s ease-in-out infinite; }
 .sur::after { content: '✨'; position: absolute; right: -4px; top: -4px; font-size: .5em; animation: twinkle 1.1s ease-in-out infinite; }
 @keyframes peep { 0%, 55%, 100% { transform: none; } 62%, 74% { transform: rotate(-13deg) translateY(-5%); } 68%, 80% { transform: rotate(13deg) translateY(-9%); } } @keyframes twinkle { 50% { transform: scale(.4); opacity: .3; } }
-.friend { position: absolute; bottom: calc(var(--w) * -.01); right: 3%; font-size: calc(var(--w) * .15); }
+.friend { position: absolute; bottom: calc(var(--w) * -.01); right: 0; font-size: calc(var(--w) * .12); }
 .outdoors .near .pr { bottom: calc(var(--w) * .045); } /* over the grass, the waves… */
 .fil-in { position: absolute; left: 0; bottom: calc(var(--w) * -.01); width: calc(var(--w) * .2); } .fil-in svg { filter: var(--halo); animation: nod 1.5s ease-in-out infinite; transform-origin: 60% 100%; } @keyframes nod { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-3%); } }
 

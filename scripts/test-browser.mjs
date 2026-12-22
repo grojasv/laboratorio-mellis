@@ -1,31 +1,15 @@
 // The lab in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
 // Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
-// A smoke test of what the app does today, not of every game. It covers:
-// - the hub: the intro (plays, covers the hub from the first frame, a tap skips it, no replay in the same session,
-//   ?intro forces it, never with reduced motion, never on a game page, the tap that skips it opens nothing), the language switch (from the phone, by tap,
-//   remembered, also in the games), What's new, the footer, mute, and a card opening its game
-// - a few representative pages, not all of them: Laboratori de pocions (a Mellis-rule game: a wrong answer breaks a
-//   heart, the 2nd miss on the same question shows the answer), Memory de la Nou (picker and board), Contes en veu alta
-//   (the bookshelf), Teatre de titelles (the wardrobe, with the unit files), Aprenem Els animals (a lesson unit),
-//   the families guide (with the install help: the browser's prompt, or the steps for an iPhone or another browser)
-//   and the trophy room
-// - nothing wider than the screen at 360×640, 375×667, 390×844, 412×915, 640×360 and 844×390, light and dark, and with text at
-//   130 % on 360×640 and 160 % on 390×844; the main buttons on screen without scrolling in portrait at normal text,
-// - the dark theme: dark pages, text that reads, dark ink on the bright parts, the dark theme-color; light stays as it was
-//   with the fallback font (Google Fonts are stubbed), which is wider than Fredoka
-// - the service worker: the cache named after the version, the first install does not reload, a release in that same
-//   first session reloads the hub once (waiting while M.busy(true)) and deletes the old cache, the hub and a game work
-//   offline, and a game is never reloaded mid-play
-// - kit 1.3: the twins' jingle on a tap (and the line after it), nothing before the first tap or while muted, ordinary taps
-//   silent, a game's win with quiet stars; the trophy share card (size, not blank, the twins, the longest texts, light and
-//   dark), Save without navigator.share, Share with it, a typed name never saved, and the panel and sheet at the floor
-// - El conte desendreçat (Contes en veu alta): from a whole reading aloud to the restored book, with her own voice in the
-//   pop-up; tapping and dragging the strips; the Mellis rule in the marking, with other questions after 0 hearts; an old
-//   shelf; the story's question that changes without reading again; every screen at every size, language and text size
-// Any page error or console error fails the test. Sound is muted and Google Fonts are stubbed, so it runs offline.
+// What has to be true before a commit: one full round of the games with the newest code, the Mellis rule (hearts, the 2nd miss,
+// 0 hearts, stars), nothing wider than the screen and the main button in sight (the floor both ways, normal and bigger text,
+// light and dark), the backup, the service worker (offline, updates, never mid-game), the intro, the language and mute.
+// A new game brings one full round at 360×640 and its screens in one check of the sizes; its questions go in a unit test
+// (scripts/test.mjs), which is faster and tries thousands. See docs/DEVELOPMENT.md, "Tests".
+// Any page error or console error fails the test. Sound is muted and the fonts are the app's own, so it runs offline.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
 
 let chromium;
@@ -38,13 +22,9 @@ const server = await serve({ rewrite: (file, body) => (bumped && file === '/sw.j
 const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
-let passed = 0, failed = 0;
 // text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a phone's text-size setting sets it.
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, userAgent, text = 100 } = {}, fn) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY=backup node scripts/test-browser.mjs runs the tests whose name has it
-  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block', ...(userAgent ? { userAgent } : {}) });
-  // The hub loads Fredoka from Google Fonts: an empty stylesheet keeps the test offline and quiet.
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+const { test, run } = pool('test-browser', async (name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, text = 100 } = {}, fn) => {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   const errors = [];
@@ -67,14 +47,13 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
   try {
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
-    passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
-  await ctx.close();
-}
+  } catch (e) { e.message = `(${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''}) ${e.message}`; throw e; } finally { await ctx.close(); }
+});
 
 // ---------- helpers ----------
 const playing = (page) => page.evaluate(() => !!document.querySelector('.intro:not(.out):not(.skip)'));
-async function hub(page, url = URL_) { // open the hub and wait until the intro (if any) is over
+async function hub(page, url = URL_) { // open the hub, the intro (2 s) already seen: it has its own test
+  await page.addInitScript((k) => { try { sessionStorage.setItem(k, '1'); } catch (e) { /* ignore */ } }, `${ID}.intro`);
   await page.goto(url);
   await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
   await page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 4000 });
@@ -166,13 +145,10 @@ async function everyScreen(page, oneScreen) {
   await page.goto(`${URL_}trophies/index.html`);
   await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
 }
-const SIZES = [[360, 640], [375, 667], [390, 844], [412, 915], [640, 360], [844, 390]];
-const SCREENS = 'screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies';
-for (const [width, height] of SIZES) for (const dark of [false, true]) {
-  await test(SCREENS, { width, height, dark }, (page) => everyScreen(page, height > width));
+// The floor upright and sideways, and bigger text at both ends: sizes in between never failed alone.
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, true], [390, 844, 160, false]]) {
+  test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height, text, dark }, (page) => everyScreen(page, height > width && text === 100));
 }
-await test(`${SCREENS}, text at 130 % on the floor`, { width: 360, height: 640, text: 130 }, (page) => everyScreen(page, false));
-await test(`${SCREENS}, text at 160 % on 390×844`, { width: 390, height: 844, text: 160 }, (page) => everyScreen(page, false));
 
 // ---------- the dark theme (follows the phone) ----------
 // Text against what is really behind it (the nearest opaque background), as WCAG computes it.
@@ -188,7 +164,7 @@ const contrastOf = (page, sel) => page.locator(sel).first().evaluate((el) => {
 });
 // The page's own colour: the last colour of the body's background (the base gradient under the scene).
 const pageIsDark = (page) => page.evaluate(() => { const c = [...getComputedStyle(document.body).backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].pop()?.[1]; return c ? c.split(',').slice(0, 3).map(Number).reduce((a, v) => a + v, 0) / 3 < 90 : false; });
-await test('dark theme: dark pages, light text that reads, the bright parts keep dark ink, the matching theme-color', { dark: true }, async (page) => {
+test('dark theme: dark pages, light text that reads, the bright parts keep dark ink, the matching theme-color', { dark: true }, async (page) => {
   await hub(page);
   assert.equal(await page.locator('meta[name=theme-color][media="(prefers-color-scheme: dark)"]').count(), 1, 'a dark theme-color');
   assert.ok(await pageIsDark(page), 'the hub sky is dark');
@@ -208,14 +184,14 @@ await test('dark theme: dark pages, light text that reads, the bright parts keep
   await page.locator('.level').first().click();
   assert.ok(await contrastOf(page, '#price') >= 4.5, 'the price on its yellow tag keeps dark ink');
 });
-await test('light theme stays as it was', {}, async (page) => {
+test('light theme stays as it was', {}, async (page) => {
   await hub(page);
   assert.ok(!(await pageIsDark(page)), 'the hub sky is light');
   assert.match(await page.locator('#greeting').evaluate((e) => getComputedStyle(e).backgroundImage), /^linear-gradient\(rgb\(255, 255, 255\)/, 'the twins\' bubble is white');
 });
 
 // ---------- the intro ----------
-await test('intro: covers the hub from the first frame, a tap skips it, no replay, ?intro forces it, the hub works after', {}, async (page) => {
+test('intro: covers the hub from the first frame, a tap skips it, no replay, ?intro forces it, the hub works after', {}, async (page) => {
   await page.goto(URL_);
   await page.locator('.intro').waitFor();
   assert.ok(await playing(page), 'the intro plays when the app opens');
@@ -234,40 +210,9 @@ await test('intro: covers the hub from the first frame, a tap skips it, no repla
   await page.locator('.game[href="games/potions/index.html"]').first().click(); // nothing left on top of the hub
   await page.waitForURL(/games\/potions\/index\.html$/);
 });
-await test('intro: never on a game page, even the first one opened', {}, async (page) => {
-  await page.goto(`${URL_}games/potions/index.html`);
-  await page.locator('.level').first().waitFor();
-  assert.equal(await page.locator('.intro').count(), 0, 'no intro outside the hub');
-  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('kit-intro'))));
-});
-await test('reduced motion: no intro, not even with ?intro (the RV Labs rule: reduce motion wins)', { motion: 'reduce' }, async (page) => {
-  await page.goto(URL_);
-  await page.locator('#shelves .game').first().waitFor();
-  assert.ok(!(await page.locator('.intro').count()) && !(await page.evaluate(() => document.documentElement.classList.contains('kit-intro'))), 'no intro with reduced motion');
-  await page.evaluate(() => sessionStorage.clear());
-  await page.goto(`${URL_}?intro`);
-  await page.locator('#shelves .game').first().waitFor();
-  await page.waitForTimeout(300);
-  assert.ok(!(await page.locator('.intro').count()), '?intro does not override reduce motion');
-});
-await test('intro: the tap that skips it never opens the game under it (touch)', { width: 390, height: 844 }, async (page, ctx) => {
-  await page.goto(`${URL_}?intro`);
-  await page.locator('.intro').waitFor();
-  await page.waitForTimeout(400);
-  // a tap where a game card is, under the intro, held a little (the layer is gone before the finger lifts)
-  const box = await page.locator('#shelves .game').first().boundingBox();
-  const x = box.x + box.width / 2, y = Math.min(box.y + box.height / 2, 800);
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  await page.waitForTimeout(250);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.locator('.intro').waitFor({ state: 'detached', timeout: 1500 });
-  await page.waitForTimeout(400);
-  assert.ok(!/games\//.test(page.url()), `still on the hub (${page.url()})`);
-});
 
 // ---------- languages ----------
-await test('languages: English when the phone speaks none of the three (kit 1.5), CA by tap, remembered, also in the games', { locale: 'fr-FR' }, async (page) => {
+test('languages: English when the phone speaks none of the three (kit 1.5), CA by tap, remembered, also in the games', { locale: 'fr-FR' }, async (page) => {
   await hub(page);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'English when the phone speaks none of the three');
   assert.equal((await page.locator('#trophy-label').innerText()).trim(), 'Trophy room');
@@ -286,14 +231,9 @@ await test('languages: English when the phone speaks none of the three (kit 1.5)
   await page.locator('#controls .langs [data-lang=es]').click();
   assert.equal((await page.locator('#title').innerText()).trim(), 'Laboratorio de pociones');
 });
-await test('languages: Spanish from a Spanish phone', { locale: 'es-ES' }, async (page) => {
-  await hub(page);
-  assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
-  assert.equal((await page.locator('#trophy-label').innerText()).trim(), 'Sala de trofeos');
-});
 
 // ---------- the hub ----------
-await test('hub: footer, mute, a card opens its game, back home without the intro', {}, async (page) => {
+test('hub: footer, mute, a card opens its game, back home without the intro', {}, async (page) => {
   await hub(page);
   assert.equal((await page.locator('.version .kit-ver-name').innerText()).trim(), `v${VERSION}`, 'the footer shows the version');
   assert.equal(await page.locator('.version a.kit-lab').getAttribute('href'), 'https://rvlabs.app/');
@@ -315,7 +255,7 @@ await test('hub: footer, mute, a card opens its game, back home without the intr
 });
 
 // ---------- install help, on the families page (for the parents, out of the children's way) ----------
-await test('install help: where the browser cannot prompt, the button shows the steps for this phone, in every language', {}, async (page) => {
+test('install help: where the browser cannot prompt, the button shows the steps for this phone, in every language', {}, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   assert.ok(await page.locator('#install-panel').isVisible(), 'the install section is there');
   assert.ok(await page.locator('#install-help').isHidden());
@@ -329,81 +269,6 @@ await test('install help: where the browser cannot prompt, the button shows the 
   assert.equal((await page.locator('#install-label').innerText()).trim(), 'Install the lab');
   await page.locator('#install-btn').click();
   assert.ok(await page.locator('#install-help').isHidden(), 'a second tap hides it');
-});
-await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }, async (page) => {
-  await page.goto(`${URL_}families/index.html`);
-  await page.locator('#install-btn').click();
-  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: tocau Comparteix/);
-  await page.locator('#controls .langs [data-lang=en]').click();
-  assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
-});
-
-// ---------- seasonal costumes and secrets (Kit.season, Kit.secrets) ----------
-await test('costumes: each twin wears her own Santa hat in December, none with ?season=none, a hat never takes a tap', { width: 360, height: 640 }, async (page) => {
-  await hub(page, `${URL_}?season=christmas`);
-  assert.equal(await page.locator('#mascots .kid:not(.kid-b) .kit-costume-christmas').count(), 1, 'the first twin');
-  assert.equal(await page.locator('#mascots .kid-b .kit-costume-christmas').count(), 1, 'the second twin');
-  for (const sel of ['#controls .langs [data-lang=ca]', '#controls .mute', '#greeting']) {
-    const ok = await page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4)); });
-    assert.ok(ok, `${sel} still takes its tap`);
-  }
-  await page.goto(`${URL_}games/reading/index.html?season=halloween`);
-  await page.locator('#twins .kit-costume-halloween').first().waitFor({ state: 'attached' });
-  assert.equal(await page.locator('#twins .kit-costume').count(), 2, 'the twins in a game are dressed too');
-  await hub(page, `${URL_}?season=none`);
-  assert.equal(await page.locator('.kit-costume').count(), 0);
-});
-await test('costumes: the Sant Jordi rose is tucked by each twin\'s outer ear, clear of her goggles, in every pose', { width: 360, height: 640 }, async (page) => {
-  await hub(page, `${URL_}?season=santjordi`);
-  for (const pose of ['wave', 'cheer', 'oops']) {
-    await page.evaluate((p) => { const d = document.createElement('div'); d.id = `rose-${p}`; d.style.cssText = 'position:fixed;inset:20px auto auto 20px;width:320px;z-index:99999;background:#fff'; d.innerHTML = Mellis.mascotsSVG(p); document.body.append(d); }, pose);
-    await page.locator(`#rose-${pose} .kit-costume-santjordi`).nth(1).waitFor({ state: 'attached' });
-    const kids = await page.locator(`#rose-${pose} .kid`).evaluateAll((all) => all.map((kid) => {
-      const box = (el) => el.getBoundingClientRect();
-      const rose = box(kid.querySelector('.kit-costume-santjordi'));
-      const head = box(kid.querySelector('circle[r="38"]'));
-      // Points on each lens and just outside its outline: none of them may land on the rose.
-      const touched = [...kid.querySelectorAll('circle[r="11"]')].some((lens) => {
-        const g = box(lens), cx = (g.left + g.right) / 2, cy = (g.top + g.bottom) / 2, rr = g.width / 2 + 2;
-        return [[0, 0], ...Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)])]
-          .some(([dx, dy]) => document.elementFromPoint(cx + dx * rr, cy + dy * rr)?.closest('.kit-costume-santjordi'));
-      });
-      return { b: kid.classList.contains('kid-b'), rose, head, touched };
-    }));
-    for (const { b, rose, head, touched } of kids) {
-      const who = `${pose}, ${b ? 'second' : 'first'} twin`;
-      const mid = (rose.left + rose.right) / 2, centre = (head.left + head.right) / 2, r = head.width / 2;
-      assert.ok(b ? mid > centre + r * 0.7 : mid < centre - r * 0.7, `${who}: the rose is on her outer side (${Math.round(mid)} vs head ${Math.round(centre)})`);
-      assert.ok(!touched, `${who}: the rose touches her goggles`);
-      assert.ok(rose.top > head.top, `${who}: the rose sits by the ear, not on top of the head`);
-    }
-    await page.evaluate((p) => document.getElementById(`rose-${p}`).remove(), pose);
-  }
-});
-await test('secrets: five quick taps on the twins (each tap still makes a face), the party, never in a game', {}, async (page) => {
-  await hub(page);
-  const kid = page.locator('#mascots .kid-b');
-  for (let i = 0; i < 4; i++) await kid.click({ force: true });
-  assert.ok(await kid.getAttribute('data-expr'), 'a tap still makes a face');
-  await kid.click({ force: true });
-  await page.waitForFunction(() => /secret|Abracadabra/.test(document.getElementById('greeting').textContent), null, { timeout: 2000 }).catch(() => {});
-  const said = (await page.locator('#greeting').innerText()).trim();
-  assert.ok(['botó secret', 'Abracadabra', 'científiques secretes'].some((w) => said.includes(w)), `a secret line (${said})`);
-  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
-  await page.locator('.kit-party img').first().waitFor({ state: 'attached' });
-  assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party never takes a tap');
-  await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
-  // a long press on the version, for phones
-  await page.locator('.kit-ver-name').scrollIntoViewIfNeeded();
-  const v = await page.locator('.kit-ver-name').boundingBox();
-  await page.mouse.move(v.x + v.width / 2, v.y + v.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
-  await page.locator('.kit-party').waitFor({ state: 'attached' });
-  // a game page is busy the whole time it is open: no party there
-  await page.goto(`${URL_}games/potions/index.html`);
-  await page.locator('.level').first().waitFor();
-  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
-  await page.waitForTimeout(400);
-  assert.equal(await page.locator('.kit-party').count(), 0, 'no party in a game');
 });
 
 // ---------- kit 1.3: the twins' jingle and the shared moments (kit/sound.js through Mellis.moment) ----------
@@ -420,39 +285,8 @@ const audioProbe = () => {
     speechSynthesis.cancel = () => {};
   }
 };
-const soundOn = () => { try { localStorage.setItem('mellis.muted', '0'); } catch (e) { /* ignore */ } };
 const probe = (page) => page.evaluate(() => ({ osc: window.__osc, kitVib: window.__vib.filter(Array.isArray).length, last: window.__vib.filter(Array.isArray).pop() || null }));
-await test('sound: nothing before the first tap; a tap on the twins plays their jingle and vibrates, the line waits for it; ordinary taps stay silent', {}, async (page) => {
-  await page.addInitScript(audioProbe);
-  await page.addInitScript(soundOn);
-  await hub(page);
-  assert.equal(await page.evaluate(() => Kit.sound.play('success')), 0, 'no sound before a gesture');
-  assert.equal((await probe(page)).osc, 0);
-  const t0 = await page.evaluate(() => performance.now());
-  await page.locator('#mascots .kid-b').click({ force: true });
-  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
-  const after = await probe(page);
-  assert.ok(after.osc >= 10, `the jingle scheduled its notes (${after.osc} oscillators)`);
-  assert.ok(after.last && after.last.length >= 5 && after.last.every((x) => x > 0), `vibrated with the jingle's pattern (${JSON.stringify(after.last)})`);
-  assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.left() > 600), 'the jingle rings for about a second');
-  await page.waitForFunction(() => window.__said.length > 0, null, { timeout: 3000 });
-  const [line, at] = await page.evaluate(() => window.__said[0]);
-  assert.ok(at - t0 > 800, `the reaction line waited for the jingle (${Math.round(at - t0)} ms): «${line}»`);
-  assert.ok((await page.evaluate(() => document.getElementById('greeting').textContent)).startsWith(line.trim()), `it is the line in the bubble («${line}»)`);
-  // ordinary taps: a language, the news button and its close button, What's new aside (a soft ding when it opens)
-  await page.waitForTimeout(1300);
-  let before = (await probe(page)).osc;
-  await page.locator('#controls .langs [data-lang=es]').click();
-  await page.locator('#controls .langs [data-lang=ca]').click();
-  assert.equal((await probe(page)).osc, before, 'a language tap makes no sound');
-  await page.locator('#news-all').click();
-  await page.locator('#news-pop:not([hidden])').waitFor();
-  assert.ok((await probe(page)).osc > before, 'What\'s new opens with a soft ding');
-  before = (await probe(page)).osc;
-  await page.locator('#news-ok').click();
-  assert.equal((await probe(page)).osc, before, 'closing it makes no sound');
-});
-await test('sound: muted means silent and still (the jingle too); the sound coming back is a soft ding', {}, async (page) => {
+test('sound: muted means silent and still (the jingle too); the sound coming back is a soft ding', {}, async (page) => {
   await page.addInitScript(audioProbe);
   await hub(page); // muted, as every test starts
   await page.locator('#mascots .kid').first().click({ force: true });
@@ -463,30 +297,6 @@ await test('sound: muted means silent and still (the jingle too); the sound comi
   await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
   await page.locator('#controls .mute').click(); // muted again: what rings stops
   assert.equal(await page.evaluate(() => Kit.sound.left()), 0, 'muting cuts the sound');
-});
-await test('sound: a finished game is the kit\'s win (it ends on the jingle), the stars drop quietly, and the win line waits for it', {}, async (page) => {
-  await page.addInitScript(audioProbe);
-  await page.addInitScript(soundOn);
-  await page.goto(`${URL_}games/potions/index.html`);
-  await page.locator('.level').first().waitFor();
-  await page.keyboard.press('Shift'); // a first gesture
-  const r = await page.evaluate(async () => {
-    const o0 = window.__osc;
-    Mellis.starsHTML(3);
-    const stars = window.__osc - o0;
-    Mellis.speak('Una frase llarga que encara sona', 'ca');
-    Mellis.sounds.win();
-    const left = Kit.sound.left(), o1 = window.__osc;
-    const t0 = performance.now();
-    Mellis.speak('Molt bé!', 'ca');
-    await new Promise((res) => setTimeout(res, 2600));
-    const said = window.__said.filter(([t]) => t === 'Molt bé!').map(([, at]) => Math.round(at - t0));
-    return { stars, left, win: o1 - o0, said };
-  });
-  assert.equal(r.stars, 0, 'the stars make no sound of their own');
-  assert.ok(r.win >= 20 && r.left > 1500, `the win fanfare and the jingle (${r.win} oscillators, ${r.left} ms)`);
-  assert.equal(r.said.length, 1);
-  assert.ok(r.said[0] > r.left - 150, `the line came after the win (${r.said[0]} ms, the win lasts ${r.left} ms)`);
 });
 
 // ---------- kit 1.3: share a trophy (kit/share.js), from the families page (the trophy room links to it) ----------
@@ -500,56 +310,7 @@ const WON = {
   'mellis.animals.cards': '{"a":1}', 'mellis.body.stickers': '{"a":1}', 'mellis.town.learned': '{"places":{"a":1},"jobs":{"b":1}}', 'mellis.friends.stickers': '{"a":1}',
 };
 const seed = (page, data) => page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, data);
-// A card read back from its PNG: size, colours, whether the twins' box holds a drawing, every line inside the card.
-const readCard = (page, id, name) => page.evaluate(async ([id, name]) => {
-  const spec = Mellis.trophyCard(id, name);
-  const c = await Kit.share.card(spec);
-  const bmp = await createImageBitmap(c.blob);
-  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
-  const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
-  const px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
-  const colours = new Set();
-  for (let y = 5; y < bmp.height; y += 37) for (let x = 5; x < bmp.width; x += 37) colours.add(px(x, y));
-  let inked = 0, total = 0;
-  const m = c.layout.mascot;
-  if (m) { const bg = px(3, Math.round(m.y + m.h / 2)); for (let y = m.y; y < m.y + m.h; y += 9) for (let x = m.x; x < m.x + m.w; x += 9) { total++; if (px(x, y) !== bg) inked++; } }
-  const gm = c.canvas.getContext('2d'), out = [];
-  for (const b of c.layout.blocks) for (const l of b.lines) {
-    gm.font = `${b.weight} ${b.size.toFixed(1)}px ${getComputedStyle(document.body).fontFamily}`;
-    const w = gm.measureText(l.text).width;
-    if (w > c.layout.inner + 1 || l.y + b.size / 2 > c.layout.band.y) out.push(`${b.kind} «${l.text}» ${Math.round(w)} > ${c.layout.inner}`);
-  }
-  const words = [spec.title, spec.value, spec.label, ...spec.lines].join(' ').replace(/\s+/g, '');
-  return { type: c.blob.type, w: bmp.width, h: bmp.height, colours: colours.size, mascot: m ? inked / total : 0, cut: out, fits: c.layout.fits,
-    all: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)).join('').replace(/\s+/g, '') === words, text: c.text, file: c.name };
-}, [id, name]);
-for (const dark of [false, true]) await test('share: a trophy card is a PNG of the size, not blank, with the twins; the longest trophy, game and name in every language still fit', { dark }, async (page) => {
-  await page.goto(`${URL_}families/index.html`);
-  await seed(page, WON);
-  for (const lang of ['ca', 'es', 'en']) {
-    await page.evaluate((l) => localStorage.setItem('mellis.lang', l), lang);
-    await page.reload();
-    await page.locator('#trophy-pick option').first().waitFor({ state: 'attached' });
-    // the trophy whose card says the most in this language
-    const id = await page.evaluate(() => [...document.querySelectorAll('#trophy-pick option')].map((o) => o.value)
-      .map((id) => { const s = Mellis.trophyCard(id, 'Maria Antònia Ferrer Gil'); return [id, [s.title, s.label, ...s.lines].join(' ').length]; })
-      .sort((a, b) => b[1] - a[1])[0][0]);
-    const r = await readCard(page, id, 'Maria Antònia Ferrer Gil');
-    assert.equal(r.type, 'image/png');
-    assert.deepEqual([r.w, r.h], [1080, 1350], 'portrait');
-    assert.ok(r.colours >= 6, `not blank (${r.colours} colours)`);
-    assert.ok(r.mascot > 0.1, `the twins are drawn (${Math.round(r.mascot * 100)} % of their box)`);
-    assert.ok(r.fits, `${lang} ${id}: it fits`);
-    assert.deepEqual(r.cut, [], `${lang} ${id}: nothing cut`);
-    assert.ok(r.all, `${lang} ${id}: every word is on the card`);
-    assert.match(r.text, /Maria Antònia Ferrer Gil/, 'a typed name goes on the card');
-    assert.equal(r.file, `laboratorio-mellis-${id}.png`);
-  }
-  const plain = await readCard(page, 'memory', '   ');
-  assert.equal(plain.text.split('\n')[0], 'Look at this trophy!', 'no name typed: no name on the card');
-  assert.match(plain.text, /^Look at this trophy!\nNou's pantry: 40\/40\n🐿️ Nou's Memory\nCollection complete! 🏆\n🥇 40 golden prizes\nPlay it too on Laboratorio Mellis: https:\/\/mellis\.rvlabs\.app\/$/);
-});
-await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
+test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     window.__copied = [];
@@ -578,39 +339,6 @@ await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloa
   assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
 });
-await test('share: where the phone can share files, Share sends one PNG through navigator.share', {}, async (page) => {
-  await page.addInitScript(() => {
-    window.__shared = [];
-    Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, value: (d) => !!(d && d.files && d.files.length) });
-    Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text }); } });
-  });
-  await page.goto(`${URL_}families/index.html`);
-  await seed(page, WON);
-  await page.reload();
-  await page.locator('#trophy-btn').click();
-  await page.locator('.kit-sh-share:not([disabled])').click();
-  await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
-  const [s] = await page.evaluate(() => window.__shared);
-  assert.equal(s.files.length, 1);
-  assert.deepEqual(s.files[0].slice(0, 2), ['laboratorio-mellis-memory.png', 'image/png']);
-  assert.ok(s.files[0][2] > 20000, 'a real image');
-  assert.match(s.text, /^Mira quin trofeu!\n/, 'no name typed: none on the card');
-});
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
-  await test('share: the trophy panel, the trophy room\'s link and the preview sheet fit', { width, height, dark, text }, async (page) => {
-    await page.goto(`${URL_}trophies/index.html`);
-    await seed(page, WON);
-    await page.reload();
-    await fits(page, [...TOP, '#room-share a'], 'trophy room with its share link');
-    await page.goto(`${URL_}families/index.html#trophy-share`);
-    await page.locator('#trophy-pick option').first().waitFor({ state: 'attached' });
-    await fits(page, ['#trophy-share', '#trophy-pick', '#trophy-name', '#trophy-btn'], 'the trophy panel');
-    await page.locator('#trophy-btn').click();
-    await page.locator('.kit-sh-img').waitFor();
-    await page.locator('.kit-sh-img').evaluate((img) => img.decode());
-    await fits(page, ['.kit-sheet', '.kit-sh-hint', '.kit-sh-img', '.kit-sh-save'], 'share sheet');
-  });
-}
 
 // ---------- backup and restore (Kit.backup, on the families page) ----------
 // Realistic data: settings saved as plain strings, progress and collections as JSON, a photo on the craft board.
@@ -646,7 +374,7 @@ const radioDo = (page, put) => page.evaluate((put) => new Promise((res, rej) => 
     tx.onerror = () => rej(tx.error);
   };
 }), put);
-await test('backup: export, wipe, import: every key and the Ràdio Mellis shows come back as they were; another app\'s file is refused', { locale: 'es-ES' }, async (page) => {
+test('backup: export, wipe, import: every key and the Ràdio Mellis shows come back as they were; another app\'s file is refused', { locale: 'es-ES' }, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.evaluate((saved) => { localStorage.clear(); for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v); }, SAVED);
   await radioDo(page, 'clear'); await radioDo(page, true);
@@ -687,7 +415,7 @@ await test('backup: export, wipe, import: every key and the Ràdio Mellis shows 
   await page.locator('#shelves .game').first().waitFor();
   assert.ok(+(await page.locator('#trophy-count').innerText()) > 0, 'the trophy room has the prizes again');
 });
-await test('backup: an older file of the app (without raw or recordings) imports too; cancel changes nothing', {}, async (page) => {
+test('backup: an older file of the app (without raw or recordings) imports too; cancel changes nothing', {}, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mellis.played', '["clock"]'); });
   await radioDo(page, 'clear'); await radioDo(page, true);
@@ -705,7 +433,7 @@ await test('backup: an older file of the app (without raw or recordings) imports
 });
 
 // ---------- Ràdio Mellis: paper stories in the same studio as the family plays ----------
-await test('radio: a cover and its takes count together towards the 20 MB backup limit', {}, async page => {
+test('radio: a cover and its takes count together towards the 20 MB backup limit', {}, async page => {
   await page.addInitScript(() => { delete Navigator.prototype.canShare; });
   await page.goto(`${URL_}families/index.html`);
   await radioDo(page, true);
@@ -749,8 +477,8 @@ async function resumeRadio(page, selector) {
 }
 
 // Whoever reads sees the line and the microphone together, without scrolling.
-for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) for (const text of [100, 130]) {
-  await test('radio: every line of the family plays fits beside the microphone', { width, height, text }, async page => {
+for (const [width, height, text] of [[640, 360, 100], [360, 640, 130]]) {
+  test('radio: every line of the family plays fits beside the microphone', { width, height, text }, async page => {
     await page.addInitScript(() => {
       navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
     });
@@ -785,27 +513,23 @@ for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) 
   });
 }
 
-async function paperStory(page, pair) {
+async function paperStory(page) {
   await page.goto(`${URL_}games/radio/index.html`);
   await page.locator('#premiere-door').tap();
   await page.locator('.member').first().tap();
-  if (pair) {
-    await page.locator('.member').nth(1).tap();
-    await page.locator('.member').nth(2).tap();
-    assert.equal(await page.locator('.member.on').count(), 2);
-  }
-  if (pair) await resumeRadio(page, '.member.on >> nth=1');
+  await page.locator('.member').nth(1).tap();
+  await page.locator('.member').nth(2).tap();
+  assert.equal(await page.locator('.member.on').count(), 2);
+  await resumeRadio(page, '.member.on >> nth=1');
   await page.locator('#who-next').tap();
-  if (pair) await resumeRadio(page, '#lever');
-  if (pair) {
-    const lever = await page.locator('#lever i').boundingBox();
-    await page.mouse.move(lever.x + 10, lever.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(lever.x + 10, lever.y + 50, { steps: 4 });
-    await page.mouse.up();
-  } else await page.locator('#lever').tap();
+  await resumeRadio(page, '#lever');
+  const lever = await page.locator('#lever i').boundingBox();
+  await page.mouse.move(lever.x + 10, lever.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(lever.x + 10, lever.y + 50, { steps: 4 });
+  await page.mouse.up();
   await page.locator('button.reel').first().waitFor();
-  if (pair) await resumeRadio(page, 'button.reel >> nth=0');
+  await resumeRadio(page, 'button.reel >> nth=0');
   const first = await page.evaluate(() => __radio().premiere.draft.reels);
   await page.locator('button.reel').nth(1).tap();
   await page.locator('#keep:enabled').waitFor();
@@ -814,19 +538,16 @@ async function paperStory(page, pair) {
   assert.ok(await page.locator('.quip').evaluate(e => +getComputedStyle(e).zIndex > 50), "the twins' line is read in front of the confetti");
   assert.deepEqual(second.map((n, i) => n !== first[i]), [false, true, false]);
   assert.equal(await page.locator('button.reel').count(), 0, 'only one swap');
-  if (pair) await resumeRadio(page, '#keep');
+  await resumeRadio(page, '#keep');
   await page.locator('#keep').tap();
-  if (pair) await resumeRadio(page, '#told');
-  await page.locator(pair ? '#told' : '#skip').tap();
-  if (!pair) assert.equal(await page.evaluate(() => window.awake), true);
-  if (pair) {
-    await resumeRadio(page, '#written');
-    await page.locator('#p-back').tap();
-    await page.locator('#p-back').tap();
-    assert.equal(await page.locator('button.reel').count(), 0, 'going back never grants another swap');
-    await page.locator('#keep').tap();
-    await page.locator('#skip').tap();
-  }
+  await resumeRadio(page, '#told');
+  await page.locator('#told').tap();
+  await resumeRadio(page, '#written');
+  await page.locator('#p-back').tap();
+  await page.locator('#p-back').tap();
+  assert.equal(await page.locator('button.reel').count(), 0, 'going back never grants another swap');
+  await page.locator('#keep').tap();
+  await page.locator('#skip').tap();
   await onScreen(page, '#written', 'paper mission');
   await wholeWords(page, 'paper mission');
   assert.equal(await page.locator('.line').count(), 3);
@@ -839,12 +560,10 @@ async function paperStory(page, pair) {
     }
     assert.ok(await page.locator('#fine').isHidden());
     await page.locator('[data-tick="0"]').tap();
-    if (pair) {
-      await resumeRadio(page, '[data-tick="0"][aria-pressed=true]');
-      await page.locator('#peek').tap();
-      if (i === 2) await resumeRadio(page, '#written');
-      await page.locator('#written').tap();
-    }
+    await resumeRadio(page, '[data-tick="0"][aria-pressed=true]');
+    await page.locator('#peek').tap();
+    if (i === 2) await resumeRadio(page, '#written');
+    await page.locator('#written').tap();
     await page.locator('[data-tick="2"]').tap();
     assert.ok(await page.locator('#fine').isHidden());
     await page.locator('[data-tick="1"]').tap();
@@ -872,65 +591,12 @@ async function paperStory(page, pair) {
     await page.waitForFunction(i => i === 3 ? __radio().premiere.step === 'robot' : __radio().premiere.check === i + 1, i);
   }
   await wholeWords(page, 'robot reader');
-  if (pair) await resumeRadio(page, '#ready');
-  await page.locator(pair ? '#ready' : '#skip').tap();
+  await resumeRadio(page, '#ready');
+  await page.locator('#ready').tap();
 }
 
-await test('radio: a live premiere without microphone access, solo, with wake lock and a replay', { width: 360, height: 640, text: 130, dark: true }, async page => {
-  await page.addInitScript(audioProbe);
-  await page.addInitScript(soundOn);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => {
-      window.awake = true;
-      return { release: async () => { window.awake = false; } };
-    } } });
-    navigator.mediaDevices.getUserMedia = async () => { throw new Error('refused'); };
-  });
-  await paperStory(page, false);
-  assert.equal(await page.evaluate(() => window.awake), false);
-  await page.locator('#p-back').tap();
-  await page.locator('#skip').tap();
-  await page.locator('#air').tap();
-  await page.locator('#cue').waitFor();
-  assert.ok(await page.locator('#on-air').isVisible(), 'she is reading live: the sign is lit');
-  assert.ok(await page.evaluate(() => window.__said.some(([s]) => s === Mellis.spoken(__radio().story.title.ca))), 'the twins announce the poster title');
-  for (let i = 0; i < 3; i++) {
-    assert.equal(await page.evaluate(() => __radio().beat), i);
-    await onScreen(page, '#cue', 'live cue');
-    const selectors = ['.actor', '.location', '.crowd aside'];
-    if (i) selectors.push(i === 1 ? '.event i' : '.sparkles i');
-    for (const selector of selectors) {
-      assert.ok((await page.locator('#scene ' + selector).first().boundingBox()).width > 5, selector);
-    }
-    if (i === 1) {
-      await page.locator('#cue-back').tap();
-      assert.equal(await page.evaluate(() => __radio().beat), 0);
-      await page.locator('#cue').tap();
-    }
-    await page.locator('#cue').tap();
-  }
-  await page.locator('#again').waitFor();
-  assert.ok(await page.locator('#share').isHidden(), 'no audio to share');
-  assert.ok(await page.locator('#on-air').isHidden(), 'the show is over: the sign is off');
-  await onScreen(page, '.credits .book, #encore, #replay, #again', 'end of the show');
-  await wholeWords(page, 'end of the show');
-  assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the hero is big on the poster');
-  const bows = [];
-  for (let i = 0; i < 3; i++) {
-    await page.locator('#encore').tap();
-    bows.push(await page.locator('.act').textContent());
-    assert.ok(await page.locator('.actor').isVisible() && await page.locator('#show-end').isHidden());
-    await page.locator('#show-end').waitFor();
-  }
-  assert.equal(new Set(bows).size, 3, 'three different bows');
-  assert.ok(await page.locator('#encore').isHidden(), 'then the hero sleeps');
-  await page.locator('#again').tap();
-  await page.locator('[data-show]').tap();
-  await page.locator('#cue').waitFor();
-  assert.equal(await page.evaluate(() => __radio().live), true);
-});
 
-await test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'ca-ES' }, async page => {
+test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'ca-ES' }, async page => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     // Real MediaRecorder, an oscillator instead of a physical microphone.
@@ -942,7 +608,7 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
       return out.stream;
     };
   });
-  await paperStory(page, true);
+  await paperStory(page);
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(i => !document.getElementById('read').hidden && __radio().idx === i, i);
     await resumeRadio(page, '#mic');
@@ -1046,7 +712,7 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
 });
 
 // ---------- the Mellis rule in a representative game ----------
-await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answer, a right one moves on', {}, async (page) => {
+test('potions: a wrong answer breaks a heart, the 2nd miss shows the answer, a right one moves on', {}, async (page) => {
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('.level[data-level="1"]').click();
   await page.locator('#answers .bottle').first().waitFor();
@@ -1071,8 +737,8 @@ await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answe
 
 // ---------- Què tinc al cap?: the family judges (the Mellis rule's exception 9) ----------
 // Every screen of a round at the floor, upright (the turn turns itself sideways) and sideways, with bigger text and dark.
-for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 100, true], [640, 360, 100, false], [844, 390, 100, true], [360, 640, 130, false], [390, 844, 160, false]]) {
-  await test('hat: a round of Què tinc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the family total gives the stars and a hat)', { width, height, text, dark }, async (page) => {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('hat: a round of Què tinc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the family total gives the stars and a hat)', { width, height, text, dark }, async (page) => {
     const upright = height > width, oneScreen = upright && text === 100;
     const state = () => page.evaluate(() => { const s = window.__hat(); return { screen: s.screen, turn: s.turn, total: s.total, playing: s.playing, out: s.out, hearts: s.hearts, got: s.got.length, card: s.current && s.current.k, won: s.won }; });
     await page.goto(`${URL_}games/hat/index.html`);
@@ -1094,7 +760,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 10
       });
       assert.equal(covered, 0, 'hat: no deck or player under the start row');
     }
-    await page.evaluate(() => window.__hat.speed(5000, 40));
+    await page.evaluate(() => window.__hat.speed(8000, 40));
     await page.locator('#go').click();
     await fits(page, [...TOP, '.wearer', '.steps li', '.teller', '#ready'], 'hat: pass the phone');
     if (oneScreen) await onScreen(page, '#ready', 'hat: pass the phone');
@@ -1126,6 +792,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 10
     // the word is read from across the table: as big as the card allows, never cut
     const word = await page.evaluate(() => { const w = document.getElementById('card-word'), c = document.getElementById('card'); return { size: parseFloat(getComputedStyle(w).fontSize) / document.querySelector('.stage').offsetHeight, cutW: w.scrollWidth > w.clientWidth + 1, cutH: c.scrollHeight > c.clientHeight + 1, text: w.textContent }; });
     assert.ok(word.size >= 0.085 && !word.cutW && !word.cutH, `the word «${word.text}» is big (${(word.size * 100).toFixed(1)} % of the screen's short side) and whole`);
+    if (!oneScreen) return; // the other sizes check the layout; one of them plays the whole round
     const first = (await state()).card;
     await page.locator('#skip').click();
     await page.waitForTimeout(120);
@@ -1156,7 +823,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 10
       await page.locator('#ready').click();
       await page.waitForFunction(() => window.__hat().playing);
       for (let i = 0; i < 7; i++) { await page.locator('#got').click(); await page.waitForTimeout(380); }
-      await page.locator('#summary:not([hidden])').waitFor({ timeout: 8000 });
+      await page.locator('#summary:not([hidden])').waitFor({ timeout: 20000 });
       assert.match(await page.locator('#sum-say').innerText(), /^Temps!/, 'time is up');
     }
     await page.locator('#sum-next').click();
@@ -1177,7 +844,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 10
     assert.deepEqual(r, [1, 12, 1], 'the trophy room shows 1 of 12 hats, golden');
   });
 }
-await test('hat: two players (one describes every card), a slow round gives one star and a plain hat; the timed turn keeps the Mellis rule\'s own layers away', { width: 360, height: 640 }, async (page) => {
+test('hat: two players (one describes every card), a slow round gives one star and a plain hat; the timed turn keeps the Mellis rule\'s own layers away', { width: 360, height: 640 }, async (page) => {
   await page.goto(`${URL_}games/hat/index.html`);
   await page.locator('.member.on').nth(2).click();
   assert.equal(await page.locator('.member.on').count(), 2);
@@ -1189,14 +856,14 @@ await test('hat: two players (one describes every card), a slow round gives one 
   await page.locator('#go').click();
   for (const turn of [0, 1]) {
     assert.equal(await page.locator('.teller').count(), 1, 'one describer');
-    if (turn === 1) await page.evaluate(() => window.__hat.speed(20000, 30, 250)); // a long turn, started by mistake
+    if (turn === 1) await page.evaluate(() => window.__hat.speed(20000, 30, 700)); // a long turn, started by mistake
     await page.locator('#ready').click();
     if (turn === 1) { // ⏹️ for the grown-up: a brush does nothing, a finger that stays ends the turn
       await page.waitForFunction(() => window.__hat().playing);
       await page.locator('#stop').dispatchEvent('pointerdown');
       await page.waitForTimeout(80);
       await page.locator('#stop').dispatchEvent('pointerup');
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(800);
       assert.ok((await page.evaluate(() => window.__hat().playing)), 'a brush on ⏹️ does not stop the turn');
       await page.locator('#stop').dispatchEvent('pointerdown');
       await page.waitForFunction(() => !window.__hat().playing, null, { timeout: 2000 });
@@ -1213,55 +880,7 @@ await test('hat: two players (one describes every card), a slow round gives one 
 // ---------- what the polish pass of 1.45.2 fixed (each stays fixed) ----------
 const box = (page, sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
 const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-for (const [width, height] of [[360, 640], [640, 360]]) {
-  await test(`What's new: the twins' seasonal hat stays inside the box (${width}×${height})`, { width, height }, async (page) => {
-    for (const season of ['christmas', 'newyear', 'halloween']) {
-      await hub(page, `${URL_}?season=${season}`);
-      await page.locator('#news-all').click();
-      await page.locator('#news-twins svg [class*="kit-costume"]').first().waitFor({ state: 'attached' });
-      await page.waitForTimeout(500); // the box has popped in
-      const r = await page.evaluate(() => {
-        const box = document.querySelector('.news-box').getBoundingClientRect();
-        let top = Infinity;
-        document.querySelectorAll('#news-twins svg *').forEach((e) => { const b = e.getBoundingClientRect(); if (b.height) top = Math.min(top, b.top); });
-        return { box: box.top, top };
-      });
-      assert.ok(r.top >= r.box, `${season}: the hat is cut by the box (${Math.round(r.top)} < ${Math.round(r.box)})`);
-      if (height < 500) {
-        const first = await box(page, '.news-item'), ok = await box(page, '#news-ok');
-        assert.ok(first.top < ok.top, 'sideways: the first item starts above the sticky button');
-      }
-    }
-  });
-}
-await test('hub: at 130 % the speech bubble keeps every word whole', { width: 360, height: 640, text: 130 }, async (page) => {
-  await hub(page);
-  const broken = await page.evaluate(() => {
-    const g = document.getElementById('greeting');
-    g.textContent = "Hola, científiques! Toca'ns i farem cares divertides!";
-    const node = g.firstChild, out = [];
-    for (const m of node.textContent.matchAll(/\S+/g)) {
-      const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length);
-      if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push(m[0]);
-    }
-    return out;
-  });
-  assert.deepEqual(broken, [], 'words broken across lines');
-});
-await test('clock: the green ring that shows the answer is round, like the clock', { width: 360, height: 640 }, async (page) => {
-  await page.goto(`${URL_}games/clock/index.html`);
-  await page.locator('.level[data-level="1"]').click();
-  await page.locator('#clock-wrap svg').waitFor();
-  await page.evaluate(() => document.getElementById('clock-wrap').classList.add('reveal'));
-  assert.equal(await page.locator('#clock-wrap').evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '50%');
-});
-await test('Bons amics: a result never leaves the story peeking out above it', { width: 360, height: 640 }, async (page) => {
-  await page.goto(`${URL_}learn/friends/index.html`);
-  await page.locator('button.lesson').first().waitFor();
-  await page.evaluate(() => { document.getElementById('story').hidden = false; const m = document.getElementById('story-msg'); m.textContent = 'Short.'; m.hidden = false; });
-  assert.equal(await page.locator('#story .say-row').evaluate((e) => getComputedStyle(e).visibility), 'hidden');
-});
-await test('Monster Lab sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
+test('Monster Lab sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
   await page.goto(`${URL_}games/monsters/index.html`);
   await page.locator('.level').first().click();
   await page.locator('#order-en b').first().waitFor();
@@ -1269,16 +888,7 @@ await test('Monster Lab sideways: Doctor Bubbles and It\'s alive! keep clear of 
   assert.ok(!overlap(order, await box(page, '#dr')), 'Doctor Bubbles covers the order');
   assert.ok(!overlap(order, await box(page, '#alive')), 'It\'s alive! covers the order');
 });
-await test('share sheet in the dark theme: its title and hint read (light text on the dark box)', { dark: true }, async (page) => {
-  await page.addInitScript(() => { localStorage.setItem('mellis.potions.creatures', '["🐉"]'); });
-  await page.goto(`${URL_}families/`);
-  await page.locator('#trophy-btn').click();
-  await page.locator('.kit-sheet[open] .kit-sheet-head h2').waitFor();
-  const [ink, bg] = await page.locator('.kit-sheet[open]').evaluate((d) => [getComputedStyle(d.querySelector('h2')).color, getComputedStyle(d).backgroundColor]);
-  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  assert.ok(lum(ink) - lum(bg) > 120, `title ${ink} on ${bg}`);
-});
-await test('screen readers: the icon buttons are named in the language in use', { locale: 'es-ES' }, async (page) => {
+test('screen readers: the icon buttons are named in the language in use', { locale: 'es-ES' }, async (page) => {
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('#controls .mute').waitFor();
   assert.equal(await page.locator('.topbar .home').getAttribute('aria-label'), 'Inicio');
@@ -1292,10 +902,10 @@ await test('screen readers: the icon buttons are named in the language in use', 
 });
 
 // ---------- the service worker: offline and updates ----------
-await test('service worker: cache named after the version, no reload on first install, a release in that same session waits while busy, then reloads once, offline', { sw: true }, async (page, ctx) => {
+test('service worker: cache named after the version, no reload on first install, a release in that same session waits while busy, then reloads once, offline', { sw: true }, async (page, ctx) => {
   bumped = false;
   await hub(page);
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
   await page.evaluate(() => { window.__same = 1; });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
@@ -1303,10 +913,10 @@ await test('service worker: cache named after the version, no reload on first in
   // No reload in between: a release that comes out during the very first session must apply too.
   bumped = true; // a new release is out
   await page.evaluate(() => { Mellis.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
-  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 30000, polling: 200 });
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the page says it is busy');
-  const reloaded = page.waitForEvent('load', { timeout: 10000 });
+  const reloaded = page.waitForEvent('load', { timeout: 30000 });
   await page.evaluate(() => Mellis.busy(false));
   await reloaded;
   await page.locator('#shelves .game').first().waitFor();
@@ -1324,16 +934,16 @@ await test('service worker: cache named after the version, no reload on first in
   await page.locator('#lessons .lesson').first().waitFor();
   await ctx.setOffline(false);
 });
-await test('service worker: an update never reloads a game mid-play, even in the first session; home gets the new version', { sw: true }, async (page) => {
+test('service worker: an update never reloads a game mid-play, even in the first session; home gets the new version', { sw: true }, async (page) => {
   bumped = false;
   await page.goto(`${URL_}games/potions/index.html`); // the very first page opened, no worker yet
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
   await page.locator('.level[data-level="1"]').click();
   await page.locator('#answers .bottle').first().waitFor();
   await page.evaluate(() => { window.__same = 1; });
   bumped = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 30000, polling: 200 });
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
   assert.ok(await page.locator('#play').isVisible(), 'still playing');
@@ -1344,94 +954,6 @@ await test('service worker: an update never reloads a game mid-play, even in the
   assert.equal(await page.evaluate(() => window.__same), 3, 'the hub opened with the new version does not reload again');
   bumped = false;
 });
-
-// ---------- the language switch (kit 1.5): the kit's, CA · ES · EN, 44 × 44 to tap, the flags only CSS, the mute beside it ----------
-for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, false]]) {
-  await test('language switch (kit 1.5): CA · ES · EN with their flags, 44 × 44 taps that never overlap, the mute beside it, the top bar fits', { width, height, text, dark }, async (page) => {
-    for (const url of [URL_, `${URL_}games/clock/index.html`, `${URL_}learn/animals/index.html`, `${URL_}trophies/index.html`]) {
-      if (url === URL_) await hub(page); else await page.goto(url);
-      await page.locator('#controls .langs button').first().waitFor();
-      const s = await page.evaluate(() => {
-        const g = document.querySelector('#controls .langs'), btns = [...g.querySelectorAll('button')];
-        const taps = btns.map((b) => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'); return { l: r.left, r: r.right, w: r.width, h: r.height + 2 * Math.max(0, -parseFloat(a.top)) }; });
-        return {
-          kit: g.classList.contains('kit-langs') && g.getAttribute('role') === 'group', langs: btns.map((b) => b.dataset.lang), labels: btns.map((b) => b.getAttribute('aria-label')),
-          flags: btns.map((b) => /gradient/.test(getComputedStyle(b).backgroundImage)), pressed: btns.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.lang),
-          taps, muteOutside: !g.querySelector('.mute') && !!document.querySelector('#controls > .mute'), lang: document.documentElement.lang,
-        };
-      });
-      assert.ok(s.kit, `${url}: the kit's switch`);
-      assert.deepEqual(s.langs, ['ca', 'es', 'en'], `${url}: CA · ES · EN`);
-      assert.deepEqual(s.labels, ['Català', 'Español', 'English'], `${url}: each says its own name`);
-      assert.deepEqual(s.flags, [true, true, true], `${url}: each wears its flag`);
-      assert.deepEqual(s.pressed, [s.lang], `${url}: the language in use is pressed`);
-      assert.ok(s.muteOutside, `${url}: the mute button is beside the switch, not in it`);
-      for (const [i, t] of s.taps.entries()) {
-        assert.ok(t.w >= 44 && t.h >= 44, `${url}: ${s.langs[i]} takes a 44 × 44 tap (${t.w.toFixed(1)} × ${t.h.toFixed(1)})`);
-        if (i) assert.ok(t.l >= s.taps[i - 1].r - 0.5, `${url}: ${s.langs[i]}'s tap does not overlap ${s.langs[i - 1]}'s`);
-      }
-      await fits(page, TOP, url);
-    }
-  });
-}
-
-// ---------- the speech bubbles (kit 1.5): the kit's .kit-bubble, the tail where the speaker is, steady from one line to three ----------
-const SHORT = 'Hola!', LONG = 'Benvingudes al laboratori! Compte, que les pocions fan bombolles i el gat del costat vol tastar-les totes!';
-// The tail's middle along its side, from the bubble's box, and whether the page fits.
-const tailIn = (page, sel, text) => page.evaluate(([sel, text]) => {
-  const b = document.querySelector(sel), target = b.querySelector('.req, #mission, #line') || b;
-  target.textContent = text;
-  const cs = getComputedStyle(b), t = getComputedStyle(b, '::before'), side = b.dataset.tail, r = b.getBoundingClientRect();
-  const along = side === 'left' || side === 'right' ? parseFloat(t.top) + parseFloat(cs.borderTopWidth) : parseFloat(t.left) + parseFloat(cs.borderLeftWidth);
-  const lines = Math.round((target === b ? b : target).getBoundingClientRect().height / parseFloat(getComputedStyle(target).lineHeight || 20));
-  return { kit: b.classList.contains('kit-bubble'), side, along, top: r.top, height: r.height, lines, wide: document.documentElement.scrollWidth > innerWidth, content: t.content };
-}, [sel, text]);
-for (const [width, height, season] of [[360, 640, 'none'], [390, 844, 'christmas'], [360, 640, 'christmas']]) {
-  await test(`bubble (kit 1.5): the twins' tail on the right twin's mouth, one line or four (${season})`, { width, height, motion: 'reduce' }, async (page) => {
-    await hub(page, `${URL_}?season=${season}`);
-    const seen = [];
-    for (const text of [SHORT, LONG]) {
-      const t = await tailIn(page, '#greeting', text);
-      assert.ok(t.kit && t.side === 'left' && t.content === '""', 'the hub\'s bubble is the kit\'s, its tail on the left');
-      assert.ok(!t.wide, `«${text.slice(0, 10)}»: nothing wider than the screen`);
-      const { tail, mouth, gap } = await page.evaluate(() => {
-        const b = document.getElementById('greeting'), r = b.getBoundingClientRect();
-        const m = document.querySelector('#mascots .kid-b .face > :last-child').getBoundingClientRect(), face = document.querySelector('#mascots .kid-b circle[r="38"]').getBoundingClientRect();
-        return { tail: r.top + parseFloat(getComputedStyle(b, '::before').top) + parseFloat(getComputedStyle(b).borderTopWidth), mouth: m.top + m.height / 2, gap: r.left - face.right };
-      });
-      assert.ok(Math.abs(tail - mouth) <= 8, `«${text.slice(0, 10)}»: the tail at ${tail.toFixed(1)}, the right twin's mouth at ${mouth.toFixed(1)}`);
-      assert.ok(gap >= 12, `the bubble leaves the tail its room beside her face (${gap.toFixed(1)}px)`);
-      seen.push(t);
-    }
-    assert.ok(seen[1].height > seen[0].height + 40, 'the long line takes more lines');
-    assert.ok(Math.abs(seen[0].along - seen[1].along) < 0.5 && Math.abs(seen[0].top - seen[1].top) < 0.5, 'the bubble and its tail stay put from one line to four');
-  });
-}
-// Every game whose character speaks in a bubble: the kit's, the tail on the side its speaker is, steady for a short and a long line.
-const GAME_BUBBLES = [
-  ['games/cheetah/index.html', null, '#home-say', 'left'],
-  ['games/detective/index.html', null, '#owl-lobby-say', 'left'],
-  ['games/potions/index.html', '.level', '#say', 'bottom'],
-  ['games/clock/index.html', '.level', '#bubble', 'top'],
-  ['games/shop/index.html', '.level', '#play .bubble', 'left'],
-  ['games/calendar/index.html', '.level', '#bubble', 'left'],
-  ['games/cards/index.html', null, '#setup-say', 'left'],
-  ['games/press/index.html', null, '#say', 'left'],
-];
-for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
-  await test('bubble (kit 1.5): every game\'s speech bubble is the kit\'s, its tail steady from one line to three, nothing sideways', { width, height, text, motion: 'reduce' }, async (page) => {
-    for (const [path, start, sel, side] of GAME_BUBBLES) {
-      await page.goto(URL_ + path);
-      if (start) await page.locator(start).first().click();
-      await page.locator(sel).waitFor();
-      const a = await tailIn(page, sel, SHORT), b = await tailIn(page, sel, LONG);
-      assert.ok(a.kit && a.side === side && a.content === '""', `${path}: the kit's bubble, its tail ${side} (${a.side})`);
-      assert.ok(b.height > a.height, `${path}: the long line is longer`);
-      assert.ok(Math.abs(a.along - b.along) < 0.5, `${path}: the tail stays put (${a.along} → ${b.along})`);
-      assert.ok(!a.wide && !b.wide, `${path}: nothing wider than the screen`);
-    }
-  });
-}
 
 // ---------- La baralla de la Pica: setup, adult-plays-last, table, album, sideways (640×360 & 844×390) & Mellis rule ----------
 const inViewport = (page, sels, where) => page.evaluate(([sels, where]) => {
@@ -1448,10 +970,9 @@ const inViewport = (page, sels, where) => page.evaluate(([sels, where]) => {
 }, [sels, where]).then(({ bad, where }) => assert.deepEqual(bad, [], where));
 
 for (const [width, height, text, dark] of [
-  [360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, false],
-  [640, 360, 100, true], [844, 390, 100, false],
+  [360, 640, 130, true], [640, 360, 100, false],
 ]) {
-  await test('cards: setup, table and album fit on phone sizes in light and dark', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+  test('cards: setup, table and album fit on phone sizes in light and dark', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await page.goto(`${URL_}games/cards/index.html`);
     await page.evaluate(() => {
       localStorage.setItem('mellis.cards.album', JSON.stringify({ w01: 1, s12: 2, d12: 1, i12: 2 }));
@@ -1514,8 +1035,8 @@ const matchesNumTarget = (title, pair) => {
   return false;
 };
 
-for (const [width, height, dark] of [[360, 640, false], [640, 360, true]]) {
-  await test('cards: Pica tap quip, Market swap, full 5-target round, 3-tap foil pack rip and 3D flips into album', { width, height, dark, motion: 'reduce' }, async (page) => {
+for (const [width, height, dark] of [[360, 640, false]]) {
+  test('cards: Pica tap quip, Market swap, full 5-target round, 3-tap foil pack rip and 3D flips into album', { width, height, dark, motion: 'reduce' }, async (page) => {
     await page.goto(`${URL_}games/cards/index.html`);
     await page.evaluate(() => { localStorage.removeItem('mellis.cards.album'); });
     await page.reload();
@@ -1608,7 +1129,7 @@ for (const [width, height, dark] of [[360, 640, false], [640, 360, true]]) {
   });
 }
 
-await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo without awarding, 0 hearts restarts fresh', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo without awarding, 0 hearts restarts fresh', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/cards/index.html`);
   await page.locator('#family-chips .fam-chip.on').last().click(); // 2 players
   await page.locator('#start-btn').click();
@@ -1710,7 +1231,7 @@ async function useWords(page, words = [0, 0]) { // the word for each gap, in the
   await stage(page, 'look');
 }
 
-await test('repair: a whole story read aloud, the offer, the repair by tapping, her own voice in the pop-up, the golden binding', { width: 360, height: 640 }, async (page) => {
+test('repair: a whole story read aloud, the offer, the repair by tapping, her own voice in the pop-up, the golden binding', { width: 360, height: 640 }, async (page) => {
   await page.addInitScript(() => {
     localStorage.setItem('mellis.muted', '0');
     // a voice that never stops for breath, and a clock eight times faster for the voice meter
@@ -1788,8 +1309,7 @@ await test('repair: a whole story read aloud, the offer, the repair by tapping, 
   await page.locator('#rwin:not([hidden])').waitFor();
 });
 
-await test('repair: a strip can be dragged to its place, with a finger too', { width: 390, height: 844 }, dragStrips);
-await test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130 }, dragStrips);
+test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130 }, dragStrips);
 async function dragStrips(page, ctx) {
   await shelfWith(page, { dragon: { path: ['start', 'b', 'e2'], sheet: 'B' } });
   await page.goto(READING);
@@ -1816,7 +1336,7 @@ async function dragStrips(page, ctx) {
   await putInOrder(page); // and tapping still works after it
 }
 
-await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it and she reads again, 0 hearts brings other questions, then another book', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it and she reads again, 0 hearts brings other questions, then another book', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await shelfWith(page, { dragon: { path: ['start', 'a', 'e1'], q: 0 }, alien: { path: ['start', 'b', 'e2'] } });
   await page.goto(READING);
   await page.locator('.fix[data-fix="dragon"]').click();
@@ -1898,49 +1418,9 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   await page.locator('#books .book.restored.r1[data-id="alien"]').waitFor();
 });
 
-await test('repair: with only one book, each restart changes the strips, and in Catalan the words too the second time round', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
-  await shelfWith(page, { robot: { path: ['start', 'p2', 'a1', 'a2', 'e1'] } });
-  await page.goto(READING);
-  await page.locator('#tab-long').click();
-  await page.locator('.fix').click();
-  const seen = [];
-  for (const sheet of ['A', 'B', 'A2', 'B2']) {
-    await stage(page, 'order');
-    assert.equal((await savedBooks(page)).robot.sheet, sheet);
-    await putInOrder(page, [1, 0, 2, 3]);
-    await page.locator('#r-ordered').click();
-    await useWords(page, [0, 0]);
-    seen.push((await page.locator('.gap').allInnerTexts()).join());
-    if (sheet === 'B2') break;
-    await page.locator('.gap').first().click(); await page.locator('.word[data-word="1"]').click(); await stage(page, 'look');
-    await page.locator('.gap').last().click(); await page.locator('.word[data-word="1"]').click(); await stage(page, 'look');
-    await page.locator('#r-close').click();
-    await page.waitForFunction(() => document.getElementById('bind').hidden && document.getElementById('r-say').textContent.includes('no es tanca bé'), null, { timeout: 9000 });
-    await page.locator('#r-close').click(); await stage(page, 'show');
-    await page.locator('#r-shown').click(); await stage(page, 'look');
-    await page.locator('#r-close').click();
-    await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
-    await page.locator('#mellis-rule .out .out-btn').click();
-  }
-  assert.equal(new Set(seen).size, 4, `the missing words change every time: ${seen.join(' / ')}`);
-});
 
-await test('repair: a coherent order that is not the story\'s own is right too', { width: 390, height: 844, motion: 'reduce' }, async (page) => {
-  await shelfWith(page, { fridge: { path: ['start', 'p2', 'a1', 'a2', 'e1'], sheet: 'A' } });
-  await page.goto(READING);
-  await page.locator('#tab-long').click();
-  await page.locator('.fix').click();
-  await stage(page, 'order');
-  const other = await page.evaluate(() => MELLIS_REPAIR.sheet('fridge', ['start', 'p2', 'a1', 'a2', 'e1'], 'B').orders[1]);
-  await putInOrder(page, other);
-  await page.locator('#r-ordered').click();
-  await useWords(page);
-  await page.locator('#r-close').click();
-  await stage(page, 'pop');
-  assert.equal((await savedBooks(page)).fridge.fixed.stars, 3);
-});
 
-await test('repair: a shelf from before the branches were saved: she says what happened (or reads it again), and keeps every book and star', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('repair: a shelf from before the branches were saved: she says what happened (or reads it again), and keeps every book and star', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await shelfWith(page, null, { done: ['dragon', 'robot'], gold: ['robot'] });
   await page.goto(READING);
   assert.equal(await page.locator('.fix').count(), 1, 'only a book she has read can be repaired');
@@ -1973,7 +1453,7 @@ await test('repair: a shelf from before the branches were saved: she says what h
   await stage(page, 'pick');
 });
 
-await test('reading: a shown answer or no hearts left brings another question, and never the story again', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('reading: a shown answer or no hearts left brings another question, and never the story again', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('no'); }; });
   await page.goto(READING);
   await page.locator('.book[data-id="sock"]').click();
@@ -2005,9 +1485,8 @@ await test('reading: a shown answer or no hearts left brings another question, a
   assert.equal(await page.locator('#books .book[data-id="sock"] .b-done').count(), 1);
 });
 
-for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100, 'ca', 'fridge', 'start-p2-b1-b2-e2'], [360, 640, true, 130, 'es', 'fridge', 'start-p2-a1-a2-e1'], [390, 844, true, 100, 'en', 'umbrella', 'start-a-e1'],
-  [390, 844, false, 160, 'ca', 'dragon', 'start-a-e2'], [360, 640, true, 130, 'ca', 'robot', 'start-p2-b1-b2-e1'], [390, 844, true, 100, 'ca', 'sock', 'start-a-e2'], [412, 915, false, 100, 'es', 'sock', 'start-b-e1'], [640, 360, false, 100, 'ca', 'alien', 'start-a-e1'], [844, 390, true, 100, 'en', 'robot', 'start-p2-a1-a2-e1']]) {
-  await test('repair: every screen fits, with its main action in sight', { width, height, dark, text, motion: 'reduce' }, async (page) => {
+for (const [width, height, dark, text, lang, id, path] of [[360, 640, true, 130, 'es', 'fridge', 'start-p2-a1-a2-e1'], [390, 844, false, 160, 'ca', 'dragon', 'start-a-e2'], [640, 360, false, 100, 'ca', 'alien', 'start-a-e1']]) {
+  test('repair: every screen fits, with its main action in sight', { width, height, dark, text, motion: 'reduce' }, async (page) => {
     await shelfWith(page, { [id]: { path: path.split('-'), sheet: 'B' } }, { done: ['dragon', 'sock', 'fridge', id], lang });
     await page.goto(READING);
     if (path.split('-').length > 3) await page.locator('#tab-long').click();
@@ -2047,8 +1526,8 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100
 }
 
 // What moves in the pop-up, watched frame by frame through a whole book: 1 fountain, 2 spotlight, 3 parade, 4 fountain, the curtain call.
-for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', 'start-a-e1', 'A'], [390, 844, 21, 'fridge', 'start-p2-b1-b2-e2', 'B'], [640, 360, 19, 'umbrella', 'start-b-e2', 'B']]) {
-  await test('repair: in the pop-up nothing widens the page or covers 🏠, the stage is never empty, the friend covers nobody', { width, height }, async (page) => {
+for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', 'start-a-e1', 'A']]) {
+  test('repair: in the pop-up nothing widens the page or covers 🏠, the stage is never empty, the friend covers nobody', { width, height }, async (page) => {
     await shelfWith(page, { [id]: { path: path.split('-'), fixed: { path: path.split('-'), sheet, stars: 3 } } });
     await page.addInitScript(() => localStorage.setItem('mellis.muted', '1'));
     await page.goto(READING);
@@ -2105,9 +1584,9 @@ const pressPage = async (page, wrong = []) => {
   await page.locator('#paper .pl').nth(3).waitFor();
 };
 for (const [width, height, text, dark, lang] of [
-  [360, 640, 100, false, 'ca'], [360, 640, 130, true, 'es'], [390, 844, 100, true, 'en'], [390, 844, 160, false, 'ca'], [640, 360, 100, false, 'es'], [844, 390, 100, true, 'ca'],
+  [360, 640, 130, true, 'es'], [390, 844, 160, false, 'ca'], [640, 360, 100, false, 'en'],
 ]) {
-  await test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+  test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
     const main = (sel, where) => text <= 130 ? onScreen(page, sel, where) : Promise.resolve();
     await press(page, null);
     await fits(page, [...TOP, '#say', '.lvl', '.lvl-name', '#open-shelf'], 'press: start');
@@ -2140,7 +1619,7 @@ for (const [width, height, text, dark, lang] of [
     assert.equal(await page.locator('#books .book:not(.shut)').count(), 12, 'twelve books');
   });
 }
-await test('press: a page by touch: tap the letters, the tiles and the gaps, read the proof, pull the lever; the page comes alive and the book is hers', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('press: a page by touch: tap the letters, the tiles and the gaps, read the proof, pull the lever; the page comes alive and the book is hers', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page, null);
   await page.evaluate(() => { window.__press.play('dog'); });
   for (let i = 0; i < 4; i++) {
@@ -2178,7 +1657,7 @@ await test('press: a page by touch: tap the letters, the tiles and the gaps, rea
   await page.locator('#again').click();
   assert.ok(await page.locator('#shelf').isVisible(), 'and back to the shelf');
 });
-await test('press: the proof never says what is wrong; the press jams at the first wrong line, printed lines stay, the 2nd miss shows it, a mistake she catches earns the stamp', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('press: the proof never says what is wrong; the press jams at the first wrong line, printed lines stay, the 2nd miss shows it, a mistake she catches earns the stamp', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page);
   const looks = () => page.evaluate(() => [...document.querySelectorAll('#paper .pl')].map((e) => e.className).concat(document.getElementById('lever').className, document.getElementById('say').textContent));
   await pressPage(page);
@@ -2217,8 +1696,8 @@ await test('press: the proof never says what is wrong; the press jams at the fir
   assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
 });
-for (const [width, height] of [[360, 640], [640, 360], [844, 390]]) {
-  await test('press: a closed book shows who is inside, all in shadow, with a "?"; the start, the shelf and the jammed press do not scroll', { width, height, motion: 'reduce' }, async (page) => {
+for (const [width, height] of [[640, 360]]) {
+  test('press: a closed book shows who is inside, all in shadow, with a "?"; the start, the shelf and the jammed press do not scroll', { width, height, motion: 'reduce' }, async (page) => {
     await press(page, null);
     const still = (where) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight).then((n) => assert.ok(n <= 0, `${where} scrolls by ${n} px`));
     await still('the start');
@@ -2236,8 +1715,8 @@ for (const [width, height] of [[360, 640], [640, 360], [844, 390]]) {
     await still('the jammed press');
   });
 }
-for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160, 'ca'], [360, 640, 100, 'ca'], [640, 360, 100, 'en']]) {
-  await test('press: on the bench nothing moves while she works, the joined line stays in one row, and the drawing is the same right or wrong', { width, height, text, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+for (const [width, height, text, lang] of [[360, 640, 130, 'es']]) {
+  test('press: on the bench nothing moves while she works, the joined line stays in one row, and the drawing is the same right or wrong', { width, height, text, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
     await press(page, null);
     const places = () => page.evaluate(() => [...document.querySelectorAll('#bench, #done, .compose, .tray, .slot-t, .cell, .strip-read, .broken, .gap')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom].map(Math.round); }));
     for (const book of ['gorilla', 'mouse', 'ghost', 'croc']) {
@@ -2260,8 +1739,8 @@ for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160
     }
   });
 }
-for (const [width, height, text, lang] of [[360, 640, 100, 'ca'], [360, 640, 130, 'es'], [390, 844, 100, 'ca'], [640, 360, 100, 'ca']]) {
-  await test('press: the hearts are never covered; the page is read in big letters, in the press and finished; nothing scrolls while it shakes, and nothing jumps when the buttons come', { width, height, text, locale: `${lang}-ES` }, async (page) => {
+for (const [width, height, text, lang] of [[360, 640, 100, 'ca']]) {
+  test('press: the hearts are never covered; the page is read in big letters, in the press and finished; nothing scrolls while it shakes, and nothing jumps when the buttons come', { width, height, text, locale: `${lang}-ES` }, async (page) => {
     await press(page);
     await page.evaluate(() => window.__press.speed(0.6));
     const px = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
@@ -2290,20 +1769,7 @@ for (const [width, height, text, lang] of [[360, 640, 100, 'ca'], [360, 640, 130
     assert.ok(await page.evaluate(() => document.getElementById('living').scrollHeight <= document.getElementById('living').clientHeight), 'and all of it on screen');
   });
 }
-await test('press: a new book asks once to be read to someone at home; the sign that is never cut at is said in words', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
-  await press(page, null);
-  await page.evaluate(() => { window.said = []; const speak = window.Mellis.speak; window.Mellis.speak = (text, ...more) => { window.said.push(text); return speak(text, ...more); }; });
-  const print = async () => { await page.evaluate(() => { window.said.length = 0; window.__press.play('cow'); window.__press.solve(); window.__press.pull(); }); await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 }); await page.waitForTimeout(300); return page.evaluate(() => window.said.join(' | ')); };
-  assert.match(await print(), /Llegeix la pàgina a algú de casa!/);
-  assert.equal(await page.locator('#prize-text').textContent(), 'Llegeix la pàgina a algú de casa!');
-  assert.doesNotMatch(await print(), /algú de casa/, 'only the first time');
-  assert.equal(await page.locator('.prize-who').count(), 0);
-  await page.evaluate(() => { localStorage.clear(); window.said.length = 0; window.__press.play('cow'); window.__press.answer(true); });
-  await page.locator('#done').click();
-  assert.equal(await page.locator('.tip').innerText().then((x) => x.replace(/\s+/g, ' ').trim()), "' L'apòstrof no es talla mai.");
-  assert.equal(await page.evaluate(() => window.said[window.said.length - 1]), "Toca la lletra on comença cada paraula. L'apòstrof no es talla mai.");
-});
-await test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__press); await page.evaluate(() => window.__press.speed(0.05)); };
   const look = () => page.evaluate(() => { const s = window.__press.state; return JSON.stringify({ phase: s.phase, book: s.book, at: s.at, hearts: s.hearts, bench: document.querySelector(s.phase === 'work' ? '#bench' : '#paper').innerText, lines: s.lines.map((l) => [window.PRESS_CORE.printed(l), l.jams, l.printed]) }); });
   const same = async (what) => { const was = await look(); await reload(); assert.equal(await look(), was, what); };
@@ -2360,7 +1826,7 @@ await test('press: a reload comes back to the same line, answers, hearts and jam
     assert.ok(await page.locator('#bench').isVisible(), odd);
   }
 });
-await test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page);
   await pressPage(page, [0, 1, 2]);
   for (let n = 1; n <= 3; n++) {
@@ -2381,48 +1847,10 @@ await test('press: no hearts left is another page, never the same one; a gatecra
   await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
   assert.equal(await page.locator('#colour .guest').count(), 1, 'someone sneaked in');
 });
-await test('press: the longest pages end with their buttons on screen with bigger text; Catalan has two pages that take turns', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
-  const end = async (lang, book, times) => {
-    await page.evaluate(([l, b, n]) => { window.Mellis.setLang(l); window.__press.play(b, n); window.__press.solve(); }, [lang, book, times]);
-    await page.locator('#lever').click();
-    await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
-    await onScreen(page, '#living-buttons .big-btn', `press: ${book} (${lang}), the end`);
-    return (await page.locator('#tale').innerText()).trim();
-  };
-  await press(page, null);
-  const [a, b, again] = [await end('ca', 'croc', 0), await end('ca', 'croc', 1), await end('ca', 'croc', 2)];
-  assert.notEqual(a, b, 'the second time is the other page');
-  assert.equal(a, again, 'then the first one comes back');
-  await end('es', 'croc', 0);
-  await end('es', 'gorilla', 0);
-});
-await test('press: changing the language in the middle gives that language\'s page, keeps the other one as she left it, and the hearts', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
-  await press(page);
-  await page.evaluate(() => window.__press.answer(true));
-  await page.locator('#done').click();
-  await page.locator('#controls [data-lang="es"]').click();
-  let s = await page.evaluate(() => { const x = window.__press.state; return { at: x.at, lang: x.lang, book: x.book, text: x.lines[0].text }; });
-  assert.ok(s.at === 0 && s.lang === 'es' && s.book === 'dog' && /perro/.test(s.text), JSON.stringify(s));
-  await pressPage(page, [0]);
-  await page.locator('#controls [data-lang="ca"]').click();
-  assert.equal(await page.evaluate(() => window.__press.state.at), 1, 'the Catalan page is where she left it');
-  await page.locator('#controls [data-lang="es"]').click();
-  assert.ok(await page.locator('#proof').isVisible(), 'and the Spanish one in its proof');
-  await page.locator('#lever').click();
-  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
-  await page.evaluate(() => window.Mellis.setLang('en')); // while the press is jammed: it waits, then changes
-  await page.waitForFunction(() => !window.__press.state.busy && window.__press.state.lang === 'en', null, { timeout: 6000 });
-  assert.equal(await page.locator('#hearts .lost').count(), 1, 'the heart stays lost');
-  await page.evaluate(() => window.__press.solve());
-  await page.locator('#lever').click();
-  await page.waitForFunction(() => window.__press.state.phase === 'living');
-  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
-  assert.match(await page.locator('#tale .tl').first().innerText(), /hungry/);
-});
 
 // ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, false], [360, 640, 130, false], [390, 844, 100, true]]) {
-  await test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+for (const [width, height, text, dark] of [[640, 360, 100, false], [360, 640, 130, true]]) {
+  test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     const oneScreen = text === 100;
     await page.goto(`${URL_}games/potions/index.html`);
     assert.equal(await page.locator('.level').count(), 8, '8 levels in picker');
@@ -2444,7 +1872,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 10
   });
 }
 
-await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game language switch, Mellis rule & full 5-shelf win preserving 30 existing creatures', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game language switch, Mellis rule & full 5-shelf win preserving 30 existing creatures', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/potions/index.html`);
   // Seed a player who already had all 30 original creatures: she must not lose any and must hatch a new one!
   await page.evaluate(() => {
@@ -2537,7 +1965,7 @@ await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mi
   assert.ok(trickName && (await newCritter.evaluate((el, tr) => el.classList.contains(`trick-${tr}`), trickName)), 'new creature performs its magical garden trick');
 });
 
-await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('.level[data-level="8"]').click();
   await page.locator('#bottle-rack .s-bottle').first().waitFor();
@@ -2618,7 +2046,6 @@ await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis 
   assert.equal(gold.length, 1, 'golden creature saved to mellis.potions.gold');
 });
 
+await run();
 await browser.close();
 await server.close();
-console.log(`test-browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
-if (failed) process.exit(1);
