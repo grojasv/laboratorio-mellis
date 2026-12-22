@@ -1067,6 +1067,7 @@ const GAME_BUBBLES = [
   ['games/shop/index.html', '.level', '#play .bubble', 'left'],
   ['games/calendar/index.html', '.level', '#bubble', 'left'],
   ['games/cards/index.html', null, '#setup-say', 'left'],
+  ['games/press/index.html', null, '#say', 'left'],
 ];
 for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
   await test('bubble (kit 1.5): every game\'s speech bubble is the kit\'s, its tail steady from one line to three, nothing sideways', { width, height, text, motion: 'reduce' }, async (page) => {
@@ -1316,6 +1317,187 @@ await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid com
   await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 0, null, { timeout: 4000 });
   assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'restarted at Target 1/5 with 3 hearts');
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
+});
+
+// ---------- La impremta boja: a whole page, the proof, the lever, the jam, the living page, the shelf ----------
+const press = async (page, book = 'dog') => {
+  await page.goto(`${URL_}games/press/index.html`);
+  await page.locator('#levels .lvl').first().waitFor();
+  await page.evaluate((b) => { window.__press.speed(0.05); if (b) window.__press.play(b); }, book);
+};
+const pressLines = (page, i) => page.evaluate((n) => { const l = window.__press.state.lines[n]; return { printed: l.printed, right: window.PRESS_CORE.isRight(l), text: window.PRESS_CORE.printed(l) }; }, i);
+// Works the four lines with the test hook; wrong: the lines to get wrong
+const pressPage = async (page, wrong = []) => {
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction((n) => window.__press.state.phase === 'work' && window.__press.state.at === n, i);
+    await page.evaluate((ok) => window.__press.answer(ok), !wrong.includes(i));
+    await page.locator('#done:not([disabled])').click();
+  }
+  await page.locator('#paper .pl').nth(3).waitFor();
+};
+for (const [width, height, text, dark, lang] of [
+  [360, 640, 100, false, 'ca'], [360, 640, 130, true, 'es'], [390, 844, 100, true, 'en'], [390, 844, 160, false, 'ca'], [640, 360, 100, false, 'es'], [844, 390, 100, true, 'ca'],
+]) {
+  await test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
+    const main = (sel, where) => text <= 130 ? onScreen(page, sel, where) : Promise.resolve();
+    await press(page, null);
+    await fits(page, [...TOP, '#say', '.lvl', '.lvl-name', '#open-shelf'], 'press: start');
+    await main('.lvl, #open-shelf', 'press: start');
+    // the longest page of each kind of task
+    for (const book of ['croc', 'giraffe', 'gorilla']) {
+      await page.evaluate((b) => window.__press.play(b), book);
+      for (let i = 0; i < 4; i++) {
+        const where = `press: ${book}, line ${i + 1}`;
+        await page.waitForFunction((n) => window.__press.state.at === n, i);
+        await main('#done, .cell, .tile, .gap, .chip', where);
+        await page.evaluate(() => window.__press.answer(true));
+        await fits(page, ['#bench', '#bench > *', '#bench button', '#done'], where);
+        await main('#done, .cell, .tile, .gap, .chip', `${where}, done`);
+        const small = await page.evaluate(() => [...document.querySelectorAll('.cell, .tray .tile:not(.gone), .gap, .chip')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length);
+        assert.equal(small, 0, `${where}: every target is 44 px or more`);
+        await page.locator('#done').click();
+      }
+      await page.locator('#paper .pl').nth(3).waitFor();
+      await fits(page, ['.pl', '.pl-text', '#lever', '#lever-label'], `press: ${book}, proof`);
+      await main('.pl, #lever', `press: ${book}, proof`);
+    }
+    await page.locator('#lever').click();
+    await page.locator('#living-buttons:not(.later)').waitFor();
+    await fits(page, ['#sheet', '.tl', '#living-buttons .big-btn', '#prize-text'], 'press: living page');
+    await main('#living-buttons .big-btn', 'press: living page');
+    await page.evaluate(() => window.__press.unlock());
+    await page.locator('#open-shelf').click();
+    await fits(page, ['.shelf-box', '.book', '#close-shelf'], 'press: shelf');
+    assert.equal(await page.locator('#books .book:not(.shut)').count(), 12, 'twelve books');
+  });
+}
+await test('press: a page by touch: tap the letters, the tiles and the gaps, read the proof, pull the lever; the page comes alive and the book is hers', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page, null);
+  await page.evaluate(() => { window.__press.play('dog'); });
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction((n) => window.__press.state.at === n, i);
+    const l = await page.evaluate((n) => { const x = window.__press.state.lines[n]; return { kind: x.kind, right: x.right && [...x.right], tiles: x.tiles, fixed: x.fixed, gaps: x.gaps && x.gaps.map((g) => g.right) }; }, i);
+    assert.ok(await page.locator('#done').isDisabled(), 'nothing to hand in yet');
+    if (l.kind === 'c') {
+      await page.locator('.cell').nth(1).click(); await page.locator('.cell').nth(1).click(); // a cut she takes back
+      for (const c of l.right.slice(1)) await page.locator('.cell').nth(c).click();
+    } else if (l.kind === 'b') {
+      const tap = (w) => page.locator('.tray .tile:not(.gone)').filter({ hasText: new RegExp(`^${w}$`) }).click();
+      await tap(l.tiles[l.tiles.length - 1]);
+      await page.locator('.compose .tile').nth(l.fixed).click(); // back to the tray
+      for (const w of l.tiles.slice(l.fixed)) await tap(w);
+    } else for (const [n, g] of l.gaps.entries()) { await page.locator('.gap').nth(n).click(); await page.locator(`.chip[data-o="${g}"]`).click(); }
+    assert.ok((await pressLines(page, i)).right, `line ${i + 1} is right`);
+    await page.locator('#done').click();
+  }
+  assert.equal(await page.locator('#paper .pl').count(), 4, 'the whole page in the proof');
+  await page.locator('#lever').click();
+  await page.locator('#living-buttons:not(.later)').waitFor();
+  assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, 'three stars');
+  assert.equal(await page.locator('#colour .sc.on4').count(), 1, 'the drawing has told its four moments');
+  assert.ok(await page.locator('#stamp').isHidden(), 'nothing to catch, no stamp');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, g: 1 } });
+  await page.locator('#to-shelf').click();
+  assert.equal(await page.locator('#books .book:not(.shut)').count(), 1);
+  await page.locator('#books .book:not(.shut)').click();
+  await page.locator('#living-buttons:not(.later)').waitFor();
+  assert.equal(await page.locator('#tale .tl').count(), 4, 'the book opens and reads again');
+  await page.locator('#again').click();
+  assert.ok(await page.locator('#shelf').isVisible(), 'and back to the shelf');
+});
+await test('press: the proof never says what is wrong; the press jams at the first wrong line, printed lines stay, the 2nd miss shows it, a mistake she catches earns the stamp', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  const looks = () => page.evaluate(() => [...document.querySelectorAll('#paper .pl')].map((e) => e.className).concat(document.getElementById('lever').className, document.getElementById('say').textContent));
+  await pressPage(page);
+  const clean = await looks();
+  await press(page);
+  await pressPage(page, [1, 2]);
+  assert.deepEqual(await looks(), clean, 'a page with mistakes looks and sounds just like a clean one');
+  // she catches line 3 herself
+  await page.locator('#paper .pl').nth(2).click();
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+  assert.deepEqual(await Promise.all([0, 1, 2, 3].map(async (i) => (await pressLines(page, i)).printed)), [true, false, false, false], 'line 1 stays printed, the press stopped at line 2');
+  assert.equal(await page.locator('.pl.shown').count(), 0, 'the 1st miss shows nothing');
+  // the same answer again does not even try: no heart lost
+  await page.locator('#lever').click();
+  assert.equal(await page.locator('#hearts .lost').count(), 1);
+  assert.ok(!(await page.evaluate(() => window.__press.state.busy)), 'the lever waits for a change');
+  await page.locator('#paper .pl').nth(0).click();
+  assert.ok(await page.locator('#proof').isVisible(), 'a printed line is dry: it does not open');
+  // another wrong answer: the 2nd miss shows the line and the rest prints
+  await page.locator('#paper .pl').nth(1).click();
+  await page.evaluate(() => { const l = window.__press.state.lines[1]; l.ans = l.gaps.map((g, i) => (i ? g.opts.find((o) => o !== g.right) : g.right)); });
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.locator('.pl.shown').waitFor({ timeout: 6000 });
+  assert.ok((await pressLines(page, 1)).right, 'the right line is shown');
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one heart left, one star');
+  assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
+});
+await test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  await pressPage(page, [0, 1, 2]);
+  for (let n = 1; n <= 3; n++) {
+    await page.locator('#lever').click();
+    await page.waitForFunction((k) => document.querySelectorAll('#hearts .lost').length === k, n);
+    if (n === 3) break;
+    await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+    const at = n - 1; // each jam is on the next line: she puts the jammed one right
+    await page.locator('#paper .pl').nth(at).click();
+    await page.evaluate(() => window.__press.answer(true));
+    await page.locator('#done').click();
+  }
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').click({ timeout: 6000 });
+  const s = await page.evaluate(() => { const x = window.__press.state; return { phase: x.phase, book: x.book, hearts: x.hearts, saved: localStorage.getItem('mellis.press.books') }; });
+  assert.ok(s.phase === 'work' && s.book !== 'dog' && s.hearts === 3 && !s.saved, `a new page with three hearts (${JSON.stringify(s)})`);
+  await page.evaluate(() => { window.__press.play('cow', 1); window.__press.solve(); });
+  await page.locator('#lever').click();
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#colour .guest').count(), 1, 'someone sneaked in');
+});
+await test('press: the longest pages end with their buttons on screen with bigger text; Catalan has two pages that take turns', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+  const end = async (lang, book, times) => {
+    await page.evaluate(([l, b, n]) => { window.Mellis.setLang(l); window.__press.play(b, n); window.__press.solve(); }, [lang, book, times]);
+    await page.locator('#lever').click();
+    await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+    await onScreen(page, '#living-buttons .big-btn', `press: ${book} (${lang}), the end`);
+    return (await page.locator('#tale').innerText()).trim();
+  };
+  await press(page, null);
+  const [a, b, again] = [await end('ca', 'croc', 0), await end('ca', 'croc', 1), await end('ca', 'croc', 2)];
+  assert.notEqual(a, b, 'the second time is the other page');
+  assert.equal(a, again, 'then the first one comes back');
+  await end('es', 'croc', 0);
+  await end('es', 'gorilla', 0);
+});
+await test('press: changing the language in the middle gives that language\'s page, keeps the other one as she left it, and the hearts', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page);
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.locator('#controls [data-lang="es"]').click();
+  let s = await page.evaluate(() => { const x = window.__press.state; return { at: x.at, lang: x.lang, book: x.book, text: x.lines[0].text }; });
+  assert.ok(s.at === 0 && s.lang === 'es' && s.book === 'dog' && /perro/.test(s.text), JSON.stringify(s));
+  await pressPage(page, [0]);
+  await page.locator('#controls [data-lang="ca"]').click();
+  assert.equal(await page.evaluate(() => window.__press.state.at), 1, 'the Catalan page is where she left it');
+  await page.locator('#controls [data-lang="es"]').click();
+  assert.ok(await page.locator('#proof').isVisible(), 'and the Spanish one in its proof');
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await page.evaluate(() => window.Mellis.setLang('en')); // while the press is jammed: it waits, then changes
+  await page.waitForFunction(() => !window.__press.state.busy && window.__press.state.lang === 'en', null, { timeout: 6000 });
+  assert.equal(await page.locator('#hearts .lost').count(), 1, 'the heart stays lost');
+  await page.evaluate(() => window.__press.solve());
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => window.__press.state.phase === 'living');
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('#tale .tl').first().innerText(), /hungry/);
 });
 
 await browser.close();

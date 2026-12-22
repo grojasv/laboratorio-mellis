@@ -174,5 +174,86 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
   }
 });
 
+// ---------- La impremta boja: the pages, the checks and what a printed page brings ----------
+const pressCtx = vm.createContext({ window: {} });
+for (const f of ['games/press/press-data.js', 'games/press/press-core.js', 'games/press/press-art.js']) vm.runInContext(readFileSync(join(root, f), 'utf8'), pressCtx, { filename: f });
+const { PRESS_BOOKS: PRESS, PRESS_CORE: PC, PressArt: PA } = pressCtx.window;
+
+test('press: 12 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each, the same ids in shared/rewards.js', () => {
+  assert.equal(PRESS.length, 12);
+  for (const n of [1, 2, 3]) assert.equal(PRESS.filter((b) => b.level === n).length, 4, `level ${n}`);
+  assert.equal([...PA.ids].sort().join(), [...PRESS.map((b) => b.id)].sort().join(), 'a drawing per book');
+  const reader = /const PRESS = \{([^}]*)\}/.exec(readFileSync(join(root, 'shared/rewards.js'), 'utf8'))[1];
+  assert.equal([...reader.matchAll(/(\w+): '([^']+)'/g)].map((m) => m[1] + m[2]).join(), PRESS.map((b) => b.id + b.e).join(), 'the trophy room knows them, in the same order');
+  for (const b of PRESS) for (const l of LANGS) {
+    assert.ok(str(b.title[l]), `${b.id}: title.${l}`);
+    const pages = PC.pagesOf(b, l);
+    assert.ok(pages.length >= (l === 'ca' ? 2 : 1), `${b.id} ${l}: ${pages.length} pages`);
+    pages.forEach((p) => assert.equal(p.length, PC.LINES, `${b.id} ${l}: four lines`));
+    if (l === 'ca') pages.flat().forEach((x) => assert.ok(!/[¡¿]/.test(x.text), `${b.id}: opening ¡/¿ in Catalan`));
+  }
+});
+test('press: every line can be worked in each of its ways: letters that fit, five moving tiles at most, two gaps at most, no wrong choice that is also right', () => {
+  for (const b of PRESS) for (const l of LANGS) for (const src of PC.pagesOf(b, l).flat()) {
+    const w = `${b.id} ${l} «${PC.plain(src.text)}»`;
+    assert.ok(/^[cbg]{1,3}$/.test(src.kinds), `${w}: kinds ${src.kinds}`);
+    assert.ok(/^[¿¡]?\p{Lu}.*[.!?]$/u.test(PC.plain(src.text)), `${w}: starts with a capital, ends with its mark`);
+    if (src.kinds.includes('c')) assert.ok(PC.cellsOf(PC.plain(src.text)).cells.length <= PC.MAX_CELLS, `${w}: too long to cut`);
+    if (src.kinds.includes('g')) {
+      const gaps = PC.gapParts(src.text).filter((p) => p.right != null);
+      assert.ok(gaps.length >= 1 && gaps.length <= 2, `${w}: ${gaps.length} gaps`);
+      gaps.forEach((g) => assert.ok(g.opts.length >= 2 && g.opts.length <= 3 && new Set(g.opts).size === g.opts.length, `${w}: options ${g.opts}`));
+    }
+    if (src.kinds.includes('b')) {
+      const tiles = [...PC.tilesOf(src.tiles)];
+      assert.ok(tiles.length - PC.fixedOf(src.tiles) <= 5 && tiles.length >= 3, `${w}: ${tiles.length} tiles`);
+      assert.equal(new Set(tiles).size, tiles.length, `${w}: a tile twice`);
+      const [a, z] = PC.marks(PC.plain(src.text));
+      assert.equal(a + PC.cap(tiles.join(' ')) + z, PC.plain(src.text), `${w}: the tiles make the line`);
+      for (const other of src.also) assert.deepEqual(PC.permutations(tiles).filter((p) => p.join(' ') === other).length, 1, `${w}: "${other}" is not an order of its tiles`);
+    }
+    for (const kind of src.kinds) {
+      const x = PC.makeLine(src, kind);
+      assert.ok(!PC.isRight(x) && !PC.complete(x), `${w} ${kind}: not done yet`);
+      PC.solve(x);
+      assert.ok(PC.complete(x) && PC.isRight(x), `${w} ${kind}: solved is right`);
+      assert.equal(PC.printed(x), PC.plain(src.text), `${w} ${kind}: prints clean`);
+    }
+  }
+});
+test('press: a page mixes its tasks: all three kinds the first time, at least two every other time', () => {
+  for (const b of PRESS) for (const l of LANGS) for (const times of [0, 1, 2, 3, 4, 5]) {
+    const kinds = new Set(PC.job(b, l, times).lines.map((x) => x.kind)).size;
+    assert.ok(kinds >= (times < PC.pagesOf(b, l).length ? 3 : 2), `${b.id} ${l}, printing ${times + 1}: ${kinds} kinds`);
+  }
+});
+test('press: the same marks and capital whatever the order, so only the words can look wrong', () => {
+  const src = PRESS.flatMap((b) => PC.pagesOf(b, 'es').flat()).find((x) => x.kinds.includes('b') && !x.tiles.startsWith('*') && x.text.startsWith('¡')) || PC.pagesOf(PRESS[0], 'es').flat().find((x) => x.kinds.includes('b'));
+  const x = PC.makeLine(src, 'b');
+  x.ans = x.tiles.map((_, i) => i).reverse();
+  assert.ok(/^[¿¡]?\p{Lu}.*[.!?]$/u.test(PC.printed(x)), PC.printed(x));
+});
+test('press: twelve new books first, never the same page twice running, then a gatecrasher in each of the next three printings; gold only with three stars', () => {
+  let saved = {}, last = null;
+  for (const level of [1, 2, 3]) for (let i = 0; i < 4; i++) {
+    const b = PC.next(PRESS, level, 'ca', saved, last);
+    assert.ok(b.level === level && b.id !== last && !saved[b.id], `a new book of level ${level}`);
+    const r = PC.reward(saved, b.id, 'ca', 2, false);
+    assert.ok(r.fresh && r.visitor == null && !r.gold);
+    saved = r.next; last = b.id;
+  }
+  assert.equal(Object.keys(saved).length, 12);
+  for (let i = 0; i < 12; i++) {                         // three more rounds of level 1: a gatecrasher every time
+    const b = PC.next(PRESS, 1, 'ca', saved, last);
+    assert.notEqual(b.id, last);
+    const r = PC.reward(saved, b.id, 'ca', 3, i === 0);
+    assert.ok(!r.fresh && r.visitor != null, `round ${i}: someone sneaks in`);
+    saved = r.next; last = b.id;
+  }
+  for (const b of PRESS.filter((x) => x.level === 1)) assert.ok(saved[b.id].v === PC.VISITS && saved[b.id].g === 1, `${b.id} is full and golden`);
+  assert.equal(PC.reward(saved, 'dog', 'ca', 1, false).next.dog.g, 1, 'gold is never lost');
+  for (const id of PA.ids) assert.equal(new Set(PA.guestsOf(id)).size, 3, `${id}: three different gatecrashers`);
+});
+
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
 if (failed) process.exit(1);

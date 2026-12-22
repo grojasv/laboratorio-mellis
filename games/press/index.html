@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffe9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a1d42" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mellis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>La impremta boja · Laboratorio Mellis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../kit/kit.css">
+  <link rel="stylesheet" href="../../shared/styles.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="press-scenes.css">
+  <link rel="stylesheet" href="press.css">
+</head>
+<body class="press">
+  <header class="topbar">
+    <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <h1 class="title" id="title"></h1>
+    <div id="controls"></div>
+  </header>
+
+  <!-- Tinta and what she says: on every step -->
+  <div class="host-row" id="host-row">
+    <div class="tinta" id="tinta" data-host></div>
+    <button class="kit-bubble say" id="say" data-tail="left"></button>
+    <button class="round-btn" id="music"></button>
+  </div>
+
+  <!-- Which books to print -->
+  <main id="setup" class="screen">
+    <div class="levels3" id="levels"></div>
+    <button class="shelf-btn stick-bottom" id="open-shelf">📚 <b id="shelf-count"></b></button>
+  </main>
+
+  <!-- A page in the making: hearts on every step, then one line at a time, then the proof in the press -->
+  <main id="play" class="screen" hidden>
+    <div class="strip">
+      <div id="hearts"></div>
+      <div class="mini" id="mini" aria-hidden="true"></div>
+    </div>
+
+    <div id="work" class="work">
+      <div class="bench" id="bench"></div>
+      <button class="go-btn stick-bottom" id="done" disabled></button>
+    </div>
+
+    <div id="proof" class="proof" hidden>
+      <div class="machine" id="machine">
+        <div class="beam" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="bed">
+          <div class="paper" id="paper"></div>
+          <div class="inkbar" id="inkbar" aria-hidden="true"></div>
+        </div>
+        <button class="panel" id="lever">
+          <span class="gears" aria-hidden="true"><i class="gear g1">⚙️</i><i class="gear g2">⚙️</i></span>
+          <span class="lever-label" id="lever-label"></span>
+          <span class="slot" aria-hidden="true"><span class="knob" id="knob"></span></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- The page comes alive (and the same page again, from the shelf) -->
+  <div id="living" class="win living" hidden>
+    <div class="outlet" aria-hidden="true"></div>
+    <div class="sheet" id="sheet">
+      <p class="sheet-title" id="sheet-title"></p>
+      <div class="pic" id="pic">
+        <div class="pic-in sketch" id="sketch"></div>
+        <div class="pic-in colour" id="colour"></div>
+        <div class="stamp" id="stamp" hidden></div>
+      </div>
+      <div class="side">
+        <div class="tale" id="tale"></div>
+        <div class="prize" id="prize">
+          <div id="win-stars"></div>
+          <p class="prize-text" id="prize-text"></p>
+        </div>
+        <div class="win-buttons" id="living-buttons">
+          <button class="big-btn" id="replay" aria-label="replay" style="background:var(--blue)">▶️</button>
+          <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
+          <button class="big-btn" id="to-shelf" style="background:#3fb36b">📚</button>
+          <a class="big-btn" id="go-home" href="../../index.html" style="background:var(--orange)">🏠</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The twelve books -->
+  <div id="shelf" class="win" hidden>
+    <div class="win-box shelf-box">
+      <div class="shelf-top">
+        <p class="shelf-title"><span id="shelf-title"></span> <b id="shelf-count2"></b></p>
+        <button class="round-btn" id="close-shelf" aria-label="back">↩️</button>
+      </div>
+      <div class="books" id="books"></div>
+    </div>
+  </div>
+
+  <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
+  <script src="../../kit/core.js"></script>
+  <script src="../../kit/update.js"></script>
+  <script src="../../kit/install.js"></script>
+  <script src="../../kit/i18n.js"></script>
+  <script src="../../kit/footer.js"></script>
+  <script src="../../kit/backup.js"></script>
+  <script src="../../kit/season.js"></script>
+  <script src="../../kit/secrets.js"></script>
+  <script src="../../kit/speech.js"></script>
+  <script src="../../kit/sound.js"></script>
+  <script src="../../shared/app.js"></script>
+  <script src="press-data.js"></script>
+  <script src="press-core.js"></script>
+  <script src="press-art.js"></script>
+  <script src="press.js"></script>
+</body>
+</html>

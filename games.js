@@ -144,6 +144,20 @@ window.MELLIS_GAMES = [
     },
   },
   {
+    id: 'press',
+    shelf: 'language',
+    path: 'games/press/index.html',
+    icon: '🖨️',
+    color: '#6a4fd0',
+    name: { ca: 'La impremta boja', es: 'La imprenta loca', en: 'The Silly Press' },
+    tagline: { ca: 'Fes pàgines que cobren vida', es: 'Haz páginas que cobran vida', en: 'Make pages that come alive' },
+    guide: {
+      ca: "Separa paraules, ordena frases i hi posa les lletres que falten; després rellegeix la pàgina i la imprimeix. Treballa l'ortografia, la construcció de frases i repassar abans d'entregar.",
+      es: "Separa palabras, ordena frases y pone las letras que faltan; después relee la página y la imprime. Trabaja la ortografía, la construcción de frases y repasar antes de entregar.",
+      en: "She splits words, puts sentences in order and fills in missing letters, then rereads the page and prints it. Practises spelling, building sentences and checking before handing in.",
+    },
+  },
+  {
     id: 'puppets',
     shelf: 'english',
     path: 'games/puppets/index.html',

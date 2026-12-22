@@ -1,0 +1,563 @@
+// La impremta boja: a silly page of four lines. She works them one by one (cut a stuck-together line, put words in order, fill
+// letter gaps), reads the whole page in the proof, changes what she likes, and pulls the lever: the lines print one by one and
+// the press jams at the first wrong one (the Mellis rule, M.round, keyed by that line). A printed page comes alive.
+// Nothing is marked before the lever, and the proof never says whether a line is wrong (CLAUDE.md, the Mellis rule, 10).
+// The lines and their checks: press-core.js. The texts of the pages: press-data.js. The drawings: press-art.js, press-scenes.css.
+(function () {
+  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, BOOKS = window.PRESS_BOOKS;
+  const $ = (id) => document.getElementById(id);
+  const L = (ca, es, en) => ({ ca, es, en });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // a printed line: a word with a hyphen or an apostrophe never breaks at the end of the row
+  const inked = (s) => esc(s).split(' ').map((w) => (/[-’']/.test(w) ? `<span class="nb">${w}</span>` : w)).join(' ');
+  let speed = 1;                                     // the tests make everything quicker
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * speed));
+
+  const BOOKS_KEY = 'mellis.press.books';            // { [book]: { ca, es, en: times printed, v: gatecrashers, g: 1 golden, c: 1 caught it herself } }
+  const SETUP_KEY = 'mellis.press.setup';            // { level, last: the last page's book }
+  const SPLATS = ['#ff6fb5', '#2ec4b6', '#ffd23f', '#4b4fb8', '#ff9f1c'];
+
+  const TEXT = {
+    title: L('La impremta boja', 'La imprenta loca', 'The Silly Press'),
+    intro: L('Hola! Soc na Tinta. Quin llibre fem avui?', '¡Hola! Soy Tinta. ¿Qué libro hacemos hoy?', "Hi! I'm Inky. Which book shall we make today?"),
+    c: L('Toca la lletra on comença cada paraula.', 'Toca la letra donde empieza cada palabra.', 'Tap the letter where each word starts.'),
+    b: L('Toca les paraules en ordre.', 'Toca las palabras en orden.', 'Tap the words in order.'),
+    g: L('Quines lletres hi falten?', '¿Qué letras faltan?', 'Which letters are missing?'),
+    proof: L('Llegeix la pàgina en veu alta. Vols canviar res?', 'Lee la página en voz alta. ¿Quieres cambiar algo?', 'Read the page out loud. Want to change anything?'),
+    edit: L('Canvia el que vulguis.', 'Cambia lo que quieras.', 'Change whatever you like.'),
+    printing: L('Imprimim!', '¡A imprimir!', "Let's print!"),
+    jam: L("La premsa s'ha encallat! Repassa tot el que falta.", '¡La prensa se ha atascado! Repasa todo lo que falta.', 'The press is jammed! Check everything that is left.'),
+    stuck: L('Primer, canvia la línia encallada.', 'Primero, cambia la línea atascada.', 'First, change the jammed line.'),
+    reveal: L('Era així. Continuem!', 'Era así. ¡Seguimos!', "It goes like this. Let's go on!"),
+    fresh: L('Un llibre nou!', '¡Un libro nuevo!', 'A new book!'),
+    gold: L("Un llibre d'or!", '¡Un libro de oro!', 'A golden book!'),
+    visitor: L("Mira qui s'hi ha colat!", '¡Mira quién se ha colado!', 'Look who sneaked in!'),
+    again: L('Quina pàgina més boja!', '¡Qué página más loca!', 'What a silly page!'),
+    caught: L('Ho has vist tu!', '¡Lo has visto tú!', 'You spotted it!'),
+    shelf: L('Els llibres de na Tinta', 'Los libros de Tinta', "Inky's books"),
+    locked: L('Aquest encara no està imprès.', 'Este todavía no está impreso.', 'This one is not printed yet.'),
+  };
+  // On the buttons (never read aloud)
+  const LABEL = {
+    next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' },
+    levels: [{ ca: 'Fàcil', es: 'Fácil', en: 'Easy' }, { ca: 'Mitjà', es: 'Medio', en: 'Medium' }, { ca: 'Difícil', es: 'Difícil', en: 'Hard' }],
+    tip: { ca: '’ i - no es tallen mai', es: 'El guion no se corta nunca', en: 'Never cut at ’ or -' },
+  };
+  const t = (o) => M.t(o);
+
+  // ---------- State ----------
+  let phase = 'setup', level = 1, book = null, jobs = {}, lang = M.lang, busy = false, run = 0;
+  let sayKey = 'intro', pageLang = M.lang, spokenKinds = {};
+  const saved = () => M.store.get(BOOKS_KEY, {});
+  const setup = () => M.store.get(SETUP_KEY, {});
+  const job = () => jobs[lang] || (jobs[lang] = { ...C.job(book, lang, ((saved()[book.id] || {})[lang]) || 0), at: 0, step: 'work', editing: false });
+  const line = () => job().lines[job().at];
+  const round = M.round({ heartsEl: $('hearts'), onOut: () => newPage(book.id) });
+
+  function say(key, quiet) {
+    sayKey = key;
+    $('say').textContent = t(TEXT[key]);
+    if (!quiet) M.speak(t(TEXT[key]), M.lang);
+  }
+  $('say').onclick = () => { M.sounds.pop(); M.speak($('say').textContent, M.lang); };
+
+  function show(name) {
+    phase = name;
+    $('setup').hidden = name !== 'setup';
+    $('play').hidden = !['work', 'proof'].includes(name);
+    $('work').hidden = name !== 'work';
+    $('proof').hidden = name !== 'proof';
+    $('music').hidden = name !== 'setup';
+    document.body.dataset.phase = name;
+  }
+
+  // ---------- The start: three shelves of four books ----------
+  const cover = (b, s) => `<span class="cover${s ? '' : ' closed'}${s && s.g ? ' gold' : ''}" style="--c:${b.color}">${s ? A.scene(b.id, { act: 4, still: true, guests: s.v || 0 }) : '<i>?</i>'}</span>`;
+  function drawSetup() {
+    const s = saved(), have = BOOKS.filter((b) => s[b.id]).length;
+    $('levels').innerHTML = [1, 2, 3].map((n) => `<button class="lvl lvl${n}" data-level="${n}"><span class="lvl-name">${'✏️'.repeat(n)} ${esc(t(LABEL.levels[n - 1]))}</span>`
+      + `<span class="lvl-books">${BOOKS.filter((b) => b.level === n).map((b) => cover(b, s[b.id])).join('')}</span></button>`).join('');
+    $('shelf-count').textContent = $('shelf-count2').textContent = `${have}/${BOOKS.length}`;
+    $('levels').querySelectorAll('.lvl').forEach((b) => { b.onclick = () => { M.sounds.pop(); level = +b.dataset.level; newPage(); }; });
+  }
+
+  function newPage(not, id) {
+    run++;
+    busy = false;
+    lang = M.lang;
+    book = id ? BOOKS.find((b) => b.id === id) : C.next(BOOKS, level, lang, saved(), not || setup().last);
+    level = book.level;
+    M.store.set(SETUP_KEY, { ...setup(), level, last: book.id });
+    jobs = {};
+    round.start();
+    $('living').hidden = $('shelf').hidden = true;
+    openStep();
+  }
+  function openStep() { if (job().step === 'proof') openProof('proof'); else openLine(); }
+
+  // ---------- One line at a time ----------
+  function openLine() {
+    const j = job(), l = line();
+    show('work');
+    drawMini();
+    drawBench(true);
+    say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang]);
+    spokenKinds[l.kind + lang] = true;
+    $('done').innerHTML = j.editing ? `📄 <span>${esc(t(LABEL.back))}</span>` : `✅ <span>${esc(t(LABEL.next))}</span>`;
+    scrollTo(0, 0);
+  }
+  function drawMini() {
+    const j = job();
+    $('mini').innerHTML = j.lines.map((l, i) => `<i class="${i === j.at ? 'now' : C.complete(l) && (j.editing || i < j.at) ? 'full' : ''}"></i>`).join('');
+  }
+  const ready = () => { $('done').disabled = !C.complete(line()); };
+
+  function drawBench(fresh) {
+    const l = line(), el = $('bench');
+    el.className = `bench bench-${l.kind}${fresh ? ' enter' : ''}`;
+    if (l.kind === 'c') drawCut(l, el, fresh); else if (l.kind === 'b') drawBuild(l, el); else drawGaps(l, el);
+    ready();
+  }
+
+  // Cut: the whole letter is the button ("a new word starts here"); the letters never move, only the words' edges and colours
+  function drawCut(l, el, fresh) {
+    if (fresh || !el.querySelector('.letters')) {
+      el.innerHTML = `<p class="strip-read" id="strip-read"></p><div class="letters">${l.cells.map((c, i) => `<button class="cell" data-i="${i}"><span>${esc(c)}</span></button>`).join('')}</div>`
+        + (/[’'-]/.test(l.text) ? `<p class="tip">💡 ${esc(t(LABEL.tip))}</p>` : '');
+      el.querySelectorAll('.cell').forEach((b) => { b.onclick = () => cutAt(+b.dataset.i, b); });
+    }
+    let w = -1;
+    el.querySelectorAll('.cell').forEach((b, i) => {
+      if (l.ans.has(i)) w++;
+      b.classList.toggle('starts', l.ans.has(i));
+      b.classList.toggle('ends', i + 1 === l.cells.length || l.ans.has(i + 1));
+      b.dataset.w = l.ans.size < 2 ? 'x' : w % 3;
+    });
+    $('strip-read').textContent = C.printed(l);
+  }
+  function cutAt(i, b) {
+    const l = line();
+    bump(b);
+    if (!i) { M.sounds.boing(); return; }                 // the first letter always starts a word
+    if (l.ans.has(i)) { l.ans.delete(i); M.sounds.flip(); } else { l.ans.add(i); M.sounds.clink(); M.buzz(12); snip(b); }
+    drawCut(l, $('bench'));
+    ready();
+  }
+  function snip(b) {
+    if (M.calm) return;
+    const s = document.createElement('i');
+    s.className = 'snip';
+    s.textContent = '✂️';
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 520);
+  }
+  const bump = (el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+
+  // Build: the tiles go up in the order she taps them; a placed one comes back with a tap
+  function drawBuild(l, el, landed) {
+    const [open, close] = C.marks(l.text);
+    // the marks never leave their word: they are glued to the first and the last piece
+    const pieces = l.ans.map((ti, n) => `<button class="tile up${n < l.fixed ? ' fixed' : ''}${n === landed ? ' land' : ''}" data-n="${n}">${esc(n ? l.tiles[ti] : C.cap(l.tiles[ti]))}</button>`)
+      .concat(l.order.filter((ti) => !l.ans.includes(ti)).map(() => '<i class="hole"></i>'));
+    if (open) pieces[0] = `<span class="glue"><b>${open}</b>${pieces[0]}</span>`;
+    pieces.push(`<span class="glue">${pieces.pop()}<b>${close}</b></span>`);
+    el.innerHTML = `<div class="compose">${pieces.join('')}</div>`
+      + `<div class="tray">${l.order.map((ti) => `<button class="tile${l.ans.includes(ti) ? ' gone' : ''}" data-t="${ti}">${esc(l.tiles[ti])}</button>`).join('')}</div>`;
+    el.querySelectorAll('.tray .tile').forEach((b) => { b.onclick = () => {
+      const ti = +b.dataset.t;
+      if (l.ans.includes(ti)) return;
+      l.ans.push(ti);
+      M.sounds.pop(); M.buzz(8);
+      drawBuild(l, el, l.ans.length - 1); ready();
+    }; });
+    el.querySelectorAll('.compose .tile').forEach((b) => { b.onclick = () => {
+      const n = +b.dataset.n;
+      if (n < l.fixed) { bump(b); M.sounds.boing(); return; }
+      l.ans.splice(n, 1);
+      M.sounds.flip();
+      drawBuild(l, el); ready();
+    }; });
+  }
+
+  // Repair: one gap at a time, two or three letter groups to fill it
+  const seen = (s) => esc(s).replace(/ /g, '<i class="sp"></i>');
+  let gapAt = 0;
+  function drawGaps(l, el, landed) {
+    if (landed == null) gapAt = Math.max(0, l.ans.indexOf(null));
+    // words never break: the text is cut into words first, and a gap stays glued to its letters
+    let words = [''], n = 0;
+    l.parts.forEach((p) => {
+      if (p.right == null) { p.split(/( )/).forEach((s) => { if (s === ' ') words.push(''); else words[words.length - 1] += esc(s); }); return; }
+      const i = n++, a = l.ans[i];
+      words[words.length - 1] += `<button class="gap${i === gapAt ? ' on' : ''}${a == null ? '' : ' filled'}${i === landed ? ' land' : ''}" data-g="${i}">${a == null ? '?' : seen(a)}</button>`;
+    });
+    el.innerHTML = `<p class="broken">${words.filter(Boolean).map((w) => `<span>${w}</span>`).join(' ')}</p>`
+      + `<div class="chips">${l.gaps[gapAt].show.map((o) => `<button class="chip${l.ans[gapAt] === o ? ' on' : ''}" data-o="${esc(o)}">${seen(o)}</button>`).join('')}</div>`;
+    el.querySelectorAll('.gap').forEach((b) => { b.onclick = () => { gapAt = +b.dataset.g; M.sounds.flip(); drawGaps(l, el, -1); }; });
+    el.querySelectorAll('.chip').forEach((b) => { b.onclick = () => {
+      const at = gapAt;
+      l.ans[at] = b.dataset.o;
+      M.sounds.pop(); M.buzz(8);
+      const open = l.ans.indexOf(null);
+      if (open >= 0) gapAt = open;
+      drawGaps(l, el, at); ready();
+    }; });
+  }
+
+  $('done').onclick = () => {
+    const j = job(), l = line();
+    if (busy || !C.complete(l)) return;
+    M.sounds.whoosh();
+    if (j.editing) { j.editing = false; j.step = 'proof'; openProof(j.lines.some((x) => x.jams && !x.printed) ? 'jam' : 'proof', true); return; }
+    M.fly($('bench'), $('mini').children[j.at], { html: '<span class="fly-line"></span>', ms: 420 });
+    if (j.at < C.LINES - 1) { j.at++; openLine(); return; }
+    j.step = 'proof';
+    openProof('proof');
+  };
+
+  // ---------- The proof: the whole page as clean print, and the press ----------
+  const answer = (l) => C.printed(l);
+  const stuckLine = () => job().lines.find((l) => !l.printed && l.jamAns != null && l.jamAns === answer(l));
+  function openProof(key, quiet) {
+    const j = job();
+    // a line she brought here wrong and puts right before the press reaches it earns the magnifying glass (told only at the end)
+    j.lines.forEach((l) => { if (!C.isRight(l)) l.wasWrong = true; });
+    show('proof');
+    drawPaper();
+    say(key, quiet);
+    $('knob').style.removeProperty('--pull');
+    scrollTo(0, 0);
+  }
+  function drawPaper() {
+    const j = job(), stuck = stuckLine();
+    $('paper').innerHTML = j.lines.map((l, i) => `<button class="pl${l.printed ? ' printed' : ''}${l === stuck ? ' stuck' : ''}" data-i="${i}"><span class="pl-text">${inked(C.printed(l))}</span>`
+      + `<span class="pl-pen">${l.printed ? '' : '✏️'}</span>${l === stuck ? `<span class="ink-blot">${A.splat('#4b4fb8')}</span>` : ''}</button>`).join('');
+    $('paper').querySelectorAll('.pl').forEach((b) => { b.onclick = () => {
+      if (busy) return;
+      const l = j.lines[+b.dataset.i];
+      bump(b);
+      if (l.printed) { M.sounds.boing(); return; }        // the ink is dry
+      M.sounds.pop();
+      j.at = +b.dataset.i; j.editing = true;
+      openLine();
+    }; });
+    $('lever-label').textContent = t(LABEL.print);
+    $('lever').classList.toggle('blocked', !!stuck);
+    $('machine').classList.remove('running', 'jammed');
+  }
+
+  // The lever: pull the ball down, or just tap
+  let drag = null;
+  const lever = $('lever'), knob = $('knob');
+  lever.addEventListener('pointerdown', (e) => { if (!busy) drag = { y: e.clientY, d: 0 }; });
+  lever.addEventListener('pointermove', (e) => {
+    if (!drag || busy) return;
+    drag.d = Math.max(0, Math.min(1, (e.clientY - drag.y) / 44));
+    knob.classList.add('held');
+    knob.style.setProperty('--pull', drag.d);
+  });
+  const letGo = () => {
+    if (!drag) return;
+    const pulled = drag.d > 0.6;
+    drag = null;
+    knob.classList.remove('held');
+    if (pulled) pull(); else knob.style.removeProperty('--pull');
+  };
+  lever.addEventListener('pointerup', letGo);
+  lever.addEventListener('pointercancel', letGo);
+  lever.onclick = () => pull();
+
+  async function pull() {
+    if (busy || phase !== 'proof') return;
+    const j = job(), me = run, go = () => me === run;
+    if (stuckLine()) {                                     // the jammed line has to change first
+      M.sounds.boing();
+      bump(lever); bump($('paper').querySelector('.stuck'));
+      knob.style.removeProperty('--pull');
+      say('stuck');
+      return;
+    }
+    busy = true;
+    pageLang = lang;
+    M.hush();
+    say('printing', true);
+    knob.style.setProperty('--pull', 1);
+    M.sounds.whoosh(); M.buzz(25);
+    $('machine').classList.remove('jammed');
+    $('machine').classList.add('running');
+    await wait(450);
+    for (let i = 0; i < j.lines.length; i++) {
+      if (!go()) return;
+      const l = j.lines[i], row = $('paper').children[i];
+      if (l.printed) continue;
+      roll(row);
+      M.sounds.tick();
+      await wait(620);
+      if (!go()) return;
+      if (!C.isRight(l)) {
+        l.jams++;
+        l.jamAns = answer(l);
+        $('machine').classList.remove('running');
+        $('machine').classList.add('jammed');
+        row.classList.add('stuck');
+        splash(row);
+        M.sounds.raspberry();
+        const { reveal } = await round.wrong(`${book.id}-${lang}-${i}`);   // never comes back with no hearts left: onOut starts a new page
+        if (!go()) return;
+        if (!reveal) {
+          busy = false;
+          knob.style.removeProperty('--pull');
+          drawPaper();
+          say('jam');
+          if (lang !== M.lang) switchLang();
+          return;
+        }
+        C.solve(l);
+        l.shown = true;
+        $('machine').classList.remove('jammed');
+        row.classList.remove('stuck');
+        row.querySelector('.pl-text').innerHTML = inked(C.printed(l));
+        row.classList.add('shown');
+        await new Promise((r) => { say('reveal', true); M.speak(t(TEXT.reveal), M.lang, { onend: r }); });
+        await wait(1500);
+        if (!go()) return;
+        $('machine').classList.add('running');
+      }
+      l.printed = true;
+      row.classList.add('printed');
+      row.querySelector('.pl-pen').textContent = '';
+      M.sounds.clink();
+      await wait(330);
+    }
+    if (!go()) return;
+    $('machine').classList.remove('running');
+    await wait(250);
+    if (go()) finish();
+  }
+  function roll(row) {
+    const bar = $('inkbar');
+    bar.style.setProperty('--y', `${row.offsetTop + row.offsetHeight / 2}px`);
+  }
+  function splash(row) {
+    if (M.calm) return;
+    const box = $('machine').getBoundingClientRect(), r = row.getBoundingClientRect();
+    [[8, -14, 46], [40, 16, 62], [70, -10, 40], [88, 20, 54]].forEach(([x, dy, size], i) => {
+      const s = document.createElement('span');
+      s.className = 'splat';
+      s.innerHTML = A.splat(SPLATS[(i + 1) % SPLATS.length]);
+      s.style.cssText = `left:${x}%;top:${r.top - box.top + r.height / 2 + dy}px;width:${size}px;animation-delay:${i * 60}ms`;
+      $('machine').appendChild(s);
+      setTimeout(() => s.remove(), 1900);
+    });
+  }
+
+  // ---------- The page comes alive ----------
+  let sheet = null;                                       // { book, lang, lines, guests, fresh, from: 'press' | 'shelf' }
+  function finish() {
+    const j = job(), stars = round.stars();
+    const caught = j.lines.some((l) => l.wasWrong && !l.jams);
+    const r = C.reward(saved(), book.id, lang, stars, caught);
+    M.store.set(BOOKS_KEY, r.next);
+    const guests = (r.next[book.id].v || 0) - (r.visitor != null ? 1 : 0);
+    openSheet({ book, lang, lines: j.lines.map(C.printed), guests, visitor: r.visitor, stars, caught, prize: r.gold ? 'gold' : r.fresh ? 'fresh' : r.visitor != null ? 'visitor' : 'again', gold: r.gold, from: 'press' });
+  }
+  async function openSheet(s) {
+    sheet = s;
+    run++;
+    const me = run, go = () => me === run;
+    busy = true;
+    phase = 'living';
+    M.hush();
+    const press = s.from === 'press';
+    $('living').className = `win living ${press ? 'from-press' : 'from-shelf'}`;
+    $('sheet').classList.toggle('gold', !press && !!(saved()[s.book.id] || {}).g);
+    $('sheet-title').textContent = s.book.title[s.lang];
+    $('tale').innerHTML = s.lines.map((x, i) => `<button class="tl" data-i="${i}">${inked(x)}</button>`).join('');
+    $('tale').querySelectorAll('.tl').forEach((b) => { b.onclick = () => tellOne(+b.dataset.i); });
+    $('sketch').innerHTML = press ? A.scene(s.book.id, { act: 1, still: true }) : '';
+    $('colour').innerHTML = A.scene(s.book.id, { act: 1, guests: s.guests });
+    $('colour').className = `pic-in colour${press ? '' : ' in'}`;
+    // the stars and the buttons keep their place from the start, so the page never jumps when they come
+    $('prize').hidden = !press;
+    $('win-stars').innerHTML = $('prize-text').textContent = '';
+    $('living-buttons').classList.add('later');
+    $('stamp').hidden = true;
+    $('go-home').hidden = !press;
+    $('again').textContent = press ? '🔁' : '↩️';
+    $('to-shelf').hidden = !press;
+    $('living').hidden = false;
+    $('living').scrollTop = 0;
+    if (press) {
+      M.sounds.whoosh();
+      await wait(1500);                                   // the paper rolls out of the press
+      if (!go()) return;
+      M.sounds.boing();
+      $('colour').classList.add('in');                    // one drop of ink, and the sketch fills with colour
+      await wait(1100);
+      if (!go()) return;
+    } else await wait(350);
+    await tell(go);
+    if (!go()) return;
+    if (press) await prizes(s, go);
+    if (!go()) return;
+    $('sketch').innerHTML = '';
+    $('living-buttons').classList.remove('later');
+    busy = false;
+    $('living-buttons').scrollIntoView({ block: 'nearest', behavior: M.calm ? 'auto' : 'smooth' });
+  }
+  const scene = () => $('colour').querySelector('.sc');
+  function act(n) {
+    const s = scene();
+    s.dataset.act = n;
+    [1, 2, 3, 4].forEach((k) => s.classList.toggle(`on${k}`, k <= n));
+    [...$('tale').children].forEach((b, i) => { b.classList.toggle('now', i === n - 1); b.classList.toggle('told', i < n); });
+  }
+  const read = (text, ms) => Promise.all([wait(ms), new Promise((r) => M.speak(text, sheet.lang, { onend: r }))]);
+  const NOISE = ['pop', 'boing', 'giggle', 'match'];
+  async function tell(go) {
+    for (let i = 0; i < sheet.lines.length; i++) {
+      act(i + 1);
+      M.sounds[NOISE[i]]();
+      await read(sheet.lines[i], 2100 + sheet.lines[i].length * 38);
+      if (!go()) return;
+      await wait(260);
+      if (!go()) return;
+    }
+    [...$('tale').children].forEach((b) => b.classList.remove('now'));
+  }
+  function tellOne(i) {
+    if (busy) return;
+    act(i + 1);
+    M.sounds.pop();
+    M.speak(sheet.lines[i], sheet.lang);
+  }
+  async function prizes(s, go) {
+    if (s.visitor != null) {
+      scene().querySelector('.guests').insertAdjacentHTML('beforeend', A.guest(s.book.id, s.visitor, true));
+      M.sounds.giggle();
+      await wait(1300);
+      if (!go()) return;
+    }
+    if (s.caught) {
+      $('stamp').innerHTML = `<b>🔎</b><span>${esc(M.t(TEXT.caught))}</span>`;
+      $('stamp').hidden = false;
+      M.sounds.clink(); M.buzz(20);
+      await wait(750);
+      if (!go()) return;
+    }
+    $('win-stars').innerHTML = M.starsHTML(s.stars);
+    $('prize-text').textContent = t(TEXT[s.prize]);
+    $('sheet').classList.toggle('gold', s.stars === 3);
+    M.confetti(['🖍️', '📖', '⭐']);
+    M.sounds.win();
+    M.speak(t(TEXT[s.prize]), M.lang);
+  }
+  // A tap on anything in the drawing makes it jump
+  $('pic').addEventListener('click', (e) => {
+    const g = e.target.closest('.colour .guest .gbob, .colour .m');
+    if (!g || e.target.closest('button')) return;
+    g.classList.remove('poked'); void g.getBoundingClientRect(); g.classList.add('poked');
+    setTimeout(() => g.classList.remove('poked'), 520);
+    M.sounds[M.pick(['boing', 'giggle', 'pop', 'sneeze'])]();
+  });
+  $('replay').onclick = async () => {
+    if (busy) return;
+    run++;
+    const me = run;
+    busy = true;
+    $('living-buttons').classList.add('later');
+    await tell(() => me === run);
+    if (me !== run) return;
+    busy = false;
+    $('living-buttons').classList.remove('later');
+  };
+  function closeSheet() { run++; busy = false; M.hush(); $('living').hidden = true; }
+  $('again').onclick = () => {
+    M.sounds.pop();
+    const from = sheet.from;
+    closeSheet();
+    if (from === 'press') newPage(); else openShelf();
+  };
+  $('to-shelf').onclick = () => { M.sounds.pop(); closeSheet(); goSetup(true); openShelf(); };
+
+  // ---------- The shelf ----------
+  function openShelf() {
+    phase = 'shelf';
+    drawShelf();
+    $('shelf').hidden = false;
+  }
+  function drawShelf() {
+    const s = saved();
+    $('shelf-title').textContent = t(TEXT.shelf);
+    $('books').innerHTML = BOOKS.map((b) => {
+      const o = s[b.id];
+      return `<button class="book${o ? '' : ' shut'}" data-id="${b.id}" aria-label="${o ? esc(t(b.title)) : '?'}">${cover(b, o)}`
+        + `<span class="crowd">${[0, 1, 2].map((i) => `<i class="${o && i < (o.v || 0) ? 'on' : ''}"></i>`).join('')}</span>${o && o.c ? '<span class="glass">🔎</span>' : ''}</button>`;
+    }).join('');
+    $('books').querySelectorAll('.book').forEach((el) => { el.onclick = () => {
+      const o = saved()[el.dataset.id];
+      if (!o) { bump(el); M.sounds.boing(); M.speak(t(TEXT.locked), M.lang); return; }
+      M.sounds.flip();
+      reread(BOOKS.find((b) => b.id === el.dataset.id), o);
+    }; });
+  }
+  // The page in today's language when she has printed it, or else in one she has; a book with several pages shows them in turn
+  const opened = {};
+  function reread(b, o) {
+    const l = o[M.lang] ? M.lang : M.LANGS.find((x) => o[x]);
+    const pages = C.pagesOf(b, l), have = Math.min(o[l], pages.length);
+    const n = (o[l] - 1 + (opened[b.id + l] || 0)) % have;      // the last one printed first
+    opened[b.id + l] = (opened[b.id + l] || 0) + 1;
+    $('shelf').hidden = true;
+    openSheet({ book: b, lang: l, lines: pages[n].map((x) => C.plain(x.text)), guests: o.v || 0, from: 'shelf' });
+  }
+  $('open-shelf').onclick = () => { M.sounds.pop(); openShelf(); };
+  $('close-shelf').onclick = () => { M.sounds.pop(); M.hush(); goSetup(true); };
+
+  function goSetup(quiet) {
+    run++;
+    busy = false;
+    $('living').hidden = $('shelf').hidden = true;
+    show('setup');
+    drawSetup();
+    say('intro', quiet);
+  }
+
+  // ---------- Languages: each language has its own page of the same book, so a switch never mixes them. Hearts are shared. ----------
+  function switchLang() {
+    lang = M.lang;
+    openStep();
+  }
+  function words() {
+    $('title').textContent = t(TEXT.title);
+    $('say').textContent = t(TEXT[sayKey]);
+    document.title = `${t(TEXT.title)} · Laboratorio Mellis`;
+    $('shelf-title').textContent = t(TEXT.shelf);
+    if (phase === 'setup') drawSetup();
+    if (phase === 'shelf') { drawSetup(); drawShelf(); }
+    if (phase === 'living' && sheet && $('prize-text').textContent) $('prize-text').textContent = t(TEXT[sheet.prize]);
+    if ((phase === 'work' || phase === 'proof') && !busy) switchLang();
+  }
+
+  M.mountControls($('controls'));
+  M.music.button($('music'));
+  M.music.play('workshop');
+  $('tinta').innerHTML = A.tinta();
+  M.onLang(words);
+  goSetup(true);
+  words();
+
+  // For the tests and a quick look, in the console: __press.play('cow') a page (add a number: printed that often before), .answer(true)
+  // fills the line on screen (false: wrongly), .solve() the whole page, .pull() the lever, .show('cow', 3) the living page with
+  // 3 gatecrashers, .unlock() every book, .speed(.2) quicker
+  window.__press = {
+    get state() { return { phase, busy, level, lang, book: book && book.id, hearts: round.hearts, at: book && jobs[lang] ? job().at : 0, sheet, lines: book && jobs[lang] ? job().lines : [] }; },
+    speed(f) { speed = f; },
+    play(id, times) { if (times != null) M.store.set(BOOKS_KEY, { ...saved(), [id]: { ...(saved()[id] || {}), [M.lang]: times } }); newPage(null, id); },
+    solve() { job().lines.forEach((l) => C.solve(l)); job().step = 'proof'; job().editing = false; openProof('proof', true); },
+    answer(right) { const l = line(); if (right) C.solve(l); else if (l.kind === 'c') l.ans = new Set([0, 1]); else if (l.kind === 'b') l.ans = [...l.ans.slice(0, l.fixed), ...l.order]; else l.ans = l.gaps.map((g) => g.opts.find((o) => o !== g.right)); drawBench(true); },
+    pull,
+    show(id, guests, page) { reread(BOOKS.find((b) => b.id === id), { [M.lang]: page || 1, v: guests || 0 }); },
+    unlock(n) { const s = {}; BOOKS.slice(0, n || 12).forEach((b, i) => { s[b.id] = { [M.lang]: 1 + (i % 4), v: i % 4, g: i % 2, c: i % 3 ? 0 : 1 }; }); M.store.set(BOOKS_KEY, s); goSetup(true); },
+  };
+})();
