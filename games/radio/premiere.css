@@ -73,9 +73,9 @@
 [data-step=check] .nav .go-btn { flex: 1; background: #9af0d9 !important; color: var(--on-light); }
 /* The example is the teacher: as big as fits on one line (--n letters of it). */
 .paper { container-type: inline-size; }
-.demo { font-size: min(var(--big, 3rem), calc(var(--fill, 168cqw) / var(--n))); line-height: 1.25; margin: 8px 0 20px; padding: 10px 0 22px; border-bottom: 2px dashed #8879a5; white-space: nowrap; }
+.demo { font-size: calc(min(var(--big, 3rem), var(--fill, 168cqw) / var(--n)) * var(--fit, 1)); line-height: 1.25; margin: 8px 0 20px; padding: 10px 0 22px; border-bottom: 2px dashed #8879a5; white-space: nowrap; }
 .demo mark { display: inline-block; background: #ffda4a; color: #572578; border-radius: 9px; animation: highlight 2.4s infinite; }
-.demo[data-demo="1"] { --fill: 152cqw; }
+.demo[data-demo="1"] { --fill: 144cqw; }
 .demo[data-demo="1"] mark { padding: 0 .14em; margin-inline: -.06em .13em; outline: 3px solid #e2590b; }
 .demo[data-demo="1"] mark:last-of-type { margin-inline: .16em 0; }
 .demo mark:last-of-type { animation-delay: 1.2s; }
@@ -188,7 +188,7 @@
 .walk::before { content:''; position:absolute; inset:4% auto 4% 0; width:.38em; margin-left:-.02em; border-radius:6px; background:#ffda4a; outline:2px solid #e2590b; translate:-50%; animation:gap 3s ease-in-out infinite; }
 @keyframes gap { 0%,32%,100% { left:0; opacity:1; } 34%,40%,91%,97% { opacity:0; } 42%,89% { left:100%; opacity:1; } }
 @keyframes walking { 0%,32%,100% { left:0; } 42%,89% { left:100%; } 37%,94% { transform: translateY(28%) rotate(-12deg); } }
-.demo[data-demo="0"] { padding-bottom:2.05em; }
+.demo[data-demo="0"] { --fill:154cqw; padding-bottom:2.05em; } /* room for the finger */
 .spacing { word-spacing:.05em; }
 .demo[data-demo="2"] div { margin-top:.5em; font-size:.8em; }
 

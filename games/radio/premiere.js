@@ -357,6 +357,15 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
     await record(at);
     busy = false;
   }
+  // --n counts letters; the letters of some phones are wider, so what still sticks out is measured and made smaller.
+  function fitDemo() {
+    const demo = panel.querySelector('.demo');
+    if (!demo) return;
+    demo.style.setProperty('--fit', 1);
+    for (let fit = .96; fit > .6 && demo.scrollWidth > demo.clientWidth; fit -= .04) demo.style.setProperty('--fit', fit);
+  }
+  addEventListener('resize', fitDemo);
+  document.fonts?.ready.then(fitDemo);
   function drawCheck() {
     const sample = M.t(demos[samples[Math.min(check, 2)]]);
     const words = sample.split(' ');
@@ -387,6 +396,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       <div class="ticks">${cuePics.map((icon, i) => `<button data-tick="${i}">${i + 1} ${icon}<i>✓</i></button>`).join('')}</div></div>
       <div class="nav" id="answers">${action('fine', t('Està bé', 'Está bien', 'It’s fine'))}
       ${action('fixed', t('He fet un canvi!', '¡He hecho un cambio!', 'I fixed something!'))}</div>`;
+    fitDemo();
     const buttons = panel.querySelectorAll('[data-tick]');
     function update() {
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', !!(ticks[check] & 1 << i)));

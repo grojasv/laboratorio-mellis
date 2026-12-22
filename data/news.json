@@ -1,5 +1,23 @@
 [
   {
+    "id": 58,
+    "version": "1.54.0",
+    "date": "2026-12-22",
+    "emoji": "🧵",
+    "type": "change",
+    "game": "reading",
+    "title": {
+      "ca": "El conte desendreçat",
+      "es": "El cuento desordenado",
+      "en": "The pages fell out"
+    },
+    "text": {
+      "ca": "El vent s'ha endut les pàgines! Arregla el llibre i mira com s'obre.",
+      "es": "¡El viento se ha llevado las páginas! Arregla el libro y mira cómo se abre.",
+      "en": "The wind blew the pages away! Fix the book and watch it pop up."
+    }
+  },
+  {
     "id": 57,
     "version": "1.53.0",
     "date": "2026-12-22",

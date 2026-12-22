@@ -4,6 +4,18 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.54.0] — 2026-12-22
+### Added
+- **Contes en veu alta**: *El conte desendreçat*. The wind blows the pages out of a book she has read; she puts four strips of her own branch in order, picks two missing linking words, reads the page again and closes the book. It opens as a pop-up theatre that moves with her own voice, with a hidden friend and a curtain call. Repaired books stand on the shelf bound in bronze, silver or gold.
+- Unit and browser tests for it. Service worker cache `laboratorio-mellis-1.54.0`.
+
+### Changed
+- Three detective questions per story, asked in turn. The Catalan of the stories follows the Balearic written standard, and "el papa" is now "el pare".
+
+### Fixed
+- **Contes en veu alta**: after a shown answer or no hearts left, the story asks a different question and never has to be read again.
+- **Ràdio Mellis**, on phones with wider letters: the example of the check cards always fits on its line, and a long Spanish line leaves room for the microphone.
+
 ## [1.53.0] — 2026-12-22
 ### Added
 - **Ràdio Mellis**: *La meva estrena*, where one or two authors turn their own handwritten story into a premiere. Pull the lever for who, where and what goes wrong, tell it aloud, write three sentences on paper and check them with four cards (spaces, capitals and full stops, meaning, one spelling pattern), with an optional robot reader and page photo. Then record it or read it live in a theatre where the hero moves with the recorded voice, with a poster and up to three encores. Unfinished stories are kept, and premieres have their own shelf, a place in the trophy room and in the backup.

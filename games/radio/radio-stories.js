@@ -83,7 +83,7 @@
         l('butler', 'Obrim la caixa i... Oh! Oh, no! Això no és un tron!', 'Abrimos la caja y... ¡Oh! ¡Oh, no! ¡Esto no es un trono!', "We open the box and... Oh! Oh no! That's not a throne!"),
         l('loo', 'Bon dia! Soc en Xof. On em pos?', '¡Buenos días! Soy Chof. ¿Dónde me pongo?', 'Good morning! I am Sir Flush. Where shall I sit?', 'tada'),
         l('parrot', 'Crrrac! Un vàter! Un vàter!', '¡Crrrac! ¡Un váter! ¡Un váter!', "Squawk! It's a loo! It's a loo!"),
-        l('butler', "Xxxt, Coco! Si la reina s'enfada, ens farà banyar els trenta moixos!", '¡Chsss, Coco! ¡Si la reina se enfada, tendremos que bañar a sus treinta gatos!', "Shhh, Coco! If the queen gets cross, we'll have to bath her thirty cats!"),
+        l('butler', "Xxxt, Coco! Si la reina s'enfada, ens farà banyar els trenta moixos!", '¡Chsss, Coco! ¡Si se enfada, tendremos que bañar a sus treinta gatos!', "Shhh, Coco! If the queen gets cross, we'll have to bath her thirty cats!"),
         l('queen', 'On són les meves ulleres? No hi veig gens. Quin tron més blanc!', '¿Dónde están mis gafas? No veo nada. ¡Qué trono más blanco!', "Where are my glasses? I can't see a thing. What a white throne!", 'door'),
         l('loo', 'Gràcies, majestat! És que em renten cada dissabte.', '¡Gracias, majestad! Es que me lavan todos los sábados.', 'Thank you, Your Majesty! They wash me every Saturday.'),
         l('parrot', 'Crrrac! És un vàter!', '¡Crrrac! ¡Es un váter!', "Squawk! It's a loo!"),
