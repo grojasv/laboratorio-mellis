@@ -658,7 +658,10 @@
     if (!candidates.length) candidates = allTargets;
     candidates = shuffle(candidates);
 
-    for (const target of candidates) {
+    // A few goes at each target; `last` takes any solvable deal.
+    const goes = [...candidates, ...candidates, ...candidates, ...candidates];
+    for (const [g, target] of goes.entries()) {
+      const last = g >= candidates.length * 3;
       const sol = target.buildSolution(pool, players);
       if (!sol || sol.length !== players) continue;
 
@@ -691,7 +694,8 @@
       const shuffledMarket = shuffle(market);
 
       const verified = findValidCombo(hands, shuffledMarket, target);
-      if (verified) {
+      // Every combination right = nothing to think about, and she could never miss: deal again.
+      if (verified && (last || !combosOf(hands).every((combo) => target.check(combo)))) {
         return {
           subDeck,
           target,

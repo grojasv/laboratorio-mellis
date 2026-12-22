@@ -99,6 +99,9 @@
       const covers = [...new Set(songs.map(s => s.cover))].filter(i => Number.isInteger(i) && i >= 0 && i < 12);
       return { name: L('Els nostres discos', 'Nuestros discos', 'Our records'), total: 12, items: repeat('💿', covers.length, 0) };
     },
+    radio() {
+      return { name: L('Les nostres estrenes', 'Nuestros estrenos', 'Our premieres'), total: 0, items: repeat('🎙️', S.get('mellis.radio.premieres', 0), 0) };
+    },
     crafts() {
       return { name: L('El suro de manualitats', 'El corcho de manualidades', 'The craft board'), total: 0, items: repeat('📌', S.get('mellis.crafts.board', []).length, 0) };
     },

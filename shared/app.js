@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.52.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.53.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -1036,10 +1036,10 @@
       : { ca: 'Aquest dispositiu encara no té res desat: es queda el de la còpia.', es: 'Este dispositivo aún no tiene nada guardado: se queda lo de la copia.', en: 'Nothing is saved on this device yet: the copy goes in as it is.' });
   }
 
-  // Ràdio Mellis keeps its last shows (MAX_SHOWS = 5 in games/radio/radio.js) in IndexedDB 'mellis-radio', store 'shows':
-  // { id, date, storyId, lang, readers, parts, takes: [Blob | null] }. A backup holds the newest shows whose recordings
+  // Ràdio Mellis keeps five plays and the premieres in IndexedDB 'mellis-radio', store 'shows':
+  // { id, date, storyId, lang, readers, parts, takes: [Blob | null], premiere?, cover?: Blob }. Audio and photos
   // add up to at most RADIO_MAX_BYTES (a few minutes of voice is a few MB; an older show past the limit stays out),
-  // the audio as base64. A restore puts them back in one transaction (all or nothing, so trying again is safe).
+  // both encoded as base64. Restore puts them back in one transaction.
   const RADIO_MAX_BYTES = 20 * 1024 * 1024;
   function radioDB() {
     return new Promise((res, rej) => {
@@ -1074,17 +1074,32 @@
     let bytes = 0;
     for (const sh of shows) {
       const takes = Array.isArray(sh.takes) ? sh.takes : [];
-      const size = takes.reduce((n, b) => n + (b instanceof Blob ? b.size : 0), 0);
+      const size = [...takes, sh.cover].reduce((n, b) => n + (b instanceof Blob ? b.size : 0), 0);
       if (bytes + size > RADIO_MAX_BYTES) continue;
       bytes += size;
-      radio.push({ ...sh, takes: await Promise.all(takes.map((b) => (b instanceof Blob ? blobToData(b) : null))) });
+      const item = { ...sh, takes: await Promise.all(takes.map((b) => (b instanceof Blob ? blobToData(b) : null))) };
+      if (sh.cover instanceof Blob) item.cover = await blobToData(sh.cover);
+      radio.push(item);
     }
     return { radio, left: shows.length - radio.length };
   }
-  async function restoreRadio(extra) {
+  // Both the preview and the restored trophy room count just the premieres that
+  // fit, or keep the current number when an older file leaves IndexedDB alone.
+  function radioCount(data, extra) {
     const list = extra && Array.isArray(extra.radio) ? extra.radio : null;
-    if (!list || !window.indexedDB) return; // an older copy (or one made where the recordings could not be read): they stay as they are
-    const shows = list.map((sh) => ({ ...sh, takes: (sh.takes || []).map((x) => (x && x.base64 != null ? dataToBlob(x) : null)) }));
+    const count = list && window.indexedDB ? list.filter(sh => sh.premiere).length : store.get('mellis.radio.premieres', 0);
+    if (count) data['radio.premieres'] = count;
+    else delete data['radio.premieres'];
+    return list;
+  }
+  async function restoreRadio(extra, file) {
+    const list = radioCount(file.data, extra);
+    if (!list || !window.indexedDB) return;
+    const shows = list.map((sh) => {
+      const item = { ...sh, takes: (sh.takes || []).map((x) => (x && x.base64 != null ? dataToBlob(x) : null)) };
+      if (sh.cover && sh.cover.base64 != null) item.cover = dataToBlob(sh.cover);
+      return item;
+    });
     const d = await radioDB();
     try {
       await new Promise((res, rej) => {
@@ -1100,6 +1115,7 @@
 
   // What a backup file holds, in the families' words, before they import it.
   function describeBackup(data, file) {
+    const shows = radioCount(data, file && file.extra);
     const played = Array.isArray(data.played) ? data.played.length : 0;
     let prizes = 0;
     const R = window.MELLIS_REWARDS;
@@ -1111,7 +1127,7 @@
     }
     const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
     if (R) out.push(t({ ca: `Premis a la sala de trofeus: ${prizes}`, es: `Premios en la sala de trofeos: ${prizes}`, en: `Prizes in the trophy room: ${prizes}` }));
-    const radio = file && file.extra && Array.isArray(file.extra.radio) ? file.extra.radio.length : null;
+    const radio = shows && shows.length;
     if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de la Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
     return out;
   }
