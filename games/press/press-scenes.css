@@ -323,6 +323,14 @@
 .sc .poked { animation: sc-poke .5s; }
 @keyframes sc-poke { 30% { scale: 1.12 .9; } 60% { scale: .94 1.1; } }
 
+/* A book she does not have: only its shape, and its eyes */
+.sc.dark { background: none; overflow: visible; }
+.sc.dark *, .sc.dark .m { animation: none; transition: none; }
+.sc.dark .ey { animation: sc-blink 4.3s infinite; }
+.sc.dark [fill]:not([fill="none"]) { fill: #2b2545; }
+.sc.dark [stroke]:not([stroke="none"]), .sc.dark { stroke: #2b2545; }
+.sc.dark [opacity] { opacity: 0; }
+.sc.dark .ey ellipse[fill="#fff"], .sc.dark .ey circle[fill="#fff"] { fill: #fff; }
 /* Covers and calm phones: the drawing just is where it should be */
 .sc.still *, .sc.still .m { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {

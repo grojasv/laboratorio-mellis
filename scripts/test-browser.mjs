@@ -1444,6 +1444,19 @@ await test('press: the proof never says what is wrong; the press jams at the fir
   assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
 });
+for (const [width, height] of [[360, 640], [640, 360], [844, 390]]) {
+  await test('press: a closed book shows who is inside, all in shadow, with a "?"; the start and the shelf do not scroll', { width, height, motion: 'reduce' }, async (page) => {
+    await press(page, null);
+    const still = (where) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight).then((n) => assert.ok(n <= 0, `${where} scrolls by ${n} px`));
+    await still('the start');
+    await page.locator('#open-shelf').click();
+    const shut = await page.evaluate(() => [...document.querySelectorAll('#books .book.shut .cover')].map((c) => [!!c.querySelector('svg'), c.querySelector('i').textContent, c.querySelector('svg').outerHTML]));
+    assert.equal(shut.length, 12);
+    assert.ok(shut.every(([svg, mark]) => svg && mark === '?'), 'a shadow and a "?" on each');
+    assert.equal(new Set(shut.map((x) => x[2])).size, 12, 'twelve different shadows');
+    await still('the shelf');
+  });
+}
 for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160, 'ca'], [360, 640, 100, 'ca'], [640, 360, 100, 'en']]) {
   await test('press: on the bench nothing moves while she works, the joined line stays in one row, and the drawing is the same right or wrong', { width, height, text, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
     await press(page, null);

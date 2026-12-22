@@ -316,6 +316,27 @@
       + SCENES[id]() + `<g class="guests">${Array.from({ length: o.guests || 0 }, (_, i) => guest(id, i, false)).join('')}</g></svg>`;
   }
 
+  // ---------- Who is in a book she does not have yet: its character in the dark, with its eyes wide open ----------
+  // [the part of the drawing, its moment, the frame round it]
+  const WHO = { dog: ['.dog', 4, '88 40 128 164'], cow: ['.cow', 1, '20 66 128 142'], ghost: ['.ghost', 1, '0 80 120 128'], penguin: ['.peng', 1, '20 84 108 116'], snail: ['.snail', 2, '-6 76 208 128'],
+    dragon: ['.dragon', 1, '-14 22 178 184'], robot: ['.robot', 1, '2 16 156 190'], mouse: ['.jumper', 1, '2 54 112 100'], giraffe: ['.giraffe', 4, '10 -6 158 210'], pirate: ['.pirate', 1, '0 36 160 172'],
+    croc: ['.croc', 3, '-12 10 232 196'], gorilla: ['.gor', 1, '78 28 164 182'] };
+  // Who jumps in the finished drawing to be tapped
+  const STAR = { dog: '.doghead', cow: '.cow', ghost: '.pink', penguin: '.b3', snail: '.snailin', dragon: '.drhead', robot: '.rohead', mouse: '.lander', giraffe: '.granny', pirate: '.cheesebob', croc: '.henbob', gorilla: '.fluff' };
+  const shadows = {};
+  function shadow(id) {
+    if (shadows[id]) return shadows[id];
+    const [sel, act, box] = WHO[id], d = document.createElement('div');
+    d.innerHTML = scene(id, { act });
+    const svg = d.firstChild, who = svg.querySelector(sel);
+    svg.innerHTML = '';
+    svg.appendChild(who);
+    svg.setAttribute('viewBox', box);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.classList.add('dark');
+    return (shadows[id] = svg.outerHTML);
+  }
+
   // ---------- Tinta: an octopus of ink, a printer's cap, every arm dipped in its own colour ----------
   function tinta(pose) {
     const arm = (d, tip, x, y, cls) => `<g class="t-arm ${cls || ''}"><path d="${d}" fill="none" stroke="${I}" stroke-width="17"/><path d="${d}" fill="none" stroke="#4b4fb8" stroke-width="11"/><circle cx="${x}" cy="${y}" r="8.5" fill="${tip}" stroke="${I}" stroke-width="3"/></g>`;

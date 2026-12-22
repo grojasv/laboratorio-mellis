@@ -92,7 +92,7 @@
   }
 
   // ---------- The start: three shelves of four books ----------
-  const cover = (b, s) => `<span class="cover${s ? '' : ' closed'}${s && s.g ? ' gold' : ''}" style="--c:${b.color}">${s ? A.scene(b.id, { act: 4, still: true, guests: s.v || 0 }) : '<i>?</i>'}</span>`;
+  const cover = (b, s) => `<span class="cover${s ? '' : ' closed'}${s && s.g ? ' gold' : ''}" style="--c:${b.color}">${s ? A.scene(b.id, { act: 4, still: true, guests: s.v || 0 }) : `${A.shadow(b.id)}<i>?</i>`}</span>`;
   function drawSetup() {
     const s = saved(), have = BOOKS.filter((b) => s[b.id]).length;
     $('levels').innerHTML = [1, 2, 3].map((n) => `<button class="lvl lvl${n}" data-level="${n}"><span class="lvl-name">${'✏️'.repeat(n)} ${esc(t(LABEL.levels[n - 1]))}</span>`
