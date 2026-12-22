@@ -59,7 +59,7 @@
           line('cg', 'La vaca va [b/v]ruta.'),
           line('gc', 'Es ba[ny/ni]a amb sa[b/v]ó.'),
           line('bg', "L'escuma a[rr/r]iba fins [al/a el] sostre.", "*l'escuma|arriba|fins|al|sostre", ["l'escuma fins al sostre arriba"]),
-          line('cg', '[V/B]ola dins una bo[mb/nb]olla.'),
+          line('cg', 'Vola di[ns/nts] una bo[mb/nb]olla.'),
         ],
       ],
       es: [
@@ -80,12 +80,12 @@
         [
           line('cg', 'El fantasma [v/b]a [b/v]rut.'),
           line('bc', 'Es fica dins la rentadora.', '*es|fica|dins|la|rentadora'),
-          line('gb', '[G/J]ira amb un cal[c/s]etí vermell.', '*gira|amb|un|calcetí|vermell', ['gira amb un vermell calcetí']),
+          line('gb', '[G/J]ira amb un mi[tj/tg]ó vermell.', '*gira|amb|un|mitjó|vermell', ['gira amb un vermell mitjó']),
           line('cg', 'Ara [és/es] de color [r/rr]osa!'),
         ], [
           line('cg', '[Qu/C]in fantasma tan [b/v]rut!'),
           line('gc', "Se['n/ en] va a fer bu[g/gu]ada."),
-          line('cg', 'El cal[c/s]etí deste[ny/ni]eix.'),
+          line('cg', 'El mi[tj/tg]ó deste[ny/ni]eix.'),
           line('bg', 'Ja [és/es] rosa de cap a peus!', '*ja|és|rosa|de cap|a peus', ['ja és de cap a peus rosa']),
         ],
       ],

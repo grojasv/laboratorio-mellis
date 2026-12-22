@@ -13,7 +13,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
   const beats = [L('Inici', 'Inicio', 'Beginning'), L('Problema', 'Problema', 'Problem'), L('Final', 'Final', 'Ending')];
   const questions = [
     L('Qui és? On és?', '¿Quién es? ¿Dónde está?', 'Who is it? Where are they?'),
-    L('Què va malament?', '¿Qué sale mal?', 'What goes wrong?'),
+    L('Què surt malament?', '¿Qué sale mal?', 'What goes wrong?'),
     L('Com ho arregla?', '¿Cómo lo arregla?', 'How do they fix it?'),
   ];
   const cues = [

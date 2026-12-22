@@ -479,7 +479,7 @@
       );
       if (isExp) {
         list.push(
-          roleTarget('nat-sea-mammal', '🐋', L('Un mamífer del mar i dos peixos!', '¡1 mamífero marino + 2 peces!', '1 sea mammal + 2 fish!'), [
+          roleTarget('nat-sea-mammal', '🐋', L('Un mamífer de mar i dos peixos!', '¡1 mamífero marino + 2 peces!', '1 sea mammal + 2 fish!'), [
             (c) => c.domain === 'animal' && c.group === 'mammal' && c.habitat === 'water',
             (c) => c.domain === 'animal' && c.group === 'fish',
             (c) => c.domain === 'animal' && c.group === 'fish',

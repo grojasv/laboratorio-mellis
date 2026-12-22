@@ -70,7 +70,7 @@
       line = [who[player(turn)], how[turn], line].join(' ');
     }
     if (screen === 'pass') line = who[turn] + ' ' +
-      L('Agafa el mòbil. Ratolí, fluix. Dinosaure, fort. Gel, tothom quiet!', 'Coge el móvil. Ratón, suave. Dinosaurio, fuerte. Hielo, todos quietos!', 'Take the phone. Mouse means soft. Dinosaur means loud. Ice means freeze!');
+      L('Agafa el mòbil. Ratolí, fluix. Dinosaure, fort. Gel, tothom quiet!', 'Coge el móvil. Ratón, suave. Dinosaurio, fuerte. Hielo, ¡todos quietos!', 'Take the phone. Mouse means soft. Dinosaur means loud. Ice means freeze!');
     if (screen === 'home' && !name(0) && !name(1)) line += ' ' +
       L('Triau els colors i feis una orquestra!', '¡Elegid los colores y montad una orquesta!', 'Pick your colours and start a band!');
     if (screen === 'play') line += ' ' +

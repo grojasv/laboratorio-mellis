@@ -1069,10 +1069,10 @@ await test('potions: a wrong answer breaks a heart, the 2nd miss shows the answe
   assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
 });
 
-// ---------- Què tinc al cap?: the family judges (the Mellis rule's exception 9) ----------
+// ---------- Què tenc al cap?: the family judges (the Mellis rule's exception 9) ----------
 // Every screen of a round at the floor, upright (the turn turns itself sideways) and sideways, with bigger text and dark.
 for (const [width, height, text, dark] of [[360, 640, 100, false], [390, 844, 100, true], [640, 360, 100, false], [844, 390, 100, true], [360, 640, 130, false], [390, 844, 160, false]]) {
-  await test('hat: a round of Què tinc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the family total gives the stars and a hat)', { width, height, text, dark }, async (page) => {
+  await test('hat: a round of Què tenc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the family total gives the stars and a hat)', { width, height, text, dark }, async (page) => {
     const upright = height > width, oneScreen = upright && text === 100;
     const state = () => page.evaluate(() => { const s = window.__hat(); return { screen: s.screen, turn: s.turn, total: s.total, playing: s.playing, out: s.out, hearts: s.hearts, got: s.got.length, card: s.current && s.current.k, won: s.won }; });
     await page.goto(`${URL_}games/hat/index.html`);
@@ -1893,7 +1893,7 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   assert.equal((await savedBooks(page)).alien.fixed.stars, 1, 'hearts left = stars');
   for (let i = 0; i < 4; i++) { await page.locator('#pop-next').click(); await page.waitForTimeout(40); }
   await page.locator('#rwin:not([hidden])').waitFor();
-  assert.equal(await page.locator('#rwin-text').innerText(), 'Llibre restaurat!');
+  assert.equal(await page.locator('#rwin-text').innerText(), 'Llibre arreglat!');
   await page.locator('#rwin-shelf').click();
   await page.locator('#books .book.restored.r1[data-id="alien"]').waitFor();
 });

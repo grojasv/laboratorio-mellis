@@ -56,7 +56,7 @@
     'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Caught thieves' },
     'one player': { ca: 'Una jugadora', es: 'Una jugadora', en: 'One player' },
     'two players': { ca: 'Dues jugadores', es: 'Dos jugadoras', en: 'Two players' },
-    'hold to record': { ca: 'Mantén premut per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
+    'hold to record': { ca: 'Mantén pitjat per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
   };
   function a11y() {
     document.querySelectorAll('[aria-label]').forEach((el) => {
@@ -765,7 +765,7 @@
   }
 
   // round = M.round({ heartsEl, onOut }) ... round.start(), round.wrong(key), round.stars()
-  // quick: true is for a timed turn the family judges (Què tinc al cap?): the heart breaks with its sound and wrong() resolves
+  // quick: true is for a timed turn the family judges (Què tenc al cap?): the heart breaks with its sound and wrong() resolves
   // at once with { reveal: false, out } (out = no hearts left). No pause, no voice, no reveal and no "no hearts" layer: the
   // clock is running and the game ends the turn itself.
   function round(opts) {

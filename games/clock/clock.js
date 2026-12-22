@@ -114,7 +114,7 @@
   // hours: the 24 h hours they come for (so the window shows their sky).
   const CUSTOMERS = [
     { e: '🐻', hours: [7, 8, 9, 10], say: { ca: "Desperta'm a {t}, que vull berenar de mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' } },
-    { e: '🐓', hours: [5, 6, 7], say: { ca: 'He de cantar a {t}! Quiquiriquí!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
+    { e: '🐓', hours: [5, 6, 7], say: { ca: 'He de cantar a {t}! Quiquiriquic!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
     { e: '🧛', hours: [20, 21, 22, 23], say: { ca: "Desperta'm a {t}, que jo de dia dorm!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' } },
     { e: '👸', hours: [18, 19, 20], say: { ca: 'El ball comença a {t}. No vull fer tard!', es: 'El baile empieza a {t}. ¡No quiero llegar tarde!', en: "The ball starts at {t}. I can't be late!" } },
     { e: '🦖', hours: [15, 16, 17], say: { ca: 'Tenc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' } },
@@ -178,7 +178,7 @@
   const CUCKOOS = [
     { id: 'classic', c: '#a0522d', name: { ca: 'Cucut clàssic', es: 'Cuco clásico', en: 'Classic cuckoo' }, call: { ca: 'Cucut!', es: '¡Cucú!', en: 'Cuckoo!' } },
     { id: 'sneezy', c: '#7fb069', acc: '💦', ax: 88, ay: 30, as: 18, fx: 'sneeze', name: { ca: 'Cucut esternudador', es: 'Cuco estornudador', en: 'Sneezy cuckoo' }, call: { ca: 'Cu-cu… ATXIM!', es: 'Cu-cu… ¡ACHÍS!', en: 'Cuck… ACHOO!' } },
-    { id: 'sleepy', c: '#8e9aaf', acc: '💤', ax: 82, ay: 12, as: 20, fx: 'yawn', name: { ca: 'Cucut dormilega', es: 'Cuco dormilón', en: 'Sleepy cuckoo' }, call: { ca: 'Cu… cut… zzz', es: 'Cu… cú… zzz', en: 'Cuck… oo… zzz' } },
+    { id: 'sleepy', c: '#8e9aaf', acc: '💤', ax: 82, ay: 12, as: 20, fx: 'yawn', name: { ca: 'Cucut dormilega', es: 'Cuco dormilón', en: 'Sleepy cuckoo' }, call: { ca: 'Cu… cut… rooonc…', es: 'Cu… cú… zzz', en: 'Cuck… oo… zzz' } },
     { id: 'opera', c: '#e56b6f', acc: '🎤', ax: 86, ay: 46, as: 20, fx: 'opera', name: { ca: 'Cucut cantant', es: 'Cuco cantante', en: 'Opera cuckoo' }, call: { ca: 'Cuuuuu-cuuuuut!', es: '¡Cuuuuu-cúúúú!', en: 'Cuuuuck-ooooo!' } },
     { id: 'pirate', c: '#5c4d7d', acc: '🏴‍☠️', ax: 50, ay: 14, as: 22, name: { ca: 'Cucut pirata', es: 'Cuco pirata', en: 'Pirate cuckoo' }, call: { ca: 'Cucut, arr!', es: '¡Cucú, arr!', en: 'Cuckoo, arr!' } },
     { id: 'king', c: '#ff9f1c', acc: '👑', ax: 50, ay: 16, as: 24, name: { ca: 'Cucut rei', es: 'Cuco rey', en: 'King cuckoo' }, call: { ca: 'Cucut reial!', es: '¡Cucú real!', en: 'Royal cuckoo!' } },

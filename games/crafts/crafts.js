@@ -24,7 +24,7 @@
     noRoom: L("No hi cap la foto: l'hem penjada amb un dibuix.", 'No cabe la foto: la hemos colgado con un dibujo.', "The photo didn't fit: we pinned a drawing instead."),
   };
   const SAY = {
-    hello: L('Hola! Soc la Tisoreta. Què feim avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
+    hello: L('Hola! Soc na Tisoreta. Què feim avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
     ready: L('Primer, prepara-ho tot a la taula!', '¡Primero, prepáralo todo en la mesa!', 'First, get everything ready on the table!'),
     cheers: [
       L('Snip-snap, perfecte!', '¡Snip-snap, perfecto!', 'Snip-snap, perfect!'),

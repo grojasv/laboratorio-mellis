@@ -42,7 +42,7 @@
         e1: {
           scene: '🐌🔥🍞', end: true,
           text: L(
-            "Un cargol li va explicar l'acudit més ximple del món. En Drac va riure i riure fins que... FUUUM! Va sortir foc de veritat! Ara en Drac fa torrades per a tot el poble.",
+            "Un caragol li va explicar l'acudit més ximple del món. En Drac va riure i riure fins que... FUUUM! Va sortir foc de veritat! Ara en Drac fa torrades per a tot el poble.",
             'Un caracol le contó el chiste más tonto del mundo. Drac se rio y se rio hasta que... ¡FUUUM! ¡Salió fuego de verdad! Ahora Drac hace tostadas para todo el pueblo.',
             'A snail told Drac the silliest joke in the world. Drac laughed and laughed until... WHOOOSH! Real fire came out! Now Drac makes toast for the whole village.'),
         },
@@ -67,7 +67,7 @@
         { q: L('De quin color era en Drac?', '¿De qué color era Drac?', 'What colour was Drac?'),
           options: [L('Verd', 'Verde', 'Green'), L('Groc', 'Amarillo', 'Yellow'), L('Lila', 'Morado', 'Purple')] },
         { q: L('Qui reia quan en Drac feia un rot?', '¿Quién se reía cuando Drac eructaba?', 'Who laughed when Drac burped?'),
-          options: [L('Els altres dracs', 'Los otros dragones', 'The other dragons'), L('La seva àvia', 'Su abuela', 'His grandma'), L('Uns ocells', 'Unos pájaros', 'Some birds')] },
+          options: [L('Els altres dracs', 'Los otros dragones', 'The other dragons'), L('La seva padrina', 'Su abuela', 'His grandma'), L('Uns ocells', 'Unos pájaros', 'Some birds')] },
       ],
     },
 
@@ -78,7 +78,7 @@
         start: {
           scene: '👴🧦❓',
           text: L(
-            "Cada matí, l'avi Pep té dos mitjons. Però avui només en té un! —On és l'altre mitjó? —crida. La moixa Mixa es posa el capell de detectiva.",
+            "Cada matí, el padrí Pep té dos mitjons. Però avui només en té un! —On és l'altre mitjó? —crida. La moixa Mixa es posa el capell de detectiva.",
             'Cada mañana, el abuelo Pep tiene dos calcetines. ¡Pero hoy solo tiene uno! —¿Dónde está mi otro calcetín? —grita. La gata Mixa se pone su sombrero de detective.',
             "Every morning, Grandpa Pep has two socks. But today he only has one! 'Where is my other sock?' he shouts. Mixa the cat puts on her detective hat."),
           choices: [
@@ -89,7 +89,7 @@
         a: {
           scene: '🛏️🐭🧦',
           text: L(
-            'Sota el llit hi ha molta pols... i un ratolí! El ratolí porta un capell vermell i llarg. Un moment. Això no és un capell. És el mitjó!',
+            'Sota el llit hi ha molta pols... i un ratolí! El ratolí du un capell vermell i llarg. Un moment. Això no és un capell. És el mitjó!',
             'Debajo de la cama hay mucho polvo... ¡y un ratón! El ratón lleva un gorro rojo y largo. Un momento. Eso no es un gorro. ¡Es el calcetín!',
             "Under the bed there is a lot of dust... and a mouse! The mouse is wearing a long red hat. Wait a minute. That's not a hat. That's the sock!"),
           choices: 'end',
@@ -97,7 +97,7 @@
         b: {
           scene: '🧺🐶💤',
           text: L(
-            'Al cistell hi ha samarretes i tovalloles. Alguna cosa es mou! A dins hi ha un gosset adormit. Fa servir el mitjó de coixí.',
+            'Al cistell hi ha samarretes i tovalloles. Alguna cosa es mou! A dins hi ha un canet adormit. Empra el mitjó de coixí.',
             'En el cesto hay camisetas y toallas. ¡Algo se mueve! Dentro hay un perrito dormido. Usa el calcetín como almohada.',
             'In the basket there are shirts and towels. Something is moving! A sleepy puppy is inside. He is using the sock as a pillow.'),
           choices: 'end',
@@ -105,14 +105,14 @@
         e1: {
           scene: '🍪🧦😋', end: true,
           text: L(
-            "La Mixa ofereix una galeta. El petit lladre somriu i torna el mitjó. L'avi Pep està molt content. Però el mitjó està ple de molles! Cruix, cruix, cruix.",
+            'Na Mixa ofereix una galeta. El petit lladre somriu i torna el mitjó. El padrí Pep està molt content. Però el mitjó està ple de molles! Cruix, cruix, cruix.',
             'Mixa ofrece una galleta. El pequeño ladrón sonríe y devuelve el calcetín. El abuelo Pep está muy contento. ¡Pero el calcetín está lleno de migas! Cronch, cronch, cronch.',
             'Mixa offers a cookie. The little thief smiles and gives back the sock. Grandpa Pep is very happy. But the sock is full of crumbs! Crunch, crunch, crunch.'),
         },
         e2: {
           scene: '🐱🎤🙉', end: true,
           text: L(
-            "La Mixa canta una cançó molt forta. MEEEUUU! El petit lladre es tapa les orelles i deixa anar el mitjó. L'avi Pep se'l posa. Cas resolt, detectiva Mixa!",
+            "Na Mixa canta una cançó molt forta. MEEEUUU! El petit lladre es tapa les orelles i amolla el mitjó. El padrí Pep se'l posa. Cas resolt, detectiva Mixa!",
             'Mixa canta una canción muy fuerte. ¡MIAAAUUU! El pequeño ladrón se tapa las orejas y suelta el calcetín. El abuelo Pep se lo pone. ¡Caso resuelto, detective Mixa!',
             'Mixa sings a very loud song. MEEEOOOW! The little thief covers its ears and drops the sock. Grandpa Pep puts it on. Case solved, Detective Mixa!'),
         },
@@ -125,11 +125,11 @@
       },
       // one of these at the end of each reading, in turn: all about the start of the story
       questions: [
-        { q: L("Què havia perdut l'avi Pep?", '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
+        { q: L('Què havia perdut el padrí Pep?', '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
           options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A cookie')] },
         { q: L('Qui es posa el capell de detectiva?', '¿Quién se pone el sombrero de detective?', 'Who puts on the detective hat?'),
-          options: [L('La moixa Mixa', 'La gata Mixa', 'Mixa the cat'), L("L'avi Pep", 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
-        { q: L("Quants mitjons té l'avi Pep cada matí?", '¿Cuántos calcetines tiene el abuelo Pep cada mañana?', 'How many socks does Grandpa Pep have every morning?'),
+          options: [L('La moixa Mixa', 'La gata Mixa', 'Mixa the cat'), L('El padrí Pep', 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
+        { q: L('Quants mitjons té el padrí Pep cada matí?', '¿Cuántos calcetines tiene el abuelo Pep cada mañana?', 'How many socks does Grandpa Pep have every morning?'),
           options: [L('Dos', 'Dos', 'Two'), L('Tres', 'Tres', 'Three'), L('Cap', 'Ninguno', 'None')] },
       ],
     },
@@ -141,7 +141,7 @@
         start: {
           scene: '🍕🛸👽',
           text: L(
-            'Una nit, una pizza voladora va aterrar al jardí. A sobre de la pizza hi havia un extraterrestre petitó. Tenia tres ulls i molta gana. —Teniu formatge? —va preguntar.',
+            'Una nit, una pizza voladora va aterrar al jardí. Damunt la pizza hi havia un extraterrestre petitó. Tenia tres ulls i molta gana. —Teniu formatge? —va preguntar.',
             'Una noche, una pizza voladora aterrizó en el jardín. Encima de la pizza había un extraterrestre pequeñito. Tenía tres ojos y mucha hambre. —¿Tenéis queso? —preguntó.',
             "One night, a flying pizza landed in the garden. On top of the pizza there was a tiny alien. He had three eyes and he was very hungry. 'Do you have any cheese?' he asked."),
           choices: [
@@ -160,7 +160,7 @@
         b: {
           scene: '🍦👽🥶',
           text: L(
-            "L'extraterrestre no havia vist mai un gelat. El va llepar i els tres ulls se li van tornar rosa. —Brrr, que fred! —va dir, i va començar a tremolar i a riure.",
+            "L'extraterrestre no havia vist mai cap gelat. El va llepar i els tres ulls se li varen tornar rosa. —Ui, que fred! —va dir, i va començar a tremolar i a riure.",
             'El extraterrestre nunca había visto un helado. Lo lamió y sus tres ojos se volvieron rosas. —¡Brrr, qué frío! —dijo, y empezó a temblar y a reírse.',
             "The alien had never seen ice cream. He licked it and his three eyes turned pink. 'Brrr, it's cold!' he said, and he started to shiver and giggle."),
           choices: 'end',
@@ -168,7 +168,7 @@
         e1: {
           scene: '🚀✨🌙', end: true,
           text: L(
-            "Tots junts van empènyer la nau pizza. Un, dos i tres! La pizza va volar fins a les estrelles. Ara, cada nit, l'extraterrestre els saluda des de la lluna.",
+            "Tots plegats varen empènyer la nau pizza. Un, dos i tres! La pizza va volar fins a les estrelles. Ara, cada nit, l'extraterrestre els saluda des de la lluna.",
             'Todos juntos empujaron la nave pizza. ¡Una, dos y tres! La pizza voló hasta las estrellas. Ahora, cada noche, el extraterrestre los saluda desde la luna.',
             'Everybody pushed the pizza ship together. One, two, three! The pizza flew up into the stars. Now, every night, the alien waves at them from the moon.'),
         },
@@ -199,23 +199,23 @@
 
     {
       id: 'umbrella', level: 'short', icon: '☂️', color: '#3a86ff',
-      title: L("El paraigua de l'àvia", 'El paraguas de la abuela', "Grandma's Umbrella"),
+      title: L('El paraigua de la padrina', 'El paraguas de la abuela', "Grandma's Umbrella"),
       nodes: {
         start: {
           scene: '👵☂️🌧️',
           text: L(
-            "L'àvia Rosa té un paraigua lila. Quan plou, l'obre... i vola! Avui plou molt. —Veniu amb mi! —diu l'àvia.",
+            "La padrina Rosa té un paraigua lila. Quan plou, l'obre... i vola! Avui plou molt. —Veniu amb mi! —diu la padrina.",
             'La abuela Rosa tiene un paraguas morado. Cuando llueve, lo abre... ¡y vuela! Hoy llueve mucho. —¡Venid conmigo! —dice la abuela.',
             "Grandma Rosa has a purple umbrella. When it rains, she opens it... and she flies! Today it is raining a lot. 'Come with me!' says Grandma."),
           choices: [
             C('⛰️', 'a', 'Volar a les muntanyes', 'Volar a las montañas', 'Fly to the mountains'),
-            C('🌊', 'b', 'Volar al mar', 'Volar al mar', 'Fly to the sea'),
+            C('🌊', 'b', 'Volar a la mar', 'Volar al mar', 'Fly to the sea'),
           ],
         },
         a: {
           scene: '⛰️🐐☂️',
           text: L(
-            "Volen per sobre de les muntanyes. Les cabres miren amunt i diuen: —Beeee! Una cabra salta molt alt i s'agafa a la sabata de l'àvia. Ara són tres viatgers!",
+            "Volen per damunt les muntanyes. Les cabres miren amunt i diuen: —Beeee! Una cabra salta molt alt i s'agafa a la sabata de la padrina. Ara són tres viatgers!",
             'Vuelan por encima de las montañas. Las cabras miran hacia arriba y dicen: —¡Beeee! Una cabra salta muy alto y se agarra al zapato de la abuela. ¡Ahora son tres viajeros!',
             "They fly over the mountains. The goats look up and say 'Maaa!'. One goat jumps very high and grabs Grandma's shoe. Now there are three travellers!"),
           choices: 'end',
@@ -223,7 +223,7 @@
         b: {
           scene: '🌊🐋💦',
           text: L(
-            "Volen per sobre del mar. Una balena salta fora de l'aigua. XAPLAF! Tothom queda xop, però l'àvia riu. —Per això serveixen els paraigües!",
+            "Volen per damunt la mar. Una balena salta fora de l'aigua. XAPLAF! Tothom queda xop, però la padrina riu. —Per això serveixen els paraigües!",
             'Vuelan por encima del mar. Una ballena salta fuera del agua. ¡PLAF! Todos quedan empapados, pero la abuela se ríe. —¡Para eso sirven los paraguas!',
             "They fly over the sea. A whale jumps out of the water. SPLASH! Everybody is soaking wet, but Grandma laughs. 'That's what umbrellas are for!'"),
           choices: 'end',
@@ -231,14 +231,14 @@
         e1: {
           scene: '☀️🏡☕', end: true,
           text: L(
-            "Para de ploure i surt el sol. El paraigua es tanca a poc a poc i aterren suaument al jardí. L'àvia fa xocolata calenta per a tothom.",
+            'Para de ploure i surt el sol. El paraigua es tanca a poc a poc i aterren suaument al jardí. La padrina fa xocolata calenta per a tothom.',
             'Deja de llover y sale el sol. El paraguas se cierra poco a poco y aterrizan suavemente en el jardín. La abuela hace chocolate caliente para todos.',
             'The rain stops and the sun comes out. The umbrella closes slowly, and they land softly in the garden. Grandma makes hot chocolate for everyone.'),
         },
         e2: {
           scene: '🌈👵💚', end: true,
           text: L(
-            "Apareix un arc de Sant Martí enorme. Hi baixen com si fos un tobogan. IUUUHUUU! Aterren al jardí amb els cabells de colors. Ara l'àvia té els cabells verds!",
+            'Apareix un arc de Sant Martí enorme. Hi baixen com si fos un tobogan. IUUUHUUU! Aterren al jardí amb els cabells de colors. Ara la padrina té els cabells verds!',
             'Aparece un arcoíris enorme. Bajan por él como si fuera un tobogán. ¡IUUUJUUU! Aterrizan en el jardín con el pelo de colores. ¡Ahora la abuela tiene el pelo verde!',
             "A huge rainbow appears. They slide down it like a slide. WHEEEE! They land in the garden with colourful hair. Now Grandma's hair is green!"),
         },
@@ -251,11 +251,11 @@
       },
       // one of these at the end of each reading, in turn: all about the start of the story
       questions: [
-        { q: L("De quin color és el paraigua de l'àvia?", '¿De qué color es el paraguas de la abuela?', "What colour is Grandma's umbrella?"),
+        { q: L('De quin color és el paraigua de la padrina?', '¿De qué color es el paraguas de la abuela?', "What colour is Grandma's umbrella?"),
           options: [L('Lila', 'Morado', 'Purple'), L('Groc', 'Amarillo', 'Yellow'), L('Vermell', 'Rojo', 'Red')] },
         { q: L('Quan vola el paraigua?', '¿Cuándo vuela el paraguas?', 'When does the umbrella fly?'),
           options: [L('Quan plou', 'Cuando llueve', 'When it rains'), L('Quan neva', 'Cuando nieva', 'When it snows'), L('Quan fa sol', 'Cuando hace sol', 'When it is sunny')] },
-        { q: L("Com es diu l'àvia?", '¿Cómo se llama la abuela?', "What is Grandma's name?"),
+        { q: L('Com es diu la padrina?', '¿Cómo se llama la abuela?', "What is Grandma's name?"),
           options: [L('Rosa', 'Rosa', 'Rosa'), L('Carme', 'Carmen', 'Carmen'), L('Maria', 'María', 'Maria')] },
       ],
     },
@@ -268,7 +268,7 @@
         start: {
           scene: '🏠🌙🔦',
           text: L(
-            'A casa de les Mellis passava una cosa molt estranya. Cada nit, a les dotze en punt, algú deia «Hola!» des de la cuina. Una nit, les bessones es van llevar sense fer soroll, amb les llanternes i la lupa.',
+            'A casa de les Mellis passava una cosa molt estranya. Cada nit, a les dotze en punt, algú deia «Hola!» des de la cuina. Una nit, les bessones es varen llevar sense fer renou, amb les llanternes i la lupa.',
             'En casa de las Mellis pasaba algo muy extraño. Cada noche, a las doce en punto, alguien decía «¡Hola!» desde la cocina. Una noche, las gemelas se levantaron sin hacer ruido, con sus linternas y su lupa.',
             "In the Mellis' house, something very strange was happening. Every night at midnight, someone said 'Hello!' from the kitchen. One night, the twins got out of bed very quietly, with their torches and their magnifying glass."),
           next: 'p2',
@@ -276,7 +276,7 @@
         p2: {
           scene: '🧊🗨️😮',
           text: L(
-            'La cuina estava fosca i silenciosa. De sobte, una veu va sortir de la nevera: —Hola! Tinc gana! Les bessones es van mirar. Una nevera que parla? Això era impossible... o no?',
+            'La cuina estava fosca i silenciosa. De sobte, una veu va sortir de la nevera: —Hola! Tenc gana! Les bessones es varen mirar. Una nevera que parla? Això era impossible... o no?',
             'La cocina estaba oscura y silenciosa. De repente, una voz salió de la nevera: —¡Hola! ¡Tengo hambre! Las gemelas se miraron. ¿Una nevera que habla? Eso era imposible... ¿o no?',
             "The kitchen was dark and silent. Suddenly, a voice came from the fridge: 'Hello! I'm hungry!' The twins looked at each other. A talking fridge? That was impossible... or was it?"),
           choices: [
@@ -287,7 +287,7 @@
         a1: {
           scene: '🥛🦜🧀',
           text: L(
-            'Van obrir la porta molt a poc a poc. A dins, entre la llet i els iogurts, hi havia un lloro! Era verd i groc, i tenia un tros de formatge enorme al bec.',
+            'Varen obrir la porta molt a poc a poc. A dins, entre la llet i els iogurts, hi havia un lloro! Era verd i groc, i tenia un tros de formatge enorme al bec.',
             'Abrieron la puerta muy despacio. Dentro, entre la leche y los yogures, ¡había un loro! Era verde y amarillo, y tenía un trozo enorme de queso en el pico.',
             'They opened the door very slowly. Inside, between the milk and the yogurts, there was a parrot! It was green and yellow, and it had a big piece of cheese in its beak.'),
           next: 'a2',
@@ -295,7 +295,7 @@
         a2: {
           scene: '🦜🪟🌙',
           text: L(
-            '—Hola! Tinc gana! —va repetir el lloro. Era en Paco, el lloro dels veïns. Cada nit entrava volant per la finestra per cercar un berenar de mitjanit.',
+            '—Hola! Tenc gana! —va repetir el lloro. Era en Paco, el lloro dels veïns. Cada nit entrava volant per la finestra per menjar un mos de mitjanit.',
             '—¡Hola! ¡Tengo hambre! —repitió el loro. Era Paco, el loro de los vecinos. Cada noche entraba volando por la ventana para buscar una merienda de medianoche.',
             "'Hello! I'm hungry!' said the parrot again. It was Paco, the neighbours' parrot. Every night he flew in through the window to look for a midnight snack."),
           choices: 'end',
@@ -303,7 +303,7 @@
         b1: {
           scene: '🕳️👀🔦',
           text: L(
-            'Darrere la nevera hi havia un forat petit a la paret. Del forat sortia una veueta molt fina. Les bessones hi van enfocar les llanternes i van veure dos ulls brillants.',
+            'Darrere la nevera hi havia un forat petit a la paret. Del forat sortia una veueta molt fina. Les bessones hi varen enfocar les llanternes i varen veure dos ulls brillants.',
             'Detrás de la nevera había un agujero pequeño en la pared. Del agujero salía una vocecita muy fina. Las gemelas apuntaron con sus linternas y vieron dos ojos brillantes.',
             'Behind the fridge there was a little hole in the wall. A tiny voice was coming out of the hole. The twins pointed their torches and saw two shiny eyes.'),
           next: 'b2',
@@ -319,14 +319,14 @@
         e1: {
           scene: '🍪🎉🌙', end: true,
           text: L(
-            "Les bessones es van asseure a terra i van compartir unes galetes amb el seu nou amic. Van prometre guardar el secret. Des d'aquella nit, cada divendres hi ha una festa de mitjanit a la cuina.",
+            "Les bessones es varen asseure a terra i varen compartir unes galetes amb el seu amic nou. Varen prometre guardar el secret. Des d'aquella nit, cada divendres hi ha una festa de mitjanit a la cuina.",
             'Las gemelas se sentaron en el suelo y compartieron unas galletas con su nuevo amigo. Prometieron guardar el secreto. Desde aquella noche, cada viernes hay una fiesta de medianoche en la cocina.',
             'The twins sat on the floor and shared some cookies with their new friend. They promised to keep the secret. Since that night, there has been a midnight party in the kitchen every Friday.'),
         },
         e2: {
           scene: '👨🍌💥', end: true,
           text: L(
-            'Les bessones van cridar: —Mama! Papa! Els pares van entrar corrents a la cuina en pijama. El pare va relliscar amb una pell de plàtan i va caure de cul. Tothom va riure, fins i tot el petit visitant.',
+            'Les bessones varen cridar: —Mama! Papa! Els pares varen entrar corrents a la cuina en pijama. El pare va relliscar amb una pell de plàtan i va caure de cul. Tothom va riure, fins i tot el petit visitant.',
             'Las gemelas gritaron: —¡Mamá! ¡Papá! Sus padres entraron corriendo en la cocina en pijama. Papá resbaló con una piel de plátano y se cayó de culo. Todos se rieron, incluso el pequeño visitante.',
             "The twins shouted: 'Mum! Dad!' Their parents ran into the kitchen in their pyjamas. Dad slipped on a banana skin and landed on his bottom. Everybody laughed, even the little visitor."),
         },
@@ -341,7 +341,7 @@
       questions: [
         { q: L('Quan se sentia la veu a la cuina?', '¿Cuándo se oía la voz en la cocina?', 'When did someone say hello in the kitchen?'),
           options: [L('A mitjanit', 'A medianoche', 'At midnight'), L("A l'hora de dinar", 'A la hora de comer', 'At lunchtime'), L('Al matí', 'Por la mañana', 'In the morning')] },
-        { q: L('Què portaven les bessones quan es van llevar?', '¿Qué llevaban las gemelas cuando se levantaron?', 'What did the twins take when they got up?'),
+        { q: L('Què duien les bessones quan es varen llevar?', '¿Qué llevaban las gemelas cuando se levantaron?', 'What did the twins take when they got up?'),
           options: [L('Les llanternes i la lupa', 'Las linternas y la lupa', 'Torches and a magnifying glass'), L('Un paraigua', 'Un paraguas', 'An umbrella'), L('Una pilota', 'Una pelota', 'A ball')] },
         { q: L('Què deia la veu de la nevera?', '¿Qué decía la voz de la nevera?', 'What did the voice in the fridge say?'),
           options: [L('Que tenia gana', 'Que tenía hambre', 'That it was hungry'), L('Que tenia fred', 'Que tenía frío', 'That it was cold'), L('Que tenia son', 'Que tenía sueño', 'That it was sleepy')] },
@@ -363,7 +363,7 @@
         p2: {
           scene: '🪩🎶🤖💥',
           text: L(
-            'Divendres hi havia una gran festa amb música i llums. Tots els robots ballaven. En Bolt va intentar moure els braços, però van fer BIP, CLANC, CLONC! i va caure a terra.',
+            'Divendres hi havia una gran festa amb música i llums. Tots els robots ballaven. En Bolt va intentar moure els braços, però varen fer BIP, CLANC, CLONC! i va caure a terra.',
             'El viernes había una gran fiesta con música y luces. Todos los robots bailaban. Bolt intentó mover los brazos, pero hicieron ¡BIP, CLANC, CLONC! y se cayó al suelo.',
             'On Friday there was a big party with music and lights. All the robots were dancing. Bolt tried to move his arms, but they went BEEP, CLANK, CLONK! and he fell over.'),
           choices: [
@@ -374,7 +374,7 @@
         a1: {
           scene: '🐱🤖🔌',
           text: L(
-            'En Bolt va anar a casa i va demanar ajuda a la seva moixa, la Nina. La Nina saltava, feia la croqueta i bellugava la cua. En Bolt la imitava. Saltava, feia la croqueta i bellugava un cable que no sabia que tenia!',
+            'En Bolt va anar a casa i va demanar ajuda a la seva moixa, na Nina. Na Nina saltava, rodolava i bellugava la cua. En Bolt la imitava. Saltava, rodolava i bellugava un cable que no sabia que tenia!',
             'Bolt fue a casa y le pidió ayuda a su gata, Nina. Nina saltaba, rodaba y movía la cola. Bolt la imitaba. ¡Saltaba, rodaba y movía un cable que no sabía que tenía!',
             "Bolt went home and asked his cat, Nina, for help. Nina jumped, rolled and wiggled her tail. Bolt copied her. He jumped, rolled and wiggled a cable he didn't know he had!"),
           next: 'a2',
@@ -382,7 +382,7 @@
         a2: {
           scene: '💡🍽️🦋',
           text: L(
-            'Van practicar cada horabaixa. Al principi, en Bolt va trencar un llum i dos plats. Però a poc a poc, els seus moviments es van tornar suaus, com els d\'una moixa que persegueix una papallona.',
+            "Varen practicar cada horabaixa. Al principi, en Bolt va rompre un llum i dos plats. Però a poc a poc, els seus moviments es varen tornar suaus, com els d'una moixa que persegueix una papallona.",
             'Practicaron todas las tardes. Al principio, Bolt rompió una lámpara y dos platos. Pero poco a poco, sus movimientos se volvieron suaves, como los de una gata que persigue una mariposa.',
             'They practised every afternoon. At first, Bolt broke a lamp and two plates. But little by little, his moves became smooth, like a cat chasing a butterfly.'),
           choices: 'end',
@@ -390,7 +390,7 @@
         b1: {
           scene: '🧰🛢️🤖',
           text: L(
-            "En Bolt va obrir la caixa d'eines i va trobar una llauna d'oli. Se'n va posar una mica als genolls, una mica als colzes i una mica al nas, per si de cas.",
+            "En Bolt va obrir la caixa d'eines i va trobar una llauna d'oli. Se'n va posar un poc als genolls, un poc als colzes i un poc al nas, per si de cas.",
             'Bolt abrió su caja de herramientas y encontró una lata de aceite. Se puso un poco en las rodillas, un poco en los codos y un poco en la nariz, por si acaso.',
             'Bolt opened his toolbox and found a can of oil. He put a little on his knees, a little on his elbows, and a little on his nose, just in case.'),
           next: 'b2',
@@ -406,7 +406,7 @@
         e1: {
           scene: '🤖💃🕺', end: true,
           text: L(
-            'En Bolt va tornar a la festa amb un gran somriure. Ballava tan bé que tots els robots van fer una rotllana al seu voltant. Fins i tot la mestra, una robot vella i rondinaire, es va posar a ballar.',
+            'En Bolt va tornar a la festa amb un gran somriure. Ballava tan bé que tots els robots varen fer una rotllana al seu voltant. Fins i tot la mestra, una robot vella i rondinaire, es va posar a ballar.',
             'Bolt volvió a la fiesta con una gran sonrisa. Bailaba tan bien que todos los robots hicieron un corro a su alrededor. Incluso la maestra, una robot vieja y gruñona, se puso a bailar.',
             'Bolt went back to the party with a big smile. He danced so well that all the robots made a circle around him. Even the teacher, a grumpy old robot, started to dance.'),
         },

@@ -15,7 +15,7 @@
     again: L('Tria una altra opció.', 'Elige otra opción.', 'Pick another option.'),
     feelAsk: { ca: (t) => `Com se sent ${t}?`, es: (t) => `¿Cómo se siente ${t}?`, en: (t) => `How does ${t} feel?` },
     feelIs: { ca: (t, a) => `${cap(t)} està ${a}.`, es: (t, a) => `${cap(t)} está ${a}.`, en: (t, a) => `${cap(t)} feels ${a}.` },
-    feelWrong: L("Mmm... fixa't bé en què li passa.", 'Mmm... fíjate bien en lo que le pasa.', 'Hmm... think about what is happening.'),
+    feelWrong: L("A veure... fixa't bé en què li passa.", 'Mmm... fíjate bien en lo que le pasa.', 'Hmm... think about what is happening.'),
     win: L('Lliçó acabada!', '¡Lección terminada!', 'Lesson done!'),
     newStickers: L('Adhesius nous:', 'Pegatinas nuevas:', 'New stickers:'),
   };

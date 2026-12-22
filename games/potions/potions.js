@@ -11,7 +11,7 @@
     { e: '🦄', ca: 'Unicorn Purpurina', es: 'Unicornio Purpurina', en: 'Glitter the Unicorn' },
     { e: '🐙', ca: 'Pop Gargot', es: 'Pulpo Garabato', en: 'Squiggle the Octopus' },
     { e: '🦖', ca: 'Rex Ronc', es: 'Rex Ronquido', en: 'Snory Rex' },
-    { e: '🐸', ca: 'Gripau Saltiri', es: 'Sapo Saltarín', en: 'Hoppy the Toad' },
+    { e: '🐸', ca: 'Gripau Saltiró', es: 'Sapo Saltarín', en: 'Hoppy the Toad' },
     { e: '🦊', ca: 'Guineu Llumí', es: 'Zorra Cerilla', en: 'Matchstick the Fox' },
     { e: '🐼', ca: 'Panda Mandra', es: 'Panda Pereza', en: 'Lazy the Panda' },
     { e: '🦋', ca: 'Papallona Ventall', es: 'Mariposa Abanico', en: 'Flutter the Butterfly' },
@@ -31,14 +31,14 @@
     { e: '🦜', ca: 'Lloro Xerraire', es: 'Loro Charlatán', en: 'Chatty the Parrot' },
     { e: '🐞', ca: 'Marieta Puntets', es: 'Mariquita Puntitos', en: 'Dotty the Ladybird' },
     { e: '🦀', ca: 'Cranc Pinça', es: 'Cangrejo Pinza', en: 'Pinchy the Crab' },
-    { e: '🐌', ca: 'Cargol Bavós', es: 'Caracol Babosín', en: 'Slimy the Snail' },
+    { e: '🐌', ca: 'Caragol Bavós', es: 'Caracol Babosín', en: 'Slimy the Snail' },
     { e: '🦚', ca: 'Paó Plomes', es: 'Pavo Plumas', en: 'Feathers the Peacock' },
     { e: '🐡', ca: 'Peix Globus', es: 'Pez Globo', en: 'Puffy the Pufferfish' },
     { e: '🦈', ca: 'Tauró Dentetes', es: 'Tiburón Dientecitos', en: 'Toothy the Shark' },
     { e: '👻', ca: 'Fantasmet Buh', es: 'Fantasmita Bu', en: 'Boo the Ghost' },
-    { e: '🐇', ca: 'Conill Saltó', es: 'Conejo Saltón', en: 'Bounce the Bunny' },
+    { e: '🐇', ca: 'Conill Orellut', es: 'Conejo Saltón', en: 'Bounce the Bunny' },
     // 8 new magical creatures for levels 7 & 8 (indices 30..37), each with its own garden trick!
-    { e: '🦇', ca: 'Ratpenat Xiulet', es: 'Murciélago Silbón', en: 'Whistle the Bat', trick: 'hang' },
+    { e: '🦇', ca: 'Ratapinyada Xiulet', es: 'Murciélago Silbón', en: 'Whistle the Bat', trick: 'hang' },
     { e: '🦎', ca: 'Sargantana Llamp', es: 'Lagartija Rayo', en: 'Zippy the Lizard', trick: 'zap' },
     { e: '🦢', ca: 'Cigne Ploma', es: 'Cisne Pluma', en: 'Feather the Swan', trick: 'glide' },
     { e: '🐬', ca: 'Dofí Ona', es: 'Delfín Ola', en: 'Wave the Dolphin', trick: 'splash' },
@@ -78,13 +78,13 @@
     stir: { ca: 'Remena!', es: '¡Remueve!', en: 'Stir!' },
     double: { ca: 'El doble de {n}', es: 'El doble de {n}', en: 'Double {n}' },
     half: { ca: 'La meitat de {n}', es: 'La mitad de {n}', en: 'Half of {n}' },
-    win: { ca: 'Poció a punt! Un nou amic!', es: '¡Poción lista! ¡Un nuevo amigo!', en: 'Potion ready! A new friend!' },
+    win: { ca: 'Poció a punt! Un amic nou!', es: '¡Poción lista! ¡Un nuevo amigo!', en: 'Potion ready! A new friend!' },
     garden: { ca: 'El jardí màgic', es: 'El jardín mágico', en: 'The magic garden' },
   };
   // Bruixa Xiruca and her cat Bigotis: funny, varied, never a hint
   const XI = {
     hello: [
-      { ca: 'Soc la Xiruca! Fem una poció?', es: '¡Soy Xiruca! ¿Hacemos una poción?', en: "I'm Xiruca! Shall we brew a potion?" },
+      { ca: 'Soc na Xiruca! Feim una poció?', es: '¡Soy Xiruca! ¿Hacemos una poción?', en: "I'm Xiruca! Shall we brew a potion?" },
       { ca: 'Xup-xup! El calder ja bull!', es: '¡Chup-chup! ¡El caldero ya hierve!', en: 'Bubble-bubble! The cauldron is boiling!' },
       { ca: 'Avui farem una poció nova!', es: '¡Hoy haremos una poción nueva!', en: "Let's make a brand new potion!" },
     ],
@@ -113,7 +113,7 @@
       { ca: 'Quina pista ens donen els veïns?', es: '¿Qué pista nos dan los vecinos?', en: 'What clue do the neighbours give us?' },
     ],
     descAlert: [
-      { ca: 'Compte! Ara del gran al petit!', es: '¡Ojo! ¡Ahora del grande al pequeño!', en: 'Watch out! Largest to smallest now!' },
+      { ca: 'Alerta! Ara del gran al petit!', es: '¡Ojo! ¡Ahora del grande al pequeño!', en: 'Watch out! Largest to smallest now!' },
       { ca: "Ara a l'inrevés! Del gran al petit!", es: '¡Ahora al revés! ¡Del grande al pequeño!', en: 'Backwards now! Largest to smallest!' },
     ],
     // Hint-free magnifying-glass lines (Catalan first, Mallorca natural)
@@ -131,7 +131,7 @@
       { ca: 'Bombolles!', es: '¡Burbujas!', en: 'Bubbles!' },
       { ca: 'Perfecte!', es: '¡Perfecto!', en: 'Perfect!' },
       { ca: 'Xup-xup!', es: '¡Chup-chup!', en: 'Bubble-bubble!' },
-      { ca: 'Quin color més maco!', es: '¡Qué color más bonito!', en: 'What a lovely colour!' },
+      { ca: 'Quin color més bonic!', es: '¡Qué color más bonito!', en: 'What a lovely colour!' },
       { ca: 'Abracadabra!', es: '¡Abracadabra!', en: 'Abracadabra!' },
     ],
     shelfYes: [
@@ -142,21 +142,21 @@
     ],
     shelfFinale: { ca: 'Brillant! Totes al calder!', es: '¡Brillante! ¡Todas al caldero!', en: 'Brilliant! All into the cauldron!' },
     no: [
-      { ca: 'Uix, quin fum!', es: '¡Uy, qué humo!', en: 'Oops, what smoke!' },
+      { ca: 'Ui, quin fum!', es: '¡Uy, qué humo!', en: 'Oops, what smoke!' },
       { ca: 'Puf! Fum de colors!', es: '¡Puf! ¡Humo de colores!', en: 'Poof! Coloured smoke!' },
-      { ca: 'Ai, ai, ai… el meu barret!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
+      { ca: 'Ai, ai, ai… el meu capell!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
     ],
     shelfNo: [
-      { ca: 'Uix! El prestatge fa pessigolles!', es: '¡Uy! ¡El estante hace cosquillas!', en: 'Oops! The shelf is wobbling!' },
+      { ca: 'Ui! El prestatge fa pessigolles!', es: '¡Uy! ¡El estante hace cosquillas!', en: 'Oops! The shelf is wobbling!' },
       { ca: 'Bum! Quin núvol de bombolles!', es: '¡Bum! ¡Qué nube de burbujas!', en: 'Poof! What a cloud of bubbles!' },
-      { ca: 'Ai, ai, ai… el meu barret!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
+      { ca: 'Ai, ai, ai… el meu capell!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
     ],
     reveal: { ca: 'Era aquesta ampolla!', es: '¡Era esta botella!', en: 'It was this bottle!' },
     revealOrder: { ca: 'Mira com anaven ordenades!', es: '¡Mira cómo iban ordenadas!', en: 'Look at the right order!' },
     revealSeries: { ca: 'Aquestes dues completaven la fila!', es: '¡Estas dos completaban la fila!', en: 'These two completed the row!' },
   };
   const CAT = {
-    yes: [{ ca: 'Miau!', es: '¡Miau!', en: 'Meow!' }, { ca: 'Rrrrr…', es: 'Rrrrr…', en: 'Purrr…' }, { ca: 'Fa olor de peix?', es: '¿Huele a pescado?', en: 'Smells like fish?' }],
+    yes: [{ ca: 'Miau!', es: '¡Miau!', en: 'Meow!' }, { ca: 'Rum-rum…', es: 'Rrrrr…', en: 'Purrr…' }, { ca: 'Fa olor de peix?', es: '¿Huele a pescado?', en: 'Smells like fish?' }],
     chain: [
       { ca: 'Miau! Llums!', es: '¡Miau! ¡Luces!', en: 'Meow! Lights!' },
       { ca: 'No he estat jo!', es: '¡No he sido yo!', en: "Wasn't me!" },
