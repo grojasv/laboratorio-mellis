@@ -4,6 +4,9 @@
 // - Teatre de titelles: the school units (games/puppets/units/*.js) and their scene makers. Every scene, made many
 //   times with every puppet colour, has a question, an answer among 2–4 different options, a label or picture for each
 //   option, a stage, and (for "teach the puppet") a wrong claim only where there are 3+ options, as units.js says.
+// - La baralla de la Pica: the Wonder Cards, the dealing and the booster packs.
+// - El conte desendreçat (Contes en veu alta): both sheets of every branch of every story, their accepted orders, their
+//   linking words in the three languages, and three questions per story.
 // The units use Mellis.shuffle / Mellis.pick from shared/app.js, which needs a page; plain versions stand in for them.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -171,6 +174,82 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
     assert.equal(d.gold, true);
     assert.equal(d.status, 'fused');
     assert.equal(fused.nextAlbum[d.card.id], 2);
+  }
+});
+
+// ---------- El conte desendreçat: strips and linking words for every branch of every story ----------
+const readCtx = vm.createContext({ window: {} });
+for (const f of ['stories', 'repair-data', 'repair-art']) vm.runInContext(readFileSync(join(root, `games/reading/${f}.js`), 'utf8'), readCtx, { filename: f });
+const { MELLIS_STORIES: STORIES, MELLIS_REPAIR: R, MELLIS_REPAIR_ART: ART } = readCtx.window;
+const plain = (x) => JSON.parse(JSON.stringify(x)); // arrays of the other context, for deepEqual
+const everySheet = (fn) => { let n = 0; for (const s of STORIES) for (const p of R.paths(s)) for (const w of R.SHEETS) { fn(s, plain(p), w, R.sheet(s.id, p, w), `${s.id} ${p.join('-')} ${w}`); n++; } return n; };
+
+test('reading: every branch of every story has its sheets of 4 strips (A, B, and A2, B2 with other Catalan words), from that branch, in its order, with 2 missing words', () => {
+  assert.deepEqual(Object.keys(R.BOOKS).sort(), plain(STORIES.map((s) => s.id)).sort(), 'a story without strips, or strips without a story');
+  for (const s of STORIES) assert.deepEqual(Object.keys(R.BOOKS[s.id]).sort(), Object.keys(s.nodes).sort(), `${s.id}: its nodes`);
+  const n = everySheet((s, path, which, sh, w) => {
+    assert.ok(R.validPath(s, path), w);
+    assert.equal(sh.strips.length, 4, `${w}: strips`);
+    assert.equal(sh.strips.filter((x) => x.gap).length, 2, `${w}: missing words`);
+    const at = plain(sh.strips.map((x) => path.indexOf(x.node)));
+    assert.ok(at.every((x, i) => x >= 0 && (!i || x >= at[i - 1])), `${w}: a strip from another branch or out of order`);
+    assert.equal(at[3], path.length - 1, `${w}: the ending has no strip`);
+  });
+  assert.equal(n, 96, 'branches × sheets');
+  assert.deepEqual([plain(R.sheetsFor('ca')), plain(R.sheetsFor('es')), plain(R.sheetsFor('en'))], [['A', 'B', 'A2', 'B2'], ['A', 'B'], ['A', 'B']]);
+  assert.ok(!R.validPath(STORIES[0], ['start', 'a']) && !R.validPath(STORIES[0], null) && !R.validPath(STORIES[0], ['start', 'zz', 'e1']), 'odd saved paths are refused');
+});
+
+test('reading: the accepted orders are orders of the 4 strips, the story\'s own comes first, and a loose strip only swaps with the next', () => {
+  everySheet((s, path, which, sh, w) => {
+    assert.deepEqual(plain(sh.orders[0]), [0, 1, 2, 3], w);
+    assert.equal(sh.orders.length, 1 + sh.strips.filter((x, i) => x.loose && i < 3).length, w);
+    for (const o of sh.orders) { assert.deepEqual(plain(o).sort(), [0, 1, 2, 3], w); assert.ok(R.accepted(sh, o), w); }
+    assert.ok(!R.accepted(sh, [3, 2, 1, 0]) && !R.accepted(sh, [0, 1, 2]), `${w}: a wrong order is accepted`);
+  });
+});
+
+test('reading: strips are short sentences with no order clue; each gap has three different words, one line per language', () => {
+  const CLUE = { ca: /^(i|però|perquè|per això|llavors|després|ara|abans|al final|finalment|primer|un dia|aleshores)\b/i, es: /^(y|pero|porque|por eso|entonces|después|ahora|antes|al final|primero|un día|luego)\b/i, en: /^(and|but|because|so(?! much)|then|now|before|after|finally|first|one day|in the end|at last)\b/i };
+  const seen = {};
+  for (const [id, nodes] of Object.entries(R.BOOKS)) for (const [node, b] of Object.entries(nodes)) for (const which of ['A', 'B']) for (const s of b[which] || []) {
+    const w = `${id} ${node} ${which} «${s.text.en}»`;
+    assert.equal(!!s.ca2, s.text.ca.includes('/'), `${w}: a second Catalan ending for every strip with a gap, and only for them`);
+    for (const l of s.ca2 ? [...LANGS, 'ca2'] : LANGS) {
+      const x = R.parse(l === 'ca2' ? s.ca2 : s.text[l]);
+      if (l === 'ca2') { const first = R.parse(s.text.ca); assert.equal(x.short, first.short, `${w}: the same strip`); assert.notEqual(x.before + x.words[0] + x.after, first.before + first.words[0] + first.after, `${w}: other words`); }
+      assert.equal(!!x.words, s.text.ca.includes('/'), `${w}: ${l} has its gap in the same strip`);
+      assert.ok(x.short.length <= 64, `${w}: ${l} is ${x.short.length} letters long`);
+      assert.ok(/^[«'"¡¿]?\p{Lu}/u.test(x.short) && /[.!]$/.test(x.short) && !/[,;:]\.$/.test(x.short), `${w}: ${l} is not a whole sentence: ${x.short}`);
+      assert.ok(!CLUE[l.slice(0, 2)].test(x.short), `${w}: ${l} opens with an order clue`);
+      const key = `${id} ${l} ${x.short}`;
+      assert.ok(!seen[key], `${w}: this strip is repeated in the story`); seen[key] = 1;
+      if (!x.words) continue;
+      assert.equal(new Set(x.words).size, 3, `${w}: ${l} words`);
+      assert.ok(x.words.every((v) => v.trim() === v && v), `${w}: ${l} an empty word`);
+      const start = /[.!?] $/.test(x.before); // a word that opens a sentence has a capital in all three, one inside has none
+      assert.ok(x.words.every((v) => /^\p{Lu}/u.test(v) === start), `${w}: ${l} capitals give the word away`);
+      assert.ok(/\s$/.test(x.before) && /^[\s,]/.test(x.after), `${w}: ${l} spaces round the gap`);
+    }
+  }
+});
+
+test('reading: every strip has its scenery and one to three characters the page can draw', () => {
+  for (const [id, nodes] of Object.entries(R.BOOKS)) for (const [node, b] of Object.entries(nodes)) {
+    assert.ok(ART.PLACES.includes(b.place) && str(ART.GROUND[b.place]), `${id} ${node}: place ${b.place}`);
+    for (const which of ['A', 'B']) for (const s of b[which] || []) {
+      const a = ART.actors(s.pic);
+      assert.ok(a.length >= 1 && a.length <= 3 && a.every((x) => str(x.html) && !x.html.startsWith('@')), `${id} ${node} ${which}: ${s.pic}`);
+      assert.ok(str(ART.thumb({ ...s, place: b.place })), `${id} ${node}: thumb`);
+    }
+  }
+});
+
+test('reading: three different questions per story, each with three different answers in every language', () => {
+  for (const s of STORIES) {
+    assert.equal(s.questions.length, 3, s.id);
+    for (const l of LANGS) assert.equal(new Set(s.questions.map((q) => q.q[l])).size, 3, `${s.id}: ${l} questions`);
+    for (const q of s.questions) for (const l of LANGS) { assert.equal(q.options.length, 3); assert.equal(new Set(q.options.map((o) => o[l])).size, 3, `${s.id}: ${l} ${q.q[l]}`); }
   }
 });
 

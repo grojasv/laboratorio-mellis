@@ -19,6 +19,9 @@
 // - kit 1.3: the twins' jingle on a tap (and the line after it), nothing before the first tap or while muted, ordinary taps
 //   silent, a game's win with quiet stars; the trophy share card (size, not blank, the twins, the longest texts, light and
 //   dark), Save without navigator.share, Share with it, a typed name never saved, and the panel and sheet at the floor
+// - El conte desendreçat (Contes en veu alta): from a whole reading aloud to the restored book, with her own voice in the
+//   pop-up; tapping and dragging the strips; the Mellis rule in the marking, with other questions after 0 hearts; an old
+//   shelf; the story's question that changes without reading again; every screen at every size, language and text size
 // Any page error or console error fails the test. Sound is muted and Google Fonts are stubbed, so it runs offline.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -1317,6 +1320,339 @@ await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid com
   assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'restarted at Target 1/5 with 3 hearts');
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
 });
+
+// ---------- El conte desendreçat: repairing a book she has read (games/reading/repair.js) ----------
+const READING = `${URL_}games/reading/index.html`;
+const shelfWith = (page, books, { done, gold = [], lang = 'ca' } = {}) => page.addInitScript(([books, done, gold, lang]) => {
+  if (sessionStorage.getItem('test.shelf')) return;
+  sessionStorage.setItem('test.shelf', '1');
+  localStorage.setItem('mellis.lang', lang);
+  localStorage.setItem('mellis.reading.done', JSON.stringify(done));
+  localStorage.setItem('mellis.reading.gold', JSON.stringify(gold));
+  if (books) localStorage.setItem('mellis.reading.books', JSON.stringify(books));
+}, [books, done || Object.keys(books), gold, lang]);
+const savedBooks = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('mellis.reading.books') || '{}'));
+const stage = (page, s) => page.waitForFunction((s) => document.getElementById('repair').dataset.stage === s && document.getElementById('bind').hidden && !document.getElementById('repair').hidden, s, { timeout: 9000 });
+const stripsNow = (page) => page.locator('.strip').evaluateAll((all) => all.map((e) => +e.dataset.strip));
+const shortTexts = (page) => page.locator('.strip .s-text').allInnerTexts();
+const lives = (page, box = '#r-hearts') => page.locator(`${box} span:not(.lost)`).count();
+async function putInOrder(page, want = [0, 1, 2, 3]) { // by tapping: the strip on a place, then the one that goes there
+  for (let i = 0; i < 4; i++) {
+    const now = await stripsNow(page);
+    if (now[i] === want[i]) continue;
+    await page.locator('.strip').nth(i).click();
+    await page.locator(`.strip[data-strip="${want[i]}"]`).click();
+    await page.waitForTimeout(360);
+  }
+  assert.deepEqual(await stripsNow(page), want, 'tapping two strips swaps them');
+}
+async function useWords(page, words = [0, 0]) { // the word for each gap, in the page's order (0 = the right one)
+  for (const w of words) { await page.locator(`.word[data-word="${w}"]`).click(); await page.waitForFunction(() => !document.querySelector('.fly, .mellis-fly')); await page.waitForTimeout(420); }
+  await stage(page, 'look');
+}
+
+await test('repair: a whole story read aloud, the offer, the repair by tapping, her own voice in the pop-up, the golden binding', { width: 360, height: 640 }, async (page) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mellis.muted', '0');
+    // a voice that never stops for breath, and a clock eight times faster for the voice meter
+    navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(), l = c.createOscillator(), lg = c.createGain();
+      g.gain.value = .3; l.frequency.value = 2; lg.gain.value = .3; l.connect(lg).connect(g.gain); l.start(); o.connect(g).connect(d); o.start(); return d.stream; };
+    const now = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window);
+    performance.now = () => now() * 8;
+    window.requestAnimationFrame = (f) => raf((t) => f(t * 8));
+  });
+  await page.goto(READING);
+  await page.locator('.book[data-id="dragon"]').click();
+  for (const to of ['a', 'e1', '#quiz']) {
+    await page.locator('#mic').click();
+    await page.locator('#after:not([hidden])').waitFor({ timeout: 20000 });
+    await page.locator('#listen:not([hidden])').waitFor();
+    await page.locator(`.choice[data-to="${to}"]`).click();
+  }
+  await page.locator('.answer[data-i="0"]').click();
+  await page.locator('#win:not([hidden])').waitFor();
+  assert.deepEqual((await savedBooks(page)).dragon.path, ['start', 'a', 'e1'], 'the branch she read is saved');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.reading.done'))), ['dragon'], 'the book is hers before any repair');
+  await onScreen(page, '#messy, #win .big-btn', 'story finished');
+  await fits(page, ['#messy', '#win .win-box'], 'story finished');
+  await page.locator('#messy').click();
+  await page.locator('#bind.gust').waitFor();
+  await stage(page, 'order');
+  const texts = await shortTexts(page);
+  const theirs = await page.evaluate(() => MELLIS_REPAIR.sheet('dragon', ['start', 'a', 'e1'], 'A').strips.map((s) => MELLIS_REPAIR.parse(s.text.ca).short));
+  assert.deepEqual(texts.slice().sort(), theirs.slice().sort(), 'the strips of the branch she read');
+  assert.notDeepEqual(await stripsNow(page), [0, 1, 2, 3], 'never handed over in order');
+  await page.waitForTimeout(900);
+  await onScreen(page, '.strip, #r-ordered', 'the four pages');
+  await putInOrder(page);
+  await page.locator('#r-ordered').click();
+  assert.equal(await page.locator('.word').count(), 3);
+  await onScreen(page, '.word, .gap', 'the words');
+  await useWords(page);
+  await onScreen(page, '.r-line, #r-close', 'the whole little story');
+  await page.locator('#r-close').click();
+  await page.locator('#bind.snap.r3').waitFor();
+  await page.waitForFunction(() => document.getElementById('repair').dataset.stage === 'pop');
+  await page.locator('.my-voice').waitFor();
+  assert.equal(await page.locator('.act').count() > 0, true, 'characters stand up');
+  await page.locator('#rwin:not([hidden])').waitFor({ timeout: 40000 }); // her voice turns the pages by itself
+  const { fixed } = (await savedBooks(page)).dragon;
+  assert.deepEqual(fixed, { path: ['start', 'a', 'e1'], sheet: 'A', stars: 3 });
+  await onScreen(page, '#rwin .big-btn', 'restored');
+  await page.locator('#rwin-shelf').click();
+  await page.locator('#books .book.restored.r3[data-id="dragon"]').waitFor();
+  await page.waitForTimeout(900);
+  await page.locator('.fix[data-fix="dragon"]').click();
+  await stage(page, 'pop');
+  await page.locator('.my-voice').waitFor(); // still in memory
+  await page.evaluate(() => Mellis.setMuted(true));
+  await page.waitForFunction(() => !document.querySelector('.my-voice')); // muted: the voice stops and her finger turns the pages
+  while (await page.locator('#rwin').isHidden()) { await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  await page.reload();
+  await page.evaluate(() => Mellis.setMuted(false));
+  await page.locator('.fix[data-fix="dragon"]').click();
+  await stage(page, 'pop');
+  assert.equal(await page.locator('.my-voice').count(), 0, 'her voice is never saved');
+  for (let i = 0; i < 4; i++) { assert.equal(await page.locator('#r-dots .done').count(), i); await page.locator('#pop-next').click(); await page.waitForTimeout(60); }
+  await page.locator('#rwin:not([hidden])').waitFor();
+});
+
+await test('repair: a strip can be dragged to its place, with a finger too', { width: 390, height: 844 }, async (page, ctx) => {
+  await shelfWith(page, { dragon: { path: ['start', 'b', 'e2'], sheet: 'B' } });
+  await page.goto(READING);
+  await page.locator('.fix').click();
+  await stage(page, 'order');
+  await page.waitForTimeout(1100);
+  const move = async (from, to, touch) => {
+    const a = await page.locator('.strip').nth(from).boundingBox(), b = await page.locator('.strip').nth(to).boundingBox();
+    const before = await stripsNow(page), x = a.x + 150, y0 = a.y + a.height / 2, y1 = b.y + b.height / 2;
+    const cdp = touch && await ctx.newCDPSession(page), pt = (y) => ({ touchPoints: [{ x, y }] });
+    if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', ...pt(y0) }); else { await page.mouse.move(x, y0); await page.mouse.down(); }
+    for (let i = 1; i <= 24; i++) {
+      const y = y0 + (y1 - y0) * i / 24;
+      if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', ...pt(y) }); else await page.mouse.move(x, y);
+      await page.waitForTimeout(16);
+    }
+    if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up();
+    await page.waitForTimeout(400);
+    const want = before.slice(); want.splice(to, 0, want.splice(from, 1)[0]);
+    assert.deepEqual(await stripsNow(page), want, `dragged from ${from} to ${to}${touch ? ' by touch' : ''}`);
+    assert.equal(await page.locator('.strip.drag, .strip.up').count(), 0, 'let go');
+  };
+  await move(0, 3); await move(2, 1); await move(3, 0, true); await move(0, 2, true);
+  await putInOrder(page); // and tapping still works after it
+});
+
+await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it and marking goes on, 0 hearts brings other questions, then another book', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await shelfWith(page, { dragon: { path: ['start', 'a', 'e1'], q: 0 }, alien: { path: ['start', 'b', 'e2'] } });
+  await page.goto(READING);
+  await page.locator('.fix[data-fix="dragon"]').click();
+  await stage(page, 'order');
+  const first = await shortTexts(page);
+  const again = () => page.waitForFunction(() => document.getElementById('repair').dataset.stage === 'look' && document.getElementById('bind').hidden && document.getElementById('r-say').textContent.includes("no es tanca bé"), null, { timeout: 9000 });
+  // wrong order and a wrong word: only one heart, and nothing says which or how many
+  await putInOrder(page, [1, 0, 2, 3]);
+  await page.locator('#r-ordered').click();
+  await useWords(page, [0, 1]); // the page's order: the first gap is strip 0's, the second strip 3's
+  await page.locator('#r-close').click();
+  await again();
+  assert.equal(await lives(page), 2);
+  assert.equal(await page.locator('.reveal, .wrong, .bad').count(), 0, 'the 1st miss marks nothing');
+  assert.deepEqual(await page.locator('.r-line').evaluateAll((l) => l.map((e) => +e.dataset.line)), [1, 0, 2, 3], 'her page as she left it');
+  // the same order again: shown, and marking goes on to the word, which is a question of its own (its 1st miss: a heart and back)
+  await page.locator('#r-close').click();
+  await stage(page, 'show');
+  assert.equal(await lives(page), 1);
+  assert.deepEqual(await stripsNow(page), [0, 1, 2, 3], 'the 2nd miss shows the order');
+  await page.evaluate(() => Mellis.setLang('es')); // the language can change at any point
+  assert.equal(await page.locator('#r-say').innerText(), 'Mira: el cuento iba así.');
+  await page.evaluate(() => Mellis.setLang('ca'));
+  await page.locator('#r-shown').click();
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
+  await page.locator('#mellis-rule .out .out-btn').click();
+  await stage(page, 'order');
+  assert.equal(await lives(page), 3);
+  const second = await shortTexts(page);
+  assert.deepEqual(second.filter((t) => first.includes(t)), [], 'other strips of the same book after 0 hearts');
+  assert.equal((await savedBooks(page)).dragon.fixed, undefined, 'nothing is restored yet');
+  assert.deepEqual((await savedBooks(page)).dragon.path, ['start', 'a', 'e1']);
+  // both sheets of this book without hearts: another book she has read
+  const lose = async () => {
+    await putInOrder(page, [1, 0, 2, 3]);
+    await page.locator('#r-ordered').click();
+    await useWords(page, [1, 1]);
+    await page.locator('#r-close').click(); await again();
+    await page.locator('#r-close').click(); await stage(page, 'show');
+    await page.locator('#r-shown').click();
+    await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
+    await page.locator('#mellis-rule .out .out-btn').click();
+    await stage(page, 'order');
+  };
+  await lose();
+  await page.locator('#r-ordered').click();
+  assert.equal(await page.locator('.r-title').innerText(), 'La pizza de l\'espai', 'another book she has read');
+  // two misses on a word: it is shown, and the book closes with the hearts that are left
+  await page.locator('.gap').first().waitFor();
+  await useWords(page, [0, 0]);
+  await page.locator('#r-reorder').click();
+  await putInOrder(page);
+  await page.locator('#r-ordered').click();
+  await stage(page, 'look');
+  await page.locator('.gap').first().click();
+  await page.locator('.word[data-word="2"]').click();
+  await stage(page, 'look');
+  await page.locator('#r-close').click(); await again();
+  await page.locator('#r-close').click(); await stage(page, 'show');
+  assert.equal(await page.locator('.gap.reveal').count(), 1);
+  await page.locator('#r-shown').click();
+  await stage(page, 'pop');
+  assert.equal((await savedBooks(page)).alien.fixed.stars, 1, 'hearts left = stars');
+  for (let i = 0; i < 4; i++) { await page.locator('#pop-next').click(); await page.waitForTimeout(40); }
+  assert.equal(await page.locator('#rwin-text').innerText(), 'Llibre restaurat!');
+  await page.locator('#rwin-shelf').click();
+  await page.locator('#books .book.restored.r1[data-id="alien"]').waitFor();
+});
+
+await test('repair: with only one book, each restart changes the strips, and in Catalan the words too the second time round', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await shelfWith(page, { robot: { path: ['start', 'p2', 'a1', 'a2', 'e1'] } });
+  await page.goto(READING);
+  await page.locator('#tab-long').click();
+  await page.locator('.fix').click();
+  const seen = [];
+  for (const sheet of ['A', 'B', 'A2', 'B2']) {
+    await stage(page, 'order');
+    assert.equal((await savedBooks(page)).robot.sheet, sheet);
+    await putInOrder(page, [1, 0, 2, 3]);
+    await page.locator('#r-ordered').click();
+    await useWords(page, [0, 0]);
+    seen.push((await page.locator('.gap').allInnerTexts()).join());
+    if (sheet === 'B2') break;
+    await page.locator('.gap').first().click(); await page.locator('.word[data-word="1"]').click(); await stage(page, 'look');
+    await page.locator('.gap').last().click(); await page.locator('.word[data-word="1"]').click(); await stage(page, 'look');
+    await page.locator('#r-close').click();
+    await page.waitForFunction(() => document.getElementById('bind').hidden && document.getElementById('r-say').textContent.includes('no es tanca bé'), null, { timeout: 9000 });
+    await page.locator('#r-close').click(); await stage(page, 'show');
+    await page.locator('#r-shown').click();
+    await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
+    await page.locator('#mellis-rule .out .out-btn').click();
+  }
+  assert.equal(new Set(seen).size, 4, `the missing words change every time: ${seen.join(' / ')}`);
+});
+
+await test('repair: a coherent order that is not the story\'s own is right too', { width: 390, height: 844, motion: 'reduce' }, async (page) => {
+  await shelfWith(page, { fridge: { path: ['start', 'p2', 'a1', 'a2', 'e1'], sheet: 'A' } });
+  await page.goto(READING);
+  await page.locator('#tab-long').click();
+  await page.locator('.fix').click();
+  await stage(page, 'order');
+  const other = await page.evaluate(() => MELLIS_REPAIR.sheet('fridge', ['start', 'p2', 'a1', 'a2', 'e1'], 'B').orders[1]);
+  await putInOrder(page, other);
+  await page.locator('#r-ordered').click();
+  await useWords(page);
+  await page.locator('#r-close').click();
+  await stage(page, 'pop');
+  assert.equal((await savedBooks(page)).fridge.fixed.stars, 3);
+});
+
+await test('repair: a shelf from before the branches were saved: she says what happened (or reads it again), and keeps every book and star', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await shelfWith(page, null, { done: ['dragon', 'robot'], gold: ['robot'] });
+  await page.goto(READING);
+  assert.equal(await page.locator('.fix').count(), 1, 'only a book she has read can be repaired');
+  await page.locator('#tab-long').click();
+  assert.equal(await page.locator('.book.golden').count(), 1);
+  await page.locator('.fix[data-fix="robot"]').click();
+  await stage(page, 'pick');
+  await onScreen(page, '#r-picked, .choice', 'what happened?');
+  assert.ok(await page.locator('#r-picked').isDisabled());
+  await page.locator('.choice[data-to="b1"]').click();
+  await page.locator('.choice[data-to="e2"]').click();
+  await page.locator('#r-picked').click();
+  await stage(page, 'order');
+  assert.deepEqual((await savedBooks(page)).robot.path, ['start', 'p2', 'b1', 'b2', 'e2']);
+  await page.locator('#r-back').click();
+  await page.locator('.fix[data-fix="robot"]').click();
+  await stage(page, 'order'); // asked only once
+  await page.locator('#r-back').click();
+  await page.locator('#tab-short').click();
+  await page.locator('.fix[data-fix="dragon"]').click();
+  await stage(page, 'pick');
+  await page.locator('#r-read').click();
+  await page.locator('#read:not([hidden]) #mic').waitFor();
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('mellis.reading.done'), localStorage.getItem('mellis.reading.gold')]), ['["dragon","robot"]', '["robot"]']);
+  // odd saved data never breaks the shelf
+  await page.evaluate(() => localStorage.setItem('mellis.reading.books', '{"dragon":{"path":["start","zz"],"fixed":{"path":["x"],"sheet":"C","stars":9}},"robot":7}'));
+  await page.reload();
+  assert.equal(await page.locator('.book.restored').count(), 0);
+  await page.locator('.fix[data-fix="dragon"]').click();
+  await stage(page, 'pick');
+});
+
+await test('reading: a shown answer or no hearts left brings another question, and never the story again', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('no'); }; });
+  await page.goto(READING);
+  await page.locator('.book[data-id="sock"]').click();
+  await page.locator('#mic').click(); // no microphone: her word is enough
+  for (const to of ['b', 'e2', '#quiz']) { await page.locator('#mic').click(); await page.locator(`.choice[data-to="${to}"]`).click(); }
+  const q = () => page.locator('#q').innerText(), changed = (was) => page.waitForFunction((w) => document.getElementById('q').textContent !== w, was, { timeout: 9000 });
+  const q1 = await q();
+  await page.locator('.answer[data-i="1"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await page.waitForTimeout(2300);
+  assert.equal(await page.locator('.answer.reveal').count(), 0, 'the 1st miss shows nothing');
+  await page.locator('.answer[data-i="2"]').click();
+  await page.locator('.answer.reveal').waitFor({ timeout: 9000 });
+  await changed(q1);
+  const q2 = await q();
+  assert.equal(await lives(page, '#hearts'), 1);
+  await page.locator('.answer[data-i="1"]').click();
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
+  await page.locator('#mellis-rule .out .out-btn').click();
+  await changed(q2);
+  const q3 = await q();
+  assert.equal(new Set([q1, q2, q3]).size, 3, 'three different questions');
+  assert.ok(await page.locator('#read').isHidden(), 'she does not read the story again');
+  assert.equal(await lives(page, '#hearts'), 3);
+  await page.locator('.answer[data-i="0"]').click();
+  await page.locator('#win:not([hidden])').waitFor();
+  assert.deepEqual((await savedBooks(page)).sock, { q: 2, path: ['start', 'b', 'e2'] });
+  await page.locator('#to-shelf').click(); // the repair is never forced
+  assert.equal(await page.locator('#books .book[data-id="sock"] .b-done').count(), 1);
+});
+
+for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100, 'ca', 'fridge', 'start-p2-b1-b2-e2'], [360, 640, true, 130, 'es', 'fridge', 'start-p2-a1-a2-e1'], [390, 844, true, 100, 'en', 'umbrella', 'start-a-e1'],
+  [390, 844, false, 160, 'ca', 'dragon', 'start-a-e2'], [360, 640, true, 130, 'ca', 'robot', 'start-p2-b1-b2-e1'], [390, 844, true, 100, 'ca', 'sock', 'start-a-e2'], [412, 915, false, 100, 'es', 'sock', 'start-b-e1'], [640, 360, false, 100, 'ca', 'alien', 'start-a-e1'], [844, 390, true, 100, 'en', 'robot', 'start-p2-a1-a2-e1']]) {
+  await test('repair: every screen fits, with its main action in sight', { width, height, dark, text, motion: 'reduce' }, async (page) => {
+    await shelfWith(page, { [id]: { path: path.split('-'), sheet: 'B' } }, { done: ['dragon', 'sock', 'fridge', id], lang });
+    await page.goto(READING);
+    if (path.split('-').length > 3) await page.locator('#tab-long').click();
+    await fits(page, ['.book .b-title', '.fix', '.tab'], 'shelf');
+    await page.locator(`.fix[data-fix="${id}"]`).click();
+    await stage(page, 'order');
+    await fits(page, ['.r-say', '.strip', '.strip .s-text', '#r-ordered'], 'the pages');
+    await onScreen(page, text === 100 ? '.strip, #r-ordered' : '#r-ordered', 'the pages');
+    await putInOrder(page);
+    await page.locator('#r-ordered').click();
+    for (const l of ['ca', 'es', 'en', lang]) {
+      await page.evaluate((l) => Mellis.setLang(l), l);
+      await fits(page, ['.r-say', '.r-page', '.r-line .s-text', '.word'], `the words, ${l}`);
+      await onScreen(page, '.word, .gap.on', `the words, ${l}`);
+    }
+    await useWords(page);
+    await fits(page, ['.r-page', '#r-close', '#r-reorder'], 'the whole story');
+    await onScreen(page, text === 100 ? '.r-line, #r-close, #r-reorder' : '#r-close, #r-reorder', 'the whole story');
+    await page.locator('#r-close').click();
+    await stage(page, 'pop');
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(80);
+      await fits(page, ['.cap', '#pop-next'], 'the pop-up book');
+      await onScreen(page, '.cap, #pop-next', 'the pop-up book');
+      await page.locator('#pop-next').click();
+    }
+    await page.locator('#rwin:not([hidden])').waitFor();
+    await fits(page, ['#rwin .win-box', '#rwin .big-btn'], 'restored');
+    if (text === 100) await onScreen(page, '#rwin .big-btn', 'restored');
+  });
+}
 
 await browser.close();
 await server.close();

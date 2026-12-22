@@ -1,6 +1,7 @@
 // Read-aloud stories. Each node is one paragraph; choices let the reader decide
-// what happens next. Every path ends on an `end` node, then a question about
-// the start of the story (so the answer is the same whichever path she took).
+// what happens next. Every path ends on an `end` node, then one of three questions
+// about the start of the story (so the answer is the same whichever path she took).
+// The strips and linking words of "El conte desendreçat" are in repair-data.js, by node id.
 (function () {
   const L = (ca, es, en) => ({ ca, es, en });
   const C = (icon, to, ca, es, en) => ({ icon, to, label: L(ca, es, en) });
@@ -59,10 +60,15 @@
           C('🪶', 'e2', 'Fer-li pessigolles', 'Hacerle cosquillas', 'Tickle him'),
         ],
       },
-      question: {
-        q: L('Què passava quan en Drac intentava treure foc?', '¿Qué pasaba cuando Drac intentaba echar fuego?', 'What happened when Drac tried to breathe fire?'),
-        options: [L('Li sortia un rot', 'Le salía un eructo', 'He burped'), L('Cantava una cançó', 'Cantaba una canción', 'He sang a song'), L('Esternudava', 'Estornudaba', 'He sneezed')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L('Què passava quan en Drac intentava treure foc?', '¿Qué pasaba cuando Drac intentaba echar fuego?', 'What happened when Drac tried to breathe fire?'),
+          options: [L('Li sortia un rot', 'Le salía un eructo', 'He burped'), L('Cantava una cançó', 'Cantaba una canción', 'He sang a song'), L('Esternudava', 'Estornudaba', 'He sneezed')] },
+        { q: L('De quin color era en Drac?', '¿De qué color era Drac?', 'What colour was Drac?'),
+          options: [L('Verd', 'Verde', 'Green'), L('Groc', 'Amarillo', 'Yellow'), L('Lila', 'Morado', 'Purple')] },
+        { q: L('Qui reia quan en Drac feia un rot?', '¿Quién se reía cuando Drac eructaba?', 'Who laughed when Drac burped?'),
+          options: [L('Els altres dracs', 'Los otros dragones', 'The other dragons'), L('La seva àvia', 'Su abuela', 'His grandma'), L('Uns ocells', 'Unos pájaros', 'Some birds')] },
+      ],
     },
 
     {
@@ -117,10 +123,15 @@
           C('🎤', 'e2', 'Cantar una cançó', 'Cantar una canción', 'Sing a song'),
         ],
       },
-      question: {
-        q: L("Què havia perdut l'avi Pep?", '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
-        options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A cookie')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L("Què havia perdut l'avi Pep?", '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
+          options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A cookie')] },
+        { q: L('Qui es posa el barret de detectiva?', '¿Quién se pone el sombrero de detective?', 'Who puts on the detective hat?'),
+          options: [L('La gata Mixa', 'La gata Mixa', 'Mixa the cat'), L("L'avi Pep", 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
+        { q: L("Quants mitjons té l'avi Pep cada matí?", '¿Cuántos calcetines tiene el abuelo Pep cada mañana?', 'How many socks does Grandpa Pep have every morning?'),
+          options: [L('Dos', 'Dos', 'Two'), L('Tres', 'Tres', 'Three'), L('Cap', 'Ninguno', 'None')] },
+      ],
     },
 
     {
@@ -175,10 +186,15 @@
           C('🛏️', 'e2', 'Convidar-lo a dormir', 'Invitarlo a dormir', 'Invite him to sleep over'),
         ],
       },
-      question: {
-        q: L("Quants ulls tenia l'extraterrestre?", '¿Cuántos ojos tenía el extraterrestre?', 'How many eyes did the alien have?'),
-        options: [L('Tres', 'Tres', 'Three'), L('Dos', 'Dos', 'Two'), L('Cinc', 'Cinco', 'Five')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L("Quants ulls tenia l'extraterrestre?", '¿Cuántos ojos tenía el extraterrestre?', 'How many eyes did the alien have?'),
+          options: [L('Tres', 'Tres', 'Three'), L('Dos', 'Dos', 'Two'), L('Cinc', 'Cinco', 'Five')] },
+        { q: L('On va aterrar la pizza voladora?', '¿Dónde aterrizó la pizza voladora?', 'Where did the flying pizza land?'),
+          options: [L('Al jardí', 'En el jardín', 'In the garden'), L('A la platja', 'En la playa', 'On the beach'), L("A l'escola", 'En la escuela', 'At the school')] },
+        { q: L("Què va demanar l'extraterrestre?", '¿Qué pidió el extraterrestre?', 'What did the alien ask for?'),
+          options: [L('Formatge', 'Queso', 'Cheese'), L('Un mapa', 'Un mapa', 'A map'), L('Una manta', 'Una manta', 'A blanket')] },
+      ],
     },
 
     {
@@ -233,10 +249,15 @@
           C('🌈', 'e2', "Baixar per l'arc de Sant Martí", 'Bajar por el arcoíris', 'Slide down the rainbow'),
         ],
       },
-      question: {
-        q: L("De quin color és el paraigua de l'àvia?", '¿De qué color es el paraguas de la abuela?', "What colour is Grandma's umbrella?"),
-        options: [L('Lila', 'Morado', 'Purple'), L('Groc', 'Amarillo', 'Yellow'), L('Vermell', 'Rojo', 'Red')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L("De quin color és el paraigua de l'àvia?", '¿De qué color es el paraguas de la abuela?', "What colour is Grandma's umbrella?"),
+          options: [L('Lila', 'Morado', 'Purple'), L('Groc', 'Amarillo', 'Yellow'), L('Vermell', 'Rojo', 'Red')] },
+        { q: L('Quan vola el paraigua?', '¿Cuándo vuela el paraguas?', 'When does the umbrella fly?'),
+          options: [L('Quan plou', 'Cuando llueve', 'When it rains'), L('Quan neva', 'Cuando nieva', 'When it snows'), L('Quan fa sol', 'Cuando hace sol', 'When it is sunny')] },
+        { q: L("Com es diu l'àvia?", '¿Cómo se llama la abuela?', "What is Grandma's name?"),
+          options: [L('Rosa', 'Rosa', 'Rosa'), L('Carme', 'Carmen', 'Carmen'), L('Maria', 'María', 'Maria')] },
+      ],
     },
 
     // ----------------------------------------------------------------- long
@@ -316,10 +337,15 @@
           C('📣', 'e2', 'Despertar els pares', 'Despertar a los padres', 'Wake up Mum and Dad'),
         ],
       },
-      question: {
-        q: L('Quan se sentia la veu a la cuina?', '¿Cuándo se oía la voz en la cocina?', 'When did someone say hello in the kitchen?'),
-        options: [L('A mitjanit', 'A medianoche', 'At midnight'), L("A l'hora de dinar", 'A la hora de comer', 'At lunchtime'), L('Al matí', 'Por la mañana', 'In the morning')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L('Quan se sentia la veu a la cuina?', '¿Cuándo se oía la voz en la cocina?', 'When did someone say hello in the kitchen?'),
+          options: [L('A mitjanit', 'A medianoche', 'At midnight'), L("A l'hora de dinar", 'A la hora de comer', 'At lunchtime'), L('Al matí', 'Por la mañana', 'In the morning')] },
+        { q: L('Què portaven les bessones quan es van llevar?', '¿Qué llevaban las gemelas cuando se levantaron?', 'What did the twins take when they got up?'),
+          options: [L('Les llanternes i la lupa', 'Las linternas y la lupa', 'Torches and a magnifying glass'), L('Un paraigua', 'Un paraguas', 'An umbrella'), L('Una pilota', 'Una pelota', 'A ball')] },
+        { q: L('Què deia la veu de la nevera?', '¿Qué decía la voz de la nevera?', 'What did the voice in the fridge say?'),
+          options: [L('Que tenia gana', 'Que tenía hambre', 'That it was hungry'), L('Que tenia fred', 'Que tenía frío', 'That it was cold'), L('Que tenia son', 'Que tenía sueño', 'That it was sleepy')] },
+      ],
     },
 
     {
@@ -398,10 +424,15 @@
           C('🏆', 'e2', 'Apuntar-se al concurs de ball', 'Apuntarse al concurso de baile', 'Enter the dance contest'),
         ],
       },
-      question: {
-        q: L('Què no sabia fer en Bolt?', '¿Qué no sabía hacer Bolt?', "What couldn't Bolt do?"),
-        options: [L('Ballar', 'Bailar', 'Dance'), L('Comptar', 'Contar', 'Count'), L('Escriure paraules', 'Escribir palabras', 'Spell words')],
-      },
+      // one of these at the end of each reading, in turn: all about the start of the story
+      questions: [
+        { q: L('Què no sabia fer en Bolt?', '¿Qué no sabía hacer Bolt?', "What couldn't Bolt do?"),
+          options: [L('Ballar', 'Bailar', 'Dance'), L('Comptar', 'Contar', 'Count'), L('Escriure paraules', 'Escribir palabras', 'Spell words')] },
+        { q: L('Fins a quin número sabia comptar en Bolt?', '¿Hasta qué número sabía contar Bolt?', 'How high could Bolt count?'),
+          options: [L('Fins a un milió', 'Hasta un millón', 'To a million'), L('Fins a cent', 'Hasta cien', 'To a hundred'), L('Fins a deu', 'Hasta diez', 'To ten')] },
+        { q: L('Què li va passar a en Bolt quan va moure els braços?', '¿Qué le pasó a Bolt cuando movió los brazos?', 'What happened when Bolt moved his arms?'),
+          options: [L('Va caure a terra', 'Se cayó al suelo', 'He fell over'), L('Es va adormir', 'Se durmió', 'He fell asleep'), L('Va volar', 'Voló', 'He flew')] },
+      ],
     },
   ];
 })();

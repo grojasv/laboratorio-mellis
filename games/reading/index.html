@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
   <link rel="stylesheet" href="reading.css">
+  <link rel="stylesheet" href="repair.css">
 </head>
 <body class="library">
   <header class="topbar">
@@ -69,6 +70,32 @@
     <div class="answers" id="answers"></div>
   </main>
 
+  <!-- El conte desendreçat: repairing a book she has read (repair.js) -->
+  <main id="repair" class="screen repair" hidden>
+    <div class="r-head">
+      <div class="fil" id="fil" data-host></div>
+      <p class="r-say kit-bubble" data-tail="left" id="r-say" aria-live="polite"></p>
+      <div class="r-side"><button class="r-round" id="r-back" aria-label="back">📚</button><div id="r-hearts"></div></div>
+    </div>
+    <div class="r-body" id="r-body"></div>
+    <div class="r-foot" id="r-foot"></div>
+  </main>
+  <div id="bind" class="bind" hidden></div>
+
+  <!-- Restored -->
+  <div id="rwin" class="win" hidden>
+    <div class="win-box">
+      <p class="win-text" id="rwin-text"></p>
+      <div id="rwin-stars"></div>
+      <div class="new-book" id="rwin-book"></div>
+      <div class="win-buttons">
+        <button class="big-btn" id="rwin-again" style="background:var(--blue)">🌬️</button>
+        <button class="big-btn" id="rwin-pop" style="background:var(--purple)">✨</button>
+        <button class="big-btn" id="rwin-shelf" style="background:var(--yellow)">📚</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Finished -->
   <div id="win" class="win" hidden>
     <div class="win-box">
@@ -76,6 +103,7 @@
       <div id="win-stars"></div>
       <div class="new-book" id="new-book"></div>
       <button class="listen" id="listen-all">▶️ <span id="listen-all-label"></span></button>
+      <button class="messy" id="messy"><span class="messy-wind" aria-hidden="true">🌬️</span><span id="messy-label"></span><span class="messy-pages" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <div class="win-buttons">
         <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
         <button class="big-btn" id="to-shelf" style="background:var(--blue)">📚</button>
@@ -97,6 +125,9 @@
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
   <script src="stories.js"></script>
+  <script src="repair-data.js"></script>
+  <script src="repair-art.js"></script>
+  <script src="repair.js"></script>
   <script src="reading.js"></script>
 </body>
 </html>

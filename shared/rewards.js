@@ -72,8 +72,10 @@
       return { name: L("L'armari de la Chita", 'El armario de Chita', "Chita's wardrobe"), total: WARDROBE.length + 1, items };
     },
     reading() {
-      const gold = S.get('mellis.reading.gold', []);
-      return { name: L('Contes llegits', 'Cuentos leídos', 'Stories read'), total: 6, items: S.get('mellis.reading.done', []).map((id) => ({ e: '📕', g: gold.includes(id) })) };
+      // a book she has restored (El conte desendreçat) stands open; golden from the story's question or from the repair
+      const gold = S.get('mellis.reading.gold', []), books = S.get('mellis.reading.books', {}) || {};
+      const fixed = (id) => (books[id] && books[id].fixed && books[id].fixed.stars) || 0;
+      return { name: L('Contes llegits', 'Cuentos leídos', 'Stories read'), total: 6, items: S.get('mellis.reading.done', []).map((id) => ({ e: fixed(id) ? '📖' : '📕', g: gold.includes(id) || fixed(id) === 3 })) };
     },
     puppets() {
       const list = S.get('mellis.puppets', []);

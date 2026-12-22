@@ -138,9 +138,9 @@ window.MELLIS_GAMES = [
     name: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-aloud Stories' },
     tagline: { ca: 'Llegeix i tria què passa', es: 'Lee y elige qué pasa', en: 'Read and choose what happens' },
     guide: {
-      ca: "Contes divertits per llegir en veu alta, amb una pregunta al final. Treballa la fluïdesa i la comprensió lectora.",
-      es: "Cuentos divertidos para leer en voz alta, con una pregunta al final. Trabaja la fluidez y la comprensión lectora.",
-      en: "Funny stories to read out loud, with a question at the end. Practises reading fluency and comprehension.",
+      ca: "Contes divertits per llegir en veu alta, amb una pregunta al final i un llibre que s'ha d'arreglar: posar-ne les pàgines en ordre i trobar les paraules que falten. Treballa la fluïdesa i la comprensió lectora.",
+      es: "Cuentos divertidos para leer en voz alta, con una pregunta al final y un libro que hay que arreglar: poner sus páginas en orden y encontrar las palabras que faltan. Trabaja la fluidez y la comprensión lectora.",
+      en: "Funny stories to read out loud, with a question at the end and a book to repair: put its pages in order and find the missing words. Practises reading fluency and comprehension.",
     },
   },
   {
