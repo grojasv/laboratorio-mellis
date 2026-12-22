@@ -21,17 +21,17 @@
     const word = L('MAR', 'MAR', 'SEA');
     const mirror = '<span style="display:inline-block;transform:scaleX(-1)">' + word + '</span>';
     return [
-      ['🔦　🪙 🍄 🪙', '🪙 🪙 → 2', L('Amb la llum trobo dues monedes. Toco el dos.', 'Con la luz encuentro dos monedas. Toco el dos.', 'I find two coins with the light. I tap two.')],
-      ['◎　　◉　◎', '◎ = ◎', L('Busco el mateix centre buit.', 'Busco el mismo centro vacío.', 'I match the empty centres.')],
-      ['▶　🟠　🟣', '👆 🟠 → 🟣', L('Primer sona el taronja i després el lila. Repeteixo aquest ordre.', 'Primero suena el naranja y después el morado. Repito ese orden.', 'Orange plays first, then purple. I tap them in that order.')],
+      ['🔦　🪙 🍄 🪙', '🪙 🪙 → 2', L('Amb la llum trob dues monedes. Toc el dos.', 'Con la luz encuentro dos monedas. Toco el dos.', 'I find two coins with the light. I tap two.')],
+      ['◎　　◉　◎', '◎ = ◎', L('Cerc el mateix centre buit.', 'Busco el mismo centro vacío.', 'I match the empty centres.')],
+      ['▶　🟠　🟣', '👆 🟠 → 🟣', L('Primer sona el taronja i després el lila. Repetesc aquest ordre.', 'Primero suena el naranja y después el morado. Repito ese orden.', 'Orange plays first, then purple. I tap them in that order.')],
       [mirror, word, L('El mirall gira les lletres. Hi diu mar.', 'El espejo gira las letras. Dice mar.', 'The mirror flips the letters. It says sea.')],
-      ['🌳　🚂　🛤️', '🚂　🌳　🛤️', L('Toco l’arbre i el tren per intercanviar-los.', 'Toco el árbol y el tren para intercambiarlos.', 'I tap the tree and the train to swap them.')],
-      ['▶　🥁 🥁 🥁', '👆 3', L('Sento tres cops. Toco el tres.', 'Oigo tres golpes. Toco el tres.', 'I hear three beats. I tap three.')],
-      ['🐾　🌷　⚽', '→ →　⚽', L('Faig dos passos a la dreta i arribo a la pilota.', 'Doy dos pasos a la derecha y llego al balón.', 'Two steps right take me to the ball.')],
+      ['🌳　🚂　🛤️', '🚂　🌳　🛤️', L('Toc l’arbre i el tren per canviar-los de lloc.', 'Toco el árbol y el tren para intercambiarlos.', 'I tap the tree and the train to swap them.')],
+      ['▶　🥁 🥁 🥁', '👆 3', L('Sent tres cops. Toc el tres.', 'Oigo tres golpes. Toco el tres.', 'I hear three beats. I tap three.')],
+      ['🐾　🌷　⚽', '→ →　⚽', L('Faig dos passos a la dreta i arrib a la pilota.', 'Doy dos pasos a la derecha y llego al balón.', 'Two steps right take me to the ball.')],
       ['📷　🍐 🍇', '🐥 💬 🍋', L('La llimona no surt a la foto. Toc el pollet que l’ha vista.', 'El limón no sale en la foto. Elijo al pollito que lo ha visto.', 'There’s no lemon in the photo. I pick the chick who saw one.')],
-      ['🍎 = 5　🍐 = 6', '🍐 🍎 → 6 5', L('Pera i poma. Toco sis i després cinc.', 'Pera y manzana. Toco seis y después cinco.', 'Pear then apple. I tap six, then five.')],
+      ['🍎 = 5　🍐 = 6', '🍐 🍎 → 6 5', L('Pera i poma. Toc sis i després cinc.', 'Pera y manzana. Toco seis y después cinco.', 'Pear then apple. I tap six, then five.')],
       ['🍉 🍋 🍉 ❓', '🍉 🍋 🍉 🍋', L('Després de la síndria sempre ve la llimona.', 'Después de la sandía siempre viene el limón.', 'Lemon always comes after watermelon.')],
-      ['🚗 🚙 🚗', '🚗 🚜 🚗', L('Al mig ara hi ha un tractor. El toco.', 'En el centro ahora hay un tractor. Lo toco.', 'The middle car became a tractor. I tap the tractor.')],
+      ['🚗 🚙 🚗', '🚗 🚜 🚗', L('Al mig ara hi ha un tractor. El toc.', 'En el centro ahora hay un tractor. Lo toco.', 'The middle car became a tractor. I tap the tractor.')],
       ['<span style="filter:brightness(0)">🦒</span>', '🦒', L('El coll llarg em diu que és una girafa.', 'El cuello largo me dice que es una jirafa.', 'The long neck tells me it’s a giraffe.')],
       ['🔒　▃ ▇ ▃', '🗝️　▃ ▇ ▃', L('La dent més llarga va al mig.', 'El diente más largo va en el centro.', 'The tallest tooth goes in the middle.')],
       [...keys.children].some(b => b.textContent === '5:00')
@@ -223,7 +223,7 @@
     }
 
     function melody() {
-      ask(L('Prem el triangle i repeteix les notes en ordre.', 'Pulsa el triángulo y repite las notas en orden.', 'Press play and repeat the notes in order.'));
+      ask(L('Toca el triangle i repeteix les notes en ordre.', 'Pulsa el triángulo y repite las notas en orden.', 'Press play and repeat the notes in order.'));
       const notes = range(count).map(i => i + 1);
       const tune = range(level + 2).map(() => pick(notes));
       function note(value) {
@@ -258,7 +258,7 @@
     }
 
     function photo() {
-      ask(L('Toca dos trossos per intercanviar-los.', 'Toca dos trozos para cambiarlos.', 'Tap two pieces to swap them.'));
+      ask(L('Toca dos trossos per canviar-los de lloc.', 'Toca dos trozos para cambiarlos.', 'Tap two pieces to swap them.'));
       const sky = pick(['#88dce4', '#ffa68b', '#a69ae9']);
       const sceneArt = '<path fill="' + sky + '" d="M0 0h280v128H0z"/><circle cx="47" cy="32" r="22" fill="#fff1a4"/>' +
         '<path fill="#55768c" d="M0 98L110 10L192 93L225 45L280 92V128H0Z"/><path fill="#fff9e8" d="M82 32L110 10L138 38L111 29L99 37Z"/>' +
@@ -294,7 +294,7 @@
     }
 
     function bells() {
-      ask(L('Prem el triangle i compta els tocs de campana.', 'Pulsa el triángulo y cuenta las campanadas.', 'Press play and count the rings.'));
+      ask(L('Toca el triangle i compta les campanades.', 'Pulsa el triángulo y cuenta las campanadas.', 'Press play and count the rings.'));
       const n = pick(range(2 + level)) + level + 1;
       scene.innerHTML = '<div class="dp-bell">🔔</div>';
       choices(list(n, count), n);
@@ -302,7 +302,7 @@
     }
 
     function tracks() {
-      ask(L('Des de les petjades, segueix les fletxes i toca on arribes.', 'Desde las huellas, sigue las flechas y toca adónde llegas.', 'Follow the arrows from the paw prints. Tap where you land.'));
+      ask(L('Surt de les petjades, segueix les fletxes i toca on arribes.', 'Desde las huellas, sigue las flechas y toca adónde llegas.', 'Follow the arrows from the paw prints. Tap where you land.'));
       const map = sample(objects, 12);
       let pos = pick(range(map.length));
       map[pos] = '🐾';

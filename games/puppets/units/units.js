@@ -64,7 +64,7 @@
   };
   const ink = 'stroke="#3a3a5c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
   // The surprise mix's costume (it belongs to no single unit)
-  window.PuppetUnits.extraCostumes.magic = { id: 'magic', emoji: '🎩', name: { ca: 'Barret de mag', es: 'Sombrero de mago', en: 'Magic hat' },
+  window.PuppetUnits.extraCostumes.magic = { id: 'magic', emoji: '🎩', name: { ca: 'Capell de mag', es: 'Sombrero de mago', en: 'Magic hat' },
     svg: `<g transform="rotate(-8 100 20)"><rect x="64" y="-30" width="72" height="54" rx="5" fill="#2a2a3a" ${ink}/>
       <rect x="64" y="10" width="72" height="9" fill="#a86bea"/><rect x="42" y="20" width="116" height="11" rx="5" fill="#2a2a3a" ${ink}/>
       <text x="100" y="2" font-size="22" text-anchor="middle">⭐</text></g>` };

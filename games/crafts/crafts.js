@@ -24,7 +24,7 @@
     noRoom: L("No hi cap la foto: l'hem penjada amb un dibuix.", 'No cabe la foto: la hemos colgado con un dibujo.', "The photo didn't fit: we pinned a drawing instead."),
   };
   const SAY = {
-    hello: L('Hola! Soc na Tisoreta. Què feim avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
+    hello: L('Hola! Soc la Tisoreta. Què feim avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
     ready: L('Primer, prepara-ho tot a la taula!', '¡Primero, prepáralo todo en la mesa!', 'First, get everything ready on the table!'),
     cheers: [
       L('Snip-snap, perfecte!', '¡Snip-snap, perfecto!', 'Snip-snap, perfect!'),
@@ -73,7 +73,7 @@
         L('Posa cola per tot el rotllo.', 'Pon pegamento por todo el rollo.', 'Put glue all over the roll.'),
         L('Enrotlla les tires, un poc tortes. Deixa un forat per als ulls!', 'Enrolla las tiras, un poco torcidas. ¡Deja un hueco para los ojos!', 'Wrap the strips around, a bit wonky. Leave a gap for the eyes!'),
         L('Retalla dos cercles blancs i pinta un punt negre a cada un.', 'Recorta dos círculos blancos y pinta un punto negro.', 'Cut two white circles and draw a black dot on each.'),
-        L('Enganxa els ulls al forat. Hola, mòmia!', 'Pega los ojos en el hueco. ¡Hola, momia!', 'Glue the eyes in the gap. Hello, mummy!'),
+        L('Aferra els ulls al forat. Hola, mòmia!', 'Pega los ojos en el hueco. ¡Hola, momia!', 'Glue the eyes in the gap. Hello, mummy!'),
       ],
     },
     {

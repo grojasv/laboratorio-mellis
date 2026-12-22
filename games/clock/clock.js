@@ -67,7 +67,7 @@
   };
   // Part of the day for a 24 h hour
   const PERIODS = {
-    ca: (H) => (H >= 5 && H < 12 ? 'del matí' : H < 14 && H >= 12 ? 'del migdia' : H >= 14 && H < 20 ? 'de la tarda' : H >= 20 && H < 22 ? 'del vespre' : 'de la nit'),
+    ca: (H) => (H >= 5 && H < 12 ? 'del matí' : H < 14 && H >= 12 ? 'del migdia' : H >= 14 && H < 20 ? 'de l’horabaixa' : H >= 20 && H < 22 ? 'del vespre' : 'de la nit'),
     es: (H) => (H >= 5 && H < 12 ? 'de la mañana' : H >= 12 && H < 14 ? 'del mediodía' : H >= 14 && H < 21 ? 'de la tarde' : 'de la noche'),
     en: (H) => (H >= 5 && H < 12 ? 'in the morning' : H >= 12 && H < 18 ? 'in the afternoon' : H >= 18 && H < 21 ? 'in the evening' : 'at night'),
   };
@@ -113,18 +113,18 @@
   // ---------- Customers ----------
   // hours: the 24 h hours they come for (so the window shows their sky).
   const CUSTOMERS = [
-    { e: '🐻', hours: [7, 8, 9, 10], say: { ca: "Desperta'm a {t}, que vull esmorzar mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' } },
+    { e: '🐻', hours: [7, 8, 9, 10], say: { ca: "Desperta'm a {t}, que vull berenar de mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' } },
     { e: '🐓', hours: [5, 6, 7], say: { ca: 'He de cantar a {t}! Quiquiriquí!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
-    { e: '🧛', hours: [20, 21, 22, 23], say: { ca: "Desperta'm a {t}, que de dia dormo!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' } },
+    { e: '🧛', hours: [20, 21, 22, 23], say: { ca: "Desperta'm a {t}, que jo de dia dorm!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' } },
     { e: '👸', hours: [18, 19, 20], say: { ca: 'El ball comença a {t}. No vull fer tard!', es: 'El baile empieza a {t}. ¡No quiero llegar tarde!', en: "The ball starts at {t}. I can't be late!" } },
-    { e: '🦖', hours: [15, 16, 17], say: { ca: 'Tinc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' } },
+    { e: '🦖', hours: [15, 16, 17], say: { ca: 'Tenc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' } },
     { e: '👩‍🚀', hours: [9, 10, 11, 14, 15], say: { ca: 'El meu coet surt a {t}!', es: '¡Mi cohete sale a {t}!', en: 'My rocket leaves at {t}!' } },
     { e: '🐢', hours: [8, 9, 10, 11], say: { ca: "Sempre faig tard! Posa'm l'alarma a {t}.", es: '¡Siempre llego tarde! Ponme la alarma a {t}.', en: "I'm always late! Set my alarm for {t}." } },
-    { e: '🦉', hours: [20, 21, 22, 23], say: { ca: 'Surto a caçar a {t}. Uuu-uuu!', es: 'Salgo a cazar a {t}. ¡Uuu-uuu!', en: 'I go hunting at {t}. Hoo-hoo!' } },
+    { e: '🦉', hours: [20, 21, 22, 23], say: { ca: 'Vaig a caçar a {t}. Uuu-uuu!', es: 'Salgo a cazar a {t}. ¡Uuu-uuu!', en: 'I go hunting at {t}. Hoo-hoo!' } },
     { e: '🧙‍♀️', hours: [18, 19, 20, 21], say: { ca: 'La meva poció bull a {t}!', es: '¡Mi poción hierve a {t}!', en: 'My potion boils at {t}!' } },
-    { e: '🐷', hours: [12, 13, 14], say: { ca: 'Dino a {t}. Pizza!', es: 'Como a {t}. ¡Pizza!', en: 'Lunch is at {t}. Pizza!' } },
-    { e: '🐶', hours: [16, 17, 18, 19], say: { ca: 'El meu passeig és a {t}. Bup, bup!', es: 'Mi paseo es a {t}. ¡Guau!', en: 'My walk is at {t}. Woof!' } },
-    { e: '🤖', hours: [9, 13, 16, 22], say: { ca: "M'endollo a {t}. Bip-bup!", es: 'Me enchufo a {t}. ¡Bip-bup!', en: 'I plug in at {t}. Beep-boop!' } },
+    { e: '🐷', hours: [12, 13, 14], say: { ca: 'Vull dinar a {t}. Pizza!', es: 'Como a {t}. ¡Pizza!', en: 'Lunch is at {t}. Pizza!' } },
+    { e: '🐶', hours: [16, 17, 18, 19], say: { ca: 'Em toca passejar a {t}. Bup, bup!', es: 'Mi paseo es a {t}. ¡Guau!', en: 'My walk is at {t}. Woof!' } },
+    { e: '🤖', hours: [9, 13, 16, 22], say: { ca: "M'endoll a {t}. Bip-bup!", es: 'Me enchufo a {t}. ¡Bip-bup!', en: 'I plug in at {t}. Beep-boop!' } },
   ];
   // Expert: something that takes a while
   const WAITS = [
@@ -148,7 +148,7 @@
     s3: { ca: '🕐 de 5 en 5 · 🌙 21:00', es: '🕐 de 5 en 5 · 🌙 21:00', en: '🕐 5 minutes · 🌙 21:00' },
     s4: { ca: '⏲️ Quan estarà llest?', es: '⏲️ ¿Cuándo estará listo?', en: '⏲️ When will it be ready?' },
     free: { ca: '🍕 Juga amb el rellotge', es: '🍕 Juega con el reloj', en: '🍕 Play with the clock' },
-    clocks: { ca: 'Busco el rellotge que marca {t}!', es: '¡Busco el reloj que marca {t}!', en: "I'm looking for the clock that says {t}!" },
+    clocks: { ca: 'Cerc el rellotge que marca {t}!', es: '¡Busco el reloj que marca {t}!', en: "I'm looking for the clock that says {t}!" },
     wordsAsk: { ca: 'Quina hora marca el meu rellotge?', es: '¿Qué hora marca mi reloj?', en: 'What time does my clock say?' },
     now: { ca: 'Ara el rellotge marca {t}.', es: 'Ahora el reloj marca {t}.', en: 'The clock says {t} now.' },
     when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it be done?' },
@@ -188,7 +188,7 @@
     { id: 'wizard', c: '#6a4c93', acc: '🪄', ax: 20, ay: 66, as: 22, fx: 'magic', name: { ca: 'Cucut mag', es: 'Cuco mago', en: 'Wizard cuckoo' }, call: { ca: 'Abracadacucut!', es: '¡Abracadacucú!', en: 'Abracadacuckoo!' } },
     { id: 'space', c: '#90a4ae', acc: '🚀', ax: 18, ay: 60, as: 22, name: { ca: 'Cucut astronauta', es: 'Cuco astronauta', en: 'Astronaut cuckoo' }, call: { ca: 'Cucut… des de la Lluna!', es: 'Cucú… ¡desde la Luna!', en: 'Cuckoo… from the Moon!' } },
     { id: 'detective', c: '#bc6c25', acc: '🔍', ax: 84, ay: 62, as: 20, name: { ca: 'Cucut detectiu', es: 'Cuco detective', en: 'Detective cuckoo' }, call: { ca: 'Cucut! Pista trobada!', es: '¡Cucú! ¡Pista encontrada!', en: 'Cuckoo! Clue found!' } },
-    { id: 'fancy', c: '#d4a373', acc: '🎩', ax: 50, ay: 14, as: 24, name: { ca: 'Cucut elegant', es: 'Cuco elegante', en: 'Fancy cuckoo' }, call: { ca: 'Cucut, senyores!', es: '¡Cucú, señoritas!', en: 'Cuckoo, ladies!' } },
+    { id: 'fancy', c: '#d4a373', acc: '🎩', ax: 50, ay: 14, as: 24, name: { ca: 'Cucut elegant', es: 'Cuco elegante', en: 'Fancy cuckoo' }, call: { ca: 'Cucut, senyoretes!', es: '¡Cucú, señoritas!', en: 'Cuckoo, ladies!' } },
     { id: 'rock', c: '#2b2d42', acc: '🎸', ax: 22, ay: 70, as: 24, fx: 'rock', name: { ca: 'Cucut rocker', es: 'Cuco rockero', en: 'Rock cuckoo' }, call: { ca: 'Cucuuut! Rock and roll!', es: '¡Cucúúú! ¡Rock and roll!', en: 'Cuckooo! Rock and roll!' } },
     { id: 'baby', c: '#ffc8dd', acc: '🍼', ax: 86, ay: 50, as: 18, name: { ca: 'Cucut nadó', es: 'Cuco bebé', en: 'Baby cuckoo' }, call: { ca: 'Cucutet!', es: '¡Cuquito!', en: 'Cuckoo-coo!' } },
     { id: 'ghost', c: '#eef0ff', ghost: true, name: { ca: 'Cucut fantasma', es: 'Cuco fantasma', en: 'Ghost cuckoo' }, call: { ca: 'Cucuuuuu-uuuu!', es: '¡Cucúúúú-uuuu!', en: 'Cuckooooo-oooo!' } },

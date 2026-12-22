@@ -29,8 +29,8 @@
     play: UI('Juguem!', '¡Jugamos!', 'Play!'),
     swapHint: UI('Toca una carta del mercat per canviar-la', 'Toca una carta del mercado para cambiarla', 'Tap a market card to swap'),
     swapPick: UI('Ara toca una carta teva!', '¡Ahora toca una carta tuya!', 'Now tap one of your cards!'),
-    readyHint: UI('Totes llestes! Toca Juguem!', '¡Todas listas! ¡Toca Jugamos!', 'All set! Tap Play!'),
-    adultWait: L('Primer juguen les nenes!', '¡Primero juegan las niñas!', 'Kids place their cards first!'),
+    readyHint: UI('Totes a punt! Toca «Juguem!»', '¡Todas listas! ¡Toca Jugamos!', 'All set! Tap Play!'),
+    adultWait: L('Primer juguen les nines!', '¡Primero juegan las niñas!', 'Kids place their cards first!'),
     praise: [
       L('Genial! Quin equip!', '¡Genial! ¡Qué equipazo!', 'Awesome! What a team!'),
       L('Ben jugat! Seguim!', '¡Bien jugado! ¡Seguimos!', 'Well played! Next one!'),
@@ -49,7 +49,7 @@
     quips: [
       L('Crau, crau! A les garses ens encanten les cartes brillants!', '¡Crau, crau! ¡A las urracas nos encantan las cartas brillantes!', 'Caw, caw! Magpies love shiny cards!'),
       L('Si jugau en equip, no hi ha objectiu que se us resisteixi!', '¡Si jugáis en equipo, ningún objetivo se os resiste!', 'Play as a team and no target can stop you!'),
-      L('Barregem bé… quins cromos sortiran avui?', 'Barajamos bien… ¿qué cromos saldrán hoy?', "Let's shuffle… which Wonder Cards will pop out today?"),
+      L('Remenam bé… quins cromos sortiran avui?', 'Barajamos bien… ¿qué cromos saldrán hoy?', "Let's shuffle… which Wonder Cards will pop out today?"),
     ],
     tapCard: UI('Toca!', '¡Toca!', 'Tap!'),
     packTapAll: L('Toca cada cromo per girar-lo!', '¡Toca cada cromo para darle la vuelta!', 'Tap each card to flip it!'),

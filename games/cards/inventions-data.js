@@ -153,7 +153,7 @@
       color: '#3a86ff',
       name: L('El telescopi', 'El telescopio', 'The Telescope'),
       fact: L(
-        'Amb les lents i els miralls del telescopi veiem molt lluny: els cràters de la Lluna i els anells de Saturn!',
+        'Amb les lents i els miralls del telescopi veim molt lluny: els cràters de la Lluna i els anells de Saturn!',
         '¡Con las lentes y los espejos del telescopio vemos muy lejos: los cráteres de la Luna y los anillos de Saturno!',
         'A telescope’s lenses and mirrors let us see far away: craters on the Moon and rings around Saturn!'
       ),
@@ -345,7 +345,7 @@
       color: '#9b5de5',
       name: L('El coet espacial', 'El cohete espacial', 'Space Rocket'),
       fact: L(
-        'Els coets tenen motors molt potents que vencen la gravetat de la Terra. Porten astronautes, telescopis i robots a l’espai!',
+        'Els coets tenen motors molt potents que vencen la gravetat de la Terra. Duen astronautes, telescopis i robots a l’espai!',
         'Los cohetes tienen motores muy potentes que vencen la gravedad de la Tierra. ¡Llevan astronautas, telescopios y robots al espacio!',
         'Rockets have super powerful engines that beat Earth’s gravity. They carry astronauts, telescopes and robots into space!'
       ),

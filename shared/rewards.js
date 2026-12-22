@@ -88,7 +88,7 @@
       const HATS = ['🎩', '👒', '🧢', '⛑️', '🎓', '🤠', '🥳', '🧙‍♀️', '👩‍🍳', '💂', '🎅', '👑'];
       const a = S.get('mellis.hat.hats', {});
       const items = keys(a).map((i) => ({ e: HATS[i], g: a[i] === 2 })).filter((i) => i.e);
-      return { name: L("Els barrets d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
+      return { name: L("Els capells d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
     },
     passport() {
       const books = S.get('mellis.passport.books', []);

@@ -11,11 +11,11 @@
     unit: L('El cos humà', 'El cuerpo humano', 'The human body'),
     album: L('Els meus adhesius', 'Mis pegatinas', 'My stickers'),
     ask: {
-      sense: L('Quin sentit fas servir?', '¿Qué sentido usas?', 'Which sense do you use?'),
+      sense: L('Quin sentit empres?', '¿Qué sentido usas?', 'Which sense do you use?'),
       food: L('A quin grup del plat va?', '¿En qué grupo del plato va?', 'Which part of the plate?'),
       good: L('És un bon hàbit?', '¿Es un buen hábito?', 'Is it a good habit?'),
     },
-    tapSense: { ca: (v) => `Toca el que fem servir per ${v}!`, es: (v) => `¡Toca lo que usamos para ${v}!`, en: (v) => `Tap what we use to ${v}!` },
+    tapSense: { ca: (v) => `Toca el que empram per ${v}!`, es: (v) => `¡Toca lo que usamos para ${v}!`, en: (v) => `Tap what we use to ${v}!` },
     tapPart: { ca: (p) => `Toca ${p}!`, es: (p) => `¡Toca ${p}!`, en: (p) => `Tap ${p}!` },
     notWith: { ca: (o) => `Quina d'aquestes coses NO feim amb ${o}?`, es: (o) => `¿Cuál de estos NO hacemos con ${o}?`, en: (o) => `Which one do we NOT do with ${o}?` },
     order: {
@@ -41,7 +41,7 @@
     const n = nameOf(it), lang = M.lang;
     if (cat === 'sense') {
       const s = CATS.sense[it.v];
-      return { ca: `Per ${n} fem servir ${M.t(s.the)}: ${M.t(s.organ)}!`, es: `¡Para ${n} usamos ${M.t(s.the)}: ${M.t(s.organ)}!`, en: `To ${n} we use our sense of ${M.t(s.the)}: ${M.t(s.organ)}!` }[lang];
+      return { ca: `Per ${n} empram ${M.t(s.the)}: ${M.t(s.organ)}!`, es: `¡Para ${n} usamos ${M.t(s.the)}: ${M.t(s.organ)}!`, en: `To ${n} we use our sense of ${M.t(s.the)}: ${M.t(s.organ)}!` }[lang];
     }
     if (cat === 'food') {
       const g = CATS.food[it.v];
@@ -257,7 +257,7 @@
     let text;
     if (act.items) { learned.push(t); text = explain(t, 'part'); } else {
       const s = CATS.sense[t.v];
-      text = { ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} fem servir ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang];
+      text = { ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} empram ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang];
     }
     explainThen($('tap-msg'), text, () => {
       idx++;

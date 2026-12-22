@@ -16,7 +16,7 @@
   // group: mammal | bird | fish | reptile | amphibian | invertebrate
   // why: the funny "trick" explanation for animals that look like another group
   window.ANIMALS = [
-    { id: 'dog', e: '🐕', group: 'mammal', name: L('el gos', 'el perro', 'the dog') },
+    { id: 'dog', e: '🐕', group: 'mammal', name: L('el ca', 'el perro', 'the dog') },
     { id: 'cow', e: '🐄', group: 'mammal', name: L('la vaca', 'la vaca', 'the cow') },
     { id: 'elephant', e: '🐘', group: 'mammal', name: L("l'elefant", 'el elefante', 'the elephant') },
     { id: 'lion', e: '🦁', group: 'mammal', name: L('el lleó', 'el león', 'the lion') },
@@ -27,7 +27,7 @@
       why: L('Viu al mar, però és un mamífer: els seus petits prenen llet!', 'Vive en el mar, pero es un mamífero: ¡sus crías toman leche!', 'It lives in the sea, but it is a mammal: its babies drink milk!') },
     { id: 'dolphin', e: '🐬', group: 'mammal', name: L('el dofí', 'el delfín', 'the dolphin'), look: 'fish',
       why: L('Neda com un peix, però respira aire i pren llet: és un mamífer!', 'Nada como un pez, pero respira aire y toma leche: ¡es un mamífero!', 'It swims like a fish, but breathes air and drinks milk: a mammal!') },
-    { id: 'bat', e: '🦇', group: 'mammal', name: L('el ratpenat', 'el murciélago', 'the bat'), look: 'bird',
+    { id: 'bat', e: '🦇', group: 'mammal', name: L('la ratapinyada', 'el murciélago', 'the bat'), look: 'bird',
       why: L('Vola, però no té plomes: té pèl! És un mamífer.', 'Vuela, pero no tiene plumas: ¡tiene pelo! Es un mamífero.', 'It flies, but it has fur, not feathers! It is a mammal.') },
     { id: 'penguin', e: '🐧', group: 'bird', name: L('el pingüí', 'el pingüino', 'the penguin'), look: 'fish',
       why: L('No vola i neda molt bé, però té plomes i bec: és un ocell!', 'No vuela y nada muy bien, pero tiene plumas y pico: ¡es un ave!', "It can't fly and swims well, but it has feathers and a beak: a bird!") },
@@ -50,7 +50,7 @@
     { id: 'frog', e: '🐸', group: 'amphibian', name: L('la granota', 'la rana', 'the frog'), look: 'reptile' },
     { id: 'salamander', svg: SALAMANDER, group: 'amphibian', name: L('la salamandra', 'la salamandra', 'the salamander'), look: 'reptile',
       why: L('Sembla una sargantana, però té la pell humida i sense escates: és un amfibi!', 'Parece una lagartija, pero tiene la piel húmeda y sin escamas: ¡es un anfibio!', 'It looks like a lizard, but its skin is wet with no scales: an amphibian!') },
-    { id: 'snail', e: '🐌', group: 'invertebrate', name: L('el cargol', 'el caracol', 'the snail') },
+    { id: 'snail', e: '🐌', group: 'invertebrate', name: L('el caragol', 'el caracol', 'the snail') },
     { id: 'butterfly', e: '🦋', group: 'invertebrate', name: L('la papallona', 'la mariposa', 'the butterfly'), look: 'bird',
       why: L('Té ales i vola, però no té ossos: és un invertebrat!', 'Tiene alas y vuela, pero no tiene huesos: ¡es un invertebrado!', 'It has wings and flies, but no bones: an invertebrate!') },
     { id: 'bee', e: '🐝', group: 'invertebrate', name: L("l'abella", 'la abeja', 'the bee') },
@@ -92,11 +92,11 @@
     butterfly: 'herb ovi air fly', bee: 'herb ovi air fly', spider: 'carn ovi land walk', octopus: 'carn ovi water swim',
     ant: 'omni ovi land walk', crab: 'omni ovi water walk', worm: '- - land crawl',
   };
-  // feminine in CA and ES (for "la vaca és herbívora")
+  // feminine in CA and ES (for "la vaca és herbívora"); the bat is feminine only in CA (la ratapinyada)
   const FEM = ['cow', 'giraffe', 'whale', 'eagle', 'hen', 'fish', 'turtle', 'lizard', 'snake', 'frog', 'salamander', 'butterfly', 'bee', 'spider', 'ant'];
   window.ANIMALS.forEach((a) => {
     const [diet, birth, habitat, move] = FACTS[a.id].split(' ').map((v) => (v === '-' ? undefined : v));
-    Object.assign(a, { diet, birth, habitat, move, f: FEM.includes(a.id) });
+    Object.assign(a, { diet, birth, habitat, move, f: FEM.includes(a.id), fca: a.id === 'bat' || FEM.includes(a.id) });
   });
 
   // adj: [masculine, feminine] in CA/ES; en: noun phrase
@@ -122,7 +122,7 @@
       ovi: { icon: '🥚', ex: '🐣', color: '#ffb703', name: L('Ovípars', 'Ovíparos', 'Egg-layers'),
         adj: { ca: ['ovípar', 'ovípara'], es: ['ovíparo', 'ovípara'], en: 'oviparous' },
         why: L("neix d'un ou", 'nace de un huevo', 'it hatches from an egg'),
-        fact: L("Els ovípars neixen d'un ou. La mare pon els ous i, quan es trenquen, en surten les cries.", 'Los ovíparos nacen de un huevo. La madre pone los huevos y, cuando se rompen, salen las crías.', 'Egg-layers hatch from eggs. The mother lays the eggs and the babies hatch out.'),
+        fact: L("Els ovípars neixen d'un ou. La mare pon els ous i, quan es rompen, en surten les cries.", 'Los ovíparos nacen de un huevo. La madre pone los huevos y, cuando se rompen, salen las crías.', 'Egg-layers hatch from eggs. The mother lays the eggs and the babies hatch out.'),
         q: L("Quin d'aquests NO neix d'un ou?", '¿Cuál de estos NO nace de un huevo?', 'Which one does NOT hatch from an egg?') },
       vivi: { icon: '🍼', ex: '🐘', color: '#ff6fb5', name: L('Vivípars', 'Vivíparos', 'Live-born'),
         adj: { ca: ['vivípar', 'vivípara'], es: ['vivíparo', 'vivípara'], en: 'viviparous' },

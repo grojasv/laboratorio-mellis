@@ -81,7 +81,7 @@
     if (field === 'group') return a.why ? M.t(a.why) : TEXT.isA[M.lang](name, M.t(ONE[a.group]));
     const v = FIELDS[field][a[field]];
     if (field === 'move') return `${cap(name)} ${M.t(v.verb)}!`;
-    const adj = M.lang === 'en' ? v.adj.en : v.adj[M.lang][a.f ? 1 : 0];
+    const adj = M.lang === 'en' ? v.adj.en : v.adj[M.lang][(M.lang === 'ca' ? a.fca : a.f) ? 1 : 0];
     const is = { ca: 'és', es: 'es', en: 'is' }[M.lang];
     return `${cap(name)} ${is} ${adj}: ${M.t(v.why)}.`;
   }

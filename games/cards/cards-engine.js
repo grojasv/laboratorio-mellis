@@ -29,8 +29,8 @@
       sub: UI('Animals, cos i poble', 'Animales, cuerpo y pueblo', 'Animals, body & town') },
     { id: 'words', icon: '🔤', color: '#3a86ff', name: UI('Paraules · EN', 'Palabras · EN', 'Words · EN'),
       sub: UI('Vocabulari i categories', 'Vocabulario y categorías', 'Vocabulary & groups') },
-    { id: 'mix', icon: '🎲', color: '#9b5de5', name: UI('Barreja', 'Mezcla', 'Mix'),
-      sub: UI('Una mica de tot!', '¡Un poco de todo!', 'A bit of everything!') },
+    { id: 'mix', icon: '🎲', color: '#9b5de5', name: UI('Mescla', 'Mezcla', 'Mix'),
+      sub: UI('Un poc de tot!', '¡Un poco de todo!', 'A bit of everything!') },
   ];
 
   const SUITS = [
@@ -60,8 +60,8 @@
     ['🍒', 'cherry', 'cirera', 'cereza', 'fruit'],
     ['🍉', 'watermelon', 'síndria', 'sandía', 'fruit'],
     // animal (8)
-    ['🐱', 'cat', 'gat', 'gato', 'animal'],
-    ['🐶', 'dog', 'gos', 'perro', 'animal'],
+    ['🐱', 'cat', 'moix', 'gato', 'animal'],
+    ['🐶', 'dog', 'ca', 'perro', 'animal'],
     ['🐸', 'frog', 'granota', 'rana', 'animal'],
     ['🦆', 'duck', 'ànec', 'pato', 'animal'],
     ['🐻', 'bear', 'os', 'oso', 'animal'],
@@ -254,7 +254,7 @@
         deck: 'numbers',
         icon: '➕',
         title: {
-          ca: `Sumeu ${total}!`,
+          ca: `Sumau ${total}!`,
           es: `¡Sumad ${total}!`,
           en: `Add up to ${total}!`,
         },
@@ -461,7 +461,7 @@
 
     if (players === 3) {
       list.push(
-        roleTarget('nat-habitats', '🌍', L('Un de mar, un d’aire i un de terra!', '¡1 mar + 1 aire + 1 tierra!', '1 sea + 1 sky + 1 land!'), [
+        roleTarget('nat-habitats', '🌍', L('Mar, aire i terra: un de cada!', '¡1 mar + 1 aire + 1 tierra!', '1 sea + 1 sky + 1 land!'), [
           (c) => c.domain === 'animal' && c.habitat === 'water',
           (c) => c.domain === 'animal' && c.habitat === 'air',
           (c) => c.domain === 'animal' && c.habitat === 'land',
@@ -471,7 +471,7 @@
           (c) => c.domain === 'animal' && c.group === 'bird',
           (c) => c.domain === 'animal' && c.group === 'fish',
         ]),
-        roleTarget('nat-town-mix', '🏙️', L('Una botiga, un d’ajuda i un d’oci!', '¡1 tienda + 1 ayuda + 1 ocio!', '1 shop + 1 helper + 1 fun place!'), [
+        roleTarget('nat-town-mix', '🏙️', L('Botiga, ajuda i oci: un de cada!', '¡1 tienda + 1 ayuda + 1 ocio!', '1 shop + 1 helper + 1 fun place!'), [
           (c) => c.domain === 'town' && c.townKind === 'shop',
           (c) => c.domain === 'town' && c.townKind === 'help',
           (c) => c.domain === 'town' && c.townKind === 'fun',
@@ -537,7 +537,7 @@
       allPred('w-weather', '🌈', L('Tot coses del temps!', '¡Todas del tiempo!', 'All weather words!'), (c) => c.cat === 'weather'),
       allPred('w-clothes', '🧢', L('Tot roba!', '¡Toda ropa!', 'All clothes!'), (c) => c.cat === 'clothes'),
       allPred('w-food', '🍕', L('Tot menjar!', '¡Toda comida!', 'All food!'), (c) => c.cat === 'food'),
-      allPred('w-vowel', '🔤', L('En anglès, comencen per vocal!', '¡Empiezan por vocal (EN)!', 'All start with a vowel!'), (c) => c.vowel),
+      allPred('w-vowel', '🔤', L('Vocal inicial en anglès!', '¡Empiezan por vocal (EN)!', 'All start with a vowel!'), (c) => c.vowel),
     ];
 
     if (players === 3) {
