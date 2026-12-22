@@ -35,12 +35,16 @@
     <div class="tinta" id="tinta" data-host></div>
     <button class="kit-bubble say" id="say" data-tail="left"></button>
     <button class="round-btn" id="music"></button>
+    <button class="round-btn" id="leave" aria-label="books" hidden>📚</button>
   </div>
 
   <!-- Which books to print -->
   <main id="setup" class="screen">
     <div class="levels3" id="levels"></div>
-    <button class="shelf-btn stick-bottom" id="open-shelf">📚 <b id="shelf-count"></b></button>
+    <div class="setup-row stick-bottom">
+      <button class="go-btn" id="resume" aria-label="continue" hidden>▶️ 📄</button>
+      <button class="shelf-btn" id="open-shelf">📚 <b id="shelf-count"></b></button>
+    </div>
   </main>
 
   <!-- A page in the making: hearts on every step, then one line at a time, then the proof in the press -->

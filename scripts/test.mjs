@@ -235,6 +235,37 @@ test('press: a page mixes its tasks: all three kinds the first time, at least tw
     assert.ok(kinds >= (times < PC.pagesOf(b, l).length ? 3 : 2), `${b.id} ${l}, printing ${times + 1}: ${kinds} kinds`);
   }
 });
+test('press: a page in progress comes back exactly, with its misses, and odd saved data is no page', () => {
+  const book = PRESS.find((b) => b.id === 'dog');
+  for (const lang of LANGS) for (const times of [0, 1]) {
+    const j = { ...PC.job(book, lang, times), at: 1, step: 'work', editing: false };
+    PC.solve(j.lines[0]);
+    const s = JSON.parse(JSON.stringify(PC.pack({ book, lang, jobs: { [lang]: j } })));
+    const was = PC.unpack(PRESS, s);
+    assert.ok(was, `${lang} ${times}: it comes back`);
+    assert.equal(JSON.stringify(PC.pack(was)), JSON.stringify(s), 'the same page, letter by letter');
+    // in the proof, one line missed once
+    j.lines.forEach((x) => PC.solve(x));
+    Object.assign(j, { step: 'proof' });
+    Object.assign(j.lines[0], { printed: true });
+    Object.assign(j.lines[1], { jams: 1, jamAns: 'x' });
+    assert.equal(JSON.stringify(PC.unpack(PRESS, PC.pack({ book, lang, jobs: { [lang]: j } })).misses), JSON.stringify({ [`dog-${lang}-1`]: 1 }));
+    // she left while the 2nd miss was being shown: the right line is there
+    const odd = PC.pack({ book, lang, jobs: { [lang]: j } });
+    odd.jobs[lang].lines[1].jams = 2;
+    if (odd.jobs[lang].lines[1].kind === 'b') odd.jobs[lang].lines[1].ans.reverse().sort((a, b) => (a === 0 ? -1 : b === 0 ? 1 : 0));
+    const back = PC.unpack(PRESS, odd).jobs[lang].lines[1];
+    assert.ok(back.shown && PC.isRight(back) && !back.printed);
+  }
+  const good = () => JSON.parse(JSON.stringify(PC.pack({ book, lang: 'ca', jobs: { ca: { ...PC.job(book, 'ca', 0), at: 0, step: 'work' } } })));
+  assert.ok(PC.unpack(PRESS, good()));
+  const bad = [null, 'x', 7, [], {}, { v: 1, id: 'dog' }];
+  for (const f of [(s) => { s.id = 'unicorn'; }, (s) => { s.v = 2; }, (s) => { s.jobs.ca.at = 9; }, (s) => { s.jobs.ca.step = 'proof'; }, (s) => { s.jobs.ca.lines.pop(); }, (s) => { s.jobs.ca.lines[0].ans = [99]; },
+    (s) => { s.jobs.ca.lines[0].text = 'Una altra.'; }, (s) => { s.jobs.ca.lines[0].printed = true; }, (s) => { s.jobs.ca.lines[0].jams = -1; }, (s) => { s.jobs.ca.lines.forEach((l) => { l.jams = 1; }); }]) { const s = good(); f(s); bad.push(s); }
+  bad.forEach((s, i) => assert.equal(PC.unpack(PRESS, s), null, `odd ${i}`));
+  assert.equal(JSON.stringify(PC.cleanBooks(PRESS, { dog: { ca: 2, v: 9, g: 1 }, cow: 'x', ghost: { ca: -1 }, moose: { ca: 1 }, snail: null })), JSON.stringify({ dog: { ca: 2, v: 3, g: 1 } }));
+  for (const x of [null, 'x', 5, []]) assert.equal(JSON.stringify(PC.cleanBooks(PRESS, x)), '{}');
+});
 test('press: the same marks and capital whatever the order, so only the words can look wrong', () => {
   const src = PRESS.flatMap((b) => PC.pagesOf(b, 'es').flat()).find((x) => x.kinds.includes('b') && !x.tiles.startsWith('*') && x.text.startsWith('¡')) || PC.pagesOf(PRESS[0], 'es').flat().find((x) => x.kinds.includes('b'));
   const x = PC.makeLine(src, 'b');

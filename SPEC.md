@@ -95,6 +95,7 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
 | `mellis.pop-pam-pum.records` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order. The low bit plays on beat one. |
 | `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
+| `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |

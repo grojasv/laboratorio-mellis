@@ -15,6 +15,7 @@
 
   const BOOKS_KEY = 'mellis.press.books';            // { [book]: { ca, es, en: times printed, v: gatecrashers, g: 1 golden, c: 1 caught it herself } }
   const SETUP_KEY = 'mellis.press.setup';            // { level, last: the last page's book }
+  const PAGE_KEY = 'mellis.press.page';              // the page in progress (press-core.js, pack): gone when it is printed or the hearts run out
   const SPLATS = ['#ff6fb5', '#2ec4b6', '#ffd23f', '#4b4fb8', '#ff9f1c'];
 
   const TEXT = {
@@ -48,11 +49,27 @@
   // ---------- State ----------
   let phase = 'setup', level = 1, book = null, jobs = {}, lang = M.lang, busy = false, run = 0;
   let sayKey = 'intro', pageLang = M.lang, spokenKinds = {};
-  const saved = () => M.store.get(BOOKS_KEY, {});
-  const setup = () => M.store.get(SETUP_KEY, {});
+  const saved = () => C.cleanBooks(BOOKS, M.store.get(BOOKS_KEY, {}));
+  const setup = () => { const s = M.store.get(SETUP_KEY, {}); return s && typeof s === 'object' ? s : {}; };
   const job = () => jobs[lang] || (jobs[lang] = { ...C.job(book, lang, ((saved()[book.id] || {})[lang]) || 0), at: 0, step: 'work', editing: false });
   const line = () => job().lines[job().at];
   const round = M.round({ heartsEl: $('hearts'), onOut: () => newPage(book.id) });
+
+  // Kept after every tap; nothing to keep once the page is printed or the hearts have run out
+  let alive = false;
+  const keep = () => { if (alive) M.store.set(PAGE_KEY, C.pack({ book, lang, jobs })); };
+  const drop = () => { alive = false; M.store.set(PAGE_KEY, null); };
+  function comeBack() {
+    const was = C.unpack(BOOKS, M.store.get(PAGE_KEY, null));
+    if (!was) return false;
+    ({ book, jobs } = was);
+    lang = M.lang;
+    level = book.level;
+    alive = true;
+    round.start(was.misses);
+    openStep();
+    return true;
+  }
 
   function say(key, quiet) {
     sayKey = key;
@@ -68,6 +85,8 @@
     $('work').hidden = name !== 'work';
     $('proof').hidden = name !== 'proof';
     $('music').hidden = name !== 'setup';
+    $('leave').hidden = name === 'setup';
+    $('resume').hidden = !alive;
     document.body.dataset.phase = name;
   }
 
@@ -89,11 +108,18 @@
     level = book.level;
     M.store.set(SETUP_KEY, { ...setup(), level, last: book.id });
     jobs = {};
+    alive = true;
     round.start();
     $('living').hidden = $('shelf').hidden = true;
     openStep();
   }
-  function openStep() { if (job().step === 'proof') openProof('proof'); else openLine(); }
+  function openStep() {
+    const j = job();
+    if (j.step !== 'proof' || j.editing) { openLine(); return; }
+    openProof(j.pulling ? 'printing' : proofKey(j));
+    if (j.pulling) { const me = run; setTimeout(() => { if (me === run && phase === 'proof' && job() === j) pull(); }, 500 * speed); }
+  }
+  const proofKey = (j) => (j.lines.some((x) => x.jams && !x.printed) ? 'jam' : 'proof');
 
   // ---------- One line at a time ----------
   function openLine() {
@@ -110,7 +136,7 @@
     const j = job();
     $('mini').innerHTML = j.lines.map((l, i) => `<i class="${i === j.at ? 'now' : C.complete(l) && (j.editing || i < j.at) ? 'full' : ''}"></i>`).join('');
   }
-  const ready = () => { $('done').disabled = !C.complete(line()); };
+  const ready = () => { $('done').disabled = !C.complete(line()); keep(); };
 
   function drawBench(fresh) {
     const l = line(), el = $('bench');
@@ -208,7 +234,7 @@
     const j = job(), l = line();
     if (busy || !C.complete(l)) return;
     M.sounds.whoosh();
-    if (j.editing) { j.editing = false; j.step = 'proof'; openProof(j.lines.some((x) => x.jams && !x.printed) ? 'jam' : 'proof', true); return; }
+    if (j.editing) { j.editing = false; j.step = 'proof'; openProof(proofKey(j), true); return; }
     M.fly($('bench'), $('mini').children[j.at], { html: '<span class="fly-line"></span>', ms: 420 });
     if (j.at < C.LINES - 1) { j.at++; openLine(); return; }
     j.step = 'proof';
@@ -222,6 +248,7 @@
     const j = job();
     // a line she brought here wrong and puts right before the press reaches it earns the magnifying glass (told only at the end)
     j.lines.forEach((l) => { if (!C.isRight(l)) l.wasWrong = true; });
+    keep();
     show('proof');
     drawPaper();
     say(key, quiet);
@@ -278,6 +305,7 @@
       return;
     }
     busy = true;
+    j.pulling = true; keep();                              // from here a reload goes on printing
     pageLang = lang;
     M.hush();
     say('printing', true);
@@ -302,7 +330,10 @@
         row.classList.add('stuck');
         splash(row);
         M.sounds.raspberry();
-        const { reveal } = await round.wrong(`${book.id}-${lang}-${i}`);   // never comes back with no hearts left: onOut starts a new page
+        const miss = round.wrong(`${book.id}-${lang}-${i}`);
+        j.pulling = l.jams > 1;
+        if (round.hearts) keep(); else drop();              // the heart is gone at once, whatever happens to the phone now
+        const { reveal } = await miss;                      // never comes back with no hearts left: onOut starts a new page
         if (!go()) return;
         if (!reveal) {
           busy = false;
@@ -324,6 +355,7 @@
         $('machine').classList.add('running');
       }
       l.printed = true;
+      keep();
       row.classList.add('printed');
       row.querySelector('.pl-pen').textContent = '';
       M.sounds.clink();
@@ -358,6 +390,7 @@
     const caught = j.lines.some((l) => l.wasWrong && !l.jams);
     const r = C.reward(saved(), book.id, lang, stars, caught);
     M.store.set(BOOKS_KEY, r.next);
+    drop();
     const guests = (r.next[book.id].v || 0) - (r.visitor != null ? 1 : 0);
     openSheet({ book, lang, lines: j.lines.map(C.printed), guests, visitor: r.visitor, stars, caught, prize: r.gold ? 'gold' : r.fresh ? 'fresh' : r.visitor != null ? 'visitor' : 'again', gold: r.gold, from: 'press' });
   }
@@ -523,6 +556,10 @@
     say('intro', quiet);
   }
 
+  // Out of a page to choose another book: the page waits (▶️), until she starts another one
+  $('leave').onclick = () => { if (busy) { M.sounds.boing(); return; } M.sounds.pop(); M.hush(); goSetup(true); };
+  $('resume').onclick = () => { M.sounds.pop(); lang = M.lang; openStep(); };
+
   // ---------- Languages: each language has its own page of the same book, so a switch never mixes them. Hearts are shared. ----------
   function switchLang() {
     lang = M.lang;
@@ -546,6 +583,7 @@
   M.onLang(words);
   goSetup(true);
   words();
+  comeBack();
 
   // For the tests and a quick look, in the console: __press.play('cow') a page (add a number: printed that often before), .answer(true)
   // fills the line on screen (false: wrongly), .solve() the whole page, .pull() the lever, .show('cow', 3) the living page with

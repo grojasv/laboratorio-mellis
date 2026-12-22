@@ -777,7 +777,13 @@
         `<span class="${i < hearts ? '' : 'lost'}${i === broken ? ' breaking' : ''}">${i < hearts ? '❤️' : '🤍'}` +
         (i === broken ? '<i class="hb hb-l">❤️</i><i class="hb hb-r">❤️</i>' : '') + '</span>').join('');
     }
-    function start() { hearts = HEARTS; misses = {}; busy = false; draw(); }
+    // start(was) goes on with a round the game kept in storage: was = { [key]: misses }, one heart per miss
+    function start(was) {
+      misses = { ...(was || {}) };
+      hearts = Math.max(1, HEARTS - Object.values(misses).reduce((a, n) => a + n, 0));
+      busy = false;
+      draw();
+    }
     // Call on every wrong answer. Resolves after the pause with
     // { reveal: true } on the 2nd miss of `key`, or never if the hearts ran out.
     function wrong(key) {

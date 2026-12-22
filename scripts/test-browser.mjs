@@ -1322,7 +1322,7 @@ await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid com
 // ---------- La impremta boja: a whole page, the proof, the lever, the jam, the living page, the shelf ----------
 const press = async (page, book = 'dog') => {
   await page.goto(`${URL_}games/press/index.html`);
-  await page.locator('#levels .lvl').first().waitFor();
+  await page.waitForFunction(() => window.__press);
   await page.evaluate((b) => { window.__press.speed(0.05); if (b) window.__press.play(b); }, book);
 };
 const pressLines = (page, i) => page.evaluate((n) => { const l = window.__press.state.lines[n]; return { printed: l.printed, right: window.PRESS_CORE.isRight(l), text: window.PRESS_CORE.printed(l) }; }, i);
@@ -1439,6 +1439,63 @@ await test('press: the proof never says what is wrong; the press jams at the fir
   assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one heart left, one star');
   assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
+});
+await test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__press); await page.evaluate(() => window.__press.speed(0.05)); };
+  const look = () => page.evaluate(() => { const s = window.__press.state; return JSON.stringify({ phase: s.phase, book: s.book, at: s.at, hearts: s.hearts, bench: document.querySelector(s.phase === 'work' ? '#bench' : '#paper').innerText, lines: s.lines.map((l) => [window.PRESS_CORE.printed(l), l.jams, l.printed]) }); });
+  const same = async (what) => { const was = await look(); await reload(); assert.equal(await look(), was, what); };
+  await press(page);
+  await page.evaluate(() => window.__press.answer(true));
+  await page.locator('#done').click();
+  await page.evaluate(() => window.__press.answer(false));
+  await same('in the middle of line 2');
+  // out to the books and back
+  await page.locator('#leave').click();
+  await page.locator('#resume').click();
+  assert.equal(await page.evaluate(() => window.__press.state.at), 1);
+  await page.locator('#done').click();
+  for (let i = 2; i < 4; i++) { await page.evaluate(() => window.__press.answer(true)); await page.locator('#done').click(); }
+  await same('in the proof');
+  // the lever goes down and the phone reloads at once: the press goes on and jams all the same
+  await page.evaluate(() => { window.__press.speed(1); window.__press.pull(); });
+  await reload();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1);
+  await reload(); // during the oh-oh
+  assert.equal(await page.locator('#hearts .lost').count(), 1, 'the heart stays lost');
+  assert.equal(await page.locator('.pl.stuck').count(), 1, 'and the line stuck');
+  await same('jammed');
+  await page.locator('.pl.stuck').click();
+  await page.evaluate(() => { const l = window.__press.state.lines[1]; l.ans = l.gaps.map((g, i) => (i ? g.opts.find((o) => o !== g.right) : g.right)); });
+  await page.locator('#done').click();
+  await page.locator('#lever').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 2);
+  await reload(); // during the 2nd miss: the line is shown and the page prints
+  await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one star, as before the reload');
+  await reload();
+  assert.ok(await page.locator('#setup').isVisible(), 'a printed page is not in progress any more');
+  // no hearts left: a reload is not a way back to the page
+  await page.evaluate(() => window.__press.play('cow'));
+  await pressPage(page, [0, 1, 2]);
+  for (let n = 1; n <= 3; n++) {
+    await page.locator('#lever').click();
+    await page.waitForFunction((k) => document.querySelectorAll('#hearts .lost').length === k, n);
+    if (n === 3) break;
+    await page.waitForFunction(() => !window.__press.state.busy, null, { timeout: 5000 });
+    await page.locator('#paper .pl').nth(n - 1).click();
+    await page.evaluate(() => window.__press.answer(true));
+    await page.locator('#done').click();
+  }
+  await reload();
+  assert.ok(await page.locator('#setup').isVisible());
+  // odd data in storage: the start, as if nothing were there
+  for (const odd of ['{"v":1,"id":"dog","lang":"ca","jobs":{"ca":7}}', '"x"', '{broken', '[1]']) {
+    await page.evaluate((o) => { localStorage.setItem('mellis.press.page', o); localStorage.setItem('mellis.press.books', o); localStorage.setItem('mellis.press.setup', o); }, odd);
+    await reload();
+    assert.equal(await page.locator('#levels .lvl').count(), 3, odd);
+    await page.locator('#levels .lvl').first().click();
+    assert.ok(await page.locator('#bench').isVisible(), odd);
+  }
 });
 await test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page);
