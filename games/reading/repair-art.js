@@ -90,7 +90,7 @@
     const m = /^(@[a-z]+|[^a-z@+]+)(?:\+(@[a-z]+|[^a-z@+-]+))?-?(blue)?-?([a-z]*)$/.exec(t);
     return { id: m[1] + (m[2] ? '+' + m[2] : ''), html: drawn(m[1]) || m[1], drawn: m[1][0] === '@' ? m[1].slice(1) : '', on: m[2] && (drawn(m[2]) || m[2]), wears: m[2] && (m[2][0] === '@' ? m[2].slice(1) : 'it'), blue: !!m[3], move: m[4] };
   });
-  const actorHTML = (a) => `<i class="em${a.blue ? ' blue' : ''}${a.drawn ? ' drawn d-' + a.drawn : ''}${a.move === 'giant' ? ' giant' : ''}">${a.html}${a.on ? `<b class="on on-${a.wears}">${a.on}</b>` : ''}</i>`;
+  const actorHTML = (a) => `<i class="em${a.blue ? ' blue' : ''}${a.drawn ? ' drawn d-' + a.drawn : ''}${a.move === 'giant' ? ' giant' : ''}">${a.html}${a.on ? `<b class="worn worn-${a.wears}">${a.on}</b>` : ''}</i>`;
 
   // The flat little picture of a strip
   const thumb = (strip) => `<span class="pic" aria-hidden="true">${layers(strip.place).back}<span class="pic-em">${actors(strip.pic).slice(0, 3).map(actorHTML).join('')}</span></span>`;

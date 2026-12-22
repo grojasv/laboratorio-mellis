@@ -1693,7 +1693,7 @@ async function putInOrder(page, want = [0, 1, 2, 3]) { // by tapping: the strip 
   assert.deepEqual(await stripsNow(page), want, 'tapping two strips swaps them');
 }
 // No word is cut in two by a narrow column: every word takes a single line
-async function wholeWords(page, selector) {
+async function unbroken(page, selector) {
   const cut = await page.locator(selector).evaluateAll((all) => all.flatMap((el) => {
     const out = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(/[\p{L}\d']+/gu)) {
@@ -2015,14 +2015,14 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100
     await stage(page, 'order');
     await fits(page, ['.r-say', '.strip', '.strip .s-text', '#r-ordered'], 'the pages');
     await onScreen(page, '.strip, #r-ordered', 'the pages'); // the four of them in view, with big text too
-    await wholeWords(page, '.strip .s-text');
+    await unbroken(page, '.strip .s-text');
     await putInOrder(page);
     await page.locator('#r-ordered').click();
     for (const l of ['ca', 'es', 'en', lang]) {
       await page.evaluate((l) => Mellis.setLang(l), l);
       await fits(page, ['.r-say', '.r-page', '.r-line .s-text', '.word'], `the words, ${l}`);
       await onScreen(page, '.word, .gap.on, .r-line', `the words, ${l}`);
-      await wholeWords(page, '.r-line .s-text, .word');
+      await unbroken(page, '.r-line .s-text, .word');
     }
     await useWords(page);
     await fits(page, ['.r-page', '#r-close', '#r-reorder'], 'the whole story');
@@ -2066,7 +2066,7 @@ for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', '
             const b = box(e);
             if (!e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) r.under = e.outerHTML.slice(0, 60);
           }
-          const friend = document.querySelector('.sc:not(.out) .friend .em, .sc:not(.out) .sur');
+          const friend = document.querySelector('.sc:not(.out) .friend .em, .sc:not(.out) .sur .em');
           if (friend && t > 1400 && t < 1700) for (const a of cast) {
             const f = box(friend), b = box(a.querySelector('.em'));
             const both = Math.max(0, Math.min(f.right, b.right) - Math.max(f.left, b.left)) * Math.max(0, Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top));
