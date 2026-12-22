@@ -109,11 +109,13 @@ body:has(#play:not([hidden])) .jars { display: none; }
 .lab .xiruca { position: absolute; left: 0; bottom: 0; width: clamp(56px, 20vw, 110px); }
 .lab .cat { position: absolute; right: 0; bottom: 0; width: clamp(44px, 15vw, 80px); }
 .xiruca.hop { animation: hop .5s; }
+.xiruca.peek { animation: peek .38s cubic-bezier(.3, 1.5, .6, 1); }
 .xiruca.super-hop { animation: super-hop .85s ease-in-out; }
 .xiruca.oops { animation: oops .6s; }
 .xiruca .hat { transform-box: fill-box; transform-origin: 50% 100%; }
 .xiruca.oops .hat { animation: hat .6s; }
 @keyframes hop { 40% { transform: translateY(-14px); } }
+@keyframes peek { 45% { transform: translateY(-6px) rotate(4deg); } }
 @keyframes super-hop {
   0%, 100% { transform: translateY(0) scale(1); }
   25% { transform: translateY(-20px) rotate(-6deg) scale(1.06); }
@@ -122,28 +124,66 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 @keyframes oops { 25%, 75% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes hat { 40% { transform: translateY(-16px) rotate(-14deg); } }
+
 .cat .cat-tail { transform-box: fill-box; transform-origin: 0% 100%; animation: tail 1.4s ease-in-out infinite alternate; }
+.cat .cat-paw { transform-box: fill-box; transform-origin: 50% 80%; }
 .cat.leap { animation: cat-leap .65s cubic-bezier(.3, 1.5, .6, 1); }
 .cat.puff { animation: cat-puff .55s ease-in-out; }
+.cat.bat { animation: cat-bat .42s cubic-bezier(.3, 1.5, .6, 1); }
+.cat.bat .cat-paw { animation: paw-swat .42s ease-in-out; }
 @keyframes tail { to { transform: rotate(10deg); } }
 @keyframes cat-leap {
   0%, 100% { transform: translateY(0) scale(1); }
   35% { transform: translateY(-18px) rotate(-7deg) scale(1.08); }
   70% { transform: translateY(-6px) rotate(5deg); }
 }
+@keyframes cat-bat {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-9px) rotate(-10deg) scale(1.06); }
+}
+@keyframes paw-swat {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  45% { transform: rotate(-38deg) translate(-5px, -10px); }
+}
 @keyframes cat-puff {
   25% { transform: translateX(-5px) scale(1.12, .92); }
   60% { transform: translateX(5px) scale(.95, 1.08); }
 }
 .cat-say {
-  position: absolute; right: 70%; top: -26px; white-space: nowrap; z-index: 3;
-  background: var(--surface); border: 3px solid var(--ink); border-radius: 14px; padding: 0 8px; font-weight: 700; font-size: .9rem;
+  position: absolute; right: 0; bottom: calc(100% + 4px); white-space: nowrap; z-index: 4;
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 14px; padding: 1px 8px;
+  font-weight: 700; font-size: .9rem;
 }
-/* Xiruca's speech bubble (the kit's .kit-bubble) sits right above her, its tail down at her (the middle of her, where her mouth is
-   under the hat), clear of her hat's tip */
+
+/* Xiruca's lifted magnifying glass (optional look-again ritual) */
+.xi-loupe {
+  position: absolute;
+  left: calc(var(--xw, 76px) - 8px);
+  bottom: 26px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #fff9d6, #ffe073);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 1.35rem;
+  display: grid;
+  place-items: center;
+  animation: loupe-pop .45s cubic-bezier(.3, 1.7, .6, 1), loupe-bob 1.8s ease-in-out .45s infinite alternate;
+}
+.xi-loupe.scanning {
+  animation: loupe-scan .5s ease-in-out infinite alternate;
+  box-shadow: 0 0 0 4px #ffd23f, 0 4px 0 var(--ink);
+}
+@keyframes loupe-pop { from { transform: scale(0) rotate(-35deg); } }
+@keyframes loupe-bob { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-5px) rotate(8deg); } }
+@keyframes loupe-scan { from { transform: translateX(0) rotate(-14deg) scale(1.08); } to { transform: translateX(10px) rotate(14deg) scale(1.12); } }
+
+/* Xiruca's speech bubble (the kit's .kit-bubble) sits right above her, its tail down at her */
 .say {
   --xw: clamp(56px, 20vw, 110px);
-  position: absolute; left: 0; bottom: calc(var(--xw) * 1.3 + 12px); z-index: 2; max-width: 46%; margin: 0;
+  position: absolute; left: 0; bottom: calc(var(--xw) * 1.3 + 12px); z-index: 3; max-width: 46%; margin: 0;
   --kit-tail-at: calc(var(--xw) * .5);
   --kit-bubble-edge-width: 3px; --kit-bubble-radius: 16px; --kit-bubble-pad-y: 3px; --kit-bubble-pad-x: 10px;
   font-weight: 700; font-size: clamp(.85rem, 3.6vw, 1.05rem); line-height: 1.2;
@@ -154,19 +194,81 @@ body:has(#play:not([hidden])) .jars { display: none; }
 .smoke i:nth-child(3) { background: #ffd23f; animation-delay: .2s; --sx: 40px; }
 .smoke i:nth-child(4) { background: #9be38f; animation-delay: .3s; --sx: -10px; }
 @keyframes puff { from { transform: translate(-50%, 0) scale(.4); } to { transform: translate(calc(-50% + var(--sx, 0px)), -80px) scale(1.6); opacity: 0; } }
+
 .cauldron { position: relative; height: 100%; max-height: 300px; max-width: 60%; aspect-ratio: 200 / 170; }
 .cauldron svg { width: 100%; height: 100%; overflow: visible; }
-#liquid { transition: transform 0.6s cubic-bezier(.3, 1.4, .6, 1), fill 0.6s; }
+#liquid { transition: transform 0.55s cubic-bezier(.3, 1.4, .6, 1), fill 0.45s; }
 .cauldron.stir svg { animation: stir 0.5s; }
+.cauldron.tingle svg { animation: tingle 0.34s ease-in-out; }
 .cauldron.boom svg { animation: boom 0.9s; }
+.cauldron.overflow svg { animation: overflow-pot 0.85s ease-in-out; filter: drop-shadow(0 0 18px rgba(255, 210, 63, .95)); }
+.cauldron.erupt svg { animation: erupt-pot 0.85s ease-in-out infinite; filter: drop-shadow(0 0 28px rgba(255, 111, 181, 1)); }
 @keyframes stir { 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
+@keyframes tingle { 40% { transform: scale(1.04, .97); } }
 @keyframes boom {
   20% { transform: scale(1.12, 0.9); }
   40% { transform: scale(0.92, 1.15); }
   60% { transform: scale(1.06, 0.96); }
 }
+@keyframes overflow-pot {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.1, .92) rotate(-3deg); }
+  55% { transform: scale(.95, 1.12) rotate(3deg); }
+}
+@keyframes erupt-pot {
+  0%, 100% { transform: scale(1.08, .92) rotate(-3deg); }
+  50% { transform: scale(.94, 1.14) rotate(3deg); }
+}
 #pot-bubbles circle { animation: potbubble 1.6s ease-in infinite; }
 @keyframes potbubble { to { transform: translateY(-40px); opacity: 0; } }
+
+/* Cauldron overflow foam (Shelf 4 & Shelf 5 eruption) */
+.overflow-foam { position: absolute; left: 50%; top: 24%; pointer-events: none; z-index: 4; }
+.overflow-foam i {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--foam-col, #ff6fb5);
+  animation: foam-burst 1s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+.overflow-foam i:nth-child(1) { --fx: -48px; --fy: -42px; --sc: 1.15; }
+.overflow-foam i:nth-child(2) { --fx: -22px; --fy: -66px; --sc: 1.3; animation-delay: .06s; }
+.overflow-foam i:nth-child(3) { --fx: 4px; --fy: -74px; --sc: 1.4; animation-delay: .1s; }
+.overflow-foam i:nth-child(4) { --fx: 28px; --fy: -62px; --sc: 1.25; animation-delay: .14s; }
+.overflow-foam i:nth-child(5) { --fx: 52px; --fy: -38px; --sc: 1.1; animation-delay: .18s; }
+.overflow-foam i:nth-child(6) { --fx: 0px; --fy: -92px; --sc: 1.35; animation-delay: .22s; }
+@keyframes foam-burst {
+  0% { transform: translate(-50%, 0) scale(.3); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--fx)), var(--fy)) scale(var(--sc)); opacity: 0; }
+}
+
+/* Creature bursting right out of the cauldron on Shelf 5 finale */
+.cauldron-hatch {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  z-index: 25;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: radial-gradient(circle, #fff8cc 0%, #ffd23f 65%, #ff9f1c 100%);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, .8), 0 0 36px 14px rgba(255, 210, 63, .95);
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+  line-height: 1;
+  pointer-events: none;
+  animation: cauldron-burst .58s cubic-bezier(.22, 1.5, .45, 1) forwards;
+}
+@keyframes cauldron-burst {
+  0% { transform: translate(-50%, 16px) scale(.2) rotate(-18deg); opacity: 0; }
+  35% { opacity: 1; }
+  75% { transform: translate(-50%, -74px) scale(1.28) rotate(4deg); opacity: 1; }
+  100% { transform: translate(-50%, -66px) scale(1.18) rotate(0deg); opacity: 1; }
+}
 
 .splash { position: absolute; left: 50%; top: 28%; pointer-events: none; }
 .splash i {
@@ -224,43 +326,79 @@ body:has(#play:not([hidden])) .jars { display: none; }
   position: fixed;
   z-index: 40;
   pointer-events: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50% 0 50% 50%;
   border: 3px solid var(--ink);
   rotate: -45deg;
 }
 
+/* Flying number badge during Shelf 5 set-piece finale */
+.fly-num {
+  position: fixed;
+  z-index: 62;
+  pointer-events: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: #fff9db;
+  color: var(--on-light);
+  font-weight: 700;
+  font-size: 1.3rem;
+  box-shadow: 0 4px 0 var(--ink), 0 0 18px rgba(255, 210, 63, .95);
+  white-space: nowrap;
+}
+
+/* Fullscreen tap-to-skip layer active ONLY during Shelf 5 finale */
+.finale-skip {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.finale-skip:active { transform: none; }
+
 /* ---------- Shelf Play (Levels 7 & 8) ---------- */
 .play.play--shelf {
-  gap: clamp(5px, 1.2vh, 10px);
-  padding: 0 10px max(10px, env(safe-area-inset-bottom));
-  height: calc(100dvh - 76px);
+  gap: clamp(5px, 1.1vh, 10px);
+  padding: 0 6px max(10px, env(safe-area-inset-bottom));
+  height: calc(100dvh - 74px);
   justify-content: space-between;
 }
 .play.play--shelf .lab {
-  flex: 0 1 142px;
-  min-height: 98px;
-  max-height: 156px;
+  flex: 1 1 168px;
+  min-height: 118px;
+  max-height: 210px;
 }
-.play.play--shelf .lab .xiruca { width: clamp(50px, 16vw, 76px); }
-.play.play--shelf .lab .cat { width: clamp(42px, 13vw, 64px); }
-.play.play--shelf .cauldron { max-height: 112px; }
+.play.play--series .lab {
+  flex: 1 1 138px;
+  min-height: 104px;
+  max-height: 168px;
+}
+.play.play--shelf .lab .xiruca { width: clamp(66px, 21vw, 96px); }
+.play.play--shelf .lab .cat { width: clamp(54px, 17vw, 76px); }
+.play.play--shelf .cauldron { max-height: 146px; }
 .play.play--shelf .say {
-  --xw: clamp(50px, 16vw, 76px);
-  bottom: calc(var(--xw) * 1.32 + 10px);
-  max-width: 58%;
-  font-size: clamp(min(.78rem, 3.3vw), 3.4vw, .95rem);
+  --xw: clamp(66px, 21vw, 96px);
+  bottom: calc(var(--xw) * 1.3 + 8px);
+  max-width: 60%;
+  font-size: clamp(min(.84rem, 3.5vw), 3.6vw, 1.02rem);
+}
+.play.play--shelf .xi-loupe {
+  --xw: clamp(66px, 21vw, 96px);
 }
 
 .shelf-stage {
   width: 100%;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1.2vh, 12px);
+  justify-content: flex-end;
+  gap: clamp(6px, 1.3vh, 12px);
 }
 
 /* Direction / task banner */
@@ -275,7 +413,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   border: 3px solid var(--ink);
   box-shadow: 0 4px 0 var(--ink);
   font-weight: 700;
-  font-size: clamp(min(.92rem, 4vw), 4vw, 1.15rem);
+  font-size: clamp(min(.95rem, 4.1vw), 4.1vw, 1.18rem);
   line-height: 1.15;
   background: #e6fff9;
   color: var(--on-light);
@@ -312,17 +450,48 @@ body:has(#play:not([hidden])) .jars { display: none; }
   position: relative;
 }
 .wood-shelf.wobble { animation: shelf-wobble .5s ease-in-out; }
+.wood-shelf.magic-shake { animation: magic-shake .55s ease-in-out 2; }
 @keyframes shelf-wobble {
   20% { transform: translateX(-7px) rotate(-1.2deg); }
   50% { transform: translateX(7px) rotate(1.2deg); }
   80% { transform: translateX(-4px) rotate(-.6deg); }
 }
+@keyframes magic-shake {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-4px) rotate(-1.6deg); }
+  50% { transform: translateY(2px) rotate(1.6deg); }
+  75% { transform: translateY(-3px) rotate(-1deg); }
+}
+
+/* Magnifying-glass big neutral readout floating above the shelf */
+.loupe-readout {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 5px 18px;
+  border-radius: 999px;
+  border: 3.5px solid var(--ink);
+  background: #fffdf2;
+  color: var(--on-light);
+  box-shadow: 0 5px 0 var(--ink), 0 0 18px rgba(255, 224, 115, .85);
+  font-size: clamp(1.25rem, 5.8vw, 1.85rem);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: loupe-read-pop .22s cubic-bezier(.3, 1.6, .6, 1);
+}
+@keyframes loupe-read-pop {
+  from { transform: translateX(-50%) scale(.75); opacity: .4; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
 
 .shelf-slots {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(6px, 2vw, 12px);
-  padding: 16px 6px 0;
+  gap: clamp(5px, 1.5vw, 12px);
+  padding: 16px 0 0;
   align-items: end;
   position: relative;
   z-index: 2;
@@ -336,7 +505,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 .shelf-plank {
   position: relative;
   height: 22px;
-  margin-top: 3px;
+  margin-top: 4px;
   border-radius: 10px;
   border: 3px solid var(--ink);
   background:
@@ -353,12 +522,12 @@ body:has(#play:not([hidden])) .jars { display: none; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 240, 130, .85), rgba(130, 255, 234, .85), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 130, .9), rgba(130, 255, 234, .9), transparent);
   transform: translateX(-120%);
   pointer-events: none;
 }
 .shelf-plank.plank-glow {
-  box-shadow: 0 0 18px 4px rgba(255, 210, 63, .85), 0 5px 0 rgba(0, 0, 0, .25);
+  box-shadow: 0 0 22px 5px rgba(255, 210, 63, .9), 0 5px 0 rgba(0, 0, 0, .25);
 }
 .shelf-plank.plank-glow::after {
   animation: plank-sweep .75s ease-out forwards;
@@ -399,14 +568,14 @@ body:has(#play:not([hidden])) .jars { display: none; }
   transform: scale(1.04);
 }
 
-/* Potion bottles on the shelf & rack */
+/* Potion bottles on Level 7 shelf: tall, chunky, generous apothecary flasks */
 .s-bottle {
   position: relative;
   width: 100%;
   min-height: 44px;
-  height: clamp(78px, 13.5vh, 102px);
-  padding: 5px 3px 4px;
-  border-radius: 18px 18px 26px 26px;
+  height: clamp(114px, 20vh, 148px);
+  padding: 6px 2px 4px;
+  border-radius: 22px 22px 30px 30px;
   border: 3.5px solid var(--ink);
   box-shadow: 0 5px 0 var(--ink);
   color: #fff;
@@ -425,8 +594,8 @@ body:has(#play:not([hidden])) .jars { display: none; }
   position: absolute;
   left: 50%;
   top: -15px;
-  width: 24px;
-  height: 13px;
+  width: 26px;
+  height: 14px;
   transform: translateX(-50%);
   background: #d39664;
   border: 3px solid var(--ink);
@@ -436,22 +605,27 @@ body:has(#play:not([hidden])) .jars { display: none; }
 .s-bottle::after { /* glass shine */
   content: '';
   position: absolute;
-  left: 12%;
-  top: 12%;
-  width: 11%;
-  height: 32%;
+  left: 11%;
+  top: 10%;
+  width: 10%;
+  height: 26%;
   border-radius: 999px;
   background: rgba(255, 255, 255, .42);
   pointer-events: none;
 }
 
 .s-bottle .b-num {
-  font-size: clamp(min(1.4rem, 6.2vw), 6.2vw, 2.05rem);
+  font-size: clamp(min(1.75rem, 7.6vw), 7.6vw, 2.45rem);
   line-height: 1;
   position: relative;
   z-index: 1;
 }
-/* Parchment potion label for expressions, doubles & word numbers */
+
+/* Wrap-around parchment potion label for expressions, doubles & word numbers (>=16px readable at 360px!) */
+.s-bottle.is-word, .s-bottle.is-expr, .s-bottle.is-double {
+  padding-left: 0;
+  padding-right: 0;
+}
 .s-bottle .b-tag {
   position: relative;
   z-index: 1;
@@ -459,39 +633,47 @@ body:has(#play:not([hidden])) .jars { display: none; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 94%;
-  padding: 3px 3px;
-  border-radius: 10px;
-  background: rgba(255, 250, 236, .95);
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 2px;
+  border-radius: 9px;
+  background: rgba(255, 251, 238, .97);
   color: var(--on-light);
-  border: 2px solid var(--ink);
+  border-top: 2.5px solid var(--ink);
+  border-bottom: 2.5px solid var(--ink);
   text-shadow: none;
-  line-height: 1.08;
+  line-height: 1.06;
   overflow-wrap: break-word;
   hyphens: none;
 }
 .s-bottle .b-expr {
-  font-size: clamp(min(.84rem, 3.6vw), 3.6vw, 1.15rem);
+  font-size: clamp(min(1.06rem, 4.7vw), 4.7vw, 1.38rem);
   white-space: nowrap;
 }
 .s-bottle .b-double small {
-  font-size: clamp(min(.62rem, 2.7vw), 2.7vw, .78rem);
+  font-size: clamp(min(.94rem, 4.2vw), 4.2vw, 1.1rem);
   text-transform: lowercase;
-  opacity: .85;
+  opacity: .88;
+  line-height: 1.05;
 }
 .s-bottle .b-double b {
-  font-size: clamp(min(1.05rem, 4.6vw), 4.6vw, 1.35rem);
+  font-size: clamp(min(1.38rem, 6.2vw), 6.2vw, 1.78rem);
   line-height: 1;
 }
 .s-bottle .b-word {
-  font-size: clamp(min(.64rem, 2.75vw), 2.8vw, .88rem);
-  padding: 2px 2px;
+  font-size: clamp(min(1rem, 4.45vw), 4.45vw, 1.2rem);
+  letter-spacing: -0.02em;
+  padding: 5px 1px;
   line-height: 1.04;
 }
+.s-bottle .b-word.is-long {
+  font-size: clamp(min(.94rem, 4.15vw), 4.15vw, 1.12rem);
+  letter-spacing: -0.028em;
+}
 
-/* Series (6-bottle row) compact sizing */
+/* Series (6-bottle row) sizing */
 .play--series .s-bottle {
-  height: clamp(60px, 10.5vh, 78px);
+  height: clamp(66px, 11.2vh, 84px);
   border-radius: 14px 14px 20px 20px;
   border-width: 3px;
   box-shadow: 0 4px 0 var(--ink);
@@ -504,18 +686,17 @@ body:has(#play:not([hidden])) .jars { display: none; }
   border-width: 2.5px;
 }
 .play--series .s-bottle .b-num {
-  font-size: clamp(min(1.04rem, 4.3vw), 4.3vw, 1.48rem);
+  font-size: clamp(min(1.1rem, 4.5vw), 4.5vw, 1.55rem);
 }
 
-/* Fixed series bottles look clearly anchored on the shelf */
+/* Fixed series bottles: jewel-toned per shelf with brass-capped cork & riveted bottom rim so placed bottles still POP */
 .s-bottle.is-fixed {
   cursor: default;
   touch-action: manipulation;
-  filter: saturate(.78) brightness(.95);
-  box-shadow: 0 4px 0 var(--ink), inset 0 -6px 0 rgba(0, 0, 0, .18);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -7px 0 rgba(0, 0, 0, .24), inset 0 4px 0 rgba(255, 255, 255, .18);
 }
 .s-bottle.is-fixed:active { transform: none; }
-.s-bottle.is-fixed::before { background: #6b5344; }
+.s-bottle.is-fixed::before { background: #705543; }
 
 /* Movable bottle states */
 .s-bottle.is-picked {
@@ -536,7 +717,14 @@ body:has(#play:not([hidden])) .jars { display: none; }
   100% { transform: scale(1); }
 }
 .s-bottle.is-placed {
-  box-shadow: 0 4px 0 var(--ink), 0 0 0 2.5px #fff;
+  box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #fff, 0 0 10px rgba(255, 255, 255, .55);
+}
+
+/* Magnifying-glass scan hop (neutral, identical for right & wrong!) */
+.s-bottle.is-scanning {
+  transform: translateY(-13px) scale(1.09);
+  box-shadow: 0 10px 0 var(--ink), 0 0 0 4px #fff9d6, 0 0 18px rgba(255, 240, 150, .85);
+  z-index: 8;
 }
 
 /* Reveal state (2nd miss on shelf bottles; Levels 1-6 keep shared .bottle.reveal) */
@@ -549,20 +737,22 @@ body:has(#play:not([hidden])) .jars { display: none; }
   to { box-shadow: 0 5px 0 var(--ink), 0 0 0 5px #fff2a6, 0 0 26px rgba(255, 210, 63, 1); }
 }
 
-/* Chain reaction WOW! */
+/* Chain reaction & Finale pour animations */
 .s-bottle.chain-lit {
-  transform: translateY(-11px) scale(1.1);
+  transform: translateY(-11px) scale(1.08);
   box-shadow: 0 8px 0 var(--ink), 0 0 0 4px #fff6b0, 0 0 26px 8px rgba(255, 224, 90, .95);
-  filter: brightness(1.18) saturate(1.25);
+  filter: brightness(1.16) saturate(1.22);
   z-index: 6;
 }
-.s-bottle.chain-finale {
-  animation: chain-dance .55s cubic-bezier(.3, 1.6, .6, 1) infinite alternate;
-  box-shadow: 0 8px 0 var(--ink), 0 0 0 4px #fff, 0 0 32px 12px rgba(255, 111, 181, .95);
+.s-bottle.tilt-pour {
+  transform: translateY(-22px) rotate(-24deg) scale(1.12);
+  box-shadow: 0 14px 18px rgba(0, 0, 0, .3), 0 0 0 4px #fff, 0 0 28px 10px rgba(255, 210, 63, 1);
+  z-index: 9;
 }
-@keyframes chain-dance {
-  from { transform: translateY(-10px) rotate(-4deg) scale(1.08); }
-  to { transform: translateY(-16px) rotate(4deg) scale(1.14); }
+.s-bottle.poured {
+  opacity: .55;
+  transform: translateY(-4px) scale(.96);
+  filter: saturate(1.15) brightness(1.08);
 }
 
 .chain-spark {
@@ -587,7 +777,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 /* Level 8 gap sockets */
 .shelf-gap {
   width: 100%;
-  min-height: clamp(60px, 10.5vh, 78px);
+  min-height: clamp(66px, 11.2vh, 84px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -596,7 +786,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .gap-empty {
   width: 100%;
-  height: clamp(60px, 10.5vh, 78px);
+  height: clamp(66px, 11.2vh, 84px);
   border-radius: 14px 14px 20px 20px;
   border: 3px dashed #ffe399;
   background: rgba(255, 245, 200, .14);
@@ -645,7 +835,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .rack-empty {
   width: 100%;
-  height: clamp(56px, 9.8vh, 72px);
+  height: clamp(60px, 10.2vh, 76px);
   border-radius: 14px 14px 20px 20px;
   border: 2.5px dashed rgba(255, 255, 255, .35);
   background: rgba(255, 255, 255, .06);
@@ -655,7 +845,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   place-items: center;
 }
 .bottle-rack .s-bottle {
-  height: clamp(56px, 9.8vh, 72px);
+  height: clamp(60px, 10.2vh, 76px);
 }
 
 /* Floating drag clone */
@@ -670,16 +860,43 @@ body:has(#play:not([hidden])) .jars { display: none; }
   box-shadow: 0 14px 24px rgba(0, 0, 0, .35), 0 0 0 4px #ffd23f;
 }
 
-/* Big Stir Button */
+/* Big Stir Button + optional magnifying-glass look-again button */
 .stir-bar {
   width: 100%;
+  min-height: 52px;
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
+  transition: opacity .22s, transform .22s;
 }
+.stir-bar.is-hidden {
+  opacity: 0;
+  transform: translateY(10px) scale(.94);
+  pointer-events: none;
+}
+.inspect-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3.5px solid var(--ink);
+  background: linear-gradient(180deg, #fff9d6, #ffd966);
+  box-shadow: 0 5px 0 var(--ink);
+  font-size: 1.45rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.inspect-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.inspect-btn.scanning {
+  box-shadow: 0 0 0 4px #fff, 0 5px 0 var(--ink);
+  transform: scale(1.08);
+}
+
 .stir-btn {
-  min-width: min(240px, 76vw);
-  min-height: 48px;
-  padding: 8px 24px;
+  min-width: min(210px, 66vw);
+  min-height: 50px;
+  padding: 8px 22px;
   border-radius: 999px;
   border: 4px solid var(--ink);
   background: linear-gradient(180deg, #ff79b9 0%, #e6398f 100%);
@@ -732,15 +949,102 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 .garden-top { display: flex; align-items: center; gap: 10px; }
 .garden-title { flex: 1; margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--text); }
-.garden-field { position: relative; flex: 1; }
+.garden-field { position: relative; flex: 1; overflow: hidden; }
 .critter {
   position: absolute; width: 52px; height: 52px; font-size: 38px; line-height: 1; padding: 0;
   background: none; border: 0; animation: wander ease-in-out infinite alternate;
+  transform-origin: 50% 80%;
 }
 .critter.gold { filter: drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff); }
+.critter.magical::after {
+  content: '✦';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  font-size: 12px;
+  color: #ffd23f;
+  text-shadow: 0 0 4px #9b5de5;
+  pointer-events: none;
+}
 .critter.jump { animation: jump .5s; }
+/* Bespoke magical tricks for the 8 new creatures! */
+.critter.trick-hang { animation: trick-hang 1.7s ease-in-out !important; z-index: 6; }
+.critter.trick-zap { animation: trick-zap 1.1s ease-in-out !important; z-index: 6; }
+.critter.trick-glide { animation: trick-glide 1.5s ease-in-out !important; z-index: 6; }
+.critter.trick-splash { animation: trick-splash 1.15s cubic-bezier(.25, .9, .35, 1) !important; z-index: 6; }
+.critter.trick-hopAcross { animation: trick-hopAcross 1.3s ease-in-out !important; z-index: 6; }
+.critter.trick-cloud { animation: trick-cloud 1.6s ease-in-out !important; z-index: 6; }
+.critter.trick-stretch { animation: trick-stretch 1.45s cubic-bezier(.3, 1.5, .5, 1) !important; z-index: 6; }
+.critter.trick-bloom { animation: trick-bloom 1.35s ease-in-out !important; z-index: 6; }
+
 @keyframes wander { to { transform: translate(var(--dx), var(--dy)); } }
 @keyframes jump { 40% { transform: translateY(-30px) scale(1.3); } }
+@keyframes trick-hang {
+  0% { transform: translateY(0) rotate(0); }
+  22% { transform: translateY(-76px) rotate(180deg) scale(1.18); }
+  45% { transform: translateY(-76px) rotate(196deg) scale(1.18); }
+  68% { transform: translateY(-76px) rotate(164deg) scale(1.18); }
+  85% { transform: translateY(-76px) rotate(186deg) scale(1.15); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+@keyframes trick-zap {
+  0%, 100% { transform: translate(0, 0) scale(1); filter: hue-rotate(0deg); }
+  20% { transform: translate(38px, -22px) scale(1.25); filter: hue-rotate(90deg) drop-shadow(0 0 10px #ffd23f); }
+  45% { transform: translate(-42px, -38px) scale(1.3) scaleX(-1); filter: hue-rotate(190deg) drop-shadow(0 0 12px #2ec4b6); }
+  72% { transform: translate(26px, -10px) scale(1.2); filter: hue-rotate(290deg) drop-shadow(0 0 10px #ff6fb5); }
+}
+@keyframes trick-glide {
+  0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+  25% { transform: translate(42px, -28px) rotate(-10deg) scale(1.22); }
+  50% { transform: translate(0, -48px) rotate(0deg) scale(1.28); }
+  75% { transform: translate(-42px, -24px) rotate(10deg) scale(1.22); }
+}
+@keyframes trick-splash {
+  0% { transform: translate(0, 0) rotate(0) scale(1); }
+  45% { transform: translate(18px, -74px) rotate(-180deg) scale(1.32); }
+  85% { transform: translate(34px, -6px) rotate(-360deg) scale(1.15); }
+  100% { transform: translate(0, 0) rotate(-360deg) scale(1); }
+}
+@keyframes trick-hopAcross {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  18% { transform: translate(var(--hop1, 38px), -54px) scale(1.22); }
+  34% { transform: translate(var(--hop2, 74px), 0) scale(.95, 1.08); }
+  55% { transform: translate(var(--hop3, 108px), -68px) scale(1.3); }
+  76% { transform: translate(var(--hop2, 74px), 0) scale(.94, 1.08); }
+  90% { transform: translate(var(--hop1, 38px), -34px) scale(1.12); }
+}
+@keyframes trick-cloud {
+  0%, 100% { transform: translateY(0) scale(1); }
+  28% { transform: translateY(-64px) scale(1.25); filter: drop-shadow(0 12px 10px rgba(255, 255, 255, .95)); }
+  58% { transform: translateY(-74px) rotate(-6deg) scale(1.28); filter: drop-shadow(0 14px 12px rgba(255, 210, 63, .9)); }
+  80% { transform: translateY(-58px) rotate(6deg) scale(1.22); }
+}
+@keyframes trick-stretch {
+  0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); }
+  35%, 68% { transform: scaleY(1.92) scaleX(.76) translateY(-14px); filter: drop-shadow(0 -8px 12px #ffd23f); }
+  85% { transform: scaleY(.92) scaleX(1.1) translateY(0); }
+}
+@keyframes trick-bloom {
+  0%, 100% { transform: scale(1) rotate(0); }
+  25% { transform: scale(1.22) rotate(-12deg); filter: drop-shadow(0 0 12px #ff9ec7); }
+  50% { transform: scale(1.32) rotate(12deg); filter: drop-shadow(0 0 16px #ffd23f); }
+  75% { transform: scale(1.22) rotate(-8deg); filter: drop-shadow(0 0 12px #7bd389); }
+}
+
+.trick-fx {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  font-size: 22px;
+  line-height: 1;
+  animation: trick-fx-float 1.15s ease-out forwards;
+}
+@keyframes trick-fx-float {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0; }
+}
+
 .garden-name {
   min-height: 1.6em; margin: 0; text-align: center; font-size: 1.3rem; font-weight: 700;
   background: rgba(255, 255, 255, .85); border: 3px solid var(--ink); border-radius: 16px; padding: 4px;
@@ -776,15 +1080,27 @@ body:has(#play:not([hidden])) .jars { display: none; }
   .play { gap: 6px; }
   .bottle { height: 84px; }
   .creature { width: 130px; height: 130px; font-size: 80px; }
-  .play.play--shelf .lab { flex-basis: 112px; min-height: 92px; max-height: 124px; }
-  .play.play--shelf .cauldron { max-height: 92px; }
-  .play.play--shelf .lab .xiruca { width: 52px; }
-  .play.play--shelf .lab .cat { width: 42px; }
-  .play.play--shelf .say { --xw: 52px; bottom: 72px; }
-  .s-bottle { height: 74px; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 58px; min-height: 58px; }
-  .bottle-rack .s-bottle, .rack-empty { height: 54px; }
-  .stir-btn { min-height: 46px; padding: 6px 20px; }
+
+  /* Make great use of 360x640 upright height: big characters + big readable Level 7 bottles! */
+  .play.play--shelf { gap: 5px; height: calc(100dvh - 72px); padding: 0 5px max(8px, env(safe-area-inset-bottom)); }
+  .play.play--order .lab { flex: 1 1 162px; min-height: 124px; max-height: 186px; }
+  .play.play--series .lab { flex: 1 1 118px; min-height: 98px; max-height: 142px; }
+  .play.play--shelf .lab .xiruca { width: 70px; }
+  .play.play--shelf .lab .cat { width: 56px; }
+  .play.play--shelf .cauldron { max-height: 122px; }
+  .play.play--series .lab .xiruca { width: 60px; }
+  .play.play--series .lab .cat { width: 48px; }
+  .play.play--series .cauldron { max-height: 102px; }
+  .play.play--shelf .say { --xw: 70px; bottom: 94px; max-width: 66%; }
+  .play.play--series .say { --xw: 60px; bottom: 80px; max-width: 66%; }
+  .play.play--shelf .xi-loupe { --xw: 70px; width: 40px; height: 40px; font-size: 1.2rem; bottom: 20px; }
+  .play.play--series .xi-loupe { --xw: 60px; width: 38px; height: 38px; font-size: 1.15rem; bottom: 16px; }
+
+  .play--order .s-bottle { height: 112px; }
+  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 62px; min-height: 62px; }
+  .bottle-rack .s-bottle, .rack-empty { height: 56px; }
+  .stir-btn { min-height: 46px; padding: 6px 18px; }
+  .inspect-btn { width: 46px; height: 46px; font-size: 1.3rem; }
 }
 
 /* ---------- Landscape phones (640x360, 844x390) ---------- */
@@ -812,7 +1128,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   /* Two-column split for shelf play so everything stays on screen without scroll */
   .play.play--shelf {
     display: grid;
-    grid-template-columns: minmax(152px, 31%) 1fr;
+    grid-template-columns: minmax(168px, 33%) 1fr;
     grid-template-rows: auto auto 1fr;
     column-gap: 12px;
     row-gap: 4px;
@@ -831,10 +1147,14 @@ body:has(#play:not([hidden])) .jars { display: none; }
     max-height: none;
     min-height: 0;
   }
-  .play.play--shelf .lab .xiruca { width: 48px; }
-  .play.play--shelf .lab .cat { width: 38px; }
-  .play.play--shelf .cauldron { max-height: 86px; }
-  .play.play--shelf .say { --xw: 48px; bottom: 66px; max-width: 98%; font-size: .76rem; }
+  .play.play--shelf .lab .xiruca { width: 52px; }
+  .play.play--shelf .lab .cat { width: 42px; }
+  .play.play--shelf .cauldron { max-height: 84px; }
+  /* Sideways: Xiruca's bubble sits high in the open wall space; Bigotis's bubble sits neatly above Bigotis & clear of the cauldron rim, never overlapping cauldron, Xiruca or Xiruca's bubble! */
+  .play.play--shelf .say { --xw: 52px; bottom: 122px; max-width: 100%; font-size: .76rem; }
+  .play.play--shelf .cat-say { right: 0; left: auto; bottom: 84px; top: auto; font-size: .74rem; padding: 2px 8px; width: max-content; max-width: 155px; white-space: nowrap; text-align: center; }
+  .play.play--shelf .xi-loupe { --xw: 52px; width: 34px; height: 34px; font-size: 1rem; bottom: 14px; }
+
   .play.play--shelf .shelf-stage {
     grid-column: 2;
     grid-row: 1 / span 3;
@@ -844,21 +1164,26 @@ body:has(#play:not([hidden])) .jars { display: none; }
   }
   .shelf-banner { padding: 3px 12px; font-size: .92rem; }
   .dir-pic svg { height: 22px; }
-  .s-bottle { height: 68px; }
-  .s-bottle .b-num { font-size: 1.35rem; }
-  .s-bottle .b-word { font-size: .72rem; }
-  .s-bottle .b-expr { font-size: .88rem; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 52px; min-height: 52px; }
-  .play--series .s-bottle .b-num { font-size: 1.08rem; }
+  .play--order .s-bottle { height: 92px; }
+  .play--order .s-bottle .b-num { font-size: 1.55rem; }
+  .play--order .s-bottle .b-word { font-size: .9rem; }
+  .play--order .s-bottle .b-word.is-long { font-size: .82rem; }
+  .play--order .s-bottle .b-expr { font-size: 1rem; }
+  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 54px; min-height: 54px; }
+  .play--series .s-bottle .b-num { font-size: 1.1rem; }
   .bottle-rack { padding: 12px 6px 6px; gap: 5px; }
   .bottle-rack .s-bottle, .rack-empty { height: 48px; }
-  .stir-btn { min-height: 42px; min-width: 180px; font-size: 1.05rem; padding: 5px 18px; }
+  .stir-bar { min-height: 44px; }
+  .stir-btn { min-height: 42px; min-width: 170px; font-size: 1.05rem; padding: 5px 16px; }
+  .inspect-btn { width: 42px; height: 42px; font-size: 1.2rem; }
+  .loupe-readout { top: -36px; font-size: 1.2rem; padding: 3px 14px; }
 }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .shelf-banner.is-desc, .stir-btn.is-ready, .s-bottle.chain-finale, .s-bottle.reveal, .cat.leap, .xiruca.super-hop {
-    animation: none;
+  .shelf-banner.is-desc, .stir-btn.is-ready, .s-bottle.reveal, .cat.leap, .cat.bat, .xiruca.super-hop,
+  .xi-loupe, .wood-shelf.magic-shake, .cauldron.erupt, .cauldron.overflow, .critter[class*="trick-"] {
+    animation: none !important;
   }
 }
 

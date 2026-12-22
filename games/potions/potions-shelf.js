@@ -23,7 +23,7 @@
   // Stored as arrays/functions (not { es: '...' } objects) so speech/phrases.mjs does not record 100+ bare numbers.
   const CA_ONES = [
     'zero', 'u', 'dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou',
-    'deu', 'onze', 'dotze', 'tretze', 'catorze', 'quinze', 'setze', 'disset', 'divuit', 'dinou',
+    'deu', 'onze', 'dotze', 'tretze', 'catorze', 'quinze', 'setze', 'desset', 'devuit', 'denou',
   ];
   const CA_TENS = ['', '', 'vint', 'trenta', 'quaranta', 'cinquanta', 'seixanta', 'setanta', 'vuitanta', 'noranta'];
 
@@ -97,9 +97,15 @@
       };
     }
     const w = numberWords(item.value, l);
-    // Insert <wbr> after hyphens so long compound words wrap cleanly at the hyphen instead of mid-syllable.
-    const safeHtml = escHtml(w).replace(/-/g, '-<wbr>');
-    return { text: w, html: `<span class="b-tag b-word">${safeHtml}</span>`, isLabel: true, cls: 'is-word' };
+    // Insert <wbr> at natural word/morpheme boundaries so long words wrap cleanly at >=16px on 360px phones.
+    let safeHtml = escHtml(w).replace(/-/g, '-<wbr>');
+    if (l === 'es') {
+      safeHtml = safeHtml.replace(/^(veinti|dieci)(?=\p{L})/u, '$1<wbr>');
+    } else if (l === 'en') {
+      safeHtml = safeHtml.replace(/(teen|ty)(?=\p{L})/u, '$1<wbr>');
+    }
+    const longCls = w.length >= 11 ? ' is-long' : '';
+    return { text: w, html: `<span class="b-tag b-word${longCls}">${safeHtml}</span>`, isLabel: true, cls: 'is-word' };
   }
 
   // ---------- Level 7: "El prestatge" (ordering 4 bottles) ----------

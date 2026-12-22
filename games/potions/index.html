@@ -84,6 +84,7 @@
     <div class="lab">
       <p class="say kit-bubble" data-tail="bottom" id="say"></p>
       <div class="xiruca" id="xiruca" data-host></div>
+      <button type="button" class="xi-loupe" id="xi-loupe" hidden aria-label="look again">🔍</button>
       <div class="cauldron" id="cauldron">
         <svg viewBox="0 0 200 170" aria-hidden="true">
           <defs>
@@ -98,6 +99,8 @@
           <rect x="22" y="50" width="156" height="16" rx="8" fill="#5e5e8c" stroke="#3a3a5c" stroke-width="5"/>
         </svg>
         <div class="splash" id="splash"></div>
+        <div class="overflow-foam" id="overflow-foam" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cauldron-hatch" id="cauldron-hatch" hidden></div>
         <div class="smoke" id="smoke" hidden><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="cat" id="cat"><span class="cat-say" id="cat-say" hidden></span></div>
@@ -106,16 +109,19 @@
     <section id="shelf-stage" class="shelf-stage" hidden>
       <div class="shelf-banner" id="shelf-banner"></div>
       <div class="wood-shelf" id="wood-shelf">
+        <div class="loupe-readout" id="loupe-readout" hidden aria-live="polite"></div>
         <div class="shelf-slots" id="shelf-slots"></div>
         <div class="shelf-plank" id="shelf-plank">
           <div class="shelf-marks" id="shelf-marks" aria-hidden="true"></div>
         </div>
       </div>
       <div class="bottle-rack" id="bottle-rack" hidden></div>
-      <div class="stir-bar">
+      <div class="stir-bar" id="stir-bar">
+        <button class="inspect-btn" id="inspect-btn" type="button" hidden aria-label="look again">🔍</button>
         <button class="stir-btn" id="stir-btn" type="button"></button>
       </div>
     </section>
+    <button type="button" class="finale-skip" id="finale-skip" hidden aria-label="skip"></button>
   </main>
 
   <!-- New creature -->

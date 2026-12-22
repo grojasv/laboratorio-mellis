@@ -179,8 +179,11 @@ const potionsCtx = vm.createContext({ window: {} });
 vm.runInContext(readFileSync(join(root, 'games/potions/potions-shelf.js'), 'utf8'), potionsCtx, { filename: 'games/potions/potions-shelf.js' });
 const PS = potionsCtx.window.POTIONS_SHELF;
 
-test('potions: number words (0..120) in CA, ES and EN are complete and well-spelled', () => {
+test('potions: number words (0..120) in CA (Mallorca normative), ES and EN are complete and well-spelled', () => {
   assert.equal(PS.numberWords(0, 'ca'), 'zero');
+  assert.equal(PS.numberWords(17, 'ca'), 'desset');
+  assert.equal(PS.numberWords(18, 'ca'), 'devuit');
+  assert.equal(PS.numberWords(19, 'ca'), 'denou');
   assert.equal(PS.numberWords(21, 'ca'), 'vint-i-u');
   assert.equal(PS.numberWords(28, 'ca'), 'vint-i-vuit');
   assert.equal(PS.numberWords(47, 'ca'), 'quaranta-set');
@@ -189,6 +192,9 @@ test('potions: number words (0..120) in CA, ES and EN are complete and well-spel
   assert.equal(PS.numberWords(100, 'ca'), 'cent');
   assert.equal(PS.numberWords(101, 'ca'), 'cent u');
   assert.equal(PS.numberWords(110, 'ca'), 'cent deu');
+  assert.equal(PS.numberWords(117, 'ca'), 'cent desset');
+  assert.equal(PS.numberWords(118, 'ca'), 'cent devuit');
+  assert.equal(PS.numberWords(119, 'ca'), 'cent denou');
 
   assert.equal(PS.numberWords(16, 'es'), 'dieciséis');
   assert.equal(PS.numberWords(22, 'es'), 'veintidós');
@@ -278,7 +284,7 @@ test('potions level 8 (La sèrie trencada): 1,500 rounds — unique answer verif
   assert.deepEqual([...dirsSeen].sort((a, b) => a - b), [-1, 1]);
 });
 
-test('potions: spelling fix "Soc", 38 unique creatures and rewards reader total match', () => {
+test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden tricks), >=8 lines per shelf level, rewards total 38', () => {
   const src = readFileSync(join(root, 'games/potions/potions.js'), 'utf8');
   assert.ok(!src.includes('Sóc'), 'old spelling "Sóc" removed from games/potions/potions.js');
   assert.ok(src.includes('Soc la Xiruca'), 'updated spelling "Soc" present');
@@ -286,6 +292,13 @@ test('potions: spelling fix "Soc", 38 unique creatures and rewards reader total 
   const emojis = [...creaturesBlock.matchAll(/\{\s*e:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.equal(emojis.length, 38, `expected 38 creatures, got ${emojis.length}`);
   assert.equal(new Set(emojis).size, 38, 'all 38 creature emojis are unique');
+  const tricks = [...creaturesBlock.matchAll(/trick:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(tricks.length, 8, '8 new creatures have magical garden tricks');
+  assert.equal(new Set(tricks).size, 8, 'all 8 garden tricks are unique');
+  const l7Lines = (src.match(/l7Start:\s*\[([\s\S]*?)\],/)?.[1] || '').match(/\bca:\s*['"]/g) || [];
+  const l8Lines = (src.match(/l8Start:\s*\[([\s\S]*?)\],/)?.[1] || '').match(/\bca:\s*['"]/g) || [];
+  assert.ok(l7Lines.length >= 8, `l7Start has ${l7Lines.length} lines (need >=8)`);
+  assert.ok(l8Lines.length >= 8, `l8Start has ${l8Lines.length} lines (need >=8)`);
   const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
   assert.match(rewardsSrc, /potions\(\)\s*\{[\s\S]*?total:\s*38\b/, 'shared/rewards.js potions total is 38');
 });

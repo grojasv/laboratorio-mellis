@@ -1375,12 +1375,18 @@ await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mi
   await page.locator('#controls [data-lang="ca"]').click();
   assert.deepEqual(await getVals(), initialVals, 'language switch preserves bottle arrangement');
 
-  // 1st miss (initial arrangement is guaranteed unsorted): heart breaks, no reveal, arrangement stays!
+  // 1st miss (initial arrangement is guaranteed unsorted): heart breaks, no reveal, arrangement stays, magnifying glass lifts!
   await page.locator('#stir-btn').click();
   await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2500 });
   assert.equal(await page.locator('.s-bottle.reveal').count(), 0, 'no reveal on 1st miss');
   await page.waitForFunction(() => !window.__potions().busy, null, { timeout: 4000 });
   assert.deepEqual(await getVals(), initialVals, '1st miss keeps her exact arrangement so she can look again');
+  assert.ok(!(await page.locator('#xi-loupe').isHidden()), 'Xiruca lifts her magnifying glass after a miss');
+  assert.ok(!(await page.locator('#inspect-btn').isHidden()), 'optional inspect button appears');
+  await page.locator('#inspect-btn').click();
+  await page.locator('#loupe-readout:not([hidden])').waitFor({ timeout: 2000 });
+  const firstLabel = await page.locator('#shelf-slots .s-bottle[data-slot="0"]').getAttribute('data-label');
+  assert.equal((await page.locator('#loupe-readout').innerText()).trim(), firstLabel, 'magnifying glass shows exact label as written');
 
   // 2nd miss on same shelf -> reveals right order and advances to shelf 2 (done === 1)
   await page.locator('#stir-btn').click();
@@ -1412,6 +1418,14 @@ await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mi
   assert.equal(after.length, 31, 'all 30 original creatures kept + 1 new creature hatched');
   const newPool = await page.evaluate(() => window.__potions().CREATURES.slice(30).map((c) => c.e));
   assert.ok(newPool.includes(after[30]), 'hatched one of the 8 new creatures');
+
+  // Open the magic garden and tap the newly hatched creature -> bespoke magical trick triggers!
+  await page.locator('#to-garden').click();
+  await page.locator('#garden:not([hidden])').waitFor();
+  const newCritter = page.locator(`#garden-field .critter[data-e="${after[30]}"]`);
+  await newCritter.click();
+  const trickName = await newCritter.getAttribute('data-trick');
+  assert.ok(trickName && (await newCritter.evaluate((el, tr) => el.classList.contains(`trick-${tr}`), trickName)), 'new creature performs its magical garden trick');
 });
 
 await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
@@ -1420,6 +1434,9 @@ await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis 
   await page.locator('#bottle-rack .s-bottle').first().waitFor();
 
   assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir disabled with 0 gaps filled');
+  // Fixed bottles use vibrant jewel theme (never grey #56667a)
+  const fixedBg = await page.locator('#shelf-slots .s-bottle.is-fixed').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(fixedBg, 'rgb(86, 102, 122)', 'level 8 fixed bottles are coloured, never grey');
 
   const fillWrong = async () => {
     const info = await page.evaluate(() => {
