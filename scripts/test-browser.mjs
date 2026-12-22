@@ -632,7 +632,12 @@ const radioDo = (page, put) => page.evaluate((put) => new Promise((res, rej) => 
   r.onsuccess = () => {
     const d = r.result, tx = d.transaction('shows', 'readwrite'), st = tx.objectStore('shows');
     if (put === 'clear') st.clear();
-    else if (put) st.put({ id: 's1', date: '2026-12-01T10:00:00.000Z', storyId: 'x', lang: 'ca', readers: ['m1'], parts: { a: 'm1' }, takes: [new Blob([new Uint8Array([1, 2, 3, 250, 0, 7])], { type: 'audio/webm' }), null] });
+    else if (put === 'oversize') st.put({
+      id: 'large', date: '2026-12-02', storyId: 'premiere', lang: 'ca', readers: ['m1'], parts: { 0: 'm1' },
+      premiere: { reels: [0, 0, 0], authors: [{ id: 'm1', name: '', e: '👧' }] },
+      cover: new Blob([new Uint8Array(20 * 1024 * 1024)], { type: 'image/jpeg' }), takes: [new Blob(['audio'])],
+    });
+    else if (put) st.put({ id: 's1', date: '2026-12-01T10:00:00.000Z', storyId: 'wolf', lang: 'ca', readers: ['m1'], parts: { a: 'm1' }, takes: [new Blob([new Uint8Array([1, 2, 3, 250, 0, 7])], { type: 'audio/webm' }), null] });
     const all = st.getAll();
     tx.oncomplete = async () => { d.close(); res(await Promise.all(all.result.map(async (sh) => ({ id: sh.id, takes: await Promise.all(sh.takes.map(async (b) => (b ? [b.type, ...new Uint8Array(await b.arrayBuffer())] : null))) })))); };
     tx.onerror = () => rej(tx.error);
@@ -694,6 +699,156 @@ await test('backup: an older file of the app (without raw or recordings) imports
   await reloaded;
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.played')), '["memory"]');
   assert.equal((await radioDo(page)).length, 1, 'a file with no recordings leaves the shows on the device alone');
+});
+
+// ---------- Ràdio Mellis: paper stories in the same studio as the family plays ----------
+await test('radio: a cover and its takes count together towards the 20 MB backup limit', {}, async page => {
+  await page.addInitScript(() => { delete Navigator.prototype.canShare; });
+  await page.goto(`${URL_}families/index.html`);
+  await radioDo(page, true);
+  await radioDo(page, 'oversize');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  const { radio, left } = JSON.parse(readFileSync(await file.path(), 'utf8')).extra;
+  assert.equal(left, 1);
+  assert.deepEqual(radio.map(s => s.id), ['s1'], 'skip the whole oversize show, still include the smaller play');
+});
+
+async function paperStory(page, pair) {
+  await page.goto(`${URL_}games/radio/index.html`);
+  await page.locator('#premiere-door').tap();
+  await page.locator('.member').first().tap();
+  if (pair) {
+    await page.locator('.member').nth(1).tap();
+    await page.locator('.member').nth(2).tap();
+    assert.equal(await page.locator('.member.on').count(), 2);
+  }
+  await page.locator('#who-next').tap();
+  await page.locator('button.reel').first().waitFor();
+  const first = await page.evaluate(() => __radio().premiere.draft.reels);
+  await page.locator('button.reel').nth(1).tap();
+  await page.locator('#keep:enabled').waitFor();
+  const second = await page.evaluate(() => __radio().premiere.draft.reels);
+  assert.deepEqual(second.map((n, i) => n !== first[i]), [false, true, false]);
+  assert.equal(await page.locator('button.reel').count(), 0, 'only one swap');
+  await page.locator('#keep').tap();
+  await page.locator(pair ? '#told' : '#skip').tap();
+  if (!pair) assert.equal(await page.evaluate(() => window.awake), true);
+  await onScreen(page, '#written', 'paper mission');
+  assert.equal(await page.locator('.line').count(), 3);
+  assert.equal(await page.evaluate(() => __radio().premiere.pattern), null);
+  await page.locator('#written').tap();
+  for (let i = 0; i < 4; i++) {
+    await page.locator('#fine').waitFor();
+    assert.equal(await page.locator('.demo').getAttribute('data-demo'), String(i));
+    if (i === 3) {
+      await page.locator('.langs [data-lang=en]').tap();
+      assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'en');
+      assert.equal(await page.locator('.demo mark').count(), 2);
+    }
+    await onScreen(page, '#fine, #fixed', 'both choices on the check card');
+    await page.locator(i % 2 ? '#fine' : '#fixed').tap();
+    await page.locator('.praise').waitFor();
+  }
+  await page.locator(pair ? '#ready' : '#skip').tap();
+}
+
+await test('radio: a live premiere without microphone access, solo, with wake lock and a replay', { width: 360, height: 640, text: 130, dark: true }, async page => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => {
+      window.awake = true;
+      return { release: async () => { window.awake = false; } };
+    } } });
+    navigator.mediaDevices.getUserMedia = async () => { throw new Error('refused'); };
+  });
+  await paperStory(page, false);
+  assert.equal(await page.evaluate(() => window.awake), false);
+  await page.locator('#air').tap();
+  await page.locator('#cue').waitFor();
+  for (let i = 0; i < 3; i++) {
+    assert.equal(await page.evaluate(() => __radio().beat), i);
+    await onScreen(page, '#cue', 'live cue');
+    await page.locator('#cue').tap();
+  }
+  await page.locator('#again').waitFor();
+  assert.ok(await page.locator('#share').isHidden(), 'no audio to share');
+  await page.locator('#again').tap();
+  await page.locator('[data-show]').tap();
+  await page.locator('#cue').waitFor();
+  assert.equal(await page.evaluate(() => __radio().live), true);
+});
+
+await test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'es-ES' }, async page => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    // Real MediaRecorder, an oscillator instead of a physical microphone.
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext(), out = ctx.createMediaStreamDestination(), tone = ctx.createOscillator();
+      tone.connect(out);
+      tone.start();
+      return out.stream;
+    };
+  });
+  await paperStory(page, true);
+  for (let i = 0; i < 3; i++) {
+    await page.waitForFunction(i => !document.getElementById('read').hidden && __radio().idx === i, i);
+    await onScreen(page, '#mic', 'recording');
+    const r = await page.locator('#mic').boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(550);
+    await page.mouse.up();
+  }
+  await page.locator('#air').waitFor();
+  const sheet = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1600; c.height = 2400;
+    c.getContext('2d').fillText('ABC', 10, 10);
+    return c.toDataURL().split(',')[1];
+  });
+  await page.locator('#page-file').setInputFiles({ name: 'paper.png', mimeType: 'image/png', buffer: Buffer.from(sheet, 'base64') });
+  await page.locator('.book img').evaluate(img => img.decode());
+  assert.deepEqual(await page.locator('.book img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 1800]);
+  await page.locator('#air').tap();
+  await page.locator('#pause').waitFor();
+  assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0) && __radio().wavBlob.size > 10000));
+  await page.locator('#stop').tap();
+  await page.locator('.credit-art button').tap();
+  await page.locator('#page-zoom').tap();
+  await page.locator('#page-close').tap();
+  const [wav] = await Promise.all([page.waitForEvent('download'), page.locator('#share').click()]);
+  assert.equal(readFileSync(await wav.path()).subarray(0, 4).toString(), 'RIFF');
+  await radioDo(page, true); // a legacy show with no photo or premiere fields
+  await page.goto(`${URL_}families/index.html`);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  const json = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  const show = json.extra.radio.find(s => s.premiere);
+  assert.equal(show.premiere.authors.length, 2);
+  assert.equal(show.cover.type, 'image/jpeg');
+  assert.ok(Buffer.from(show.cover.base64, 'base64').length <= 768 * 1024);
+  assert.equal(show.takes.length, 3);
+  await radioDo(page, 'clear');
+  await page.evaluate(() => localStorage.clear());
+  await page.locator('.kit-bk-import input').setInputFiles(await download.path());
+  const loaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await loaded;
+  assert.equal(await page.evaluate(() => MELLIS_REWARDS.read('radio').have), 1);
+  const [again] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  assert.deepEqual(JSON.parse(readFileSync(await again.path(), 'utf8')).extra.radio, json.extra.radio, 'all audio, author, picture and reel data survive');
+  await page.goto(`${URL_}games/radio/index.html`);
+  await page.locator('#newsstand img').evaluate(img => img.decode());
+  await page.locator('[data-page]').tap();
+  await page.locator('#page-close').tap();
+  await page.locator('[data-show]').tap();
+  await page.locator('#stop').tap();
+  await page.locator('#again').tap();
+  await page.locator('.saved').tap();
+  await page.locator('#stop').tap();
+  await page.locator('#again').tap();
+  await page.locator('.story').first().tap();
+  await page.locator('.member').first().tap();
+  await page.locator('#who-next').tap();
+  await page.locator('#spin').waitFor();
 });
 
 // ---------- the Mellis rule in a representative game ----------

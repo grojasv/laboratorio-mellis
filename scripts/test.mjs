@@ -174,5 +174,31 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
   }
 });
 
+test('radio: three independent reels, one changed picture, a detective pattern with two real examples', () => {
+  const box = vm.createContext({ window: { Mellis: { pick } } });
+  vm.runInContext(readFileSync(join(root, 'games/radio/premiere-data.js'), 'utf8'), box);
+  const { reels, patterns, roll, detective } = box.window.RADIO_PROMPTS;
+  assert.equal(reels.length, 3);
+  for (const lang of LANGS) {
+    for (const reel of reels) {
+      assert.ok(reel.length >= 12);
+      assert.equal(new Set(reel.map(c => c.e)).size, reel.length);
+      for (const card of reel) {
+        assert.ok(str(card.name[lang]) && card.name[lang].split(' ').length <= 2);
+        assert.ok(str(card.sound));
+      }
+    }
+    assert.ok(patterns[lang].length >= (lang === 'en' ? 4 : 6));
+    for (const [part, a, b] of patterns[lang]) {
+      assert.ok(str(part) && a !== b && a.includes(part) && b.includes(part));
+    }
+    for (let i = 0; i < 300; i++) {
+      const before = roll(), after = roll(before, i % 3);
+      before.forEach((v, j) => assert.equal(after[j] !== v, j === i % 3));
+      assert.ok(patterns[lang].includes(detective(after, lang)));
+    }
+  }
+});
+
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
 if (failed) process.exit(1);

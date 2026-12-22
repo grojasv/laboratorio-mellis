@@ -178,11 +178,11 @@ window.MELLIS_GAMES = [
     icon: '📻',
     color: '#6a4c93',
     name: { ca: 'Ràdio Mellis', es: 'Radio Mellis', en: 'Radio Mellis' },
-    tagline: { ca: 'Teatre radiofònic en família', es: 'Radioteatro en familia', en: 'A family radio play' },
+    tagline: { ca: 'Contes i teatre a la ràdio', es: 'Cuentos y teatro en la radio', en: 'Radio stories and plays' },
     guide: {
-      ca: "Una obra de ràdio en família: cadascú llegeix el seu personatge i després l'escolteu amb veus divertides. Treballa llegir amb expressió.",
-      es: "Una obra de radio en familia: cada uno lee su personaje y luego la escucháis con voces divertidas. Trabaja leer con expresión.",
-      en: "A family radio play: everyone reads a character, then you listen back with funny voices. Practises reading with expression.",
+      ca: "Llegiu una obra en família o escriviu un conte de tres frases en un full, revisau-lo i posau-hi veu. Practicau la lectura expressiva, l’escriptura i l’ortografia.",
+      es: "Leed una obra en familia o escribid un cuento de tres frases en una hoja, revisadlo y ponedle voz. Practicáis lectura expresiva, escritura y ortografía.",
+      en: "Perform a family play or write a three-sentence story on paper, check it and record it. Practises expressive reading, storytelling, spelling and self-editing.",
     },
   },
   {
