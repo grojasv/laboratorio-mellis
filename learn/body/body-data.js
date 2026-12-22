@@ -56,7 +56,7 @@
       sight: { icon: '👁️', ex: '👀', color: '#3a86ff', name: L('Vista', 'Vista', 'Sight'), the: L('la vista', 'la vista', 'sight'), organ: L('els ulls', 'los ojos', 'the eyes'), verb: L('veure', 'ver', 'see'),
         fact: L('Amb els ulls veim colors, formes i coses que es mouen.', 'Con los ojos vemos colores, formas y cosas que se mueven.', 'With our eyes we see colours, shapes and things that move.') },
       hearing: { icon: '👂', ex: '🎵', color: '#9b5de5', name: L('Oïda', 'Oído', 'Hearing'), the: L("l'oïda", 'el oído', 'hearing'), organ: L('les orelles', 'las orejas', 'the ears'), verb: L('sentir', 'oír', 'hear'),
-        fact: L('Amb les orelles sentim sons: música, veus, sorolls...', 'Con las orejas oímos sonidos: música, voces, ruidos...', 'With our ears we hear sounds: music, voices, noises...') },
+        fact: L('Amb les orelles sentim sons: música, veus, renous...', 'Con las orejas oímos sonidos: música, voces, ruidos...', 'With our ears we hear sounds: music, voices, noises...') },
       smell: { icon: '👃', ex: '🌹', color: '#ff6fb5', name: L('Olfacte', 'Olfato', 'Smell'), the: L("l'olfacte", 'el olfato', 'smell'), organ: L('el nas', 'la nariz', 'the nose'), verb: L('olorar', 'oler', 'smell'),
         fact: L('Amb el nas notam les olors: bones... i pudents!', 'Con la nariz notamos los olores: buenos... ¡y apestosos!', 'With our nose we notice smells: nice ones... and stinky ones!') },
       taste: { icon: '👅', ex: '🍋', color: '#ff9f1c', name: L('Gust', 'Gusto', 'Taste'), the: L('el gust', 'el gusto', 'taste'), organ: L('la llengua', 'la lengua', 'the tongue'), verb: L('tastar', 'saborear', 'taste'),

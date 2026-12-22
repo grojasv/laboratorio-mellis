@@ -14,7 +14,7 @@
     short: { ca: '📗 Contes curts', es: '📗 Cuentos cortos', en: '📗 Short stories' },
     long: { ca: '📘 Contes llargs', es: '📘 Cuentos largos', en: '📘 Long stories' },
     mic: { ca: 'Llegeix en veu alta!', es: '¡Lee en voz alta!', en: 'Read it out loud!' },
-    listening: { ca: "T'escolto... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },
+    listening: { ca: "T'escolt... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },
     more: { ca: 'Llegeix-ho tot en veu alta!', es: '¡Léelo todo en voz alta!', en: 'Read it all out loud!' },
     noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I read it out loud!' },
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },

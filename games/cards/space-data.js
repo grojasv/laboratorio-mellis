@@ -52,7 +52,7 @@
       color: '#8d99ff',
       name: L('La Lluna', 'La Luna', 'The Moon'),
       fact: L(
-        "La Lluna és la veïna rocosa de la Terra, plena de cràters. La seva força estira el mar i fa les marees!",
+        "La Lluna és la veïna rocosa de la Terra, plena de cràters. La seva força estira la mar i fa les marees!",
         'La Luna es la vecina rocosa de la Tierra, llena de cráteres. ¡Su fuerza tira del mar y crea las mareas!',
         "The Moon is Earth's rocky neighbour, covered in craters. Its pull tugs on the oceans and makes the tides!"
       ),

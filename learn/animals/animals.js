@@ -48,7 +48,7 @@
       group: L('De quin grup és?', '¿De qué grupo es?', 'Which group is it?'),
       diet: L('Què menja? Dona-li el plat que toca!', '¿Qué come? ¡Dale el plato bueno!', 'What does it eat? Give it the right plate!'),
       birth: L('Com neix?', '¿Cómo nace?', 'How is it born?'),
-      habitat: L("On viu? Porta'l a casa seva!", '¿Dónde vive? ¡Llévalo a su casa!', 'Where does it live? Take it home!'),
+      habitat: L("On viu? Du'l a ca seva!", '¿Dónde vive? ¡Llévalo a su casa!', 'Where does it live? Take it home!'),
       move: L('Com es mou?', '¿Cómo se mueve?', 'How does it move?'),
     },
     order: {

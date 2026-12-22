@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.55.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.55.2'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -56,7 +56,7 @@
     'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Caught thieves' },
     'one player': { ca: 'Una jugadora', es: 'Una jugadora', en: 'One player' },
     'two players': { ca: 'Dues jugadores', es: 'Dos jugadoras', en: 'Two players' },
-    'hold to record': { ca: 'Mantén premut per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
+    'hold to record': { ca: 'Mantén pitjat per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
   };
   function a11y() {
     document.querySelectorAll('[aria-label]').forEach((el) => {
@@ -765,7 +765,7 @@
   }
 
   // round = M.round({ heartsEl, onOut }) ... round.start(), round.wrong(key), round.stars()
-  // quick: true is for a timed turn the family judges (Què tinc al cap?): the heart breaks with its sound and wrong() resolves
+  // quick: true is for a timed turn the family judges (Què tenc al cap?): the heart breaks with its sound and wrong() resolves
   // at once with { reveal: false, out } (out = no hearts left). No pause, no voice, no reveal and no "no hearts" layer: the
   // clock is running and the game ends the turn itself.
   function round(opts) {

@@ -46,7 +46,7 @@
     if (cat === 'food') {
       const g = CATS.food[it.v];
       if (it.v === 'sometimes') return { ca: `${cap(n)}: només de tant en tant!`, es: `¡${cap(n)}: solo de vez en cuando!`, en: `${cap(n)}: only once in a while!` }[lang];
-      return { ca: `${cap(n)}: grup «${M.t(g.name)}», que ${M.t(g.why)}!`, es: `¡${cap(n)} va en «${M.t(g.name)}»: ${M.t(g.why)}!`, en: `${cap(n)} goes in "${M.t(g.name)}": ${M.t(g.why)}!` }[lang];
+      return { ca: `${cap(n)}: grup «${M.t(g.name)}», que ${M.t(g.why)}!`, es: `¡${cap(n)}: grupo «${M.t(g.name)}», que ${M.t(g.why)}!`, en: `${cap(n)}: the "${M.t(g.name)}" group, and ${M.t(g.why)}!` }[lang];
     }
     if (cat === 'good') {
       return it.v === 'yes'

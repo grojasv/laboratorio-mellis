@@ -1,4 +1,4 @@
-// Què tinc al cap?: one person holds the phone on their forehead, screen out; the others make them guess the card by
+// Què tenc al cap?: one person holds the phone on their forehead, screen out; the others make them guess the card by
 // describing it without saying the word. The family judges (✅ guessed, ⏭️ pass), so this is the Mellis rule's exception 9:
 // 3 hearts per timed turn through M.round({ quick: true }), a pass breaks a heart, no hearts ends the turn, and the stars
 // come from the family's total. Capell the hat talks between turns only: never while a card is up.
@@ -36,7 +36,7 @@
   ];
 
   const TEXT = {
-    title: L('Què tinc al cap?', '¿Qué tengo en la cabeza?', "What's on my head?"),
+    title: L('Què tenc al cap?', '¿Qué tengo en la cabeza?', "What's on my head?"),
     intro: L('Soc en Capell, el capell més elegant del món! Triau qui juga i amb quines cartes.', '¡Soy Sombrerín, el sombrero más elegante del mundo! Elegid quién juega y unas cartas.', "I'm Hatty, the most elegant hat in the world! Pick who plays and some cards."),
     who: L('Qui juga?', '¿Quién juega?', "Who's playing?"),
     deck: L('Quines cartes?', '¿Qué cartas?', 'Which cards?'),

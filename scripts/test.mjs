@@ -519,7 +519,7 @@ test('potions level 8 (La sèrie trencada): 1,500 rounds — unique answer verif
 test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden tricks), >=8 lines per shelf level, rewards total 38', () => {
   const src = readFileSync(join(root, 'games/potions/potions.js'), 'utf8');
   assert.ok(!src.includes('Sóc'), 'old spelling "Sóc" removed from games/potions/potions.js');
-  assert.ok(src.includes('Soc la Xiruca'), 'updated spelling "Soc" present');
+  assert.ok(src.includes('Soc na Xiruca'), 'updated spelling "Soc" present');
   const creaturesBlock = src.match(/const CREATURES = \[([\s\S]*?)\];/)?.[1] || '';
   const emojis = [...creaturesBlock.matchAll(/\{\s*e:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.equal(emojis.length, 38, `expected 38 creatures, got ${emojis.length}`);

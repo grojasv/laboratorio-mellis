@@ -21,7 +21,7 @@
 
   const TEXT = {
     title: L('La impremta boja', 'La imprenta loca', 'The Silly Press'),
-    intro: L('Hola! Soc na Tinta. Quin llibre fem avui?', '¡Hola! Soy Tinta. ¿Qué libro hacemos hoy?', "Hi! I'm Inky. Which book shall we make today?"),
+    intro: L('Hola! Soc na Tinta. Quin llibre feim avui?', '¡Hola! Soy Tinta. ¿Qué libro hacemos hoy?', "Hi! I'm Inky. Which book shall we make today?"),
     c: L('Toca la lletra on comença cada paraula.', 'Toca la letra donde empieza cada palabra.', 'Tap the letter where each word starts.'),
     b: L('Toca les paraules en ordre.', 'Toca las palabras en orden.', 'Tap the words in order.'),
     g: L('Quines lletres hi falten?', '¿Qué letras faltan?', 'Which letters are missing?'),

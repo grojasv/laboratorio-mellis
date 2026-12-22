@@ -1,4 +1,4 @@
-// Què tinc al cap?: the cards that are the game's own. The animals, the town and most of the body and food cards come from
+// Què tenc al cap?: the cards that are the game's own. The animals, the town and most of the body and food cards come from
 // the Aprenem unit files (learn/<unit>/<unit>-data.js), so those decks grow with the lessons; hat.js puts them together.
 // W(ca, es, en), not L: a card is never read aloud (it would give the answer away), so speech/phrases.mjs, which records
 // every L(...) of a game, must not make a clip for each word.

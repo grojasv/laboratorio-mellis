@@ -55,7 +55,7 @@
     photo: L('Fes una foto', 'Haz una foto', 'Take a photo'),
     orEmoji: L('O tria un dibuix:', 'O elige un dibujo:', 'Or pick a picture:'),
     titlePh: L('Títol del llibre', 'Título del libro', 'Book title'),
-    readIn: L('El vam llegir en:', 'Lo leímos en:', 'We read it in:'),
+    readIn: L('El vàrem llegir en:', 'Lo leímos en:', 'We read it in:'),
     stamped: L('SEGELLAT!', '¡SELLADO!', 'STAMPED!'),
     newMedal: L('Medalla nova!', '¡Medalla nueva!', 'New medal!'),
     share: L('Comparteix', 'Compartir', 'Share'),
@@ -63,7 +63,7 @@
     recommend: L('Et recoman aquest llibre!', '¡Te recomiendo este libro!', 'I recommend this book!'),
     del: L('Esborra', 'Borrar', 'Delete'),
     sure: L('Segur? Toca una altra vegada', '¿Seguro? Toca otra vez', 'Sure? Tap again'),
-    noRoom: L("No hi cap la foto: hem guardat el llibre amb un dibuix.", 'No cabe la foto: la hemos guardado con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
+    noRoom: L("No hi cap la foto: hem guardat el llibre amb un dibuix.", 'No cabe la foto: hemos guardado el libro con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
     untitled: L('Llibre sense títol', 'Libro sin título', 'Untitled book'),
   };
 

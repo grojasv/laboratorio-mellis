@@ -4,6 +4,17 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.55.2] — 2026-12-23
+### Changed
+- **Catalan review, second part**: Laboratori de pocions, Ràdio Mellis, Contes en veu alta and La impremta boja now use the same Balearic written standard as the rest of the lab (verb forms, everyday words, en/na for characters, sounds a voice can read).
+- "Què tinc al cap?" is now "Què tenc al cap?".
+
+### Fixed
+- La impremta boja: a Catalan gap whose "wrong" letter also made a real phrase.
+- Spanish lines: agreement in the food lesson, the Pop, pam, pum! guide and a missing ¡, the passport's photo message, and a line of the zoo play.
+- English: "Beans goes in…" in the food lesson.
+- Service worker cache `laboratorio-mellis-1.55.2`.
+
 ## [1.55.1] — 2026-12-22
 ### Changed
 - **The fonts come with the app** (`shared/fonts/`: Fredoka, and Andika for the stories and the puppets; about 55 KB, SIL Open Font License) instead of Google Fonts. The letters are the same on the first visit and offline, and no page calls Google any more.

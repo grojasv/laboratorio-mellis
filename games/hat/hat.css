@@ -1,4 +1,4 @@
-/* Què tinc al cap?: setup, pass the phone, the sideways play screen, the turn's cards, the hat collection. */
+/* Què tenc al cap?: setup, pass the phone, the sideways play screen, the turn's cards, the hat collection. */
 .screen {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   width: min(560px, 100%); margin: 0 auto; padding: 0 16px 20px;

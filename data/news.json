@@ -61,12 +61,12 @@
     "type": "change",
     "game": "potions",
     "title": {
-      "ca": "Nous nivells al Laboratori de pocions!",
+      "ca": "Nivells nous al Laboratori de pocions!",
       "es": "¡Nuevos niveles en el Laboratorio de pociones!",
       "en": "New levels in the Potion Lab!"
     },
     "text": {
-      "ca": "Ordena el prestatge, completa sèries trencades i descobreix 8 criatures màgiques!",
+      "ca": "Ordena el prestatge, completa sèries trencades i descobreix vuit criatures màgiques!",
       "es": "¡Ordena el estante, completa series rotas y descubre 8 criaturas mágicas!",
       "en": "Order the shelf, fix broken series and hatch 8 magical creatures!"
     }
@@ -95,7 +95,7 @@
     "date": "2026-12-18",
     "emoji": "🎩",
     "title": {
-      "ca": "Joc nou: Què tinc al cap?",
+      "ca": "Joc nou: Què tenc al cap?",
       "es": "Juego nuevo: ¿Qué tengo en la cabeza?",
       "en": "New game: What's on my head?"
     },
@@ -603,7 +603,7 @@
     "date": "2026-10-25",
     "emoji": "🧙‍♀️",
     "title": {
-      "ca": "Pocions noves amb la Xiruca!",
+      "ca": "Pocions noves amb na Xiruca!",
       "es": "¡Pociones nuevas con Xiruca!",
       "en": "New potions with Xiruca!"
     },

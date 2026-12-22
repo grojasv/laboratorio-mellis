@@ -125,7 +125,7 @@
       color: '#ffd23f',
       name: L('Piràmides de Gizeh', 'Pirámides de Guiza', 'Pyramids of Giza'),
       fact: L(
-        'Els antics egipcis les van construir amb blocs enormes de pedra fa més de 4500 anys!',
+        'Els antics egipcis les varen construir amb blocs enormes de pedra fa més de 4500 anys!',
         '¡Los antiguos egipcios las construyeron con bloques enormes de piedra hace más de 4500 años!',
         'The ancient Egyptians built them from huge stone blocks more than 4,500 years ago!'
       ),
@@ -157,7 +157,7 @@
       color: '#3fb36b',
       name: L('Machu Picchu', 'Machu Picchu', 'Machu Picchu'),
       fact: L(
-        'Els inques van construir aquesta ciutat de pedra dalt de les muntanyes dels Andes, al Perú, sovint entre núvols!',
+        'Els inques varen construir aquesta ciutat de pedra dalt de les muntanyes dels Andes, al Perú, sovint entre núvols!',
         '¡Los incas construyeron esta ciudad de piedra en lo alto de los Andes, en Perú, a menudo entre nubes!',
         'The Incas built this stone city high in the Andes mountains of Peru, often up in the clouds!'
       ),
@@ -259,7 +259,7 @@
       color: '#ff6fb5',
       name: L('Petra', 'Petra', 'Petra'),
       fact: L(
-        'Fa uns 2000 anys, els nabateus van tallar edificis enormes directament a les roques rosades de Jordània!',
+        'Fa uns 2000 anys, els nabateus varen tallar edificis enormes directament a les roques rosades de Jordània!',
         '¡Hace unos 2000 años, los nabateos tallaron edificios enormes directamente en las rocas rosadas de Jordania!',
         'About 2,000 years ago, the Nabataeans carved huge buildings straight into the pink rocks of Jordan!'
       ),

@@ -209,7 +209,7 @@ window.MELLIS_GAMES = [
     tagline: { ca: 'Una orquestra en família', es: 'Una orquesta en familia', en: 'The Octopus Orchestra' },
     guide: {
       ca: "Inventau ritmes amb les mans, els genolls i els peus i feis torns per dirigir l’orquestra. Practicau la pulsació, la coordinació i l’escolta.",
-      es: "Inventad ritmos con las manos, las rodillas y los pies y turnaos para dirigir la orquesta. Practicáis el pulso, la coordinación y la escucha.",
+      es: "Inventad ritmos con las manos, las rodillas y los pies y turnaos para dirigir la orquesta. Practicad el pulso, la coordinación y la escucha.",
       en: "Make rhythms with claps, knee taps and stomps and take turns conducting. Practise keeping a steady beat, coordinating and listening to each other.",
     },
   },
@@ -219,7 +219,7 @@ window.MELLIS_GAMES = [
     path: 'games/hat/index.html',
     icon: '🎩',
     color: '#b23a78',
-    name: { ca: 'Què tinc al cap?', es: '¿Qué tengo en la cabeza?', en: "What's on my head?" },
+    name: { ca: 'Què tenc al cap?', es: '¿Qué tengo en la cabeza?', en: "What's on my head?" },
     tagline: { ca: 'Endevina la carta en família', es: 'Adivina la carta en familia', en: 'Guess the card as a family' },
     guide: {
       ca: "Un jugador du el mòbil al front i els altres li expliquen la carta sense dir la paraula. Treballa descriure, escoltar i deduir, amb el vocabulari de les lliçons.",

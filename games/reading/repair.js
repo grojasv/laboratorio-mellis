@@ -23,7 +23,7 @@ window.MellisRepair = function (api) {
     showWord: L('Mira: aquí hi va aquesta paraula.', 'Mira: aquí va esta palabra.', 'Look: this is the word that fits here.'),
     close: L('Tanca el llibre', 'Cierra el libro', 'Close the book'),
     reorder: L("Canvia l'ordre", 'Cambiar el orden', 'Change the order'),
-    done: L('Llibre restaurat!', '¡Libro restaurado!', 'Book restored!'),
+    done: L('Llibre arreglat!', '¡Libro restaurado!', 'Book restored!'),
     gold: L("Llibre d'or!", '¡Libro de oro!', 'Golden book!'),
     next: L('Continua', 'Continuar', 'Go on'), again: L('Una altra ventada', 'Otra ráfaga de viento', 'Another gust of wind'),
     pop: L('Obre el llibre', 'Abre el libro', 'Open the book'), shelf: L('Prestatge', 'Estantería', 'Bookshelf'),
