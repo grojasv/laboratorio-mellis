@@ -36,7 +36,7 @@
 
   function instruction() {
     switch (screen) {
-      case 'home': return L('Soc en Pum! Poseu el mòbil al mig.', '¡Soy Pum! Poned el móvil en el centro.', "I’m Pum! Put the phone in the middle.");
+      case 'home': return L('Soc en Pum! Posau el mòbil al mig.', '¡Soy Pum! Poned el móvil en el centro.', "I’m Pum! Put the phone in the middle.");
       case 'edit': return L('Toca els cercles per fer el teu ritme.', 'Toca los círculos para crear tu ritmo.', 'Tap the circles to make your rhythm.');
       case 'play': return L('Seguiu les bombolles.', 'Seguid las burbujas.', 'Follow the bubbles.');
       case 'pass': return L('Agafa el mòbil. Tria com han de tocar els altres!', 'Coge el móvil. ¡Elige cómo tocan los demás!', 'Take the phone. Choose how the others play!');
@@ -44,11 +44,11 @@
       case 'finale': return L('Gran final!', '¡Gran final!', 'Grand finale!');
       case 'bow': return L('Bravo, orquestra!', '¡Bravo, orquesta!', 'Bravo, orchestra!');
       case 'encore': return L('El vostre disc!', '¡Vuestro disco!', 'Your record!');
-      case 'choose': return L('Trieu una portada!', '¡Elegid una portada!', 'Pick a cover!');
+      case 'choose': return L('Triau una portada!', '¡Elegid una portada!', 'Pick a cover!');
       case 'album': return !stored ? L('No hi ha espai per desar el disc.', 'No hay espacio para guardar el disco.', 'No room to save the record.') :
         songs.length ? L('Els nostres discos', 'Nuestros discos', 'Our records') :
-          L('Fem el primer disc!', '¡Hagamos el primer disco!', 'Let’s make our first record!');
-      case 'replay': return L('Torneu a tocar!', '¡Tocad otra vez!', 'Play along again!');
+          L('Vinga, a fer el primer disc!', '¡Hagamos el primer disco!', 'Let’s make our first record!');
+      case 'replay': return L('Tornau a tocar!', '¡Tocad otra vez!', 'Play along again!');
     }
   }
 
@@ -72,9 +72,9 @@
     if (screen === 'pass') line = who[turn] + ' ' +
       L('Agafa el mòbil. Ratolí, fluix. Dinosaure, fort. Gel, tothom quiet!', 'Coge el móvil. Ratón, suave. Dinosaurio, fuerte. Hielo, todos quietos!', 'Take the phone. Mouse means soft. Dinosaur means loud. Ice means freeze!');
     if (screen === 'home' && !name(0) && !name(1)) line += ' ' +
-      L('Trieu els colors i feu una orquestra!', '¡Elegid los colores y montad una orquesta!', 'Pick your colours and start a band!');
+      L('Triau els colors i feis una orquestra!', '¡Elegid los colores y montad una orquesta!', 'Pick your colours and start a band!');
     if (screen === 'play') line += ' ' +
-      L('Toqueu quan s’encengui el vostre color.', 'Tocad cuando se ilumine vuestro color.', 'Play when your colour lights up.');
+      L('Tocau quan s’encengui el vostre color.', 'Tocad cuando se ilumine vuestro color.', 'Play when your colour lights up.');
     M.speak(M.spoken(line), M.lang, { onstart: () => band.duck(true), onend: () => band.duck(false) });
   }
 
@@ -231,7 +231,7 @@
       case 'pass':
         return row(badge(turn) + '<strong>🎶 30 s</strong>') + prompt() +
           row(symbols.map((s, i) => `<span class="example">${s} ${cues()[i]}</span>`).join('')) +
-          btn('conduct', '▶ ' + L('Dirigeixo!', '¡Dirijo!', 'My turn!'), 'go');
+          btn('conduct', '▶ ' + L('Dirigesc!', '¡Dirijo!', 'My turn!'), 'go');
       case 'conduct':
         return row(badge(turn) + '<strong id="signal" aria-live="polite"></strong><strong id="time">30 s</strong>') + bubbles(false) +
           row(symbols.map((s, i) => `<button class="cue" data-cue="${i}"><span>${s}</span>${cues()[i]}</button>`).join('')) +
@@ -247,7 +247,7 @@
       case 'album':
         return row(prompt() + '<strong id="total">💿 ' + covers().size + '/12</strong>') + `<div class="records">${songs.slice(page * 6, page * 6 + 6).map((s, k) =>
           `<button data-song="${page * 6 + k}">${sleeve(s.cover)}<small>▶ ${songs.length - page * 6 - k}</small></button>`).join('')}</div>` +
-          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Nova cançó', 'Otra canción', 'New song'), 'go') +
+          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Cançó nova', 'Otra canción', 'New song'), 'go') +
           (songs.length > (page + 1) * 6 ? btn('nextPage', '▶') : ''));
       case 'replay':
         return row(sleeve(songs[record].cover) + prompt()) + bubbles(false) + chart() + row(back() + pause());

@@ -115,7 +115,7 @@
       }),
     },
     {
-      id: 'money', icon: '💶', color: '#3fb36b', name: L('Diners', 'Dinero', 'Money'),
+      id: 'money', icon: '💶', color: '#3fb36b', name: L('Doblers', 'Dinero', 'Money'),
       task: L('Uneix les monedes amb el preu!', '¡Une las monedas con el precio!', 'Match the coins with the price!'),
       foods: ['🍪', '🍩', '🧁', '🍫', '🍬'],
       make: (n) => take(AMOUNTS, n).map((c) => [{ t: 'coins', c }, { t: 'price', c }]),
@@ -127,7 +127,7 @@
       make: (n) => take(ENGLISH, n).map(([e, w]) => [{ t: 'pic', v: e }, { t: 'word', v: w }]),
     },
     {
-      id: 'mix', icon: '🎲', color: '#ff6fb5', name: L('Barreja', 'Mezcla', 'Mix'),
+      id: 'mix', icon: '🎲', color: '#ff6fb5', name: L('Mescla', 'Mezcla', 'Mix'),
       task: L('Hi ha de tot! Mira el senyal de cada carta.', '¡Hay de todo! Mira la señal de cada carta.', 'A bit of everything! Look at the sign on each card.'),
       foods: ['🍉', '🍍', '🥥', '🥭', '🍈'],
       // one pair from each of the other decks, then a second from some of them
@@ -150,20 +150,20 @@
     pantry: L('El rebost de la Nou', 'La despensa de Nou', "Nou's pantry"),
     prize: L('Menjar nou per al rebost!', '¡Comida nueva para la despensa!', 'New food for the pantry!'),
     prizeGold: L('Un pot daurat per al rebost!', '¡Un bote dorado para la despensa!', 'A golden jar for the pantry!'),
-    prizeFull: L('Aquest prestatge ja és ple! Amb ⭐⭐⭐ els pots es tornen daurats.', '¡Este estante ya está lleno! Con ⭐⭐⭐ los botes se vuelven dorados.', 'This shelf is full! ⭐⭐⭐ turns the jars golden.'),
+    prizeFull: L('Aquest prestatge ja és ple! Amb tres estrelles, els pots es tornen daurats.', '¡Este estante ya está lleno! Con ⭐⭐⭐ los botes se vuelven dorados.', 'This shelf is full! ⭐⭐⭐ turns the jars golden.'),
     prizeAllGold: L('Tot el prestatge és daurat!', '¡Todo el estante es dorado!', 'The whole shelf is golden!'),
   };
   // Nou the forgetful squirrel: never says where a card is (no hints)
   const NOU = {
     match: [
-      L('Ara me’n recordo!', '¡Ahora me acuerdo!', 'Now I remember!'), L('Cap al rebost!', '¡A la despensa!', 'Off to the pantry!'),
+      L('Ara me’n record!', '¡Ahora me acuerdo!', 'Now I remember!'), L('Cap al rebost!', '¡A la despensa!', 'Off to the pantry!'),
       L('Quina memòria!', '¡Qué memoria!', 'What a memory!'), L('Nyam, nyam!', '¡Ñam, ñam!', 'Yum, yum!'),
     ],
     miss: [
       L('Hmm… aquí no era.', 'Hmm… aquí no era.', 'Hmm… not here.'), L('Ui, m’he despistat!', '¡Uy, me he despistado!', 'Oops, I forgot!'),
       L('On era, on era…?', '¿Dónde era, dónde era…?', 'Where was it…?'),
     ],
-    win: L('Gràcies! Ara tinc el rebost ple per a tot l’hivern!', '¡Gracias! ¡Ahora tengo la despensa llena para todo el invierno!', 'Thank you! Now my pantry is full for the whole winter!'),
+    win: L('Gràcies! Ara tenc el rebost ple per a tot l’hivern!', '¡Gracias! ¡Ahora tengo la despensa llena para todo el invierno!', 'Thank you! Now my pantry is full for the whole winter!'),
   };
 
   const NOU_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

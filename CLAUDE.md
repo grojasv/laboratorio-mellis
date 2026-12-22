@@ -50,6 +50,7 @@ She must never need to know she has to scroll to continue.
 
 ## Other conventions
 - Languages CA / ES / EN everywhere (`Mellis.t({ca, es, en})`); Catalan forms are feminine where they refer to the girls.
+- **Catalan comes first**, then Spanish, then English: write the Catalan line as its own text, never as a translation. It follows the Balearic written standard (jo cant, feim, jugau, horabaixa, moix, cercar; articles el/la), general Catalan when in doubt, and it must read well aloud: words, not symbols or abbreviations.
 - Touch-first: big targets, no keyboard, works at 375 px wide.
 - **Light and dark**: the lab follows the device's dark setting. Use the colour tokens in `shared/styles.css` (`--text` for text, `--surface` for white boxes, `--on-light` for text on bright fills; `--ink` is the outline colour) instead of fixed colours, put a light and a dark `theme-color` tag in every page, and check new screens in both.
 - New game: folder `games/<id>/`, entry in `games.js` **with a `shelf`** (hub shelf by school subject, see `MELLIS_SHELVES`) **and a `guide` text** (one or two short sentences for families, CA/ES/EN: what she does + what it practises; shown on `families/`, which lists every game automatically), files added to `PRECACHE` in `sw.js` (a new release renames `CACHE`).

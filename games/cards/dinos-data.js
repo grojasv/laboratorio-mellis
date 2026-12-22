@@ -322,7 +322,7 @@ ${eye(96, 45, 3.8)}${cheek(92, 51)}`),
       color: '#3a86ff',
       name: L('Plesiosaure', 'Plesiosaurio', 'Plesiosaurus'),
       fact: L(
-        'El Plesiosaure tampoc era un dinosaure! Era un rèptil del mar, de coll llarg, que nedava amb quatre aletes.',
+        'El Plesiosaure tampoc no era un dinosaure! Era un rèptil del mar, de coll llarg, que nedava amb quatre aletes.',
         '¡El Plesiosaurio tampoco era un dinosaurio! Era un reptil del mar, de cuello largo, que nadaba con cuatro aletas.',
         'Plesiosaurus wasn’t a dinosaur either! It was a long-necked sea reptile that swam with four big flippers.'
       ),

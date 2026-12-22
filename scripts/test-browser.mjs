@@ -330,7 +330,7 @@ await test('install help: where the browser cannot prompt, the button shows the 
 await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.locator('#install-btn').click();
-  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: toqueu Comparteix/);
+  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: tocau Comparteix/);
   await page.locator('#controls .langs [data-lang=en]').click();
   assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
 });
@@ -1154,10 +1154,10 @@ const parseNumCard = (txt) => ({ num: +(txt.match(/\d+/) || [0])[0], suit: (txt.
 const matchesNumTarget = (title, pair) => {
   const [a, b] = pair;
   const sumM = title.match(/(\d+)/);
-  if (/Sumeu|Sumad|Add up/i.test(title) && sumM) return a.num + b.num === +sumM[1];
+  if (/Sumau|Sumad|Add up/i.test(title) && sumM) return a.num + b.num === +sumM[1];
   if (/seguits|seguidos|in a row/i.test(title)) return Math.abs(a.num - b.num) === 1;
   if (/mateix color|mismo color|same colour/i.test(title)) return a.suit === b.suit;
-  if (/diferents|distintos|different/i.test(title)) return a.suit !== b.suit;
+  if (/d’un color|distintos|different/i.test(title)) return a.suit !== b.suit;
   if (/parells|pares|even/i.test(title)) return a.num % 2 === 0 && b.num % 2 === 0;
   if (/senars|impares|odd/i.test(title)) return a.num % 2 === 1 && b.num % 2 === 1;
   if (/iguals|iguales|matching/i.test(title)) return a.num === b.num;

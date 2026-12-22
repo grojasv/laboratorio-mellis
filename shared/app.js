@@ -1018,8 +1018,8 @@
   // the iPhone steps on an iPhone or iPad, the browser-menu steps everywhere else. The lab's own wording, for the parents.
   Kit.strings({
     install: { ca: "Instal·la el laboratori", es: 'Instala el laboratorio', en: 'Install the lab' },
-    installIOS: { ca: "A l'iPhone o l'iPad: toqueu Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' },
-    installOther: { ca: "Obriu el menú del navegador (⋮) i trieu «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».", es: 'Abrid el menú del navegador (⋮) y elegid «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
+    installIOS: { ca: "A l'iPhone o l'iPad: tocau Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' },
+    installOther: { ca: "Obriu el menú del navegador (⋮) i triau «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».", es: 'Abrid el menú del navegador (⋮) y elegid «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
   });
   function onInstallable(fn) { Kit.install.onChange(fn); fn(Kit.install.can()); }
 

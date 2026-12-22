@@ -40,7 +40,7 @@
   const ofMonth = (m) => tx((/^[aeiou]/.test(MONTHS.ca[m]) ? "d'" : 'de ') + MONTHS.ca[m], 'de ' + MONTHS.es[m], MONTHS.en[m]);
   const nth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const theDay = (d) => tx(`el ${d}`, `el ${d}`, `the ${nth(d)}`);
-  const pretend = (d) => tx(`Fem veure que avui és el ${d}.`, `Imagina que hoy es el ${d}.`, `Let's pretend today is the ${nth(d)}.`);
+  const pretend = (d) => tx(`Feim veure que avui és el ${d}.`, `Imagina que hoy es el ${d}.`, `Let's pretend today is the ${nth(d)}.`);
 
   // ---------- Important dates (Mallorca + Spain) ----------
   // [month 1-12, day, emoji, name, tells?]. Names fit after "fins a …" / "hasta …" / "until …".
@@ -117,7 +117,7 @@
       () => { const d = rand(3, daysIn(pageM) - 2), k = pick([1, -1, 2]);
         return { key: `near${k}:${d}`, kind: 'grid', mark: d, right: [D(d + k)],
           text: () => `${pretend(d)} ` + (k === 1 ? tx('Toca demà.', 'Toca mañana.', 'Tap tomorrow.') : k === -1 ? tx('Toca ahir.', 'Toca ayer.', 'Tap yesterday.')
-            : tx('Toca demà passat.', 'Toca pasado mañana.', 'Tap the day after tomorrow.')) }; },
+            : tx('Toca passat demà.', 'Toca pasado mañana.', 'Tap the day after tomorrow.')) }; },
       () => { const i = rand(0, 6);
         return { key: `any${i}`, kind: 'grid', right: range(1, daysIn(pageM)).filter((d) => dowOf(d) === i).map(D),
           text: () => tx(`Toca un ${day(i)}.`, `Toca un ${day(i)}.`, `Tap a ${day(i)}.`) }; },
@@ -133,7 +133,7 @@
         return { key: `nth${k}:${i}`, kind: 'grid', right: [D(d)],
           text: () => tx(`Toca el ${ORD.ca[k]} ${day(i)} del mes.`, `Toca el ${ORD.es[k]} ${day(i)} del mes.`, `Tap the ${ORD.en[k]} ${day(i)} of the month.`) }; },
       () => ({ key: 'last', kind: 'grid', right: [D(daysIn(pageM))],
-        text: () => tx("Toca l'últim dia del mes.", 'Toca el último día del mes.', 'Tap the last day of the month.') }),
+        text: () => tx("Toca el darrer dia del mes.", 'Toca el último día del mes.', 'Tap the last day of the month.') }),
       () => { const i = rand(0, 6), n = range(1, daysIn(pageM)).filter((d) => dowOf(d) === i).length;
         return { key: `count${i}`, kind: 'opts', ...numOpts(n, [3, 4, 5, 6]), right: [n],
           text: () => tx(`Quants ${DAYS_PL.ca[i]} té aquest mes?`, `¿Cuántos ${DAYS_PL.es[i]} tiene este mes?`, `How many ${DAYS_PL.en[i]} are there this month?`) }; },

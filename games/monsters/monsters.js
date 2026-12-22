@@ -32,7 +32,7 @@
   // no = the word after "NO" / "sense" / "sin"
   const TOPS = [
     { id: 'horns', en: 'horns', ca: 'banyes', es: 'cuernos', no: { en: 'horns', ca: 'banyes', es: 'cuernos' } },
-    { id: 'hat', en: 'a witch hat', ca: 'un barret de bruixa', es: 'un sombrero de bruja', no: { en: 'hat', ca: 'barret', es: 'sombrero' } },
+    { id: 'hat', en: 'a witch hat', ca: 'un capell de bruixa', es: 'un sombrero de bruja', no: { en: 'hat', ca: 'capell', es: 'sombrero' } },
     { id: 'ears', en: 'big ears', ca: 'orelles grans', es: 'orejas grandes', no: { en: 'big ears', ca: 'orelles grans', es: 'orejas grandes' } },
     { id: 'bow', en: 'a bow', ca: 'un llaç', es: 'un lazo', no: { en: 'bow', ca: 'llaç', es: 'lazo' } },
   ];
@@ -43,7 +43,7 @@
   ];
   const BACKS = [
     { id: 'tail', en: 'a tail', ca: 'una cua', es: 'una cola', no: { en: 'tail', ca: 'cua', es: 'cola' } },
-    { id: 'wings', en: 'bat wings', ca: 'ales de ratpenat', es: 'alas de murciélago', no: { en: 'wings', ca: 'ales', es: 'alas' } },
+    { id: 'wings', en: 'bat wings', ca: 'ales de ratapinyada', es: 'alas de murciélago', no: { en: 'wings', ca: 'ales', es: 'alas' } },
   ];
   const PATTERNS = [
     { id: 'spots', en: 'spots', ca: 'taques', es: 'manchas', no: { en: 'spots', ca: 'taques', es: 'manchas' } },
@@ -80,7 +80,7 @@
     win: { ca: 'Quina festa de monstres!', es: '¡Qué fiesta de monstruos!', en: 'What a monster party!' },
     album: { ca: 'Els meus monstres', es: 'Mis monstruos', en: 'My monsters' },
     empty: { ca: 'Encara no hi ha cap monstre. A treballar!', es: 'Todavía no hay monstruos. ¡A trabajar!', en: 'No monsters yet. Get to work!' },
-    noVoice: { ca: 'Cal so en anglès! 🔊', es: '¡Hace falta sonido en inglés! 🔊', en: 'This needs English sound! 🔊' },
+    noVoice: { ca: 'Necessitam so en anglès! 🔊', es: '¡Hace falta sonido en inglés! 🔊', en: 'This needs English sound! 🔊' },
   };
   // Doctora Bombolles: short lines, never about what is wrong (no hints)
   const DR = {
@@ -93,7 +93,7 @@
     alive: {
       wings: { ca: 'Mira, mira! Vola!', es: '¡Mira, mira! ¡Vuela!', en: 'Look, look! It flies!' },
       tail: { ca: 'Quina cua més bonica!', es: '¡Qué cola más bonita!', en: 'What a lovely tail!' },
-      teeth: { ca: 'Compte, que mossega!', es: '¡Cuidado, que muerde!', en: 'Careful, it bites!' },
+      teeth: { ca: 'Alerta, que mossega!', es: '¡Cuidado, que muerde!', en: 'Careful, it bites!' },
       tongue: { ca: 'Puaj, quina llepada!', es: '¡Puaj, qué lametón!', en: 'Yuck, what a lick!' },
       big: { ca: 'Uau, que gegant!', es: '¡Uau, qué gigante!', en: 'Wow, a giant!' },
       small: { ca: 'Que petitó i que mono!', es: '¡Qué chiquitín y qué mono!', en: 'So tiny and cute!' },

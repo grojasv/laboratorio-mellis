@@ -214,7 +214,7 @@
       color: '#3fb36b',
       name: L('Astronauta', 'Astronauta', 'Astronaut'),
       fact: L(
-        "Els astronautes exploren l'espai. El seu vestit inflat porta aire per respirar mentre suren a l'espai!",
+        "Els astronautes exploren l'espai. El seu vestit inflat du aire per respirar mentre suren per l'espai!",
         'Los astronautas exploran el espacio. ¡Su traje inflado lleva aire para respirar mientras flotan en el espacio!',
         'Astronauts explore space. Their puffy suit carries air to breathe while they float in space!'
       ),

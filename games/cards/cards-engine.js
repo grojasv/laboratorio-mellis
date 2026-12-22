@@ -29,8 +29,8 @@
       sub: UI('Animals, cos i poble', 'Animales, cuerpo y pueblo', 'Animals, body & town') },
     { id: 'words', icon: '🔤', color: '#3a86ff', name: UI('Paraules · EN', 'Palabras · EN', 'Words · EN'),
       sub: UI('Vocabulari i categories', 'Vocabulario y categorías', 'Vocabulary & groups') },
-    { id: 'mix', icon: '🎲', color: '#9b5de5', name: UI('Barreja', 'Mezcla', 'Mix'),
-      sub: UI('Una mica de tot!', '¡Un poco de todo!', 'A bit of everything!') },
+    { id: 'mix', icon: '🎲', color: '#9b5de5', name: UI('Mescla', 'Mezcla', 'Mix'),
+      sub: UI('Un poc de tot!', '¡Un poco de todo!', 'A bit of everything!') },
   ];
 
   const SUITS = [
@@ -60,8 +60,8 @@
     ['🍒', 'cherry', 'cirera', 'cereza', 'fruit'],
     ['🍉', 'watermelon', 'síndria', 'sandía', 'fruit'],
     // animal (8)
-    ['🐱', 'cat', 'gat', 'gato', 'animal'],
-    ['🐶', 'dog', 'gos', 'perro', 'animal'],
+    ['🐱', 'cat', 'moix', 'gato', 'animal'],
+    ['🐶', 'dog', 'ca', 'perro', 'animal'],
     ['🐸', 'frog', 'granota', 'rana', 'animal'],
     ['🦆', 'duck', 'ànec', 'pato', 'animal'],
     ['🐻', 'bear', 'os', 'oso', 'animal'],
@@ -82,7 +82,7 @@
     ['🌧️', 'rain', 'pluja', 'lluvia', 'weather'],
     ['❄️', 'snow', 'neu', 'nieve', 'weather'],
     ['💨', 'wind', 'vent', 'viento', 'weather'],
-    ['🌈', 'rainbow', 'arc', 'arcoíris', 'weather'],
+    ['🌈', 'rainbow', 'arc de Sant Martí', 'arcoíris', 'weather'],
     ['☁️', 'cloud', 'núvol', 'nube', 'weather'],
     ['⚡', 'storm', 'tempesta', 'tormenta', 'weather'],
     ['🧊', 'ice', 'gel', 'hielo', 'weather'],
@@ -254,7 +254,7 @@
         deck: 'numbers',
         icon: '➕',
         title: {
-          ca: `Sumeu ${total}!`,
+          ca: `Sumau ${total}!`,
           es: `¡Sumad ${total}!`,
           en: `Add up to ${total}!`,
         },
@@ -290,7 +290,7 @@
       deck: 'numbers',
       icon: '🪜',
       title: players === 3
-        ? L('Escala de 3 seguits!', '¡Escalera de 3 seguidos!', 'A run of 3 in a row!')
+        ? L('Tres números seguits!', '¡Escalera de 3 seguidos!', 'A run of 3 in a row!')
         : L('Dos números seguits!', '¡Dos números seguidos!', 'Two numbers in a row!'),
       check: (combo) => {
         const vals = combo.map((c) => c.value).sort((a, b) => a - b);
@@ -335,7 +335,7 @@
       id: 'num-rainbow',
       deck: 'numbers',
       icon: '🌈',
-      title: L('Colors tots diferents!', '¡Colores todos distintos!', 'All different colours!'),
+      title: L('Cada carta d’un color!', '¡Colores todos distintos!', 'All different colours!'),
       check: (combo) => new Set(combo.map((c) => c.suit)).size === combo.length,
       badSlots: (combo) => {
         const seen = new Set(), bad = [];
@@ -353,7 +353,7 @@
       id: 'num-even',
       deck: 'numbers',
       icon: '✌️',
-      title: L('Tots números parells!', '¡Todos números pares!', 'All even numbers!'),
+      title: L('Tot nombres parells!', '¡Todos números pares!', 'All even numbers!'),
       check: (combo) => combo.every((c) => c.value % 2 === 0),
       badSlots: (combo) => allMatchBad(combo, (c) => c.value % 2 === 0),
       buildSolution: (pool) => shuffle(pool.filter((c) => c.value % 2 === 0)).slice(0, players),
@@ -364,7 +364,7 @@
       id: 'num-odd',
       deck: 'numbers',
       icon: '☝️',
-      title: L('Tots números senars!', '¡Todos números impares!', 'All odd numbers!'),
+      title: L('Tot nombres senars!', '¡Todos números impares!', 'All odd numbers!'),
       check: (combo) => combo.every((c) => c.value % 2 === 1),
       badSlots: (combo) => allMatchBad(combo, (c) => c.value % 2 === 1),
       buildSolution: (pool) => shuffle(pool.filter((c) => c.value % 2 === 1)).slice(0, players),
@@ -439,9 +439,9 @@
     });
 
     const list = [
-      allPred('nat-mammal', '🐾', L('Tots mamífers!', '¡Todos mamíferos!', 'All mammals!'),
+      allPred('nat-mammal', '🐾', L('Tot mamífers!', '¡Todos mamíferos!', 'All mammals!'),
         (c) => c.domain === 'animal' && c.group === 'mammal'),
-      allPred('nat-bird', '🪶', L('Tots ocells!', '¡Todas aves!', 'All birds!'),
+      allPred('nat-bird', '🪶', L('Tot ocells!', '¡Todas aves!', 'All birds!'),
         (c) => c.domain === 'animal' && c.group === 'bird'),
       allPred('nat-water', '🌊', L("Tots viuen a l'aigua!", '¡Todos viven en el agua!', 'All live in water!'),
         (c) => c.domain === 'animal' && c.habitat === 'water'),
@@ -449,29 +449,29 @@
         (c) => c.domain === 'animal' && c.move === 'fly'),
       allPred('nat-ovi', '🥚', L("Tots neixen d'un ou!", '¡Todos nacen de un huevo!', 'All hatch from eggs!'),
         (c) => c.domain === 'animal' && c.birth === 'ovi'),
-      allPred('nat-inv', '🐌', L('Tots invertebrats!', '¡Todos invertebrados!', 'All invertebrates!'),
+      allPred('nat-inv', '🐌', L('Tot invertebrats!', '¡Todos invertebrados!', 'All invertebrates!'),
         (c) => c.domain === 'animal' && c.group === 'invertebrate'),
-      allPred('nat-healthy', '🥦', L('Tots menjar saludable!', '¡Toda comida saludable!', 'All healthy food!'),
+      allPred('nat-healthy', '🥦', L('Tot menjar saludable!', '¡Toda comida saludable!', 'All healthy food!'),
         (c) => c.domain === 'food' && c.healthy),
-      allPred('nat-town', '🏘️', L('Tots llocs del poble!', '¡Todos sitios del pueblo!', 'All places in town!'),
+      allPred('nat-town', '🏘️', L('Tot llocs del poble!', '¡Todos sitios del pueblo!', 'All places in town!'),
         (c) => c.domain === 'town'),
-      allPred('nat-senses', '👀', L('Tots sentits del cos!', '¡Todos sentidos del cuerpo!', 'All human senses!'),
+      allPred('nat-senses', '👀', L('Tot sentits del cos!', '¡Todos sentidos del cuerpo!', 'All human senses!'),
         (c) => c.domain === 'sense'),
     ];
 
     if (players === 3) {
       list.push(
-        roleTarget('nat-habitats', '🌍', L('1 mar + 1 aire + 1 terra!', '¡1 mar + 1 aire + 1 tierra!', '1 sea + 1 sky + 1 land!'), [
+        roleTarget('nat-habitats', '🌍', L('Mar, aire i terra: un de cada!', '¡1 mar + 1 aire + 1 tierra!', '1 sea + 1 sky + 1 land!'), [
           (c) => c.domain === 'animal' && c.habitat === 'water',
           (c) => c.domain === 'animal' && c.habitat === 'air',
           (c) => c.domain === 'animal' && c.habitat === 'land',
         ]),
-        roleTarget('nat-groups', '🦁', L('1 mamífer + 1 ocell + 1 peix!', '¡1 mamífero + 1 ave + 1 pez!', '1 mammal + 1 bird + 1 fish!'), [
+        roleTarget('nat-groups', '🦁', L('Un mamífer, un ocell i un peix!', '¡1 mamífero + 1 ave + 1 pez!', '1 mammal + 1 bird + 1 fish!'), [
           (c) => c.domain === 'animal' && c.group === 'mammal',
           (c) => c.domain === 'animal' && c.group === 'bird',
           (c) => c.domain === 'animal' && c.group === 'fish',
         ]),
-        roleTarget('nat-town-mix', '🏙️', L('1 botiga + 1 ajuda + 1 oci!', '¡1 tienda + 1 ayuda + 1 ocio!', '1 shop + 1 helper + 1 fun place!'), [
+        roleTarget('nat-town-mix', '🏙️', L('Botiga, ajuda i oci: un de cada!', '¡1 tienda + 1 ayuda + 1 ocio!', '1 shop + 1 helper + 1 fun place!'), [
           (c) => c.domain === 'town' && c.townKind === 'shop',
           (c) => c.domain === 'town' && c.townKind === 'help',
           (c) => c.domain === 'town' && c.townKind === 'fun',
@@ -479,22 +479,22 @@
       );
       if (isExp) {
         list.push(
-          roleTarget('nat-sea-mammal', '🐋', L('1 mamífer del mar + 2 peixos!', '¡1 mamífero marino + 2 peces!', '1 sea mammal + 2 fish!'), [
+          roleTarget('nat-sea-mammal', '🐋', L('Un mamífer del mar i dos peixos!', '¡1 mamífero marino + 2 peces!', '1 sea mammal + 2 fish!'), [
             (c) => c.domain === 'animal' && c.group === 'mammal' && c.habitat === 'water',
             (c) => c.domain === 'animal' && c.group === 'fish',
             (c) => c.domain === 'animal' && c.group === 'fish',
           ]),
-          allPred('nat-herb', '🌿', L('Tots herbívors!', '¡Todos herbívoros!', 'All herbivores!'),
+          allPred('nat-herb', '🌿', L('Tot herbívors!', '¡Todos herbívoros!', 'All herbivores!'),
             (c) => c.domain === 'animal' && c.diet === 'herb')
         );
       }
     } else {
       list.push(
-        roleTarget('nat-sea-sky', '🌊', L('1 animal de mar + 1 que vola!', '¡1 animal de mar + 1 que vuela!', '1 sea animal + 1 flyer!'), [
+        roleTarget('nat-sea-sky', '🌊', L('Un animal de mar i un que vola!', '¡1 animal de mar + 1 que vuela!', '1 sea animal + 1 flyer!'), [
           (c) => c.domain === 'animal' && c.habitat === 'water',
           (c) => c.domain === 'animal' && c.move === 'fly',
         ]),
-        roleTarget('nat-mammal-bird', '🦜', L('1 mamífer + 1 ocell!', '¡1 mamífero + 1 ave!', '1 mammal + 1 bird!'), [
+        roleTarget('nat-mammal-bird', '🦜', L('Un mamífer i un ocell!', '¡1 mamífero + 1 ave!', '1 mammal + 1 bird!'), [
           (c) => c.domain === 'animal' && c.group === 'mammal',
           (c) => c.domain === 'animal' && c.group === 'bird',
         ])
@@ -531,23 +531,23 @@
     });
 
     const list = [
-      allPred('w-fruit', '🍓', L('Totes fruites!', '¡Todas frutas!', 'All fruits!'), (c) => c.cat === 'fruit'),
-      allPred('w-animal', '🦊', L('Tots animals!', '¡Todos animales!', 'All animals!'), (c) => c.cat === 'animal'),
-      allPred('w-school', '🎒', L("Totes de l'escola!", '¡Todas del cole!', 'All school things!'), (c) => c.cat === 'school'),
-      allPred('w-weather', '🌈', L('Totes del temps!', '¡Todas del tiempo!', 'All weather words!'), (c) => c.cat === 'weather'),
-      allPred('w-clothes', '🧢', L('Tota roba!', '¡Toda ropa!', 'All clothes!'), (c) => c.cat === 'clothes'),
+      allPred('w-fruit', '🍓', L('Tot fruites!', '¡Todas frutas!', 'All fruits!'), (c) => c.cat === 'fruit'),
+      allPred('w-animal', '🦊', L('Tot animals!', '¡Todos animales!', 'All animals!'), (c) => c.cat === 'animal'),
+      allPred('w-school', '🎒', L("Tot coses de l'escola!", '¡Todas del cole!', 'All school things!'), (c) => c.cat === 'school'),
+      allPred('w-weather', '🌈', L('Tot coses del temps!', '¡Todas del tiempo!', 'All weather words!'), (c) => c.cat === 'weather'),
+      allPred('w-clothes', '🧢', L('Tot roba!', '¡Toda ropa!', 'All clothes!'), (c) => c.cat === 'clothes'),
       allPred('w-food', '🍕', L('Tot menjar!', '¡Toda comida!', 'All food!'), (c) => c.cat === 'food'),
-      allPred('w-vowel', '🔤', L('Comencen per vocal (EN)!', '¡Empiezan por vocal (EN)!', 'All start with a vowel!'), (c) => c.vowel),
+      allPred('w-vowel', '🔤', L('Vocal inicial en anglès!', '¡Empiezan por vocal (EN)!', 'All start with a vowel!'), (c) => c.vowel),
     ];
 
     if (players === 3) {
       list.push(
-        roleTarget('w-mix-1', '🧺', L('1 fruita + 1 animal + 1 roba!', '¡1 fruta + 1 animal + 1 ropa!', '1 fruit + 1 animal + 1 clothes!'), [
+        roleTarget('w-mix-1', '🧺', L('Fruita, animal i roba!', '¡1 fruta + 1 animal + 1 ropa!', '1 fruit + 1 animal + 1 clothes!'), [
           (c) => c.cat === 'fruit',
           (c) => c.cat === 'animal',
           (c) => c.cat === 'clothes',
         ]),
-        roleTarget('w-mix-2', '☀️', L('1 escola + 1 temps + 1 menjar!', '¡1 cole + 1 tiempo + 1 comida!', '1 school + 1 weather + 1 food!'), [
+        roleTarget('w-mix-2', '☀️', L('Escola, temps i menjar!', '¡1 cole + 1 tiempo + 1 comida!', '1 school + 1 weather + 1 food!'), [
           (c) => c.cat === 'school',
           (c) => c.cat === 'weather',
           (c) => c.cat === 'food',
@@ -555,11 +555,11 @@
       );
     } else {
       list.push(
-        roleTarget('w-pair-1', '🍓', L('1 fruita + 1 animal!', '¡1 fruta + 1 animal!', '1 fruit + 1 animal!'), [
+        roleTarget('w-pair-1', '🍓', L('Una fruita i un animal!', '¡1 fruta + 1 animal!', '1 fruit + 1 animal!'), [
           (c) => c.cat === 'fruit',
           (c) => c.cat === 'animal',
         ]),
-        roleTarget('w-pair-2', '🎒', L('1 escola + 1 roba!', '¡1 cole + 1 ropa!', '1 school + 1 clothes!'), [
+        roleTarget('w-pair-2', '🎒', L('Una d’escola i una de roba!', '¡1 cole + 1 ropa!', '1 school + 1 clothes!'), [
           (c) => c.cat === 'school',
           (c) => c.cat === 'clothes',
         ])
@@ -568,15 +568,15 @@
 
     if (isExp) {
       list.push(
-        allPred('w-short', '✂️', L('Paraules curtes (3–4 lletres EN)!', '¡Palabras cortas (3–4 letras EN)!', 'Short words (3–4 letters)!'),
+        allPred('w-short', '✂️', L('En anglès, 3 o 4 lletres!', '¡Palabras cortas (3–4 letras EN)!', 'Short words (3–4 letters)!'),
           (c) => c.len <= 4),
-        allPred('w-long', '📏', L('Paraules llargues (6+ lletres EN)!', '¡Palabras largas (6+ letras EN)!', 'Long words (6+ letters)!'),
+        allPred('w-long', '📏', L('En anglès, 6 lletres o més!', '¡Palabras largas (6+ letras EN)!', 'Long words (6+ letters)!'),
           (c) => c.len >= 6),
         {
           id: 'w-same-letter',
           deck: 'words',
           icon: '🔠',
-          title: L('Mateixa lletra inicial (EN)!', '¡Misma letra inicial (EN)!', 'Same first letter!'),
+          title: L('En anglès, la mateixa inicial!', '¡Misma letra inicial (EN)!', 'Same first letter!'),
           check: (combo) => combo.every((c) => c.first === combo[0].first),
           badSlots: (combo) => {
             const counts = {};

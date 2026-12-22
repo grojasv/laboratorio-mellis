@@ -10,9 +10,9 @@ window.MELLIS_GAMES = [
     icon: '🐿️',
     color: '#c8733a',
     name: { ca: 'Memory de la Nou', es: 'Memory de Nou', en: "Nou's Memory" },
-    tagline: { ca: 'Parelles de sumes, hores, diners i més', es: 'Parejas de sumas, horas, dinero y más', en: 'Pairs of sums, times, money & more' },
+    tagline: { ca: 'Parelles de sumes, hores, doblers i més', es: 'Parejas de sumas, horas, dinero y más', en: 'Pairs of sums, times, money & more' },
     guide: {
-      ca: "Troba les parelles: una suma i el resultat, un rellotge i l'hora, monedes i preu… Sola o per torns. Treballa la memòria i repassa el càlcul.",
+      ca: "Troba les parelles: una suma i el seu resultat, un rellotge i l'hora, monedes i preu… Sola o per torns. Treballa la memòria i repassa el càlcul.",
       es: "Encuentra las parejas: una suma y su resultado, un reloj y su hora, monedas y precio… Sola o por turnos. Trabaja la memoria y repasa el cálculo.",
       en: "Find the pairs: a sum and its answer, a clock and its time, coins and price… Alone or taking turns. Practises memory and reviews maths.",
     },
@@ -124,7 +124,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'La cursa de la Chita', es: 'La carrera de Chita', en: "Chita's Dash" },
     tagline: { ca: 'Corre i encerta sumes i paraules', es: 'Corre y acierta sumas y palabras', en: 'Run through sums and words' },
     guide: {
-      ca: "Una cursa on ha de posar-se al carril de la resposta correcta. Treballa el càlcul ràpid i l'ortografia.",
+      ca: "Una cursa en què s'ha de posar al carril de la resposta correcta. Treballa el càlcul ràpid i l'ortografia.",
       es: "Una carrera donde tiene que ponerse en el carril de la respuesta correcta. Trabaja el cálculo rápido y la ortografía.",
       en: "A race where she moves into the lane with the right answer. Practises quick maths and spelling.",
     },
@@ -166,7 +166,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'Passaport lector', es: 'Pasaporte lector', en: 'Reading passport' },
     tagline: { ca: 'Els llibres que llegim en família', es: 'Los libros que leemos en familia', en: 'The books we read as a family' },
     guide: {
-      ca: "El passaport de la família per als llibres de paper: afegiu-los, puntueu-los i guanyeu segells. Anima a llegir junts.",
+      ca: "El passaport de la família per als llibres de paper: afegiu-los, puntuau-los i guanyau segells. Anima a llegir plegats.",
       es: "El pasaporte de la familia para los libros de papel: añadidlos, puntuadlos y ganad sellos. Anima a leer juntos.",
       en: "The family's passport for paper books: add them, rate them and earn stamps. Encourages reading together.",
     },
@@ -180,7 +180,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'Ràdio Mellis', es: 'Radio Mellis', en: 'Radio Mellis' },
     tagline: { ca: 'Teatre radiofònic en família', es: 'Radioteatro en familia', en: 'A family radio play' },
     guide: {
-      ca: "Una obra de ràdio en família: cadascú llegeix el seu personatge i després l'escolteu amb veus divertides. Treballa llegir amb expressió.",
+      ca: "Una obra de ràdio en família: cadascú llegeix el seu personatge i després l'escoltau amb veus divertides. Treballa llegir amb expressió.",
       es: "Una obra de radio en familia: cada uno lee su personaje y luego la escucháis con voces divertidas. Trabaja leer con expresión.",
       en: "A family radio play: everyone reads a character, then you listen back with funny voices. Practises reading with expression.",
     },
@@ -194,7 +194,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'Pop, pam, pum!', es: 'Pop, pam, pum!', en: 'Pop, pam, pum!' },
     tagline: { ca: 'Una orquestra en família', es: 'Una orquesta en familia', en: 'The Octopus Orchestra' },
     guide: {
-      ca: "Inventeu ritmes amb les mans, els genolls i els peus i feu torns per dirigir l’orquestra. Practiqueu la pulsació, la coordinació i l’escolta.",
+      ca: "Inventau ritmes amb les mans, els genolls i els peus i feis torns per dirigir l’orquestra. Practicau la pulsació, la coordinació i l’escolta.",
       es: "Inventad ritmos con las manos, las rodillas y los pies y turnaos para dirigir la orquesta. Practicáis el pulso, la coordinación y la escucha.",
       en: "Make rhythms with claps, knee taps and stomps and take turns conducting. Practise keeping a steady beat, coordinating and listening to each other.",
     },
@@ -208,7 +208,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'Què tinc al cap?', es: '¿Qué tengo en la cabeza?', en: "What's on my head?" },
     tagline: { ca: 'Endevina la carta en família', es: 'Adivina la carta en familia', en: 'Guess the card as a family' },
     guide: {
-      ca: "Un porta el mòbil al front i els altres li expliquen la carta sense dir la paraula. Treballa descriure, escoltar i deduir, amb el vocabulari de les lliçons.",
+      ca: "Un jugador du el mòbil al front i els altres li expliquen la carta sense dir la paraula. Treballa descriure, escoltar i deduir, amb el vocabulari de les lliçons.",
       es: "Uno lleva el móvil en la frente y los demás le explican la carta sin decir la palabra. Trabaja describir, escuchar y deducir, con el vocabulario de las lecciones.",
       en: "One player holds the phone on their forehead and the others describe the card without saying the word. Practises describing, listening and working things out, with the lessons' words.",
     },
@@ -222,7 +222,7 @@ window.MELLIS_GAMES = [
     name: { ca: 'La baralla de la Pica', es: 'La baraja de Pica', en: "Pip's Card Deck" },
     tagline: { ca: 'Cartes en equip i cromos de meravelles', es: 'Cartas en equipo y cromos de maravillas', en: 'Team card combos & Wonder Cards' },
     guide: {
-      ca: "Un joc de cartes cooperatiu per a 2 o 3 jugadors: combineu les mans obertes i el mercat per superar 5 objectius i obrir un sobre de cromos. Treballa càlcul mental, classificació, vocabulari i jugar en equip.",
+      ca: "Un joc de cartes cooperatiu per a 2 o 3 jugadors: combinau les mans obertes i el mercat per superar 5 objectius i obrir un sobre de cromos. Treballa càlcul mental, classificació, vocabulari i jugar en equip.",
       es: "Un juego de cartas cooperativo para 2 o 3 jugadores: combinad las manos abiertas y el mercado para superar 5 objetivos y abrir un sobre de cromos. Trabaja cálculo mental, clasificación, vocabulario y jugar en equipo.",
       en: "A cooperative card game for 2 or 3 players: combine open hands and the market to beat 5 targets and rip open a Wonder Card booster pack. Practises mental maths, sorting, vocabulary and teamwork.",
     },
@@ -282,7 +282,7 @@ window.MELLIS_LEARN = [
     name: { ca: 'Bons amics', es: 'Buenos amigos', en: 'Good friends' },
     tagline: { ca: 'Amistat i emocions', es: 'Amistad y emociones', en: 'Friendship & feelings' },
     guide: {
-      ca: "Històries curtes on tria què faria una bona amiga. Ajuda a parlar d'emocions i de com tractar els altres.",
+      ca: "Històries curtes on ha de triar què faria una bona amiga. Ajuda a parlar d'emocions i de com tractar els altres.",
       es: "Historias cortas donde elige qué haría una buena amiga. Ayuda a hablar de emociones y de cómo tratar a los demás.",
       en: "Short stories where she picks what a good friend would do. Helps talk about feelings and how to treat others.",
     },
@@ -295,5 +295,5 @@ window.MELLIS_SHELVES = [
   { id: 'language', icon: '🔤', color: '#9b5de5', name: { ca: 'Lletres i contes', es: 'Letras y cuentos', en: 'Words & stories' } },
   { id: 'english', icon: '🇬🇧', color: '#3a86ff', name: { ca: 'English', es: 'English', en: 'English' } },
   { id: 'world', icon: '🌍', color: '#3fb36b', name: { ca: 'El món', es: 'El mundo', en: 'Our world' } },
-  { id: 'make', icon: '🎨', color: '#ff6fb5', name: { ca: 'Fem en família', es: 'En familia', en: 'Family time' } },
+  { id: 'make', icon: '🎨', color: '#ff6fb5', name: { ca: 'En família', es: 'En familia', en: 'Family time' } },
 ];

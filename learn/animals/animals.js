@@ -25,7 +25,7 @@
       acts: [{ type: 'choose', field: 'birth', n: 7, icon: '🍼' }, { type: 'order', set: 'cycles', n: 2, icon: '🔄' }], check: { field: 'birth', n: 2 } },
     { id: 4, icon: '🌍', name: L('On viuen i com es mouen?', '¿Dónde viven y cómo se mueven?', 'Where do they live and move?'),
       explore: ['habitat', 'move'],
-      intro: L('Els animals viuen a llocs diferents i es mouen de maneres diferents. Toca-ho tot!', 'Los animales viven en sitios diferentes y se mueven de formas diferentes. ¡Tócalo todo!', 'Animals live in different places and move in different ways. Tap them all!'),
+      intro: L('Els animals viuen en llocs diferents i es mouen de maneres diferents. Toca-ho tot!', 'Los animales viven en sitios diferentes y se mueven de formas diferentes. ¡Tócalo todo!', 'Animals live in different places and move in different ways. Tap them all!'),
       acts: [{ type: 'choose', field: 'habitat', n: 7, icon: '🏞️' }, { type: 'choose', field: 'move', n: 5, icon: '🏃' }], check: { field: 'habitat', n: 2 } },
   ];
   const ORDER_SETS = { chains: window.ANIMAL_CHAINS, cycles: window.ANIMAL_CYCLES };
@@ -46,13 +46,13 @@
     album: L('Àlbum dels animals', 'Álbum de los animales', 'Animal album'),
     ask: {
       group: L('De quin grup és?', '¿De qué grupo es?', 'Which group is it?'),
-      diet: L('Què menja? Dona-li el plat bo!', '¿Qué come? ¡Dale el plato bueno!', 'What does it eat? Give it the right plate!'),
+      diet: L('Què menja? Dona-li el plat que toca!', '¿Qué come? ¡Dale el plato bueno!', 'What does it eat? Give it the right plate!'),
       birth: L('Com neix?', '¿Cómo nace?', 'How is it born?'),
       habitat: L("On viu? Porta'l a casa seva!", '¿Dónde vive? ¡Llévalo a su casa!', 'Where does it live? Take it home!'),
       move: L('Com es mou?', '¿Cómo se mueve?', 'How does it move?'),
     },
     order: {
-      chains: L('Fes la cadena: qui menja qui? Comença per la planta!', 'Haz la cadena: ¿quién come a quién? ¡Empieza por la planta!', 'Build the chain: who eats whom? Start with the plant!'),
+      chains: L('Fes la cadena: qui es menja qui? Comença per la planta!', 'Haz la cadena: ¿quién come a quién? ¡Empieza por la planta!', 'Build the chain: who eats whom? Start with the plant!'),
       cycles: L('Ordena el cicle de vida: què ve primer?', 'Ordena el ciclo de vida: ¿qué va primero?', 'Put the life cycle in order: what comes first?'),
     },
     isA: { ca: (n, g) => `${cap(n)} és ${g}!`, es: (n, g) => `¡${cap(n)} es ${g}!`, en: (n, g) => `${cap(n)} is ${g}!` },
@@ -81,7 +81,7 @@
     if (field === 'group') return a.why ? M.t(a.why) : TEXT.isA[M.lang](name, M.t(ONE[a.group]));
     const v = FIELDS[field][a[field]];
     if (field === 'move') return `${cap(name)} ${M.t(v.verb)}!`;
-    const adj = M.lang === 'en' ? v.adj.en : v.adj[M.lang][a.f ? 1 : 0];
+    const adj = M.lang === 'en' ? v.adj.en : v.adj[M.lang][(M.lang === 'ca' ? a.fca : a.f) ? 1 : 0];
     const is = { ca: 'és', es: 'es', en: 'is' }[M.lang];
     return `${cap(name)} ${is} ${adj}: ${M.t(v.why)}.`;
   }
