@@ -1393,6 +1393,10 @@ await test('press: a page by touch: tap the letters, the tiles and the gaps, rea
   assert.equal(await page.locator('#paper .pl').count(), 4, 'the whole page in the proof');
   await page.locator('#lever').click();
   await page.locator('#living-buttons:not(.later)').waitFor();
+  assert.equal(await page.locator('#beam i.lit').count(), 4, 'a lamp for each printed line');
+  assert.equal(await page.locator('#pic .tap-me').count(), 1, 'a finger asks her to tap the drawing');
+  await page.locator('#pic').click();
+  assert.equal(await page.locator('.tap-me').count(), 0, 'and goes at the first tap');
   assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, 'three stars');
   assert.equal(await page.locator('#colour .sc.on4').count(), 1, 'the drawing has told its four moments');
   assert.ok(await page.locator('#stamp').isHidden(), 'nothing to catch, no stamp');

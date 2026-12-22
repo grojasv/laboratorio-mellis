@@ -477,6 +477,7 @@
   async function openSheet(s) {
     sheet = s;
     run++;
+    uninvite();
     const me = run, go = () => me === run;
     busy = true;
     phase = 'living';
@@ -516,6 +517,7 @@
     $('sketch').innerHTML = '';
     $('living-buttons').classList.remove('later');
     busy = false;
+    invite();
     $('living-buttons').scrollIntoView({ block: 'nearest', behavior: M.calm ? 'auto' : 'smooth' });
   }
   const scene = () => $('colour').querySelector('.sc');
@@ -565,12 +567,30 @@
     M.sounds.win();
     M.speak(t(TEXT[s.prize]), M.lang);
   }
+  const poke = (g) => {
+    g.classList.remove('poked'); void g.getBoundingClientRect(); g.classList.add('poked');
+    setTimeout(() => g.classList.remove('poked'), 520);
+  };
+  // The one in the drawing that jumps, with a finger on it, until she taps the drawing
+  let inviting = 0;
+  function invite() {
+    uninvite();
+    const star = scene().querySelector(A.STAR[sheet.book.id]), box = $('pic').getBoundingClientRect(), r = star.getBoundingClientRect(), hand = document.createElement('span');
+    hand.className = 'tap-me';
+    hand.textContent = '👆';
+    hand.style.left = `${Math.max(8, Math.min(86, (r.left + r.width / 2 - box.left) / box.width * 100))}%`;
+    hand.style.top = `${Math.max(10, Math.min(74, (r.top + r.height * 0.6 - box.top) / box.height * 100))}%`;
+    $('pic').appendChild(hand);
+    poke(star);
+    inviting = setInterval(() => poke(star), 2600);
+  }
+  function uninvite() { clearInterval(inviting); document.querySelectorAll('.tap-me').forEach((x) => x.remove()); }
   // A tap on anything in the drawing makes it jump
   $('pic').addEventListener('click', (e) => {
     const g = e.target.closest('.colour .guest .gbob, .colour .m');
     if (!g || e.target.closest('button')) return;
-    g.classList.remove('poked'); void g.getBoundingClientRect(); g.classList.add('poked');
-    setTimeout(() => g.classList.remove('poked'), 520);
+    if (!busy) uninvite();
+    poke(g);
     M.sounds[M.pick(['boing', 'giggle', 'pop', 'sneeze'])]();
   });
   $('replay').onclick = async () => {
@@ -578,13 +598,14 @@
     run++;
     const me = run;
     busy = true;
+    uninvite();
     $('living-buttons').classList.add('later');
     await tell(() => me === run);
     if (me !== run) return;
     busy = false;
     $('living-buttons').classList.remove('later');
   };
-  function closeSheet() { run++; busy = false; M.hush(); $('living').hidden = true; }
+  function closeSheet() { uninvite(); run++; busy = false; M.hush(); $('living').hidden = true; }
   $('again').onclick = () => {
     M.sounds.pop();
     const from = sheet.from;
