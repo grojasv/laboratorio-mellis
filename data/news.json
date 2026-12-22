@@ -1,5 +1,41 @@
 [
   {
+    "id": 57,
+    "version": "1.53.0",
+    "date": "2026-12-22",
+    "emoji": "🎭",
+    "type": "change",
+    "game": "radio",
+    "title": {
+      "ca": "La meva estrena!",
+      "es": "¡Mi estreno!",
+      "en": "My premiere!"
+    },
+    "text": {
+      "ca": "Escriu un conte i estrena'l a la Ràdio Mellis. I hi ha quatre obres noves!",
+      "es": "Escribe un cuento y estrénalo en Radio Mellis. ¡Y hay cuatro obras nuevas!",
+      "en": "Write a story and put it on Radio Mellis. And there are four new plays!"
+    }
+  },
+  {
+    "id": 56,
+    "version": "1.52.0",
+    "date": "2026-12-22",
+    "emoji": "🧪",
+    "type": "change",
+    "game": "potions",
+    "title": {
+      "ca": "Nous nivells al Laboratori de pocions!",
+      "es": "¡Nuevos niveles en el Laboratorio de pociones!",
+      "en": "New levels in the Potion Lab!"
+    },
+    "text": {
+      "ca": "Ordena el prestatge, completa sèries trencades i descobreix 8 criatures màgiques!",
+      "es": "¡Ordena el estante, completa series rotas y descubre 8 criaturas mágicas!",
+      "en": "Order the shelf, fix broken series and hatch 8 magical creatures!"
+    }
+  },
+  {
     "id": 55,
     "version": "1.51.0",
     "date": "2026-12-18",
@@ -12,7 +48,7 @@
       "en": "Pip's Card Deck!"
     },
     "text": {
-      "ca": "Jugueu cartes en equip i obriu sobres de cromos de meravelles!",
+      "ca": "Jugau a cartes en equip i obriu sobres de cromos de meravelles!",
       "es": "¡Jugad cartas en equipo y abrid sobres de cromos de maravillas!",
       "en": "Play card combos together and open Wonder Card packs!"
     }
@@ -42,7 +78,11 @@
     "type": "change",
     "game": "pop-pam-pum",
     "emoji": "💿",
-    "title": { "ca": "Un bis!", "es": "¡Otra vez!", "en": "Encore!" },
+    "title": {
+      "ca": "Un bis!",
+      "es": "¡Otra vez!",
+      "en": "Encore!"
+    },
     "text": {
       "ca": "En Pum es posa les ulleres i toca el vostre disc!",
       "es": "¡Pum se pone las gafas y toca vuestro disco!",
@@ -56,9 +96,13 @@
     "type": "game",
     "game": "pop-pam-pum",
     "emoji": "🐙",
-    "title": { "ca": "Pop, pam, pum!", "es": "¡Pop, pam, pum!", "en": "Pop, pam, pum!" },
+    "title": {
+      "ca": "Pop, pam, pum!",
+      "es": "¡Pop, pam, pum!",
+      "en": "Pop, pam, pum!"
+    },
     "text": {
-      "ca": "Feu una orquestra amb en Pum i col·leccioneu discos!",
+      "ca": "Feis una orquestra amb en Pum i col·leccionau discos!",
       "es": "¡Montad una orquesta con Pum y coleccionad discos!",
       "en": "Start a band with Pum and collect records!"
     }
@@ -90,7 +134,7 @@
       "en": "Detectives, we have a case!"
     },
     "text": {
-      "ca": "Exploreu sis llocs i resoleu misteris soles o en equip!",
+      "ca": "Explorau sis llocs i resoleu misteris soles o en equip!",
       "es": "¡Explorad seis lugares y resolved misterios solas o en equipo!",
       "en": "Explore six places and solve mysteries solo or together!"
     }
@@ -106,7 +150,7 @@
       "en": "The lab has a new home!"
     },
     "text": {
-      "ca": "Ara viu a mellis.rvlabs.app. Si el teníeu instal·lat, instal·leu-lo una altra vegada des d'allà",
+      "ca": "Ara viu a mellis.rvlabs.app. Si el teníeu instal·lat, instal·lau-lo una altra vegada des d'allà",
       "es": "Ahora vive en mellis.rvlabs.app. Si lo teníais instalado, instaladlo otra vez desde allí",
       "en": "It now lives at mellis.rvlabs.app. If you had it installed, install it again from there"
     },
@@ -230,7 +274,7 @@
       "en": "The Mellis dress up!"
     },
     "text": {
-      "ca": "Porten barret de Nadal, i amaguen un secret. El trobaràs?",
+      "ca": "Duen capell de Nadal i amaguen un secret. El trobaràs?",
       "es": "Llevan gorro de Navidad y esconden un secreto. ¿Lo encontrarás?",
       "en": "Santa hats on, and they're hiding a secret. Can you find it?"
     },
@@ -281,7 +325,7 @@
       "en": "Puppets: tickets and costumes!"
     },
     "text": {
-      "ca": "3 espectacles d'una unitat = un vestit. Compte, el titella s'equivoca!",
+      "ca": "3 espectacles d'una unitat i guanyes un vestit. Alerta, que el titella s'equivoca!",
       "es": "3 espectáculos de una unidad = un disfraz. ¡Ojo, el títere falla!",
       "en": "3 shows in a unit = a costume. Spot the puppet’s mistakes!"
     },
@@ -421,7 +465,7 @@
       "en": "Chita doesn't stop now!"
     },
     "text": {
-      "ca": "Tria el carril bo abans que arribi la porta",
+      "ca": "Tria el carril correcte abans que arribi la porta",
       "es": "Elige el carril bueno antes de que llegue la puerta",
       "en": "Pick the right lane before the gate arrives"
     },
@@ -439,7 +483,7 @@
       "en": "All tidied up!"
     },
     "text": {
-      "ca": "Números, lletres, English, el món i fem en família",
+      "ca": "Números, lletres, English, el món i en família",
       "es": "Números, letras, English, el mundo y en familia",
       "en": "Numbers, words, English, our world and family time"
     },
@@ -546,7 +590,7 @@
       "en": "New Memory with Nou!"
     },
     "text": {
-      "ca": "Dies de la setmana, 12 mesos i adhesius pel calendari",
+      "ca": "Dies de la setmana, 12 mesos i adhesius per al calendari",
       "es": "Días de la semana, 12 meses y pegatinas para el calendario",
       "en": "Days of the week, 12 months and calendar stickers"
     },
@@ -582,7 +626,7 @@
       "en": "New: Radio Mellis!"
     },
     "text": {
-      "ca": "Feu teatre radiofònic amb veus boges",
+      "ca": "Feis teatre de ràdio amb veus boges",
       "es": "Haced radioteatro con voces locas",
       "en": "Make a radio play with silly voices"
     },
@@ -600,7 +644,7 @@
       "en": "The book dice!"
     },
     "text": {
-      "ca": "Tira el dau i parlem del llibre",
+      "ca": "Tira el dau i parlam del llibre",
       "es": "Tira el dado y hablamos del libro",
       "en": "Roll it and talk about the book"
     },
@@ -813,7 +857,7 @@
     "date": "2026-10-17",
     "emoji": "⭐",
     "title": {
-      "ca": "3 estrelles = premi daurat!",
+      "ca": "3 estrelles, premi daurat!",
       "es": "¡3 estrellas = premio dorado!",
       "en": "3 stars = golden prize!"
     },
@@ -834,7 +878,7 @@
       "en": "Now you have 3 hearts!"
     },
     "text": {
-      "ca": "Compte amb els errors!",
+      "ca": "Alerta amb els errors!",
       "es": "¡Cuidado con los errores!",
       "en": "Careful with mistakes!"
     },

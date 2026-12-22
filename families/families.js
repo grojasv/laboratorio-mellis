@@ -25,7 +25,7 @@
       'Unidades que siguen lo que se estudia en la escuela. Cada lección: explorar (tocar y escuchar) → hacer → comprobar → recompensa (cromos para el álbum de la unidad).',
       'Units that follow what they study at school. Each lesson: explore (tap and listen) → do → check → reward (cards for the unit album).'),
     tips: L('Consells per als adults', 'Consejos para los adultos', 'Tips for adults'),
-    installTitle: L('Instal·leu-lo com una app', 'Instaladlo como una app', 'Install it as an app'),
+    installTitle: L('Instal·lau-lo com una app', 'Instaladlo como una app', 'Install it as an app'),
     installLead: L(
       "A la pantalla d'inici, el laboratori s'obre a pantalla completa, com una app, i funciona sense connexió.",
       'En la pantalla de inicio, el laboratorio se abre a pantalla completa, como una app, y funciona sin conexión.',
@@ -34,7 +34,7 @@
     // Share a trophy: a card made on this device (kit/share.js), only with what is chosen here
     trophyTitle: L('Compartiu un trofeu', 'Compartid un trofeo', 'Share a trophy'),
     trophyLead: L(
-      "Feu una imatge d'un trofeu de la sala de trofeus, amb les Mellis de celebració, per enviar-la a qui vulgueu. Només hi surt el que trieu aquí: cap nom si no l'escriviu vosaltres, i mai cap foto. No s'envia res fins que la compartiu.",
+      "Feis una imatge d'un trofeu de la sala de trofeus, amb les Mellis de festa, per enviar-la a qui vulgueu. Només hi surt el que triau aquí: cap nom si no l'escriviu vosaltres, i mai cap foto. No s'envia res fins que la compartiu.",
       'Haced una imagen de un trofeo de la sala de trofeos, con las Mellis de celebración, para enviarla a quien queráis. Solo sale lo que elijáis aquí: ningún nombre si no lo escribís vosotros, y nunca una foto. No se envía nada hasta que la compartáis.',
       'Make a picture of a trophy from the trophy room, with the Mellis celebrating, to send to whoever you like. Only what you choose here goes on it: no name unless you type one, and never a photo. Nothing is sent until you share it.'),
     trophyPick: L('Quin trofeu?', '¿Qué trofeo?', 'Which trophy?'),
@@ -53,11 +53,11 @@
 
   // Backup (Kit.backup, set up in shared/app.js): the kit's section, in this page's words for the parents.
   Kit.strings({
-    bkTitle: L('Feu-ne una còpia', 'Haced una copia', 'Keep a copy'),
+    bkTitle: L('Feis-ne una còpia', 'Haced una copia', 'Keep a copy'),
     bkHint: L(
-      "El progrés, els premis, les fotos, les emissions de la Ràdio Mellis i els ajustos del laboratori es desen només en aquest dispositiu. Deseu-ne una còpia en un fitxer de tant en tant, o per passar-la a un altre dispositiu. Les emissions hi entren fins a 20 MB d'àudio (les més noves primer).",
-      'El progreso, los premios, las fotos, las emisiones de la Radio Mellis y los ajustes del laboratorio se guardan solo en este dispositivo. Guardad una copia en un archivo de vez en cuando, o para pasarla a otro dispositivo. Las emisiones entran hasta 20 MB de audio (las más nuevas primero).',
-      "The lab's progress, prizes, photos, Radio Mellis shows and settings are saved only on this device. Keep a copy in a file now and then, or to move it to another device. Shows go in up to 20 MB of audio (newest first)."),
+      "El progrés, els premis, les fotos, les emissions de la Ràdio Mellis i els ajustos del laboratori es desen només en aquest dispositiu. Desau-ne una còpia en un fitxer de tant en tant, o per passar-la a un altre dispositiu. Les emissions hi entren fins a 20 MB d'àudio i portades (les més noves primer).",
+      'El progreso, los premios, las fotos, las emisiones de la Radio Mellis y los ajustes del laboratorio se guardan solo en este dispositivo. Guardad una copia en un archivo de vez en cuando, o para pasarla a otro dispositivo. Las emisiones entran hasta 20 MB de audio y portadas (las más nuevas primero).',
+      "The lab's progress, prizes, photos, Radio Mellis shows and settings are saved only on this device. Keep a copy in a file now and then, or to move it to another device. Shows go in up to 20 MB of audio and covers (newest first)."),
     bkExport: L('Exporta les dades', 'Exportar los datos', 'Export the data'),
     bkNever: L("Encara no n'heu desat cap còpia.", 'Aún no habéis guardado ninguna copia.', 'No copy saved yet.'),
     bkAsk: L("Voleu canviar les dades d'aquest dispositiu per les de la còpia?", '¿Cambiar los datos de este dispositivo por los de la copia?', 'Replace the data on this device with the copy?'),
@@ -66,7 +66,7 @@
   // The voice (Kit.speech): the phone's voice for everything that is not recorded, in this page's words for the parents.
   Kit.strings({
     spHint: L(
-      "En castellà, moltes frases de les Mellis estan gravades i sonen sempre igual. La resta (el català, l'anglès i el que canvia, com els noms) la llegeix la veu del dispositiu: trieu la que més us agradi. El botó 🔊 de dalt ho silencia tot.",
+      "En castellà, moltes frases de les Mellis estan gravades i sonen sempre igual. La resta (el català, l'anglès i el que canvia, com els noms) la llegeix la veu del dispositiu: triau la que més us agradi. El botó 🔊 de dalt ho silencia tot.",
       'En castellano, muchas frases de las Mellis están grabadas y suenan siempre igual. El resto (el catalán, el inglés y lo que cambia, como los nombres) lo lee la voz del dispositivo: elegid la que más os guste. El botón 🔊 de arriba lo silencia todo.',
       "In Spanish, many of the Mellis' lines are recorded and always sound the same. The device's voice reads the rest (Catalan, English and whatever changes, like names): pick the one you like best. The 🔊 button at the top mutes everything."),
   });
@@ -83,7 +83,7 @@
 
   const IDEA = [
     ['🧒', L(
-      'Va néixer per a dues germanes bessones de 7 anys (les Mellis) i el compartim amb qui el vulgui fer servir.',
+      'Va néixer per a dues germanes bessones de 7 anys (les Mellis) i el compartim amb tothom qui el vulgui emprar.',
       'Nació para dos hermanas gemelas de 7 años (las Mellis) y lo compartimos con quien quiera usarlo.',
       'It was made for 7-year-old twin sisters (the Mellis) and is shared with anyone who wants to use it.')],
     ['🏫', L(
@@ -106,7 +106,7 @@
 
   const TIPS = [
     ['👀', L(
-      "Els primers cops, seieu al costat i demaneu-li que us expliqui què fa: explicar-ho també és aprendre.",
+      "Les primeres vegades, posau-vos al seu costat i demanau-li que us expliqui què fa: explicar-ho també és aprendre.",
       'Las primeras veces, sentaos al lado y pedidle que os explique qué hace: explicarlo también es aprender.',
       'The first few times, sit alongside and ask them to explain what they are doing: explaining is learning too.')],
     ['📻', L(
@@ -114,15 +114,15 @@
       'Radio Mellis y el Pasaporte lector son para jugar en familia, con libros de papel de verdad.',
       'Radio Mellis and the Reading passport are made for the whole family, with real paper books.')],
     ['💛', L(
-      'Després de Bons amics, pregunteu: "I tu, què hauries fet?". Les històries són un bon punt de partida per parlar d\'emocions.',
+      'Després de Bons amics, demanau: "I tu, què hauries fet?". Les històries són un bon punt de partida per parlar d\'emocions.',
       'Después de Buenos amigos, preguntad: "¿Y tú qué habrías hecho?". Las historias son un buen punto de partida para hablar de emociones.',
       'After Good friends, ask: "What would you have done?". The stories are a good way into talking about feelings.')],
     ['🌍', L(
-      "Canvieu la llengua amb les banderes de dalt: textos i veus canvien alhora. Jugar en una altra llengua és una bona pràctica.",
+      "Canviau la llengua amb les banderes de dalt: textos i veus canvien alhora. Jugar en una altra llengua és una bona pràctica.",
       'Cambiad el idioma con las banderas de arriba: textos y voces cambian a la vez. Jugar en otro idioma es una buena práctica.',
       'Switch language with the flags at the top: texts and voices change together. Playing in another language is good practice.')],
     ['🗣️', L(
-      "Si en català la veu sona amb accent castellà, el dispositiu no té veu catalana. Android: Configuració → cerqueu \"Text a veu\" → motor \"Serveis de veu de Google\" → ⚙️ → Instal·la dades de veu → Català (als Samsung, canvieu primer el motor a Google). iPhone/iPad: Configuració → Accessibilitat → Contingut parlat → Veus → Català → baixeu-ne una. Després, recarregueu el laboratori.",
+      "Si en català la veu sona amb accent castellà, el dispositiu no té veu catalana. Android: Configuració → cercau \"Text a veu\" → motor \"Serveis de veu de Google\" → ⚙️ → Instal·la dades de veu → Català (als Samsung, canviau primer el motor a Google). iPhone/iPad: Configuració → Accessibilitat → Contingut parlat → Veus → Català → baixau-ne una. Després, recarregau el laboratori.",
       'Si en catalán la voz suena con acento castellano, el dispositivo no tiene voz catalana. Android: Ajustes → buscad "Texto a voz" → motor "Servicios de voz de Google" → ⚙️ → Instalar datos de voz → Catalán (en los Samsung, cambiad antes el motor a Google). iPhone/iPad: Ajustes → Accesibilidad → Contenido leído → Voces → Catalán → descargad una. Después, recargad el laboratorio.',
       'If the Catalan voice sounds Spanish, the device has no Catalan voice. Android: Settings → search "Text-to-speech" → engine "Speech Services by Google" → ⚙️ → Install voice data → Catalan (on Samsung, switch the engine to Google first). iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → Catalan → download one. Then reload the lab.')],
     ['⏱️', L(

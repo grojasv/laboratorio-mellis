@@ -85,7 +85,7 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
 
 ### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
 The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays (`prefix` in `app.json`).
-A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and in `extra.radio` the Ràdio Mellis shows (IndexedDB `mellis-radio`), newest first, up to 20 MB of audio (base64).
+A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and in `extra.radio` the Ràdio Mellis shows (IndexedDB `mellis-radio`), newest first, up to 20 MB of audio and cover photos (base64). Family plays keep their five slots. Each paper story adds a `premiere` object (three reel indices and the passport authors at the time), three recorded takes or an empty array for live cues, and an optional `cover` JPEG Blob. On restore the open collection counts only the premieres that made it into the file.
 
 | Key | What |
 |---|---|
@@ -93,6 +93,9 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.muted`, `mellis.music` | `'1'` / `'0'` |
 | `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
+| `mellis.radio.draft` | One unfinished paper story (authors, reels, step, checks, recording position). Its optional takes and cover stay on this device in a single IndexedDB slot in `mellis-radio-draft`, outside the backup. If absent, resume at the first missing take. Cleared on a successful premiere or replaced when starting another story. |
+| `mellis.radio.opened` | Ids of the family plays opened on this device (a new play wears NOU! until then) |
+| `mellis.radio.premieres` | Number of saved paper stories for the trophy room (the shows themselves live in IndexedDB) |
 | `mellis.pop-pam-pum.records` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order. The low bit plays on beat one. |
 | `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
 | `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |

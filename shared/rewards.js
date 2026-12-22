@@ -48,7 +48,7 @@
     potions() {
       const gold = S.get('mellis.potions.gold', []);
       const items = S.get('mellis.potions.creatures', []).map((e) => ({ e, g: gold.includes(e) }));
-      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 30, items };
+      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 38, items };
     },
     shop() {
       const a = S.get('mellis.shop.items', {});
@@ -90,7 +90,7 @@
       const HATS = ['🎩', '👒', '🧢', '⛑️', '🎓', '🤠', '🥳', '🧙‍♀️', '👩‍🍳', '💂', '🎅', '👑'];
       const a = S.get('mellis.hat.hats', {});
       const items = keys(a).map((i) => ({ e: HATS[i], g: a[i] === 2 })).filter((i) => i.e);
-      return { name: L("Els barrets d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
+      return { name: L("Els capells d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
     },
     passport() {
       const books = S.get('mellis.passport.books', []);
@@ -100,6 +100,9 @@
       const songs = S.get('mellis.pop-pam-pum.records', []);
       const covers = [...new Set(songs.map(s => s.cover))].filter(i => Number.isInteger(i) && i >= 0 && i < 12);
       return { name: L('Els nostres discos', 'Nuestros discos', 'Our records'), total: 12, items: repeat('💿', covers.length, 0) };
+    },
+    radio() {
+      return { name: L('Les nostres estrenes', 'Nuestros estrenos', 'Our premieres'), total: 0, items: repeat('🎙️', S.get('mellis.radio.premieres', 0), 0) };
     },
     crafts() {
       return { name: L('El suro de manualitats', 'El corcho de manualidades', 'The craft board'), total: 0, items: repeat('📌', S.get('mellis.crafts.board', []).length, 0) };

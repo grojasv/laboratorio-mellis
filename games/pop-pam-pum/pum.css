@@ -1,5 +1,7 @@
 /* A little underwater stage. Leave the playing surface as much room as it
    needs for larger type, then let Pum fill the rest of the phone. */
+/* Pum's baton swings past the edge of a narrow phone: cut it there, so the page never gets wider */
+html, body { overflow-x: clip; }
 body {
   --sea: #adf5ed;
   --deep: #2aafd0;
@@ -68,7 +70,7 @@ h2 {
 #stage[data-cue="2"] #pum svg { animation-play-state: paused; }
 #gesture { position: absolute; font-size: min(26vw, 22dvh); line-height: 1.15; pointer-events: none; filter: drop-shadow(0 4px 0 var(--ink)); }
 #stage:has(#gesture:not(:empty)) #pum { opacity: .38; }
-#say { position: absolute; bottom: 0; right: 0; padding: 0; width: 44px; border-radius: 50%; font-size: 1.3rem; }
+#say { position: absolute; bottom: 0; right: 0; padding: 0; width: 44px; border-radius: 50%; font-size: min(1.3rem, 28px); }
 
 #panel {
   background: var(--surface);

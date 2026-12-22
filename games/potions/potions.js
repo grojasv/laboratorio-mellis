@@ -1,10 +1,11 @@
 (function () {
   const M = window.Mellis;
-  const ROUND = 10;                       // correct answers needed per potion
+  const SHELF = window.POTIONS_SHELF;
+  const ROUND = 10;                       // correct answers needed per potion (levels 1–6)
   const STORE_KEY = 'mellis.potions.creatures';
   const GOLD_KEY = 'mellis.potions.gold';      // creatures won with ⭐⭐⭐
 
-  // The creatures that hatch from finished potions and live in the garden
+  // The creatures that hatch from finished potions and live in the garden (30 original + 8 new = 38)
   const CREATURES = [
     { e: '🐉', ca: 'Drac Flamet', es: 'Dragón Llamita', en: 'Flamey the Dragon' },
     { e: '🦄', ca: 'Unicorn Purpurina', es: 'Unicornio Purpurina', en: 'Glitter the Unicorn' },
@@ -36,8 +37,28 @@
     { e: '🦈', ca: 'Tauró Dentetes', es: 'Tiburón Dientecitos', en: 'Toothy the Shark' },
     { e: '👻', ca: 'Fantasmet Buh', es: 'Fantasmita Bu', en: 'Boo the Ghost' },
     { e: '🐇', ca: 'Conill Saltó', es: 'Conejo Saltón', en: 'Bounce the Bunny' },
+    // 8 new magical creatures for levels 7 & 8 (indices 30..37), each with its own garden trick!
+    { e: '🦇', ca: 'Ratpenat Xiulet', es: 'Murciélago Silbón', en: 'Whistle the Bat', trick: 'hang' },
+    { e: '🦎', ca: 'Sargantana Llamp', es: 'Lagartija Rayo', en: 'Zippy the Lizard', trick: 'zap' },
+    { e: '🦢', ca: 'Cigne Ploma', es: 'Cisne Pluma', en: 'Feather the Swan', trick: 'glide' },
+    { e: '🐬', ca: 'Dofí Ona', es: 'Delfín Ola', en: 'Wave the Dolphin', trick: 'splash' },
+    { e: '🦘', ca: 'Cangur Bot', es: 'Canguro Bote', en: 'Boing the Kangaroo', trick: 'hopAcross' },
+    { e: '🦙', ca: 'Llama Núvol', es: 'Llama Nube', en: 'Cloud the Llama', trick: 'cloud' },
+    { e: '🦒', ca: 'Girafa Estel', es: 'Jirafa Estrella', en: 'Starry the Giraffe', trick: 'stretch' },
+    { e: '🦌', ca: 'Cérvol Branca', es: 'Ciervo Rama', en: 'Twig the Deer', trick: 'bloom' },
   ];
+  const NEW_CREATURE_START = 30;
   const COLORS = ['#ff6fb5', '#2ec4b6', '#ffd23f', '#9b5de5', '#ff9f1c', '#3a86ff', '#7bd389'];
+  // Vibrant high-contrast bottle colours for Level 7
+  const SHELF_COLORS = ['#e03e8c', '#18998c', '#8246d6', '#e07a16', '#2b73e8', '#2d995b'];
+  // Five rich jewel-toned families for Level 8 fixed bottles (one family per shelf; rack uses contrasting bright colours!)
+  const SERIES_THEMES = [
+    { fixed: '#3d52a8', potion: '#45d9c8', rack: ['#e03e8c', '#f28c18', '#22a67a', '#9b5de5', '#e5484d', '#1497a8'] },
+    { fixed: '#1f7a68', potion: '#ff6fb5', rack: ['#e03e8c', '#8246d6', '#f28c18', '#2b73e8', '#d94848', '#b83280'] },
+    { fixed: '#6b3fa0', potion: '#ffae2b', rack: ['#18998c', '#f28c18', '#e03e8c', '#2d995b', '#2b73e8', '#d94848'] },
+    { fixed: '#b0532a', potion: '#3a9dff', rack: ['#2b73e8', '#18998c', '#8246d6', '#e03e8c', '#2d995b', '#0e8599'] },
+    { fixed: '#9b2c63', potion: '#5ee37d', rack: ['#18998c', '#2b73e8', '#f28c18', '#2d995b', '#8246d6', '#0e8599'] },
+  ];
 
   const TEXT = {
     title: { ca: 'Laboratori de pocions', es: 'Laboratorio de pociones', en: 'Potion Lab' },
@@ -49,17 +70,62 @@
     l5: { ca: 'Doble i meitat', es: 'Doble y mitad', en: 'Double & half' },
     l5sub: { ca: '🪞 doble · meitat', es: '🪞 doble · mitad', en: '🪞 double · half' },
     l6: { ca: 'Salts màgics', es: 'Saltos mágicos', en: 'Magic hops' },
+    l7: { ca: 'El prestatge', es: 'El estante', en: 'The shelf' },
+    l8: { ca: 'La sèrie trencada', es: 'La serie rota', en: 'Broken series' },
+    asc: { ca: 'Del petit al gran', es: 'Del pequeño al grande', en: 'Smallest to largest' },
+    desc: { ca: 'Del gran al petit', es: 'Del grande al pequeño', en: 'Largest to smallest' },
+    seriesPrompt: { ca: 'Completa la sèrie', es: 'Completa la serie', en: 'Complete the series' },
+    stir: { ca: 'Remena!', es: '¡Remueve!', en: 'Stir!' },
     double: { ca: 'El doble de {n}', es: 'El doble de {n}', en: 'Double {n}' },
     half: { ca: 'La meitat de {n}', es: 'La mitad de {n}', en: 'Half of {n}' },
     win: { ca: 'Poció a punt! Un nou amic!', es: '¡Poción lista! ¡Un nuevo amigo!', en: 'Potion ready! A new friend!' },
     garden: { ca: 'El jardí màgic', es: 'El jardín mágico', en: 'The magic garden' },
   };
-  // Bruixa Xiruca and her cat Bigotis: funny, never a hint
+  // Bruixa Xiruca and her cat Bigotis: funny, varied, never a hint
   const XI = {
     hello: [
-      { ca: 'Sóc la Xiruca! Fem una poció?', es: '¡Soy Xiruca! ¿Hacemos una poción?', en: "I'm Xiruca! Shall we brew a potion?" },
+      { ca: 'Soc la Xiruca! Fem una poció?', es: '¡Soy Xiruca! ¿Hacemos una poción?', en: "I'm Xiruca! Shall we brew a potion?" },
       { ca: 'Xup-xup! El calder ja bull!', es: '¡Chup-chup! ¡El caldero ya hierve!', en: 'Bubble-bubble! The cauldron is boiling!' },
       { ca: 'Avui farem una poció nova!', es: '¡Hoy haremos una poción nueva!', en: "Let's make a brand new potion!" },
+    ],
+    // 9 distinct funny lines for Level 7 shelves (shuffled without repeats within a potion!)
+    l7Start: [
+      { ca: "Quin embolic al prestatge! M'ajudes a ordenar-lo?", es: '¡Qué lío en el estante! ¿Me ayudas a ordenarlo?', en: 'What a mess on the shelf! Can you put it in order?' },
+      { ca: "En Bigotis m'ha desordenat les ampolles!", es: '¡Bigotes me ha desordenado las botellas!', en: 'Whiskers jumbled all my bottles!' },
+      { ca: 'Aquestes ampolles ballen soles!', es: '¡Estas botellas bailan solas!', en: 'These bottles dance by themselves!' },
+      { ca: 'Ui, quin batibull de números!', es: '¡Uy, qué batiburrillo de números!', en: 'Whoa, what a jumble of numbers!' },
+      { ca: 'Qui ha remenat el meu prestatge?', es: '¿Quién ha revuelto mi estante?', en: 'Who scrambled my shelf?' },
+      { ca: 'Quatre ampolles ben trapelles!', es: '¡Cuatro botellas traviesas!', en: 'Four cheeky bottles!' },
+      { ca: 'Cada ampolla vol anar al seu lloc!', es: '¡Cada botella quiere ir a su sitio!', en: 'Every bottle wants its own spot!' },
+      { ca: "Un cop d'ull abans de remenar!", es: '¡Un vistazo antes de remover!', en: 'One quick look before stirring!' },
+      { ca: 'Les etiquetes tenen trampa, eh!', es: '¡Las etiquetas tienen trampa, eh!', en: 'Watch out for sneaky labels!' },
+    ],
+    // 9 distinct funny lines for Level 8 shelves (shuffled without repeats within a potion!)
+    l8Start: [
+      { ca: 'Falten dues ampolles a la fila! Quines són?', es: '¡Faltan dos botellas en la fila! ¿Cuáles son?', en: 'Two bottles are missing from the row! Which ones?' },
+      { ca: 'Aquesta sèrie està trencada! Com segueix?', es: '¡Esta serie está rota! ¿Cómo sigue?', en: 'This pattern is broken! What goes in the gaps?' },
+      { ca: 'Dos buits al prestatge! A cercar les ampolles!', es: '¡Dos huecos en el estante! ¡A buscar las botellas!', en: "Two gaps on the shelf! Let's find the bottles!" },
+      { ca: 'En Bigotis ha amagat dues ampolles!', es: '¡Bigotes ha escondido dos botellas!', en: 'Whiskers hid two bottles!' },
+      { ca: 'Endavant o enrere? Mira bé els salts!', es: '¿Hacia delante o atrás? ¡Mira bien los saltos!', en: 'Forwards or backwards? Watch the jumps!' },
+      { ca: 'Quins salts fan aquests números?', es: '¿Qué saltos dan estos números?', en: 'What jumps are these numbers making?' },
+      { ca: 'Un, dos… ui, aquí en falten dues!', es: 'Uno, dos… ¡uy, aquí faltan dos!', en: 'One, two… oops, two are missing!' },
+      { ca: 'Troba la parella perduda de la fila!', es: '¡Encuentra la pareja perdida de la fila!', en: "Find the row's missing pair!" },
+      { ca: 'Quina pista ens donen els veïns?', es: '¿Qué pista nos dan los vecinos?', en: 'What clue do the neighbours give us?' },
+    ],
+    descAlert: [
+      { ca: 'Compte! Ara del gran al petit!', es: '¡Ojo! ¡Ahora del grande al pequeño!', en: 'Watch out! Largest to smallest now!' },
+      { ca: "Ara a l'inrevés! Del gran al petit!", es: '¡Ahora al revés! ¡Del grande al pequeño!', en: 'Backwards now! Largest to smallest!' },
+    ],
+    // Hint-free magnifying-glass lines (Catalan first, Mallorca natural)
+    loupeOrder: [
+      { ca: "Llegim la fila d'esquerra a dreta!", es: '¡Leemos la fila de izquierda a derecha!', en: "Let's read the shelf left to right!" },
+      { ca: 'A veure com han quedat les ampolles!', es: '¡A ver cómo han quedado las botellas!', en: "Let's check how the bottles line up!" },
+    ],
+    loupeSeries: [
+      { ca: 'Miram els salts un per un!', es: '¡Miramos los saltos uno por uno!', en: "Let's check the jumps one by one!" },
+      { ca: 'A veure si tots els salts són iguals!', es: '¡A ver si todos los saltos son iguales!', en: "Let's see if every jump is the same!" },
+      { ca: 'Comprovam els salts de la fila!', es: '¡Comprobamos los saltos de la fila!', en: "Let's check the jumps along the row!" },
+      { ca: 'Un salt, un altre salt… mira bé!', es: 'Un salto, otro salto… ¡mira bien!', en: 'One jump, another jump… look closely!' },
     ],
     yes: [
       { ca: 'Bombolles!', es: '¡Burbujas!', en: 'Bubbles!' },
@@ -68,32 +134,54 @@
       { ca: 'Quin color més maco!', es: '¡Qué color más bonito!', en: 'What a lovely colour!' },
       { ca: 'Abracadabra!', es: '¡Abracadabra!', en: 'Abracadabra!' },
     ],
+    shelfYes: [
+      { ca: 'Oh! Quines espurnes més màgiques!', es: '¡Oh! ¡Qué chispas más mágicas!', en: 'Ooh! What magical sparkles!' },
+      { ca: 'Clinc, clinc, bum! Quin prestatge!', es: '¡Clinc, clinc, bum! ¡Qué estante!', en: 'Clink, clink, boom! What a shelf!' },
+      { ca: 'Les ampolles canten i tot!', es: '¡Hasta cantan las botellas!', en: 'Even the bottles are singing!' },
+      { ca: 'Bum, xup-xup! El calder vessa!', es: '¡Bum, chup-chup! ¡El caldero rebosa!', en: 'Pop, fizz! The cauldron is brimming!' },
+    ],
+    shelfFinale: { ca: 'Brillant! Totes al calder!', es: '¡Brillante! ¡Todas al caldero!', en: 'Brilliant! All into the cauldron!' },
     no: [
       { ca: 'Uix, quin fum!', es: '¡Uy, qué humo!', en: 'Oops, what smoke!' },
       { ca: 'Puf! Fum de colors!', es: '¡Puf! ¡Humo de colores!', en: 'Poof! Coloured smoke!' },
       { ca: 'Ai, ai, ai… el meu barret!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
     ],
+    shelfNo: [
+      { ca: 'Uix! El prestatge fa pessigolles!', es: '¡Uy! ¡El estante hace cosquillas!', en: 'Oops! The shelf is wobbling!' },
+      { ca: 'Bum! Quin núvol de bombolles!', es: '¡Bum! ¡Qué nube de burbujas!', en: 'Poof! What a cloud of bubbles!' },
+      { ca: 'Ai, ai, ai… el meu barret!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
+    ],
     reveal: { ca: 'Era aquesta ampolla!', es: '¡Era esta botella!', en: 'It was this bottle!' },
+    revealOrder: { ca: 'Mira com anaven ordenades!', es: '¡Mira cómo iban ordenadas!', en: 'Look at the right order!' },
+    revealSeries: { ca: 'Aquestes dues completaven la fila!', es: '¡Estas dos completaban la fila!', en: 'These two completed the row!' },
   };
   const CAT = {
     yes: [{ ca: 'Miau!', es: '¡Miau!', en: 'Meow!' }, { ca: 'Rrrrr…', es: 'Rrrrr…', en: 'Purrr…' }, { ca: 'Fa olor de peix?', es: '¿Huele a pescado?', en: 'Smells like fish?' }],
-    no: [{ ca: 'Atxim!', es: '¡Achís!', en: 'Achoo!' }, { ca: 'Miiiau!', es: '¡Miiiau!', en: 'Meeeow!' }],
+    chain: [
+      { ca: 'Miau! Llums!', es: '¡Miau! ¡Luces!', en: 'Meow! Lights!' },
+      { ca: 'No he estat jo!', es: '¡No he sido yo!', en: "Wasn't me!" },
+      { ca: 'Quines bombolles!', es: '¡Qué burbujas!', en: 'Ooh, bubbles!' },
+      { ca: 'Miau-màgic!', es: '¡Miau-mágico!', en: 'Meow-gical!' },
+    ],
+    no: [
+      { ca: 'Atxim!', es: '¡Achís!', en: 'Achoo!' },
+      { ca: 'Miiiau!', es: '¡Miiiau!', en: 'Meeeow!' },
+      { ca: 'Els meus bigotis!', es: '¡Mis bigotes!', en: 'My whiskers!' },
+    ],
   };
 
   const $ = (id) => document.getElementById(id);
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const { pick, shuffle } = M;
 
-  // ---------- Questions ----------
-  // 1: within 20. 2: up to 100, no carrying. 3: up to 100, carrying.
-  // 4: missing number. 5: doubles & halves. 6: counting by 2, 5, 10.
-  function sumQuestion(level) {
+  // ---------- Questions (Levels 1–6, unchanged) ----------
+  function sumQuestion(lvl) {
     const add = Math.random() < 0.5;
     let a, b;
-    if (level === 1) {
+    if (lvl === 1) {
       if (add) { a = rand(1, 19); b = rand(1, 20 - a); }
       else { a = rand(5, 20); b = rand(1, a); }
-    } else if (level === 2) {
+    } else if (lvl === 2) {
       const kind = pick(['ones', 'tens', 'both']);
       if (add) {
         const t1 = rand(1, 8), u1 = rand(0, 8);
@@ -118,24 +206,22 @@
       }
     }
     const op = add ? '+' : '−';
-    return { kind: 'sum', parts: [a, op, b, '=', '?'], answer: add ? a + b : a - b, slips: [1, -1, level === 1 ? 2 : 10, level === 1 ? -2 : -10], key: `${a}${op}${b}` };
+    return { kind: 'sum', parts: [a, op, b, '=', '?'], answer: add ? a + b : a - b, slips: [1, -1, lvl === 1 ? 2 : 10, lvl === 1 ? -2 : -10], key: `${a}${op}${b}` };
   }
   function missingQuestion() {
     const add = Math.random() < 0.6;
     let a, b;
-    if (Math.random() < 0.5) {          // within 20
+    if (Math.random() < 0.5) {
       if (add) { a = rand(1, 15); b = rand(1, 20 - a); } else { a = rand(6, 20); b = rand(1, a - 1); }
-    } else {                            // tens
+    } else {
       if (add) { a = rand(1, 8) * 10; b = rand(1, 9 - a / 10) * 10; } else { a = rand(3, 10) * 10; b = rand(1, a / 10 - 1) * 10; }
     }
     const c = add ? a + b : a - b;
     const op = add ? '+' : '−';
-    // the hidden one: either term of a sum, or what was taken away
     const hideFirst = add && Math.random() < 0.4;
     const parts = hideFirst ? ['?', op, b, '=', c] : [a, op, '?', '=', c];
     const answer = hideFirst ? a : b;
     const big = a >= 10 && a % 10 === 0;
-    // a real slip: doing the sum the other way round (adding when it should take away)
     const other = add ? c + (hideFirst ? b : a) : a + c;
     return { kind: 'missing', parts, answer, slips: [1, -1, big ? 10 : 2, big ? -10 : -2], extra: [other], key: parts.join('') };
   }
@@ -159,17 +245,14 @@
     const others = [2, 5, 10].filter((s) => s !== step).map((s) => seq[hole - 1 >= 0 ? hole - 1 : 0] + s);
     return { kind: 'hop', parts, answer, slips: [1, -1, step, -step], extra: others, key: parts.join(',') };
   }
-  function makeQuestion(level) {
-    if (level <= 3) return sumQuestion(level);
-    if (level === 4) return missingQuestion();
-    if (level === 5) return doubleQuestion();
+  function makeQuestion(lvl) {
+    if (lvl <= 3) return sumQuestion(lvl);
+    if (lvl === 4) return missingQuestion();
+    if (lvl === 5) return doubleQuestion();
     return hopQuestion();
   }
-
-  // Wrong options look like real slips: off by one, off by ten, the wrong step…
   function options(q) {
     const wrong = shuffle((q.extra || []).concat(shuffle(q.slips).map((d) => q.answer + d)))
-      // never a number already written in the question
       .filter((n, i, all) => n >= 0 && n <= 100 && n !== q.answer && all.indexOf(n) === i && !(q.parts || []).includes(n));
     return shuffle([q.answer, wrong[0], wrong[1]]);
   }
@@ -214,6 +297,7 @@
   const CAT_SVG = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path class="cat-tail" d="M56 70 q22 -4 16 -26 q-2 -8 -8 -6" fill="none" stroke="#2b2b3a" stroke-width="7" stroke-linecap="round"/>
     <ellipse cx="40" cy="62" rx="20" ry="16" fill="#2b2b3a" stroke="#3a3a5c" stroke-width="2.5"/>
+    <ellipse class="cat-paw" cx="23" cy="64" rx="7" ry="5" fill="#2b2b3a" stroke="#3a3a5c" stroke-width="2"/>
     <path d="M22 34 l2 -18 l12 10 z M58 34 l-2 -18 l-12 10 z" fill="#2b2b3a" stroke="#3a3a5c" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M25 30 l1.5 -9 l6 5 z M55 30 l-1.5 -9 l-6 5 z" fill="#ff9ec7"/>
     <circle cx="40" cy="38" r="18" fill="#2b2b3a" stroke="#3a3a5c" stroke-width="2.5"/>
@@ -222,31 +306,113 @@
     <path d="M38 43 h4 l-2 2.5 z" fill="#ff9ec7"/>
     <path d="M28 44 h-12 M28 47 l-11 3 M52 44 h12 M52 47 l11 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
   </svg>`;
-  let sayTimer;
+
+  function dirSVG(dir) {
+    const heights = dir === 'asc' ? [9, 13, 18, 23] : [23, 18, 13, 9];
+    const fills = dir === 'asc'
+      ? ['#2ec4b6', '#3a86ff', '#9b5de5', '#e03e8c']
+      : ['#e03e8c', '#9b5de5', '#3a86ff', '#2ec4b6'];
+    const bottles = heights.map((h, i) => {
+      const x = 3 + i * 16;
+      const y = 28 - h;
+      return `<rect x="${x + 3}" y="${y - 3}" width="6" height="3.5" rx="1.5" fill="#c98b5a" stroke="#3a3a5c" stroke-width="1.4"/>`
+        + `<rect x="${x}" y="${y}" width="12" height="${h}" rx="4" fill="${fills[i]}" stroke="#3a3a5c" stroke-width="1.8"/>`;
+    }).join('');
+    return `<span class="dir-pic" aria-hidden="true"><svg viewBox="0 0 86 30" xmlns="http://www.w3.org/2000/svg">${bottles}`
+      + `<path d="M68 16 H81 M76 11 L82 16 L76 21" fill="none" stroke="#3a3a5c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  }
+
+  let sayTimer, eyeResetTimer;
+  let lastXiLine = null;
   function xiSay(line, speak) {
+    lastXiLine = line;
     const el = $('say');
     el.textContent = M.t(line);
     el.hidden = false;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-    if (speak) M.speak(M.t(line), M.lang);
+    if (speak) M.speak(M.spoken(M.t(line)), M.lang);
   }
   function catSay(line) {
     const el = $('cat-say');
     el.textContent = M.t(line);
     el.hidden = false;
     clearTimeout(sayTimer);
-    sayTimer = setTimeout(() => { el.hidden = true; }, 1600);
+    sayTimer = setTimeout(() => { el.hidden = true; }, 1900);
   }
   function bob(id, cls) {
     const el = $(id);
-    el.classList.remove('hop', 'oops'); void el.offsetWidth; el.classList.add(cls);
+    el.classList.remove('hop', 'peek', 'super-hop', 'oops'); void el.offsetWidth; el.classList.add(cls);
   }
+  function catReact(cls) {
+    const el = $('cat');
+    el.classList.remove('leap', 'puff', 'bat'); void el.offsetWidth; el.classList.add(cls);
+  }
+
+  // Live eye-tracking & lively scene reactions on every bottle pick/place
+  function aimEyesAt(targetEl) {
+    if (M.calm || !targetEl) return;
+    const tr = targetEl.getBoundingClientRect();
+    const tx = tr.left + tr.width / 2;
+    const ty = tr.top + tr.height / 2;
+    [
+      { host: $('xiruca'), sel: '.eyes', reach: 2.6 },
+      { host: $('cat'), sel: '.cat-eyes', reach: 2.0 },
+    ].forEach(({ host, sel, reach }) => {
+      const eyes = host && host.querySelector(sel);
+      if (!eyes || !host.offsetParent) return;
+      const r = host.getBoundingClientRect();
+      const dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      eyes.style.translate = `${(dx / d * reach).toFixed(2)}px ${(dy / d * reach).toFixed(2)}px`;
+    });
+    clearTimeout(eyeResetTimer);
+    eyeResetTimer = setTimeout(() => {
+      const xe = $('xiruca').querySelector('.eyes');
+      const ce = $('cat').querySelector('.cat-eyes');
+      if (xe) xe.style.translate = '0px 0px';
+      if (ce) ce.style.translate = '0px 0px';
+    }, 1800);
+  }
+
+  function sceneReactToBottle(targetEl, mode) {
+    aimEyesAt(targetEl);
+    if (mode === 'pick') {
+      bob('xiruca', 'peek');
+      catReact('bat');
+    } else if (mode === 'place') {
+      catReact('bat');
+      const pot = $('cauldron');
+      pot.classList.remove('tingle'); void pot.offsetWidth; pot.classList.add('tingle');
+    }
+  }
+
+  // ---------- Game state ----------
+  let level = 1, done = 0, current = null, busy = false, seen = new Set();
+  let shelfDeck = [];
+  let seriesThemes = [];
+  let currentTheme = null;
+  let xiShelfQueue = [];
+  let orderItems = [];       // Level 7: 4 items in her current shelf order
+  let selectedSlot = null;   // Level 7: 0..3 or null
+  let rackItems = [];        // Level 8: 5-6 objects { id, value, color, placedAt }
+  let placedByGap = {};      // Level 8: { [gapIndex]: rackItemId | null }
+  let selected = null;       // Level 8: { type: 'rack', id } | { type: 'gap', slot } | null
+  let shelfTouched = false;  // Has she rearranged at least once on this shelf?
+  let missedOnce = false;    // Did she miss once on this shelf?
+  let loupeTimers = [];
+  let loupeRunning = false;
+  let finaleTimers = [];
+  let finishFinaleCb = null;
+  let suppressClickUntil = 0;
+
+  const isShelfLevel = () => level >= 7;
+  const roundTotal = () => (isShelfLevel() ? SHELF.SHELF_ROUND : ROUND);
 
   // ---------- Text ----------
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     $('ask').textContent = M.t(TEXT.ask);
-    [1, 2, 3, 4, 5, 6].forEach((i) => { $(`l${i}-name`).textContent = M.t(TEXT['l' + i]); });
+    [1, 2, 3, 4, 5, 6, 7, 8].forEach((i) => { $(`l${i}-name`).textContent = M.t(TEXT['l' + i]); });
     $('l5-sub').textContent = M.t(TEXT.l5sub);
     $('win-text').textContent = M.t(TEXT.win);
     $('garden-label').textContent = M.t(TEXT.garden);
@@ -254,7 +420,14 @@
     const count = `${owned().filter(creatureOf).length}/${CREATURES.length}`;
     $('garden-count').textContent = count;
     $('garden-count2').textContent = count;
-    if (current && !$('play').hidden) $('question').innerHTML = questionHTML(current);
+    if (lastXiLine && !$('play').hidden) $('say').textContent = M.t(lastXiLine);
+    if (current && !$('play').hidden) {
+      if (isShelfLevel()) {
+        renderShelfTextOnly();
+      } else {
+        $('question').innerHTML = questionHTML(current);
+      }
+    }
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
   }
   M.mountControls($('controls'));
@@ -272,17 +445,28 @@
     `<circle cx="${50 + i * 20}" cy="${8 + (i % 3) * 6}" r="${4 + (i % 3) * 2}" style="animation-delay:${-i * 0.27}s"/>`).join('');
 
   function setLevel(n, color) {
-    const y = 145 - n * ((145 - 62) / ROUND);
+    const total = roundTotal();
+    const y = 145 - Math.min(total, n) * ((145 - 62) / total);
     liquid.style.transform = potBubbles.style.transform = `translateY(${y}px)`;
     if (color) liquid.setAttribute('fill', color);
   }
 
-  function splash(color) {
+  function splash(color, count) {
     const s = $('splash');
-    s.innerHTML = Array.from({ length: 10 }, () => {
-      const dx = rand(-70, 70), dy = rand(-90, -20);
+    s.innerHTML = Array.from({ length: count || 10 }, () => {
+      const dx = rand(-75, 75), dy = rand(-95, -20);
       return `<i style="background:${color};--dx:${dx}px;--dy:${dy}px"></i>`;
     }).join('');
+  }
+  function triggerOverflowFoam(color) {
+    if (M.calm) return;
+    const f = $('overflow-foam');
+    f.style.setProperty('--foam-col', color || '#ff6fb5');
+    f.hidden = false;
+    f.querySelectorAll('i').forEach((dot) => {
+      dot.style.animation = 'none'; void dot.offsetWidth; dot.style.animation = '';
+    });
+    setTimeout(() => { f.hidden = true; }, 1150);
   }
   function smoke() {
     const s = $('smoke');
@@ -291,31 +475,423 @@
     setTimeout(() => { s.hidden = true; }, 1500);
   }
 
-  // ---------- Game ----------
-  let level = 1, done = 0, current = null, busy = false, seen = new Set();
+  // ---------- Audio helpers (chain notes, neutral loupe tap, magical garden sounds) ----------
+  function playNote(freq, delay, dur, type, vol, slideTo) {
+    const ac = M.audio();
+    if (!ac || M.isMuted()) return;
+    const t0 = ac.currentTime + (delay || 0);
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.04);
+  }
 
-  // The Mellis rule: 3 hearts, "oh oh" + pause on mistakes, 0 hearts = new round
+  function playChainNote(freq, delay, dur, shimmer) {
+    playNote(freq, delay, dur, 'triangle', 0.22);
+    if (shimmer) playNote(freq * 2, delay, dur * 1.1, 'sine', 0.11);
+  }
+
+  // Neutral soft chime used for the look-again magnifying glass (identical for right & wrong!)
+  function playLoupeTap() {
+    playNote(660, 0, 0.11, 'sine', 0.14, 720);
+  }
+
+  // ---------- Optional hint-free "Look again" magnifying-glass ritual ----------
+  function stopLoupe() {
+    loupeTimers.forEach(clearTimeout);
+    loupeTimers = [];
+    loupeRunning = false;
+    $('loupe-readout').hidden = true;
+    $('xi-loupe').classList.remove('scanning');
+    $('inspect-btn').classList.remove('scanning');
+    $('shelf-slots').querySelectorAll('.s-bottle.is-scanning').forEach((b) => b.classList.remove('is-scanning'));
+  }
+
+  function updateLoupeReady() {
+    const ready = !busy && isShelfLevel() && (
+      (level === 7 && (shelfTouched || missedOnce)) ||
+      (level === 8 && bothGapsFilled())
+    );
+    $('xi-loupe').hidden = !ready;
+    $('inspect-btn').hidden = !ready;
+  }
+
+  function runLoupeSweep() {
+    if (busy || !isShelfLevel()) return;
+    if (loupeRunning) { stopLoupe(); return; }
+    const bottles = [...$('shelf-slots').querySelectorAll('.s-bottle')];
+    if (!bottles.length) return;
+    loupeRunning = true;
+    $('xi-loupe').classList.add('scanning');
+    $('inspect-btn').classList.add('scanning');
+    const readout = $('loupe-readout');
+    const shelf = $('wood-shelf');
+    const stepMs = M.calm ? 260 : 500;
+
+    // Hint-free voice nudge: in Level 8 Xiruca talks about checking the jumps; in Level 7 about reading the row!
+    xiSay(pick(level === 8 ? XI.loupeSeries : XI.loupeOrder), true);
+
+    bottles.forEach((btn, idx) => {
+      const tid = setTimeout(() => {
+        bottles.forEach((b) => b.classList.remove('is-scanning'));
+        btn.classList.add('is-scanning');
+        aimEyesAt(btn);
+        playLoupeTap();
+        // Always show the EXACT label as written — never computes sums/doubles, never hints right/wrong!
+        readout.textContent = btn.dataset.label || btn.textContent.trim();
+        readout.hidden = false;
+        // Centre directly over THIS bottle, clamped inside the viewport at both ends
+        const sr = shelf.getBoundingClientRect();
+        const br = btn.getBoundingClientRect();
+        const halfW = readout.offsetWidth / 2;
+        const desired = (br.left + br.width / 2) - sr.left;
+        const minLeft = (6 + halfW) - sr.left;
+        const maxLeft = (window.innerWidth - 6 - halfW) - sr.left;
+        readout.style.left = `${Math.max(minLeft, Math.min(maxLeft, desired)).toFixed(1)}px`;
+        readout.style.animation = 'none'; void readout.offsetWidth; readout.style.animation = '';
+      }, idx * stepMs);
+      loupeTimers.push(tid);
+    });
+
+    const endTid = setTimeout(() => { stopLoupe(); }, bottles.length * stepMs + 280);
+    loupeTimers.push(endTid);
+  }
+
+  $('xi-loupe').addEventListener('click', runLoupeSweep);
+  $('inspect-btn').addEventListener('click', runLoupeSweep);
+
+  // ---------- Particles, flying drops & flying numbers ----------
+  function spawnBottleSparks(bottleEl, color, power, isFinale) {
+    if (M.calm) return;
+    const r = bottleEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + 4;
+    const count = isFinale ? 10 : 2 + power * 2;
+    const starGlyphs = ['✨', '⭐', '🫧', '✦'];
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      const isStar = (power >= 2 && i % 2 === 0) || isFinale;
+      p.className = 'chain-spark' + (isStar ? ' star' : '');
+      const sz = rand(8, isFinale ? 18 : 10 + power * 2);
+      p.style.left = (cx + rand(-14, 14)) + 'px';
+      p.style.top = (cy + rand(-6, 8)) + 'px';
+      p.style.setProperty('--dx', rand(-40 - power * 8, 40 + power * 8) + 'px');
+      p.style.setProperty('--dy', rand(-85 - power * 14, -28) + 'px');
+      p.style.setProperty('--dur', (0.62 + Math.random() * 0.45).toFixed(2) + 's');
+      p.style.setProperty('--rot', rand(-120, 120) + 'deg');
+      if (isStar) {
+        p.style.setProperty('--sz', sz + 'px');
+        p.textContent = pick(starGlyphs);
+      } else {
+        p.style.width = sz + 'px';
+        p.style.height = sz + 'px';
+        p.style.background = i % 3 === 0 ? '#ffd23f' : color;
+        p.style.border = '2px solid var(--ink)';
+      }
+      ($('fx-layer') || document.body).appendChild(p);
+      setTimeout(() => p.remove(), 1200);
+    }
+  }
+
+  function flyDrop(fromEl, color, delay, onLand) {
+    if (M.calm) { if (onLand) setTimeout(onLand, delay); return; }
+    const tid = setTimeout(() => {
+      const from = fromEl.getBoundingClientRect();
+      const to = $('cauldron').getBoundingClientRect();
+      const drop = document.createElement('div');
+      drop.className = 'flyer';
+      drop.style.background = color;
+      drop.style.left = from.left + from.width / 2 - 19 + 'px';
+      drop.style.top = from.top + 'px';
+      ($('fx-layer') || document.body).appendChild(drop);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height * 0.3 - from.top;
+      const anim = drop.animate([
+        { transform: 'translate(0,0) scale(.9)' },
+        { transform: `translate(${dx * 0.5}px, ${dy - 70}px) scale(1.25)`, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.55)` },
+      ], { duration: 460, easing: 'ease-in' });
+      let landed = false;
+      const land = () => { if (landed) return; landed = true; drop.remove(); if (onLand) onLand(); };
+      anim.onfinish = land;
+      setTimeout(land, 720);
+    }, delay);
+    finaleTimers.push(tid);
+  }
+
+  function flyNumberOut(fromEl, text, color) {
+    if (M.calm) return;
+    const from = fromEl.getBoundingClientRect();
+    const to = $('cauldron').getBoundingClientRect();
+    const badge = document.createElement('div');
+    badge.className = 'fly-num';
+    badge.textContent = text;
+    badge.style.left = (from.left + from.width / 2) + 'px';
+    badge.style.top = (from.top + 8) + 'px';
+    badge.style.borderColor = 'var(--ink)';
+    badge.style.boxShadow = `0 4px 0 var(--ink), 0 0 16px ${color}`;
+    ($('fx-layer') || document.body).appendChild(badge);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height * 0.25 - from.top;
+    const anim = badge.animate([
+      { transform: 'translate(-50%, -50%) scale(.7)', opacity: 0.9 },
+      { transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${Math.min(dy, -60) - 56}px)) scale(1.22)`, opacity: 1, offset: 0.48 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: 0.15 },
+    ], { duration: 560, easing: 'cubic-bezier(.25, .8, .3, 1)' });
+    const clean = () => badge.remove();
+    anim.onfinish = clean;
+    setTimeout(clean, 720);
+  }
+
+  // Pick a bright, never-grey colour for a shelf's potion & progress dot
+  function shelfPotionColor(bottles) {
+    if (level === 8 && currentTheme) return currentTheme.potion;
+    const placed = bottles.find((b) => !b.classList.contains('is-fixed'));
+    return (placed && placed.style.background) || pick(SHELF_COLORS);
+  }
+
+  // ---------- Escalating WOW: Shelves 1..4 distinctly bigger, Shelf 5 = full skippable Set Piece! ----------
+  function playChainReaction(power, onDone) {
+    stopLoupe();
+    $('stir-bar').classList.add('is-hidden');
+    const bottles = [...$('shelf-slots').querySelectorAll('.s-bottle')];
+    const potionCol = shelfPotionColor(bottles);
+
+    if (power === SHELF.SHELF_ROUND) {
+      playSetPieceFinale(bottles, potionCol);
+      return;
+    }
+
+    const baseScale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const shift = Math.pow(2, (power - 1) / 12);
+    const stepMs = M.calm ? 30 : 120;
+
+    xiSay(XI.shelfYes[(power - 1) % XI.shelfYes.length]);
+    bob('xiruca', power >= 4 ? 'super-hop' : 'hop');
+    if (power >= 2) catReact('leap');
+    if (power >= 2) catSay(CAT.chain[(power - 2) % CAT.chain.length]);
+
+    // Shelf 2+: golden plank sweep!
+    if (power >= 2) {
+      const plank = $('shelf-plank');
+      plank.classList.remove('plank-glow'); void plank.offsetWidth; plank.classList.add('plank-glow');
+    }
+    // Shelf 3+: the whole shelf shakes with magic energy!
+    if (power >= 3 && !M.calm) {
+      const shelfEl = $('wood-shelf');
+      shelfEl.classList.remove('magic-shake'); void shelfEl.offsetWidth; shelfEl.classList.add('magic-shake');
+    }
+
+    bottles.forEach((el, idx) => {
+      setTimeout(() => {
+        const col = el.classList.contains('is-fixed') ? potionCol : (el.style.background || potionCol);
+        el.classList.add('chain-lit');
+        playChainNote(baseScale[idx % baseScale.length] * shift, 0, 0.22 + power * 0.03, power >= 3);
+        spawnBottleSparks(el, col, power, false);
+      }, idx * stepMs);
+    });
+
+    const waveEnd = bottles.length * stepMs + 100;
+    setTimeout(() => {
+      const dropCount = Math.min(bottles.length, power);
+      const launchers = bottles.slice(0, dropCount);
+      launchers.forEach((b, i) => {
+        const col = b.classList.contains('is-fixed') ? potionCol : (b.style.background || potionCol);
+        flyDrop(b, col, i * 75, i === launchers.length - 1 ? () => {
+          // Shelf 4: CAULDRON OVERFLOWS with coloured bubbling foam!
+          if (power >= 4) {
+            const pot = $('cauldron');
+            pot.classList.remove('overflow'); void pot.offsetWidth; pot.classList.add('overflow');
+            triggerOverflowFoam(potionCol);
+          }
+          onDone(potionCol);
+        } : () => splash(col, 6 + power * 2));
+      });
+    }, waveEnd);
+  }
+
+  function clearFinaleArtifacts() {
+    finaleTimers.forEach(clearTimeout);
+    finaleTimers = [];
+    $('finale-skip').hidden = true;
+    $('cauldron').classList.remove('erupt', 'overflow');
+    $('cauldron-hatch').hidden = true;
+    $('overflow-foam').hidden = true;
+    document.querySelectorAll('.fly-num, .flyer').forEach((el) => el.remove());
+  }
+
+  function pickRewardCreature() {
+    const have = owned();
+    const freshNew = isShelfLevel()
+      ? CREATURES.slice(NEW_CREATURE_START).filter((c) => !have.includes(c.e))
+      : [];
+    const fresh = freshNew.length ? freshNew : CREATURES.filter((c) => !have.includes(c.e));
+    return pick(fresh.length ? fresh : CREATURES);
+  }
+
+  // Shelf 5 Set Piece: bottles pour one by one in her order, numbers fly out with rising notes,
+  // cauldron changes colour with each, erupts, and the new creature bursts out of it! Skippable by tap.
+  function playSetPieceFinale(bottles, fallbackCol) {
+    const rewardCreature = pickRewardCreature();
+    const finaleScale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const finalePalette = ['#ff6fb5', '#2ec4b6', '#ff9f1c', '#9b5de5', '#3a86ff', '#5ee37d'];
+    let finished = false;
+
+    const completeFinale = () => {
+      if (finished) return;
+      finished = true;
+      finishFinaleCb = null;
+      clearFinaleArtifacts();
+      done = SHELF.SHELF_ROUND;
+      const dot = $('progress').children[done - 1];
+      if (dot) { dot.style.background = fallbackCol; dot.classList.add('full'); }
+      setLevel(done, fallbackCol);
+      showWinCard(rewardCreature);
+    };
+    finishFinaleCb = completeFinale;
+
+    $('finale-skip').hidden = false;
+    xiSay(XI.shelfFinale, true);
+    bob('xiruca', 'super-hop');
+    catReact('leap');
+    catSay(pick(CAT.chain));
+
+    // Calm / reduced motion: clean instant highlight + brief pause -> win card
+    if (M.calm) {
+      bottles.forEach((b, i) => {
+        b.classList.add('chain-lit');
+        playChainNote(finaleScale[i % finaleScale.length], i * 0.08, 0.25, true);
+      });
+      setLevel(SHELF.SHELF_ROUND, fallbackCol);
+      finaleTimers.push(setTimeout(completeFinale, 450));
+      return;
+    }
+
+    const plank = $('shelf-plank');
+    plank.classList.remove('plank-glow'); void plank.offsetWidth; plank.classList.add('plank-glow');
+    const shelfEl = $('wood-shelf');
+    shelfEl.classList.remove('magic-shake'); void shelfEl.offsetWidth; shelfEl.classList.add('magic-shake');
+
+    const pourStep = 330;
+    const baseLevel = SHELF.SHELF_ROUND - 1;
+
+    // Beat 1: Each bottle pours one by one in the exact order she arranged!
+    bottles.forEach((b, i) => {
+      const t = setTimeout(() => {
+        const col = b.classList.contains('is-fixed')
+          ? finalePalette[i % finalePalette.length]
+          : (b.style.background || finalePalette[i % finalePalette.length]);
+        const numText = b.dataset.val || b.textContent.trim();
+        b.classList.add('tilt-pour');
+        aimEyesAt(b);
+        playChainNote(finaleScale[i % finaleScale.length], 0, 0.34, true);
+        spawnBottleSparks(b, col, 4, true);
+        flyNumberOut(b, numText, col);
+        flyDrop(b, col, 40, () => {
+          const frac = baseLevel + (i + 1) / bottles.length;
+          setLevel(frac, col);
+          splash(col, 10);
+          const pot = $('cauldron');
+          pot.classList.remove('stir'); void pot.offsetWidth; pot.classList.add('stir');
+        });
+        const settle = setTimeout(() => {
+          b.classList.remove('tilt-pour');
+          b.classList.add('poured');
+        }, 260);
+        finaleTimers.push(settle);
+      }, i * pourStep);
+      finaleTimers.push(t);
+    });
+
+    // Beat 2: Cauldron erupts!
+    const eruptAt = bottles.length * pourStep + 340;
+    finaleTimers.push(setTimeout(() => {
+      const dot = $('progress').children[SHELF.SHELF_ROUND - 1];
+      if (dot) { dot.style.background = fallbackCol; dot.classList.add('full'); }
+      const pot = $('cauldron');
+      pot.classList.add('erupt');
+      triggerOverflowFoam('#ffd23f');
+      splash('#ff6fb5', 18);
+      bob('xiruca', 'super-hop');
+      catReact('leap');
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => playChainNote(f, idx * 0.055, 0.42, true));
+    }, eruptAt));
+
+    // Beat 3: The newly hatched creature bursts straight out of the cauldron!
+    const hatchAt = eruptAt + 520;
+    finaleTimers.push(setTimeout(() => {
+      const hatch = $('cauldron-hatch');
+      hatch.textContent = rewardCreature.e;
+      hatch.hidden = false;
+      hatch.style.animation = 'none'; void hatch.offsetWidth; hatch.style.animation = '';
+      M.sounds.boing();
+      M.confetti(['✨', '🫧', '⭐', '🧪']);
+    }, hatchAt));
+
+    // Beat 4: Transition smoothly to the Win Card showing that same creature
+    finaleTimers.push(setTimeout(completeFinale, hatchAt + 1200));
+  }
+
+  $('finale-skip').addEventListener('click', () => {
+    if (finishFinaleCb) finishFinaleCb();
+  });
+
+  // ---------- The Mellis rule: 3 hearts, "oh oh" + pause on mistakes, 0 hearts = new round ----------
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
 
   function start(lvl) {
+    stopLoupe();
+    clearFinaleArtifacts();
+    finishFinaleCb = null;
     level = lvl;
     round.start();
     done = 0;
     seen = new Set();
+    selectedSlot = null;
+    selected = null;
+    shelfTouched = false;
+    missedOnce = false;
+    shelfDeck = lvl === 7 ? SHELF.makeOrderRound() : (lvl === 8 ? SHELF.makeSeriesRound() : []);
+    seriesThemes = lvl === 8 ? shuffle(SERIES_THEMES.slice()) : [];
+    xiShelfQueue = lvl === 7 ? shuffle(XI.l7Start.slice()) : (lvl === 8 ? shuffle(XI.l8Start.slice()) : []);
+
     $('levels').hidden = true;
     $('win').hidden = true;
     $('garden').hidden = true;
     $('play').hidden = false;
-    $('progress').innerHTML = '<span></span>'.repeat(ROUND);
+
+    const playEl = $('play');
+    playEl.classList.toggle('play--shelf', isShelfLevel());
+    playEl.classList.toggle('play--order', lvl === 7);
+    playEl.classList.toggle('play--series', lvl === 8);
+    $('question').hidden = isShelfLevel();
+    $('answers').hidden = isShelfLevel();
+    $('shelf-stage').hidden = !isShelfLevel();
+    $('bottle-rack').hidden = lvl !== 8;
+    $('stir-bar').classList.remove('is-hidden');
+
+    $('progress').innerHTML = '<span></span>'.repeat(roundTotal());
     liquid.style.transition = 'none';
     setLevel(0, '#7ef0e6');
     void liquid.getBoundingClientRect();
     liquid.style.transition = '';
-    xiSay(pick(XI.hello), true);
+
+    if (!isShelfLevel()) xiSay(pick(XI.hello), true);
     next();
   }
 
   function next() {
+    if (isShelfLevel()) {
+      nextShelf();
+      return;
+    }
     let q;
     do { q = makeQuestion(level); } while (seen.has(q.key) && seen.size < 60);
     seen.add(q.key);
@@ -329,6 +905,477 @@
       `<button class="bottle" data-n="${n}" style="background:${colors[i]}">${n}</button>`).join('');
   }
 
+  // ---------- Levels 7 & 8: Shelf rendering & interactions ----------
+  function nextShelf() {
+    stopLoupe();
+    current = shelfDeck[done] || (level === 7 ? SHELF.makeOrderShelf(done) : SHELF.makeSeriesShelf(done));
+    busy = false;
+    selectedSlot = null;
+    selected = null;
+    shelfTouched = false;
+    missedOnce = false;
+    $('stir-bar').classList.remove('is-hidden');
+    $('shelf-plank').classList.remove('plank-glow');
+    $('wood-shelf').classList.remove('magic-shake');
+    $('cauldron').classList.remove('overflow', 'erupt');
+
+    const line = xiShelfQueue[done % xiShelfQueue.length] || pick(level === 7 ? XI.l7Start : XI.l8Start);
+
+    if (level === 7) {
+      const palette = shuffle(SHELF_COLORS.slice());
+      orderItems = current.items.map((it, i) => ({ ...it, color: palette[i % palette.length] }));
+      if (current.dir === 'desc') {
+        xiSay(pick(XI.descAlert), true);
+      } else {
+        xiSay(line, done === 0);
+      }
+    } else {
+      currentTheme = seriesThemes[done % seriesThemes.length] || SERIES_THEMES[0];
+      const rackCols = shuffle(currentTheme.rack.slice());
+      rackItems = current.rack.map((val, i) => ({
+        id: `r${i}`,
+        value: val,
+        color: rackCols[i % rackCols.length],
+        placedAt: null,
+      }));
+      placedByGap = {};
+      current.gaps.forEach((g) => { placedByGap[g] = null; });
+      xiSay(line, done === 0);
+    }
+    renderShelf();
+  }
+
+  function renderShelfTextOnly() {
+    if (!current || !isShelfLevel()) return;
+    renderShelfBanner();
+    updateStirButton();
+    if (level === 7) {
+      orderItems.forEach((item, idx) => {
+        const btn = $('shelf-slots').querySelector(`.s-bottle[data-slot="${idx}"]`);
+        if (btn) {
+          const fmt = SHELF.formatBottleLabel(item, M.lang);
+          btn.innerHTML = fmt.html;
+          btn.dataset.label = fmt.text;
+          btn.setAttribute('aria-label', fmt.text);
+        }
+      });
+    }
+  }
+
+  function renderShelfBanner() {
+    const banner = $('shelf-banner');
+    if (level === 7) {
+      const asc = current.dir === 'asc';
+      banner.className = 'shelf-banner ' + (asc ? 'is-asc' : 'is-desc');
+      banner.innerHTML = `${dirSVG(current.dir)}<span>${M.t(asc ? TEXT.asc : TEXT.desc)}</span>`;
+      const marks = asc ? ['m1', 'm2', 'm3', 'm4'] : ['m4', 'm3', 'm2', 'm1'];
+      $('shelf-marks').innerHTML = marks.map((m) => `<i class="${m}"></i>`).join('');
+      $('shelf-marks').hidden = false;
+    } else {
+      banner.className = 'shelf-banner is-series';
+      banner.innerHTML = `<span>🔗 ${M.t(TEXT.seriesPrompt)}</span>`;
+      $('shelf-marks').innerHTML = '';
+      $('shelf-marks').hidden = true;
+    }
+  }
+
+  function bothGapsFilled() {
+    return level === 8 && current && current.gaps.every((g) => placedByGap[g] != null);
+  }
+
+  function updateStirButton() {
+    const btn = $('stir-btn');
+    if (level === 7) {
+      btn.disabled = busy;
+      btn.textContent = `🧪 ${M.t(TEXT.stir)}`;
+      btn.classList.toggle('is-ready', !busy);
+    } else {
+      const filled = current ? current.gaps.filter((g) => placedByGap[g] != null).length : 0;
+      const ready = filled === 2 && !busy;
+      btn.disabled = !ready;
+      btn.textContent = filled === 2 ? `🧪 ${M.t(TEXT.stir)}` : `🧪 ${M.t(TEXT.stir)} (${filled}/2)`;
+      btn.classList.toggle('is-ready', ready);
+    }
+    updateLoupeReady();
+  }
+
+  function renderShelf(swappedSlots) {
+    renderShelfBanner();
+    const slotsEl = $('shelf-slots');
+    if (level === 7) {
+      slotsEl.innerHTML = orderItems.map((item, idx) => {
+        const fmt = SHELF.formatBottleLabel(item, M.lang);
+        const picked = selectedSlot === idx ? ' is-picked' : '';
+        const swapped = swappedSlots && swappedSlots.includes(idx) ? ' is-swapped' : '';
+        return `<div class="shelf-slot" data-slot="${idx}">`
+          + `<button type="button" class="s-bottle ${fmt.cls}${picked}${swapped}" data-slot="${idx}" data-val="${item.value}" data-label="${fmt.text.replace(/"/g, '&quot;')}" style="background:${item.color}" aria-label="${fmt.text.replace(/"/g, '&quot;')}">${fmt.html}</button>`
+          + `</div>`;
+      }).join('');
+      $('bottle-rack').hidden = true;
+    } else {
+      const gapSet = new Set(current.gaps);
+      const pickingRack = selected && selected.type === 'rack';
+      const fixedCol = (currentTheme && currentTheme.fixed) || '#3d52a8';
+      slotsEl.innerHTML = current.seq.map((val, idx) => {
+        if (!gapSet.has(idx)) {
+          return `<div class="shelf-slot" data-slot="${idx}">`
+            + `<div class="s-bottle is-fixed" data-fixed="${val}" data-val="${val}" data-label="${val}" style="background:${fixedCol}"><span class="b-num">${val}</span></div>`
+            + `</div>`;
+        }
+        const placedId = placedByGap[idx];
+        const placedItem = placedId ? rackItems.find((r) => r.id === placedId) : null;
+        const isSelGap = selected && selected.type === 'gap' && selected.slot === idx;
+        const targetCls = (!placedItem && (isSelGap || pickingRack)) ? ' is-target' : '';
+        const swapped = swappedSlots && swappedSlots.includes(idx) ? ' is-swapped' : '';
+        const inner = placedItem
+          ? `<button type="button" class="s-bottle is-placed${isSelGap ? ' is-picked' : ''}${swapped}" data-gap="${idx}" data-rack-id="${placedItem.id}" data-val="${placedItem.value}" data-label="${placedItem.value}" style="background:${placedItem.color}"><span class="b-num">${placedItem.value}</span></button>`
+          : `<button type="button" class="gap-empty" data-gap="${idx}" aria-label="?">?</button>`;
+        return `<div class="shelf-slot" data-slot="${idx}"><div class="shelf-gap${targetCls}" data-gap="${idx}">${inner}</div></div>`;
+      }).join('');
+
+      const rackEl = $('bottle-rack');
+      rackEl.hidden = false;
+      rackEl.style.setProperty('--rack-cols', String(rackItems.length));
+      rackEl.innerHTML = rackItems.map((item, i) => {
+        const isSel = selected && selected.type === 'rack' && selected.id === item.id;
+        if (item.placedAt != null) {
+          return `<div class="rack-spot" data-rack-idx="${i}"><button type="button" class="rack-empty" data-return="1" aria-label="↩">·</button></div>`;
+        }
+        return `<div class="rack-spot" data-rack-idx="${i}">`
+          + `<button type="button" class="s-bottle is-rack${isSel ? ' is-picked' : ''}" data-rack-id="${item.id}" data-val="${item.value}" data-label="${item.value}" style="background:${item.color}"><span class="b-num">${item.value}</span></button>`
+          + `</div>`;
+      }).join('');
+    }
+    updateStirButton();
+  }
+
+  // Level 7 helper: swap two shelf slots
+  function swapOrderSlots(a, b) {
+    if (a === b || a < 0 || b < 0 || a >= orderItems.length || b >= orderItems.length) return;
+    stopLoupe();
+    [orderItems[a], orderItems[b]] = [orderItems[b], orderItems[a]];
+    selectedSlot = null;
+    shelfTouched = true;
+    M.sounds.flip();
+    renderShelf([a, b]);
+    const landed = $('shelf-slots').querySelector(`.s-bottle[data-slot="${b}"]`);
+    sceneReactToBottle(landed, 'place');
+  }
+
+  // Level 8 helpers: place, move, swap, or return rack bottles safely
+  function placeRackInGap(rackId, gapSlot) {
+    const item = rackItems.find((r) => r.id === rackId);
+    if (!item || !current.gaps.includes(gapSlot)) return;
+    stopLoupe();
+    const prevRackId = placedByGap[gapSlot];
+    const oldGap = item.placedAt;
+    if (oldGap === gapSlot) { selected = null; renderShelf(); return; }
+    if (oldGap != null) placedByGap[oldGap] = null;
+    if (prevRackId && prevRackId !== rackId) {
+      const prevItem = rackItems.find((r) => r.id === prevRackId);
+      if (prevItem) {
+        if (oldGap != null) {
+          prevItem.placedAt = oldGap;
+          placedByGap[oldGap] = prevItem.id;
+        } else {
+          prevItem.placedAt = null;
+        }
+      }
+    }
+    item.placedAt = gapSlot;
+    placedByGap[gapSlot] = item.id;
+    selected = null;
+    shelfTouched = true;
+    M.sounds.flip();
+    renderShelf(oldGap != null ? [oldGap, gapSlot] : [gapSlot]);
+    const landed = $('shelf-slots').querySelector(`.shelf-gap[data-gap="${gapSlot}"]`);
+    sceneReactToBottle(landed, 'place');
+  }
+
+  function returnGapToRack(gapSlot) {
+    const rackId = placedByGap[gapSlot];
+    if (!rackId) return;
+    stopLoupe();
+    const item = rackItems.find((r) => r.id === rackId);
+    if (item) item.placedAt = null;
+    placedByGap[gapSlot] = null;
+    selected = null;
+    M.sounds.pop();
+    renderShelf();
+    sceneReactToBottle($('bottle-rack'), 'pick');
+  }
+
+  // ---------- Tap interaction on #shelf-stage ----------
+  $('shelf-stage').addEventListener('click', (e) => {
+    if (busy || !isShelfLevel() || Date.now() < suppressClickUntil) return;
+    if (e.target.closest('#inspect-btn, #stir-btn')) return;
+
+    if (level === 7) {
+      const btn = e.target.closest('.s-bottle[data-slot]');
+      if (!btn) return;
+      stopLoupe();
+      const slot = +btn.dataset.slot;
+      if (selectedSlot === null) {
+        selectedSlot = slot;
+        M.sounds.pop();
+        renderShelf();
+        sceneReactToBottle($('shelf-slots').querySelector(`.s-bottle[data-slot="${slot}"]`), 'pick');
+      } else if (selectedSlot === slot) {
+        selectedSlot = null;
+        renderShelf();
+      } else {
+        swapOrderSlots(selectedSlot, slot);
+      }
+      return;
+    }
+
+    // Level 8 tap logic (rack→gap, gap→rack, gap↔gap, tap-placed-again-to-return)
+    const rackBtn = e.target.closest('.s-bottle.is-rack');
+    if (rackBtn) {
+      stopLoupe();
+      const id = rackBtn.dataset.rackId;
+      if (selected && selected.type === 'gap') {
+        placeRackInGap(id, selected.slot);
+      } else if (selected && selected.type === 'rack' && selected.id === id) {
+        selected = null;
+        renderShelf();
+      } else {
+        selected = { type: 'rack', id };
+        M.sounds.pop();
+        renderShelf();
+        sceneReactToBottle($('bottle-rack').querySelector(`.s-bottle[data-rack-id="${id}"]`), 'pick');
+      }
+      return;
+    }
+
+    const gapWrap = e.target.closest('.shelf-gap[data-gap]');
+    if (gapWrap) {
+      stopLoupe();
+      const gapSlot = +gapWrap.dataset.gap;
+      const hasPlaced = placedByGap[gapSlot] != null;
+      if (selected && selected.type === 'rack') {
+        placeRackInGap(selected.id, gapSlot);
+      } else if (selected && selected.type === 'gap') {
+        if (selected.slot === gapSlot) {
+          if (hasPlaced) returnGapToRack(gapSlot);
+          else { selected = null; renderShelf(); }
+        } else if (placedByGap[selected.slot] != null) {
+          placeRackInGap(placedByGap[selected.slot], gapSlot);
+        } else if (hasPlaced) {
+          placeRackInGap(placedByGap[gapSlot], selected.slot);
+        } else {
+          selected = { type: 'gap', slot: gapSlot };
+          M.sounds.pop();
+          renderShelf();
+          sceneReactToBottle(gapWrap, 'pick');
+        }
+      } else {
+        selected = { type: 'gap', slot: gapSlot };
+        M.sounds.pop();
+        renderShelf();
+        sceneReactToBottle(gapWrap, 'pick');
+      }
+      return;
+    }
+
+    const returnSpot = e.target.closest('.rack-empty, #bottle-rack');
+    if (returnSpot && selected && selected.type === 'gap' && placedByGap[selected.slot] != null) {
+      returnGapToRack(selected.slot);
+    }
+  });
+
+  // ---------- Drag-and-drop on top of tap (safe snap-back if dropped outside!) ----------
+  let drag = null;
+  function clearDragHighlights() {
+    $('shelf-stage').querySelectorAll('.is-over').forEach((el) => el.classList.remove('is-over'));
+  }
+  function cleanupDrag() {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.el) drag.el.classList.remove('is-dragging');
+    clearDragHighlights();
+    drag = null;
+  }
+
+  $('shelf-stage').addEventListener('pointerdown', (e) => {
+    if (busy || !isShelfLevel() || e.button > 0) return;
+    const el = e.target.closest(level === 7 ? '.s-bottle[data-slot]' : '.s-bottle.is-rack, .s-bottle.is-placed');
+    if (!el) return;
+    drag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      el,
+      slot: el.dataset.slot != null ? +el.dataset.slot : null,
+      gap: el.dataset.gap != null ? +el.dataset.gap : null,
+      rackId: el.dataset.rackId || null,
+      dragging: false,
+      ghost: null,
+      offX: 0,
+      offY: 0,
+    };
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.dragging) {
+      if (Math.hypot(dx, dy) < 10) return;
+      stopLoupe();
+      drag.dragging = true;
+      selectedSlot = null;
+      selected = null;
+      const r = drag.el.getBoundingClientRect();
+      drag.offX = e.clientX - r.left;
+      drag.offY = e.clientY - r.top;
+      const ghost = drag.el.cloneNode(true);
+      ghost.classList.remove('is-picked', 'is-swapped');
+      ghost.classList.add('drag-ghost');
+      ghost.style.width = r.width + 'px';
+      ghost.style.height = r.height + 'px';
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+      drag.el.classList.add('is-dragging');
+      M.sounds.pop();
+      sceneReactToBottle(drag.el, 'pick');
+    }
+    const gx = e.clientX - drag.offX;
+    const gy = e.clientY - drag.offY;
+    drag.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.08) rotate(-3deg)`;
+
+    clearDragHighlights();
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (!under) return;
+    if (level === 7) {
+      const slotEl = under.closest('.shelf-slot[data-slot]');
+      if (slotEl && +slotEl.dataset.slot !== drag.slot) slotEl.classList.add('is-over');
+    } else {
+      const gapEl = under.closest('.shelf-gap[data-gap]');
+      if (gapEl) gapEl.classList.add('is-over');
+      else if (drag.gap != null && under.closest('#bottle-rack')) $('bottle-rack').classList.add('is-over');
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    cleanupDrag();
+    if (!d.dragging) return;
+    suppressClickUntil = Date.now() + 90;
+
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (level === 7) {
+      const slotEl = under && under.closest('.shelf-slot[data-slot]');
+      if (slotEl && +slotEl.dataset.slot !== d.slot) {
+        swapOrderSlots(d.slot, +slotEl.dataset.slot);
+      } else {
+        renderShelf();
+      }
+    } else {
+      const gapEl = under && under.closest('.shelf-gap[data-gap]');
+      if (gapEl && d.rackId) {
+        placeRackInGap(d.rackId, +gapEl.dataset.gap);
+      } else if (d.gap != null && under && under.closest('#bottle-rack')) {
+        returnGapToRack(d.gap);
+      } else {
+        renderShelf();
+      }
+    }
+  });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    cleanupDrag();
+    renderShelf();
+  });
+
+  // ---------- Submit shelf (Big Stir button) ----------
+  function advanceShelf(color) {
+    done++;
+    M.sounds.match();
+    const col = color || (currentTheme && currentTheme.potion) || pick(SHELF_COLORS);
+    splash(col, 10 + done * 2);
+    setLevel(done, col);
+    const dot = $('progress').children[done - 1];
+    if (dot) {
+      dot.style.background = col;
+      dot.classList.add('full');
+    }
+    const pot = $('cauldron');
+    pot.classList.remove('stir'); void pot.offsetWidth; pot.classList.add('stir');
+    if (done === SHELF.SHELF_ROUND) setTimeout(finish, 700);
+    else setTimeout(nextShelf, 680);
+  }
+
+  $('stir-btn').addEventListener('click', () => {
+    if (busy || !isShelfLevel() || !current) return;
+    if (level === 8 && !bothGapsFilled()) return;
+    stopLoupe();
+
+    let ok = false;
+    if (level === 7) {
+      ok = SHELF.checkOrder(orderItems.map((x) => x.value), current.dir);
+    } else {
+      const vals = {};
+      current.gaps.forEach((g) => {
+        const it = rackItems.find((r) => r.id === placedByGap[g]);
+        vals[g] = it ? it.value : null;
+      });
+      ok = SHELF.checkSeries(current, vals);
+    }
+
+    selectedSlot = null;
+    selected = null;
+
+    if (!ok) {
+      busy = true;
+      updateStirButton();
+      const shelfEl = $('wood-shelf');
+      shelfEl.classList.remove('wobble'); void shelfEl.offsetWidth; shelfEl.classList.add('wobble');
+      smoke();
+      xiSay(pick(XI.shelfNo));
+      catSay(pick(CAT.no));
+      bob('xiruca', 'oops');
+      catReact('puff');
+      round.wrong(current.key).then(({ reveal }) => {
+        if (!reveal) {
+          // 1st miss: NO hint, her arrangement stays untouched & Xiruca lifts her magnifying glass!
+          busy = false;
+          missedOnce = true;
+          renderShelf();
+          return;
+        }
+        // 2nd miss on the same shelf: show the right answer, then move on
+        const revealCol = (level === 8 && currentTheme) ? currentTheme.potion : pick(SHELF_COLORS);
+        if (level === 7) {
+          orderItems.sort((a, b) => (current.dir === 'asc' ? a.value - b.value : b.value - a.value));
+          renderShelf();
+          $('shelf-slots').querySelectorAll('.s-bottle').forEach((b) => b.classList.add('reveal'));
+          xiSay(XI.revealOrder, true);
+        } else {
+          rackItems.forEach((r) => { r.placedAt = null; });
+          current.gaps.forEach((g) => {
+            const ansVal = current.seq[g];
+            const ansItem = rackItems.find((r) => r.value === ansVal);
+            if (ansItem) { ansItem.placedAt = g; placedByGap[g] = ansItem.id; }
+          });
+          renderShelf();
+          $('shelf-slots').querySelectorAll('.s-bottle.is-placed').forEach((b) => b.classList.add('reveal'));
+          xiSay(XI.revealSeries, true);
+        }
+        setTimeout(() => advanceShelf(revealCol), 1900);
+      });
+      return;
+    }
+
+    busy = true;
+    renderShelf();
+    playChainReaction(done + 1, (col) => advanceShelf(col));
+  });
+
+  // ---------- Levels 1–6 click & pour (unchanged) ----------
   $('answers').addEventListener('click', (e) => {
     const btn = e.target.closest('.bottle');
     if (!btn || busy) return;
@@ -339,9 +1386,9 @@
       xiSay(pick(XI.no));
       catSay(pick(CAT.no));
       bob('xiruca', 'oops');
+      catReact('puff');
       round.wrong(current.key).then(({ reveal }) => {
         if (!reveal) { busy = false; return; }
-        // 2nd miss: show the right bottle, then pour it
         const right = [...$('answers').children].find((b) => +b.dataset.n === current.answer);
         right.classList.add('reveal');
         xiSay(XI.reveal);
@@ -375,7 +1422,6 @@
     });
   }
 
-  // A drop of the bottle's colour arcs into the cauldron.
   function flyInto(btn, color, then) {
     const from = btn.getBoundingClientRect();
     const to = $('cauldron').getBoundingClientRect();
@@ -393,11 +1439,28 @@
       { transform: `translate(${dx * 0.5}px, ${dy - 80}px) scale(1.3)`, offset: 0.5 },
       { transform: `translate(${dx}px, ${dy}px) scale(0.6)` },
     ], { duration: 550, easing: 'ease-in' });
-    // fallback: some phones pause animations (low-power mode, hidden tab) and never finish them
     let landed = false;
     const land = () => { if (landed) return; landed = true; drop.remove(); then(); };
     anim.onfinish = land;
     setTimeout(land, 900);
+  }
+
+  function showWinCard(creature) {
+    addTo(STORE_KEY, creature.e);
+    const stars = round.stars();
+    if (stars === 3) addTo(GOLD_KEY, creature.e);
+    $('win-stars').innerHTML = M.starsHTML(stars);
+    const el = $('creature');
+    el.textContent = creature.e;
+    el.classList.toggle('golden', stars === 3);
+    el.style.background = stars === 3 ? 'radial-gradient(circle, #fff6c9, #ffd23f)' : pick(COLORS);
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    $('creature-name').textContent = M.t(creature);
+    $('win').hidden = false;
+    renderText();
+    M.sounds.win();
+    M.confetti();
+    M.speak(M.spoken(`${M.t(TEXT.win)} ${M.t(creature)}`), M.lang);
   }
 
   function finish() {
@@ -405,55 +1468,92 @@
     pot.classList.remove('stir', 'boom'); void pot.offsetWidth; pot.classList.add('boom');
     M.sounds.boing();
     setTimeout(() => {
-      const have = owned();
-      const fresh = CREATURES.filter((c) => !have.includes(c.e));
-      const creature = pick(fresh.length ? fresh : CREATURES);
-      addTo(STORE_KEY, creature.e);
-      const stars = round.stars();
-      if (stars === 3) addTo(GOLD_KEY, creature.e);
-      $('win-stars').innerHTML = M.starsHTML(stars);
-      const el = $('creature');
-      el.textContent = creature.e;
-      el.classList.toggle('golden', stars === 3);
-      el.style.background = stars === 3 ? 'radial-gradient(circle, #fff6c9, #ffd23f)' : pick(COLORS);
-      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-      $('creature-name').textContent = M.t(creature);
-      $('win').hidden = false;
-      renderText();
-      M.sounds.win();
-      M.confetti();
-      M.speak(M.spoken(`${M.t(TEXT.win)} ${M.t(creature)}`), M.lang);
+      showWinCard(pickRewardCreature());
     }, 800);
   }
 
-  // ---------- The magic garden ----------
+  // ---------- The magic garden (with bespoke tricks for the 8 new creatures!) ----------
+  const TRICK_FX = {
+    hang: { glyphs: ['〰️', '✨', '🌙'], sound: () => { playNote(1100, 0, 0.14, 'sine', 0.16, 1650); playNote(1450, 0.14, 0.14, 'sine', 0.14, 980); } },
+    zap: { glyphs: ['⚡', '✨', '🌈'], sound: () => { [700, 1050, 1400, 920].forEach((f, i) => playNote(f, i * 0.055, 0.08, 'sawtooth', 0.09)); } },
+    glide: { glyphs: ['🪶', '✨', '💫'], sound: () => { [587, 740, 880, 1175].forEach((f, i) => playNote(f, i * 0.09, 0.24, 'sine', 0.14)); } },
+    splash: { glyphs: ['💦', '🫧', '🌊'], sound: () => { playNote(320, 0, 0.22, 'sine', 0.2, 880); playNote(640, 0.2, 0.18, 'triangle', 0.16, 380); } },
+    hopAcross: { glyphs: ['💨', '⭐', '✨'], sound: () => { [0, 0.26, 0.56].forEach((d) => playNote(220, d, 0.22, 'sine', 0.22, 540)); } },
+    cloud: { glyphs: ['☁️', '🌈', '⭐'], sound: () => { [523, 659, 784, 1047].forEach((f, i) => playNote(f, i * 0.11, 0.3, 'triangle', 0.14)); } },
+    stretch: { glyphs: ['⭐', '✨', '🌟'], sound: () => { playNote(280, 0, 0.45, 'triangle', 0.2, 1180); } },
+    bloom: { glyphs: ['🌸', '🌼', '✨'], sound: () => { [659, 784, 988, 1319].forEach((f, i) => playNote(f, i * 0.08, 0.25, 'sine', 0.15)); } },
+  };
+
+  function spawnTrickFX(btn, glyphs) {
+    if (M.calm) return;
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const fx = document.createElement('span');
+      fx.className = 'trick-fx';
+      fx.textContent = glyphs[i % glyphs.length];
+      fx.style.left = (cx + rand(-18, 18)) + 'px';
+      fx.style.top = (cy + rand(-18, 12)) + 'px';
+      fx.style.setProperty('--dx', rand(-55, 55) + 'px');
+      fx.style.setProperty('--dy', rand(-85, -24) + 'px');
+      ($('fx-layer') || document.body).appendChild(fx);
+      setTimeout(() => fx.remove(), 1250);
+    }
+  }
+
   function openGarden() {
     const have = owned().map(creatureOf).filter(Boolean), gold = golden();
     const field = $('garden-field');
     const shuffled = shuffle(have.map((_, i) => i));
+    const cols = have.length > 24 ? 5 : 4;
+    const rows = Math.max(3, Math.ceil(have.length / cols));
     field.innerHTML = have.map((c, i) => {
-      // each creature wanders around its own spot on a loose grid, so they don't pile up
-      const cols = 4, rows = Math.max(3, Math.ceil(have.length / cols)), cell = shuffled[i];
+      const cell = shuffled[i];
       const x = 2 + ((cell % cols) + 0.15 + Math.random() * 0.5) / cols * 82;
       const y = 2 + (Math.floor(cell / cols) + 0.1 + Math.random() * 0.5) / rows * 80;
-      return `<button class="critter${gold.includes(c.e) ? ' gold' : ''}" data-e="${c.e}"
+      const magicCls = c.trick ? ' magical' : '';
+      return `<button class="critter${gold.includes(c.e) ? ' gold' : ''}${magicCls}" data-e="${c.e}"${c.trick ? ` data-trick="${c.trick}"` : ''}
         style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--dx:${rand(-30, 30)}px;--dy:${rand(-20, 20)}px;animation-duration:${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:${(-Math.random() * 3).toFixed(1)}s">${c.e}</button>`;
     }).join('');
     $('garden-name').textContent = have.length ? '👆' : '🥚 ?';
     renderText();
     $('garden').hidden = false;
   }
+
   $('garden-field').addEventListener('click', (e) => {
     const b = e.target.closest('.critter');
     if (!b) return;
     const c = creatureOf(b.dataset.e);
-    b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
-    M.sounds[pick(['boing', 'giggle', 'pop'])]();
+    if (!c) return;
+
+    if (c.trick && TRICK_FX[c.trick]) {
+      const cls = `trick-${c.trick}`;
+      // For kangaroo hopAcross, bound inward so it stays on screen!
+      if (c.trick === 'hopAcross') {
+        const leftPct = parseFloat(b.style.left) || 50;
+        const dir = leftPct > 50 ? -1 : 1;
+        b.style.setProperty('--hop1', `${dir * 38}px`);
+        b.style.setProperty('--hop2', `${dir * 76}px`);
+        b.style.setProperty('--hop3', `${dir * 112}px`);
+      }
+      b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls);
+      clearTimeout(b._trickT);
+      b._trickT = setTimeout(() => b.classList.remove(cls), 1800);
+      TRICK_FX[c.trick].sound();
+      spawnTrickFX(b, TRICK_FX[c.trick].glyphs);
+    } else {
+      b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
+      M.sounds[pick(['boing', 'giggle', 'pop'])]();
+    }
     $('garden-name').textContent = `${c.e} ${M.t(c)}`;
     M.speak(M.t(c), M.lang);
   });
 
   function showLevels() {
+    stopLoupe();
+    clearFinaleArtifacts();
+    finishFinaleCb = null;
+    cleanupDrag();
     $('play').hidden = true;
     $('win').hidden = true;
     $('garden').hidden = true;
@@ -471,5 +1571,9 @@
 
   renderText();
   // test hook
-  window.__potions = () => ({ current, level, done, busy, makeQuestion, options });
+  window.__potions = () => ({
+    current, level, done, busy, makeQuestion, options,
+    roundTotal: roundTotal(), orderItems, rackItems, placedByGap, CREATURES, SHELF,
+    currentTheme, loupeRunning,
+  });
 })();

@@ -4,6 +4,43 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.53.0] — 2026-12-22
+### Added
+- **Ràdio Mellis**: *La meva estrena*, where one or two authors turn their own handwritten story into a premiere. Pull the lever for who, where and what goes wrong, tell it aloud, write three sentences on paper and check them with four cards (spaces, capitals and full stops, meaning, one spelling pattern), with an optional robot reader and page photo. Then record it or read it live in a theatre where the hero moves with the recorded voice, with a poster and up to three encores. Unfinished stories are kept, and premieres have their own shelf, a place in the trophy room and in the backup.
+- Four new family plays: the Three Kings' camel in children's shoes, the toilet that takes the queen's throne, Detective Lupa and the zebra's stripes, and a Sant Antoni dimoni who sneezes fire. Each wears a NEW! sticker until opened.
+- Unit and browser tests for the premiere and the plays. Service worker cache `laboratorio-mellis-1.53.0`.
+
+### Changed
+- The first screen of Ràdio Mellis puts her own story and shows first, with a 🎭 button to the family plays.
+
+### Fixed
+- **Ràdio Mellis**, with the phone sideways: the line and the microphone, the show and its buttons, and the readers and parts with theirs are on screen together, and no button covers a card.
+- The ON AIR sign shows only when it is true.
+- **La baralla de la Pica**: a deal where every combination was right (about 1 in 60 number deals for two) is dealt again, so guessing never pays.
+
+## [1.52.1] — 2026-12-22
+### Changed
+- Catalan reviewed throughout, except the potions, Ràdio Mellis and Contes en veu alta: 334 of 2,039 texts. Balearic written standard, natural lines that read well aloud, and words instead of symbols in the card targets.
+- `CLAUDE.md`: Catalan is written first, as its own text, and must read well aloud.
+
+### Fixed
+- Catalan spelling, agreement and pronoun errors, and a Cheetah trap (SOLL) that was a real word.
+- **Pop, pam, pum!**: the 💬 button keeps its icon inside at the largest text size. This had kept the tests on GitHub failing since 1.49.1.
+- Service worker cache `laboratorio-mellis-1.52.1`.
+
+## [1.52.0] — 2026-12-22
+### Added
+- **Laboratori de pocions**: two new levels played on a shelf, 5 shelves per potion. **El prestatge** (level 7): put 4 tricky bottles in order, smallest to largest or the other way round (reversed digits, neighbouring tens, small sums and doubles, number words, three-digit traps near 100). **La sèrie trencada** (level 8): fill 2 gaps in a row of 6 with steps of 2, 3, 4, 5 or 10, forwards and backwards, across 100, from a rack of 5–6 bottles with only one solution. Tap or drag; the answer counts only on *Remena!*, and an optional 🔍 rereads the row bottle by bottle without saying if it is right.
+- The fifth shelf pours every bottle into the cauldron until the creature bursts out (a tap skips it). 8 new creatures (38 in all), each with its own trick in the magic garden. Catalan number words use the Balearic forms (*desset, devuit, denou*).
+- Unit tests for both levels and browser checks. Spanish recordings for the new lines and What's new 56. Service worker cache `laboratorio-mellis-1.52.0`.
+
+### Changed
+- The potions win card has two columns on a short sideways screen, so its buttons stay in view on every level; the level picker fits 8 levels at 360×640, sideways and with bigger text.
+
+### Fixed
+- Catalan spelling in the potions lab: "Sóc" → "Soc".
+- **Pop, pam, pum!**: Pum's baton no longer makes the page a few pixels wider than the phone while it swings (this also made `scripts/test-pum.mjs` fail now and then).
+
 ## [1.51.0] — 2026-12-18
 ### Added
 - **La baralla de la Pica** (`games/cards/`): cooperative family card game for 2 or 3 players on the *Family time* shelf, hosted by Pica the magpie dealer. Combine open hands and a 2-card market to solve 5 targets across 4 decks (Numbers, Nature & World reusing Aprenem data, Words/English, and Mix) with Starter/Expert levels, an optional "grown-up plays last" rule, and the standard Mellis rule (`Mellis.round()`).

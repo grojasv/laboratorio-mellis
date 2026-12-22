@@ -330,7 +330,7 @@ await test('install help: where the browser cannot prompt, the button shows the 
 await test('install help: the iPhone steps on an iPhone', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }, async (page) => {
   await page.goto(`${URL_}families/index.html`);
   await page.locator('#install-btn').click();
-  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: toqueu Comparteix/);
+  assert.match(await page.locator('#install-help').innerText(), /iPhone o l'iPad: tocau Comparteix/);
   await page.locator('#controls .langs [data-lang=en]').click();
   assert.match(await page.locator('#install-help').innerText(), /Add to Home Screen/);
 });
@@ -632,7 +632,12 @@ const radioDo = (page, put) => page.evaluate((put) => new Promise((res, rej) => 
   r.onsuccess = () => {
     const d = r.result, tx = d.transaction('shows', 'readwrite'), st = tx.objectStore('shows');
     if (put === 'clear') st.clear();
-    else if (put) st.put({ id: 's1', date: '2026-12-01T10:00:00.000Z', storyId: 'x', lang: 'ca', readers: ['m1'], parts: { a: 'm1' }, takes: [new Blob([new Uint8Array([1, 2, 3, 250, 0, 7])], { type: 'audio/webm' }), null] });
+    else if (put === 'oversize') st.put({
+      id: 'large', date: '2026-12-02', storyId: 'premiere', lang: 'ca', readers: ['m1'], parts: { 0: 'm1' },
+      premiere: { reels: [0, 0, 0], authors: [{ id: 'm1', name: '', e: '👧' }] },
+      cover: new Blob([new Uint8Array(20 * 1024 * 1024)], { type: 'image/jpeg' }), takes: [new Blob(['audio'])],
+    });
+    else if (put) st.put({ id: 's1', date: '2026-12-01T10:00:00.000Z', storyId: 'wolf', lang: 'ca', readers: ['m1'], parts: { a: 'm1' }, takes: [new Blob([new Uint8Array([1, 2, 3, 250, 0, 7])], { type: 'audio/webm' }), null] });
     const all = st.getAll();
     tx.oncomplete = async () => { d.close(); res(await Promise.all(all.result.map(async (sh) => ({ id: sh.id, takes: await Promise.all(sh.takes.map(async (b) => (b ? [b.type, ...new Uint8Array(await b.arrayBuffer())] : null))) })))); };
     tx.onerror = () => rej(tx.error);
@@ -694,6 +699,347 @@ await test('backup: an older file of the app (without raw or recordings) imports
   await reloaded;
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.played')), '["memory"]');
   assert.equal((await radioDo(page)).length, 1, 'a file with no recordings leaves the shows on the device alone');
+});
+
+// ---------- Ràdio Mellis: paper stories in the same studio as the family plays ----------
+await test('radio: a cover and its takes count together towards the 20 MB backup limit', {}, async page => {
+  await page.addInitScript(() => { delete Navigator.prototype.canShare; });
+  await page.goto(`${URL_}families/index.html`);
+  await radioDo(page, true);
+  await radioDo(page, 'oversize');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  const { radio, left } = JSON.parse(readFileSync(await file.path(), 'utf8')).extra;
+  assert.equal(left, 1);
+  assert.deepEqual(radio.map(s => s.id), ['s1'], 'skip the whole oversize show, still include the smaller play');
+});
+
+// She is learning to write these words: none may break over two lines, above all «revisa-la».
+async function wholeWords(page, where) {
+  const split = await page.evaluate(() => {
+    const out = [], walk = document.createTreeWalker(document.querySelector('main:not([hidden])'), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      if (!node.parentElement.checkVisibility({ visibilityProperty: true })) continue;
+      for (const m of node.data.matchAll(/[\p{L}·’'\u2060-]{2,}/gu)) {
+        const range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        if (new Set([...range.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 8))).size > 1) out.push(m[0]);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(split, [], `${where}: words cut in two`);
+}
+
+async function resumeRadio(page, selector) {
+  const snapshot = () => page.evaluate(() => Mellis.store.get('mellis.radio.draft', null));
+  const before = await snapshot();
+  const deck = () => page.evaluate(() => RADIO_PROMPTS.reels.map(d => d.map(c => c.e)));
+  const pictures = await deck();
+  assert.ok(before);
+  await page.reload();
+  await page.locator('#resume').tap();
+  await page.locator(selector).waitFor();
+  assert.deepEqual(await deck(), pictures, 'the spinning animation must leave saved picture indices stable');
+  assert.deepEqual(await snapshot(), before, 'resume at the same step, with the same pictures and progress');
+}
+
+// Whoever reads sees the line and the microphone together, without scrolling.
+for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) for (const text of [100, 130]) {
+  await test('radio: every line of the family plays fits beside the microphone', { width, height, text }, async page => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+    });
+    await page.goto(`${URL_}games/radio/index.html`);
+    const fresh = await page.locator('.story .s-new').count();
+    assert.equal(fresh, 4, 'four new plays');
+    await page.locator('.story').first().tap();
+    assert.deepEqual(await page.evaluate(() => Mellis.store.get('mellis.radio.opened', [])), ['kings']);
+    await page.locator('.member').first().tap();
+    await page.locator('#who-next').tap();
+    // the roulette is not under test: go straight to the first line
+    await page.evaluate(() => document.getElementById('roles-go').click());
+    await page.locator('#mic').waitFor();
+    for (const lang of ['ca', 'es', 'en']) {
+      await page.locator(`.langs [data-lang=${lang}]`).tap();
+      const off = await page.evaluate(lang => {
+        const out = [], $ = id => document.getElementById(id);
+        for (const story of RADIO_STORIES) for (const line of story.lines) {
+          const c = story.cast.find(x => x.id === line.who);
+          $('l-char').textContent = c.e;
+          $('l-name').textContent = c.name[lang];
+          $('l-text').textContent = line.t[lang];
+          const mic = $('mic').getBoundingClientRect(), card = $('l-card').getBoundingClientRect(), said = $('l-text').getBoundingClientRect();
+          const apart = mic.left >= card.right || mic.top >= card.bottom;
+          if (mic.bottom > innerHeight || said.bottom > innerHeight || card.top < 0 || !apart || $('l-text').scrollWidth > $('l-text').clientWidth + 1)
+            out.push(`${story.id}: ${line.t[lang]} (mic ${Math.round(mic.bottom)}, line ${Math.round(said.bottom)} of ${innerHeight})`);
+        }
+        return out;
+      }, lang);
+      assert.deepEqual(off, [], lang);
+    }
+  });
+}
+
+async function paperStory(page, pair) {
+  await page.goto(`${URL_}games/radio/index.html`);
+  await page.locator('#premiere-door').tap();
+  await page.locator('.member').first().tap();
+  if (pair) {
+    await page.locator('.member').nth(1).tap();
+    await page.locator('.member').nth(2).tap();
+    assert.equal(await page.locator('.member.on').count(), 2);
+  }
+  if (pair) await resumeRadio(page, '.member.on >> nth=1');
+  await page.locator('#who-next').tap();
+  if (pair) await resumeRadio(page, '#lever');
+  if (pair) {
+    const lever = await page.locator('#lever i').boundingBox();
+    await page.mouse.move(lever.x + 10, lever.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(lever.x + 10, lever.y + 50, { steps: 4 });
+    await page.mouse.up();
+  } else await page.locator('#lever').tap();
+  await page.locator('button.reel').first().waitFor();
+  if (pair) await resumeRadio(page, 'button.reel >> nth=0');
+  const first = await page.evaluate(() => __radio().premiere.draft.reels);
+  await page.locator('button.reel').nth(1).tap();
+  await page.locator('#keep:enabled').waitFor();
+  const second = await page.evaluate(() => __radio().premiere.draft.reels);
+  await wholeWords(page, 'the three pictures');
+  assert.ok(await page.locator('.quip').evaluate(e => +getComputedStyle(e).zIndex > 50), "the twins' line is read in front of the confetti");
+  assert.deepEqual(second.map((n, i) => n !== first[i]), [false, true, false]);
+  assert.equal(await page.locator('button.reel').count(), 0, 'only one swap');
+  if (pair) await resumeRadio(page, '#keep');
+  await page.locator('#keep').tap();
+  if (pair) await resumeRadio(page, '#told');
+  await page.locator(pair ? '#told' : '#skip').tap();
+  if (!pair) assert.equal(await page.evaluate(() => window.awake), true);
+  if (pair) {
+    await resumeRadio(page, '#written');
+    await page.locator('#p-back').tap();
+    await page.locator('#p-back').tap();
+    assert.equal(await page.locator('button.reel').count(), 0, 'going back never grants another swap');
+    await page.locator('#keep').tap();
+    await page.locator('#skip').tap();
+  }
+  await onScreen(page, '#written', 'paper mission');
+  await wholeWords(page, 'paper mission');
+  assert.equal(await page.locator('.line').count(), 3);
+  assert.equal(await page.evaluate(() => __radio().premiere.pattern), null);
+  await page.locator('#written').tap();
+  for (let i = 0; i < 4; i++) {
+    if (!i) {
+      await page.locator('#p-back').tap();
+      await page.locator('#written').tap();
+    }
+    assert.ok(await page.locator('#fine').isHidden());
+    await page.locator('[data-tick="0"]').tap();
+    if (pair) {
+      await resumeRadio(page, '[data-tick="0"][aria-pressed=true]');
+      await page.locator('#peek').tap();
+      if (i === 2) await resumeRadio(page, '#written');
+      await page.locator('#written').tap();
+    }
+    await page.locator('[data-tick="2"]').tap();
+    assert.ok(await page.locator('#fine').isHidden());
+    await page.locator('[data-tick="1"]').tap();
+    await page.locator('#fine').waitFor();
+    assert.equal(await page.locator('.demo').getAttribute('data-demo'), String(i));
+    if (i === 3) {
+      await page.locator('[data-tick="1"]').tap();
+      assert.ok(await page.locator('#fine').isHidden());
+      await page.locator('[data-tick="1"]').tap();
+      await page.locator('.langs [data-lang=en]').tap();
+      assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'en');
+      assert.equal(await page.locator('.demo mark').count(), 2);
+      await page.locator('.langs [data-lang=ca]').tap();
+      assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'ca');
+    }
+    await onScreen(page, '#fine, #fixed', 'both choices on the check card');
+    await wholeWords(page, `check card ${i + 1}`);
+    const demo = await page.locator('.demo').evaluate(e => ({ wide: e.scrollWidth - e.clientWidth, text: e.textContent, i: e.dataset.demo, size: parseFloat(getComputedStyle(e).fontSize) }));
+    assert.ok(demo.wide < 2 && demo.size > 24, `the example is big and on one line: ${JSON.stringify(demo)}`);
+    await page.locator(i % 2 ? '#fine' : '#fixed').tap();
+    const praise = await page.locator('.praise').boundingBox();
+    const above = await page.locator('.ticks').boundingBox();
+    assert.ok(praise.y >= above.y + above.height, 'the praise covers nothing');
+    await onScreen(page, '.praise', 'praise');
+    await page.waitForFunction(i => i === 3 ? __radio().premiere.step === 'robot' : __radio().premiere.check === i + 1, i);
+  }
+  await wholeWords(page, 'robot reader');
+  if (pair) await resumeRadio(page, '#ready');
+  await page.locator(pair ? '#ready' : '#skip').tap();
+}
+
+await test('radio: a live premiere without microphone access, solo, with wake lock and a replay', { width: 360, height: 640, text: 130, dark: true }, async page => {
+  await page.addInitScript(audioProbe);
+  await page.addInitScript(soundOn);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => {
+      window.awake = true;
+      return { release: async () => { window.awake = false; } };
+    } } });
+    navigator.mediaDevices.getUserMedia = async () => { throw new Error('refused'); };
+  });
+  await paperStory(page, false);
+  assert.equal(await page.evaluate(() => window.awake), false);
+  await page.locator('#p-back').tap();
+  await page.locator('#skip').tap();
+  await page.locator('#air').tap();
+  await page.locator('#cue').waitFor();
+  assert.ok(await page.locator('#on-air').isVisible(), 'she is reading live: the sign is lit');
+  assert.ok(await page.evaluate(() => window.__said.some(([s]) => s === Mellis.spoken(__radio().story.title.ca))), 'the twins announce the poster title');
+  for (let i = 0; i < 3; i++) {
+    assert.equal(await page.evaluate(() => __radio().beat), i);
+    await onScreen(page, '#cue', 'live cue');
+    const selectors = ['.actor', '.location', '.crowd aside'];
+    if (i) selectors.push(i === 1 ? '.event i' : '.sparkles i');
+    for (const selector of selectors) {
+      assert.ok((await page.locator('#scene ' + selector).first().boundingBox()).width > 5, selector);
+    }
+    if (i === 1) {
+      await page.locator('#cue-back').tap();
+      assert.equal(await page.evaluate(() => __radio().beat), 0);
+      await page.locator('#cue').tap();
+    }
+    await page.locator('#cue').tap();
+  }
+  await page.locator('#again').waitFor();
+  assert.ok(await page.locator('#share').isHidden(), 'no audio to share');
+  assert.ok(await page.locator('#on-air').isHidden(), 'the show is over: the sign is off');
+  await onScreen(page, '.credits .book, #encore, #replay, #again', 'end of the show');
+  await wholeWords(page, 'end of the show');
+  assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the hero is big on the poster');
+  const bows = [];
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#encore').tap();
+    bows.push(await page.locator('.act').textContent());
+    assert.ok(await page.locator('.actor').isVisible() && await page.locator('#show-end').isHidden());
+    await page.locator('#show-end').waitFor();
+  }
+  assert.equal(new Set(bows).size, 3, 'three different bows');
+  assert.ok(await page.locator('#encore').isHidden(), 'then the hero sleeps');
+  await page.locator('#again').tap();
+  await page.locator('[data-show]').tap();
+  await page.locator('#cue').waitFor();
+  assert.equal(await page.evaluate(() => __radio().live), true);
+});
+
+await test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'ca-ES' }, async page => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    // Real MediaRecorder, an oscillator instead of a physical microphone.
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext(), out = ctx.createMediaStreamDestination(), tone = ctx.createOscillator();
+      window.volume = ctx.createGain();
+      tone.connect(window.volume).connect(out);
+      tone.start();
+      return out.stream;
+    };
+  });
+  await paperStory(page, true);
+  for (let i = 0; i < 3; i++) {
+    await page.waitForFunction(i => !document.getElementById('read').hidden && __radio().idx === i, i);
+    await resumeRadio(page, '#mic');
+    assert.equal(await page.evaluate(() => __radio().takes.length), i);
+    await onScreen(page, '#l-prompt, #mic', 'recording');
+    const r = await page.locator('#mic').boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.evaluate(() => { window.volume.gain.value = 0.6; });
+    await page.mouse.down();
+    await page.waitForTimeout(550);
+    if (!i) {
+      await page.evaluate(() => { window.volume.gain.value = 0.2; }); // a loud start and a soft end
+      await page.waitForTimeout(550);
+    }
+    await page.mouse.up();
+  }
+  await page.locator('#air').waitFor();
+  await resumeRadio(page, '#air');
+  await page.locator('#p-back').tap();
+  await page.locator('#l-next').tap();
+  const sheet = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1600; c.height = 2400;
+    c.getContext('2d').fillText('ABC', 10, 10);
+    return c.toDataURL().split(',')[1];
+  });
+  await page.locator('#page-file').setInputFiles({ name: 'paper.png', mimeType: 'image/png', buffer: Buffer.from(sheet, 'base64') });
+  await page.locator('.book img').evaluate(img => img.decode());
+  await resumeRadio(page, '.book img');
+  await page.locator('.book img').evaluate(img => img.decode());
+  assert.deepEqual(await page.locator('.book img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 1800]);
+  await page.locator('#air').tap();
+  await page.locator('#pause').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.store.get('mellis.radio.draft', null)), null);
+  assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0 && t.levels.some(v => v > 0)) && __radio().wavBlob.size > 10000));
+  // The hero follows the recording itself: big on her loud words, small on the soft ones, still when she is silent.
+  assert.ok((await page.locator('#scene').boundingBox()).width > 520, 'sideways the stage takes nearly the whole width');
+  assert.match(await page.locator('#on-air').textContent(), /Estrena/, 'a recording is a premiere, not live');
+  const seen = await page.evaluate(async () => {
+    const out = [], hero = document.querySelector('.actor b'), ev = __radio().timeline[0];
+    const clip = await new AudioContext().decodeAudioData(await __radio().takes[0].arrayBuffer());
+    const rms = (from, to) => Math.sqrt(clip.getChannelData(0).slice(from * clip.length, to * clip.length).reduce((n, v) => n + v * v, 0) / ((to - from) * clip.length));
+    while (__radio().beat < 1) {
+      const level = +document.getElementById('scene').style.getPropertyValue('--level');
+      if (__radio().beat === 0) out.push([level, new DOMMatrix(getComputedStyle(hero).transform).d]);
+      await new Promise(requestAnimationFrame);
+    }
+    const mean = a => a.reduce((n, v) => n + v, 0) / a.length, n = ev.levels.length;
+    return { frames: out, loud: mean(Array.from(ev.levels.slice(n * .15, n * .35))), soft: mean(Array.from(ev.levels.slice(n * .65, n * .85))), take: [rms(.15, .35), rms(.65, .85)] };
+  });
+  assert.ok(seen.take[0] > seen.take[1] * 2, `the recording is loud, then soft: ${seen.take}`);
+  assert.ok(seen.loud > seen.soft + 0.25, `so is what moves the hero: ${seen.loud} ${seen.soft}`);
+  assert.ok(seen.frames.some(([level, size]) => level > 0.8 && size > 1.2), 'the hero grows on her loud words');
+  assert.ok(seen.frames.some(([level, size]) => !level && size < 1.02), 'and rests in the silence');
+  await page.locator('#stop').tap();
+  assert.ok(await page.locator('#on-air').isHidden());
+  assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the poster keeps its hero when there is a photo');
+  await onScreen(page, '.credits .book, #encore, #share, #to-passport, #replay, #again', 'end of the show sideways');
+  await page.locator('.credit-art button').tap();
+  await page.locator('#page-zoom').tap();
+  await page.locator('#page-close').tap();
+  const [wav] = await Promise.all([page.waitForEvent('download'), page.locator('#share').click()]);
+  assert.equal(readFileSync(await wav.path()).subarray(0, 4).toString(), 'RIFF');
+  await radioDo(page, true); // a legacy show with no photo or premiere fields
+  await page.goto(`${URL_}families/index.html`);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  const json = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  const show = json.extra.radio.find(s => s.premiere);
+  assert.equal(show.premiere.authors.length, 2);
+  assert.equal(show.cover.type, 'image/jpeg');
+  assert.ok(Buffer.from(show.cover.base64, 'base64').length <= 768 * 1024);
+  assert.equal(show.takes.length, 3);
+  await radioDo(page, 'clear');
+  await page.evaluate(() => localStorage.clear());
+  await page.locator('.kit-bk-import input').setInputFiles(await download.path());
+  const loaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await loaded;
+  assert.equal(await page.evaluate(() => MELLIS_REWARDS.read('radio').have), 1);
+  const [again] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  assert.deepEqual(JSON.parse(readFileSync(await again.path(), 'utf8')).extra.radio, json.extra.radio, 'all audio, author, picture and reel data survive');
+  await page.goto(`${URL_}games/radio/index.html`);
+  await page.locator('#newsstand img').evaluate(img => img.decode());
+  await page.locator('[data-page]').tap();
+  await page.locator('#page-close').tap();
+  await page.locator('[data-show]').tap();
+  await page.locator('#pause').waitFor();
+  assert.ok(await page.locator('#on-air').isHidden(), 'an old recording is not live');
+  await page.locator('#stop').tap();
+  await page.locator('#again').tap();
+  await page.locator('.saved').tap();
+  await page.locator('#pause').waitFor();
+  assert.ok(await page.locator('#on-air').isHidden(), 'nor is an older family play');
+  await page.locator('#stop').tap();
+  assert.ok(await page.locator('#encore').isHidden(), 'the encore belongs to her premieres');
+  await page.locator('#again').tap();
+  await page.locator('.story').first().tap();
+  await page.locator('.member').first().tap();
+  await page.locator('#who-next').tap();
+  await page.locator('#spin').waitFor();
 });
 
 // ---------- the Mellis rule in a representative game ----------
@@ -1155,10 +1501,10 @@ const parseNumCard = (txt) => ({ num: +(txt.match(/\d+/) || [0])[0], suit: (txt.
 const matchesNumTarget = (title, pair) => {
   const [a, b] = pair;
   const sumM = title.match(/(\d+)/);
-  if (/Sumeu|Sumad|Add up/i.test(title) && sumM) return a.num + b.num === +sumM[1];
+  if (/Sumau|Sumad|Add up/i.test(title) && sumM) return a.num + b.num === +sumM[1];
   if (/seguits|seguidos|in a row/i.test(title)) return Math.abs(a.num - b.num) === 1;
   if (/mateix color|mismo color|same colour/i.test(title)) return a.suit === b.suit;
-  if (/diferents|distintos|different/i.test(title)) return a.suit !== b.suit;
+  if (/d’un color|distintos|different/i.test(title)) return a.suit !== b.suit;
   if (/parells|pares|even/i.test(title)) return a.num % 2 === 0 && b.num % 2 === 0;
   if (/senars|impares|odd/i.test(title)) return a.num % 2 === 1 && b.num % 2 === 1;
   if (/iguals|iguales|matching/i.test(title)) return a.num === b.num;
@@ -1649,6 +1995,204 @@ await test('press: changing the language in the middle gives that language\'s pa
   await page.waitForFunction(() => window.__press.state.phase === 'living');
   await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 });
   assert.match(await page.locator('#tale .tl').first().innerText(), /hungry/);
+});
+
+// ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, false], [360, 640, 130, false], [390, 844, 100, true]]) {
+  await test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    const oneScreen = text === 100;
+    await page.goto(`${URL_}games/potions/index.html`);
+    assert.equal(await page.locator('.level').count(), 8, '8 levels in picker');
+    await fits(page, [...TOP, '#xiruca-levels', '.level', '#open-garden'], 'potions: 8-level picker');
+    if (oneScreen) await onScreen(page, '.level, #open-garden', 'potions: 8-level picker');
+
+    // Level 7: El prestatge
+    await page.locator('.level[data-level="7"]').click();
+    await page.locator('#shelf-slots .s-bottle').first().waitFor();
+    await fits(page, [...TOP, '#hearts', '#shelf-banner', '#wood-shelf', '.s-bottle', '#stir-btn'], 'potions L7');
+    if (oneScreen) await onScreen(page, '#stir-btn', 'potions L7 stir button');
+
+    // Level 8: La sèrie trencada
+    await page.goto(`${URL_}games/potions/index.html`);
+    await page.locator('.level[data-level="8"]').click();
+    await page.locator('#bottle-rack .s-bottle').first().waitFor();
+    await fits(page, [...TOP, '#hearts', '#shelf-banner', '#wood-shelf', '#bottle-rack', '#stir-btn'], 'potions L8');
+    if (oneScreen) await onScreen(page, '#stir-btn', 'potions L8 stir button');
+  });
+}
+
+await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game language switch, Mellis rule & full 5-shelf win preserving 30 existing creatures', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/potions/index.html`);
+  // Seed a player who already had all 30 original creatures: she must not lose any and must hatch a new one!
+  await page.evaluate(() => {
+    const orig30 = window.__potions().CREATURES.slice(0, 30).map((c) => c.e);
+    localStorage.setItem('mellis.potions.creatures', JSON.stringify(orig30));
+  });
+  await page.reload();
+  assert.equal((await page.locator('#garden-count').innerText()).trim(), '30/38', 'keeps all 30 existing creatures out of 38');
+
+  await page.locator('.level[data-level="7"]').click();
+  await page.locator('#shelf-slots .s-bottle').first().waitFor();
+
+  const getVals = () => page.evaluate(() => window.__potions().orderItems.map((x) => x.value));
+  const initialVals = await getVals();
+  assert.equal(initialVals.length, 4, '4 bottles on shelf');
+
+  // Drag bottle 0 far outside the shelf -> nothing may be lost!
+  const b0 = await page.locator('#shelf-slots .s-bottle[data-slot="0"]').boundingBox();
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(10, 10, { steps: 6 });
+  await page.mouse.up();
+  assert.deepEqual(await getVals(), initialVals, 'dropping outside keeps all 4 bottles intact');
+
+  // Mid-shelf language switch (CA -> ES -> EN -> CA) must preserve arrangement
+  await page.locator('#controls [data-lang="es"]').click();
+  assert.ok((await page.locator('#stir-btn').innerText()).includes('Remueve'), 'ES stir button');
+  await page.locator('#controls [data-lang="en"]').click();
+  assert.ok((await page.locator('#stir-btn').innerText()).includes('Stir'), 'EN stir button');
+  await page.locator('#controls [data-lang="ca"]').click();
+  assert.deepEqual(await getVals(), initialVals, 'language switch preserves bottle arrangement');
+
+  // 1st miss (initial arrangement is guaranteed unsorted): heart breaks, no reveal, arrangement stays, magnifying glass lifts!
+  await page.locator('#stir-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2500 });
+  assert.equal(await page.locator('.s-bottle.reveal').count(), 0, 'no reveal on 1st miss');
+  await page.waitForFunction(() => !window.__potions().busy, null, { timeout: 4000 });
+  assert.deepEqual(await getVals(), initialVals, '1st miss keeps her exact arrangement so she can look again');
+  assert.ok(!(await page.locator('#xi-loupe').isHidden()), 'Xiruca lifts her magnifying glass after a miss');
+  assert.ok(!(await page.locator('#inspect-btn').isHidden()), 'optional inspect button appears');
+  await page.locator('#inspect-btn').click();
+  await page.locator('#loupe-readout:not([hidden])').waitFor({ timeout: 2000 });
+  const firstLabel = await page.locator('#shelf-slots .s-bottle[data-slot="0"]').getAttribute('data-label');
+  assert.equal((await page.locator('#loupe-readout').innerText()).trim(), firstLabel, 'magnifying glass shows exact label as written');
+  const loupeAligned = await page.evaluate(() => {
+    const b = document.querySelector('#shelf-slots .s-bottle[data-slot="0"]').getBoundingClientRect();
+    const r = document.getElementById('loupe-readout').getBoundingClientRect();
+    const bc = b.left + b.width / 2, rc = r.left + r.width / 2;
+    return { inBounds: r.left >= 0 && r.right <= innerWidth + 1, nearBottle: Math.abs(rc - bc) <= Math.max(24, r.width / 2) };
+  });
+  assert.ok(loupeAligned.inBounds && loupeAligned.nearBottle, 'magnifying glass bubble is centered on its bottle and inside screen');
+
+  // 2nd miss on same shelf -> reveals right order and advances to shelf 2 (done === 1)
+  await page.locator('#stir-btn').click();
+  await page.locator('.s-bottle.reveal').first().waitFor({ timeout: 4500 });
+  await page.waitForFunction(() => window.__potions().done === 1 && !window.__potions().busy, null, { timeout: 7000 });
+
+  // Solve shelves 2..5 via tap-to-swap + stir button
+  for (let s = 1; s < 5; s++) {
+    const { dir, sortedValues } = await page.evaluate(() => ({ dir: window.__potions().current.dir, sortedValues: window.__potions().current.sortedValues }));
+    // Selection-sort using real taps on the bottle buttons
+    for (let pos = 0; pos < 4; pos++) {
+      const vals = await getVals();
+      const targetVal = sortedValues[pos];
+      const idx = vals.indexOf(targetVal);
+      if (idx !== pos) {
+        await page.locator(`#shelf-slots .s-bottle[data-slot="${idx}"]`).click();
+        await page.locator(`#shelf-slots .s-bottle[data-slot="${pos}"]`).click();
+      }
+    }
+    assert.deepEqual(await getVals(), sortedValues, `shelf ${s} arranged (${dir})`);
+    await page.locator('#stir-btn').click();
+    if (s < 4) {
+      await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+    }
+  }
+
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 8000 });
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.creatures')));
+  assert.equal(after.length, 31, 'all 30 original creatures kept + 1 new creature hatched');
+  const newPool = await page.evaluate(() => window.__potions().CREATURES.slice(30).map((c) => c.e));
+  assert.ok(newPool.includes(after[30]), 'hatched one of the 8 new creatures');
+
+  // Open the magic garden and tap the newly hatched creature -> bespoke magical trick triggers!
+  await page.locator('#to-garden').click();
+  await page.locator('#garden:not([hidden])').waitFor();
+  const newCritter = page.locator(`#garden-field .critter[data-e="${after[30]}"]`);
+  await newCritter.click();
+  const trickName = await newCritter.getAttribute('data-trick');
+  assert.ok(trickName && (await newCritter.evaluate((el, tr) => el.classList.contains(`trick-${tr}`), trickName)), 'new creature performs its magical garden trick');
+});
+
+await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('.level[data-level="8"]').click();
+  await page.locator('#bottle-rack .s-bottle').first().waitFor();
+
+  assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir disabled with 0 gaps filled');
+  // Fixed bottles use vibrant jewel theme (never grey #56667a)
+  const fixedBg = await page.locator('#shelf-slots .s-bottle.is-fixed').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(fixedBg, 'rgb(86, 102, 122)', 'level 8 fixed bottles are coloured, never grey');
+
+  const fillWrong = async () => {
+    const info = await page.evaluate(() => {
+      const st = window.__potions();
+      const [g1, g2] = st.current.gaps;
+      const ans1 = st.current.seq[g1], ans2 = st.current.seq[g2];
+      const distractors = st.rackItems.filter((r) => r.value !== ans1 && r.value !== ans2);
+      return { g1, g2, d1: distractors[0].id, d2: distractors[1].id };
+    });
+    await page.locator(`#bottle-rack .s-bottle[data-rack-id="${info.d1}"]`).click();
+    await page.locator(`.shelf-gap[data-gap="${info.g1}"]`).click();
+    assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir still disabled with only 1 gap filled');
+    await page.locator(`#bottle-rack .s-bottle[data-rack-id="${info.d2}"]`).click();
+    await page.locator(`.shelf-gap[data-gap="${info.g2}"]`).click();
+    assert.ok(!(await page.locator('#stir-btn').isDisabled()), 'stir enabled once both gaps filled');
+    return info;
+  };
+
+  // 1st miss: heart breaks, no reveal, placed bottles stay in the gaps
+  const w1 = await fillWrong();
+  await page.locator('#stir-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2500 });
+  assert.equal(await page.locator('.s-bottle.reveal').count(), 0, 'no reveal on 1st miss');
+  await page.waitForFunction(() => !window.__potions().busy, null, { timeout: 4000 });
+  const stayed = await page.evaluate(() => window.__potions().placedByGap);
+  assert.equal(stayed[w1.g1], w1.d1, 'gap 1 keeps placed bottle after 1st miss');
+  assert.equal(stayed[w1.g2], w1.d2, 'gap 2 keeps placed bottle after 1st miss');
+
+  // 2nd miss -> reveals exact right 2 bottles and moves to shelf 2
+  await page.locator('#stir-btn').click();
+  await page.locator('.s-bottle.reveal').first().waitFor({ timeout: 4500 });
+  await page.waitForFunction(() => window.__potions().done === 1 && !window.__potions().busy, null, { timeout: 7000 });
+
+  // 3rd miss (0 hearts) -> out overlay -> retry restarts with 3 hearts & fresh shelf 0
+  await fillWrong();
+  await page.locator('#stir-btn').click();
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 5000 });
+  await page.locator('#mellis-rule .out .out-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 0 && window.__potions().done === 0, null, { timeout: 4000 });
+
+  // Now play a clean 3-star 5-shelf round!
+  for (let s = 0; s < 5; s++) {
+    const plan = await page.evaluate(() => {
+      const st = window.__potions();
+      return st.current.gaps.map((g) => ({
+        g,
+        id: st.rackItems.find((r) => r.value === st.current.seq[g]).id,
+      }));
+    });
+    for (const step of plan) {
+      await page.locator(`#bottle-rack .s-bottle[data-rack-id="${step.id}"]`).click();
+      await page.locator(`.shelf-gap[data-gap="${step.g}"]`).click();
+    }
+    if (s === 0) {
+      // Optional magnifying glass in Level 8 makes Xiruca mention looking at the jumps (hint-free!)
+      await page.locator('#inspect-btn:not([hidden])').click();
+      await page.locator('#loupe-readout:not([hidden])').waitFor({ timeout: 2000 });
+      const sayTxt = (await page.locator('#say').innerText()).toLowerCase();
+      assert.ok(/salt/.test(sayTxt), `Level 8 loupe says something about jumps (got: "${sayTxt}")`);
+    }
+    await page.locator('#stir-btn').click();
+    if (s < 4) {
+      await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+    }
+  }
+
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 8000 });
+  assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, '3-star win gives golden reward');
+  const gold = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.gold')));
+  assert.equal(gold.length, 1, 'golden creature saved to mellis.potions.gold');
 });
 
 await browser.close();

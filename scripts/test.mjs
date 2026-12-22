@@ -134,7 +134,7 @@ test('cards: constructive dealing guarantees >= 1 valid combo across all decks, 
   for (const deck of ['numbers', 'nature', 'words', 'mix']) {
     for (const difficulty of ['starter', 'expert']) {
       for (const players of [2, 3]) {
-        for (let run = 0; run < 15; run++) {
+        for (let run = 0; run < 150; run++) {
           const session = PICA.dealSession({ deck, difficulty, players, count: 5 });
           assert.equal(session.length, 5);
           for (const deal of session) {
@@ -147,6 +147,8 @@ test('cards: constructive dealing guarantees >= 1 valid combo across all decks, 
             for (const l of LANGS) assert.ok(str(deal.target.title?.[l]), `${w}: title.${l}`);
             const solved = PICA.findValidCombo(deal.hands, deal.market, deal.target);
             assert.ok(solved && deal.target.check(solved.combo), `${w}: unsolvable deal!`);
+            const combos = deal.hands.reduce((all, h) => all.flatMap((c) => h.map((x) => [...c, x])), [[]]);
+            assert.ok(combos.some((c) => !deal.target.check(c)), `${w}: every combination is right, so she cannot miss`);
           }
         }
       }
@@ -303,6 +305,177 @@ test('press: twelve new books first, never the same page twice running, then a g
   for (const b of PRESS.filter((x) => x.level === 1)) assert.ok(saved[b.id].v === PC.VISITS && saved[b.id].g === 1, `${b.id} is full and golden`);
   assert.equal(PC.reward(saved, 'dog', 'ca', 1, false).next.dog.g, 1, 'gold is never lost');
   for (const id of PA.ids) assert.equal(new Set(PA.guestsOf(id)).size, 3, `${id}: three different gatecrashers`);
+});
+
+// ---------- Laboratori de pocions: Levels 7 (order) & 8 (broken series) ----------
+const potionsCtx = vm.createContext({ window: {} });
+vm.runInContext(readFileSync(join(root, 'games/potions/potions-shelf.js'), 'utf8'), potionsCtx, { filename: 'games/potions/potions-shelf.js' });
+const PS = potionsCtx.window.POTIONS_SHELF;
+
+test('potions: number words (0..120) in CA (Mallorca normative), ES and EN are complete and well-spelled', () => {
+  assert.equal(PS.numberWords(0, 'ca'), 'zero');
+  assert.equal(PS.numberWords(17, 'ca'), 'desset');
+  assert.equal(PS.numberWords(18, 'ca'), 'devuit');
+  assert.equal(PS.numberWords(19, 'ca'), 'denou');
+  assert.equal(PS.numberWords(21, 'ca'), 'vint-i-u');
+  assert.equal(PS.numberWords(28, 'ca'), 'vint-i-vuit');
+  assert.equal(PS.numberWords(47, 'ca'), 'quaranta-set');
+  assert.equal(PS.numberWords(59, 'ca'), 'cinquanta-nou');
+  assert.equal(PS.numberWords(80, 'ca'), 'vuitanta');
+  assert.equal(PS.numberWords(100, 'ca'), 'cent');
+  assert.equal(PS.numberWords(101, 'ca'), 'cent u');
+  assert.equal(PS.numberWords(110, 'ca'), 'cent deu');
+  assert.equal(PS.numberWords(117, 'ca'), 'cent desset');
+  assert.equal(PS.numberWords(118, 'ca'), 'cent devuit');
+  assert.equal(PS.numberWords(119, 'ca'), 'cent denou');
+
+  assert.equal(PS.numberWords(16, 'es'), 'dieciséis');
+  assert.equal(PS.numberWords(22, 'es'), 'veintidós');
+  assert.equal(PS.numberWords(26, 'es'), 'veintiséis');
+  assert.equal(PS.numberWords(47, 'es'), 'cuarenta y siete');
+  assert.equal(PS.numberWords(100, 'es'), 'cien');
+  assert.equal(PS.numberWords(101, 'es'), 'ciento uno');
+
+  assert.equal(PS.numberWords(40, 'en'), 'forty');
+  assert.equal(PS.numberWords(47, 'en'), 'forty-seven');
+  assert.equal(PS.numberWords(100, 'en'), 'one hundred');
+  assert.equal(PS.numberWords(101, 'en'), 'one hundred one');
+
+  for (let n = 0; n <= 120; n++) {
+    for (const l of LANGS) {
+      const w = PS.numberWords(n, l);
+      assert.ok(str(w) && !/undefined|NaN/.test(w), `numberWords(${n}, ${l}) = "${w}"`);
+    }
+    assert.ok(!/[¡¿]/.test(PS.numberWords(n, 'ca')), `Catalan word ${n} has ¡/¿`);
+  }
+});
+
+test('potions level 7 (El prestatge): 1,500 rounds — no duplicates, never pre-sorted, both directions, expressions, words & near-100 finale', () => {
+  const dirsSeen = new Set(), kindsSeen = new Set(), trapsSeen = new Set();
+  for (let r = 0; r < 1500; r++) {
+    const round = PS.makeOrderRound();
+    assert.equal(round.length, PS.SHELF_ROUND, 'round length');
+    assert.equal(round[0].dir, 'asc', 'first shelf starts smallest-to-largest');
+    assert.ok(round.some((s) => s.dir === 'desc'), 'every round practises largest-to-smallest too');
+
+    for (let i = 0; i < round.length; i++) {
+      const s = round[i];
+      dirsSeen.add(s.dir);
+      trapsSeen.add(s.trap);
+      assert.equal(s.items.length, 4, `shelf ${i}: 4 bottles`);
+      const vals = s.items.map((x) => x.value);
+      assert.equal(new Set(vals).size, 4, `shelf ${i}: strictly distinct values (${vals.join(',')})`);
+      assert.ok(vals.every((v) => Number.isInteger(v) && v >= 1 && v <= 150), `shelf ${i}: sane bounds (${vals.join(',')})`);
+      assert.equal(PS.checkOrder(vals, s.dir), false, `shelf ${i}: never dealt already sorted`);
+      assert.equal(PS.checkOrder(s.sortedValues, s.dir), true, `shelf ${i}: sortedValues passes checkOrder`);
+      for (const it of s.items) {
+        kindsSeen.add(it.kind);
+        if (it.kind === 'expr') {
+          const calc = it.op === '+' ? it.a + it.b : it.a - it.b;
+          assert.equal(calc, it.value, `expr ${it.a}${it.op}${it.b} !== ${it.value}`);
+        } else if (it.kind === 'double') {
+          assert.equal(it.n * 2, it.value, `double ${it.n} !== ${it.value}`);
+        }
+        for (const l of LANGS) {
+          const fmt = PS.formatBottleLabel(it, l);
+          assert.ok(str(fmt.text) && str(fmt.html), `label ${it.kind}/${it.value} in ${l}`);
+        }
+      }
+      if (i === round.length - 1) {
+        assert.ok(Math.min(...vals) < 100 && Math.max(...vals) > 100, `finale crosses 100: ${vals.join(',')}`);
+      }
+    }
+  }
+  assert.deepEqual([...dirsSeen].sort(), ['asc', 'desc']);
+  for (const k of ['num', 'expr', 'double', 'word']) assert.ok(kindsSeen.has(k), `level 7 includes ${k} bottles`);
+  for (const tr of ['reversed', 'acrossTen', 'mental', 'words', 'hundred']) assert.ok(trapsSeen.has(tr), `level 7 includes ${tr} trap`);
+});
+
+test('potions level 8 (La sèrie trencada): 1,500 rounds — unique answer verified, all steps 2/3/4/5/10, forwards & backwards, crossing 100', () => {
+  const stepsSeen = new Set(), dirsSeen = new Set();
+  for (let r = 0; r < 1500; r++) {
+    const round = PS.makeSeriesRound();
+    assert.equal(round.length, PS.SHELF_ROUND, 'round length');
+    assert.ok(round.some((s) => s.dir === 1) && round.some((s) => s.dir === -1), 'every round has forwards & backwards');
+
+    for (let i = 0; i < round.length; i++) {
+      const p = round[i];
+      stepsSeen.add(p.step);
+      dirsSeen.add(p.dir);
+      const v = PS.verifySeriesUnique(p);
+      assert.equal(v.ok, true, `shelf ${i}: ${v.reason} (${p.seq.join(',')} gaps ${p.gaps.join(',')} rack ${p.rack.join(',')})`);
+      assert.equal(v.solutions, 1, `shelf ${i}: unique solution`);
+      const [g1, g2] = p.gaps;
+      assert.equal(PS.checkSeries(p, { [g1]: p.seq[g1], [g2]: p.seq[g2] }), true);
+      assert.equal(PS.checkSeries(p, { [g1]: p.seq[g2], [g2]: p.seq[g1] }), false);
+      if (i === round.length - 1) {
+        assert.ok(Math.min(...p.seq) < 100 && Math.max(...p.seq) > 100, `finale crosses 100: ${p.seq.join(',')}`);
+      }
+    }
+  }
+  assert.deepEqual([...stepsSeen].sort((a, b) => a - b), [2, 3, 4, 5, 10]);
+  assert.deepEqual([...dirsSeen].sort((a, b) => a - b), [-1, 1]);
+});
+
+test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden tricks), >=8 lines per shelf level, rewards total 38', () => {
+  const src = readFileSync(join(root, 'games/potions/potions.js'), 'utf8');
+  assert.ok(!src.includes('Sóc'), 'old spelling "Sóc" removed from games/potions/potions.js');
+  assert.ok(src.includes('Soc la Xiruca'), 'updated spelling "Soc" present');
+  const creaturesBlock = src.match(/const CREATURES = \[([\s\S]*?)\];/)?.[1] || '';
+  const emojis = [...creaturesBlock.matchAll(/\{\s*e:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(emojis.length, 38, `expected 38 creatures, got ${emojis.length}`);
+  assert.equal(new Set(emojis).size, 38, 'all 38 creature emojis are unique');
+  const tricks = [...creaturesBlock.matchAll(/trick:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(tricks.length, 8, '8 new creatures have magical garden tricks');
+  assert.equal(new Set(tricks).size, 8, 'all 8 garden tricks are unique');
+  const l7Lines = (src.match(/l7Start:\s*\[([\s\S]*?)\],/)?.[1] || '').match(/\bca:\s*['"]/g) || [];
+  const l8Lines = (src.match(/l8Start:\s*\[([\s\S]*?)\],/)?.[1] || '').match(/\bca:\s*['"]/g) || [];
+  assert.ok(l7Lines.length >= 8, `l7Start has ${l7Lines.length} lines (need >=8)`);
+  assert.ok(l8Lines.length >= 8, `l8Start has ${l8Lines.length} lines (need >=8)`);
+  const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
+  assert.match(rewardsSrc, /potions\(\)\s*\{[\s\S]*?total:\s*38\b/, 'shared/rewards.js potions total is 38');
+});
+
+test('radio: three independent reels, one changed picture, a detective pattern with two real examples', () => {
+  const box = vm.createContext({ window: { Mellis: { pick } } });
+  vm.runInContext(readFileSync(join(root, 'games/radio/premiere-data.js'), 'utf8'), box);
+  const { reels, patterns, roll, detective, posterTitle, demos, reactions } = box.window.RADIO_PROMPTS;
+  box.document = { getElementById: () => null };
+  vm.runInContext(readFileSync(join(root, 'games/radio/theatre.js'), 'utf8'), box);
+  const { envelope, directions, backdrop } = box.window.RadioTheatre;
+  const levels = envelope({ getChannelData: () => [0, 0, 0.1, -0.1, 0.7, -0.7] }, 0.12);
+  assert.ok(levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1]);
+  for (const x of reels[1]) assert.ok(!backdrop(x.sound).includes('undefined'));
+  for (const x of reels[2]) assert.ok(directions[x.e]);
+  assert.equal(reactions.length, reels[2].length);
+  assert.equal(posterTitle([14, 13, 13]).ca, 'La padrina, la plaça i les graneres voladores');
+  assert.equal(posterTitle([2, 5, 8]).ca, "El pop, l'illa i l'onada gegant");
+  assert.equal(reels.length, 3);
+  for (const lang of LANGS) {
+    const titles = new Set();
+    for (const a of reels[0].keys()) for (const b of reels[1].keys()) for (const c of reels[2].keys()) {
+      titles.add(posterTitle([a, b, c])[lang]);
+    }
+    assert.equal(titles.size, reels[0].length * reels[1].length * reels[2].length);
+    assert.ok(demos.every(s => s[lang].split(' ').length === 3 && s[lang].endsWith('.')));
+    for (const reel of reels) {
+      assert.ok(reel.length >= 12);
+      assert.equal(new Set(reel.map(c => c.e)).size, reel.length);
+      for (const card of reel) {
+        assert.ok(str(card.name[lang]) && card.name[lang].split(' ').length <= 2);
+        assert.ok(str(card.sound));
+      }
+    }
+    assert.ok(patterns[lang].length >= (lang === 'en' ? 4 : 6));
+    for (const [part, a, b] of patterns[lang]) {
+      assert.ok(str(part) && a !== b && a.includes(part) && b.includes(part));
+    }
+    for (let i = 0; i < 300; i++) {
+      const before = roll(), after = roll(before, i % 3);
+      before.forEach((v, j) => assert.equal(after[j] !== v, j === i % 3));
+      assert.ok(patterns[lang].includes(detective(after, lang)));
+    }
+  }
 });
 
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
