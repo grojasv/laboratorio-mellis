@@ -229,6 +229,17 @@ test('press: no wrong choice makes a real word that a silly page could defend (a
     for (const s of all.filter((x) => x !== PC.plain(src.text))) for (const w of traps[l]) assert.ok(!` ${s.toLowerCase().replace(/[¡¿.!?]/g, '')} `.includes(` ${w} `), `${b.id} ${l}: "${s}" has "${w}"`);
   }
 });
+test('press: the tiles never lie in the tray in an order that is right, so tapping them left to right does not pay', () => {
+  for (const b of PRESS) for (const lang of ['ca', 'es', 'en']) for (const src of PC.pagesOf(b, lang).flat().filter((x) => x.kinds.includes('b'))) {
+    const tiles = PC.tilesOf(src.tiles), fixed = PC.fixedOf(src.tiles), ways = PC.permutations(tiles).filter((p) => !fixed || p[0] === tiles[0]);
+    assert.ok(ways.some((p) => ![tiles.join(' '), ...src.also].includes(p.join(' '))), `${b.id} (${lang}): every order is right`);
+    for (let n = 0; n < 60; n++) {
+      const l = PC.makeLine(src, 'b');
+      l.ans = [...l.ans, ...l.order];
+      assert.ok(!PC.isRight(l), `${b.id} (${lang}): "${PC.printed(l)}"`);
+    }
+  }
+});
 test('press: a page mixes its tasks: all three kinds the first time, at least two every other time', () => {
   for (const b of PRESS) for (const l of LANGS) for (const times of [0, 1, 2, 3, 4, 5]) {
     const kinds = new Set(PC.job(b, l, times).lines.map((x) => x.kind)).size;

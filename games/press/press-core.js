@@ -40,9 +40,10 @@
     if (kind === 'c') { const c = cellsOf(text); return { ...l, cells: c.cells, right: c.starts, ans: new Set([0]) }; }
     if (kind === 'b') {
       const tiles = tilesOf(src.tiles), fixed = fixedOf(src.tiles), rest = tiles.map((_, i) => i).slice(fixed);
+      const accepted = [tiles.join(' '), ...src.also], first = tiles.slice(0, fixed);
       let order = shuffle(rest.slice());
-      while (order.every((t, i) => t === rest[i])) order = shuffle(order); // never already in order
-      return { ...l, tiles, fixed, order, accepted: [tiles.join(' '), ...src.also], ans: tiles.slice(0, fixed).map((_, i) => i) };
+      while (accepted.includes([...first, ...order.map((i) => tiles[i])].join(' '))) order = shuffle(order); // never already right
+      return { ...l, tiles, fixed, order, accepted, ans: tiles.slice(0, fixed).map((_, i) => i) };
     }
     const parts = gapParts(src.text), gaps = parts.filter((p) => p.right != null);
     gaps.forEach((g) => { g.show = shuffle(g.opts.slice()); });
