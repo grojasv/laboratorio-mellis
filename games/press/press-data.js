@@ -9,7 +9,8 @@
 // Catalan, the language of the school and of the house, comes first: each book has two Catalan pages that take turns (a list of
 // pages instead of a page; any language can have more).
 //   text   the right line, with its gaps as [right/wrong/wrong]: 'Es ba[ny/ni]a.' A wrong choice must never make a line that is
-//          also right. A c line has no word that may be written both together and apart (tictac, ice cream, hair dryer).
+//          also right,
+//          nor a real word that could fit in a silly page (balla/bala, l'olla/l'ola, room/rum). A c line has no word that may be written both together and apart (tictac, ice cream, hair dryer).
 //   tiles  for b: 'a|b|c' in the right order, lower-case; a * in front of the first one means it is already in its place. The
 //          capital letter and the final mark are put on by the press, whatever word comes first.
 //   also   every other order of the tiles that a teacher would not call wrong (the tiles joined with spaces).
@@ -26,16 +27,16 @@
           line('cg', 'El ca té [g/gu]ana.'),
           line('gc', 'Es me[nj/ny]a la sa[b/v]ata.'),
           line('bc', 'La panxa li fa toc-toc.', '*la|panxa|li|fa|toc-toc'),
-          line('cg', 'Ara ba[ll/l]a [pel/per el] carrer.'),
+          line('cg', 'Ara ba[ll/y]a [pel/per el] carrer.'),
         ], [
           line('cg', 'El ca [v/b]ol [b/v]erenar.'),
           line('gc', '[Qu/C]ina sabata tan [b/v]ona!'),
-          line('cg', 'Li ba[ll/l]a dins la pan[x/tx]a.'),
+          line('cg', 'Li ba[ll/y]a dins la pan[x/tx]a.'),
           line('bg', 'Fa festa am[b/p] tot el ca[rr/r]er!', '*fa|festa|amb|tot el carrer', ['fa amb tot el carrer festa']),
         ],
       ],
       es: [
-        line('gc', 'El pe[rr/r]o tiene ha[mb/nb]re.'),
+        line('gc', 'El perro t[ie/ei]ne ha[mb/nb]re.'),
         line('cg', 'Se [c/qu]ome un [z/c]apato.'),
         line('bc', 'La tripa le hace ruidos.', '*la|tripa|le|hace|ruidos'),
         line('cg', '¡A[ho/o]ra baila en la ca[ll/y]e!'),
@@ -58,7 +59,7 @@
           line('cg', 'La vaca va [b/v]ruta.'),
           line('gc', 'Es ba[ny/ni]a amb sa[b/v]ó.'),
           line('bg', "L'escuma a[rr/r]iba fins [al/a el] sostre.", "*l'escuma|arriba|fins|al|sostre", ["l'escuma fins al sostre arriba"]),
-          line('cg', 'Vola dins una bo[mb/nb]o[ll/l]a.'),
+          line('cg', '[V/B]ola dins una bo[mb/nb]olla.'),
         ],
       ],
       es: [
@@ -70,7 +71,7 @@
       en: [
         line('cg', 'The c[ow/ou] sme[ll/l]s bad.'),
         line('gc', '[Sh/Ch]e has a hot ba[th/f].'),
-        line('bg', 'The f[oa/ow]m fills the whole r[oo/u]m.', '*the foam|fills|the|whole|room'),
+        line('bg', 'The f[oa/ow]m fills the whole r[oo/ou]m.', '*the foam|fills|the|whole|room'),
         line('cg', '[Sh/S]e flies in a bu[bb/b]le.'),
       ],
     } },
@@ -89,7 +90,7 @@
         ],
       ],
       es: [
-        line('cg', 'El fantasma tiene ba[rr/r]o.'),
+        line('cg', 'El fantasma tiene [b/v]arro.'),
         line('bg', 'Se mete en la la[v/b]adora.', '*se|mete|en|la|lavadora'),
         line('gc', '[G/J]ira con un calcetín [r/rr]ojo.'),
         line('cg', '¡A[ho/o]ra es de color [r/rr]osa!'),
@@ -112,7 +113,7 @@
           line('bg', '[Qu/C]ina calor que fa a[v/b]ui!', '*quina|calor|que|fa|avui', ['quina calor que avui fa', 'quina calor avui que fa']),
           line('cg', 'Viu tan[c/qu]at dins la ne[v/b]era.'),
           line('gc', 'No de[ix/x]a cap [g/j]elat.'),
-          line('cg', 'Tots els pin[gü/gu/g]ins ba[ll/l]en!'),
+          line('cg', 'Tots els pin[gü/gu/g]ins ba[ll/y]en!'),
         ],
       ],
       es: [
@@ -180,7 +181,7 @@
       en: [
         line('bc', 'The dragon has a cold.', '*the|dragon|has|a|cold'),
         line('cg', 'It sn[ee/ea]zes a big fire.'),
-        line('gc', 'It t[oa/ow]sts all the br[ea/e]d.'),
+        line('gc', 'It t[oa/ow]sts all [th/d]e bread.'),
         line('cg', '[Wh/W]at [an/a] easy breakfast!'),
       ],
     } },
@@ -192,7 +193,7 @@
           line('cb', 'La sopa fa tic-tac.', '*la|sopa|fa|tic-tac'),
           line('gc', 'Ring! [És/Es] [ho/o]ra de dinar.'),
         ], [
-          line('cg', "El ro[b/v]ot remena l'o[ll/l]a."),
+          line('cg', "El ro[b/v]ot remena l'o[ll/y]a."),
           line('bg', 'Li cau el re[ll/l]o[tg/tj]e a dins.', '*li|cau|el|rellotge|a dins', ['li cau a dins el rellotge']),
           line('cb', 'La sopa fa molt de renou!', '*la sopa|fa|molt|de|renou', ['la sopa molt de renou fa']),
           line('gc', 'A taula, que ja [és/es] [ho/o]ra!'),

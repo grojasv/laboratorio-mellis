@@ -221,6 +221,14 @@ test('press: every line can be worked in each of its ways: letters that fit, fiv
     }
   }
 });
+test('press: no wrong choice makes a real word that a silly page could defend (a goat bleats: bala; the wave: ola; the drink: rum)', () => {
+  const traps = { ca: ['bala', 'balen', 'bales', "l'ola", 'bombola', 'baca'], es: ['pero', 'baro', 'caro', 'coro', 'hola'], en: ['rum', 'bred', 'their', 'flower', 'sale'] };
+  for (const b of PRESS) for (const l of LANGS) for (const src of PC.pagesOf(b, l).flat()) {
+    const parts = PC.gapParts(src.text);
+    const all = parts.reduce((out, p) => out.flatMap((s) => (p.right == null ? [s + p] : p.opts.map((o) => s + o))), ['']);
+    for (const s of all.filter((x) => x !== PC.plain(src.text))) for (const w of traps[l]) assert.ok(!` ${s.toLowerCase().replace(/[¡¿.!?]/g, '')} `.includes(` ${w} `), `${b.id} ${l}: "${s}" has "${w}"`);
+  }
+});
 test('press: a page mixes its tasks: all three kinds the first time, at least two every other time', () => {
   for (const b of PRESS) for (const l of LANGS) for (const times of [0, 1, 2, 3, 4, 5]) {
     const kinds = new Set(PC.job(b, l, times).lines.map((x) => x.kind)).size;
