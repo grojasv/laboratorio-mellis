@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="../../shared/game.css">
   <link rel="stylesheet" href="radio.css">
   <link rel="stylesheet" href="premiere.css">
+  <link rel="stylesheet" href="theatre.css">
 </head>
 <body class="studio">
   <header class="topbar">
@@ -33,6 +34,7 @@
   <!-- Pick a story + our saved shows -->
   <main id="home" class="screen">
     <div class="home-head"><div id="mascots" class="r-mascots" data-host></div><p class="ask" id="pick"></p></div>
+    <button id="resume" hidden></button>
     <button id="premiere-door"></button>
     <section id="newsstand" hidden></section>
     <h2 class="mine-title" id="plays"></h2>
@@ -50,6 +52,7 @@
 
   <!-- Who's reading? -->
   <main id="who" class="screen" hidden>
+    <div id="authors-host" data-host hidden></div>
     <p class="story-chip" id="who-story"></p>
     <p class="ask" id="who-ask"></p>
     <div class="members" id="members"></div>
@@ -72,9 +75,11 @@
   <main id="read" class="screen" hidden>
     <div class="progress"><div class="bar" id="bar"></div><span id="l-count"></span></div>
     <div class="l-card" id="l-card">
+      <div id="studio-host" data-host="quiet" hidden></div>
       <div class="l-head"><span class="l-char" id="l-char"></span><span class="l-name" id="l-name"></span><span class="l-done" id="l-done" hidden>✅</span></div>
       <p class="l-who" id="l-who"></p>
       <p class="l-text" id="l-text"></p>
+      <p id="l-prompt" hidden></p>
     </div>
     <p class="l-tip" id="l-tip"></p>
     <div class="l-nav">
@@ -90,7 +95,11 @@
       <p class="on-air" id="on-air"></p>
       <p class="show-title" id="show-title"></p>
       <div id="scene" hidden></div>
-      <button class="go-btn" id="cue" hidden></button>
+      <div id="live-line" hidden></div>
+      <div id="live-nav" hidden>
+        <button class="go-btn back" id="cue-back">⬅️</button>
+        <button class="go-btn" id="cue"></button>
+      </div>
       <div class="stage" id="stage">
         <span class="stage-char" id="stage-char">📻</span>
         <span class="stage-name" id="stage-name"></span>
@@ -126,6 +135,7 @@
   <script src="../../shared/app.js"></script>
   <script src="radio-stories.js"></script>
   <script src="premiere-data.js"></script>
+  <script src="theatre.js"></script>
   <script src="premiere.js"></script>
   <script src="radio.js"></script>
 </body>

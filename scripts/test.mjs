@@ -177,9 +177,25 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
 test('radio: three independent reels, one changed picture, a detective pattern with two real examples', () => {
   const box = vm.createContext({ window: { Mellis: { pick } } });
   vm.runInContext(readFileSync(join(root, 'games/radio/premiere-data.js'), 'utf8'), box);
-  const { reels, patterns, roll, detective } = box.window.RADIO_PROMPTS;
+  const { reels, patterns, roll, detective, posterTitle, demos, reactions } = box.window.RADIO_PROMPTS;
+  box.document = { getElementById: () => null };
+  vm.runInContext(readFileSync(join(root, 'games/radio/theatre.js'), 'utf8'), box);
+  const { envelope, directions, backdrop } = box.window.RadioTheatre;
+  const levels = envelope({ getChannelData: () => [0, 0, 0.1, -0.1, 0.7, -0.7] }, 0.12);
+  assert.ok(levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1]);
+  for (const x of reels[1]) assert.ok(!backdrop(x.sound).includes('undefined'));
+  for (const x of reels[2]) assert.ok(directions[x.e]);
+  assert.equal(reactions.length, reels[2].length);
+  assert.equal(posterTitle([14, 13, 13]).ca, 'La padrina, la plaça i les graneres voladores');
+  assert.equal(posterTitle([2, 5, 8]).ca, "El pop, l'illa i l'onada gegant");
   assert.equal(reels.length, 3);
   for (const lang of LANGS) {
+    const titles = new Set();
+    for (const a of reels[0].keys()) for (const b of reels[1].keys()) for (const c of reels[2].keys()) {
+      titles.add(posterTitle([a, b, c])[lang]);
+    }
+    assert.equal(titles.size, reels[0].length * reels[1].length * reels[2].length);
+    assert.ok(demos.every(s => s[lang].split(' ').length === 3 && s[lang].endsWith('.')));
     for (const reel of reels) {
       assert.ok(reel.length >= 12);
       assert.equal(new Set(reel.map(c => c.e)).size, reel.length);

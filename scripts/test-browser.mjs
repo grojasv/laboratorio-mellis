@@ -713,6 +713,19 @@ await test('radio: a cover and its takes count together towards the 20 MB backup
   assert.deepEqual(radio.map(s => s.id), ['s1'], 'skip the whole oversize show, still include the smaller play');
 });
 
+async function resumeRadio(page, selector) {
+  const snapshot = () => page.evaluate(() => Mellis.store.get('mellis.radio.draft', null));
+  const before = await snapshot();
+  const deck = () => page.evaluate(() => RADIO_PROMPTS.reels.map(d => d.map(c => c.e)));
+  const pictures = await deck();
+  assert.ok(before);
+  await page.reload();
+  await page.locator('#resume').tap();
+  await page.locator(selector).waitFor();
+  assert.deepEqual(await deck(), pictures, 'the spinning animation must leave saved picture indices stable');
+  assert.deepEqual(await snapshot(), before, 'resume at the same step, with the same pictures and progress');
+}
+
 async function paperStory(page, pair) {
   await page.goto(`${URL_}games/radio/index.html`);
   await page.locator('#premiere-door').tap();
@@ -722,37 +735,80 @@ async function paperStory(page, pair) {
     await page.locator('.member').nth(2).tap();
     assert.equal(await page.locator('.member.on').count(), 2);
   }
+  if (pair) await resumeRadio(page, '.member.on >> nth=1');
   await page.locator('#who-next').tap();
+  if (pair) await resumeRadio(page, '#lever');
+  if (pair) {
+    const lever = await page.locator('#lever i').boundingBox();
+    await page.mouse.move(lever.x + 10, lever.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(lever.x + 10, lever.y + 50, { steps: 4 });
+    await page.mouse.up();
+  } else await page.locator('#lever').tap();
   await page.locator('button.reel').first().waitFor();
+  if (pair) await resumeRadio(page, 'button.reel >> nth=0');
   const first = await page.evaluate(() => __radio().premiere.draft.reels);
   await page.locator('button.reel').nth(1).tap();
   await page.locator('#keep:enabled').waitFor();
   const second = await page.evaluate(() => __radio().premiere.draft.reels);
   assert.deepEqual(second.map((n, i) => n !== first[i]), [false, true, false]);
   assert.equal(await page.locator('button.reel').count(), 0, 'only one swap');
+  if (pair) await resumeRadio(page, '#keep');
   await page.locator('#keep').tap();
+  if (pair) await resumeRadio(page, '#told');
   await page.locator(pair ? '#told' : '#skip').tap();
   if (!pair) assert.equal(await page.evaluate(() => window.awake), true);
+  if (pair) {
+    await resumeRadio(page, '#written');
+    await page.locator('#p-back').tap();
+    await page.locator('#p-back').tap();
+    assert.equal(await page.locator('button.reel').count(), 0, 'going back never grants another swap');
+    await page.locator('#keep').tap();
+    await page.locator('#skip').tap();
+  }
   await onScreen(page, '#written', 'paper mission');
   assert.equal(await page.locator('.line').count(), 3);
   assert.equal(await page.evaluate(() => __radio().premiere.pattern), null);
   await page.locator('#written').tap();
   for (let i = 0; i < 4; i++) {
+    if (!i) {
+      await page.locator('#p-back').tap();
+      await page.locator('#written').tap();
+    }
+    assert.ok(await page.locator('#fine').isHidden());
+    await page.locator('[data-tick="0"]').tap();
+    if (pair) {
+      await resumeRadio(page, '[data-tick="0"][aria-pressed=true]');
+      await page.locator('#peek').tap();
+      if (i === 2) await resumeRadio(page, '#written');
+      await page.locator('#written').tap();
+    }
+    await page.locator('[data-tick="2"]').tap();
+    assert.ok(await page.locator('#fine').isHidden());
+    await page.locator('[data-tick="1"]').tap();
     await page.locator('#fine').waitFor();
     assert.equal(await page.locator('.demo').getAttribute('data-demo'), String(i));
     if (i === 3) {
+      await page.locator('[data-tick="1"]').tap();
+      assert.ok(await page.locator('#fine').isHidden());
+      await page.locator('[data-tick="1"]').tap();
       await page.locator('.langs [data-lang=en]').tap();
       assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'en');
       assert.equal(await page.locator('.demo mark').count(), 2);
+      await page.locator('.langs [data-lang=ca]').tap();
+      assert.equal(await page.evaluate(() => __radio().premiere.pattern.lang), 'ca');
     }
     await onScreen(page, '#fine, #fixed', 'both choices on the check card');
     await page.locator(i % 2 ? '#fine' : '#fixed').tap();
     await page.locator('.praise').waitFor();
   }
+  if (pair) await resumeRadio(page, '#ready');
   await page.locator(pair ? '#ready' : '#skip').tap();
 }
 
 await test('radio: a live premiere without microphone access, solo, with wake lock and a replay', { width: 360, height: 640, text: 130, dark: true }, async page => {
+  await page.addInitScript(audioProbe);
+  await page.addInitScript(soundOn);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => {
       window.awake = true;
@@ -762,11 +818,24 @@ await test('radio: a live premiere without microphone access, solo, with wake lo
   });
   await paperStory(page, false);
   assert.equal(await page.evaluate(() => window.awake), false);
+  await page.locator('#p-back').tap();
+  await page.locator('#skip').tap();
   await page.locator('#air').tap();
   await page.locator('#cue').waitFor();
+  assert.ok(await page.evaluate(() => window.__said.some(([s]) => s === Mellis.spoken(__radio().story.title.ca))), 'the twins announce the poster title');
   for (let i = 0; i < 3; i++) {
     assert.equal(await page.evaluate(() => __radio().beat), i);
     await onScreen(page, '#cue', 'live cue');
+    const selectors = ['.actor', '.location', '.crowd aside'];
+    if (i) selectors.push(i === 1 ? '.event i' : '.sparkles i');
+    for (const selector of selectors) {
+      assert.ok((await page.locator('#scene ' + selector).first().boundingBox()).width > 5, selector);
+    }
+    if (i === 1) {
+      await page.locator('#cue-back').tap();
+      assert.equal(await page.evaluate(() => __radio().beat), 0);
+      await page.locator('#cue').tap();
+    }
     await page.locator('#cue').tap();
   }
   await page.locator('#again').waitFor();
@@ -777,7 +846,7 @@ await test('radio: a live premiere without microphone access, solo, with wake lo
   assert.equal(await page.evaluate(() => __radio().live), true);
 });
 
-await test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'es-ES' }, async page => {
+await test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'ca-ES' }, async page => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     // Real MediaRecorder, an oscillator instead of a physical microphone.
@@ -791,7 +860,9 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
   await paperStory(page, true);
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(i => !document.getElementById('read').hidden && __radio().idx === i, i);
-    await onScreen(page, '#mic', 'recording');
+    await resumeRadio(page, '#mic');
+    assert.equal(await page.evaluate(() => __radio().takes.length), i);
+    await onScreen(page, '#l-prompt, #mic', 'recording');
     const r = await page.locator('#mic').boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await page.mouse.down();
@@ -799,6 +870,9 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
     await page.mouse.up();
   }
   await page.locator('#air').waitFor();
+  await resumeRadio(page, '#air');
+  await page.locator('#p-back').tap();
+  await page.locator('#l-next').tap();
   const sheet = await page.evaluate(() => {
     const c = document.createElement('canvas');
     c.width = 1600; c.height = 2400;
@@ -807,10 +881,13 @@ await test('radio: record a pair, share WAV and replay from a restored photo cov
   });
   await page.locator('#page-file').setInputFiles({ name: 'paper.png', mimeType: 'image/png', buffer: Buffer.from(sheet, 'base64') });
   await page.locator('.book img').evaluate(img => img.decode());
+  await resumeRadio(page, '.book img');
+  await page.locator('.book img').evaluate(img => img.decode());
   assert.deepEqual(await page.locator('.book img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 1800]);
   await page.locator('#air').tap();
   await page.locator('#pause').waitFor();
-  assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0) && __radio().wavBlob.size > 10000));
+  assert.equal(await page.evaluate(() => Mellis.store.get('mellis.radio.draft', null)), null);
+  assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0 && t.levels.some(v => v > 0)) && __radio().wavBlob.size > 10000));
   await page.locator('#stop').tap();
   await page.locator('.credit-art button').tap();
   await page.locator('#page-zoom').tap();

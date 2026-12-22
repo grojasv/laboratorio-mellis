@@ -45,17 +45,17 @@
   const words = (t) => t.split(/\s+/).filter(Boolean).length;
 
   // ---------- Saved shows (IndexedDB: audio is too big for localStorage) ----------
-  function db() {
+  function db(name = 'mellis-radio') {
     return new Promise((res, rej) => {
       if (!window.indexedDB) { rej(new Error('no idb')); return; }
-      const r = indexedDB.open('mellis-radio', 1);
+      const r = indexedDB.open(name, 1);
       r.onupgradeneeded = () => r.result.createObjectStore('shows', { keyPath: 'id' });
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
   }
-  async function idb(mode, fn) {
-    const d = await db();
+  async function idb(mode, fn, name) {
+    const d = await db(name);
     return new Promise((res, rej) => {
       const tx = d.transaction('shows', mode);
       const out = fn(tx.objectStore('shows'));
@@ -106,25 +106,37 @@
       return s ? `<button class="saved" data-id="${esc(sh.id)}"><span class="s-emoji small">${s.emoji}</span><span><b>${M.t(s.title)}</b><small>${new Date(sh.date).toLocaleDateString()} · ${who}</small></span><span class="play">▶️</span></button>` : '';
     }).join('') : `<p class="empty">${M.t(TEXT.empty)}</p>`;
   }
-  const P = window.RadioPremiere({ $, esc, show, wait, replay: replaySaved,
-    async record(script) {
+  const P = window.RadioPremiere({ $, esc, show, wait, replay: replaySaved, clunk: () => sfxLive('clunk'),
+    media(value) {
+      // Unpublished audio stays off the show shelf and out of family exports.
+      return idb(value === undefined ? 'readonly' : 'readwrite', s => value === undefined
+        ? s.get('page') : value ? s.put(value) : s.clear(), 'mellis-radio-draft').catch(() => null);
+    },
+    prepare(script, clips, lang) {
+      writing = true;
       story = script;
+      readers = script.premiere.authors.map(m => m.id);
       parts = Object.fromEntries(story.cast.map((c, i) => [c.id, readers[i % readers.length]]));
-      idx = 0;
-      takes = [];
-      lastShowLang = M.lang;
+      takes = clips;
+      lastShowLang = lang || M.lang;
+    },
+    pickAuthors() { show('who'); renderWho(); },
+    async record(at) {
+      idx = at;
       if (await openMic()) { show('read'); renderLine(); }
-      else P.chooseCover(false);
+      else if (at === 2 && takes.length === 3) P.back(); // Permission changed while editing the cover.
+      else P.chooseCover(takes.length === 3, takes);
     },
-    async redo() {
-      if (await openMic()) { idx = 2; show('read'); renderLine(); }
-      else P.chooseCover(true);
+    broadcast(blob) {
+      cover = blob;
+      if (takes.length < 3) takes = [];
+      playShow(true);
     },
-    broadcast(blob) { cover = blob; playShow(true); },
   });
   let writing = false, cover = null;
   $('premiere-door').onclick = () => {
     M.sounds.pop();
+    P.reset();
     writing = true;
     readers = [];
     story = null;
@@ -163,15 +175,17 @@
   // ---------- Who's reading? (1 … cast size) ----------
   const maxReaders = () => writing ? 2 : story.cast.length;
   function renderWho() {
+    $('authors-host').hidden = !writing;
     $('who').classList.toggle('writing', writing);
     $('who-ask').textContent = M.t(writing ? P.who : TEXT.who);
     $('who-story').textContent = writing ? '✏️ ' + M.t(P.title) : `${story.emoji} ${M.t(story.title)}`;
     $('members').innerHTML = family().map((m) =>
       `<button class="member${readers.includes(m.id) ? ' on' : ''}" aria-pressed="${readers.includes(m.id)}" data-m="${esc(m.id)}"><span class="m-e">${esc(m.e)}</span><span>${esc(m.name)}</span></button>`).join('');
     $('who-max').textContent = writing ? M.t(L('Una o dues persones', 'Una o dos personas', 'One or two people')) : `👥 ${readers.length} / ${story.cast.length}`;
-    $('who-next').textContent = writing ? '🎲 ' + M.t(TEXT.spin) : '➡️';
+    $('who-next').textContent = writing ? '🎲 ' + M.t(TEXT.start) : '➡️';
     $('who-next').disabled = !readers.length;
   }
+  const authors = () => readers.map(id => family().find(m => m.id === id) || story?.premiere?.authors.find(m => m.id === id));
   $('members').addEventListener('click', (e) => {
     const b = e.target.closest('.member');
     if (!b) return;
@@ -179,6 +193,7 @@
     if (readers.includes(id)) readers = readers.filter((x) => x !== id);
     else if (readers.length < maxReaders()) readers.push(id);
     else { M.sounds.boing(); return; }
+    if (writing) P.selectAuthors(authors());
     M.sounds.pop();
     renderWho();
   });
@@ -186,7 +201,7 @@
     if (!readers.length) return;
     M.sounds.pop();
     if (writing) {
-      P.begin(readers.map(id => family().find(m => m.id === id)));
+      P.begin(authors());
       return;
     }
     assignParts();
@@ -284,7 +299,12 @@
     $('read').classList.toggle('writing', !!story.premiere);
     const line = story.lines[idx];
     const c = story.cast.find((x) => x.id === line.who);
-    const m = family().find((x) => x.id === parts[c.id]);
+    const m = (story.premiere?.authors || family()).find(x => x.id === parts[c.id]);
+    $('l-prompt').hidden = $('studio-host').hidden = !story.premiere;
+    if (story.premiere) {
+      $('l-prompt').textContent = M.t(P.questions[idx]);
+      P.saveLine(idx, takes);
+    }
     $('bar').style.width = `${(idx / story.lines.length) * 100}%`;
     $('l-count').textContent = `${idx + 1}/${story.lines.length}`;
     $('l-card').style.setProperty('--c', c.color);
@@ -292,10 +312,10 @@
     $('l-name').textContent = M.t(c.name);
     $('l-who').textContent = TEXT.yourTurn[M.lang](memberLabel(m));
     $('l-text').textContent = line.t[M.lang];
-    $('l-back').disabled = idx === 0;
+    $('l-back').disabled = !story.premiere && idx === 0;
     $('l-tip').textContent = holding ? '🔴 ' + M.t(TEXT.recording) : stream ? M.t(TEXT.hold) : M.t(TEXT.noMic);
     $('mic').hidden = !stream;
-    $('l-next').hidden = !!stream;
+    $('l-next').hidden = !!stream && !(story.premiere && takes[idx]);
     $('l-next').textContent = '➡️ ' + M.t(TEXT.next);
     $('l-done').hidden = !takes[idx];
     $('l-card').classList.remove('new'); void $('l-card').offsetWidth; $('l-card').classList.add('new');
@@ -338,7 +358,7 @@
     cancelAnimationFrame(raf);
     mic.classList.remove('rec');
     closeMic();
-    if (story.premiere) { takes = []; P.chooseCover(false); }
+    if (story.premiere) { takes = []; P.chooseCover(false, takes); }
     else renderLine();
   }
   const release = async () => {
@@ -370,13 +390,18 @@
   };
   mic.addEventListener('pointerup', release);
   mic.addEventListener('pointercancel', release);
-  $('l-next').addEventListener('click', () => { M.sounds.pop(); nextLine(); });
-  $('l-back').addEventListener('click', () => { if (!recorder && idx > 0) { M.sounds.pop(); idx--; renderLine(); } });
+  $('l-next').addEventListener('click', () => { if (recorder) return; M.sounds.pop(); nextLine(); });
+  $('l-back').addEventListener('click', () => {
+    if (recorder) return;
+    M.sounds.pop();
+    if (idx > 0) { idx--; renderLine(); }
+    else if (story.premiere) { closeMic(); P.back(); }
+  });
   function nextLine() {
     idx++;
     if (idx < story.lines.length) { renderLine(); return; }
     closeMic();
-    if (story.premiere) { P.chooseCover(true); return; }
+    if (story.premiere) { P.chooseCover(true, takes); return; }
     lastShowLang = M.lang;
     playShow(true);
   }
@@ -418,6 +443,7 @@
       tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, i === 3 ? 0.6 : 0.2, 'triangle', 0.3)),
       whoosh: () => noise(0, 0.6, 900, 0.8),
       ding: () => tone(1320, 0, 0.8, 'sine', 0.3),
+      clunk: () => { tone(175, 0, .18, 'triangle', .6, 58); noise(0, .085, 850, .5); },
       boing: () => tone(180, 0, 0.45, 'sine', 0.4, 520),
       magic: () => [880, 1175, 1568, 2093, 1568].forEach((f, i) => tone(f, i * 0.08, 0.25, 'sine', 0.18)),
       splash: () => noise(0, 0.7, 2500, 0.9),
@@ -472,6 +498,18 @@
   }
   // With no mic there is no script the phone can read. The performer advances
   // each cue herself, even on a replay. Only the opening count-in is timed.
+  async function announce(isLive) {
+    if (story.premiere) {
+      $('making').hidden = $('credits').hidden = true;
+      $('scene').hidden = false;
+      setBeat(-5);
+      if (!M.isMuted() && M.canSpeak(M.lang)) {
+        await new Promise(resolve => say(M.t(story.title), { onend: resolve }));
+      }
+    }
+    if (isLive) liveShow();
+    else playWav();
+  }
   async function liveShow() {
     live = true;
     $('making').hidden = $('stage').hidden = $('credits').hidden = $('show-end').hidden = true;
@@ -491,13 +529,19 @@
     if (beat === 3) {
       sfxLive('applause');
       sfxLive('outro');
-      setTimeout(endShow, 1800);
+      setTimeout(endShow, 3200);
     } else {
       sfxLive(story.lines[beat].sfx);
       if (liveOut) score(liveOut.context, liveOut.context.currentTime, 2, liveOut);
     }
   }
   $('cue').onclick = nextCue;
+  $('cue-back').onclick = () => {
+    if (beat > 0 && beat < 3) {
+      setBeat(beat - 1);
+      sfxLive(story.lines[beat].sfx);
+    }
+  };
   window.addEventListener('mellis-mute', () => {
     if (audioEl && story && story.premiere) audioEl.muted = M.isMuted();
     if (liveOut && M.isMuted()) { liveOut.disconnect(); liveOut = null; }
@@ -554,11 +598,14 @@
       const b = buffers[i];
       const c = story.cast.find((x) => x.id === line.who);
       const dur = b ? b.duration / fxOf(c).rate : 0;
-      timeline.push({ i, at: t, sfxAt: line.sfx ? t - (SFX_LEN[line.sfx] || 0.6) : null, dur });
+      // Measure just her trimmed voice before adding music or effects. One
+      // value per 40 ms of the final show, adjusted for character pitch.
+      const levels = story.premiere ? window.RadioTheatre.envelope(b, dur) : null;
+      timeline.push({ i, levels, at: t, sfxAt: line.sfx ? t - (SFX_LEN[line.sfx] || 0.6) : null, dur });
       t += dur + (b ? GAP : 0);
     });
     const outroAt = t + 0.3;
-    const total = outroAt + SFX_LEN.outro + 0.3;
+    const total = outroAt + SFX_LEN.outro + (story.premiere ? 1.5 : 0.3);
     const ctx = new OfflineAudioContext(1, Math.ceil(total * RATE), RATE);
     const master = ctx.createDynamicsCompressor();
     master.connect(ctx.destination);
@@ -619,7 +666,8 @@
     timeline = [];
     $('show').classList.toggle('writing', !!story.premiere);
     $('stage').hidden = !!story.premiere;
-    $('credits').hidden = $('scene').hidden = $('cue').hidden = true;
+    $('credits').hidden = $('scene').hidden = $('live-nav').hidden = true;
+    $('show-title').hidden = false;
     $('on-air').textContent = M.t(TEXT.onAir);
     $('show-title').textContent = `${story.emoji} ${M.t(story.title)}`;
     $('show-end').hidden = true;
@@ -628,9 +676,10 @@
     if (isNew && story.premiere) {
       savedOK = await saveShow({ id: 's' + Date.now(), date: new Date().toISOString(), storyId: story.id,
         lang: lastShowLang, readers, parts, takes, premiere: story.premiere, cover });
+      if (savedOK) P.finish();
     }
     if (!recorded) {
-      if (story.premiere) liveShow();
+      if (story.premiere) announce(true);
       else speakShow();
       return;
     }
@@ -639,10 +688,10 @@
     $('make-bar').style.width = '0%';
     try {
       const buffers = await decodeAll();
-      if (story.premiere && buffers.some(b => !b)) { liveShow(); return; }
+      if (story.premiere && buffers.some(b => !b)) { announce(true); return; }
       wavBlob = wav(await render(buffers));
     } catch (e) {
-      if (story.premiere) liveShow();
+      if (story.premiere) announce(true);
       else speakShow();
       return;
     }
@@ -650,7 +699,7 @@
     $('making').hidden = true;
     if (isNew && !story.premiere) saveShow({ id: 's' + Date.now(), date: new Date().toISOString(), storyId: story.id, lang: lastShowLang, readers, parts, takes });
     $('share').disabled = false;
-    playWav();
+    announce(false);
   }
   function playWav() {
     if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
@@ -660,12 +709,13 @@
     if (story.premiere) audioEl.muted = M.isMuted();
     $('stage').hidden = !!story.premiere;
     $('scene').hidden = !story.premiere;
+    $('scene').classList.remove('paused');
     $('credits').hidden = true;
     $('pause').textContent = '⏸️';
     audioEl.onended = endShow;
     audioEl.play().catch(() => { $('pause').textContent = '▶️'; });
     clearInterval(timer);
-    timer = setInterval(syncStage, 120);
+    timer = setInterval(syncStage, story.premiere ? 40 : 120);
     syncStage();
   }
   // show the character who is talking right now
@@ -675,6 +725,9 @@
     if (story.premiere) {
       const n = timeline.filter(ev => ev.sfxAt <= t).length - 1;
       const last = timeline[2];
+      const ev = timeline[n];
+      const level = ev && ev.levels[Math.floor((t - ev.at) * 25)];
+      $('scene').style.setProperty('--level', level || 0);
       setBeat(t < 3 * COUNT ? Math.floor(t / COUNT) - 4 : t > last.at + last.dur + 0.45 ? 3 : n);
       return;
     }
@@ -690,6 +743,7 @@
     $('stage-char').classList.toggle('talking', !!(cur && t < cur.at + cur.dur));
   }
   function endShow() {
+    $('show-title').hidden = false;
     clearInterval(timer);
     $('stage-char').classList.remove('talking');
     $('show-ctrl').hidden = true;
@@ -699,7 +753,7 @@
     M.confetti();
   }
   function endLabels() {
-    $('scene').hidden = $('cue').hidden = true;
+    $('scene').hidden = $('live-line').hidden = $('live-nav').hidden = true;
     $('share').hidden = live;
     $('end-text').textContent = savedOK ? M.t(TEXT.done) : M.t(L("No s’ha pogut desar.", 'No se ha podido guardar.', 'Could not save this show.'));
     $('share').textContent = '📤 ' + M.t(TEXT.share);
@@ -725,10 +779,11 @@
   }
   $('pause').addEventListener('click', () => {
     if (!audioEl) return;
+    $('scene').classList.toggle('paused', !audioEl.paused);
     if (audioEl.paused) { audioEl.play(); $('pause').textContent = '⏸️'; } else { audioEl.pause(); $('pause').textContent = '▶️'; }
   });
   $('stop').addEventListener('click', () => { if (audioEl) { audioEl.pause(); endShow(); } });
-  $('replay').addEventListener('click', () => { M.sounds.pop(); $('show-end').hidden = true; P.clean(); if (live) liveShow(); else playWav(); });
+  $('replay').addEventListener('click', () => { M.sounds.pop(); $('show-end').hidden = true; P.clean(); announce(live); });
 
   // no microphone: the phone reads every line with a different pitch per character
   const FX_PITCH = { normal: 1, squeak: 1.7, squeakHi: 2, squeakLo: 1.4, robot: 0.8, robotFast: 1.1, robotSqueak: 1.5 };

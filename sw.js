@@ -80,6 +80,8 @@ const PRECACHE = [
   './games/radio/premiere-data.js',
   './games/radio/premiere.js',
   './games/radio/premiere.css',
+  './games/radio/theatre.js',
+  './games/radio/theatre.css',
   './games/radio/radio.js',
   './games/passport/index.html',
   './games/passport/passport.css',
