@@ -355,8 +355,8 @@
   .chip { min-height: 54px; }
   .machine { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 0 8px; padding: 6px; }
   .beam { display: none; }
-  .pl.stuck { min-height: 60px; }
-  .pl.stuck .pl-pen { width: 48px; height: 48px; }
+  .pl.stuck { min-height: 48px; padding-top: 1px; padding-bottom: 1px; }
+  .pl.stuck .pl-pen { width: 46px; height: 46px; font-size: 1.5rem; }
   .panel.blocked { height: 100%; }
   .bed { padding: 3px; }
   .paper { padding: 2px 4px; gap: 1px; }
