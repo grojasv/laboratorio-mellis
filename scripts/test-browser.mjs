@@ -1491,6 +1491,49 @@ for (const [width, height, text, lang] of [[360, 640, 130, 'es'], [390, 844, 160
     }
   });
 }
+for (const [width, height, text, lang] of [[360, 640, 100, 'ca'], [360, 640, 130, 'es'], [390, 844, 100, 'ca'], [640, 360, 100, 'ca']]) {
+  await test('press: the hearts are never covered; the page is read in big letters, in the press and finished; nothing scrolls while it shakes, and nothing jumps when the buttons come', { width, height, text, locale: `${lang}-ES` }, async (page) => {
+    await press(page);
+    await page.evaluate(() => window.__press.speed(0.6));
+    const px = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const least = height === 844 ? 26 : 20;
+    for (let i = 0; i < 4; i++) {
+      await page.waitForFunction((n) => window.__press.state.at === n, i);
+      const covered = await page.evaluate(() => { const [h, m, p] = ['hearts', 'mini', 'peek'].map((id) => document.getElementById(id).getBoundingClientRect()); return [h, m].some((r) => r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom); });
+      assert.ok(!covered, `line ${i + 1}: the sketch covers the hearts or the little page`);
+      await page.evaluate((ok) => window.__press.answer(ok), i !== 3);
+      await page.locator('#done').click();
+    }
+    assert.ok(await page.evaluate(() => +getComputedStyle(document.getElementById('say')).zIndex > +getComputedStyle(window.PressLife.stage()).zIndex), "Tinta's arm goes behind her words");
+    assert.ok(await px('.pl-text') >= least, `the proof: ${await px('.pl-text')} px`);
+    await page.evaluate(() => { window.most = 0; window.tops = new Set(); (function look() { const e = document.documentElement; window.most = Math.max(window.most, e.scrollHeight - innerHeight, e.scrollWidth - innerWidth); window.tops.add(document.getElementById('machine').offsetTop); if (window.__press.state.phase === 'proof') requestAnimationFrame(look); })(); });
+    await page.evaluate(() => window.__press.pull());
+    await page.locator('.pl.stuck .ink-blot').waitFor();
+    assert.deepEqual(await page.evaluate(() => [window.most, window.tops.size]), [0, 1], 'no scroll while the press shakes, and it stays in its place');
+    await page.evaluate(() => { window.__press.speed(0.1); window.__press.solve(); window.__press.pull(); });
+    await page.locator('#living .tl').first().waitFor();
+    const places = () => page.evaluate(() => [...document.querySelectorAll('.tl, #pic, #living-buttons')].map((e) => [e.offsetTop, e.offsetHeight]).join(' '));
+    const before = await places();
+    assert.ok(await px('.tl') >= least, `the finished page: ${await px('.tl')} px`);
+    await page.locator('#living-buttons:not(.later)').waitFor();
+    await page.locator('.prize.asks').waitFor();
+    assert.equal(await places(), before, 'the lines, the drawing and the buttons keep their places');
+    assert.ok(await page.evaluate(() => document.getElementById('living').scrollHeight <= document.getElementById('living').clientHeight), 'and all of it on screen');
+  });
+}
+await test('press: a new book asks once to be read to someone at home; the sign that is never cut at is said in words', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await press(page, null);
+  await page.evaluate(() => { window.said = []; const speak = window.Mellis.speak; window.Mellis.speak = (text, ...more) => { window.said.push(text); return speak(text, ...more); }; });
+  const print = async () => { await page.evaluate(() => { window.said.length = 0; window.__press.play('cow'); window.__press.solve(); window.__press.pull(); }); await page.locator('#living-buttons:not(.later)').waitFor({ timeout: 15000 }); await page.waitForTimeout(300); return page.evaluate(() => window.said.join(' | ')); };
+  assert.match(await print(), /Llegeix la pàgina a algú de casa!/);
+  assert.equal(await page.locator('#prize-text').textContent(), 'Llegeix la pàgina a algú de casa!');
+  assert.doesNotMatch(await print(), /algú de casa/, 'only the first time');
+  assert.equal(await page.locator('.prize-who').count(), 0);
+  await page.evaluate(() => { localStorage.clear(); window.said.length = 0; window.__press.play('cow'); window.__press.answer(true); });
+  await page.locator('#done').click();
+  assert.equal(await page.locator('.tip').innerText().then((x) => x.replace(/\s+/g, ' ').trim()), "' L'apòstrof no es talla mai.");
+  assert.equal(await page.evaluate(() => window.said[window.said.length - 1]), "Toca la lletra on comença cada paraula. L'apòstrof no es talla mai.");
+});
 await test('press: a reload comes back to the same line, answers, hearts and jam; it never saves a heart, and the page is gone once printed', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__press); await page.evaluate(() => window.__press.speed(0.05)); };
   const look = () => page.evaluate(() => { const s = window.__press.state; return JSON.stringify({ phase: s.phase, book: s.book, at: s.at, hearts: s.hearts, bench: document.querySelector(s.phase === 'work' ? '#bench' : '#paper').innerText, lines: s.lines.map((l) => [window.PRESS_CORE.printed(l), l.jams, l.printed]) }); });

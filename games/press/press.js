@@ -37,19 +37,21 @@
     again: L('Quina pàgina més boja!', '¡Qué página más loca!', 'What a silly page!'),
     caught: L('Ho has vist tu!', '¡Lo has visto tú!', 'You spotted it!'),
     shelf: L('Els llibres de na Tinta', 'Los libros de Tinta', "Inky's books"),
+    read: L('Llegeix la pàgina a algú de casa!', '¡Léele la página a alguien de casa!', 'Read the page to someone at home!'),
+    apostrophe: L("L'apòstrof no es talla mai.", 'El apóstrofo no se corta nunca.', 'Never cut at an apostrophe.'),
+    hyphen: L('El guionet no es talla mai.', 'El guion no se corta nunca.', 'Never cut at a hyphen.'),
     locked: L('Aquest encara no està imprès.', 'Este todavía no está impreso.', 'This one is not printed yet.'),
   };
   // On the buttons (never read aloud)
   const LABEL = {
     next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' },
     levels: [{ ca: 'Fàcil', es: 'Fácil', en: 'Easy' }, { ca: 'Mitjà', es: 'Medio', en: 'Medium' }, { ca: 'Difícil', es: 'Difícil', en: 'Hard' }],
-    tip: { ca: '’ i - no es tallen mai', es: 'El guion no se corta nunca', en: 'Never cut at ’ or -' },
   };
   const t = (o) => M.t(o);
 
   // ---------- State ----------
   let phase = 'setup', level = 1, book = null, jobs = {}, lang = M.lang, busy = false, run = 0;
-  let sayKey = 'intro', pageLang = M.lang, spokenKinds = {};
+  let sayKey = 'intro', sayTip = '', pageLang = M.lang, spokenKinds = {};
   const saved = () => C.cleanBooks(BOOKS, M.store.get(BOOKS_KEY, {}));
   const setup = () => { const s = M.store.get(SETUP_KEY, {}); return s && typeof s === 'object' ? s : {}; };
   const job = () => jobs[lang] || (jobs[lang] = { ...C.job(book, lang, ((saved()[book.id] || {})[lang]) || 0), at: 0, step: 'work', editing: false });
@@ -72,11 +74,14 @@
     return true;
   }
 
-  function say(key, quiet) {
+  // tip: one more sentence, always spoken with it; the bubble shows it only sideways (upright it is under the letters)
+  function say(key, quiet, tip) {
     sayKey = key;
-    $('say').textContent = t(TEXT[key]);
-    if (!quiet) M.speak(t(TEXT[key]), M.lang);
+    sayTip = tip || '';
+    drawSay();
+    if (!quiet) M.speak($('say').textContent, M.lang);
   }
+  const drawSay = () => { $('say').innerHTML = esc(t(TEXT[sayKey])) + (sayTip ? ` <span class="say-tip">${esc(t(TEXT[sayTip]))}</span>` : ''); };
   $('say').onclick = () => { M.sounds.pop(); M.speak($('say').textContent, M.lang); };
 
   function show(name) {
@@ -89,6 +94,7 @@
     $('leave').hidden = name === 'setup';
     $('resume').hidden = !alive;
     document.body.dataset.phase = name;
+    $('say').style.minHeight = '';
   }
 
   // ---------- The start: three shelves of four books ----------
@@ -131,8 +137,9 @@
     T.dress(j.editing ? 4 : j.at + 1);
     $('peek').innerHTML = A.scene(book.id, { act: j.at + 1, still: true });
     drawBench(true);
-    say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang]);
-    spokenKinds[l.kind + lang] = true;
+    const tip = l.kind === 'c' && !j.editing ? signOf(l) : '';
+    say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang] && (!tip || spokenKinds[tip + lang]), tip);
+    spokenKinds[l.kind + lang] = spokenKinds[tip + lang] = true;
     $('done').innerHTML = j.editing ? `📄 <span>${esc(t(LABEL.back))}</span>` : `✅ <span>${esc(t(LABEL.next))}</span>`;
     scrollTo(0, 0);
   }
@@ -142,10 +149,17 @@
   }
   const ready = () => { $('done').disabled = !C.complete(line()); keep(); };
 
+  // The sign in a line to cut that is never cut at: it has a name, so it can be read aloud
+  const signOf = (l) => (/[’']/.test(l.text) ? 'apostrophe' : /-/.test(l.text) ? 'hyphen' : '');
+
   function drawBench(fresh) {
     const l = line(), el = $('bench');
     el.className = `bench bench-${l.kind}${fresh ? ' enter' : ''}`;
     if (l.kind === 'c') drawCut(l, el, fresh); else if (l.kind === 'b') drawBuild(l, el); else drawGaps(l, el);
+    // on a short phone the drawing goes up between the hearts and the little page: never over them
+    const box = $('peek').parentElement, p = box.getBoundingClientRect();
+    box.style.setProperty('--l', `${Math.ceil($('hearts').getBoundingClientRect().right - p.left) + 8}px`);
+    box.style.setProperty('--r', `${Math.ceil(p.right - $('mini').getBoundingClientRect().left) + 8}px`);
     $('peek').parentElement.classList.toggle('tiny', $('peek').offsetHeight < 46);   // no room for a drawing (very big text)
     ready();
   }
@@ -154,7 +168,7 @@
   function drawCut(l, el, fresh) {
     if (fresh || !el.querySelector('.letters')) {
       el.innerHTML = `<p class="strip-read"><span id="strip-read"></span></p><div class="letters" style="--cols:${l.cells.length > 18 ? 7 : 6}">${l.cells.map((c, i) => `<button class="cell" data-i="${i}"><span>${esc(c)}</span></button>`).join('')}</div>`
-        + (/[’'-]/.test(l.text) ? `<p class="tip">💡 ${esc(t(LABEL.tip))}</p>` : '');
+        + (signOf(l) ? `<p class="tip"><b>${esc(l.text.match(/[’'-]/)[0])}</b>${esc(t(TEXT[signOf(l)]))}</p>` : '');
       el.querySelectorAll('.cell').forEach((b) => { b.onclick = () => cutAt(+b.dataset.i, b); });
     }
     let w = -1;
@@ -287,7 +301,7 @@
   }
 
   // the phone turns, or the lab's font arrives late: measure again
-  const again = () => { if (phase === 'work') drawBench(); };
+  const again = () => { if (phase === 'work') drawBench(); else if (phase === 'proof') fitPaper(); else if (phase === 'living') fitTale(); };
   addEventListener('resize', again);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
 
@@ -319,6 +333,44 @@
     lever.style.removeProperty('--pull');
     scrollTo(0, 0);
   }
+  // The biggest letters (px) with which everything is still on screen: these lines are what she reads aloud
+  const vw = () => innerWidth / 100, rem = (n) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const sideways = () => innerWidth > innerHeight && innerHeight <= 500;
+  function biggest(el, big, small, fits) {
+    let px = Math.floor(big);
+    for (; px > small; px--) { el.style.setProperty('--line', `${px}px`); if (fits()) return; }
+    el.style.setProperty('--line', `${small}px`);
+  }
+  // Every line in regular and in bold: one of them can need a row more than the other
+  const WEIGHTS = ['measure', 'measure thin'];
+  const both = (el, base, look) => { const out = WEIGHTS.map((w) => { el.className = `${base} ${w}`; return look(); }); el.className = base; return out; };
+  // Measured in both weights (she prints it: bold) and with each one stuck in turn, so the letters keep their size and their rows
+  // whatever happens in the press
+  function fitPaper() {
+    const paper = $('paper'), rows = [...paper.children], lever = $('lever'), blocked = lever.classList.contains('blocked'), stuck = paper.querySelector('.stuck');
+    const fits = () => $('machine').offsetTop + $('machine').offsetHeight + (sideways() ? 10 : 20) <= innerHeight;
+    // the bubble keeps the height of the longest thing she says here: the press never moves under a new instruction
+    const say = $('say'), said = say.innerHTML;
+    say.style.minHeight = '';
+    const tallest = Math.max(...['proof', 'jam', 'stuck', 'printing', 'reveal'].map((k) => { say.textContent = t(TEXT[k]); return say.offsetHeight; }));
+    say.innerHTML = said;
+    say.style.minHeight = `${tallest}px`;
+    lever.classList.remove('blocked');
+    if (stuck) stuck.classList.remove('stuck');
+    rows.forEach((r) => r.style.removeProperty('--row'));
+    const wide = sideways(), tall = innerHeight >= 760;
+    biggest(paper, wide ? rem(1.6) : Math.min(rem(tall ? 1.9 : 1.65), (tall ? 7.7 : 7.4) * vw()), wide ? rem(1.15) : Math.min(rem(1.2), 5.2 * vw()), () => both(paper, 'paper', () => {
+      if (!fits()) return false;
+      lever.classList.add('blocked');
+      const ok = rows.every((r) => { r.classList.add('stuck'); const f = fits(); r.classList.remove('stuck'); return f; });
+      lever.classList.remove('blocked');
+      return ok;
+    }).every(Boolean));
+    const [bold, thin] = both(paper, 'paper', () => rows.map((r) => r.offsetHeight));
+    rows.forEach((r, i) => r.style.setProperty('--row', `${Math.max(bold[i], thin[i])}px`));
+    lever.classList.toggle('blocked', blocked);
+    if (stuck) stuck.classList.add('stuck');
+  }
   function drawPaper() {
     const j = job(), stuck = stuckLine();
     $('paper').innerHTML = j.lines.map((l, i) => `<button class="pl${l.printed ? ' printed' : ''}${l === stuck ? ' stuck' : ''}" data-i="${i}"><span class="pl-text">${inked(C.printed(l))}</span>`
@@ -336,6 +388,7 @@
     $('lever').classList.toggle('blocked', !!stuck);
     $('machine').classList.remove('running', 'jammed', 'done');
     $('machine').classList.toggle('asleep', !!stuck);
+    fitPaper();
     lamps();
   }
   const lamps = () => { const j = job(); [...$('beam').querySelectorAll('i')].forEach((x, i) => x.classList.toggle('lit', j.lines[i].printed)); };
@@ -452,13 +505,13 @@
   }
   function splash(row) {
     if (M.calm) return;
-    const box = $('machine').getBoundingClientRect(), r = row.getBoundingClientRect();
+    const box = $('machine').getBoundingClientRect(), r = row.getBoundingClientRect();   // over everything, so nothing scrolls
     [[8, -14, 46], [40, 16, 62], [70, -10, 40], [88, 20, 54]].forEach(([x, dy, size], i) => {
       const s = document.createElement('span');
       s.className = 'splat';
       s.innerHTML = A.splat(SPLATS[(i + 1) % SPLATS.length]);
-      s.style.cssText = `left:${x}%;top:${r.top - box.top + r.height / 2 + dy}px;width:${size}px;animation-delay:${i * 60}ms`;
-      $('machine').appendChild(s);
+      s.style.cssText = `left:${box.left + box.width * x / 100}px;top:${r.top + r.height / 2 + dy}px;width:${size}px;animation-delay:${i * 60}ms`;
+      T.stage().appendChild(s);
       setTimeout(() => s.remove(), 1900);
     });
   }
@@ -472,7 +525,7 @@
     M.store.set(BOOKS_KEY, r.next);
     drop();
     const guests = (r.next[book.id].v || 0) - (r.visitor != null ? 1 : 0);
-    openSheet({ book, lang, lines: j.lines.map(C.printed), guests, visitor: r.visitor, stars, caught, prize: r.gold ? 'gold' : r.fresh ? 'fresh' : r.visitor != null ? 'visitor' : 'again', gold: r.gold, from: 'press' });
+    openSheet({ book, lang, lines: j.lines.map(C.printed), guests, visitor: r.visitor, stars, caught, first: r.fresh, prize: r.gold ? 'gold' : r.fresh ? 'fresh' : r.visitor != null ? 'visitor' : 'again', gold: r.gold, from: 'press' });
   }
   async function openSheet(s) {
     sheet = s;
@@ -493,6 +546,8 @@
     $('colour').className = `pic-in colour${press ? '' : ' in'}`;
     // the stars and the buttons keep their place from the start, so the page never jumps when they come
     $('prize').hidden = !press;
+    $('prize').classList.remove('asks');
+    $('prize').querySelectorAll('.prize-who').forEach((x) => x.remove());
     $('win-stars').innerHTML = $('prize-text').textContent = '';
     $('living-buttons').classList.add('later');
     $('stamp').hidden = true;
@@ -501,6 +556,7 @@
     $('to-shelf').hidden = !press;
     $('living').hidden = false;
     $('living').scrollTop = 0;
+    fitTale();
     if (press) {
       M.sounds.whoosh();
       await wait(1500);                                   // the paper rolls out of the press
@@ -519,6 +575,33 @@
     busy = false;
     invite();
     $('living-buttons').scrollIntoView({ block: 'nearest', behavior: M.calm ? 'auto' : 'smooth' });
+  }
+  // The prize's row is as tall from the start as what will come into it (the stars, and the longest thing Tinta says there)
+  const WHO = () => `<div class="tinta prize-who">${A.tinta()}</div>`;
+  function keepPrize() {
+    const row = $('prize'), s = sheet;
+    row.style.minHeight = '';
+    if (s.from !== 'press') return;
+    const probe = row.cloneNode(false), tall = (asks) => {
+      probe.classList.toggle('asks', asks);
+      probe.innerHTML = `<div><span class="stars">${'<span>⭐</span>'.repeat(3)}</span></div>${s.first ? WHO() : ''}<p class="prize-text">${esc(t(TEXT[asks ? 'read' : s.prize]))}</p>`;
+      return probe.offsetHeight;
+    };
+    probe.removeAttribute('id');
+    row.after(probe);
+    const most = Math.max(tall(false), s.first ? tall(true) : 0);
+    probe.remove();
+    row.style.minHeight = `${most}px`;
+  }
+  // The biggest letters for the lines of the finished page (in bold, as when they are read)
+  function fitTale() {
+    const tale = $('tale'), lines = [...tale.children], box = $('living'), css = getComputedStyle(box), wide = sideways();
+    const room = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - 2;
+    keepPrize();
+    lines.forEach((b) => { b.style.flexBasis = ''; });
+    biggest(tale, wide ? rem(1.9) : Math.min(rem(2), 8 * vw()), wide ? rem(1.08) : Math.min(rem(1.2), 5.7 * vw()), () => both(tale, 'tale', () => $('sheet').offsetHeight <= room).every(Boolean));
+    const [bold, thin] = both(tale, 'tale', () => lines.map((b) => b.offsetHeight));
+    lines.forEach((b, i) => { b.style.flexBasis = `${Math.max(bold[i], thin[i])}px`; });   // and they share the room that is left
   }
   const scene = () => $('colour').querySelector('.sc');
   function act(n) {
@@ -561,11 +644,14 @@
       if (!go()) return;
     }
     $('win-stars').innerHTML = M.starsHTML(s.stars);
+    if (s.first) $('win-stars').insertAdjacentHTML('afterend', WHO());
     $('prize-text').textContent = t(TEXT[s.prize]);
     $('sheet').classList.toggle('gold', s.stars === 3);
     M.confetti(['🖍️', '📖', '⭐']);
     M.sounds.win();
-    M.speak(t(TEXT[s.prize]), M.lang);
+    // a new book: Tinta asks her to read it to someone. No button, nothing to wait for
+    M.speak(t(TEXT[s.prize]) + (s.first ? ` ${t(TEXT.read)}` : ''), M.lang);
+    if (s.first) setTimeout(() => { if (go()) { s.asked = true; $('prize-text').textContent = t(TEXT.read); $('prize').classList.add('asks'); } }, 1900 * speed);
   }
   const poke = (g) => {
     g.classList.remove('poked'); void g.getBoundingClientRect(); g.classList.add('poked');
@@ -670,12 +756,12 @@
   }
   function words() {
     $('title').textContent = t(TEXT.title);
-    $('say').textContent = t(TEXT[sayKey]);
+    drawSay();
     document.title = `${t(TEXT.title)} · Laboratorio Mellis`;
     $('shelf-title').textContent = t(TEXT.shelf);
     if (phase === 'setup') drawSetup();
     if (phase === 'shelf') { drawSetup(); drawShelf(); }
-    if (phase === 'living' && sheet && $('prize-text').textContent) $('prize-text').textContent = t(TEXT[sheet.prize]);
+    if (phase === 'living' && sheet && $('prize-text').textContent) $('prize-text').textContent = t(TEXT[sheet.asked ? 'read' : sheet.prize]);
     if ((phase === 'work' || phase === 'proof') && !busy) switchLang();
   }
 

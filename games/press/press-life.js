@@ -90,15 +90,16 @@
   }
   function puff(box) {
     if (M.calm || speed < 0.5) return;
+    const r = box.getBoundingClientRect();
     [6, 94].forEach((x, side) => [0, 1, 2].forEach((k) => {
       const c = document.createElement('i');
       c.className = 'puff';
-      c.style.cssText = `left:${x}%;animation-delay:${k * 70}ms;--dx:${(side ? 1 : -1) * (6 + k * 9)}px`;
-      box.appendChild(c);
+      c.style.cssText = `left:${r.left + r.width * x / 100}px;top:${r.top + 4}px;animation-delay:${k * 70}ms;--dx:${(side ? 1 : -1) * (6 + k * 9)}px`;
+      stage().appendChild(c);
       setTimeout(() => c.remove(), 1000);
     }));
   }
   const stop = () => { going++; if (layer) layer.innerHTML = ''; pump(false); };
 
-  window.PressLife = { INKS, did, dress, carry, pump, feed, puff, stop, set speed(f) { speed = f; } };
+  window.PressLife = { INKS, stage, did, dress, carry, pump, feed, puff, stop, set speed(f) { speed = f; } };
 })();
