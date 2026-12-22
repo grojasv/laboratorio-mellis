@@ -19,7 +19,7 @@ window.MellisPopup = function (api) {
   // The things of each place: behind the characters, in front of them, hanging from the top, crossing the sky, and in the air
   const SETS = {
     village: { back: '🌳 🏡', near: '🌻 🍄', hang: '☁️ 🌤️', fly: '🐦', bits: '🍃 🌼' }, forest: { back: '🌲 🌲', near: '🍄 🌿', hang: '⭐ 🌙', fly: '🦇', bits: '🍂 ✨' },
-    bedroom: { back: '🚪 🛏️', near: '🧸 📚', hang: '⭐ 🌙', fly: '🦋', bits: '✨ ⭐' }, laundry: { back: '🚪 🧺', near: '🧼 👖', hang: '👕 🧣', fly: '@bubble', bits: '@bubble' },
+    bedroom: { back: '🚪 🧺', near: '🧸 🎲', hang: '⭐ 🌙', fly: '🦋', bits: '✨ ⭐' }, laundry: { back: '🚪 🧺', near: '🧼 👖', hang: '👕 🧣', fly: '@bubble', bits: '@bubble' },
     garden: { back: '🌳 🌳', near: '🌷 🌼', hang: '⭐ 🌙', fly: '🦋', bits: '✨ 🌸' }, kitchen: { back: '🍳 🍽️', near: '🍎 🥕', hang: '🥄 🍴', fly: '🦋', bits: '🧂 ✨' },
     nightkitchen: { back: '🍶 🍽️', near: '🍎 🥕', hang: '⭐ 🌙', fly: '🦋', bits: '✨ ⭐' }, space: { back: '🛰️ 🚀', near: '🌑 ☄️', hang: '⭐ 🌍', fly: '☄️', bits: '⭐ ✨' },
     rain: { back: '🌳 🏡', near: '🍄 🐌', hang: '☁️ 🌧️', fly: '🐦', bits: '💧' }, mountain: { back: '🌲 ⛺', near: '🌼 🌾', hang: '☁️ ☁️', fly: '🦅', bits: '🍃 🌼' },
@@ -31,7 +31,8 @@ window.MellisPopup = function (api) {
   const INDOORS = ['bedroom', 'laundry', 'kitchen', 'nightkitchen', 'school', 'home', 'party', 'stage'];
   // What hides in the first scene of each story, and who comes out
   const SURPRISE = { dragon: ['🥚', '🐣'], sock: ['🥿', '🦔'], alien: ['📦', '👾'], umbrella: ['👒', '🐸'], fridge: ['🍉', '🐛'], robot: ['🎩', '🐤'] };
-  const ALIVE = '🐉 🦉 🐌 👴 🐱 🐭 🐶 👽 👵 🐐 🐋 👧 🦜 👨 👩 🤖 👩‍🏫 🦋'.split(' ');   // who bows at the end
+  const ALIVE = '🐉 🐲 🦉 🐌 👴 🐱+@cap 🐱 🐭 🐶 @alien @granny @grannygreen 🐐 🐋 👧 @twins 🦜 👨 👩 🤖 🤖+👒'.split(' ');   // who bows at the end
+  const SAME = { '@alienround': '@alien', '@alienpink': '@alien', '🐭+@sock': '🐭' };
   const PENNANTS = `<svg viewBox="0 0 320 46" aria-hidden="true"><path d="M-4 5 Q80 30 160 12 T324 5" fill="none" stroke="#3a3a5c" stroke-width="2.500"/>${[...Array(11)].map((_, i) => {
     const x = 10 + i * 30, y = 9 + 9 * Math.abs(Math.sin((x / 320) * Math.PI * 1.5));
     return `<path d="M${x - 11} ${y} h22 l-11 21 z" fill="${['#ff6fb5', '#ffd23f', '#2ec4b6', '#3a86ff', '#ff9f1c'][i % 5]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>`;
@@ -55,7 +56,7 @@ window.MellisPopup = function (api) {
       pages = o.path.flatMap((node) => {
         const mine = strips.map((s, i) => ({ s, i })).filter(({ s }) => s.node === node), rec = voice[node];
         const list = mine.map(({ s, i }) => ({ place: s.place, pic: s.pic, strip: i }));
-        if (!list.length && rec) list.push({ place: R.BOOKS[o.story.id][node].place, pic: scenePic(o.story.nodes[node].scene), strip: null });
+        if (!list.length && rec) list.push({ place: R.BOOKS[o.story.id][node].place, pic: R.BOOKS[o.story.id][node].pic, strip: null });
         list.forEach((pg, k) => { pg.rec = k === 0 ? rec : null; pg.ms = rec ? rec.ms / list.length : 0; });
         return list;
       });
@@ -69,16 +70,17 @@ window.MellisPopup = function (api) {
     size();
     next();
   }
-  // The pictures over a page of the story ('🥛🦜🧀'), as actors
-  const scenePic = (text) => (text.match(/\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu) || ['📖']).slice(0, 3).map((e, k) => e + ['hop', 'sway', 'shake'][k]).join(' ');
   function curtainCall() {
-    const who = [];
-    pages.forEach((pg) => ART.actors(pg.pic).forEach((a) => { const e = a.html === '🐲' ? '🐉' : a.html; if (ALIVE.includes(e) && !who.includes(e)) who.push(e); }));
+    let who = [];
+    pages.forEach((pg) => ART.actors(pg.pic).forEach((a) => { const e = SAME[a.id] || a.id; if (ALIVE.includes(e) && !who.includes(e)) who.push(e); }));
+    if (who.includes('@grannygreen')) who = who.filter((e) => e !== '@granny');
     if (!who.length) who.push(job.story.icon);
-    return who.slice(0, 5).join(' ');
+    return who.slice(0, 5).map((e) => e + '-').join(' ');
   }
 
   const things = (text, cls) => text.split(' ').map((e, i) => `<span class="${cls} n${i}" style="--i:${i}"><span class="ld">${ART.actorHTML(ART.actors(e)[0])}</span></span>`).join('');
+  // Opposite Fil, in the other corner of the floor: never in front of who the sentence is about
+  const friendHTML = (friend) => `<span class="act friend"><span class="mv mv-hop" style="--i:2"><span class="ld">${ART.actorHTML({ html: friend })}</span></span></span>`;
   function sceneHTML(pg) {
     const l = ART.layers(pg.place), set = SETS[pg.place], cast = ART.actors(pg.pic), [shell, friend] = SURPRISE[job.story.id];
     return `<div class="floor" style="--ground:${ART.GROUND[pg.place]}"></div><div class="leaf"><div class="leaf-in">${l.tall}</div><div class="leaf-rev"></div></div>
@@ -86,11 +88,10 @@ window.MellisPopup = function (api) {
       <div class="lay air"></div>
       <div class="lay mid">${l.mid}</div>
       <div class="lay back">${things(set.back, 'pr')}</div>
-      <div class="lay cast c${cast.length}"><i class="beam"></i>${cast.map((a, i) => `<span class="act" style="--i:${i}"><span class="mv mv-${a.move || 'none'}"><span class="ld">${ART.actorHTML(a)}</span></span></span>`).join('')}</div>
-      <div class="lay near">${things(set.near, 'pr')}${found ? `<span class="act friend"><span class="mv mv-hop" style="--i:2"><span class="ld">${ART.actorHTML({ html: friend })}</span></span></span>`
-        : pg.end ? '' : `<button class="sur s${at % 2}" aria-label="${M.t(TEXT.hidden)}">${ART.actorHTML({ html: shell })}</button>`}</div>
+      <div class="lay cast c${cast.length}"><i class="beam"></i>${cast.map((a, i) => `<span class="act${a.move === 'giant' ? ' big' : ''}" data-id="${a.id}" style="--i:${i}"><span class="mv mv-${a.move || 'none'}"><span class="ld">${ART.actorHTML(a)}</span></span></span>`).join('')}</div>
+      <div class="lay near">${things(set.near, 'pr')}</div>
       <div class="lay front">${l.front}</div>
-      <div class="lay worm"><span class="act fil-in"><span class="ld">${ART.FIL}</span></span></div>`;
+      <div class="lay worm"><span class="act fil-in"><span class="ld">${ART.FIL}</span></span>${found ? friendHTML(friend) : pg.end ? '' : `<button class="sur" aria-label="${M.t(TEXT.hidden)}">${ART.actorHTML({ html: shell })}</button>`}</div>`;
   }
   function next() {
     halt();
@@ -129,16 +130,19 @@ window.MellisPopup = function (api) {
     if (!t) return;
     const top = $('repair').getBoundingClientRect().top + window.scrollY;
     $('repair').style.setProperty('--top', `${Math.round(top)}px`);
-    // the same room for the words of every page, so that the book stays where it is
-    const cap = $('cap'), now = cap.innerHTML;
+    // Her words as big as they fit, the same size and the same room on every page, so that the book stays where it is.
+    // Upright the card takes up to a quarter of the screen; sideways it is a tall box beside the book.
+    const cap = $('cap'), now = cap.innerHTML, sideways = getComputedStyle(t).position === 'absolute', rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     cap.style.minHeight = '';
-    cap.style.minHeight = `${Math.max(...pages.map((pg) => { cap.innerHTML = words(pg); return cap.offsetHeight; }))}px`;
-    const sideways = getComputedStyle(t).position === 'absolute';
-    if (sideways) {         // a tall narrow box: the biggest letters with which every page fits
-      cap.style.minHeight = '';
-      const room = cap.clientHeight;
-      for (let px = 21; px >= 15; px--) { cap.style.fontSize = `${px}px`; if (pages.every((pg) => { cap.innerHTML = words(pg); return cap.scrollHeight <= room && cap.scrollWidth <= cap.clientWidth; })) break; }
-    } else cap.style.fontSize = '';
+    const room = sideways ? cap.clientHeight : window.innerHeight * .245;
+    const most = Math.round((sideways ? 22 : Math.max(20, Math.min(25, window.innerWidth * .061))) * Math.max(1, rem / 16));
+    let tall = 0;
+    for (let px = most; px >= 16; px--) {
+      cap.style.fontSize = `${px}px`;
+      tall = Math.max(...pages.map((pg) => { cap.innerHTML = words(pg); return cap.scrollWidth > cap.clientWidth ? Infinity : sideways ? cap.scrollHeight : cap.offsetHeight; }));
+      if (tall <= room) break;
+    }
+    if (!sideways && tall < Infinity) cap.style.minHeight = `${tall}px`;
     cap.innerHTML = now;
     const wide = sideways ? 1.2 : 1.13;   // sideways it has neighbours
     const FLOOR = sideways ? .31 : .37;                                              // what the floor takes on the screen, in widths of the book
@@ -236,7 +240,7 @@ window.MellisPopup = function (api) {
       const lead = a[0], last = a[a.length - 1];
       zoom(1.13, 2000);
       move(lead, [{ transform: 'none' }, { transform: 'scale(1.15, .75)', offset: .12 }, { transform: 'translateY(-95%) rotate(-360deg) scale(1.15)', offset: .55 }, { transform: 'scale(1.2, .8)', offset: .82 }, { transform: 'none' }], 1300);
-      later(() => sparks(last, [last.querySelector('.em').classList.contains('drawn') ? '@bubble' : last.textContent.trim(), ...set.bits.split(' ')], 14), 500);
+      later(() => sparks(last, [last.dataset.id + '-', ...set.bits.split(' ')], 14), 500);
     },
     (a, set) => {                       // lights out: a spotlight on one of them, and lights on with everybody jumping
       const sc = scene(), star = a[Math.floor(a.length / 2)];
@@ -246,10 +250,12 @@ window.MellisPopup = function (api) {
       move(star, [{ transform: 'none' }, { transform: 'scale(1.4)', offset: .2 }, { transform: 'scale(1.4) rotate(-9deg)', offset: .4 }, { transform: 'scale(1.45) rotate(9deg)', offset: .6 }, { transform: 'scale(1.4)', offset: .82 }, { transform: 'none' }], 2000);
       later(() => { sc.classList.remove('dim'); star.classList.remove('star'); [...a, ...sc.querySelectorAll('.pr, .fil-in')].forEach((x, i) => jump(x, i * 50)); sparks(star, set.bits.split(' '), 10); }, 1900);
     },
-    (a, set) => {                       // a parade: off one side and back on the other, and the whole set dances
+    (a, set) => {                       // a parade, one after the other: off one side and back on the other, while the whole set dances
       const w = theatre().clientWidth;
-      a.forEach((x, i) => move(x, [{ transform: 'none' }, { transform: `translate(${w * .25}px, -22%) rotate(9deg)`, offset: .2 }, { transform: `translate(${w * .95}px, 0)`, opacity: 1, offset: .42 }, { transform: `translate(${w * .95}px, 0)`, opacity: 0, offset: .43 },
-        { transform: `translate(${-w * .95}px, 0)`, opacity: 0, offset: .45 }, { transform: `translate(${-w * .9}px, 0)`, opacity: 1, offset: .47 }, { transform: `translate(${-w * .3}px, -22%) rotate(-9deg)`, offset: .75 }, { transform: 'none' }], 2200, { delay: i * 170 }));
+      if (a.length < 2) {               // nobody else on stage: from side to side, never out of it
+        move(a[0], [{ transform: 'none' }, { transform: `translate(${w * .24}px, -16%) rotate(9deg)`, offset: .25 }, { transform: `translate(${-w * .24}px, -16%) rotate(-9deg)`, offset: .72 }, { transform: 'none' }], 2000);
+      } else [...a].reverse().forEach((x, i) => move(x, [{ transform: 'none' }, { transform: `translate(${w * .3}px, -18%) rotate(9deg)`, offset: .22 }, { transform: `translate(${w * .8}px, 0)`, opacity: 1, offset: .42 }, { transform: `translate(${w * .85}px, 0)`, opacity: 0, offset: .45 },
+        { transform: `translate(${-w * .85}px, 0)`, opacity: 0, offset: .46 }, { transform: `translate(${-w * .8}px, 0)`, opacity: 1, offset: .49 }, { transform: `translate(${-w * .3}px, -18%) rotate(-9deg)`, offset: .74 }, { transform: 'none' }], 1300, { delay: i * 620 }));
       BEATS.things(a, set);
       later(() => BEATS.things(a, set), 1100);
       flyBy(set);
@@ -259,7 +265,7 @@ window.MellisPopup = function (api) {
   function moment(k) {
     const a = actors(), set = SETS[pages[at].place];
     if (!a.length) return;
-    quietUntil = Date.now() + 2300;
+    quietUntil = Date.now() + 1500 + 620 * a.length;
     theatre().dataset.moment = +(theatre().dataset.moment || 0) + 1;
     if (!voiced) M.sounds.boing();       // while her voice plays, nothing sounds over it
     MOMENTS[k % MOMENTS.length](a, set);
@@ -329,9 +335,9 @@ window.MellisPopup = function (api) {
   function surprise(box) {
     const [, friend] = SURPRISE[job.story.id];
     found = true;
-    const el = document.createElement('span');
-    el.className = 'act friend';
-    el.innerHTML = `<span class="mv mv-hop" style="--i:2"><span class="ld">${ART.actorHTML({ html: friend })}</span></span>`;
+    const holder = document.createElement('div');
+    holder.innerHTML = friendHTML(friend);
+    const el = holder.firstChild;
     sparks(box, ['✨', '⭐', '💛'], 14);
     box.replaceWith(el);
     move(el, [{ transform: 'translateY(40%) scale(.2)' }, { transform: 'translateY(-130%) rotate(-200deg) scale(1.5)', offset: .45 }, { transform: 'translateY(-60%) rotate(-360deg) scale(1.4)', offset: .7 }, { transform: 'rotate(-360deg)' }], 1200);

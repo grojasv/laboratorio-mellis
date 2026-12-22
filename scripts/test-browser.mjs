@@ -1699,6 +1699,48 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100
   });
 }
 
+// What moves in the pop-up, watched frame by frame through a whole book: 1 fountain, 2 spotlight, 3 parade, 4 fountain, the curtain call.
+for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', 'start-a-e1', 'A'], [390, 844, 21, 'fridge', 'start-p2-b1-b2-e2', 'B'], [640, 360, 19, 'umbrella', 'start-b-e2', 'B']]) {
+  await test('repair: in the pop-up nothing widens the page or covers 🏠, the stage is never empty, the friend covers nobody', { width, height }, async (page) => {
+    await shelfWith(page, { [id]: { path: path.split('-'), fixed: { path: path.split('-'), sheet, stars: 3 } } });
+    await page.addInitScript(() => localStorage.setItem('mellis.muted', '1'));
+    await page.goto(READING);
+    if (path.split('-').length > 3) await page.locator('#tab-long').click();
+    await page.locator(`.fix[data-fix="${id}"]`).click();
+    await stage(page, 'pop');
+    for (let i = 0; i < 5; i++) {
+      const seen = await page.evaluate((ms) => new Promise((done) => {
+        const t0 = performance.now(), r = { wide: 0, actors: 99, under: '', covered: 0 };
+        const box = (e) => e.getBoundingClientRect();
+        (function look() {
+          const t = performance.now() - t0, cast = [...document.querySelectorAll('.sc:not(.out) .cast .act')];
+          r.wide = Math.max(r.wide, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          if (t > 1400 && cast.length) r.actors = Math.min(r.actors, cast.filter((a) => { const b = box(a); return Math.min(b.right, innerWidth) - Math.max(b.left, 0) > b.width / 2; }).length);
+          if (document.getElementById('rwin').hidden && document.getElementById('bind').hidden) for (const e of document.querySelectorAll('.topbar .home, .topbar button')) {
+            const b = box(e);
+            if (!e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) r.under = e.outerHTML.slice(0, 60);
+          }
+          const friend = document.querySelector('.sc:not(.out) .friend .em, .sc:not(.out) .sur');
+          if (friend && t > 1400 && t < 1700) for (const a of cast) {
+            const f = box(friend), b = box(a.querySelector('.em'));
+            const both = Math.max(0, Math.min(f.right, b.right) - Math.max(f.left, b.left)) * Math.max(0, Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top));
+            r.covered = Math.max(r.covered, both / (b.width * b.height));
+          }
+          if (t < ms) requestAnimationFrame(look); else done(r);
+        })();
+      }), i === 4 ? 2500 : 5400);
+      assert.equal(seen.wide, 0, `page ${i + 1}: as wide as the phone`);
+      assert.ok(seen.actors >= 1, `page ${i + 1}: somebody is always on stage`);
+      assert.equal(seen.under, '', `page ${i + 1}: 🏠, the flags and 🔊 stay on top`);
+      assert.ok(seen.covered < .05, `page ${i + 1}: the hidden friend covers ${Math.round(seen.covered * 100)} % of an actor`);
+      const cap = await page.evaluate(() => { const c = document.querySelector('.cap'); return { font: parseFloat(getComputedStyle(c).fontSize), right: innerWidth - c.getBoundingClientRect().right }; });
+      assert.ok(cap.font >= font, `her sentence is big: ${cap.font} px`);
+      assert.ok(cap.right >= 10, 'the words keep a margin');
+      if (i < 4) await page.locator('#pop-next').click();
+    }
+  });
+}
+
 // ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
 for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, false], [360, 640, 130, false], [390, 844, 100, true]]) {
   await test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {

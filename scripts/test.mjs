@@ -234,15 +234,35 @@ test('reading: strips are short sentences with no order clue; each gap has three
   }
 });
 
-test('reading: every strip has its scenery and one to three characters the page can draw', () => {
+function drawable(pic, w) {
+  if (pic.includes('@guest-')) return;       // drawn as somebody of the story in R.sheet: checked there
+  const a = ART.actors(pic);
+  assert.ok(a.length >= 1 && a.length <= 4 && a.every((x) => str(x.html) && !/^@/.test(x.html) && !/^@/.test(x.on || '')), `${w}: ${pic}`);
+}
+test('reading: every strip and every part with no strip has its scenery and one to four characters the page can draw', () => {
   for (const [id, nodes] of Object.entries(R.BOOKS)) for (const [node, b] of Object.entries(nodes)) {
     assert.ok(ART.PLACES.includes(b.place) && str(ART.GROUND[b.place]), `${id} ${node}: place ${b.place}`);
+    if (!b.A.length || !b.B.length) drawable(b.pic, `${id} ${node}`);   // the scene of a part with no strip
     for (const which of ['A', 'B']) for (const s of b[which] || []) {
-      const a = ART.actors(s.pic);
-      assert.ok(a.length >= 1 && a.length <= 3 && a.every((x) => str(x.html) && !x.html.startsWith('@')), `${id} ${node} ${which}: ${s.pic}`);
+      drawable(s.pic, `${id} ${node} ${which}`);
       assert.ok(str(ART.thumb({ ...s, place: b.place })), `${id} ${node}: thumb`);
     }
   }
+});
+
+test('reading: the pictures show who and how many the strip says, and whoever she met on her way', () => {
+  everySheet((s, path, which, sh, w) => {
+    for (const x of sh.strips) {
+      drawable(x.pic, w);
+      const ids = ART.actors(x.pic).map((a) => a.id), says = (re) => re.test(x.text.en);
+      if (says(/twins/i)) assert.ok(ids.includes('@twins'), `${w}: two twins, not one girl: ${x.pic}`);
+      if (says(/\balien\b/i)) assert.ok(ids.some((i) => /^@alien/.test(i)), `${w}: its three eyes: ${x.pic}`);
+      if (says(/^(Mixa|Detective Mixa)/)) assert.ok(ids.includes('🐱+@cap'), `${w}: ${x.pic}`);
+      if (says(/giant bubble/)) assert.ok(x.pic.includes('@bubble-giant'), w);
+      if (s.id === 'sock') assert.ok(!ids.includes(path.includes('a') ? '🐶' : '🐭'), `${w}: the other thief: ${x.pic}`);
+      if (s.id === 'fridge') assert.ok(!ids.includes(path.includes('a1') ? '🐭' : '🦜'), `${w}: the other visitor: ${x.pic}`);
+    }
+  });
 });
 
 test('reading: three different questions per story, each with three different answers in every language', () => {

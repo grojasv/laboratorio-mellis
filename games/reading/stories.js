@@ -78,7 +78,7 @@
         start: {
           scene: '👴🧦❓',
           text: L(
-            "Cada matí, l'avi Pep té dos mitjons. Però avui només en té un! —On és l'altre mitjó? —crida. La gata Mixa es posa el barret de detectiva.",
+            "Cada matí, l'avi Pep té dos mitjons. Però avui només en té un! —On és l'altre mitjó? —crida. La moixa Mixa es posa el capell de detectiva.",
             'Cada mañana, el abuelo Pep tiene dos calcetines. ¡Pero hoy solo tiene uno! —¿Dónde está mi otro calcetín? —grita. La gata Mixa se pone su sombrero de detective.',
             "Every morning, Grandpa Pep has two socks. But today he only has one! 'Where is my other sock?' he shouts. Mixa the cat puts on her detective hat."),
           choices: [
@@ -89,7 +89,7 @@
         a: {
           scene: '🛏️🐭🧦',
           text: L(
-            'Sota el llit hi ha molta pols... i un ratolí! El ratolí porta un barret vermell i llarg. Un moment. Això no és un barret. És el mitjó!',
+            'Sota el llit hi ha molta pols... i un ratolí! El ratolí porta un capell vermell i llarg. Un moment. Això no és un capell. És el mitjó!',
             'Debajo de la cama hay mucho polvo... ¡y un ratón! El ratón lleva un gorro rojo y largo. Un momento. Eso no es un gorro. ¡Es el calcetín!',
             "Under the bed there is a lot of dust... and a mouse! The mouse is wearing a long red hat. Wait a minute. That's not a hat. That's the sock!"),
           choices: 'end',
@@ -127,8 +127,8 @@
       questions: [
         { q: L("Què havia perdut l'avi Pep?", '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
           options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A cookie')] },
-        { q: L('Qui es posa el barret de detectiva?', '¿Quién se pone el sombrero de detective?', 'Who puts on the detective hat?'),
-          options: [L('La gata Mixa', 'La gata Mixa', 'Mixa the cat'), L("L'avi Pep", 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
+        { q: L('Qui es posa el capell de detectiva?', '¿Quién se pone el sombrero de detective?', 'Who puts on the detective hat?'),
+          options: [L('La moixa Mixa', 'La gata Mixa', 'Mixa the cat'), L("L'avi Pep", 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
         { q: L("Quants mitjons té l'avi Pep cada matí?", '¿Cuántos calcetines tiene el abuelo Pep cada mañana?', 'How many socks does Grandpa Pep have every morning?'),
           options: [L('Dos', 'Dos', 'Two'), L('Tres', 'Tres', 'Three'), L('Cap', 'Ninguno', 'None')] },
       ],
@@ -175,7 +175,7 @@
         e2: {
           scene: '🐶🛏️👽🎺', end: true,
           text: L(
-            "L'extraterrestre va dormir al llit del gos. Va roncar com una trompeta tota la nit. Al matí, tota la família estava cansada... però molt i molt contenta.",
+            "L'extraterrestre va dormir al llit del ca. Va roncar com una trompeta tota la nit. Al matí, tota la família estava cansada... però molt i molt contenta.",
             'El extraterrestre durmió en la cama del perro. Roncó como una trompeta toda la noche. Por la mañana, toda la familia estaba cansada... pero muy, muy contenta.',
             "The alien slept in the dog's bed. He snored like a trumpet all night long. In the morning the whole family was tired... but very, very happy."),
         },
@@ -295,7 +295,7 @@
         a2: {
           scene: '🦜🪟🌙',
           text: L(
-            '—Hola! Tinc gana! —va repetir el lloro. Era en Paco, el lloro dels veïns. Cada nit entrava volant per la finestra per buscar un berenar de mitjanit.',
+            '—Hola! Tinc gana! —va repetir el lloro. Era en Paco, el lloro dels veïns. Cada nit entrava volant per la finestra per cercar un berenar de mitjanit.',
             '—¡Hola! ¡Tengo hambre! —repitió el loro. Era Paco, el loro de los vecinos. Cada noche entraba volando por la ventana para buscar una merienda de medianoche.',
             "'Hello! I'm hungry!' said the parrot again. It was Paco, the neighbours' parrot. Every night he flew in through the window to look for a midnight snack."),
           choices: 'end',
@@ -367,14 +367,14 @@
             'El viernes había una gran fiesta con música y luces. Todos los robots bailaban. Bolt intentó mover los brazos, pero hicieron ¡BIP, CLANC, CLONC! y se cayó al suelo.',
             'On Friday there was a big party with music and lights. All the robots were dancing. Bolt tried to move his arms, but they went BEEP, CLANK, CLONK! and he fell over.'),
           choices: [
-            C('🐱', 'a1', 'Practicar amb la gata', 'Practicar con la gata', 'Practise with the cat'),
+            C('🐱', 'a1', 'Practicar amb la moixa', 'Practicar con la gata', 'Practise with the cat'),
             C('🔧', 'b1', 'Arreglar-se les cames', 'Arreglarse las piernas', 'Fix his legs'),
           ],
         },
         a1: {
           scene: '🐱🤖🔌',
           text: L(
-            'En Bolt va anar a casa i va demanar ajuda a la seva gata, la Nina. La Nina saltava, feia la croqueta i bellugava la cua. En Bolt la imitava. Saltava, feia la croqueta i bellugava un cable que no sabia que tenia!',
+            'En Bolt va anar a casa i va demanar ajuda a la seva moixa, la Nina. La Nina saltava, feia la croqueta i bellugava la cua. En Bolt la imitava. Saltava, feia la croqueta i bellugava un cable que no sabia que tenia!',
             'Bolt fue a casa y le pidió ayuda a su gata, Nina. Nina saltaba, rodaba y movía la cola. Bolt la imitaba. ¡Saltaba, rodaba y movía un cable que no sabía que tenía!',
             "Bolt went home and asked his cat, Nina, for help. Nina jumped, rolled and wiggled her tail. Bolt copied her. He jumped, rolled and wiggled a cable he didn't know he had!"),
           next: 'a2',
@@ -382,7 +382,7 @@
         a2: {
           scene: '💡🍽️🦋',
           text: L(
-            'Van practicar cada tarda. Al principi, en Bolt va trencar un llum i dos plats. Però a poc a poc, els seus moviments es van tornar suaus, com els d\'una gata que persegueix una papallona.',
+            'Van practicar cada horabaixa. Al principi, en Bolt va trencar un llum i dos plats. Però a poc a poc, els seus moviments es van tornar suaus, com els d\'una moixa que persegueix una papallona.',
             'Practicaron todas las tardes. Al principio, Bolt rompió una lámpara y dos platos. Pero poco a poco, sus movimientos se volvieron suaves, como los de una gata que persigue una mariposa.',
             'They practised every afternoon. At first, Bolt broke a lamp and two plates. But little by little, his moves became smooth, like a cat chasing a butterfly.'),
           choices: 'end',

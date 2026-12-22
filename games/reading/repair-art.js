@@ -65,16 +65,32 @@
   const cache = {};
   const layers = (place) => cache[place] || (cache[place] = (([back, mid, front]) => ({ back: svg(W, H, back), tall: svg(W, H, back).replace(`0 0 ${W} ${H}`, `0 ${UP} ${W} ${H - UP}`), mid: svg(W, 80, mid), front: svg(W, 80, front) }))(PLACES[place]()));
 
-  // Pictures that are not an emoji
+  // Pictures that are not an emoji, because the emoji says something else than the story: two twins (the Mellis themselves), an
+  // extraterrestrial with three eyes, a purple umbrella, a long red sock, a grandmother whose hair can turn green, a detective's cap
+  const line = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  const eyes3 = (col, k) => [[30, 17], [18, 31], [42, 31]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="${7.5 * (k || 1)}" fill="${col}"/>` + c(x - 2, y - 3, 1.9, '#fff')).join('');
+  const alienHead = (col) => p('M30 3 C51 3 58 19 53 33 C48 48 38 57 30 57 C22 57 12 48 7 33 C2 19 9 3 30 3 z', '#c5cfda', line) + eyes3(col) + p('M23 46 q7 5 14 0', 'none', line);
+  const granny = (hair) => svg(60, 60, c(30, 9, 8, hair, line) + p('M7 38 C4 10 56 10 53 38 C50 46 10 46 7 38 z', hair, line) + c(30, 37, 19, '#ffd9b8', line) + p('M11 34 C14 20 26 24 30 19 C34 24 46 20 49 34 C44 26 36 28 30 25 C24 28 16 26 11 34 z', hair, line) +
+    c(22, 37, 6.4, '#fff', line) + c(38, 37, 6.4, '#fff', line) + p('M28.500 37 h3', 'none', line) + c(22, 37.5, 2.3, INK) + c(38, 37.5, 2.3, INK) + p('M23 47 q7 6 14 0', 'none', line) + c(16, 45, 3, '#ff9ec7') + c(44, 45, 3, '#ff9ec7'));
   const DRAWN = {
+    '@twins': () => (window.Mellis ? window.Mellis.mascotsSVG('cheer') : svg(60, 60, '')),
+    '@alien': svg(60, 60, alienHead('#23233d')), '@alienpink': svg(60, 60, alienHead('#ff4f9e')),
+    '@alienround': svg(60, 60, p('M10 30 L2 40 M50 30 L58 40', 'none', `stroke="${INK}" stroke-width="7" stroke-linecap="round"`) + p('M10 30 L2 40 M50 30 L58 40', 'none', 'stroke="#c5cfda" stroke-width="3" stroke-linecap="round"') + `<ellipse cx="20" cy="57" rx="8" ry="3.500" fill="#c5cfda" ${line}/><ellipse cx="40" cy="57" rx="8" ry="3.500" fill="#c5cfda" ${line}/>` +
+      c(30, 37, 20, '#c5cfda', line) + `<ellipse cx="30" cy="42" rx="14" ry="12" fill="#e7edf3"/>` + p('M28 41 l4 4 M32 41 l-4 4', 'none', line) + `<g transform="translate(16.500 0) scale(.45)">${alienHead('#23233d')}</g>`),
+    '@granny': granny('#dfe3ee'), '@grannygreen': granny('#54c46a'),
+    '@umbrella': svg(60, 60, p('M30 24 V50 q0 7 -7 7 q-6 0 -6 -6', 'none', `stroke="${INK}" stroke-width="7" stroke-linecap="round"`) + p('M30 24 V50 q0 7 -7 7 q-6 0 -6 -6', 'none', 'stroke="#ffd23f" stroke-width="2.600" stroke-linecap="round"') +
+      p('M30 5 C46 5 57 17 57 33 q-6 -6 -13 0 q-7 -6 -14 0 q-7 -6 -14 0 q-7 -6 -13 0 C3 17 14 5 30 5 z', '#9b5de5', line) + p('M30 5 C21 12 17 22 16 33 q7 -6 14 0 q7 -6 14 0 C43 22 39 12 30 5 z', '#b98af0', line) + p('M30 5 v-3', 'none', line)),
+    '@sock': svg(60, 60, p('M22 4 H46 V30 C46 42 34 50 24 55 C12 60 3 50 9 42 C13 36 22 38 22 28 z', '#ef4458', line) + p('M22 16 H46 M22 26 H46', 'none', 'stroke="#fff" stroke-width="4"') + p('M20 3 H48 V12 H20 z', '#ffd23f', line) + p('M9 42 C3 50 12 60 24 55 C22 47 17 41 9 42 z', '#ffd23f', line)),
+    '@cap': svg(60, 36, p('M9 28 C8 8 20 4 30 4 C40 4 52 8 51 28 z', '#c78b5c', line) + p('M20 7 q-4 9 -3 20 M40 7 q4 9 3 20 M11 17 q19 -6 38 0', 'none', 'stroke="#8a5a3b" stroke-width="2.600"') + p('M3 31 Q30 17 57 31 Q30 37 3 31 z', '#a56a43', line) + p('M30 5 l-8 -4 v8 z M30 5 l8 -4 v8 z', '#8a5a3b', line)),
     '@bubble': svg(60, 60, c(30, 30, 27, '#ff8fc7', 'stroke="#fff" stroke-width="3"') + p('M16 24 q4 -11 15 -12', 'none', 'stroke="#fff" stroke-width="5" stroke-linecap="round"') + c(41, 41, 3.4, '#fff')),
   };
-  // '🐉hop 🔥blue-grow' → [{ html, move, blue }]
+  // '🐉hop 🔥blue-grow 🐱+@cap-sway' → [{ id, html, move, blue, on }] (+ is what it wears: 🐱 with a cap; a drawn name ends in -)
+  const drawn = (name) => (typeof DRAWN[name] === 'function' ? DRAWN[name]() : DRAWN[name]);
   const actors = (pic) => pic.split(' ').map((t) => {
-    const m = /^(@[a-z]+|[^a-z@]+)-?(blue)?-?([a-z]*)$/.exec(t);
-    return { html: DRAWN[m[1]] || m[1], drawn: !!DRAWN[m[1]], blue: !!m[2], move: m[3] };
+    const m = /^(@[a-z]+|[^a-z@+]+)(?:\+(@[a-z]+|[^a-z@+-]+))?-?(blue)?-?([a-z]*)$/.exec(t);
+    return { id: m[1] + (m[2] ? '+' + m[2] : ''), html: drawn(m[1]) || m[1], drawn: m[1][0] === '@' ? m[1].slice(1) : '', on: m[2] && (drawn(m[2]) || m[2]), wears: m[2] && (m[2][0] === '@' ? m[2].slice(1) : 'it'), blue: !!m[3], move: m[4] };
   });
-  const actorHTML = (a) => `<i class="em${a.blue ? ' blue' : ''}${a.drawn ? ' drawn' : ''}">${a.html}</i>`;
+  const actorHTML = (a) => `<i class="em${a.blue ? ' blue' : ''}${a.drawn ? ' drawn d-' + a.drawn : ''}${a.move === 'giant' ? ' giant' : ''}">${a.html}${a.on ? `<b class="on on-${a.wears}">${a.on}</b>` : ''}</i>`;
 
   // The flat little picture of a strip
   const thumb = (strip) => `<span class="pic" aria-hidden="true">${layers(strip.place).back}<span class="pic-em">${actors(strip.pic).slice(0, 3).map(actorHTML).join('')}</span></span>`;
