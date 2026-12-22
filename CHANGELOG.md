@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.52.1] — 2026-12-22
+### Changed
+- Catalan reviewed throughout, except the potions, Ràdio Mellis and Contes en veu alta: 334 of 2,039 texts. Balearic written standard, natural lines that read well aloud, and words instead of symbols in the card targets.
+- `CLAUDE.md`: Catalan is written first, as its own text, and must read well aloud.
+
+### Fixed
+- Catalan spelling, agreement and pronoun errors, and a Cheetah trap (SOLL) that was a real word.
+- **Pop, pam, pum!**: the 💬 button keeps its icon inside at the largest text size. This had kept the tests on GitHub failing since 1.49.1.
+- Service worker cache `laboratorio-mellis-1.52.1`.
+
 ## [1.52.0] — 2026-12-22
 ### Added
 - **Laboratori de pocions**: two new levels played on a shelf, 5 shelves per potion. **El prestatge** (level 7): put 4 tricky bottles in order, smallest to largest or the other way round (reversed digits, neighbouring tens, small sums and doubles, number words, three-digit traps near 100). **La sèrie trencada** (level 8): fill 2 gaps in a row of 6 with steps of 2, 3, 4, 5 or 10, forwards and backwards, across 100, from a rack of 5–6 bottles with only one solution. Tap or drag; the answer counts only on *Remena!*, and an optional 🔍 rereads the row bottle by bottle without saying if it is right.
