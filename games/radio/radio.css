@@ -154,6 +154,15 @@ body.studio {
 
 /* Sideways: the line on one side, the microphone on the other, both always on screen. */
 @media (max-height: 500px) and (orientation: landscape) {
+  /* who reads, and the parts: the cards on one side, the buttons on the other, so nothing covers a card */
+  #who:not(.writing):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 8px 18px; max-width: 800px; align-items: center; justify-items: center; }
+  #who:not(.writing) .members { grid-area: 1 / 1 / 5 / 2; }
+  #who:not(.writing) .stick-bottom { grid-column: 2; }
+  #roles:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 6px 18px; max-width: 800px; justify-items: center; align-items: center; }
+  #roles .cast { grid-area: 1 / 1 / 4 / 2; gap: 6px; }
+  #roles .role { padding-block: 1px; }
+  #roles .r-char { font-size: 1.6rem; }
+  #roles .stick-bottom { grid-column: 2; }
   #read:not(.writing) { display: grid; grid-template: auto auto 1fr / minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px 14px; max-width: 800px; min-height: calc(100dvh - 81px); padding-bottom: 10px; align-items: start; }
   #read:not(.writing) .l-card { grid-area: 1 / 1 / 4 / 2; align-self: center; padding: 6px 12px 10px; }
   #read:not(.writing) .l-char { font-size: 2.4rem; }
