@@ -236,7 +236,7 @@ for (const phone of PHONES) {
     await page.locator('#install-btn').tap();
     if (phone.ios) {
       await page.locator('#install-help:not([hidden])').waitFor();
-      assert.match(await page.locator('#install-help').innerText(), /A l'iPhone o l'iPad: toqueu Comparteix/, 'the iPhone\'s Share steps');
+      assert.match(await page.locator('#install-help').innerText(), /A l'iPhone o l'iPad: tocau Comparteix/, 'the iPhone\'s Share steps');
       await fits(page, ['#install-help', '#install-btn'], 'install help');
     } else {
       await page.waitForFunction(() => window.__prompted === true, null, { timeout: 3000 });

@@ -46,7 +46,7 @@
     potions() {
       const gold = S.get('mellis.potions.gold', []);
       const items = S.get('mellis.potions.creatures', []).map((e) => ({ e, g: gold.includes(e) }));
-      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 30, items };
+      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 38, items };
     },
     shop() {
       const a = S.get('mellis.shop.items', {});
@@ -90,7 +90,7 @@
       const HATS = ['🎩', '👒', '🧢', '⛑️', '🎓', '🤠', '🥳', '🧙‍♀️', '👩‍🍳', '💂', '🎅', '👑'];
       const a = S.get('mellis.hat.hats', {});
       const items = keys(a).map((i) => ({ e: HATS[i], g: a[i] === 2 })).filter((i) => i.e);
-      return { name: L("Els barrets d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
+      return { name: L("Els capells d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"), total: HATS.length, items };
     },
     passport() {
       const books = S.get('mellis.passport.books', []);

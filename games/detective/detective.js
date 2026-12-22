@@ -89,7 +89,7 @@
     each('difficulty', id => { level = +id; render(lobby); });
     on('team', () => {
       team = !team; render(lobby);
-      say(team ? L('Jugueu per torns!', '¡Jugad por turnos!', 'Take turns!') : L('Una jugadora', 'Una jugadora', 'One player'));
+      say(team ? L('Jugau per torns!', '¡Jugad por turnos!', 'Take turns!') : L('Una jugadora', 'Una jugadora', 'One player'));
     });
     each('place', id => start(id));
     on('random', () => start());
@@ -129,7 +129,7 @@
   }
   function leave(resume) {
     $('book').hidden = true;
-    $('view').innerHTML = `<div class="paper"><h2>${L('Deixem el cas?', '¿Dejamos el caso?', 'Leave this case?')}</h2>
+    $('view').innerHTML = `<div class="paper"><h2>${L('Deixam el cas?', '¿Dejamos el caso?', 'Leave this case?')}</h2>
       <div class="row">${btn('resume', labels.next())}${btn('quit','🏠 '+labels.back(),'soft')}</div></div>`;
     on('back', resume); on('resume', resume); on('quit', home);
     say($('view').querySelector('h2').textContent);
@@ -271,7 +271,7 @@
   }
   function boardExample() {
     $('book').hidden = true;
-    const example = L('Busco botes i paraigua. Només el pollet té totes dues coses!',
+    const example = L('Cerc botes i paraigua. Només el pollet té totes dues coses!',
       'Busco botas y paraguas. ¡Solo el pollito tiene las dos cosas!',
       'I need boots and an umbrella. Only the chick has both!');
     $('view').innerHTML = `<div class="paper">

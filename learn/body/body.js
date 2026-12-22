@@ -11,13 +11,13 @@
     unit: L('El cos humà', 'El cuerpo humano', 'The human body'),
     album: L('Els meus adhesius', 'Mis pegatinas', 'My stickers'),
     ask: {
-      sense: L('Quin sentit fas servir?', '¿Qué sentido usas?', 'Which sense do you use?'),
+      sense: L('Quin sentit empres?', '¿Qué sentido usas?', 'Which sense do you use?'),
       food: L('A quin grup del plat va?', '¿En qué grupo del plato va?', 'Which part of the plate?'),
       good: L('És un bon hàbit?', '¿Es un buen hábito?', 'Is it a good habit?'),
     },
-    tapSense: { ca: (v) => `Toca el que fem servir per ${v}!`, es: (v) => `¡Toca lo que usamos para ${v}!`, en: (v) => `Tap what we use to ${v}!` },
+    tapSense: { ca: (v) => `Toca el que empram per ${v}!`, es: (v) => `¡Toca lo que usamos para ${v}!`, en: (v) => `Tap what we use to ${v}!` },
     tapPart: { ca: (p) => `Toca ${p}!`, es: (p) => `¡Toca ${p}!`, en: (p) => `Tap ${p}!` },
-    notWith: { ca: (o) => `Quin d'aquests NO fem amb ${o}?`, es: (o) => `¿Cuál de estos NO hacemos con ${o}?`, en: (o) => `Which one do we NOT do with ${o}?` },
+    notWith: { ca: (o) => `Quina d'aquestes coses NO feim amb ${o}?`, es: (o) => `¿Cuál de estos NO hacemos con ${o}?`, en: (o) => `Which one do we NOT do with ${o}?` },
     order: {
       skeleton: L("Munta l'esquelet de dalt a baix!", '¡Monta el esqueleto de arriba abajo!', 'Build the skeleton from top to bottom!'),
       digestion: L("El viatge de l'entrepà: per on passa primer?", 'El viaje del bocadillo: ¿por dónde pasa primero?', "The sandwich's journey: where does it go first?"),
@@ -41,12 +41,12 @@
     const n = nameOf(it), lang = M.lang;
     if (cat === 'sense') {
       const s = CATS.sense[it.v];
-      return { ca: `Per ${n} fem servir ${M.t(s.the)}: ${M.t(s.organ)}!`, es: `¡Para ${n} usamos ${M.t(s.the)}: ${M.t(s.organ)}!`, en: `To ${n} we use our sense of ${M.t(s.the)}: ${M.t(s.organ)}!` }[lang];
+      return { ca: `Per ${n} empram ${M.t(s.the)}: ${M.t(s.organ)}!`, es: `¡Para ${n} usamos ${M.t(s.the)}: ${M.t(s.organ)}!`, en: `To ${n} we use our sense of ${M.t(s.the)}: ${M.t(s.organ)}!` }[lang];
     }
     if (cat === 'food') {
       const g = CATS.food[it.v];
       if (it.v === 'sometimes') return { ca: `${cap(n)}: només de tant en tant!`, es: `¡${cap(n)}: solo de vez en cuando!`, en: `${cap(n)}: only once in a while!` }[lang];
-      return { ca: `${cap(n)} va a «${M.t(g.name)}»: ${M.t(g.why)}!`, es: `¡${cap(n)} va en «${M.t(g.name)}»: ${M.t(g.why)}!`, en: `${cap(n)} goes in "${M.t(g.name)}": ${M.t(g.why)}!` }[lang];
+      return { ca: `${cap(n)}: grup «${M.t(g.name)}», que ${M.t(g.why)}!`, es: `¡${cap(n)} va en «${M.t(g.name)}»: ${M.t(g.why)}!`, en: `${cap(n)} goes in "${M.t(g.name)}": ${M.t(g.why)}!` }[lang];
     }
     if (cat === 'good') {
       return it.v === 'yes'
@@ -257,7 +257,7 @@
     let text;
     if (act.items) { learned.push(t); text = explain(t, 'part'); } else {
       const s = CATS.sense[t.v];
-      text = { ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} fem servir ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang];
+      text = { ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} empram ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang];
     }
     explainThen($('tap-msg'), text, () => {
       idx++;
