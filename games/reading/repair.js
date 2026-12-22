@@ -4,7 +4,8 @@
 // Content and logic: repair-data.js. Paper art: repair-art.js. reading.js starts it (the end of a story, or the shelf).
 //
 // Marking: the order is one question ('order') and each gap another ('w' + strip number). They are marked one by one and it
-// stops at the first wrong one, without saying which: only the 2nd miss on the same one shows it, and marking goes on.
+// stops at the first wrong one, without saying which: only the 2nd miss on the same one shows it. Then she looks at her page
+// again, changes what she wants and closes the book herself.
 window.MellisRepair = function (api) {
   const M = window.Mellis, R = window.MELLIS_REPAIR, ART = window.MELLIS_REPAIR_ART;
   const L = (ca, es, en) => ({ ca, es, en });
@@ -147,6 +148,23 @@ window.MellisRepair = function (api) {
     if (said) say(said);
     $('r-hearts').hidden = stage === 'pick';
     ({ pick: drawPick, order: drawOrder, words: drawStory, look: drawStory, show: shown === 'order' ? drawOrder : drawStory }[stage])();
+    fit();
+  }
+  // The letters as big as the screen allows, with nothing to scroll: --k is their size in rem (repair.css), the biggest one with
+  // which the page fits the phone, no word is broken and no text leaves its strip. It also measures a phone's bigger text.
+  const LARGEST = { pick: 1.15, order: 1.45, words: 1.6, look: 1.6, show: 1.6 };
+  function fit() {
+    if (stage === 'pop' || !stage || $('repair').hidden) return;
+    const root = $('repair'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const fits = (k) => {
+      root.style.setProperty('--k', k.toFixed(3));
+      return document.documentElement.scrollHeight <= innerHeight + 1 && [...root.querySelectorAll('.strip, .s-text, .word, .choice')].every((e) => e.scrollWidth <= e.clientWidth + 1 && (!e.matches('.strip') || e.scrollHeight <= e.clientHeight + 1));
+    };
+    let lo = 15 / rem, hi = LARGEST[stage] * Math.max(1, 16 / rem);          // never under 15 px: then the page scrolls
+    if (fits(hi)) return grabbable();
+    for (let i = 0; i < 6; i++) { const k = (lo + hi) / 2; if (fits(k)) lo = k; else hi = k; }
+    fits(lo);
+    grabbable();
   }
   // Sideways, Fil sits above the bubble instead of beside it
   const sideways = matchMedia('(max-height: 500px) and (orientation: landscape)');
@@ -169,7 +187,6 @@ window.MellisRepair = function (api) {
       return `<button class="strip${fixed ? ' reveal' : ''}${lifted === i ? ' up' : ''}" data-strip="${i}">${ART.thumb(s)}<span class="s-text">${lineOf(i).short}</span></button>`;
     }).join('')}</div>`;
     $('r-foot').innerHTML = `<button class="r-go" id="${fixed ? 'r-shown' : 'r-ordered'}" aria-label="${M.t(TEXT.next)}">➡️</button>`;
-    grabbable();
   }
 
   function sentence(i, plain) {
@@ -225,7 +242,8 @@ window.MellisRepair = function (api) {
     const box = document.querySelector('.strips');
     if (box) box.classList.toggle('grab', document.documentElement.scrollHeight <= innerHeight + 2);
   }
-  window.addEventListener('resize', grabbable);
+  window.addEventListener('resize', () => { if (!drag) fit(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (!drag) fit(); }); // its own letters may arrive after the page
   let drag = null, dragged = false;
   $('r-body').addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.strip');
@@ -301,7 +319,7 @@ window.MellisRepair = function (api) {
     if (b.id === 'r-ordered') toWords();
     if (b.id === 'r-reorder') { stage = 'order'; say(TEXT.order); render(); }
     if (b.id === 'r-close') mark();
-    if (b.id === 'r-shown') { shown = null; mark(); }
+    if (b.id === 'r-shown') { shown = null; stage = 'look'; say(TEXT.look); render(); }   // she can still change the rest before she closes it again
     if (b.id === 'r-read') api.read(job.story);
     if (b.id === 'r-picked') {
       const path = pathOf(job.story);

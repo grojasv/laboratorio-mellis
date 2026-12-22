@@ -326,7 +326,7 @@
         e2: {
           scene: '👨🍌💥', end: true,
           text: L(
-            'Les bessones van cridar: —Mama! Papa! Els pares van entrar corrents a la cuina en pijama. El papa va relliscar amb una pell de plàtan i va caure de cul. Tothom va riure, fins i tot el petit visitant.',
+            'Les bessones van cridar: —Mama! Papa! Els pares van entrar corrents a la cuina en pijama. El pare va relliscar amb una pell de plàtan i va caure de cul. Tothom va riure, fins i tot el petit visitant.',
             'Las gemelas gritaron: —¡Mamá! ¡Papá! Sus padres entraron corriendo en la cocina en pijama. Papá resbaló con una piel de plátano y se cayó de culo. Todos se rieron, incluso el pequeño visitante.',
             "The twins shouted: 'Mum! Dad!' Their parents ran into the kitchen in their pyjamas. Dad slipped on a banana skin and landed on his bottom. Everybody laughed, even the little visitor."),
         },

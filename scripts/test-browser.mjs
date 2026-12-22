@@ -1346,6 +1346,18 @@ async function putInOrder(page, want = [0, 1, 2, 3]) { // by tapping: the strip 
   }
   assert.deepEqual(await stripsNow(page), want, 'tapping two strips swaps them');
 }
+// No word is cut in two by a narrow column: every word takes a single line
+async function wholeWords(page, selector) {
+  const cut = await page.locator(selector).evaluateAll((all) => all.flatMap((el) => {
+    const out = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(/[\p{L}\d']+/gu)) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(m[0]);
+    }
+    return out;
+  }));
+  assert.deepEqual(cut, [], 'no word is broken');
+}
 async function useWords(page, words = [0, 0]) { // the word for each gap, in the page's order (0 = the right one)
   for (const w of words) { await page.locator(`.word[data-word="${w}"]`).click(); await page.waitForFunction(() => !document.querySelector('.fly, .mellis-fly')); await page.waitForTimeout(420); }
   await stage(page, 'look');
@@ -1417,7 +1429,9 @@ await test('repair: a whole story read aloud, the offer, the repair by tapping, 
   await page.locator('#rwin:not([hidden])').waitFor();
 });
 
-await test('repair: a strip can be dragged to its place, with a finger too', { width: 390, height: 844 }, async (page, ctx) => {
+await test('repair: a strip can be dragged to its place, with a finger too', { width: 390, height: 844 }, dragStrips);
+await test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130 }, dragStrips);
+async function dragStrips(page, ctx) {
   await shelfWith(page, { dragon: { path: ['start', 'b', 'e2'], sheet: 'B' } });
   await page.goto(READING);
   await page.locator('.fix').click();
@@ -1441,9 +1455,9 @@ await test('repair: a strip can be dragged to its place, with a finger too', { w
   };
   await move(0, 3); await move(2, 1); await move(3, 0, true); await move(0, 2, true);
   await putInOrder(page); // and tapping still works after it
-});
+}
 
-await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it and marking goes on, 0 hearts brings other questions, then another book', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it and she reads again, 0 hearts brings other questions, then another book', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await shelfWith(page, { dragon: { path: ['start', 'a', 'e1'], q: 0 }, alien: { path: ['start', 'b', 'e2'] } });
   await page.goto(READING);
   await page.locator('.fix[data-fix="dragon"]').click();
@@ -1459,7 +1473,7 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   assert.equal(await lives(page), 2);
   assert.equal(await page.locator('.reveal, .wrong, .bad').count(), 0, 'the 1st miss marks nothing');
   assert.deepEqual(await page.locator('.r-line').evaluateAll((l) => l.map((e) => +e.dataset.line)), [1, 0, 2, 3], 'her page as she left it');
-  // the same order again: shown, and marking goes on to the word, which is a question of its own (its 1st miss: a heart and back)
+  // the same order again: shown. The word is a question of its own (its 1st miss: a heart)
   await page.locator('#r-close').click();
   await stage(page, 'show');
   assert.equal(await lives(page), 1);
@@ -1467,7 +1481,15 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   await page.evaluate(() => Mellis.setLang('es')); // the language can change at any point
   assert.equal(await page.locator('#r-say').innerText(), 'Mira: el cuento iba así.');
   await page.evaluate(() => Mellis.setLang('ca'));
+  // after it she is back at her page: she can read it again and change the words, and she closes the book herself
   await page.locator('#r-shown').click();
+  await stage(page, 'look');
+  assert.equal(await lives(page), 1, 'nothing is marked by itself');
+  assert.deepEqual(await page.locator('.r-line').evaluateAll((l) => l.map((e) => +e.dataset.line)), [0, 1, 2, 3]);
+  await page.locator('.gap').last().click();
+  await page.locator('.word[data-word="2"]').click();
+  await stage(page, 'look');
+  await page.locator('#r-close').click();
   await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
   await page.locator('#mellis-rule .out .out-btn').click();
   await stage(page, 'order');
@@ -1483,7 +1505,8 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
     await useWords(page, [1, 1]);
     await page.locator('#r-close').click(); await again();
     await page.locator('#r-close').click(); await stage(page, 'show');
-    await page.locator('#r-shown').click();
+    await page.locator('#r-shown').click(); await stage(page, 'look');
+    await page.locator('#r-close').click();
     await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
     await page.locator('#mellis-rule .out .out-btn').click();
     await stage(page, 'order');
@@ -1505,6 +1528,8 @@ await test('repair: the Mellis rule: no hint on the 1st miss, the 2nd shows it a
   await page.locator('#r-close').click(); await stage(page, 'show');
   assert.equal(await page.locator('.gap.reveal').count(), 1);
   await page.locator('#r-shown').click();
+  await stage(page, 'look');
+  await page.locator('#r-close').click();
   await stage(page, 'pop');
   assert.equal((await savedBooks(page)).alien.fixed.stars, 1, 'hearts left = stars');
   for (let i = 0; i < 4; i++) { await page.locator('#pop-next').click(); await page.waitForTimeout(40); }
@@ -1532,7 +1557,8 @@ await test('repair: with only one book, each restart changes the strips, and in 
     await page.locator('#r-close').click();
     await page.waitForFunction(() => document.getElementById('bind').hidden && document.getElementById('r-say').textContent.includes('no es tanca bé'), null, { timeout: 9000 });
     await page.locator('#r-close').click(); await stage(page, 'show');
-    await page.locator('#r-shown').click();
+    await page.locator('#r-shown').click(); await stage(page, 'look');
+    await page.locator('#r-close').click();
     await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 9000 });
     await page.locator('#mellis-rule .out .out-btn').click();
   }
@@ -1629,17 +1655,21 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, false, 100
     await page.locator(`.fix[data-fix="${id}"]`).click();
     await stage(page, 'order');
     await fits(page, ['.r-say', '.strip', '.strip .s-text', '#r-ordered'], 'the pages');
-    await onScreen(page, text === 100 ? '.strip, #r-ordered' : '#r-ordered', 'the pages');
+    await onScreen(page, '.strip, #r-ordered', 'the pages'); // the four of them in view, with big text too
+    await wholeWords(page, '.strip .s-text');
     await putInOrder(page);
     await page.locator('#r-ordered').click();
     for (const l of ['ca', 'es', 'en', lang]) {
       await page.evaluate((l) => Mellis.setLang(l), l);
       await fits(page, ['.r-say', '.r-page', '.r-line .s-text', '.word'], `the words, ${l}`);
-      await onScreen(page, '.word, .gap.on', `the words, ${l}`);
+      await onScreen(page, '.word, .gap.on, .r-line', `the words, ${l}`);
+      await wholeWords(page, '.r-line .s-text, .word');
     }
     await useWords(page);
     await fits(page, ['.r-page', '#r-close', '#r-reorder'], 'the whole story');
-    await onScreen(page, text === 100 ? '.r-line, #r-close, #r-reorder' : '#r-close, #r-reorder', 'the whole story');
+    await onScreen(page, '.r-line, #r-close, #r-reorder', 'the whole story');
+    const touch = await page.locator('.gap').evaluateAll((all) => all.map((g) => { const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [-20, 20].every((d) => document.elementFromPoint(x, y + d) === g); }));
+    assert.deepEqual(touch, [true, true], 'a word is at least 40 px high for a finger');
     await page.locator('#r-close').click();
     await stage(page, 'pop');
     for (let i = 0; i < 4; i++) {

@@ -86,7 +86,7 @@
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.level === level));
     $('books').innerHTML = STORIES.filter((s) => s.level === level)
       .map((s) => `<div class="on-shelf">${bookHTML(s, done.includes(s.id), gold.includes(s.id))}${done.includes(s.id)
-        ? `<button class="fix" data-fix="${s.id}">${book(s.id).fixed ? '<span>✨</span> ' + M.t(TEXT.openPop) : '<span>🧵</span> ' + M.t(TEXT.fix)}</button>` : ''}</div>`).join('');
+        ? `<button class="fix" data-fix="${s.id}">${book(s.id).fixed ? '<span>📖</span> ' + M.t(TEXT.openPop) : '<span>🧵</span> ' + M.t(TEXT.fix)}</button>` : ''}</div>`).join('');
   }
   document.querySelector('.tabs').addEventListener('click', (e) => {
     const t = e.target.closest('.tab');
