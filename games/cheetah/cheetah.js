@@ -10,7 +10,7 @@
 
   const TEXT = {
     title: L('La cursa de la Chita', 'La carrera de Chita', "Chita's Dash"),
-    hello: L('Hola! Sóc la Chita. Corro més que el vent!', '¡Hola! Soy Chita. ¡Corro más que el viento!', "Hi! I'm Chita. I run faster than the wind!"),
+    hello: L('Hola! Soc la Chita. Soc més ràpida que el vent!', '¡Hola! Soy Chita. ¡Corro más que el viento!', "Hi! I'm Chita. I run faster than the wind!"),
     num: L('Números', 'Números', 'Numbers'),
     abc: L('Lletres', 'Letras', 'Letters'),
     mix: L('Barreja', 'Mezcla', 'Mixed'),
@@ -20,7 +20,7 @@
     spell: L("Com s'escriu?", '¿Cómo se escribe?', 'How do you spell it?'),
     listen: L('Escolta i tria!', '¡Escucha y elige!', 'Listen and pick!'),
     finish: L('Meta!', '¡Meta!', 'Finish!'),
-    record: L('Nou rècord!', '¡Nuevo récord!', 'New record!'),
+    record: L('Rècord nou!', '¡Nuevo récord!', 'New record!'),
     gold: L('Chita daurada!', '¡Chita dorada!', 'Golden Chita!'),
     unlocked: L('Nou al vestidor:', 'Nuevo en el vestidor:', 'New in the wardrobe:'),
     wardrobe: L('Vestidor', 'Vestidor', 'Wardrobe'),
@@ -64,8 +64,8 @@
     { e: '🐒', ca: ['MICO', 'MIKO', 'MICU'], es: ['MONO', 'MONNO', 'NOMO'], en: ['MONKEY', 'MUNKEY', 'MONKY'] },
     { e: '🐍', ca: ['SERP', 'SARP', 'CERP'], es: null, en: ['SNAKE', 'SNAIK', 'SNAK'] },
     { e: '🐢', ca: ['TORTUGA', 'TURTUGA', 'TORTUCA'], es: ['TORTUGA', 'TORTUJA', 'TURTUGA'], en: ['TURTLE', 'TURTEL', 'TURTL'] },
-    { e: '🌳', ca: ['ARBRE', 'ARBE', 'ALBRE'], es: ['ÁRBOL', 'ÁRBOR', 'ÁLBOL'], en: ['TREE', 'TRE', 'TREA'] },
-    { e: '☀️', ca: ['SOL', 'SOLL', 'SUL'], es: ['SOL', 'ZOL', 'SOLL'], en: ['SUN', 'SAN', 'SUNN'] },
+    { e: '🌳', ca: ['ARBRE', 'ARBE', 'ARVRE'], es: ['ÁRBOL', 'ÁRBOR', 'ÁLBOL'], en: ['TREE', 'TRE', 'TREA'] },
+    { e: '☀️', ca: ['SOL', 'ZOL', 'SUL'], es: ['SOL', 'ZOL', 'SOLL'], en: ['SUN', 'SAN', 'SUNN'] },
     { e: '🌙', ca: ['LLUNA', 'LUNA', 'LLUMA'], es: ['LUNA', 'LLUNA', 'LUMA'], en: ['MOON', 'MUNE', 'MON'] },
     { e: '💧', ca: ['AIGUA', 'AYGUA', 'AIGA'], es: ['AGUA', 'AJUA', 'AGÜA'], en: ['WATER', 'WOTER', 'WATTER'] },
     { e: '🐟', ca: ['PEIX', 'PEIG', 'PEX'], es: ['PEZ', 'PEZZ', 'PEC'], en: ['FISH', 'FICH', 'FISCH'] },

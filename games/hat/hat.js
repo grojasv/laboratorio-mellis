@@ -44,7 +44,7 @@
     turn: L('Torn {n} de {t}', 'Turno {n} de {t}', 'Turn {n} of {t}'),
     change: L('Canvi de barret!', '¡Cambio de sombrero!', 'Hat swap!'),
     step1: L("Posa't el mòbil al front, de costat, amb la pantalla cap enfora.", 'Ponte el móvil en la frente, de lado, con la pantalla hacia fuera.', 'Hold the phone on your forehead, sideways, with the screen facing out.'),
-    step2: L("Qui surt a la carta l'explica sense dir la paraula. L'altra només pot fer mímica.", 'Quien sale en la carta la explica sin decir la palabra. La otra solo puede hacer mímica.', 'Whoever is on the card describes it without saying the word. The other one can only mime.'),
+    step2: L("Qui surt a la carta l'explica sense dir la paraula. L'altra persona només pot fer mímica.", 'Quien sale en la carta la explica sin decir la palabra. La otra solo puede hacer mímica.', 'Whoever is on the card describes it without saying the word. The other one can only mime.'),
     step2two: L("T'expliquen la carta sense dir la paraula.", 'Te explican la carta sin decir la palabra.', 'They describe the card without saying the word.'),
     step3: L('Si ho endevines, toqueu el verd. Passar costa un cor.', 'Si lo adivinas, tocad el verde. Pasar cuesta un corazón.', 'If you guess it, they tap the green one. A pass costs a heart.'),
     tells: L('Expliquen:', 'Explican:', 'Describing:'),

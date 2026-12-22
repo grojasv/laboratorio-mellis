@@ -172,20 +172,20 @@
   // Ordering puzzles: food chains (lesson 2) and life cycles (lesson 3)
   window.ANIMAL_CHAINS = [
     { steps: [['🌿', L('herba', 'hierba', 'grass')], ['🐇', L('conill', 'conejo', 'rabbit')], ['🦊', L('guineu', 'zorro', 'fox')]],
-      say: L('El conill menja herba, i la guineu menja el conill.', 'El conejo come hierba, y el zorro se come al conejo.', 'The rabbit eats grass, and the fox eats the rabbit.') },
+      say: L('El conill menja herba, i la guineu es menja el conill.', 'El conejo come hierba, y el zorro se come al conejo.', 'The rabbit eats grass, and the fox eats the rabbit.') },
     { steps: [['🌾', L('blat', 'trigo', 'wheat')], ['🐭', L('ratolí', 'ratón', 'mouse')], ['🦉', L('mussol', 'búho', 'owl')]],
-      say: L('El ratolí menja blat, i el mussol menja el ratolí.', 'El ratón come trigo, y el búho se come al ratón.', 'The mouse eats wheat, and the owl eats the mouse.') },
+      say: L('El ratolí menja blat, i el mussol es menja el ratolí.', 'El ratón come trigo, y el búho se come al ratón.', 'The mouse eats wheat, and the owl eats the mouse.') },
     { steps: [['🍃', L('fulla', 'hoja', 'leaf')], ['🐛', L('eruga', 'oruga', 'caterpillar')], ['🐦', L('ocell', 'pájaro', 'bird')]],
-      say: L("L'eruga menja fulles, i l'ocell menja l'eruga.", 'La oruga come hojas, y el pájaro se come a la oruga.', 'The caterpillar eats leaves, and the bird eats the caterpillar.') },
+      say: L("L'eruga menja fulles, i l'ocell es menja l'eruga.", 'La oruga come hojas, y el pájaro se come a la oruga.', 'The caterpillar eats leaves, and the bird eats the caterpillar.') },
     { steps: [['🌱', L('algues', 'algas', 'seaweed')], ['🐟', L('peix petit', 'pez pequeño', 'little fish')], ['🦈', L('tauró', 'tiburón', 'shark')]],
-      say: L('El peix petit menja algues, i el tauró menja el peix.', 'El pez pequeño come algas, y el tiburón se come al pez.', 'The little fish eats seaweed, and the shark eats the fish.') },
+      say: L('El peix petit menja algues, i el tauró es menja el peix.', 'El pez pequeño come algas, y el tiburón se come al pez.', 'The little fish eats seaweed, and the shark eats the fish.') },
   ];
   window.ANIMAL_CYCLES = [
     { steps: [['🫧', L('ous', 'huevos', 'eggs')], [TADPOLE, L('capgròs', 'renacuajo', 'tadpole')], ['🐸', L('granota', 'rana', 'frog')]],
-      say: L("Dels ous surten capgrossos, que viuen a l'aigua i després es fan granotes!", '¡De los huevos salen renacuajos, que viven en el agua y después se hacen ranas!', 'Tadpoles hatch from the eggs, live in water and then turn into frogs!') },
+      say: L("Dels ous surten capgrossos, que viuen a l'aigua i després es tornen granotes!", '¡De los huevos salen renacuajos, que viven en el agua y después se hacen ranas!', 'Tadpoles hatch from the eggs, live in water and then turn into frogs!') },
     { steps: [['🥚', L('ou', 'huevo', 'egg')], ['🐛', L('eruga', 'oruga', 'caterpillar')], [CHRYSALIS, L('crisàlide', 'crisálida', 'chrysalis')], ['🦋', L('papallona', 'mariposa', 'butterfly')]],
-      say: L("De l'ou surt una eruga, que es fa una crisàlide... i en surt una papallona!", 'Del huevo sale una oruga, que se hace crisálida... ¡y sale una mariposa!', 'A caterpillar hatches from the egg, becomes a chrysalis... and out comes a butterfly!') },
-    { steps: [['🥚', L('ou', 'huevo', 'egg')], ['🐣', L('pollet sortint', 'pollito saliendo', 'hatching')], ['🐥', L('pollet', 'pollito', 'chick')], ['🐔', L('gallina', 'gallina', 'hen')]],
-      say: L("De l'ou surt un pollet, que creix i es fa una gallina!", '¡Del huevo sale un pollito, que crece y se hace gallina!', 'A chick hatches from the egg and grows into a hen!') },
+      say: L("De l'ou surt una eruga, que es torna una crisàlide... i en surt una papallona!", 'Del huevo sale una oruga, que se hace crisálida... ¡y sale una mariposa!', 'A caterpillar hatches from the egg, becomes a chrysalis... and out comes a butterfly!') },
+    { steps: [['🥚', L('ou', 'huevo', 'egg')], ['🐣', L('neix el pollet', 'pollito saliendo', 'hatching')], ['🐥', L('pollet', 'pollito', 'chick')], ['🐔', L('gallina', 'gallina', 'hen')]],
+      say: L("De l'ou surt un pollet, que creix i es torna una gallina!", '¡Del huevo sale un pollito, que crece y se hace gallina!', 'A chick hatches from the egg and grows into a hen!') },
   ];
 })();

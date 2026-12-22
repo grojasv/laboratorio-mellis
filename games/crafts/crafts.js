@@ -20,11 +20,11 @@
     noPhoto: L('Penja-ho sense foto', 'Cuélgalo sin foto', 'Pin it without a photo'),
     board: L('El nostre suro', 'Nuestro corcho', 'Our cork board'),
     empty: L('Encara no hi ha res penjat. Fes una manualitat!', 'Todavía no hay nada colgado. ¡Haz una manualidad!', 'Nothing pinned yet. Make a craft!'),
-    remove: L('Treure-la del suro?', '¿Quitarla del corcho?', 'Take it off the board?'),
+    remove: L('La treim del suro?', '¿Quitarla del corcho?', 'Take it off the board?'),
     noRoom: L("No hi cap la foto: l'hem penjada amb un dibuix.", 'No cabe la foto: la hemos colgado con un dibujo.', "The photo didn't fit: we pinned a drawing instead."),
   };
   const SAY = {
-    hello: L('Hola! Sóc la Tisoreta. Què fem avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
+    hello: L('Hola! Soc na Tisoreta. Què feim avui?', '¡Hola! Soy Tijereta. ¿Qué hacemos hoy?', "Hi! I'm Snippy. What shall we make today?"),
     ready: L('Primer, prepara-ho tot a la taula!', '¡Primero, prepáralo todo en la mesa!', 'First, get everything ready on the table!'),
     cheers: [
       L('Snip-snap, perfecte!', '¡Snip-snap, perfecto!', 'Snip-snap, perfect!'),
@@ -57,7 +57,7 @@
       steps: [
         L('Talla un full per la meitat, pel costat llarg.', 'Corta un folio por la mitad, por el lado largo.', 'Cut a sheet in half the long way.'),
         L('Doblega la tira per la meitat.', 'Dobla la tira por la mitad.', 'Fold the strip in half.'),
-        L('Gira la punta de dalt enrere fins al plec, i la de sota cap a l\'altre costat: fa una ziga-zaga.', 'Dobla la punta de arriba hacia atrás hasta el pliegue, y la de abajo hacia el otro lado: hace un zigzag.', 'Fold the top end back to the fold, and the bottom end the other way: it makes a zigzag.'),
+        L('Doblega la punta de dalt cap enrere fins al plec, i la de baix cap a l\'altre costat: fa una ziga-zaga.', 'Dobla la punta de arriba hacia atrás hasta el pliegue, y la de abajo hacia el otro lado: hace un zigzag.', 'Fold the top end back to the fold, and the bottom end the other way: it makes a zigzag.'),
         L('Dibuixa un fantasma. Les mans han de tocar les dues vores!', 'Dibuja un fantasma. ¡Las manos tienen que tocar los dos bordes!', 'Draw a ghost. Its hands must touch both edges!'),
         L('Retalla el fantasma. No tallis les mans!', 'Recorta el fantasma. ¡No cortes las manos!', "Cut out the ghost. Don't cut the hands!"),
         L('Desplega a poc a poc… quants fantasmes!', 'Despliega poco a poco… ¡cuántos fantasmas!', 'Unfold slowly… so many ghosts!'),
@@ -71,8 +71,8 @@
       steps: [
         L('Retalla tires llargues de paper blanc.', 'Recorta tiras largas de papel blanco.', 'Cut long strips of white paper.'),
         L('Posa cola per tot el rotllo.', 'Pon pegamento por todo el rollo.', 'Put glue all over the roll.'),
-        L('Enrotlla les tires, una mica tortes. Deixa un forat pels ulls!', 'Enrolla las tiras, un poco torcidas. ¡Deja un hueco para los ojos!', 'Wrap the strips around, a bit wonky. Leave a gap for the eyes!'),
-        L('Retalla dos cercles blancs i pinta-hi un punt negre.', 'Recorta dos círculos blancos y pinta un punto negro.', 'Cut two white circles and draw a black dot on each.'),
+        L('Enrotlla les tires, un poc tortes. Deixa un forat per als ulls!', 'Enrolla las tiras, un poco torcidas. ¡Deja un hueco para los ojos!', 'Wrap the strips around, a bit wonky. Leave a gap for the eyes!'),
+        L('Retalla dos cercles blancs i pinta un punt negre a cada un.', 'Recorta dos círculos blancos y pinta un punto negro.', 'Cut two white circles and draw a black dot on each.'),
         L('Enganxa els ulls al forat. Hola, mòmia!', 'Pega los ojos en el hueco. ¡Hola, momia!', 'Glue the eyes in the gap. Hello, mummy!'),
       ],
     },
@@ -95,7 +95,7 @@
       need: ['yellow', 'pencil', 'scissors'],
       steps: [
         L('Doblega el paper per la meitat.', 'Dobla el papel por la mitad.', 'Fold the paper in half.'),
-        L('Dibuixa 5 punts com a un rellotge: a les 12, les 2, les 5, les 7 i les 10.', 'Dibuja 5 puntos como en un reloj: en las 12, las 2, las 5, las 7 y las 10.', 'Draw 5 dots like on a clock: at 12, 2, 5, 7 and 10.'),
+        L('Dibuixa 5 punts com en un rellotge: a les 12, les 2, les 5, les 7 i les 10.', 'Dibuja 5 puntos como en un reloj: en las 12, las 2, las 5, las 7 y las 10.', 'Draw 5 dots like on a clock: at 12, 2, 5, 7 and 10.'),
         L('Uneix els punts saltant-ne un cada vegada: surt una estrella!', 'Une los puntos saltándote uno cada vez: ¡sale una estrella!', 'Join the dots, skipping one each time: a star appears!'),
         L('Retalla l\'estrella per la vora, amb el paper doblegat: en surten dues d\'iguals!', 'Recorta la estrella por el borde, con el papel doblado: ¡salen dos iguales!', 'Cut around the star with the paper still folded: you get two the same!'),
         L('Estrella 1: talla des de la punta de dalt fins al mig.', 'Estrella 1: corta desde la punta de arriba hasta el centro.', 'Star 1: cut from the top point to the middle.'),

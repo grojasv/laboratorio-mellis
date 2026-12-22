@@ -281,7 +281,7 @@
       "en": "Puppets: tickets and costumes!"
     },
     "text": {
-      "ca": "3 espectacles d'una unitat = un vestit. Compte, el titella s'equivoca!",
+      "ca": "3 espectacles d'una unitat i guanyes un vestit. Alerta, que el titella s'equivoca!",
       "es": "3 espectáculos de una unidad = un disfraz. ¡Ojo, el títere falla!",
       "en": "3 shows in a unit = a costume. Spot the puppet’s mistakes!"
     },
@@ -546,7 +546,7 @@
       "en": "New Memory with Nou!"
     },
     "text": {
-      "ca": "Dies de la setmana, 12 mesos i adhesius pel calendari",
+      "ca": "Dies de la setmana, 12 mesos i adhesius per al calendari",
       "es": "Días de la semana, 12 meses y pegatinas para el calendario",
       "en": "Days of the week, 12 months and calendar stickers"
     },
@@ -813,7 +813,7 @@
     "date": "2026-10-17",
     "emoji": "⭐",
     "title": {
-      "ca": "3 estrelles = premi daurat!",
+      "ca": "3 estrelles, premi daurat!",
       "es": "¡3 estrellas = premio dorado!",
       "en": "3 stars = golden prize!"
     },

@@ -114,7 +114,7 @@
   // hours: the 24 h hours they come for (so the window shows their sky).
   const CUSTOMERS = [
     { e: '🐻', hours: [7, 8, 9, 10], say: { ca: "Desperta'm a {t}, que vull esmorzar mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' } },
-    { e: '🐓', hours: [5, 6, 7], say: { ca: 'Haig de cantar a {t}! Quiquiriquí!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
+    { e: '🐓', hours: [5, 6, 7], say: { ca: 'He de cantar a {t}! Quiquiriquí!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
     { e: '🧛', hours: [20, 21, 22, 23], say: { ca: "Desperta'm a {t}, que de dia dormo!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' } },
     { e: '👸', hours: [18, 19, 20], say: { ca: 'El ball comença a {t}. No vull fer tard!', es: 'El baile empieza a {t}. ¡No quiero llegar tarde!', en: "The ball starts at {t}. I can't be late!" } },
     { e: '🦖', hours: [15, 16, 17], say: { ca: 'Tinc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' } },
@@ -128,7 +128,7 @@
   ];
   // Expert: something that takes a while
   const WAITS = [
-    { e: '🐷', thing: '🍕', say: { ca: 'La meva pizza triga {d} al forn.', es: 'Mi pizza tarda {d} en el horno.', en: 'My pizza needs {d} in the oven.' } },
+    { e: '🐷', thing: '🍕', say: { ca: 'La meva pizza ha d’estar {d} al forn.', es: 'Mi pizza tarda {d} en el horno.', en: 'My pizza needs {d} in the oven.' } },
     { e: '🐻', thing: '🎂', say: { ca: 'El meu pastís triga {d} a coure’s.', es: 'Mi pastel tarda {d} en hacerse.', en: 'My cake needs {d} to bake.' } },
     { e: '🐢', thing: '🚂', say: { ca: 'El meu tren triga {d} a arribar.', es: 'Mi tren tarda {d} en llegar.', en: 'My train takes {d} to get there.' } },
     { e: '🧛', thing: '😴', say: { ca: 'La meva migdiada dura {d}.', es: 'Mi siesta dura {d}.', en: 'My nap lasts {d}.' } },

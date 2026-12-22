@@ -17,7 +17,7 @@
     },
     tapSense: { ca: (v) => `Toca el que fem servir per ${v}!`, es: (v) => `¡Toca lo que usamos para ${v}!`, en: (v) => `Tap what we use to ${v}!` },
     tapPart: { ca: (p) => `Toca ${p}!`, es: (p) => `¡Toca ${p}!`, en: (p) => `Tap ${p}!` },
-    notWith: { ca: (o) => `Quin d'aquests NO fem amb ${o}?`, es: (o) => `¿Cuál de estos NO hacemos con ${o}?`, en: (o) => `Which one do we NOT do with ${o}?` },
+    notWith: { ca: (o) => `Quina d'aquestes coses NO feim amb ${o}?`, es: (o) => `¿Cuál de estos NO hacemos con ${o}?`, en: (o) => `Which one do we NOT do with ${o}?` },
     order: {
       skeleton: L("Munta l'esquelet de dalt a baix!", '¡Monta el esqueleto de arriba abajo!', 'Build the skeleton from top to bottom!'),
       digestion: L("El viatge de l'entrepà: per on passa primer?", 'El viaje del bocadillo: ¿por dónde pasa primero?', "The sandwich's journey: where does it go first?"),
@@ -46,7 +46,7 @@
     if (cat === 'food') {
       const g = CATS.food[it.v];
       if (it.v === 'sometimes') return { ca: `${cap(n)}: només de tant en tant!`, es: `¡${cap(n)}: solo de vez en cuando!`, en: `${cap(n)}: only once in a while!` }[lang];
-      return { ca: `${cap(n)} va a «${M.t(g.name)}»: ${M.t(g.why)}!`, es: `¡${cap(n)} va en «${M.t(g.name)}»: ${M.t(g.why)}!`, en: `${cap(n)} goes in "${M.t(g.name)}": ${M.t(g.why)}!` }[lang];
+      return { ca: `${cap(n)}: grup «${M.t(g.name)}», que ${M.t(g.why)}!`, es: `¡${cap(n)} va en «${M.t(g.name)}»: ${M.t(g.why)}!`, en: `${cap(n)} goes in "${M.t(g.name)}": ${M.t(g.why)}!` }[lang];
     }
     if (cat === 'good') {
       return it.v === 'yes'

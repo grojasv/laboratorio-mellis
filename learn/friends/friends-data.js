@@ -42,7 +42,7 @@
             choices: [
               C('🩹', true, 'happy', L("L'ajudo a aixecar-se i aviso la mestra", 'Le ayudo a levantarse y aviso a la maestra', 'Help him up and tell the teacher'), L('En Jan diu: «Gràcies per ajudar-me!» La mestra li posa una tireta.', 'Jan dice: «¡Gracias por ayudarme!» La maestra le pone una tirita.', 'Jan says: “Thanks for helping me!” The teacher puts a plaster on.')),
               C('⚽', false, 'sad', L('Continuo jugant com si res', 'Sigo jugando como si nada', 'Keep playing as if nothing happened'), L('En Jan es queda a terra, plorant i sol.', 'Jan se queda en el suelo, llorando y solo.', 'Jan stays on the ground, crying and alone.')),
-              C('🤭', false, 'sad', L('Dic: «Quin patós!»', 'Digo: «¡Qué patoso!»', 'Say: “What a klutz!”'), L('A en Jan li fa mal el genoll... i ara també està trist.', 'A Jan le duele la rodilla... y ahora también está triste.', "Jan's knee hurts... and now he feels sad too.")),
+              C('🤭', false, 'sad', L('Dic: «Que ets maldestre!»', 'Digo: «¡Qué patoso!»', 'Say: “What a klutz!”'), L('A en Jan li fa mal el genoll... i ara també està trist.', 'A Jan le duele la rodilla... y ahora también está triste.', "Jan's knee hurts... and now he feels sad too.")),
             ],
             end: L('Quan algú es fa mal, l\'ajudem i busquem un adult.', 'Cuando alguien se hace daño, le ayudamos y buscamos a un adulto.', 'When someone gets hurt, we help and find a grown-up.') },
           { kid: 'laia', place: '🥪', text: L("La Laia s'ha deixat l'esmorzar a casa i té molta gana.", 'Laia se ha dejado el almuerzo en casa y tiene mucha hambre.', 'Laia forgot her snack at home and she is very hungry.'),
@@ -54,7 +54,7 @@
             end: L('Compartir fa feliços els altres... i a nosaltres també!', '¡Compartir hace felices a los demás... y a nosotros también!', 'Sharing makes others happy... and us too!') },
         ],
         feel: [
-          { kid: 'nur', mood: 'sad', text: L("És el primer dia de la Nur a l'escola i ningú juga amb ella.", 'Es el primer día de Nur en el cole y nadie juega con ella.', "It's Nur's first day at school and nobody plays with her.") },
+          { kid: 'nur', mood: 'sad', text: L("És el primer dia de na Nur a l'escola i ningú no juga amb ella.", 'Es el primer día de Nur en el cole y nadie juega con ella.', "It's Nur's first day at school and nobody plays with her.") },
           { kid: 'jan', mood: 'happy', text: L("En Jan ha guanyat la cursa i tothom l'aplaudeix.", 'Jan ha ganado la carrera y todos le aplauden.', 'Jan won the race and everyone is clapping.') },
         ] },
       { id: 2, icon: '⚖️', name: L('És just?', '¿Es justo?', 'Is it fair?'),
@@ -89,7 +89,7 @@
             end: L('Jugar net és més important que guanyar.', 'Jugar limpio es más importante que ganar.', 'Playing fair matters more than winning.') },
         ],
         feel: [
-          { kid: 'biel', mood: 'angry', text: L('Fa molta estona que en Biel espera el seu torn al gronxador, i ningú li deixa.', 'Biel lleva mucho rato esperando su turno en el columpio, y nadie se lo deja.', 'Biel has waited ages for his turn on the swing, and nobody lets him.') },
+          { kid: 'biel', mood: 'angry', text: L('Fa molta estona que en Biel espera el seu torn al gronxador, i ningú no l\'hi deixa.', 'Biel lleva mucho rato esperando su turno en el columpio, y nadie se lo deja.', 'Biel has waited ages for his turn on the swing, and nobody lets him.') },
           { kid: 'laia', mood: 'happy', text: L('La Laia ha rebut les mateixes galetes que tothom.', 'Laia ha recibido las mismas galletas que todos.', 'Laia got the same number of cookies as everyone.') },
         ] },
       { id: 3, icon: '🌬️', name: L('Quan ens enfadem', 'Cuando nos enfadamos', 'When we get angry'),

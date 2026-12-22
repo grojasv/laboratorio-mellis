@@ -247,7 +247,7 @@
       case 'album':
         return row(prompt() + '<strong id="total">💿 ' + covers().size + '/12</strong>') + `<div class="records">${songs.slice(page * 6, page * 6 + 6).map((s, k) =>
           `<button data-song="${page * 6 + k}">${sleeve(s.cover)}<small>▶ ${songs.length - page * 6 - k}</small></button>`).join('')}</div>` +
-          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Nova cançó', 'Otra canción', 'New song'), 'go') +
+          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Cançó nova', 'Otra canción', 'New song'), 'go') +
           (songs.length > (page + 1) * 6 ? btn('nextPage', '▶') : ''));
       case 'replay':
         return row(sleeve(songs[record].cover) + prompt()) + bubbles(false) + chart() + row(back() + pause());

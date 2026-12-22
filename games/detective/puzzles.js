@@ -28,7 +28,7 @@
       ['🌳　🚂　🛤️', '🚂　🌳　🛤️', L('Toco l’arbre i el tren per intercanviar-los.', 'Toco el árbol y el tren para intercambiarlos.', 'I tap the tree and the train to swap them.')],
       ['▶　🥁 🥁 🥁', '👆 3', L('Sento tres cops. Toco el tres.', 'Oigo tres golpes. Toco el tres.', 'I hear three beats. I tap three.')],
       ['🐾　🌷　⚽', '→ →　⚽', L('Faig dos passos a la dreta i arribo a la pilota.', 'Doy dos pasos a la derecha y llego al balón.', 'Two steps right take me to the ball.')],
-      ['📷　🍐 🍇', '🐥 💬 🍋', L('La llimona no surt a la foto. Trio el pollet que l’ha vist.', 'El limón no sale en la foto. Elijo al pollito que lo ha visto.', 'There’s no lemon in the photo. I pick the chick who saw one.')],
+      ['📷　🍐 🍇', '🐥 💬 🍋', L('La llimona no surt a la foto. Toc el pollet que l’ha vista.', 'El limón no sale en la foto. Elijo al pollito que lo ha visto.', 'There’s no lemon in the photo. I pick the chick who saw one.')],
       ['🍎 = 5　🍐 = 6', '🍐 🍎 → 6 5', L('Pera i poma. Toco sis i després cinc.', 'Pera y manzana. Toco seis y después cinco.', 'Pear then apple. I tap six, then five.')],
       ['🍉 🍋 🍉 ❓', '🍉 🍋 🍉 🍋', L('Després de la síndria sempre ve la llimona.', 'Después de la sandía siempre viene el limón.', 'Lemon always comes after watermelon.')],
       ['🚗 🚙 🚗', '🚗 🚜 🚗', L('Al mig ara hi ha un tractor. El toco.', 'En el centro ahora hay un tractor. Lo toco.', 'The middle car became a tractor. I tap the tractor.')],

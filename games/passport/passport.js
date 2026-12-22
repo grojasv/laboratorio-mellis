@@ -40,7 +40,7 @@
   const TEXT = {
     title: L('Passaport lector', 'Pasaporte lector', 'Reading passport'),
     head: L('Passaport lector de la família', 'Pasaporte lector de la familia', "The family's reading passport"),
-    add: L('Nou llibre', 'Nuevo libro', 'New book'),
+    add: L('Llibre nou', 'Nuevo libro', 'New book'),
     empty: L('Encara no hi ha cap segell. Llegiu un llibre i afegiu-lo!', 'Todavía no hay ningún sello. ¡Leed un libro y añadidlo!', 'No stamps yet. Read a book and add it!'),
     family: L('La família lectora', 'La familia lectora', 'Our reading family'),
     familyHelp: L('Escriu el nom de cada lector (o deixa només la cara).', 'Escribe el nombre de cada lector (o deja solo la cara).', 'Type each reader\'s name (or just keep the face).'),
@@ -63,7 +63,7 @@
     recommend: L('Et recomano aquest llibre!', '¡Te recomiendo este libro!', 'I recommend this book!'),
     del: L('Esborrar', 'Borrar', 'Delete'),
     sure: L('Segur? Toca una altra vegada', '¿Seguro? Toca otra vez', 'Sure? Tap again'),
-    noRoom: L("No hi cap la foto: l'hem guardat amb un dibuix.", 'No cabe la foto: la hemos guardado con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
+    noRoom: L("No hi cap la foto: hem guardat el llibre amb un dibuix.", 'No cabe la foto: la hemos guardado con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
     untitled: L('Llibre sense títol', 'Libro sin título', 'Untitled book'),
   };
 
@@ -321,7 +321,7 @@
       L('Què hauries fet tu en el lloc del protagonista?', '¿Qué habrías hecho tú en el lugar del protagonista?', 'What would you have done in the main character\'s place?'),
       L("T'ha recordat alguna cosa que t'ha passat a tu?", '¿Te ha recordado algo que te ha pasado a ti?', 'Did it remind you of something that happened to you?'),
       L('Com se sentia el protagonista al final? I tu?', '¿Cómo se sentía el protagonista al final? ¿Y tú?', 'How did the main character feel at the end? And you?'),
-      L('A qui li regalaries aquest llibre? Per què?', '¿A quién le regalarías este libro? ¿Por qué?', 'Who would you give this book to? Why?'),
+      L('A qui regalaries aquest llibre? Per què?', '¿A quién le regalarías este libro? ¿Por qué?', 'Who would you give this book to? Why?'),
     ] },
   };
   // the die's faces: opposite faces share a kind of question (rotation that brings each face to the front)

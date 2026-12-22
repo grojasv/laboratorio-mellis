@@ -48,7 +48,7 @@
   const TEXT = {
     title: { ca: 'Teatre de titelles', es: 'Teatro de títeres', en: 'Puppet Show' },
     pick: { ca: 'Tria el teu titella', es: 'Elige tu títere', en: 'Choose your puppet' },
-    newP: { ca: 'Nou titella', es: 'Nuevo títere', en: 'New puppet' },
+    newP: { ca: 'Titella nou', es: 'Nuevo títere', en: 'New puppet' },
     build: { ca: 'Fes el teu titella!', es: '¡Haz tu títere!', en: 'Make your puppet!' },
     mic: { ca: 'Llegeix en veu alta!', es: '¡Lee en voz alta!', en: 'Read it out loud!' },
     listening: { ca: "T'escolto... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },

@@ -15,7 +15,7 @@
   const animals = ['🦊', '🐱', '🐰', '🐻', '🐼', '🐯', '🐭', '🐶', '🐨', '🐸', '🐷', '🐵', '🐺', '🦌', '🦝', '🐮', '🦭', '🦦', '🦁', '🦔'];
   const characters = [
     ['Pip', L('Apunto els secrets amb tinta invisible!', '¡Apunto los secretos con tinta invisible!', 'I write secrets in invisible ink!')],
-    ['Mochi', L('Puc fer una migdiada de peu!', '¡Puedo dormir la siesta de pie!', 'I can nap standing up!')],
+    ['Mochi', L('Puc fer la migdiada dempeus!', '¡Puedo dormir la siesta de pie!', 'I can nap standing up!')],
     ['Bean', L('Avui he après a xiular!', '¡Hoy he aprendido a silbar!', 'I learnt to whistle today!')],
     ['Dot', L('Jo compto fins i tot les pigues!', '¡Yo cuento hasta las pecas!', 'I even count freckles!')],
     ['Roo', L('Sempre salto els dos últims graons!', '¡Siempre salto los dos últimos escalones!', 'I always jump the last two steps!')],
@@ -85,7 +85,7 @@
       story('bags', '🧳', L('Qui ha canviat les maletes?', '¿Quién ha cambiado las maletas?', 'Who swapped the suitcases?'),
         L('Eren iguals! Ara tinc vint parells de patins!', '¡Eran iguales! ¡Ahora tengo veinte pares de patines!', 'They looked alike! Now I have twenty pairs of skates!')),
       story('whistle', '🎵', L('Qui ha fet miolar el tren?', '¿Quién ha hecho maullar al tren?', 'Who made the train meow?'),
-        L('He gravat el meu gat per al nou xiulet!', '¡He grabado a mi gato para el nuevo silbato!', 'I recorded my cat for the new whistle!')),
+        L('He gravat el meu gat per al xiulet nou!', '¡He grabado a mi gato para el nuevo silbato!', 'I recorded my cat for the new whistle!')),
       story('ticket', '🎟️', L('Qui ha picat tots els bitllets?', '¿Quién ha picado todos los billetes?', 'Who punched all the tickets?'),
         L('Si els mireu a contrallum, hi veureu estrelles!', '¡Si los miráis al trasluz, veréis estrellas!', 'Hold them up to the light to see stars!')),
       story('clock', '🕰️', L('Qui ha aturat el rellotge?', '¿Quién ha parado el reloj?', 'Who stopped the clock?'),
@@ -112,16 +112,16 @@
     museum: [
       story('dino', '🦕', L('Qui ha pintat el dinosaure de rosa?', '¿Quién ha pintado el dinosaurio de rosa?', 'Who painted the dinosaur pink?'),
         L('És llum rosa! Mireu què passa si l’apago!', '¡Es luz rosa! ¡Mirad qué pasa si la apago!', 'It’s pink light! Watch what happens when I switch it off!')),
-      story('portrait', '🖼️', L('Qui ha girat el retrat?', '¿Quién ha puesto el retrato del revés?', 'Who turned the portrait upside down?'),
+      story('portrait', '🖼️', L('Qui ha penjat el retrat cap per avall?', '¿Quién ha puesto el retrato del revés?', 'Who turned the portrait upside down?'),
         L('Avui ens visita una classe de ratpenats!', '¡Hoy nos visita una clase de murciélagos!', 'A class of bats is visiting today!')),
       story('moon', '🌙', L('Qui ha tret la lluna del cel?', '¿Quién ha quitado la luna del cielo?', 'Who took the moon out of the sky?'),
         L('L’he canviada de quadre perquè conegués el sol!', '¡La he cambiado de cuadro para que conociera al sol!', 'I moved it to another painting to meet the sun!')),
       story('statue', '🧦', L('Qui ha posat mitjons a l’estàtua?', '¿Quién le ha puesto calcetines a la estatua?', 'Who put socks on the statue?'),
-        L('Li he tocat els peus i eren de gel!', '¡Le he tocado los pies y estaban helados!', 'I touched its feet and they were freezing!')),
+        L('Li he tocat els peus i els tenia gelats!', '¡Le he tocado los pies y estaban helados!', 'I touched its feet and they were freezing!')),
       story('gem', '💎', L('Qui ha mogut el diamant?', '¿Quién ha movido el diamante?', 'Who moved the diamond?'),
         L('Al sol fa arcs de Sant Martí a la paret!', '¡Al sol pinta arcoíris en la pared!', 'In the sun it paints rainbows on the wall!')),
       story('space', '🚀', L('Qui ha pujat al coet?', '¿Quién ha subido al cohete?', 'Who climbed into the rocket?'),
-        L('He premut el botó vermell i ha sortit música!', '¡He pulsado el botón rojo y ha sonado música!', 'I pressed the red button and music came out!')),
+        L('He premut el botó vermell i ha sonat música!', '¡He pulsado el botón rojo y ha sonado música!', 'I pressed the red button and music came out!')),
     ],
   };
 
