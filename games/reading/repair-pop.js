@@ -133,8 +133,14 @@ window.MellisPopup = function (api) {
     const cap = $('cap'), now = cap.innerHTML;
     cap.style.minHeight = '';
     cap.style.minHeight = `${Math.max(...pages.map((pg) => { cap.innerHTML = words(pg); return cap.offsetHeight; }))}px`;
+    const sideways = getComputedStyle(t).position === 'absolute';
+    if (sideways) {         // a tall narrow box: the biggest letters with which every page fits
+      cap.style.minHeight = '';
+      const room = cap.clientHeight;
+      for (let px = 21; px >= 15; px--) { cap.style.fontSize = `${px}px`; if (pages.every((pg) => { cap.innerHTML = words(pg); return cap.scrollHeight <= room && cap.scrollWidth <= cap.clientWidth; })) break; }
+    } else cap.style.fontSize = '';
     cap.innerHTML = now;
-    const sideways = getComputedStyle(t).position === 'absolute', wide = sideways ? 1.2 : 1.13;   // sideways it has neighbours
+    const wide = sideways ? 1.2 : 1.13;   // sideways it has neighbours
     const FLOOR = sideways ? .31 : .37;                                              // what the floor takes on the screen, in widths of the book
     const w = Math.max(150, Math.min((t.clientWidth - 4) / wide, t.clientHeight / (.62 + FLOOR), 560)), ph = Math.max(.62, Math.min(1.08, t.clientHeight / w - FLOOR - .03));
     t.style.setProperty('--w', `${w.toFixed(1)}px`);

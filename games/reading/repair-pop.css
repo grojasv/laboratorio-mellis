@@ -112,6 +112,6 @@ body:has(.repair[data-stage="pop"]:not([hidden])) { overflow-x: clip; } /* the b
   .repair[data-stage="pop"] { max-width: none; display: block; position: relative; }
   .repair[data-stage="pop"] .r-body { display: block; height: 100%; min-height: 0; }
   .theatre { --tx: -18deg; position: absolute; left: 58px; right: max(212px, 31vw); top: calc(8px - var(--top, 88px)); bottom: -4px; width: auto; }
-  .cap { position: absolute; right: 0; top: 0; bottom: 62px; width: max(204px, 30vw); padding: 6px 10px; font-size: clamp(15px, 1rem, 20px); line-height: 1.24; }
-  .repair[data-stage="pop"] .r-foot { position: absolute; right: 0; bottom: 0; width: max(204px, 30vw); }
+  .cap { position: absolute; right: 0; top: 0; bottom: 62px; width: max(204px, 30vw); padding: 6px 9px; line-height: 1.24; }
+  .repair[data-stage="pop"] .r-foot { position: absolute; right: 0; bottom: 0; width: max(204px, 30vw); padding-left: 12px; }
 }
