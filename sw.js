@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.55.0';
+const CACHE = 'laboratorio-mellis-1.55.1';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -154,6 +154,9 @@ const PRECACHE = [
   './manifest.webmanifest',
   './data/news.json',
   './shared/app.js',
+  './shared/fonts/andika-400-latin.woff2',
+  './shared/fonts/andika-700-latin.woff2',
+  './shared/fonts/fredoka-latin.woff2',
   './shared/game.css',
   './shared/styles.css',
 ];
@@ -185,13 +188,12 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const ours = url.origin === location.origin;
   if (ours && /\/speech\/\w+\/[^/]+$/.test(url.pathname)) return; // a voice clip: kit/speech.js caches it itself
-  const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!ours && !fonts) return;
-  const networkFirst = ours && !/\.(png|jpe?g|svg|ico|webp|woff2?)$/i.test(url.pathname);
+  if (!ours) return;
+  const networkFirst = !/\.(png|jpe?g|svg|ico|webp|woff2?)$/i.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     // Folder URLs (games/memory/) are precached as their index.html
-    const cached = await cache.match(req, { ignoreSearch: ours })
-      || (ours && url.pathname.endsWith('/') ? await cache.match(url.pathname + 'index.html') : undefined);
+    const cached = await cache.match(req, { ignoreSearch: true })
+      || (url.pathname.endsWith('/') ? await cache.match(url.pathname + 'index.html') : undefined);
     const fresh = (networkFirst ? fetchFresh(req) : fetch(req)).then((res) => {
       if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
       return res.ok || !cached ? res : cached;

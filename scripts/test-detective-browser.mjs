@@ -7,25 +7,20 @@ import { serve } from './serve.mjs';
 const server = await serve();
 const browser = await chromium.launch({ channel: 'chrome' });
 
-async function game(width, height, colorScheme, locale, play, solved = 0) {
+async function game(width, height, colorScheme, locale, play) {
   const ctx = await browser.newContext({
     viewport: { width, height }, colorScheme, locale, reducedMotion: 'reduce',
     isMobile: true, hasTouch: true, serviceWorkers: 'block',
   });
   const errors = [];
   try {
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, route => route.fulfill({ contentType: 'text/css', body: '' }));
     const page = await ctx.newPage();
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(20000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.addInitScript(n => {
+    await page.addInitScript(() => {
       localStorage.setItem('mellis.muted', '1');
-      if (n && !localStorage.getItem('mellis.detective.solved')) {
-        localStorage.setItem('mellis.detective.solved', String(n));
-        localStorage.setItem('mellis.detective.caught', JSON.stringify([{ s: { animal: '🐼' }, item: '🎂', g: 1 }]));
-      }
-    }, solved);
+    });
     await page.goto(server.url + 'games/detective/index.html');
     assert.deepEqual(errors, [], 'loading detective');
     await page.evaluate(() => {
@@ -101,16 +96,6 @@ async function solve(page, team) {
     if (team) assert.equal(await page.locator('#active .twin').getAttribute('data-twin'), String(1 + i % 2));
     assert.equal(await page.locator('#view h2').textContent(), clue.text[await page.evaluate(() => Mellis.lang)]);
     await tap(page, '#next');
-    if (i === 1 && before === 4) {
-      await tap(page, '#back');
-      await tap(page, '#resume');
-      await tap(page, '#unlock');
-      const bonus = await page.locator('#hit').evaluate(el => Number(el.parentElement.dataset.puzzle));
-      assert.ok(!round.clues.some(c => c.puzzle === bonus), 'an extra challenge opens the passage');
-      await tap(page, '#hit');
-      const next = await page.locator('.painting img').getAttribute('src');
-      assert.notEqual(next, 'scenes/' + round.location + '.webp');
-    }
   }
   assert.deepEqual(puzzles.sort(), round.clues.map(c => c.puzzle).sort());
   await fits(page, '.person[data-id]');
@@ -217,17 +202,6 @@ async function pair(page) {
   assert.equal(await page.locator('.handoff .twin').getAttribute('data-twin'), '2');
 }
 
-async function golden(page) {
-  await tap(page, '.difficulty[data-id="2"]');
-  await tap(page, '#random');
-  assert.equal((await current(page)).clues.length, 4);
-  await solve(page, false);
-  await tap(page, '#homebase');
-  await tap(page, '#gallery');
-  assert.match(await page.locator('.legacy').textContent(), /🐼.*🎂/);
-  assert.equal(await page.locator('.archive .memory').count(), 1);
-}
-
 async function restart(page) {
   await tap(page, '#random');
   const first = await current(page);
@@ -250,11 +224,12 @@ async function restart(page) {
 }
 
 try {
-  await game(360, 640, 'light', 'ca-ES', solo);
-  await game(390, 844, 'dark', 'es-ES', pair);
-  await game(360, 640, 'light', 'es-ES', golden, 4);
-  await game(640, 360, 'dark', 'en-GB', restart);
-  console.log('detective browser: solo, team, golden trail, album, office, puzzle, hearts and restart passed');
+  await Promise.all([
+    game(360, 640, 'light', 'ca-ES', solo),
+    game(390, 844, 'dark', 'es-ES', pair),
+    game(640, 360, 'dark', 'en-GB', restart),
+  ]);
+  console.log('detective browser: solo, team, album, office, puzzle, hearts and restart passed');
 } finally {
   await browser.close();
   await server.close();

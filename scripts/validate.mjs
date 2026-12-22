@@ -68,6 +68,7 @@ for (const page of pages) {
     else if (!listed.has(f) && f !== 'icons/og.png') err(`${page} loads ${f}, which is not in sw.js PRECACHE`);
   }
 }
+for (const [, f] of read('shared/styles.css').matchAll(/url\((fonts\/[^)]+)\)/g)) if (!has(`shared/${f}`) || !listed.has(`shared/${f}`)) err(`shared/styles.css: shared/${f} is missing or not in sw.js PRECACHE`);
 
 // ---------- the catalogue ----------
 const cat = load('games.js');

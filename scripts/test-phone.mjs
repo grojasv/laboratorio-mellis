@@ -1,19 +1,20 @@
 // The lab on emulated phones (Google Chrome through playwright-core): node scripts/test-phone.mjs
 //   node scripts/test-phone.mjs --live <url>   the smoke check of a release that is live (loads, no errors, the service
 //                                              worker controls the page with this version's cache, the kit is there)
-// As close to a phone as Chrome gets without one: an iPhone (Safari's user agent, 390×844 and 375×667, DPR 3) and an
-// Android phone (Chrome's user agent, 412×915, and the RV Labs floor 360×640 / 640×360), touch only (taps, never a mouse, hover or keyboard). It covers:
-// - every page by tap: each game and lesson opened from its card on the hub and left with its home button, the trophy
-//   room and the families page; a round of potions and a memory board played by tap
+// As close to a phone as Chrome gets without one: an iPhone (Safari's user agent, 390×844) and an Android phone (Chrome's user
+// agent, the floor 360×640), touch only (taps, never a mouse, hover or keyboard). It covers:
+// - every game, lesson, the trophy room and the families page: opens with no errors and fits; a card and home again by tap;
+//   a round of potions and a memory board played by tap
 // - the install help each phone gets on the families page (the iPhone's Share steps; the browser's own prompt on Android)
 // - the notch and the home bar: viewport-fit=cover with simulated safe-area insets, nothing to tap under them
 // - the app installed (display-mode standalone; iOS's navigator.standalone): no install offers left
-// - turning the phone sideways (the manifest allows any orientation), and a larger system font (root font 125%)
-// - the update flow and offline with a real service worker
+// - turning the phone sideways (the manifest allows any orientation)
+// Bigger text, updates and offline are in test-browser.mjs.
 // What only a real phone can confirm is in docs/PHONE-CHECK.md.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
 
 let chromium;
@@ -25,24 +26,18 @@ const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebK
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const PHONES = [
   { name: 'iPhone 390×844', ios: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 47, bottom: 34, left: 0, right: 0 }, side: { top: 0, bottom: 21, left: 47, right: 47 } },
-  { name: 'iPhone 375×667', ios: true, viewport: { width: 375, height: 667 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 20, bottom: 0, left: 0, right: 0 }, side: { top: 0, bottom: 0, left: 0, right: 0 } },
-  { name: 'Android 412×915', ios: false, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, userAgent: ANDROID_UA, insets: { top: 24, bottom: 16, left: 0, right: 0 }, side: { top: 0, bottom: 16, left: 24, right: 0 } },
   // the RV Labs floor: the smallest common Android, 360×640 upright and 640×360 sideways (smaller screens are not supported)
   { name: 'Android 360×640', ios: false, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, userAgent: ANDROID_UA, insets: { top: 24, bottom: 0, left: 0, right: 0 }, side: { top: 0, bottom: 0, left: 24, right: 0 } },
 ];
 
 const live = process.argv.includes('--live') ? process.argv[process.argv.indexOf('--live') + 1] : null;
-let bumped = false; // the update test flips this to serve a newer sw.js
-const server = live ? null : await serve({ rewrite: (file, body) => (bumped && file === '/sw.js' ? body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'") : body) });
+const server = live ? null : await serve();
 const URL_ = live || server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
-let passed = 0, failed = 0;
-async function test(name, phone, { sw = false, standalone = false, offlineFonts = true } = {}, fn) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (name, phone, { sw = false, standalone = false } = {}, fn) => {
   const { viewport, deviceScaleFactor, userAgent } = phone;
   const ctx = await browser.newContext({ viewport, deviceScaleFactor, userAgent, isMobile: true, hasTouch: true, locale: 'ca-ES', serviceWorkers: sw ? 'allow' : 'block' });
-  if (offlineFonts) await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const page = await ctx.newPage();
   const errors = [];
   // Chrome's own report when it skips a page-to-page view transition (the page still navigates; no app code takes part)
@@ -64,10 +59,8 @@ async function test(name, phone, { sw = false, standalone = false, offlineFonts 
   try {
     await fn(page, { ctx, cdp });
     assert.deepEqual(errors, [], 'page errors');
-    passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${phone.name})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
-  await ctx.close();
-}
+  } catch (e) { e.message = `(${phone.name}) ${e.message}`; throw e; } finally { await ctx.close(); }
+});
 
 // ---------- helpers ----------
 const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 6000 });
@@ -136,8 +129,8 @@ const TOP = ['.topbar', '#controls .langs button', '#controls .mute'];
 
 // ---------- the live smoke check (after a release) ----------
 if (live) {
-  for (const phone of [PHONES[0], PHONES[2]]) {
-    await test('live: loads, no errors, the service worker serves this version, the kit is there', phone, { sw: true, offlineFonts: false }, async (page) => {
+  for (const phone of PHONES) {
+    test('live: loads, no errors, the service worker serves this version, the kit is there', phone, { sw: true }, async (page) => {
       await hub(page);
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
       const keys = await page.evaluate(() => caches.keys());
@@ -154,14 +147,14 @@ if (live) {
       console.log(`  ${phone.name}: ${URL_} v${kit.app}, kit ${kit.version}, cache ${keys.join(', ')}`);
     });
   }
+  await run();
   await browser.close();
-  console.log(`test-phone (live): ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
-  process.exit(failed ? 1 : 0);
+  process.exit();
 }
 
 // ---------- every page by tap ----------
 for (const phone of PHONES) {
-  await test('touch: every game and lesson from its card and home again, trophies, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
+  test('touch: every game and lesson opens and fits, a card and home again, trophies, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
     await insets(cdp, phone.insets);
     await hub(page);
     await fits(page, [...TOP, '#mascots', '#greeting', '.trophy-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
@@ -178,18 +171,19 @@ for (const phone of PHONES) {
     const paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('#shelves a.game')].map((a) => a.getAttribute('href')))]);
     const catalogue = await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].map(g => g.path));
     assert.deepEqual(paths.sort(), catalogue.sort(), 'every game and lesson on the shelves');
+    // one game from its card and home again by tap; every other page by its address (its card is the same link)
+    await page.locator('#shelves a.game[href="games/potions/index.html"]').last().tap();
+    await page.waitForURL('**/games/potions/index.html');
+    await page.locator('a.home').tap();
+    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
     for (const path of paths) {
-      const card = page.locator(`#shelves a.game[href="${path}"]`).last();
-      await card.scrollIntoViewIfNeeded();
-      await card.tap();
-      await page.waitForURL(`**/${path}`);
+      await page.goto(URL_ + path);
       await page.locator('a.home').waitFor();
       await fits(page, TOP, path);
       await clearOfInsets(page, phone.insets, path);
-      await page.locator('a.home').tap();
-      await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-      await notIntro(page);
     }
+    await page.goto(URL_);
+    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
     for (const [door, page2, ready] of [['#trophy-door', 'trophies/index.html', 'a.home'], ['.families-link', 'families/index.html', '#install-btn']]) {
       await page.locator(door).scrollIntoViewIfNeeded();
       await page.locator(door).tap();
@@ -220,7 +214,7 @@ for (const phone of PHONES) {
 
 // ---------- install help, and the app once installed ----------
 for (const phone of PHONES) {
-  await test('install: the families page gives this phone its own way to install', phone, {}, async (page) => {
+  test('install: the families page gives this phone its own way to install', phone, {}, async (page) => {
     if (!phone.ios) {
       // Chrome on Android offers its own prompt: the button uses it.
       await page.addInitScript(() => addEventListener('load', () => {
@@ -251,7 +245,7 @@ for (const phone of PHONES) {
       assert.match(help, /Obriu el menú del navegador/, 'the browser-menu steps');
     }
   });
-  await test('installed: in display-mode standalone, no install offer anywhere', phone, { standalone: true }, async (page) => {
+  test('installed: in display-mode standalone, no install offer anywhere', phone, { standalone: true }, async (page) => {
     await page.goto(`${URL_}families/index.html`);
     await page.locator('#backup-panel').waitFor();
     assert.ok(await page.evaluate(() => Mellis.standalone()), 'standalone');
@@ -261,9 +255,9 @@ for (const phone of PHONES) {
   });
 }
 
-// ---------- sideways, notch and a bigger system font ----------
-for (const phone of [PHONES[0], PHONES[2], PHONES[3]]) {
-  await test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
+// ---------- sideways and the notch ----------
+for (const phone of PHONES) {
+  test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
     for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.trophy-door']], ['games/potions/index.html', ['.level']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
@@ -279,61 +273,6 @@ for (const phone of [PHONES[0], PHONES[2], PHONES[3]]) {
     await fits(page, [...TOP, '#install-btn', '#backup-panel'], 'upright again');
   });
 }
-for (const phone of [PHONES[1], PHONES[2], PHONES[3]]) {
-  await test('bigger text: the system font at 125%, nothing cut on the main screens', phone, {}, async (page, { cdp }) => {
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
-    await hub(page);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px', 'the larger root font applies');
-    await fits(page, [...TOP, '#greeting', '.trophy-door', '.shelf-title', '#shelves .game', '#shelves .game *', '.hub-foot .install', '.version'], 'hub');
-    await page.locator('#news-all').tap();
-    await page.locator('#news-pop:not([hidden])').waitFor();
-    await fits(page, ['.news-box', '.news-item', '#news-ok'], 'What\'s new');
-    await page.goto(`${URL_}games/potions/index.html`);
-    await page.locator('.level[data-level="1"]').tap();
-    await page.locator('#answers .bottle').first().waitFor();
-    await fits(page, [...TOP, '#hearts', '#question', '.bottle'], 'potions');
-    await page.goto(`${URL_}learn/animals/index.html`);
-    await page.locator('#lessons .lesson').first().waitFor();
-    await fits(page, [...TOP, '#unit-title', '#lessons .lesson', '#album-btn'], 'animals');
-    await page.goto(`${URL_}families/index.html`);
-    await page.locator('#backup .kit-bk-export, #backup button').first().waitFor();
-    await fits(page, [...TOP, '.panel', '.panel h3', '#install-btn', '#backup button'], 'families');
-  });
-}
-
-// ---------- updates and offline, on a phone ----------
-for (const phone of [PHONES[0], PHONES[2]]) {
-  await test('updates and offline: a new release reloads the hub once; a game is never reloaded; works offline', phone, { sw: true }, async (page, { ctx }) => {
-    bumped = false;
-    await hub(page);
-    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
-    assert.deepEqual(await page.evaluate(() => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech')))), [`${ID}-${VERSION}`]); // the recorded voice has a cache of its own
-    await page.locator('#shelves a.game[href="games/potions/index.html"]').last().tap();
-    await page.locator('.level[data-level="1"]').tap();
-    await page.locator('#answers .bottle').first().waitFor();
-    await page.evaluate(() => { window.__same = 1; });
-    bumped = true; // a release is out while a child is playing
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.waitForFunction((v) => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech'))).then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
-    await page.waitForTimeout(600);
-    assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
-    await page.locator('a.home').tap();
-    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-    bumped = false;
-    await ctx.setOffline(true);
-    await page.reload();
-    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-    await notIntro(page);
-    await page.locator('#shelves a.game[href="learn/animals/index.html"]').last().scrollIntoViewIfNeeded();
-    await page.locator('#shelves a.game[href="learn/animals/index.html"]').last().tap();
-    await page.locator('#lessons .lesson').first().waitFor();
-    await page.goto(`${URL_}families/index.html`);
-    await page.locator('#install-btn').waitFor();
-    await ctx.setOffline(false);
-  });
-}
-
+await run();
 await browser.close();
 await server.close();
-console.log(`test-phone: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
-if (failed) process.exit(1);

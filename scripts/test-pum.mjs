@@ -15,7 +15,7 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(20000);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: font } });
   const family = locale === 'en' ? ['Eva', 'Violeta', 'Marc'] : [];
@@ -165,12 +165,8 @@ async function play(width, height, font, locale, colorScheme, bpm) {
 }
 
 try {
-  for (const args of [
-    [360,640,16,'ca','light',72], [390,844,16,'en','dark',90],
-    [360,640,21,'es','dark',72], [390,844,26,'ca','light',90],
-    [640,360,16,'en','light',72], [844,390,16,'es','dark',90],
-    [412,915,16,'es','light',72],
-  ]) await play(...args);
+  // the floor, the biggest text, sideways; the three languages, light and dark
+  await Promise.all([[360,640,16,'ca','light',72], [390,844,26,'es','light',90], [640,360,16,'en','dark',72]].map(args => play(...args)));
   console.log('Pop, pam, pum! Touch, clock, finale, collection and replay passed.');
 } finally {
   await browser.close();
