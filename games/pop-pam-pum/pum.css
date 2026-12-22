@@ -1,5 +1,7 @@
 /* A little underwater stage. Leave the playing surface as much room as it
    needs for larger type, then let Pum fill the rest of the phone. */
+/* Pum's baton swings past the edge of a narrow phone: cut it there, so the page never gets wider */
+html, body { overflow-x: clip; }
 body {
   --sea: #adf5ed;
   --deep: #2aafd0;

@@ -374,7 +374,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
 .play.play--shelf {
   gap: clamp(4px, 1vh, 9px);
   padding: 0 5px max(8px, env(safe-area-inset-bottom));
-  height: calc(100dvh - 72px);
+  height: calc(100dvh - 80px);
   justify-content: flex-start;
   overflow-x: clip;
 }
@@ -1107,7 +1107,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   .creature { width: 130px; height: 130px; font-size: 80px; }
 
   /* Make full use of 360x640 upright height: zero dead band, big characters, big readable Level 7 & 8 bottles! */
-  .play.play--shelf { gap: 4px; height: calc(100dvh - 70px); padding: 0 4px max(6px, env(safe-area-inset-bottom)); }
+  .play.play--shelf { gap: 4px; height: calc(100dvh - 72px); padding: 0 4px max(6px, env(safe-area-inset-bottom)); }
   .play.play--order .lab { height: 146px; min-height: 132px; }
   .play.play--series .lab { height: 106px; min-height: 98px; }
   .play.play--order .lab .xiruca { width: 72px; }

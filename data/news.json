@@ -1,5 +1,23 @@
 [
   {
+    "id": 56,
+    "version": "1.52.0",
+    "date": "2026-12-22",
+    "emoji": "🧪",
+    "type": "change",
+    "game": "potions",
+    "title": {
+      "ca": "Nous nivells al Laboratori de pocions!",
+      "es": "¡Nuevos niveles en el Laboratorio de pociones!",
+      "en": "New levels in the Potion Lab!"
+    },
+    "text": {
+      "ca": "Ordena el prestatge, completa sèries trencades i descobreix 8 criatures màgiques!",
+      "es": "¡Ordena el estante, completa series rotas y descubre 8 criaturas mágicas!",
+      "en": "Order the shelf, fix broken series and hatch 8 magical creatures!"
+    }
+  },
+  {
     "id": 55,
     "version": "1.51.0",
     "date": "2026-12-18",
@@ -42,7 +60,11 @@
     "type": "change",
     "game": "pop-pam-pum",
     "emoji": "💿",
-    "title": { "ca": "Un bis!", "es": "¡Otra vez!", "en": "Encore!" },
+    "title": {
+      "ca": "Un bis!",
+      "es": "¡Otra vez!",
+      "en": "Encore!"
+    },
     "text": {
       "ca": "En Pum es posa les ulleres i toca el vostre disc!",
       "es": "¡Pum se pone las gafas y toca vuestro disco!",
@@ -56,7 +78,11 @@
     "type": "game",
     "game": "pop-pam-pum",
     "emoji": "🐙",
-    "title": { "ca": "Pop, pam, pum!", "es": "¡Pop, pam, pum!", "en": "Pop, pam, pum!" },
+    "title": {
+      "ca": "Pop, pam, pum!",
+      "es": "¡Pop, pam, pum!",
+      "en": "Pop, pam, pum!"
+    },
     "text": {
       "ca": "Feu una orquestra amb en Pum i col·leccioneu discos!",
       "es": "¡Montad una orquesta con Pum y coleccionad discos!",

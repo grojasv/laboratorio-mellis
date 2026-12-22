@@ -4,6 +4,19 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.52.0] — 2026-12-22
+### Added
+- **Laboratori de pocions**: two new levels played on a shelf, 5 shelves per potion. **El prestatge** (level 7): put 4 tricky bottles in order, smallest to largest or the other way round (reversed digits, neighbouring tens, small sums and doubles, number words, three-digit traps near 100). **La sèrie trencada** (level 8): fill 2 gaps in a row of 6 with steps of 2, 3, 4, 5 or 10, forwards and backwards, across 100, from a rack of 5–6 bottles with only one solution. Tap or drag; the answer counts only on *Remena!*, and an optional 🔍 rereads the row bottle by bottle without saying if it is right.
+- The fifth shelf pours every bottle into the cauldron until the creature bursts out (a tap skips it). 8 new creatures (38 in all), each with its own trick in the magic garden. Catalan number words use the Balearic forms (*desset, devuit, denou*).
+- Unit tests for both levels and browser checks. Spanish recordings for the new lines and What's new 56. Service worker cache `laboratorio-mellis-1.52.0`.
+
+### Changed
+- The potions win card has two columns on a short sideways screen, so its buttons stay in view on every level; the level picker fits 8 levels at 360×640, sideways and with bigger text.
+
+### Fixed
+- Catalan spelling in the potions lab: "Sóc" → "Soc".
+- **Pop, pam, pum!**: Pum's baton no longer makes the page a few pixels wider than the phone while it swings (this also made `scripts/test-pum.mjs` fail now and then).
+
 ## [1.51.0] — 2026-12-18
 ### Added
 - **La baralla de la Pica** (`games/cards/`): cooperative family card game for 2 or 3 players on the *Family time* shelf, hosted by Pica the magpie dealer. Combine open hands and a 2-card market to solve 5 targets across 4 decks (Numbers, Nature & World reusing Aprenem data, Words/English, and Mix) with Starter/Expert levels, an optional "grown-up plays last" rule, and the standard Mellis rule (`Mellis.round()`).
