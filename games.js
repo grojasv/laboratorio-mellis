@@ -38,11 +38,11 @@ window.MELLIS_GAMES = [
     icon: '🧪',
     color: '#2ec4b6',
     name: { ca: 'Laboratori de pocions', es: 'Laboratorio de pociones', en: 'Potion Lab' },
-    tagline: { ca: 'Sumes, restes, dobles i salts', es: 'Sumas, restas, dobles y saltos', en: 'Sums, doubles & counting on' },
+    tagline: { ca: 'Sumes, restes, ordre i sèries', es: 'Sumas, restas, orden y series', en: 'Sums, ordering & number series' },
     guide: {
-      ca: "Tria l'ampolla amb el número correcte per fer la poció. Treballa sumes, restes, dobles i comptar a salts.",
-      es: "Elige la botella con el número correcto para hacer la poción. Trabaja sumas, restas, dobles y contar a saltos.",
-      en: "Pick the bottle with the right number to brew the potion. Practises adding, taking away, doubles and skip counting.",
+      ca: "Tria l'ampolla correcta, ordena el prestatge o completa sèries trencades per fer pocions. Treballa sumes, restes, dobles, ordre i sèries.",
+      es: "Elige la botella correcta, ordena el estante o completa series rotas para hacer pociones. Trabaja sumas, restas, dobles, orden y series.",
+      en: "Pick the right bottle, order the shelf or fix broken series to brew potions. Practises adding, taking away, doubles, ordering and series.",
     },
   },
   {

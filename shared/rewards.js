@@ -46,7 +46,7 @@
     potions() {
       const gold = S.get('mellis.potions.gold', []);
       const items = S.get('mellis.potions.creatures', []).map((e) => ({ e, g: gold.includes(e) }));
-      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 30, items };
+      return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 38, items };
     },
     shop() {
       const a = S.get('mellis.shop.items', {});

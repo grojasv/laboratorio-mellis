@@ -91,6 +91,7 @@ const PRECACHE = [
   './games/pop-pam-pum/pum.js',
   './games/potions/index.html',
   './games/potions/potions.css',
+  './games/potions/potions-shelf.js',
   './games/potions/potions.js',
   './games/reading/index.html',
   './shared/rewards.js',

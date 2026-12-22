@@ -1318,6 +1318,173 @@ await test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid com
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
 });
 
+// ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, false], [360, 640, 130, false], [390, 844, 100, true]]) {
+  await test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    const oneScreen = text === 100;
+    await page.goto(`${URL_}games/potions/index.html`);
+    assert.equal(await page.locator('.level').count(), 8, '8 levels in picker');
+    await fits(page, [...TOP, '#xiruca-levels', '.level', '#open-garden'], 'potions: 8-level picker');
+    if (oneScreen) await onScreen(page, '.level, #open-garden', 'potions: 8-level picker');
+
+    // Level 7: El prestatge
+    await page.locator('.level[data-level="7"]').click();
+    await page.locator('#shelf-slots .s-bottle').first().waitFor();
+    await fits(page, [...TOP, '#hearts', '#shelf-banner', '#wood-shelf', '.s-bottle', '#stir-btn'], 'potions L7');
+    if (oneScreen) await onScreen(page, '#stir-btn', 'potions L7 stir button');
+
+    // Level 8: La sèrie trencada
+    await page.goto(`${URL_}games/potions/index.html`);
+    await page.locator('.level[data-level="8"]').click();
+    await page.locator('#bottle-rack .s-bottle').first().waitFor();
+    await fits(page, [...TOP, '#hearts', '#shelf-banner', '#wood-shelf', '#bottle-rack', '#stir-btn'], 'potions L8');
+    if (oneScreen) await onScreen(page, '#stir-btn', 'potions L8 stir button');
+  });
+}
+
+await test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game language switch, Mellis rule & full 5-shelf win preserving 30 existing creatures', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/potions/index.html`);
+  // Seed a player who already had all 30 original creatures: she must not lose any and must hatch a new one!
+  await page.evaluate(() => {
+    const orig30 = window.__potions().CREATURES.slice(0, 30).map((c) => c.e);
+    localStorage.setItem('mellis.potions.creatures', JSON.stringify(orig30));
+  });
+  await page.reload();
+  assert.equal((await page.locator('#garden-count').innerText()).trim(), '30/38', 'keeps all 30 existing creatures out of 38');
+
+  await page.locator('.level[data-level="7"]').click();
+  await page.locator('#shelf-slots .s-bottle').first().waitFor();
+
+  const getVals = () => page.evaluate(() => window.__potions().orderItems.map((x) => x.value));
+  const initialVals = await getVals();
+  assert.equal(initialVals.length, 4, '4 bottles on shelf');
+
+  // Drag bottle 0 far outside the shelf -> nothing may be lost!
+  const b0 = await page.locator('#shelf-slots .s-bottle[data-slot="0"]').boundingBox();
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(10, 10, { steps: 6 });
+  await page.mouse.up();
+  assert.deepEqual(await getVals(), initialVals, 'dropping outside keeps all 4 bottles intact');
+
+  // Mid-shelf language switch (CA -> ES -> EN -> CA) must preserve arrangement
+  await page.locator('#controls [data-lang="es"]').click();
+  assert.ok((await page.locator('#stir-btn').innerText()).includes('Remueve'), 'ES stir button');
+  await page.locator('#controls [data-lang="en"]').click();
+  assert.ok((await page.locator('#stir-btn').innerText()).includes('Stir'), 'EN stir button');
+  await page.locator('#controls [data-lang="ca"]').click();
+  assert.deepEqual(await getVals(), initialVals, 'language switch preserves bottle arrangement');
+
+  // 1st miss (initial arrangement is guaranteed unsorted): heart breaks, no reveal, arrangement stays!
+  await page.locator('#stir-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2500 });
+  assert.equal(await page.locator('.s-bottle.reveal').count(), 0, 'no reveal on 1st miss');
+  await page.waitForFunction(() => !window.__potions().busy, null, { timeout: 4000 });
+  assert.deepEqual(await getVals(), initialVals, '1st miss keeps her exact arrangement so she can look again');
+
+  // 2nd miss on same shelf -> reveals right order and advances to shelf 2 (done === 1)
+  await page.locator('#stir-btn').click();
+  await page.locator('.s-bottle.reveal').first().waitFor({ timeout: 4500 });
+  await page.waitForFunction(() => window.__potions().done === 1 && !window.__potions().busy, null, { timeout: 7000 });
+
+  // Solve shelves 2..5 via tap-to-swap + stir button
+  for (let s = 1; s < 5; s++) {
+    const { dir, sortedValues } = await page.evaluate(() => ({ dir: window.__potions().current.dir, sortedValues: window.__potions().current.sortedValues }));
+    // Selection-sort using real taps on the bottle buttons
+    for (let pos = 0; pos < 4; pos++) {
+      const vals = await getVals();
+      const targetVal = sortedValues[pos];
+      const idx = vals.indexOf(targetVal);
+      if (idx !== pos) {
+        await page.locator(`#shelf-slots .s-bottle[data-slot="${idx}"]`).click();
+        await page.locator(`#shelf-slots .s-bottle[data-slot="${pos}"]`).click();
+      }
+    }
+    assert.deepEqual(await getVals(), sortedValues, `shelf ${s} arranged (${dir})`);
+    await page.locator('#stir-btn').click();
+    if (s < 4) {
+      await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+    }
+  }
+
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 8000 });
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.creatures')));
+  assert.equal(after.length, 31, 'all 30 original creatures kept + 1 new creature hatched');
+  const newPool = await page.evaluate(() => window.__potions().CREATURES.slice(30).map((c) => c.e));
+  assert.ok(newPool.includes(after[30]), 'hatched one of the 8 new creatures');
+});
+
+await test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('.level[data-level="8"]').click();
+  await page.locator('#bottle-rack .s-bottle').first().waitFor();
+
+  assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir disabled with 0 gaps filled');
+
+  const fillWrong = async () => {
+    const info = await page.evaluate(() => {
+      const st = window.__potions();
+      const [g1, g2] = st.current.gaps;
+      const ans1 = st.current.seq[g1], ans2 = st.current.seq[g2];
+      const distractors = st.rackItems.filter((r) => r.value !== ans1 && r.value !== ans2);
+      return { g1, g2, d1: distractors[0].id, d2: distractors[1].id };
+    });
+    await page.locator(`#bottle-rack .s-bottle[data-rack-id="${info.d1}"]`).click();
+    await page.locator(`.shelf-gap[data-gap="${info.g1}"]`).click();
+    assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir still disabled with only 1 gap filled');
+    await page.locator(`#bottle-rack .s-bottle[data-rack-id="${info.d2}"]`).click();
+    await page.locator(`.shelf-gap[data-gap="${info.g2}"]`).click();
+    assert.ok(!(await page.locator('#stir-btn').isDisabled()), 'stir enabled once both gaps filled');
+    return info;
+  };
+
+  // 1st miss: heart breaks, no reveal, placed bottles stay in the gaps
+  const w1 = await fillWrong();
+  await page.locator('#stir-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2500 });
+  assert.equal(await page.locator('.s-bottle.reveal').count(), 0, 'no reveal on 1st miss');
+  await page.waitForFunction(() => !window.__potions().busy, null, { timeout: 4000 });
+  const stayed = await page.evaluate(() => window.__potions().placedByGap);
+  assert.equal(stayed[w1.g1], w1.d1, 'gap 1 keeps placed bottle after 1st miss');
+  assert.equal(stayed[w1.g2], w1.d2, 'gap 2 keeps placed bottle after 1st miss');
+
+  // 2nd miss -> reveals exact right 2 bottles and moves to shelf 2
+  await page.locator('#stir-btn').click();
+  await page.locator('.s-bottle.reveal').first().waitFor({ timeout: 4500 });
+  await page.waitForFunction(() => window.__potions().done === 1 && !window.__potions().busy, null, { timeout: 7000 });
+
+  // 3rd miss (0 hearts) -> out overlay -> retry restarts with 3 hearts & fresh shelf 0
+  await fillWrong();
+  await page.locator('#stir-btn').click();
+  await page.locator('#mellis-rule .out:not([hidden]) .out-btn').waitFor({ timeout: 5000 });
+  await page.locator('#mellis-rule .out .out-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 0 && window.__potions().done === 0, null, { timeout: 4000 });
+
+  // Now play a clean 3-star 5-shelf round!
+  for (let s = 0; s < 5; s++) {
+    const plan = await page.evaluate(() => {
+      const st = window.__potions();
+      return st.current.gaps.map((g) => ({
+        g,
+        id: st.rackItems.find((r) => r.value === st.current.seq[g]).id,
+      }));
+    });
+    for (const step of plan) {
+      await page.locator(`#bottle-rack .s-bottle[data-rack-id="${step.id}"]`).click();
+      await page.locator(`.shelf-gap[data-gap="${step.g}"]`).click();
+    }
+    await page.locator('#stir-btn').click();
+    if (s < 4) {
+      await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+    }
+  }
+
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 8000 });
+  assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, '3-star win gives golden reward');
+  const gold = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.gold')));
+  assert.equal(gold.length, 1, 'golden creature saved to mellis.potions.gold');
+});
+
 await browser.close();
 await server.close();
 console.log(`test-browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
