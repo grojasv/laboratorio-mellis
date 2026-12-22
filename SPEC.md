@@ -85,7 +85,7 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
 
 ### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
 The prefix predates the RV Labs standard (`<repo>.`); moving it would need a migration of the girls' progress, so it stays (`prefix` in `app.json`).
-A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and in `extra.radio` the Ràdio Mellis shows (IndexedDB `mellis-radio`), newest first, up to 20 MB of audio (base64).
+A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and in `extra.radio` the Ràdio Mellis shows (IndexedDB `mellis-radio`), newest first, up to 20 MB of audio and cover photos (base64). Family plays keep their five slots. Each paper story adds a `premiere` object (three reel indices and the passport authors at the time), three recorded takes or an empty array for live cues, and an optional `cover` JPEG Blob. On restore the open collection counts only the premieres that made it into the file.
 
 | Key | What |
 |---|---|
@@ -93,6 +93,9 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.muted`, `mellis.music` | `'1'` / `'0'` |
 | `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
+| `mellis.radio.draft` | One unfinished paper story (authors, reels, step, checks, recording position). Its optional takes and cover stay on this device in a single IndexedDB slot in `mellis-radio-draft`, outside the backup. If absent, resume at the first missing take. Cleared on a successful premiere or replaced when starting another story. |
+| `mellis.radio.opened` | Ids of the family plays opened on this device (a new play wears NOU! until then) |
+| `mellis.radio.premieres` | Number of saved paper stories for the trophy room (the shows themselves live in IndexedDB) |
 | `mellis.pop-pam-pum.records` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order. The low bit plays on beat one. |
 | `mellis.reading.books` | Contes en veu alta, by story id: `{ path, q, sheet, fixed }`. `path` = the node ids of her last reading (missing in books from before it was saved: the game asks her what happened), `q` = the index of the question asked last, `sheet` = the repair sheet given last (`A`, `B`, and in Catalan `A2`, `B2`: the same strips with other missing words), `fixed` = the restored book, `{ path, sheet, stars }` (its stars never go down). `mellis.reading.done` and `.gold` stay as they were |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |

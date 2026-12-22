@@ -137,7 +137,7 @@ test('cards: constructive dealing guarantees >= 1 valid combo across all decks, 
   for (const deck of ['numbers', 'nature', 'words', 'mix']) {
     for (const difficulty of ['starter', 'expert']) {
       for (const players of [2, 3]) {
-        for (let run = 0; run < 15; run++) {
+        for (let run = 0; run < 150; run++) {
           const session = PICA.dealSession({ deck, difficulty, players, count: 5 });
           assert.equal(session.length, 5);
           for (const deal of session) {
@@ -150,6 +150,8 @@ test('cards: constructive dealing guarantees >= 1 valid combo across all decks, 
             for (const l of LANGS) assert.ok(str(deal.target.title?.[l]), `${w}: title.${l}`);
             const solved = PICA.findValidCombo(deal.hands, deal.market, deal.target);
             assert.ok(solved && deal.target.check(solved.combo), `${w}: unsolvable deal!`);
+            const combos = deal.hands.reduce((all, h) => all.flatMap((c) => h.map((x) => [...c, x])), [[]]);
+            assert.ok(combos.some((c) => !deal.target.check(c)), `${w}: every combination is right, so she cannot miss`);
           }
         }
       }
@@ -400,6 +402,48 @@ test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden t
   assert.ok(l8Lines.length >= 8, `l8Start has ${l8Lines.length} lines (need >=8)`);
   const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
   assert.match(rewardsSrc, /potions\(\)\s*\{[\s\S]*?total:\s*38\b/, 'shared/rewards.js potions total is 38');
+});
+
+test('radio: three independent reels, one changed picture, a detective pattern with two real examples', () => {
+  const box = vm.createContext({ window: { Mellis: { pick } } });
+  vm.runInContext(readFileSync(join(root, 'games/radio/premiere-data.js'), 'utf8'), box);
+  const { reels, patterns, roll, detective, posterTitle, demos, reactions } = box.window.RADIO_PROMPTS;
+  box.document = { getElementById: () => null };
+  vm.runInContext(readFileSync(join(root, 'games/radio/theatre.js'), 'utf8'), box);
+  const { envelope, directions, backdrop } = box.window.RadioTheatre;
+  const levels = envelope({ getChannelData: () => [0, 0, 0.1, -0.1, 0.7, -0.7] }, 0.12);
+  assert.ok(levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1]);
+  for (const x of reels[1]) assert.ok(!backdrop(x.sound).includes('undefined'));
+  for (const x of reels[2]) assert.ok(directions[x.e]);
+  assert.equal(reactions.length, reels[2].length);
+  assert.equal(posterTitle([14, 13, 13]).ca, 'La padrina, la plaça i les graneres voladores');
+  assert.equal(posterTitle([2, 5, 8]).ca, "El pop, l'illa i l'onada gegant");
+  assert.equal(reels.length, 3);
+  for (const lang of LANGS) {
+    const titles = new Set();
+    for (const a of reels[0].keys()) for (const b of reels[1].keys()) for (const c of reels[2].keys()) {
+      titles.add(posterTitle([a, b, c])[lang]);
+    }
+    assert.equal(titles.size, reels[0].length * reels[1].length * reels[2].length);
+    assert.ok(demos.every(s => s[lang].split(' ').length === 3 && s[lang].endsWith('.')));
+    for (const reel of reels) {
+      assert.ok(reel.length >= 12);
+      assert.equal(new Set(reel.map(c => c.e)).size, reel.length);
+      for (const card of reel) {
+        assert.ok(str(card.name[lang]) && card.name[lang].split(' ').length <= 2);
+        assert.ok(str(card.sound));
+      }
+    }
+    assert.ok(patterns[lang].length >= (lang === 'en' ? 4 : 6));
+    for (const [part, a, b] of patterns[lang]) {
+      assert.ok(str(part) && a !== b && a.includes(part) && b.includes(part));
+    }
+    for (let i = 0; i < 300; i++) {
+      const before = roll(), after = roll(before, i % 3);
+      before.forEach((v, j) => assert.equal(after[j] !== v, j === i % 3));
+      assert.ok(patterns[lang].includes(detective(after, lang)));
+    }
+  }
 });
 
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);

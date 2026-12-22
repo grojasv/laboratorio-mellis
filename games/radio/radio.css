@@ -22,6 +22,10 @@ body.studio {
 /* home */
 .home-head { display: flex; align-items: center; gap: 8px; }
 .r-mascots { width: min(30vw, 120px); }
+#to-plays { flex: none; position: relative; width: 52px; height: 52px; margin: 0 8px 0 10px; font-size: 1.7rem; line-height: 1; border: 3px solid var(--ink); border-radius: 50%; background: #fff1cf; box-shadow: 0 4px 0 #1a1426; }
+#to-plays:active { transform: translateY(3px); }
+#to-plays .s-new { position: absolute; bottom: -9px; left: 50%; translate: -50%; font-size: .72rem; padding: 3px 5px; }
+#plays { scroll-margin-top: 12px; }
 .stories { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .story, .saved {
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
@@ -36,10 +40,14 @@ body.studio {
 .s-text small, .saved small { display: block; font-size: .9rem; color: #555; }
 .s-cast { font-size: 1rem; }
 .mine-title { margin: 8px 0 0; color: #ffd23f; font-size: 1.2rem; }
-.mine { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.saved { border-left-width: 4px; padding: 6px 10px; }
+/* our shows: one row to slide, so the long list of plays can come last */
+.mine { display: flex; gap: 8px; width: 100%; overflow-x: auto; padding-bottom: 7px; }
+.saved { border-left-width: 4px; padding: 5px 9px; flex: 0 0 min(76%, 270px); }
+.saved:only-child { flex-basis: 100%; }
+.saved b { display: block; font-size: 1rem; line-height: 1.12; }
 .saved .play { margin-left: auto; font-size: 1.6rem; }
-.empty { color: #ddd; margin: 0; }
+.s-text { min-width: 0; }
+.s-new { margin-left: auto; flex: none; background: #d42a2a; color: #fff; font-size: .85rem; font-weight: 700; line-height: 1; padding: 5px 7px; border: 2px solid #fff; border-radius: 9px; rotate: 6deg; box-shadow: 0 3px 0 #0003; }
 
 /* who */
 .story-chip { margin: 0; background: #ffd23f; border: 3px solid var(--ink); border-radius: 999px; padding: 2px 14px; font-weight: 700; }
@@ -142,6 +150,31 @@ body.studio {
   .stage { min-height: 160px; }
   .credits { height: 160px; }
   .stage-char { font-size: 3.2rem; }
+}
+
+/* Sideways: the line on one side, the microphone on the other, both always on screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* who reads, and the parts: the cards on one side, the buttons on the other, so nothing covers a card */
+  #who:not(.writing):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 8px 18px; max-width: 800px; align-items: center; justify-items: center; }
+  #who:not(.writing) .members { grid-area: 1 / 1 / 5 / 2; }
+  #who:not(.writing) .stick-bottom { grid-column: 2; }
+  #roles:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 6px 18px; max-width: 800px; justify-items: center; align-items: center; }
+  #roles .cast { grid-area: 1 / 1 / 4 / 2; gap: 6px; }
+  #roles .role { padding-block: 1px; }
+  #roles .r-char { font-size: 1.6rem; }
+  #roles .stick-bottom { grid-column: 2; }
+  #read:not(.writing) { display: grid; grid-template: auto auto 1fr / minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px 14px; max-width: 800px; min-height: calc(100dvh - 81px); padding-bottom: 10px; align-items: start; }
+  #read:not(.writing) .l-card { grid-area: 1 / 1 / 4 / 2; align-self: center; padding: 6px 12px 10px; }
+  #read:not(.writing) .l-char { font-size: 2.4rem; }
+  #read:not(.writing) .l-who { margin-top: 3px; }
+  #read:not(.writing) .l-text { font-size: min(1.6rem, 7.4dvh); line-height: 1.24; margin: 6px 0 0; }
+  #read:not(.writing) .l-tip { line-height: 1.2; }
+  #read:not(.writing) .l-nav { align-self: center; gap: 12px; }
+  #show:not(.writing) .radio-box { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); justify-items: center; align-content: center; gap: 6px 12px; min-height: calc(100dvh - 96px); padding: 10px; }
+  #show:not(.writing) :is(.stage, .credits, .making) { grid-area: 1 / 1 / 6 / 2; align-self: center; }
+  #show:not(.writing) .show-title { font-size: 1.05rem; line-height: 1.15; text-align: center; }
+  #show:not(.writing) .end-text { font-size: 1.1rem; margin-bottom: 5px; }
+  #show:not(.writing) .end-btns .go-btn { font-size: .92rem; padding: 7px 4px; }
 }
 
 /* ---------- Dark theme: the studio is dark in both themes; the cards go dark, the paper stays ---------- */

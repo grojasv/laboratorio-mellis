@@ -4,6 +4,20 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.53.0] — 2026-12-22
+### Added
+- **Ràdio Mellis**: *La meva estrena*, where one or two authors turn their own handwritten story into a premiere. Pull the lever for who, where and what goes wrong, tell it aloud, write three sentences on paper and check them with four cards (spaces, capitals and full stops, meaning, one spelling pattern), with an optional robot reader and page photo. Then record it or read it live in a theatre where the hero moves with the recorded voice, with a poster and up to three encores. Unfinished stories are kept, and premieres have their own shelf, a place in the trophy room and in the backup.
+- Four new family plays: the Three Kings' camel in children's shoes, the toilet that takes the queen's throne, Detective Lupa and the zebra's stripes, and a Sant Antoni dimoni who sneezes fire. Each wears a NEW! sticker until opened.
+- Unit and browser tests for the premiere and the plays. Service worker cache `laboratorio-mellis-1.53.0`.
+
+### Changed
+- The first screen of Ràdio Mellis puts her own story and shows first, with a 🎭 button to the family plays.
+
+### Fixed
+- **Ràdio Mellis**, with the phone sideways: the line and the microphone, the show and its buttons, and the readers and parts with theirs are on screen together, and no button covers a card.
+- The ON AIR sign shows only when it is true.
+- **La baralla de la Pica**: a deal where every combination was right (about 1 in 60 number deals for two) is dealt again, so guessing never pays.
+
 ## [1.52.1] — 2026-12-22
 ### Changed
 - Catalan reviewed throughout, except the potions, Ràdio Mellis and Contes en veu alta: 334 of 2,039 texts. Balearic written standard, natural lines that read well aloud, and words instead of symbols in the card targets.
