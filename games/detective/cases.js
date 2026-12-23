@@ -1,14 +1,16 @@
-// A case is language-independent. Keep the same people, clues and ending when the language changes.
+// The places, the animals, the 36 mysteries and how a case is dealt. A case is language-independent: the same people, traces
+// and ending when the language changes. Needs clues.js first.
 (function () {
   const { pick, shuffle, store } = window.Mellis;
+  const D = window.DClues, { range } = D;
   const L = (ca, es, en) => ({ ca, es, en });
   const locations = [
-    { id: 'bakery', icon: '🧁', name: L('Forn de mitjanit', 'Panadería de medianoche', 'Midnight Bakery') },
-    { id: 'circus', icon: '🎪', name: L('Circ dels estels', 'Circo de las estrellas', 'Starlight Circus') },
-    { id: 'castle', icon: '🏰', name: L('Castell de la lluna', 'Castillo de la luna', 'Moon Castle') },
-    { id: 'train', icon: '🚂', name: L('Estació del núvol', 'Estación de la nube', 'Cloud Station') },
-    { id: 'forest', icon: '🌳', name: L('Bosc encantat', 'Bosque encantado', 'Enchanted Forest') },
-    { id: 'museum', icon: '🏛️', name: L('Museu dels somnis', 'Museo de los sueños', 'Museum of Dreams') },
+    { id: 'bakery', icon: '🧁', spots: { floor: [[17, 90], [36, 76], [61, 91], [84, 85]], top: [[53, 46], [10, 41], [66, 40], [35, 34]], wall: [[59, 21], [83, 36], [22, 17]] }, name: L('Forn de mitjanit', 'Panadería de medianoche', 'Midnight Bakery') },
+    { id: 'circus', icon: '🎪', spots: { floor: [[36, 61], [52, 72], [78, 70], [44, 93]], top: [[22, 64], [61, 82], [28, 84], [88, 57]], wall: [[28, 34], [73, 36], [10, 28]] }, name: L('Circ dels estels', 'Circo de las estrellas', 'Starlight Circus') },
+    { id: 'castle', icon: '🏰', spots: { floor: [[24, 88], [51, 86], [71, 76], [37, 71]], top: [[19, 55], [83, 74], [66, 46], [9, 62]], wall: [[12, 25], [40, 32], [82, 40], [27, 18]] }, name: L('Castell de la lluna', 'Castillo de la luna', 'Moon Castle') },
+    { id: 'train', icon: '🚂', spots: { floor: [[43, 82], [73, 90], [29, 68], [66, 57]], top: [[58, 68], [87, 78], [14, 84], [37, 50]], wall: [[72, 21], [89, 45], [30, 21], [12, 33]] }, name: L('Estació del núvol', 'Estación de la nube', 'Cloud Station') },
+    { id: 'forest', icon: '🌳', spots: { floor: [[48, 72], [40, 91], [47, 56], [70, 88]], top: [[29, 64], [57, 83], [74, 50], [86, 76]], wall: [[10, 23], [53, 36], [86, 34], [30, 14]] }, name: L('Bosc encantat', 'Bosque encantado', 'Enchanted Forest') },
+    { id: 'museum', icon: '🏛️', spots: { floor: [[45, 74], [28, 72], [66, 75], [20, 62]], top: [[13, 84], [46, 90], [84, 80], [15, 50]], wall: [[8, 36], [94, 40], [61, 48], [72, 19]] }, name: L('Museu dels somnis', 'Museo de los sueños', 'Museum of Dreams') },
   ];
 
   // The number is also the portrait and album ID. Keep old friends in place as the town grows.
@@ -125,67 +127,178 @@
     ],
   };
 
-  // Bit positions match the five accessories in the portraits. Index 0 is absent, 1 present.
-  const features = [
-    ['👓', L('Sense ulleres', 'Sin gafas', 'No glasses'), L('Amb ulleres', 'Con gafas', 'Glasses')],
-    ['🧢', L('Sense gorra', 'Sin gorra', 'No cap'), L('Gorra blava', 'Gorra azul', 'Blue cap')],
-    ['🎀', L('Sense llacet', 'Sin pajarita', 'No bow tie'), L('Llacet vermell', 'Pajarita roja', 'Red bow tie')],
-    ['⭐', L('Sense estrella', 'Sin estrella', 'No star'), L('Estrella daurada', 'Estrella dorada', 'Gold star')],
-    ['🧥', L('Abric lila', 'Abrigo morado', 'Purple coat'), L('Abric verd', 'Abrigo verde', 'Green coat')],
-  ];
-
-  function feature(look, bit) {
-    const [icon, off, on] = features[bit];
-    const present = !!(look & (1 << bit));
-    return { bit, text: present ? on : off, icon: present || bit === 4 ? icon : '🚫' + icon };
-  }
-
   // Save a bounded list of IDs, never the translated text. Keep playing in memory if storage is blocked.
-  const key = 'mellis.detective.recent';
+  const key = 'mellis.detective.recent', weakKey = 'mellis.detective.weak';
   const saved = store.get(key, {});
   const history = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  const range = n => Array.from({ length: n }, (_, i) => i);
   const outfits = range(32);
+  const seenBefore = (name, ids) => (Array.isArray(history[name]) ? [...new Set(history[name].filter(id => ids.includes(id)))] : []);
 
   // Try every option once before reusing one. After that, keep a rolling exclusion window
   // so the order doesn't settle into a predictable cycle. A chosen destination still counts.
   function draw(name, ids, avoid, count = 1, chosen) {
-    const previous = history[name];
-    const seen = Array.isArray(previous) ? [...new Set(previous.filter(id => ids.includes(id)))] : [];
-    const recent = seen.slice(-avoid);
+    const seen = seenBefore(name, ids);
+    const keep = Math.min(avoid, ids.length - count), recent = keep > 0 ? seen.slice(-keep) : [];
     const available = shuffle(ids.filter(id => !recent.includes(id)));
     const next = ids.includes(chosen) ? [chosen] : [
       ...available.filter(id => !seen.includes(id)),
       ...available.filter(id => seen.includes(id)),
     ].slice(0, count);
-    history[name] = [...seen.filter(id => !next.includes(id)), ...next];
+    history[name] = [...(Array.isArray(history[name]) ? history[name].filter(id => !next.includes(id)) : []), ...next].slice(-40);
     return next;
   }
 
-  function make(level, destination) {
-    const count = level === 3 ? 5 : level === 2 ? 4 : 3;
-    const [location] = draw('places', locations.map(place => place.id), 3, 1, destination);
-    const options = stories[location];
-    const [id] = draw(location, options.map(s => s.id), 4);
-    const mystery = options.find(s => s.id === id);
-    const [who] = draw('cast', characters.map(c => c.id), 10);
-    const [look] = draw('outfits', outfits, 5);
-    const puzzles = draw('puzzles', range(15), 8, count);
-    store.set(key, history);
-
-    // Every clue rules out one specific lookalike. The rest of the outfit can vary freely
-    // on features no witness mentioned. Any subset of k clues leaves exactly count + 1 - k people.
-    const bits = shuffle(range(features.length)).slice(0, count);
-    const mask = bits.reduce((n, bit) => n | (1 << bit), 0);
-    const clues = bits.map((bit, i) => ({ ...feature(look, bit), puzzle: puzzles[i] }));
-    const others = shuffle(characters.filter(c => c.id !== who));
-    const people = bits.map((bit, i) => ({
-      ...others[i], look: ((look ^ (1 << bit)) & mask) | (pick(outfits) & ~mask),
-    }));
-    people.push({ ...characters[who], look });
-    shuffle(people);
-    return { ...mystery, location, clues, people, answer: people.findIndex(c => c.id === who) };
+  // The traces she missed come back in a later case, until she reads one right with no slip.
+  function weak() {
+    const list = store.get(weakKey, []);
+    return Array.isArray(list) ? list.filter(k => D.names.includes(k)) : [];
+  }
+  function review(kind, missed) {
+    const list = weak().filter(k => k !== kind);
+    if (missed) list.push(kind);
+    store.set(weakKey, list.slice(-6));
   }
 
-  window.DCases = { locations, characters, make, feature, stories: Object.values(stories).flat() };
+  // Which traces: something to look at, something to work out and, from the second level on, always a number too.
+  // Never two about the animal's body, nor more than two that write something on the suspects' cards.
+  const PLAN = [[], ['wear', 'reason', 'any'], ['wear', 'reason', 'number', 'any'], ['wear', 'reason', 'reason', 'number', 'any']];
+  function choose(level, who) {
+    const past = seenBefore('kinds', D.names), missed = weak(), chosen = [];
+    const rank = k => (missed.includes(k) ? -20 : past.indexOf(k)) + Math.random() * 4;
+    const chips = () => chosen.filter(k => D.KINDS[k].chip).length;
+    for (const want of PLAN[level]) {
+      const free = D.names.filter(k => !chosen.includes(k) && D.possible(k, who, level + 2) &&
+        (want === 'any' ? D.KINDS[k].group === 'body' || D.KINDS[k].group === 'number' || (level > 1 && D.KINDS[k].group === 'wear') : D.KINDS[k].group === want) &&
+        !(D.body[k] && chosen.some(c => D.body[c])) && !(D.KINDS[k].chip && chips() >= (level === 1 ? 1 : 2)));
+      chosen.push(free.sort((a, b) => rank(a) - rank(b))[0]);
+    }
+    history.kinds = [...past.filter(k => !chosen.includes(k)), ...chosen];
+    return shuffle(chosen);
+  }
+
+  // What the trace of each kind says about this culprit.
+  function evidence(kind, who, bit, level) {
+    switch (kind) {
+      case 'photo': case 'mirror': case 'music': case 'witness': return { kind, bit: bit.bit, on: bit.on };
+      case 'tuft': case 'prints': case 'shadow': return { kind, is: D.groupOf(D.body[kind], who) };
+      case 'lock': return { kind, is: level === 3 ? pick([2, 3, 4, 'more', 'less']) : pick([2, 3, 4]) };
+      case 'scales': return { kind, is: pick(['more', 'less']), limit: level === 1 ? pick([25, 30, 35, 40]) : level === 2 ? pick([35, 40, 45, 50]) : pick([38, 43, 47, 52, 56]) };
+      case 'watch': return { kind, is: pick(['before', 'after']), at: 60 * pick([4, 5, 6]) + (level === 1 ? pick([0, 30]) : pick([0, 15, 30, 45])) };
+      case 'route': return { kind, is: pick(Object.keys(D.SAY.stain)) };
+      case 'order': return { kind, is: pick([true, false]) };
+      case 'reach': return { kind };
+    }
+  }
+  // Everybody's number, stain or wet fur: `fail` is the one person this trace rules out. Near misses on purpose (438 is not on floor 3).
+  function dress(clue, people, fail) {
+    const ok = shuffle(people.filter(p => p !== fail));
+    if (clue.kind === 'lock') {
+      const two = shuffle(range(89).map(n => n + 11).filter(n => n % 10));
+      ok.forEach((p, i) => { p.room = 100 * (Number(clue.is) || (clue.is === 'more' ? pick([5, 6, 7, 9]) : pick([1, 2, 3, 4]))) + two[i]; });
+      const f = Number(clue.is);
+      fail.room = f ? pick([100 * (f + pick([-1, 1])) + f * 10 + pick([1, 6, 8]), 100 * (f + pick([2, 3, 4])) + 10 * pick([1, 2, 5]) + f]) : clue.is === 'more' ? pick([389, 497, 478]) : pick([502, 511, 610]);
+    }
+    if (clue.kind === 'scales') {
+      const up = clue.is === 'more' ? 1 : -1, steps = shuffle([1, 3, 6, 8, 11, 14]);
+      ok.forEach((p, i) => { p.kg = clue.limit + up * steps[i]; });
+      fail.kg = clue.limit - up * pick([2, 4, 7, 9]);
+    }
+    if (clue.kind === 'watch') {
+      const early = clue.is === 'before' ? -1 : 1, steps = shuffle([15, 30, 45, 60, 75, 90].slice(0, Math.max(4, ok.length)));
+      ok.forEach((p, i) => { p.time = clue.at + early * steps[i]; });
+      fail.time = clue.at - early * pick([15, 30, 45]);
+    }
+    if (clue.kind === 'route') {
+      ok.forEach(p => { p.stain = clue.is; });
+      fail.stain = pick(Object.keys(D.SAY.stain).filter(s => s !== clue.is));
+    }
+    if (clue.kind === 'order') {
+      ok.forEach(p => { p.wet = clue.is; });
+      fail.wet = !clue.is;
+    }
+    if (clue.kind === 'reach') clue.not = fail.id;
+  }
+
+  // Every trace rules out exactly one lookalike, who fits all the others. So all of them are needed, only one animal is left,
+  // and any k traces leave count + 1 - k people. spec = { who, look, kinds, bits? }: also the way a girl's own case is made.
+  function deal(level, spec) {
+    const { who, look, kinds } = spec, count = kinds.length;
+    const wearing = kinds.filter(k => D.wearKinds.includes(k));
+    // A trace shows a thing the culprit has on (only a witness or the mirror can speak of what was missing).
+    const has = bit => bit === 4 || !!(look & (1 << bit));
+    const bits = shuffle(range(5)), mine = {};
+    for (const k of [...wearing].sort((a, b) => /photo|music/.test(b) - /photo|music/.test(a))) {
+      const free = bits.filter(b => !Object.values(mine).some(m => m.bit === b));
+      const bit = spec.bits?.[k] ?? (/photo|music/.test(k) ? free.find(has) : free[0]);
+      mine[k] = { bit, on: !!(look & (1 << bit)) };
+    }
+    const mask = Object.values(mine).reduce((n, m) => n | (1 << m.bit), 0);
+    const clues = kinds.map(k => evidence(k, who, mine[k], level));
+
+    const culprit = { id: who, look };
+    const people = [culprit], used = new Set([who]);
+    clues.forEach(clue => {
+      const pool = characters.map(c => c.id).filter(id => !used.has(id) && clues.every(c => {
+        const groups = D.body[c.kind];
+        return !groups || (D.groupOf(groups, id) && (D.groupOf(groups, id) === c.is) === (c !== clue));
+      }));
+      const id = pick(pool);
+      used.add(id);
+      const own = mine[clue.kind];
+      people.push({ id, look: ((look ^ (own ? 1 << own.bit : 0)) & mask) | (pick(outfits) & ~mask) });
+    });
+    clues.forEach((clue, i) => dress(clue, people, people[i + 1]));
+    shuffle(people);
+    clues.forEach(clue => { clue.task = D.TASKS[clue.kind](level, clue, people); });
+    return { level, clues, people: people.map(p => ({ name: characters[p.id].name, ...p })), answer: people.indexOf(culprit) };
+  }
+
+  // Where each trace lies: on the right kind of surface and never two side by side.
+  function lay(place, clues) {
+    const { spots } = locations.find(l => l.id === place);
+    for (let far = 24; ; far = Math.max(0, far - .02)) {
+      const at = clues.map(c => pick(D.KINDS[c.kind].on.flatMap(s => spots[s])));
+      if (at.every((a, i) => at.every((b, j) => i <= j || Math.hypot((a[0] - b[0]) * 1.5, a[1] - b[1]) > far))) return at;
+    }
+  }
+
+  // A case one twin makes for the other: which traces can still be left behind, so that it always comes out.
+  function allowed(kind, chosen, { who, look, level }) {
+    const shows = [...chosen, kind].filter(k => /photo|music/.test(k)).length;
+    return !chosen.includes(kind) && chosen.length < level + 2 && D.possible(kind, who, level + 2) && !(D.body[kind] && chosen.some(c => D.body[c])) &&
+      !(D.KINDS[kind].chip && chosen.filter(c => D.KINDS[c].chip).length >= 2) && shows <= 1 + range(4).filter(b => look & (1 << b)).length;
+  }
+  // { story, who, look, kinds, at, level, by }, or null if what was saved is not a whole case.
+  function mended(c) {
+    const int = (n, max) => Number.isInteger(n) && n >= 0 && n < max;
+    if (!c || !find(c.story) || !int(c.who, characters.length) || !int(c.look, 32) || !int(c.level - 1, 3) || !Array.isArray(c.kinds) || !Array.isArray(c.at)) return null;
+    const { story, who, look, kinds, at, level } = c;
+    if (kinds.length !== level + 2 || at.length !== kinds.length || !kinds.every((k, i) => D.KINDS[k] && allowed(k, kinds.slice(0, i), c))) return null;
+    if (!at.every(p => Array.isArray(p) && p.length === 2 && p.every(n => n >= 0 && n <= 100))) return null;
+    return { story, who, look, kinds, at, level, by: c.by === 2 ? 2 : 1, done: !!c.done };
+  }
+  // New suspects and new tasks each time; the culprit, the place and the traces are hers.
+  const from = c => ({ ...find(c.story), location: placeOf(c.story), ...deal(c.level, c), spots: c.at });
+
+  // `solved`: the mysteries she has in her casebook. The others come first; `story` is one she chose there.
+  function make(level, destination, { solved = [], story } = {}) {
+    const ids = place => stories[place].map(s => s.id), open = list => list.filter(id => !solved.includes(id));
+    const places = locations.map(place => place.id), left = places.filter(place => open(ids(place)).length);
+    const [location] = draw('places', destination || !left.length ? places : left, 3, 1, destination);
+    const [id] = draw(location, open(ids(location)).length ? open(ids(location)) : ids(location), 4, 1, story);
+    const [who] = draw('cast', characters.map(c => c.id), 10);
+    const kinds = choose(level, who);
+    let [look] = draw('outfits', outfits, 5);
+    // enough things on for the traces that show one (the coat always counts)
+    const shown = kinds.filter(k => /photo|music/.test(k)).length;
+    for (const bit of shuffle(range(4))) if (range(4).filter(b => look & (1 << b)).length + 1 < shown + 1) look |= 1 << bit;
+    store.set(key, history);
+    const round = deal(level, { who, look, kinds });
+    return { ...find(id), location, ...round, spots: lay(location, round.clues) };
+  }
+  const all = Object.values(stories).flat();
+  const find = id => all.find(s => s.id === id), placeOf = id => Object.keys(stories).find(p => stories[p].some(s => s.id === id));
+  const characterName = id => characters[id].name;
+
+  window.DCases = { locations, characters, make, deal, lay, find, placeOf, allowed, mended, from, review, weak, characterName, byPlace: stories, stories: all };
 })();

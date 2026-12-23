@@ -1,0 +1,64 @@
+/* The lobby's doors, the wall of the secret friend and the case one twin makes for the other. */
+.launch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.launch strong { font-size: 1.15rem; white-space: nowrap; }
+.rooms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+#view .rooms button { position: relative; padding: 5px 2px 7px; display: grid; justify-items: center; align-content: start; font-size: min(.86rem, 3.7vw); line-height: 1.08; }
+.rooms i { font-style: normal; font-size: 1.45rem; line-height: 1.25; }
+.rooms b { position: absolute; top: 3px; right: 4px; background: #ffe08c; color: var(--pen); border-radius: 9px; padding: 1px 5px; font-size: .78rem; }
+.rooms .ready { background: var(--brass); color: var(--pen); box-shadow: 0 3px #be793a; }
+
+
+.frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: min(100%, 420px); }
+.frame { display: grid; place-items: center; height: 15dvh; min-height: 74px; border: 5px solid #b98a5a; border-radius: 12px; background: #eadab5; font-size: 2rem; font-weight: 700; color: #89552b; padding: 3px; }
+button.frame { background: #fffbf0; font-size: .95rem; color: var(--pen); } .frame.gold { border-color: #f0b429; box-shadow: 0 0 0 2px #fff2bd, 0 3px 8px #a86b0066; }
+.frame svg { height: 100%; min-height: 0; } .frame { grid-template-rows: minmax(0, 1fr) auto; } span.frame { grid-template-rows: 1fr; }
+.frames.all .frame { height: 26dvh; }
+.clippings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(100%, 480px); margin: auto; }
+.mystery .clippings { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 340px; }
+.clip { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; background: #e6dcc3; color: #a08a61; font-size: 1.7rem; font-weight: 700; padding: 5px; min-height: 0; }
+.mystery .clip { aspect-ratio: auto; height: 10.5dvh; } .clip svg { width: auto; height: 100%; min-height: 0; max-width: 100%; }
+#view .clippings button.clip { background: white; box-shadow: 0 2px 4px #0004; rotate: calc((var(--i) * 53deg / 10 + 1deg) - 14deg + var(--i) * .3deg); min-height: 0; }
+#view button.clip[aria-pressed=true] { outline: 3px solid #4a78d8; }
+
+.portrait { padding: 10px 8px 12px; display: grid; gap: 9px; }
+.portrait #caption { margin: 0; min-height: 2.4em; display: grid; place-items: center; text-wrap: balance; }
+.easel { display: grid; justify-items: center; gap: 9px; }
+.who { width: min(62vw, 27dvh); height: 27dvh; padding: 6px; border-radius: 14px; background: #fff1d2; border: 5px solid #b98a5a; } .who svg { height: 100%; }
+.parts { display: flex; justify-content: center; gap: 9px; width: 100%; }
+.part { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 5px; border-radius: 14px; background: #ffffff1c; flex: 1; max-width: 150px; } .part.off { outline: 4px dashed #ff6a7d; }
+#view .part .option { background: #fff1d2; aspect-ratio: 1; padding: 4px; min-height: 0; border-radius: 10px; opacity: .72; } #view .option[aria-pressed=true] { opacity: 1; outline: 4px solid #6fe0ae; }
+#done, #ready { min-width: 110px; font-size: 1.25rem; } #done:disabled, #ready:disabled { opacity: .45; }
+
+.sister, .pickPlace, .pickStory, .pickWho, .dress, .plant { padding: 10px 9px 12px; display: grid; gap: 10px; align-content: start; }
+.agency #view > h2 { margin: 0; font-size: 1.18rem; line-height: 1.15; text-wrap: balance; }
+.step { display: inline-block; width: 11px; height: 11px; margin: 0 4px; border-radius: 50%; background: #ffffff38; } .step.on { background: var(--brass); }
+.makers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.maker { background: #fff1d2; color: var(--pen); padding: 10px 4px; box-shadow: 0 3px #be793a; } .maker .twin { display: block; width: min(24vw, 15dvh); margin: 0 auto 5px; }
+.folders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.folder { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; background: #f3cf86; color: var(--pen); padding: 9px 5px 8px; box-shadow: 0 3px #b67c37; line-height: 1.1; min-height: 92px; }
+.folder i { font-style: normal; font-size: 2.1rem; line-height: 1.1; } .folder .twin { position: absolute; left: 6px; top: 6px; width: 34px; } .folder b { position: absolute; right: 7px; top: 7px; font-size: .75rem; }
+.rogues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+#view .rogues .pick { background: #fff1d2; padding: 4px; min-height: 0; } .pick svg { height: calc((100dvh - 250px) / 5 - 14px); max-height: 92px; }
+.mannequin { width: min(60vw, 34dvh); height: 34dvh; margin: auto; background: #fff1d2; border-radius: 18px; padding: 8px; } .mannequin svg { height: 100%; }
+.wardrobe { gap: 7px; } #view .cloth { width: 58px; height: 58px; padding: 5px; background: #fff1d2; } .cloth svg { height: 100%; } #view .cloth[aria-pressed=false] { opacity: .6; } #view .cloth[aria-pressed=true] { outline: 4px solid #6fe0ae; }
+.floor { position: relative; width: min(100%, 68dvh); margin: auto; aspect-ratio: 3/2; touch-action: none; } .floor img { height: 100%; border-radius: 12px; }
+.laid { position: absolute; width: 17%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff6cfd9 40%, #ffdd7a99 62%, #ffdd7a00 72%); padding: 1%; cursor: grab; touch-action: none; } .laid.held { scale: 1.25; z-index: 2; }
+.tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+#view .tray .leave { background: #cfdce8; padding: 3px; min-height: 0; aspect-ratio: 1; touch-action: none; } #view .leave[aria-pressed=true] { background: #a4e4cc; outline: 3px solid #6fe0ae; } .leave:disabled { opacity: .32; }
+#count { font-size: 1.3rem; }
+.relay { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.6rem; } .relay .twin { width: min(27vw, 17dvh); } .relay .twin:first-child { opacity: .55; }
+.pal { position: absolute; background: none; padding: 0; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .launch { position: static; } .rooms { grid-template-columns: repeat(4, minmax(0, 1fr)); } #view .rooms button { min-height: 0; padding-block: 1px 4px; } .rooms i { font-size: 1.15rem; } .rooms .steps { width: 20px; margin: 0; } #random { padding-block: 5px; }
+  .mystery .paper { grid-template-columns: 1fr 1fr; align-items: center; } .mystery .frames { grid-column: 1; grid-row: 1; } .mystery h2 { grid-column: 1; } .mystery .clippings { grid-column: 2; grid-row: 1 / 3; } .mystery .clip { height: 24dvh; } .mystery .frame { height: 27dvh; }
+  .mystery .paper > .row { grid-column: 1; } .mystery #caption { grid-column: 2; } .frames.all { grid-column: 1 / 3 !important; } .frames.all .frame { height: 44dvh; }
+  .mystery:has(.all) h2, .mystery:has(.all) .row { grid-column: 1 / 3 !important; }
+  .portrait { grid-template: auto auto auto auto / 38% minmax(0, 1fr); padding-block: 6px; gap: 6px 10px; align-content: center; } .portrait .clippings { grid-column: 2; grid-row: 1; max-width: 330px; } .portrait #caption { grid-column: 2; } .easel { display: contents; } .who { grid-column: 1; grid-row: 1 / 5; width: 100%; height: calc(100dvh - 128px); } .parts { grid-column: 2; } .part { max-width: 118px; } .portrait > .row { grid-column: 2; }
+  .portrait #caption { min-height: 0; font-size: 1rem; }
+  .makers { grid-template-columns: 1fr 1fr; } .maker { display: flex; align-items: center; justify-content: center; gap: 10px; } .maker .twin { margin: 0; width: 54px; }
+  .folders { grid-template-columns: repeat(3, minmax(0, 1fr)); } .folder { min-height: 78px; } .pickPlace .place { height: 25dvh; }
+  .rogues { grid-template-columns: repeat(10, minmax(0, 1fr)); } .pick svg { height: 22dvh; }
+  .dress { grid-template-columns: 40% 1fr; align-items: center; } .mannequin { grid-column: 1; grid-row: 1 / 4; height: calc(100dvh - 145px); width: 100%; }
+  .plant { grid-template-columns: 55% minmax(0, 1fr); gap: 6px 10px; padding-block: 5px; } .plant h2 { font-size: 1rem !important; } .plant .row button { min-height: 0; padding-block: 5px; } .floor { grid-column: 1; grid-row: 1 / 4; width: min(100%, calc((100dvh - 145px) * 1.5)); } .tray { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+}

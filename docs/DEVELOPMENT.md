@@ -91,6 +91,10 @@ It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Andr
 4. Add its files to `PRECACHE` in `sw.js` so it works offline from the start.
 5. Use only relative paths. The lab is served from the root of its own address, `https://mellis.rvlabs.app/`, and locally from a folder too.
 
+### Adding a mystery to Agència de detectives
+
+A mystery is a line in `stories` (`games/detective/cases.js`: id, item, title, ending) **and** a scene with the same id in `games/detective/plays.js`, which says who moves where and when (`stage.js` explains the verbs; `props.js` has the things), and its goodbye in `DBeats` (same file). The scene is written on a 0–100 square and `stage.js` keeps everyone inside a safe area; a thing that goes with another (a crown, a wheel) says so with `on`. The six mysteries of a place are its six folders in the casebook (`book.js`), which counts them: a seventh changes the grid, the total in `shared/rewards.js` and the prizes (`PRIZES`). A kind of clue lives in four places: `clues.js` (what it says and its task), `traces.js` (how it looks), `puzzles.js` (its screen and example) and, if it writes something on the suspects' cards, `dress()` in `cases.js`. `node scripts/test-detective.mjs` fails if a mystery has no scene, or a case has more than one possible culprit or a clue it does not need.
+
 ## The intro
 
 The hub (`index.html`) opens with a short intro: the twins drop into the lab, bubbles fizz and the name pops in, about 2 seconds in all. A tap anywhere skips it, and the hub's cards drop in as it fades.

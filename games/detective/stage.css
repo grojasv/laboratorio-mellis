@@ -1,0 +1,36 @@
+/* The little theatre of the reconstruction. */
+.theatre { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: radial-gradient(circle at 50% 30%, #5a2140, #1b0d20 75%); color: white; }
+.theatre .house { margin: 0 auto; width: 100%; min-height: 100%; display: grid; grid-template-rows: minmax(260px, 1fr) auto; justify-items: center; gap: 9px; padding-bottom: max(9px, env(safe-area-inset-bottom)); }
+/* The stage takes all the height there is. --p is the side of the square the scene is played on, --b how far up from the edge its floor is. */
+:is(.theatre, .still) .stage { position: relative; width: min(100vw, 640px); overflow: hidden; container-type: size; background: #2c1430; isolation: isolate; }
+:is(.theatre, .still) .stage > * { --p: min(120cqw, 92cqh); --b: max(6cqh, (100cqh - min(120cqw, 92cqh)) * .3); }
+:is(.theatre, .still) .sets, :is(.theatre, .still) .set, :is(.theatre, .still) .dim, :is(.theatre, .still) .boards { position: absolute; inset: 0; }
+:is(.theatre, .still) .play { position: absolute; top: auto; left: 50%; bottom: var(--b); width: var(--p); height: var(--p); translate: -50%; container-type: size; }
+:is(.theatre, .still) .set { background: center/cover; will-change: opacity; }
+:is(.theatre, .still) .set.backcloth { inset: 0 0 calc(var(--b) + var(--p) * .15); }
+:is(.theatre, .still) .set.sky { background: linear-gradient(#5db6f2, #c9ecff 80%); } :is(.theatre, .still) .set.night { background: radial-gradient(circle at 20% 18%, #fff 0 .5%, #0000 .7%), radial-gradient(circle at 72% 12%, #fff 0 .5%, #0000 .7%), radial-gradient(circle at 48% 30%, #ffe9a8 0 .5%, #0000 .7%), radial-gradient(circle at 88% 40%, #fff 0 .4%, #0000 .6%), radial-gradient(circle at 9% 48%, #ffe9a8 0 .4%, #0000 .6%), linear-gradient(#141b45, #3a3578); }
+:is(.theatre, .still) .set.snowy { background: linear-gradient(#7fb8e6, #dff1ff 70%, #fff 71%); } :is(.theatre, .still) .set.field { background: linear-gradient(#8fd8ff 0 58%, #8fd07a 58%, #5fae5c); } :is(.theatre, .still) .set.wall { background: linear-gradient(#0000 74%, #00000030 74%), repeating-linear-gradient(90deg, #e8cfa6 0 9%, #e2c598 9% 18%); }
+:is(.theatre, .still) .boards { top: auto; height: calc(var(--b) + var(--p) * .16); background: repeating-linear-gradient(90deg, #0000 0 11.5%, #0000003d 11.5% 12%), linear-gradient(#b4713f, #7a4526); border-top: 1.2cqw solid #d99a5a; }
+:is(.theatre, .still) .world { z-index: 2; } :is(.theatre, .still) .prop { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+:is(.theatre, .still) .hop { width: 0; height: 0; transform-origin: 0 0; } :is(.theatre, .still) .art { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); transform-origin: 0 0; } :is(.theatre, .still) .art svg { display: block; width: 100%; height: auto; overflow: visible; }
+:is(.theatre, .still) .deep { aspect-ratio: 1; background: #5cb8ea; } :is(.theatre, .still) .dust { aspect-ratio: 140/90; background: #e9e6f2; } :is(.theatre, .still) .flash { aspect-ratio: 1; background: white; box-shadow: 0 0 0 100cqw white; } :is(.theatre, .still) .glow { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #fff6c8e0, #ffe98a80 35%, #ffe98a00); }
+:is(.theatre, .still) .dim { background: #0b0a24; opacity: 0; pointer-events: none; z-index: 3; } :is(.theatre, .still) .lamps { z-index: 4; }
+:is(.theatre, .still) .open, :is(.theatre, .still) .joy, :is(.theatre, .still) .shut { display: inline; opacity: 0; }
+:is(.theatre, .still) .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.theatre .curtain { position: absolute; z-index: 6; top: 0; bottom: 0; width: 52%; background: repeating-linear-gradient(90deg, #8e1f3a 0 4.5%, #c4314f 8% 10%, #a82743 15%, #8e1f3a 18%); box-shadow: inset 0 -4cqw 0 -1cqw #e2a63d; transition: transform .75s cubic-bezier(.5, 0, .3, 1); }
+.theatre .curtain.left { left: 0; transform-origin: 0 0; } .theatre .curtain.right { right: 0; transform-origin: 100% 0; }
+.theatre .curtain.open { transform: scaleX(.06); }
+:is(.theatre, .still) .valance { position: absolute; z-index: 7; inset: 0 0 auto; height: 9cqw; background: radial-gradient(ellipse at 50% 0, #c4314f 62%, #e2a63d 64% 70%, #0000 71%) 0 0/20cqw 9cqw; }
+.theatre .stalls { position: absolute; z-index: 5; inset: auto 0 -13cqw; display: flex; justify-content: space-evenly; pointer-events: none; }
+.theatre .stalls i::after { content: ''; display: block; height: 14cqw; margin: -3cqw 4% 0; background: #221; border-radius: 45% 45% 0 0; }
+.theatre .stalls i { width: 14cqw; max-width: 20cqh; filter: brightness(.12) saturate(.4); }
+.theatre .under { display: grid; justify-items: center; gap: 9px; width: min(94%, 520px); }
+.theatre .line { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; min-height: 64px; padding: 7px 12px; border-radius: 18px; background: #fff1d2; color: #243345; font-weight: 700; font-size: clamp(1rem, 4.4vw, 1.3rem); line-height: 1.2; text-align: left; text-wrap: balance; }
+.theatre .line i svg { display: block; }
+.theatre .row button { min-height: 50px; min-width: 64px; padding: 8px 18px; border-radius: 15px; font-weight: 700; font-size: 1.15rem; background: #7a4a66; color: white; box-shadow: 0 4px #3a1a30; }
+.theatre.over .row .on { background: #ffce68; color: #243345; box-shadow: 0 4px #be793a; } .theatre:not(.over) .again { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .theatre.clap .stalls i { animation: bounce .3s calc(var(--i) * 57ms) 4 ease-in-out; } @keyframes bounce { 50% { translate: 0 -3cqw; } } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .theatre .house { grid-template: 100dvh / minmax(0, 1fr) minmax(190px, 34%); align-items: center; padding: 0 12px 0 0; gap: 12px; }
+  :is(.theatre, .still) .stage { width: 100%; height: 100%; max-width: none; } .theatre .stalls i { width: 11cqw; } .theatre .under { width: 100%; }
+}

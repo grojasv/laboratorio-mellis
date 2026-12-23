@@ -50,9 +50,10 @@
       return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 38, items };
     },
     detective() {
-      const solved = +S.get('mellis.detective.solved', 0) || 0, gold = +S.get('mellis.detective.gold', 0) || 0;
-      // 10 solved cases = the top rank (legendary detective)
-      return { name: L('Lladres atrapats', 'Ladrones atrapados', 'Caught thieves'), total: 10, have: Math.min(solved, 10), items: repeat('🦹', solved, gold) };
+      // her casebook: which of the 36 mysteries she has solved (before it had its own key, the album says it)
+      const book = S.get('mellis.detective.cases', null) || {}, album = S.get('mellis.detective.caught', []);
+      for (const e of Array.isArray(album) ? album : []) if (e && e.id && !(book[e.id] && book[e.id].g)) book[e.id] = { g: e.g };
+      return { name: L('Casos resolts', 'Casos resueltos', 'Solved cases'), total: 36, items: keys(book).map((k) => ({ e: '📁', g: !!book[k].g })) };
     },
     reading() {
       // a book she has restored (El conte desendreçat) stands open; golden from the story's question or from the repair

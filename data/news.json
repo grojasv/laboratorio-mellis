@@ -1,5 +1,23 @@
 [
   {
+    "id": 72,
+    "version": "1.65.0",
+    "date": "2026-12-23",
+    "emoji": "🔦",
+    "type": "game",
+    "game": "detective",
+    "title": {
+      "ca": "Detectives amb llanterna!",
+      "es": "¡Detectives con linterna!",
+      "en": "Detectives with a torch!"
+    },
+    "text": {
+      "ca": "Cerca rastres a les fosques i omple el llibre dels 36 casos!",
+      "es": "¡Busca rastros a oscuras y completa el libro de los 36 casos!",
+      "en": "Find traces in the dark and fill the book of 36 cases!"
+    }
+  },
+  {
     "id": 71,
     "version": "1.64.0",
     "date": "2026-12-23",

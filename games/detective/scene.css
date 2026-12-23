@@ -1,0 +1,26 @@
+.scene { display: flex; flex-direction: column; height: calc(100dvh - 130px); max-height: 720px; }
+/* The dark scene: a world larger than the screen, a hole of light in the dark, and the traces under it. */
+.search { position: relative; overflow: hidden; width: 100%; flex: 1; min-height: 200px; background: #0a1020; touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; }
+.world { position: absolute; left: 0; top: 0; will-change: transform; }
+.world img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.world.over { pointer-events: none; }
+.dark { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity .5s; will-change: transform; }
+.dark::before { content: ''; position: absolute; left: -1500px; top: -1500px; width: 3000px; height: 3000px; background: radial-gradient(circle at center, #fff1b83d 0, #ffe9a82e 62px, #ffe08a14 88px, #0a102066 106px, #0a1020d4 142px, #0a1020ec 200px, #080c1af5 420px); }
+.lit .dark { opacity: 0; }
+.lit .world:not(.over) .trace { opacity: 0; }
+.trace { position: absolute; width: var(--trace); height: var(--trace); translate: -50% -50%; filter: drop-shadow(0 3px 2px #0008); }
+.trace svg { width: 100%; height: 100%; }
+#view .search .pin { pointer-events: auto; padding: 5px; min-height: 0; border-radius: 50%; border: 0; background: radial-gradient(circle, #fff6cfd9 40%, #ffdd7a99 62%, #ffdd7a00 72%); filter: none; box-shadow: none; }
+#view .search .pin.found { background: radial-gradient(circle, #bff5d6d9 40%, #93ebbe99 62%, #93ebbe00 72%); opacity: .9; scale: .8; }
+.search .pin.found::after { content: '✓'; position: absolute; right: 4%; bottom: 4%; width: 24px; height: 24px; border-radius: 50%; background: #1d7a51; color: white; font: 700 15px/24px sans-serif; }
+.peek { position: absolute; display: flex; gap: 7px; translate: -50% -50%; transition: opacity .25s; }
+.peek i { width: 9px; height: 13px; border-radius: 50%; background: #ffe58a; box-shadow: 0 0 7px #ffcf5a99; }
+.peek.shy, .lit .peek { opacity: 0; }
+.twinkle { position: absolute; translate: -50% -50%; font-size: 26px; }
+.compass { position: absolute; right: 9px; bottom: 9px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(#fffdf5 55%, #f0bf4f 58% 72%, #8a5a2a 76%); box-shadow: 0 2px 7px #000a; pointer-events: none; }
+.compass i { position: absolute; left: 50%; top: 50%; width: 10px; height: 34px; margin: -17px -5px; background: linear-gradient(#d23c44 50%, #51617c 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .search .pin:not(.found) { animation: glow 1.5s ease-in-out infinite; } @keyframes glow { 50% { scale: 1.1; } }
+  .peek i { animation: blink 4.6s calc(var(--i) * 1.3s) infinite; } @keyframes blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
+  .twinkle { animation: twinkle 1.5s ease-in-out both; } @keyframes twinkle { 0%, 100% { opacity: 0; scale: .4; } 50% { opacity: 1; scale: 1.2; } }
+}

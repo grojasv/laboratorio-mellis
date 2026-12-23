@@ -108,11 +108,11 @@ window.MELLIS_GAMES = [
     icon: '🕵️',
     color: '#ff9f1c',
     name: { ca: 'Agència de detectives', es: 'Agencia de detectives', en: 'Detective Agency' },
-    tagline: { ca: 'Pistes, codis i empremtes', es: 'Pistas, códigos y huellas', en: 'Clues, codes & prints' },
+    tagline: { ca: 'Rastres, sospitosos i misteris', es: 'Rastros, sospechosos y misterios', en: 'Traces, suspects & mysteries' },
     guide: {
-      ca: "Investiga sis llocs, sola o en parella. Treballa la lògica i la lectura atenta.",
-      es: "Investiga seis lugares, sola o en pareja. Trabaja la lógica y la lectura atenta.",
-      en: "Investigate six places solo or in pairs. Practises logic and careful reading.",
+      ca: "Cerca rastres amb la llanterna, en treu pistes i descobreix qui ha estat; també pot crear un cas per a la germana. Treballa la lògica, la lectura atenta, els nombres fins al 999 i els plànols.",
+      es: "Busca rastros con la linterna, saca pistas y descubre quién ha sido; también puede crear un caso para su hermana. Trabaja la lógica, la lectura atenta, los números hasta el 999 y los planos.",
+      en: "Look for traces with a torch, turn them into clues and find out who did it; she can also make a case for her sister. Practises logic, careful reading, numbers up to 999 and maps.",
     },
   },
   {

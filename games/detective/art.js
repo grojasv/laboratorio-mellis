@@ -51,7 +51,7 @@
       line('M77 58Q80 52 89 52', white, 3) + glint(105, 46, .75, cream));
   }
 
-  // Keep the five clues in the same places on every animal, including the small cards.
+  // Keep the five things a suspect can wear in the same places on every animal, including the small cards.
   function coat(green) {
     const fabric = green ? '#25b574' : '#985bd9';
     const trim = green ? '#075f4d' : '#553579';
@@ -239,25 +239,81 @@
     },
   ];
 
-  function face(id, look = 0) {
+  // The head alone, centred on (60, 57). Three pairs of eyes and an open mouth wait inside for the theatre (see .eyes-… in stage.css).
+  function head(id, look = 0) {
     const a = creatures[id] || creatures[0];
-    const bg = ['#a7ded9','#ffd990','#cddaea','#fcc6b2','#c9dfac'][id % 5];
     const shape = a.shape || 'M16 59C16 36 34 24 60 24C86 24 104 36 104 59C110 80 85 91 60 91C35 91 10 80 16 59Z';
     const mouth = a.customMouth || (
       oval(60,74,22,12,a.muzzle || cream) +
       line('M60 71V76M51 77Q55 81 60 76Q65 81 69 77',ink,2.2) +
       oval(60,a.tallNose ? 64 : 69,a.noseSize || 5.8,a.tallNose ? 10 : 4.2,a.nose || ink) +
       oval(58,a.tallNose ? 60 : 68,2,1,'#ffffff8c'));
+    return (a.ear ? pair(a.ear) : '') +
+      path(shape,a.fur,3) + (a.spots || '') + pair(oval(29,69,7,3.5,'#ff7b736b')) +
+      (a.details || '') + mouth + `<g class="open">${oval(60,82,6,6,'#7a2238',2)}${oval(60,85,4,2.4,'#ff8189')}</g>` +
+      `<g class="eyes">${pair(oval(39,57,5.2,6.6,ink,a.brightEyes ? 1.8 : 0,cream) + dot(37.5,54.7,1.9,white))}</g>` +
+      `<g class="joy">${pair(line('M32 59Q39 49 46 59',a.brightEyes ? cream : ink,4))}</g>` +
+      `<g class="shut">${pair(line('M32 56Q39 63 46 56',a.brightEyes ? cream : ink,4))}</g>` +
+      (look & 1 ? glasses : '') + (look & 2 ? cap : '');
+  }
+  // What a trace can leave on a suspect: a stain on the left shoulder, or a soaking.
+  const splat = 'M24 101C15 95 21 88 28 93C32 86 41 88 39 96C48 96 47 105 40 106C43 114 33 118 30 111C24 117 15 111 20 106C12 106 14 98 24 101Z';
+  const stains = { paint: '#3b9bff', honey: '#ffc02e', flour: '#fffdf6', mud: '#7a4a2a' };
+  const stain = kind => path(splat,stains[kind],2.6) + (kind === 'honey' ? path('M27 108Q24 122 29 124Q34 122 32 109Z',stains.honey,2.4) : '') + oval(29,97,3,1.8,kind === 'flour' ? '#e6dcc6' : '#ffffffa0');
+  const drop = (x, y, s) => group(`translate(${x} ${y}) scale(${s})`, path('M0-9C5-2 7 1 7 5A7 7 0 0 1-7 5C-7 1-5-2 0-9Z','#6fd0ff',2.6,'#1c6fa8') + oval(-2.4,4,1.6,2.6,white));
+  const soaked = drop(22,40,1) + drop(97,30,1.15) + drop(105,62,.8) + drop(14,70,.8) + drop(78,100,.8) + drop(46,112,.7) +
+    line('M34 21Q30 30 33 38M60 15Q56 24 60 32M86 20Q90 29 86 37','#7fd4ff',4);
+
+  const back = creature => (creature.back || '');
+  function face(id, look = 0, extra = {}) {
+    const a = creatures[id] || creatures[0];
+    const bg = ['#a7ded9','#ffd990','#cddaea','#fcc6b2','#c9dfac'][id % 5];
     return svg('120 130',
       box(0,0,120,130,10,bg) + dot(60,74,58,'#fffdef50') +
       glint(9,94,.66) + glint(110,16,.8) + dot(10,84,1.5,white) +
-      coat(look & 16) + (a.back || '') + (a.ear ? pair(a.ear) : '') +
-      path(shape,a.fur,3) + (a.spots || '') + pair(oval(29,69,7,3.5,'#ff7b736b')) +
-      (a.details || '') + mouth +
-      pair(oval(39,57,5.2,6.6,ink,a.brightEyes ? 1.8 : 0,cream) + dot(37.5,54.7,1.9,white)) +
-      (look & 1 ? glasses : '') + (look & 2 ? cap : '') +
-      (look & 4 ? tie : '') + (look & 8 ? badge : ''));
+      coat(look & 16) + back(a) + head(id, look) +
+      (look & 4 ? tie : '') + (look & 8 ? badge : '') + (extra.stain ? stain(extra.stain) : '') + (extra.wet ? soaked : ''));
   }
+
+  // The whole animal, for the theatre. Arms, legs and tail are groups that turn on their own joint.
+  // viewBox 0 -14 120 206: feet at y = 190.
+  const tails = { bushy: [0,12,14], thin: [1,5,6,11,18,7,15], puff: [2,3,4,8,13,19,10], flat: [16,17] };
+  function tail(id, fur) {
+    const kind = Object.keys(tails).find(k => tails[k].includes(id));
+    if (kind === 'bushy') return path('M80 158Q118 160 116 118Q112 108 100 116Q98 142 78 146Z',fur,3) + path('M116 118Q112 108 100 116Q99 126 97 130Q108 134 115 128Z',id === 14 ? ink : cream,2.4);
+    if (kind === 'thin') return line('M78 154Q112 162 108 124',ink,12) + line('M78 154Q112 162 108 124',fur,6.5);
+    if (kind === 'flat') return path('M76 152Q104 158 112 176Q96 184 74 166Z',fur,3);
+    return kind ? dot(88,152,9,fur,3) : '';
+  }
+  const limb = (d, fill, wide = 15) => line(d,ink,wide + 6) + line(d,fill,wide);
+  function body(id, look = 0, o = {}) {
+    const a = creatures[id] || creatures[0], green = look & 16;
+    const fabric = o.robe || (green ? '#25b574' : '#985bd9'), dark = o.robe ? '#00000040' : green ? '#075f4d' : '#553579';
+    const part = (cls, x, y, inner) => `<g class="${cls}" style="transform-origin:${x}px ${y}px">${inner}</g>`;
+    const leg = x => part('leg ' + (x < 60 ? 'l' : 'r'), x, 150, limb(`M${x} 148V174`,a.fur,13) + oval(x + (x < 60 ? -3 : 3),183,14,8,a.fur,3));
+    const arm = side => {
+      const x = side === 'l' ? 38 : 82, out = side === 'l' ? -1 : 1;
+      return part('arm ' + side, x, 104, limb(`M${x} 104Q${x + out * 12} 114 ${x + out * 14} 130`,fabric,13) + dot(x + out * 15,137,9,a.fur,3) + (o[side] || ''));
+    };
+    return part('tail',80,152,tail(id,a.fur)) + leg(47) + leg(73) +
+      path('M34 104Q34 88 60 88Q86 88 86 104L92 156Q60 168 28 156Z',fabric,3.2) + line('M60 116V160',dark,2.4) +
+      path('M44 90H76L60 116Z',cream,2.2) + dot(60,128,2.6,honey,1.4) + dot(60,142,2.6,honey,1.4) +
+      (look & 4 ? group('translate(12 12) scale(.8)',tie) : '') + (look & 8 ? group('translate(-12 -4)',badge) : '') +
+      arm('l') + arm('r') + part('head',60,88,back(a) + head(id, look) + (o.hat || ''));
+  }
+  const actor = (id, look, o) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 120 206" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${body(id, look, o)}</svg>`;
+
+  // One thing she can be wearing, alone (cropped from the portraits, so it is the very same thing).
+  const wear = [['14 34 92 46', glasses], ['16 -2 94 50', cap], ['28 78 64 38', tie], ['70 92 42 40', badge], ['4 78 112 58', null]];
+  function thing(bit, on, plain) {
+    const [view, shape] = wear[bit];
+    const no = !on && bit !== 4 && !plain;
+    const [x, y, w, h] = view.split(' ').map(Number), r = Math.max(w, h) / 2 + 6, cx = x + w / 2, cy = y + h / 2;
+    return svg2(no ? `${cx - r} ${cy - r} ${2 * r} ${2 * r}` : view, (bit === 4 ? coat(on) : shape) +
+      (no ? dot(cx,cy,r - 4,'none',r / 7,'#e0323c') + line(`M${cx - r * .62} ${cy + r * .62}L${cx + r * .62} ${cy - r * .62}`,'#e0323c',r / 7) : ''));
+  }
+  const svg2 = (view, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const headOnly = (id, look) => svg2('0 -14 120 112', back(creatures[id]) + head(id, look));
 
   const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
   const frame = '#49303a', oak = '#995039', brass = '#eca951';
@@ -359,6 +415,10 @@
       desk() + item(0) + item(1) + item(4) + item(5));
   }
 
+  // one of the office's things on its own, for the moment she wins it
+  const crop = ['0 208 128 226', '110 182 92 126', '20 26 106 98', '394 28 98 178', '500 222 206 190', '372 362 176 88'];
+  const decor = i => svg('0 0', decorations()[i]).replace('0 0 0 0', crop[i]);
+
   // Reuse the lab's own faces, bows and goggles. Dress only these local copies.
   const twins = [];
   function twin(n) {
@@ -379,5 +439,8 @@
     twins[n] = svg('120 158', group('translate('+(60-Number(kid.dataset.x))+' -18)',portrait) + cap + scarf + lens);
     return twins[n];
   }
-  window.DArt = { face, owl, office, twin };
+  window.DArt = {
+    face, head, headOnly, actor, body, owl, office, decor, twin, thing, stain, stains, splat, drop, furOf: id => creatures[id].fur,
+    pen: { ink, cream, honey, white, path, line, oval, dot, box, group, pair, glint, svg: svg2 },
+  };
 })();

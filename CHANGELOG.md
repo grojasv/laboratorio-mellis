@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.65.0] — 2026-12-23
+### Added
+- **Agència de detectives, renewed.** A case is now a dark scene searched with a torch: 13 kinds of trace, each with its own small task and worked example. She never leaves the place: tasks in the torch's light, clues in her notebook, suspects on a cork board with a red thread. *La reconstrucció*: 36 little endings acted out on a full-height stage. A casebook of 36 folders, unsolved cases dealt first, and a great hall that fills up to a party with all 36. A secret friend to discover (three in all), and *Crea un cas*, where one twin prepares a case for the other. The trophy now counts the 36 mysteries. Saved cases, office and album are kept.
+- Service worker cache `laboratorio-mellis-1.65.0`.
+
 ## [1.64.0] — 2026-12-23
 ### Added
 - **L'illa de les Mellis** (`world/`): one rewards world for the lab. A living land she travels with a finger, with its regions, its own hours, seasons and feasts, animals and surprises, and a place for every game. Five games live there: Rellotgeria Tic-Tac, El circuit de na Chita, L'escola dels monstres, Taller Mellis and El mercat de la Guardiola.

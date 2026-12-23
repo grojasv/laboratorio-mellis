@@ -303,7 +303,7 @@ test('sound: muted means silent and still (the jingle too); the sound coming bac
 const WON = {
   'mellis.memory.pantry': JSON.stringify(Object.fromEntries(['classic', 'sums', 'friends', 'doubles', 'clock', 'money', 'english', 'mix'].flatMap((d) => [0, 1, 2, 3, 4].map((i) => [`${d}-${i}`, 2])))),
   'mellis.memory.calendar': '{"0-0":2,"1-1":1}', 'mellis.potions.creatures': '["🐸","🦄"]', 'mellis.potions.gold': '["🦄"]',
-  'mellis.shop.items': '{"🍎":2}', 'mellis.monsters.album': '[{"g":true}]', 'mellis.detective.solved': '12', 'mellis.detective.gold': '1',
+  'mellis.shop.items': '{"🍎":2}', 'mellis.monsters.album': '[{"g":true}]', 'mellis.detective.cases': '{"cake":{"who":3,"look":9,"g":1},"space":{"who":4,"look":2,"g":0}}',
   'mellis.clock.album': '{"a":2}', 'mellis.cheetah': '{"stars":21,"gold":true}', 'mellis.reading.done': '["a"]', 'mellis.reading.gold': '["a"]',
   'mellis.puppets': '[{"name":"Lola","stickers":2,"units":{"u1":3}}]', 'mellis.passport.books': '[{"emoji":"📗"}]', 'mellis.crafts.board': '[{"img":"x"}]',
   'mellis.animals.cards': '{"a":1}', 'mellis.body.stickers': '{"a":1}', 'mellis.town.learned': '{"places":{"a":1},"jobs":{"b":1}}', 'mellis.friends.stickers': '{"a":1}',
@@ -334,7 +334,7 @@ test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nLladres atrapats: 10\/10\n\S+ Agència de detectives/);
+  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nCasos resolts: 2\/36\n\S+ Agència de detectives/);
   assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
 });
