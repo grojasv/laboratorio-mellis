@@ -5,7 +5,7 @@
   const L = (ca, es, en) => ({ ca, es, en });
   const { shuffle, pick } = M;
   const { GATES, seconds, makeRace, canHear, mark } = window.CHITA_QUIZ;
-  const { pieces, land } = window.CHITA_TRACK;
+  const { pieces, land, readLap } = window.CHITA_TRACK;
   const { places, backdrop, paint, perform } = window.CHITA_SCENE;
   const dark = matchMedia('(prefers-color-scheme: dark)');
 
@@ -25,46 +25,57 @@
     finish: L('Meta!', '¡Meta!', 'Finish!'),
     record: L('Rècord nou!', '¡Nuevo récord!', 'New record!'),
     gold: L('Chita daurada!', '¡Chita dorada!', 'Golden Chita!'),
-    unlocked: L('Nou al vestidor:', 'Nuevo en el vestidor:', 'New in the wardrobe:'),
     wardrobe: L('Vestidor', 'Vestidor', 'Wardrobe'),
     acc: L('Complements', 'Complementos', 'Accessories'),
     trail: L('Rastre', 'Rastro', 'Trail'),
     coat: L('Pelatge', 'Pelaje', 'Coat'),
   };
 
-  // Unlocked by the total stars won (gold coat: any ⭐⭐⭐ race).
+  // Each new friend on the island counts once towards Chita's clothes.
   const ITEMS = {
     acc: [
       { id: 'none', e: '🐆', need: 0, name: L('Res', 'Nada', 'Nothing') },
-      { id: 'scarf', e: '🧣', need: 3, name: L('Bufanda', 'Bufanda', 'Scarf') },
-      { id: 'bow', e: '🎀', need: 6, name: L('Llaç', 'Lazo', 'Bow') },
-      { id: 'cap', e: '🧢', need: 10, name: L('Gorra', 'Gorra', 'Cap') },
-      { id: 'cape', e: '🦸‍♀️', need: 15, name: L('Capa de superheroïna', 'Capa de superheroína', 'Superhero cape') },
-      { id: 'crown', e: '👑', need: 21, name: L('Corona', 'Corona', 'Crown') },
+      { id: 'scarf', e: '🧣', need: 1, name: L('Bufanda', 'Bufanda', 'Scarf') },
+      { id: 'bow', e: '🎀', need: 3, name: L('Llaç', 'Lazo', 'Bow') },
+      { id: 'cap', e: '🧢', need: 5, name: L('Gorra', 'Gorra', 'Cap') },
+      { id: 'cape', e: '🦸‍♀️', need: 8, name: L('Capa de superheroïna', 'Capa de superheroína', 'Superhero cape') },
+      { id: 'crown', e: '👑', need: 12, name: L('Corona', 'Corona', 'Crown') },
     ],
     trail: [
       { id: 'dust', e: '💨', need: 0, name: L('Pols', 'Polvo', 'Dust') },
-      { id: 'hearts', e: '💖', need: 4, name: L('Cors', 'Corazones', 'Hearts') },
-      { id: 'stars', e: '⭐', need: 12, name: L('Estrelles', 'Estrellas', 'Stars') },
-      { id: 'rainbow', e: '🌈', need: 18, name: L('Arc de Sant Martí', 'Arcoíris', 'Rainbow') },
+      { id: 'hearts', e: '💖', need: 2, name: L('Cors', 'Corazones', 'Hearts') },
+      { id: 'stars', e: '⭐', need: 4, name: L('Estrelles', 'Estrellas', 'Stars') },
+      { id: 'rainbow', e: '🌈', need: 9, name: L('Arc de Sant Martí', 'Arcoíris', 'Rainbow') },
     ],
     coat: [
       { id: 'normal', e: '🐆', need: 0, name: L('Clapat', 'Con manchas', 'Spotty') },
-      { id: 'gold', e: '🥇', gold: true, name: L('Daurat', 'Dorado', 'Golden') },
+      { id: 'gold', e: '🥇', need: 6, name: L('Daurat', 'Dorado', 'Golden') },
     ],
   };
 
   // ---------- Saved progress (one device, shared by the twins) ----------
   const STORE = 'mellis.cheetah';
-  let S = { stars: 0, best: {}, gold: false, wear: { acc: 'none', trail: 'dust', coat: 'normal' } };
-  S = Object.assign(S, M.store.get(STORE, {}));
+  const world = M.world;
+  const saved = M.store.get(STORE, {}) || {};
+  // Keep clothes unlocked before the island. Only the garment ids survive the
+  // migration, so no second star balance is saved or earned.
+  const previousNeeds = { scarf:3, hearts:4, bow:6, cap:10, stars:12, cape:15, rainbow:18, crown:21 };
+  const kept = Array.isArray(saved.kept) ? saved.kept : Object.keys(previousNeeds).filter(id => saved.stars >= previousNeeds[id]);
+  if (saved.gold && !kept.includes('gold')) kept.push('gold');
+  const S = { best: saved.best || {}, wear: saved.wear || { acc: 'none', trail: 'dust', coat: 'normal' }, kept };
   const persist = () => { M.store.set(STORE, S); };
-  const owned = (kind, it) => (it.gold ? S.gold : S.stars >= it.need);
+  const count = () => world.read('cheetah').have;
+  const owned = (kind, it) => kept.includes(it.id) || S.wear[kind] === it.id || count() >= it.need;
   const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const say = (t, opts) => M.speak(M.spoken(typeof t === 'string' ? t : M.t(t)), M.lang, opts);
 
-  // A tour visits all four landscapes. A route is just an ordered array of pieces.
-  const tour = () => shuffle(Object.keys(land)).map(id => pick(pieces.filter(p => p.landscape === id)));
+  // A saved lap starts at the flag. Empty sockets leave the road clear.
+  function tour() {
+    const slots = world.get('cheetah', 'track', []), levels = world.levels('cheetah');
+    const chosen = readLap(slots, levels).filter(Boolean).map(id => pieces.find(p => p.id === id));
+    const trip = chosen.length ? chosen : shuffle(Object.keys(land)).map(id => pick(pieces.filter(p => p.landscape === id)));
+    return trip.map(p => ({ ...p, golden: levels[p.id] === 3 }));
+  }
   let route = tour();
   // ---------- Screens ----------
   function show(id) {
@@ -79,10 +90,28 @@
   ];
   // A miniature of this very route, starting at Chita's paws.
   function itinerary() {
+    if (route.length !== 4) {
+      const short = route.length < 4;
+      const n = short ? route.length : Math.ceil(route.length/2);
+      const step = (short ? 244 : 270)/n, scale = Math.min(short ? 1.13 : .8, step/103);
+      const points = route.map((p,i) => [
+        (short ? 58 : 76) + step*(.5+(i<n ? i : 2*n-1-i)),
+        short ? (i%2 ? 119 : 67) : (i<n ? 48 : 128),
+      ]);
+      const road = (short ? 'M34 126L' : 'M34 126Q32 48 72 48L') +
+        points.map(x=>x.join(' ')).join(' ') + (short ? 'L326 96' : '');
+      return `<svg viewBox="0 0 360 176" aria-hidden="true">
+        <path d="${road}" stroke="#373254" stroke-width="24" fill="none" stroke-linejoin="round"/>
+        <path d="${road}" stroke="#ffe8ac" stroke-width="3" stroke-dasharray="6 8" fill="none"/>
+        ${route.map((p,i)=>`<g transform="translate(${points[i][0]-scale*50} ${points[i][1]-scale*50}) scale(${scale})">${p.draw(p.golden ? 3 : 1)}</g>`).join('')}
+        <g transform="translate(0 82)"><svg width="62" height="66">${CHITA.front(S.wear,'wow')}</svg></g>
+        <text x="${short ? 306 : 21}" y="${short ? 95 : 46}" font-size="35">🏁</text>
+      </svg>`;
+    }
     const way = 'M32 147C76 147 37 61 88 61S115 148 161 148S188 61 233 61S264 148 305 148Q337 148 339 80';
     const art = route.map((p, i) => {
       const x = [88, 161, 233, 305][i], y = i%2 ? 148 : 61;
-      return `<g transform="translate(${x-39} ${y-60}) scale(.78)">${p.draw(1)}</g>`;
+      return `<g transform="translate(${x-39} ${y-60}) scale(.78)">${p.draw(p.golden ? 3 : 1)}</g>`;
     }).join('');
     return `<svg viewBox="0 0 360 176" aria-hidden="true">
       <g fill="none" stroke-linecap="round">
@@ -101,7 +130,8 @@
     $('home-chita').innerHTML = CHITA.front(S.wear, 'happy');
     $('home-say').textContent = M.t(TEXT.hello);
     $('route').innerHTML = itinerary();
-    $('star-count').textContent = S.stars ? `⭐${S.stars}` : '';
+    $('piece-count').textContent = count() ? '🎁' + count() : '';
+    world.shadow($('play-for'), 'cheetah');
     $('modes').innerHTML = MODES.map((m) => `<button class="mode" data-mode="${m.id}" style="--c:${m.color}">
       <span class="m-e">${m.e}</span><span class="m-text"><b>${M.t(TEXT[m.id])}</b><small>${m.sub}</small></span>
       <span class="m-rec">${S.best[m.id] ? `🏆 ${fmt(S.best[m.id])}` : ''}</span></button>`).join('');
@@ -431,7 +461,7 @@
     $('runner-body').style.transform = '';
     const previous = R?.qs || [];
     R = {
-      mode, qs: makeRace(mode, previous), route, section: route[0], bend: 0, hill: 0, showT: 0, qi: 0, pace: 11.5, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
+      mode, qs: makeRace(mode, previous), route, played: 0, section: route[0], bend: 0, hill: 0, showT: 0, qi: 0, pace: 11.5, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
       gate: null, rocks: [], finishLine: null, sceneCount: 0, scenery: [], nextScene: 0, parts: [], partT: 0,
       time: 0, phase: 'count', frozen: false, jumpT: 0, tripT: 0, queuedLane: null, results: [], done: false,
     };
@@ -619,13 +649,19 @@
     $('question').textContent = '';
     if (R.transition) {
       R.transition = false;
-      const index = Math.floor(R.qi * R.route.length / GATES);
+      // Ten questions leave nine gaps. On a long custom route, two consecutive
+      // surprises can share a gap. Each piece still plays once, in track order.
+      const n = R.route.length;
+      const gap = i => Math.max(1, Math.min(GATES - 1, Math.floor((i + .5) * GATES/n)));
+      const show = R.played < n && gap(R.played) === R.qi;
+      const index = show ? R.played : Math.floor(R.qi * n / GATES);
       if (R.section !== R.route[index]) {
         R.section = R.route[index]; loadScene();
         R.scenery = []; R.nextScene = R.dist;
       }
-      // One performance per section, on a clear stretch between two questions.
-      if (R.qi === Math.floor((index + .5) * GATES / R.route.length)) {
+      if (show) {
+        R.played++;
+        R.transition = R.played < n && gap(R.played) === R.qi;
         R.parts = [];
         R.lane = 0;
         R.jumpT = 0;
@@ -796,15 +832,12 @@
     draw();
   }
   function prepareWin(stars) {
-    const before = S.stars, firstGold = stars === 3 && !S.gold;
-    S.stars += stars;
-    if (stars === 3) S.gold = true;
+    world.win('cheetah', stars);
+    world.gift($('gift'), 'cheetah');
     const prev = S.best[R.mode];
     const rec = !prev || R.time < prev;
     if (rec) S.best[R.mode] = Math.round(R.time);
     persist();
-    const fresh = [...ITEMS.acc, ...ITEMS.trail].filter((it) => it.need > before && it.need <= S.stars);
-    if (firstGold) fresh.push(ITEMS.coat[1]);
     $('win-text').textContent = stars === 3 ? `🥇 ${M.t(TEXT.gold)}` : `🏁 ${M.t(TEXT.finish)}`;
     $('win-stars').innerHTML = M.starsHTML(stars);
     $('win-chita').innerHTML = CHITA.front(Object.assign({}, S.wear, stars === 3 ? { coat: 'gold' } : {}), 'wow');
@@ -812,8 +845,6 @@
     $('win-time').textContent = `⏱️ ${fmt(R.time)}`;
     $('win-record').hidden = !rec;
     $('win-record').textContent = `🏆 ${M.t(TEXT.record)}`;
-    $('win-unlock').hidden = !fresh.length;
-    $('win-unlock').textContent = `🎁 ${M.t(TEXT.unlocked)} ${fresh.map((it) => `${it.e} ${M.t(it.name)}`).join(', ')}`;
     R.finishLine.message = M.t(stars === 3 ? TEXT.gold : TEXT.finish) + (rec ? ' ' + M.t(TEXT.record) : '');
   }
   function finish() {
@@ -829,15 +860,6 @@
   }
   $('race').addEventListener('click', finish);
   $('again').onclick = () => { M.sounds.pop(); route = tour(); startRace(R.mode); };
-  $('to-home').onclick = () => { M.sounds.pop(); goHome(); };
-  $('to-wardrobe').onclick = () => { M.sounds.pop(); goHome(); openWardrobe(); };
-  function goHome() {
-    cancelAnimationFrame(raf);
-    R = null;
-    route = tour();
-    show('home');
-    renderHome();
-  }
 
   // ---------- Controls: tap a lane, swipe, ⚡ ----------
   let down = null;
@@ -878,12 +900,12 @@
   }
   function renderWardrobe() {
     $('ward-title').textContent = `👗 ${M.t(TEXT.wardrobe)}`;
-    $('ward-stars').textContent = `⭐ ${S.stars}`;
+    $('ward-pieces').textContent = '🎁 ' + count() + '/12';
     $('ward-chita').innerHTML = CHITA.front(S.wear, 'happy');
     $('ward-items').innerHTML = ['acc', 'trail', 'coat'].map((kind) => `<p class="ward-h">${M.t(TEXT[kind])}</p>
       <div class="ward-row">${ITEMS[kind].map((it) => {
         const has = owned(kind, it), on = S.wear[kind] === it.id;
-        const lock = it.gold ? '⭐⭐⭐' : `⭐${it.need}`;
+        const lock = '🎁 ' + it.need;
         return `<button class="item${on ? ' on' : ''}${has ? '' : ' locked'}" data-kind="${kind}" data-id="${it.id}" aria-label="${M.t(it.name)}">
           <span class="i-e">${it.e}</span><small>${has ? M.t(it.name) : `🔒 ${lock}`}</small></button>`;
       }).join('')}</div>`).join('');

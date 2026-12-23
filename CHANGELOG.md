@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.64.0] — 2026-12-23
+### Added
+- **L'illa de les Mellis** (`world/`): one rewards world for the lab. A living land she travels with a finger, with its regions, its own hours, seasons and feasts, animals and surprises, and a place for every game. Five games live there: Rellotgeria Tic-Tac, El circuit de na Chita, L'escola dels monstres, Taller Mellis and El mercat de la Guardiola.
+- A finished round brings a parcel by the twins' balloon to the door of the game's corner, and one tap opens it. ⭐ the prize arrives, ⭐⭐ it learns a trick, ⭐⭐⭐ it turns golden and can visit other corners. She chooses which shadow she plays for. No luck and no streaks, a level never goes down, and everything is saved before anything moves.
+- Each corner grows at 6, 12 and all its prizes. All the prizes together open the wonders of the island, one by one.
+- **La nostra parada**, the market's corner: 12 machines with a trick each and customers to serve with a working till. Every machine on the same customer brings a fanfare, a bigger payment and a photo that stays in the stall.
+- The hub has a window onto the island, with the last prize she won and the parcel that waits. The families can share a prize as a card and read how the island works.
+- For new games: `node scripts/new-corner.mjs <id>`, the workshop (`world/workshop.html`) and `docs/WORLD.md`.
+### Changed
+- The clock's cuckoos, a machine for every three things sold at the market and a paper friend for each craft on the cork board are already on the island. The circuit keeps Chita's clothes, and the monsters and photos she made stay in their games.
+- The trophy room keeps the collections of the games that have not joined yet, and says where the five that moved are.
+### Fixed
+- A new version no longer stays waiting behind the old one: Chrome sometimes lost the service worker's request to take over.
+- Service worker cache `laboratorio-mellis-1.64.0`.
+
 ## [1.63.0] — 2026-12-23
 ### Added
 - **Teatre de titelles**, renewed: every puppet hangs from its strings on a big stage and follows her finger (drag to walk, flick to jump, hold to bow, two puppets with two fingers). Four folk tales to act in English (the enormous turnip, the three little pigs, Goldilocks, the gingerbread man): she chooses who plays whom, says her lines, and then watches the opening night with her own voice. *El meu espectacle* records a show of her own (the last six are kept), and four new packs (house, body, farm, toys) join the school units. Stamps, costumes and saved puppets are kept.

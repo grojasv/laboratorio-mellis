@@ -33,7 +33,7 @@
       <div class="awning"></div>
       <div id="shopfront"></div>
       <div id="pig-levels" data-host></div>
-      <button id="open-album">🧺 <span id="album-label"></span> <b id="album-count"></b></button>
+      <div class="for-prize" id="for-prize"></div>
     </div>
     <div class="level-grid" id="grid"></div>
   </main>
@@ -81,31 +81,17 @@
   <div id="win" class="win" hidden>
     <div class="win-box">
       <div class="win-top">
-        <div id="win-pig" data-host></div>
+        <div id="win-pig" data-host role="button"></div>
         <div><p class="win-text" id="win-text"></p><div id="win-stars"></div></div>
       </div>
       <div id="reel">
         <div id="unroll"><div id="paper"></div></div>
         <div id="roll"><span></span></div>
       </div>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" style="background:var(--orange)">🏪</button>
-        <button class="big-btn" id="to-album" style="background:#3fb36b">🧺</button>
-        <button class="big-btn" id="replay" style="background:#73bdff">🎉</button>
+      <div class="win-buttons gift-row">
+        <div id="gift"></div>
+        <button class="big-btn small-again" id="again">🔁</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Everything she has bought -->
-  <div id="album" class="win" hidden>
-    <div class="win-box album-box">
-      <div class="album-top">
-        <p class="album-title"><span id="album-title"></span> <b id="album-count2"></b></p>
-        <button class="round-btn" id="close-album">↩️</button>
-      </div>
-      <div class="album-grid" id="album-grid"></div>
-      <p class="album-name" id="album-name"></p>
     </div>
   </div>
 
@@ -121,6 +107,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/shop.js"></script>
   <script src="market.js"></script>
   <script src="market-art.js"></script>
   <script src="shop.js"></script>

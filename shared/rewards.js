@@ -1,7 +1,8 @@
 // What she has collected in every game, read from what the games already save.
-// Used by the hub (progress rings on the cards) and the trophy room (trophies/).
+// Used by the hub (progress rings on the cards) and the trophy room (trophies/). A game that has joined L'illa de les Mellis
+// (corner: N in games.js) no longer uses its reader here: its prizes come from M.world.read (shared/world.js).
 //   MELLIS_REWARDS.read(id) → { name, have, total, gold, items: [{ e, g }] } or null (nothing to collect)
-//   total = 0 means an open collection with no end (monsters, books, photos).
+//   total = 0 means an open collection with no end (books, photos).
 // The totals and lists below repeat what each game defines; when a game's collection
 // changes (new creature, new sticker...), update its reader here too.
 (function () {
@@ -22,8 +23,6 @@
     ['🌼', '🐝', '🍓'], ['🔥', '🎆', '🍒'], ['🏖️', '🍦', '🏊'], ['🍉', '⛱️', '🌻'],
     ['🎒', '🍇', '✏️'], ['🎃', '🍄', '🦇'], ['🌰', '🍠', '🍂'], ['🎄', '🎁', '⭐'],
   ];
-  // Chita's wardrobe: [emoji, stars needed]
-  const WARDROBE = [['🧣', 3], ['💖', 4], ['🎀', 6], ['🧢', 10], ['⭐', 12], ['🦸‍♀️', 15], ['🌈', 18], ['👑', 21]];
   // La baralla de la Pica: 48 Wonder Cards (same ids/emojis as games/cards/*-data.js)
   const WONDERS = {
     w01: '🫒', w02: '⛪', w03: '🐠', w04: '🐪', w05: '🦙', w06: '🧱', w07: '🌈', w08: '🏛️', w09: '🗻', w10: '🕌', w11: '🦜', w12: '🌌',
@@ -50,28 +49,10 @@
       const items = S.get('mellis.potions.creatures', []).map((e) => ({ e, g: gold.includes(e) }));
       return { name: L('El jardí màgic', 'El jardín mágico', 'The magic garden'), total: 38, items };
     },
-    shop() {
-      const a = S.get('mellis.shop.items', {});
-      return { name: L('El meu cistell', 'Mi cesta', 'My basket'), total: 36, items: keys(a).map((e) => ({ e, g: a[e] === 2 })) };
-    },
-    monsters() {
-      const list = S.get('mellis.monsters.album', []);
-      return { name: L("L'escola dels monstres", 'La escuela de los monstruos', 'Monster School'), total: 0, items: list.map((m) => ({ e: '👾', g: !!m.g })) };
-    },
     detective() {
       const solved = +S.get('mellis.detective.solved', 0) || 0, gold = +S.get('mellis.detective.gold', 0) || 0;
       // 10 solved cases = the top rank (legendary detective)
       return { name: L('Lladres atrapats', 'Ladrones atrapados', 'Caught thieves'), total: 10, have: Math.min(solved, 10), items: repeat('🦹', solved, gold) };
-    },
-    clock() {
-      const a = S.get('mellis.clock.album', {});
-      return { name: L('Els cucuts', 'Los cucos', 'The cuckoos'), total: 24, items: keys(a).map((k) => ({ e: '🐦', g: a[k] === 2 })) };
-    },
-    cheetah() {
-      const s = S.get('mellis.cheetah', {});
-      const items = WARDROBE.filter(([, need]) => (s.stars || 0) >= need).map(([e]) => ({ e }));
-      if (s.gold) items.push({ e: '🥇', g: true });
-      return { name: L("L'armari de la Chita", 'El armario de Chita', "Chita's wardrobe"), total: WARDROBE.length + 1, items };
     },
     reading() {
       // a book she has restored (El conte desendreçat) stands open; golden from the story's question or from the repair
@@ -116,9 +97,6 @@
     radio() {
       return { name: L('Les nostres estrenes', 'Nuestros estrenos', 'Our premieres'), total: 0, items: repeat('🎙️', S.get('mellis.radio.premieres', 0), 0) };
     },
-    crafts() {
-      return { name: L('El suro de manualitats', 'El corcho de manualidades', 'The craft board'), total: 0, items: repeat('📌', S.get('mellis.crafts.board', []).length, 0) };
-    },
     cards() {
       const a = S.get('mellis.cards.album', {});
       const items = keys(a).filter((id) => WONDERS[id]).map((id) => ({ e: WONDERS[id], g: a[id] === 2 }));
@@ -144,7 +122,12 @@
     },
   };
 
+  const island = (id) => !!window.Mellis.world && window.Mellis.world.on(id);
   function read(id) {
+    if (island(id)) {
+      const w = window.Mellis.world, n = w.read(id), d = w.def(id);
+      return { id, name: d ? d.name : L("Premis de l'illa", 'Premios de la isla', 'Island prizes'), ...n, items: repeat('🎁', n.have, n.gold), full: !!n.total && n.have >= n.total };
+    }
     if (!READERS[id]) return null;
     let r;
     try { r = READERS[id](); } catch (e) { return null; }   // odd saved data never breaks the hub
@@ -155,5 +138,5 @@
     return r;
   }
 
-  window.MELLIS_REWARDS = { read, ids: Object.keys(READERS) };
+  window.MELLIS_REWARDS = { read, get ids() { return [...new Set([...Object.keys(READERS), ...(window.Mellis.world ? window.Mellis.world.joined().map((g) => g.id) : [])])]; } };
 })();

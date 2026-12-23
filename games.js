@@ -1,11 +1,15 @@
 // The game catalogue shown on the hub. To add a game: create games/<id>/index.html
 // and add one entry here. shelf: the hub shelf it sits on (see MELLIS_SHELVES at the end).
+// plot: its place on the island (L'illa de les Mellis), a number of its shelf's region on the land: never changed once
+// released, never used twice; npm test says the next free one.
 // guide: one or two short sentences for families (what she does + what it practises), shown on families/.
+// before: only when an older album of the game holds what are prizes on the island now, (read, mine) => ({ prizeId: level }): docs/WORLD.md
 // A game with no guide still appears there, with its tagline.
 window.MELLIS_GAMES = [
   {
     id: 'memory',
     shelf: 'maths',
+    plot: 6,
     path: 'games/memory/index.html',
     icon: '🐿️',
     color: '#c8733a',
@@ -20,6 +24,7 @@ window.MELLIS_GAMES = [
   {
     id: 'calendar',
     shelf: 'maths',
+    plot: 3,
     path: 'games/calendar/index.html',
     icon: '📅',
     color: '#e5383b',
@@ -30,10 +35,20 @@ window.MELLIS_GAMES = [
       es: "Arranca la hoja de ayer, gira la rueda de los meses y mira cómo cambia el pueblo, lee la agenda de Hojita, ordena fechas y salta con la rana hasta la fiesta del mes. Trabaja los días, las semanas, los meses y las estaciones.",
       en: "Tear off yesterday's page, turn the wheel of the months as the village changes, read Paige's planner, order dates and hop with the frog to the month's feast. Practises days, weeks, months and seasons.",
     },
+    // the month stickers, up to three a month ('0-0' … '11-2': 1, or 2 when golden)
+    before(read) {
+      const old = read('mellis.memory.calendar', null) || {}, got = {};
+      ['dimoni', 'ametller', 'milotxa', 'drac', 'abella', 'coet', 'gelat', 'flamenc', 'raim', 'bunyol', 'castanya', 'estrella'].forEach((id, m) => {
+        const won = [0, 1, 2].map((i) => old[`${m}-${i}`]).filter(Boolean);
+        if (won.length) got[id] = won.includes(2) ? 3 : Math.min(won.length, 2);
+      });
+      return got;
+    },
   },
   {
     id: 'potions',
     shelf: 'maths',
+    plot: 4,
     path: 'games/potions/index.html',
     icon: '🧪',
     color: '#2ec4b6',
@@ -48,6 +63,16 @@ window.MELLIS_GAMES = [
   {
     id: 'shop',
     shelf: 'maths',
+    plot: 7,
+    corner: 12,
+    // every three things she had sold before the stall was on the island: one of its machines, golden for every three golden ones
+    before(read, mine) {
+      const sold = Object.values(read('mellis.shop.old', null) || read('mellis.shop.items', null) || {}).filter((x) => x === 1 || x === 2), got = {};
+      const golden = Math.floor(sold.filter((x) => x === 2).length / 3), full = Math.floor(sold.length / 3);
+      ['gum', 'scale', 'parrot', 'trolley', 'popcorn', 'icecream', 'robot', 'claw', 'scanner', 'juicer', 'balloons', 'bell']
+        .filter((id) => !mine[id]).slice(0, Math.ceil(sold.length / 3)).forEach((id, i) => { got[id] = i < golden ? 3 : i < full ? 2 : 1; });
+      return got;
+    },
     path: 'games/shop/index.html',
     icon: '🛒',
     color: '#ff9f1c',
@@ -62,7 +87,9 @@ window.MELLIS_GAMES = [
   {
     id: 'monsters',
     shelf: 'english',
+    plot: 2,
     path: 'games/monsters/index.html',
+    corner: 12,
     icon: '👾',
     color: '#9b5de5',
     name: { ca: "L'escola dels monstres", es: 'La escuela de los monstruos', en: 'Monster School' },
@@ -76,6 +103,7 @@ window.MELLIS_GAMES = [
   {
     id: 'detective',
     shelf: 'language',
+    plot: 7,
     path: 'games/detective/index.html',
     icon: '🕵️',
     color: '#ff9f1c',
@@ -90,7 +118,9 @@ window.MELLIS_GAMES = [
   {
     id: 'clock',
     shelf: 'maths',
+    plot: 2,
     path: 'games/clock/index.html',
+    corner: 24,
     icon: '🕰️',
     color: '#e76f51',
     name: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tic-Tac Clock Shop' },
@@ -104,8 +134,10 @@ window.MELLIS_GAMES = [
   {
     id: 'crafts',
     shelf: 'make',
+    plot: 2,
     path: 'games/crafts/index.html',
     icon: '✂️',
+    corner: 12,
     color: '#3d8a6b',
     name: { ca: 'Taller Mellis', es: 'Taller Mellis', en: 'Mellis Craft Workshop' },
     tagline: { ca: 'Manualitats de paper pas a pas', es: 'Manualidades de papel paso a paso', en: 'Paper crafts step by step' },
@@ -117,7 +149,9 @@ window.MELLIS_GAMES = [
   },
   {
     id: 'cheetah',
+    corner: 12,
     shelf: 'maths',
+    plot: 5,
     path: 'games/cheetah/index.html',
     icon: '🐆',
     color: '#e9a23b',
@@ -132,6 +166,7 @@ window.MELLIS_GAMES = [
   {
     id: 'reading',
     shelf: 'language',
+    plot: 2,
     path: 'games/reading/index.html',
     icon: '📖',
     color: '#3a86ff',
@@ -146,6 +181,7 @@ window.MELLIS_GAMES = [
   {
     id: 'press',
     shelf: 'language',
+    plot: 3,
     path: 'games/press/index.html',
     icon: '🖨️',
     color: '#6a4fd0',
@@ -160,6 +196,7 @@ window.MELLIS_GAMES = [
   {
     id: 'puppets',
     shelf: 'english',
+    plot: 5,
     path: 'games/puppets/index.html',
     icon: '🎭',
     color: '#c0392b',
@@ -174,6 +211,7 @@ window.MELLIS_GAMES = [
   {
     id: 'passport',
     shelf: 'language',
+    plot: 5,
     path: 'games/passport/index.html',
     icon: '🛂',
     color: '#2a9d8f',
@@ -188,6 +226,7 @@ window.MELLIS_GAMES = [
   {
     id: 'radio',
     shelf: 'make',
+    plot: 4,
     path: 'games/radio/index.html',
     icon: '📻',
     color: '#6a4c93',
@@ -202,6 +241,7 @@ window.MELLIS_GAMES = [
   {
     id: 'pop-pam-pum',
     shelf: 'make',
+    plot: 6,
     path: 'games/pop-pam-pum/index.html',
     icon: '🐙',
     color: '#008d94',
@@ -216,6 +256,7 @@ window.MELLIS_GAMES = [
   {
     id: 'hat',
     shelf: 'make',
+    plot: 7,
     path: 'games/hat/index.html',
     icon: '🎩',
     color: '#b23a78',
@@ -230,6 +271,7 @@ window.MELLIS_GAMES = [
   {
     id: 'cards',
     shelf: 'make',
+    plot: 5,
     path: 'games/cards/index.html',
     icon: '🃏',
     color: '#1f8a68',
@@ -248,6 +290,7 @@ window.MELLIS_LEARN = [
   {
     id: 'animals',
     shelf: 'world',
+    plot: 2,
     path: 'learn/animals/index.html',
     icon: '🐾',
     color: '#3fb36b',
@@ -262,6 +305,7 @@ window.MELLIS_LEARN = [
   {
     id: 'body',
     shelf: 'world',
+    plot: 5,
     path: 'learn/body/index.html',
     icon: '🫀',
     color: '#ff6fb5',
@@ -276,6 +320,7 @@ window.MELLIS_LEARN = [
   {
     id: 'town',
     shelf: 'world',
+    plot: 7,
     path: 'learn/town/index.html',
     icon: '🏘️',
     color: '#ff9f1c',
@@ -290,6 +335,7 @@ window.MELLIS_LEARN = [
   {
     id: 'friends',
     shelf: 'world',
+    plot: 4,
     path: 'learn/friends/index.html',
     icon: '💛',
     color: '#c2185b',

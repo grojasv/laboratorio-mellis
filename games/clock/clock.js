@@ -1,10 +1,8 @@
 (function () {
   const M = window.Mellis;
   const C = window.CLOCK_CORE;
-  const CK = window.CLOCK_CUCKOOS;
   const { ROUND, LEVELS, PHRASES, durWords, mod, pad, words, digital, ART_24, SPOKEN_24, SPOKEN_12, key, fromKey, skyOf, skyIcon, dayIcon, isChronological } = C;
   const INK = '#3a3a5c';
-  const ALBUM_KEY = 'mellis.clock.album';
 
   const $ = (id) => document.getElementById(id);
   const { pick } = M;
@@ -29,7 +27,6 @@
     now: { ca: 'Ara el rellotge marca {t}.', es: 'Ahora el reloj marca {t}.', en: 'The clock says {t} now.' },
     when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it be done?' },
     nowLabel: { ca: 'Ara', es: 'Ahora', en: 'Now' },
-    album: { ca: 'Els meus cucuts', es: 'Mis cucos', en: 'My cuckoos' },
     win: { ca: 'Quina rellotgeria més feliç!', es: '¡Qué relojería más feliz!', en: 'What a happy clock shop!' },
     goldBanner: { ca: '👑 Festa daurada! 👑', es: '👑 ¡Fiesta dorada! 👑', en: '👑 Golden party! 👑' },
     partyBanner: { ca: '🔔 Tots els rellotges sonen! 🔔', es: '🔔 ¡Suenan todos los relojes! 🔔', en: '🔔 Every clock chimes! 🔔' },
@@ -48,9 +45,6 @@
     launch: '🔥💨✨', chomp: '✨😋', brush: '🫧✨', race: '🏁💨',
     ring: '🎶🎵', sparkle: '✨⭐', snooze: '💤✨', zap: '⚡✨',
   };
-
-  function album() { return M.store.get(ALBUM_KEY, {}); }
-  function saveAlbum(a) { M.store.set(ALBUM_KEY, a); }
 
   const TT_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M22 110 q2 -34 38 -36 q36 2 38 36 z" fill="#8d5a2b" stroke="${INK}" stroke-width="3"/>
@@ -188,7 +182,7 @@
   }
 
   // ---------- Game state ----------
-  let level = 1, lv = LEVELS[1], served = 0, earned = [], roundQs = [], q = null, busy = false, missedThisQ = false;
+  let level = 1, lv = LEVELS[1], served = 0, lastWon = null, roundQs = [], q = null, busy = false, missedThisQ = false;
   let missedThisRound = new Set(), creditedThisRound = new Set(), lastFirstId = null, lastCurrentId = null;
   let daySel = null, dayRevealed = false, dayPlaying = false, dayStopIdx = 0;
   let timers = [], rafId = 0, dragState = null;
@@ -216,7 +210,6 @@
       $(`l${i}-sub`).textContent = M.t(TEXT['s' + i]);
     });
     $('free-btn').textContent = M.t(TEXT.free);
-    $('album-title').textContent = M.t(TEXT.album);
     $('win-text').textContent = M.t(TEXT.win);
     if (q && !$('play').hidden && !busy) {
       renderRequest();
@@ -236,6 +229,8 @@
   M.music.button($('music'));
   M.music.button($('music-levels'));
   M.music.play('clock');
+  const paintShadow = () => { if (M.world) M.world.shadow($('world-shadow'), 'clock'); };
+  paintShadow();
   renderText();
 
   // ---------- Request text ----------
@@ -294,7 +289,7 @@
     lv = LEVELS[lvl] || LEVELS[1];
     round.start();
     served = 0;
-    earned = [];
+    lastWon = null;
     missedThisRound = new Set();
     creditedThisRound = new Set();
     roundQs = C.makeRound(level, C.readWeak(), { avoidIds });
@@ -323,9 +318,7 @@
     $('act-stage').hidden = true;
     $('act-stage').classList.remove('closing');
     $('right-words').hidden = true;
-    $('bird').innerHTML = '';
-    $('house').classList.remove('open', 'oops');
-    $('call').hidden = true;
+    $('house').classList.remove('yay', 'oops');
     const cust = $('customer');
     $('who').textContent = q.who.e;
     $('thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
@@ -783,14 +776,6 @@
     });
   }
 
-  function pickCheerCuckoo() {
-    const owned = album();
-    const fresh = CK.list.filter((c) => !earned.includes(c.id) && !owned[c.id]);
-    if (fresh.length) return pick(fresh);
-    const notYet = CK.list.filter((c) => !earned.includes(c.id));
-    return pick(notYet.length ? notYet : CK.list);
-  }
-
   function showCustomerStepForward(act) {
     const stage = $('act-stage'), card = $('act-card');
     $('customer').classList.add('stepped');
@@ -821,18 +806,13 @@
   }
 
   function happy() {
-    const c = pickCheerCuckoo();
-    earned.push(c.id);
     M.sounds.match();
     const act = (q.mode === 'elapsed' && q.act && q.act.act) || q.who.act || 'sparkle';
+    const cheer = pick(TT.yes);
     $('tictac').classList.add('dance');
-    $('bird').innerHTML = CK.draw(c, 1);
-    $('house').classList.add('open');
-    later(() => { M.sounds.cuckoo(); cuckooFx(c); }, 250);
-    $('call').textContent = M.t(c.call);
-    $('call').hidden = false;
-    $('req').innerHTML = M.t(pick(TT.yes));
-    M.speak(M.t(c.call), M.lang, { pitch: 1.9, rate: 1.05 });
+    $('house').classList.add('yay');
+    $('req').innerHTML = M.t(cheer);
+    M.speak(M.spoken(M.t(cheer)), M.lang);
     $('progress').children[served].classList.add('done');
 
     if (q.mode === 'day-order') {
@@ -844,13 +824,9 @@
     later(() => leave(true), 2100);
   }
 
-  function cuckooFx(c) {
-    const fx = { sneeze: 'sneeze', giggle: 'giggle', boing: 'boing', yum: 'pop', magic: 'match', rock: 'raspberry', beep: 'flip', yawn: 'miss', opera: 'win' }[c.fx];
-    if (fx) later(() => M.sounds[fx](), 500);
-  }
-
   function leave(won) {
     $('tictac').classList.remove('dance');
+    $('house').classList.remove('yay');
     $('clock-wrap').classList.remove('reveal', 'quart-reveal');
     $('act-stage').hidden = true;
     if (!won) $('progress').children[served].classList.add('done', 'missed');
@@ -858,14 +834,12 @@
     if (served === ROUND) party(); else next();
   }
 
-  // Grand Shop Party: all 5 round clocks chime + every cuckoo performs its own trick + rich tier-3 golden party!
+  // Grand Shop Party: save the island parcel FIRST, then all 5 round clocks chime + big 🎁 opens La torre del rellotge!
   function party() {
     clearAsync();
     const stars = round.stars();
-    const a = album();
-    const tier = stars === 3 ? 2 : 1;
-    earned.forEach((id) => { a[id] = Math.max(a[id] || 0, tier); });
-    saveAlbum(a);
+    lastWon = M.world ? M.world.win('clock', stars) : null;
+    if (M.world) M.world.gift($('world-gift'), 'clock');
 
     $('play').classList.add('party-on');
     const box = $('win-box');
@@ -882,11 +856,6 @@
       `<div class="party-clock-item">${clockSVG(key(rq.ans), { style: clockStyle, labels: false })}</div>`).join('');
 
     $('win-stars').innerHTML = M.starsHTML(stars);
-    $('parade').innerHTML = earned.map((id, i) => {
-      const bird = CK.byId(id);
-      const cls = `p-${(bird && bird.trick) || 'hop'}`;
-      return `<div class="${cls}" style="animation-delay:${(i * 0.14).toFixed(2)}s">${CK.draw(id, stars === 3 ? 3 : 1)}</div>`;
-    }).join('');
     $('win-tt').classList.add('dance');
     $('win').hidden = false;
     M.sounds.win();
@@ -903,33 +872,6 @@
     }
     M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
-
-  // ---------- Album ----------
-  function openAlbum() {
-    const a = album();
-    const have = CK.list.filter((c) => a[c.id]).length;
-    $('album-count').textContent = `${have} / ${CK.list.length}`;
-    $('album-name').textContent = '';
-    $('album-grid').innerHTML = CK.list.map((c) => (a[c.id]
-      ? `<button class="album-item${a[c.id] === 2 ? ' gold' : ''}" data-id="${c.id}">${CK.draw(c, a[c.id] === 2 ? 3 : 1)}</button>`
-      : '<div class="album-item locked">❔</div>')).join('');
-    $('album').hidden = false;
-  }
-  $('album-btn').addEventListener('click', () => { M.sounds.pop(); openAlbum(); });
-  $('album-close').addEventListener('click', () => { M.sounds.pop(); $('album').hidden = true; });
-  $('album-grid').addEventListener('click', (e) => {
-    const b = e.target.closest('.album-item[data-id]');
-    if (!b) return;
-    const c = CK.byId(b.dataset.id);
-    const cls = `trick-${c.trick || 'hop'}`;
-    b.className = b.className.replace(/\btrick-\w+/g, '').trim();
-    void b.offsetWidth;
-    b.classList.add(cls);
-    $('album-name').textContent = M.t(c.name);
-    M.sounds.cuckoo();
-    cuckooFx(c);
-    M.speak(M.t(c.call), M.lang, { pitch: 1.9, rate: 1.05 });
-  });
 
   // ---------- Free play ----------
   let freeStyle = 'pizza', pm = false;
@@ -955,7 +897,7 @@
     freeClock.set(0);
     freeRead();
   });
-  $('free-back').addEventListener('click', () => { M.sounds.pop(); $('free').hidden = true; $('levels').hidden = false; });
+  $('free-back').addEventListener('click', () => { M.sounds.pop(); $('free').hidden = true; $('levels').hidden = false; paintShadow(); });
   $('free-style').addEventListener('click', () => {
     M.sounds.flip();
     freeStyle = freeStyle === 'pizza' ? 'classic' : 'pizza';
@@ -984,15 +926,16 @@
     $('win').hidden = true;
     $('levels').hidden = false;
     $('win-tt').classList.remove('dance');
+    paintShadow();
   }
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
   $('other').addEventListener('click', () => { M.sounds.pop(); toLevels(); });
 
   // Test & playtest hook
   window.__clock = () => ({
-    q, roundQs, level, served, busy, earned, t: clock.get(),
-    key, words, PHRASES, weak: C.readWeak(), cuckoos: CK.list.length,
-    start, openAlbum,
+    q, roundQs, level, served, busy, lastWon, t: clock.get(),
+    key, words, PHRASES, weak: C.readWeak(),
+    start,
     setClock: (v) => clock.set(v),
     force: (mode) => {
       roundQs = C.makeRound(level, C.readWeak());

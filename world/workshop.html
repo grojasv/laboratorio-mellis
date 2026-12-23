@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#8fdcff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151a4c" media="(prefers-color-scheme: dark)">
+  <title>El taller de l'illa · Laboratorio Mellis</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../kit/kit.css">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <link rel="stylesheet" href="../shared/game.css">
+  <!-- For whoever builds the island, not for the girls: no link leads here, and it is not in PRECACHE (docs/WORLD.md, "The workshop") -->
+  <style>
+    body { padding-bottom: 60px; } main { padding: 0 16px; max-width: 1500px; margin: auto; }
+    h2 { margin: 34px 0 6px; } h2 small { font-weight: 400; font-size: 1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .row > * { background: var(--surface); color: var(--text); border: 2px solid var(--ink); border-radius: 14px; padding: 8px; text-align: center; font-size: .85rem; text-decoration: none; }
+    .grown svg { display: block; width: 150px; height: 130px; overflow: visible; }
+    .prize { width: 268px; } .prize div { display: flex; gap: 8px; padding: 18px 4px 6px; } .prize button { flex: 1; padding: 0; background: none; line-height: 0; min-width: 0; }
+    .land iframe { width: 180px; height: 320px; border: 0; display: block; border-radius: 8px; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><a class="home" href="index.html" aria-label="home">🏝️</a><h1 class="title">El taller de l'illa</h1><div id="controls"></div></header>
+  <main id="all"></main>
+
+  <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
+  <script src="../kit/core.js"></script>
+  <script src="../kit/update.js"></script>
+  <script src="../kit/install.js"></script>
+  <script src="../kit/i18n.js"></script>
+  <script src="../kit/footer.js"></script>
+  <script src="../kit/backup.js"></script>
+  <script src="../kit/season.js"></script>
+  <script src="../kit/secrets.js"></script>
+  <script src="../kit/speech.js"></script>
+  <script src="../kit/sound.js"></script>
+  <script src="../shared/app.js"></script>
+  <script src="../games.js"></script>
+  <script src="../shared/world.js"></script>
+  <script src="wonders.js"></script>
+  <script src="workshop.js"></script>
+</body>
+</html>

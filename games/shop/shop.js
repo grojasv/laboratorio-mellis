@@ -31,7 +31,6 @@
   const yes = L('Sí', 'Sí', 'Yes'), fix = L('No', 'No', 'No');
   const paid = L('Pag amb', 'Pago con', 'I pay with');
   const purse = L('Tenc', 'Tengo', 'I have');
-  const shop = L('El meu cistell', 'Mi cesta', 'My basket');
   const win = L('Tot venut!', '¡Todo vendido!', 'All sold!');
   const again = L('Una altra vegada!', '¡Otra vez!', 'Again!');
   const reveal = L('Era així!', '¡Era así!', 'It was like this!');
@@ -45,7 +44,7 @@
     const keys = M.store.get(WEAK, []);
     return Array.isArray(keys) ? keys.filter(k => typeof k === 'string').slice(-24) : [];
   };
-  let level, deck, done, current, tray, choice, verdict, busy, selling, missed, showing, previous, selected, slips = 0;
+  let level, deck, done, current, tray, choice, verdict, busy, selling, missed, showing, previous, slips = 0;
   const change = () => level === 4 || level === 7;
   const line = () => t(level === 6 ? list : current.items[0].line);
   const instruction = () => t(task[level] || task[1]);
@@ -96,7 +95,7 @@
     done = eaten = 0;
     round.start();
     leaveWin();
-    $('levels').hidden = $('album').hidden = true;
+    $('levels').hidden = true;
     $('play').hidden = false;
     fill();
     $('progress').innerHTML = deck.map(q => `<span>${friend(q.who)}</span>`).join('');
@@ -346,8 +345,10 @@
     selling = true;
     if (last) {
       const saved = album();
+      if (!M.store.get('mellis.shop.old', null)) M.store.set('mellis.shop.old', { ...saved });   // from before the island: `before` in games.js
       for (const { items } of deck) for (const { e } of items) saved[e] = Math.max(saved[e] || 0, round.stars() === 3 ? 2 : 1);
-      M.store.set(ALBUM, saved);
+      M.store.set(ALBUM, saved);                    // the 🧺 of her stall on the island
+      M.world.win('shop', round.stars());
     }
     ding();
     $('play').classList.add('sold');
@@ -596,6 +597,7 @@
     $('show').hidden = false;
     $('win').hidden = false;
     $('win-stars').innerHTML = M.starsHTML(round.stars());
+    M.world.gift($('gift'), 'shop');
     Object.assign(reel, { out: 0, up: 0, line: 0, rest: 0, last: 0, y: null });
     if (M.calm) printed = true;
     receipt();
@@ -633,28 +635,6 @@
     if (!$('win').hidden) { receipt(); drawRoll(); }
   });
 
-  function openAlbum() {
-    const a = album();
-    selected = null;
-    $('album-grid').innerHTML = stock.map(({ e }, i) =>
-      `<button class="${a[e] ? (a[e] === 2 ? 'gold' : '') : 'empty'}" data-item="${i}">${product(e)}</button>`).join('');
-    $('album-name').textContent = '👆';
-    $('album').hidden = false;
-  }
-  $('album-grid').onclick = e => {
-    const b = e.target.closest('button');
-    if (!b || b.classList.contains('empty')) return;
-    selected = stock[b.dataset.item];
-    $('album-name').textContent = t(selected.name);
-    M.sounds.pop();
-    M.speak(t(selected.name), M.lang);
-  };
-  function showLevels() {
-    leaveWin();
-    $('play').hidden = $('album').hidden = true;
-    $('levels').hidden = false;
-    renderText();
-  }
   function renderText() {
     $('title').textContent = t(title);
     document.title = t(title) + ' · Laboratorio Mellis';
@@ -663,11 +643,8 @@
        <span class="level-sub">${i === 1 ? '50 c · ' + price(130) : sample}</span></button>`).join('');
     $('win-text').textContent = $('show-text').textContent = t(win);
     $('skip').ariaLabel = '⏩';
-    $('replay').ariaLabel = t(again);
-    $('album-label').textContent = $('album-title').textContent = t(shop);
-    const a = album();
-    $('album-count').textContent = $('album-count2').textContent = stock.filter(item => a[item.e]).length + '/' + stock.length;
-    if (selected) $('album-name').textContent = t(selected.name);
+    $('win-pig').ariaLabel = $('again').ariaLabel = t(again);
+    M.world.shadow($('for-prize'), 'shop');
     if (!$('play').hidden) renderQuestion();
     if (!$('win').hidden) { receipt(); drawRoll(); }
   }
@@ -678,14 +655,10 @@
     const b = e.target.closest('.level');
     if (b) { M.sounds.pop(); start(Number(b.dataset.level)); }
   };
-  $('replay').onclick = () => { M.sounds.pop(); finish(true); };
+  $('win-pig').onclick = () => { M.sounds.pop(); finish(true); };   // the parade again
   $('skip').onclick = () => { M.sounds.pop(); M.hush(); run++; ticket(); };
   $('line').onclick = repeat;
   $('again').onclick = () => { M.sounds.pop(); start(level); };
-  $('other').onclick = () => { M.sounds.pop(); showLevels(); };
-  $('to-album').onclick = () => { M.sounds.pop(); showLevels(); openAlbum(); };
-  $('open-album').onclick = () => { M.sounds.pop(); openAlbum(); };
-  $('close-album').onclick = () => { M.sounds.pop(); $('album').hidden = true; };
   M.mountControls($('controls'));
   M.onLang(renderText);
   M.music.button($('music'));

@@ -162,16 +162,32 @@
     }
     .ring b { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); color: var(--text); display: grid; place-items: center; font-size: .72rem; line-height: 1; }
     .ring.full b { background: #ffd23f; font-size: .85rem; }
-    /* Door to the trophy room */
-    .trophy-door {
-      display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: var(--on-light);
-      width: 100%; margin: 0 0 14px; background: linear-gradient(90deg, #ffe9a8, #ffd23f);
-      border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
-      padding: 8px 12px; font-size: 1.2rem; font-weight: 700;
+    /* Door to L'illa de les Mellis (world/), with a parcel on it when one waits */
+    .world-door {
+      --sky: #8fdcff; --sky2: #dff5ff; --sea: #3fb3e6; --sand: #ffe0a0; --grass: #86d873; --orb: #ffd23f;
+      position: relative; display: block; width: 100%; height: 6.6rem; margin: 0 0 14px; overflow: hidden; text-decoration: none;
+      border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); background: linear-gradient(180deg, var(--sky), var(--sky2) 80%);
       transition: transform .2s cubic-bezier(.3, 1.9, .6, 1);
     }
-    .trophy-door:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
-    .trophy-door b { color: var(--text); background: var(--surface); border: 3px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 1rem; }
+    .world-door > svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; }
+    .world-door .wd-sea { fill: var(--sea); }
+    .world-door .wd-orb { fill: var(--orb); } .world-door .wd-sand { fill: var(--sand); } .world-door .wd-grass { fill: var(--grass); }
+    .world-door .wd-palm { animation: wd-sway 5s ease-in-out infinite; transform-origin: 240px 74px; }
+    .world-door .wd-boat { animation: wd-boat 9s ease-in-out infinite; }
+    @keyframes wd-sway { 50% { transform: rotate(5deg); } }
+    @keyframes wd-boat { 50% { transform: translate(18px, 2px) rotate(3deg); } }
+    /* the last prize she won, waving from the island; a tap on the door takes her there */
+    .wd-prize { position: absolute; left: 15%; bottom: .55rem; width: 3.9rem; translate: -50% 0; line-height: 0; }
+    .wd-prize .w-pic { animation: wd-wave 4.2s ease-in-out infinite; transform-origin: 50% 90%; }
+    .wd-prize.twins { left: 15%; width: 5.2rem; } .wd-prize.twins + .wd-sign { left: 58%; } .wd-prize .mascots { width: 100%; height: auto; animation: wd-wave 4.2s ease-in-out infinite; transform-origin: 50% 90%; }
+    .world-door .new-sticker[hidden] { display: none; }
+    @keyframes wd-wave { 0%, 56%, 100% { transform: none; } 62%, 78% { transform: rotate(-13deg) translateY(-4%); } 70%, 86% { transform: rotate(12deg) translateY(-4%); } 93% { transform: scale(1.06, .93); } }
+    .wd-gift { position: absolute; right: 9%; bottom: .5rem; font-style: normal; font-size: 3.1rem; line-height: 1; animation: wd-gift 1.5s ease-in-out infinite; }
+    @keyframes wd-gift { 0%, 40%, 100% { transform: none; } 55% { transform: translateY(-.7rem) rotate(-9deg); } 70% { transform: scale(1.1, .88); } 84% { transform: translateY(-.25rem) rotate(7deg); } }
+    .wd-sign { position: absolute; left: 50%; top: .5rem; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: 92%; padding: 2px 12px; background: #ffe9c4; color: var(--on-light); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+    @media (prefers-color-scheme: dark) { .world-door { --sky: #1c2260; --sky2: #47398c; --sea: #234c96; --sand: #a98f68; --grass: #3f8f63; --orb: #fdf3cf; } }
+    .world-door:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+    .world-door b { color: var(--text); background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 0 9px; font-size: 1rem; }
     .hub-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
     .hub-foot .install { margin: 0; }
     .families-link { color: var(--text); text-decoration: none; font-size: 1rem; }
@@ -372,7 +388,17 @@
       <div class="say-wrap"><p class="bubble-talk kit-bubble" data-tail="left" id="greeting"></p><span class="tap-hint" aria-hidden="true">👆</span></div>
     </section>
     <button class="news-banner" id="news-banner" hidden>🎁 <span id="news-banner-label"></span> <b class="news-count" id="news-count"></b></button>
-    <a class="trophy-door" id="trophy-door" href="trophies/index.html">🏆 <span id="trophy-label"></span> <b id="trophy-count"></b></a>
+    <!-- a window onto the island: day or night as outside, the last prize she won waving, the parcel that waits -->
+    <a class="world-door" id="world-door" href="world/index.html">
+      <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle class="wd-orb" cx="284" cy="20" r="12"/><path class="wd-sea" d="M-900 60 H1200 V101 H-900 z"/>
+        <g class="wd-boat"><path d="M142 62 h30 l-6 11 h-18 z" fill="#e5383b" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/><path d="M157 59 V42 l13 17 z" fill="#fff" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/></g>
+        <path class="wd-sand" d="M-900 104 V74 Q0 66 78 76 Q124 84 142 104 z M172 104 Q196 78 246 74 Q700 66 1200 78 V104 z" stroke="#3a3a5c" stroke-width="3"/><path class="wd-grass" d="M-900 104 V82 Q0 72 70 83 Q104 90 118 104 z M196 104 Q216 86 252 82 Q700 74 1200 86 V104 z"/>
+        <g class="wd-palm" stroke-linejoin="round"><path d="M236 82 q8 -20 2 -40" fill="none" stroke="#a4703f" stroke-width="7" stroke-linecap="round"/><path d="M238 42 q-22 -10 -32 6 q18 -6 32 -6 q-10 -16 -26 -12 q16 2 26 12 q4 -16 22 -14 q-14 4 -22 14 q22 -8 32 8 q-16 -8 -32 -8 z" fill="#38a85b" stroke="#3a3a5c" stroke-width="2.5"/></g></svg>
+      <span class="wd-prize" id="world-last" aria-hidden="true"></span>
+      <span class="wd-sign"><span id="world-label"></span> <b id="world-count"></b></span>
+      <span class="new-sticker" id="world-new" hidden></span>
+      <i class="wd-gift" id="world-gift" aria-hidden="true" hidden>🎁</i>
+    </a>
     <div id="shelves"></div>
     <div class="hub-foot">
       <button class="install" id="news-all">🎁 <span id="news-all-label"></span></button>
@@ -405,6 +431,7 @@
   <script src="kit/sound.js"></script>
   <script src="shared/app.js"></script>
   <script src="games.js"></script>
+  <script src="shared/world.js"></script>
   <script src="shared/rewards.js"></script>
   <script>
     const M = window.Mellis;
@@ -441,7 +468,7 @@
       love: L("T'estimam! 💖", '¡Te queremos! 💖', 'We love you! 💖'),
       dizzy: L("Uiii, m'he marejat! 💫", '¡Uyyy, me he mareado! 💫', "Whoa, I'm dizzy! 💫"),
       starry: L('Tenc una idea brillant! ✨', '¡Tengo una idea brillante! ✨', "I've got a brilliant idea! ✨"),
-      sneeze: L('Atxím! Perdó, és la pols del laboratori! 🤧', '¡Achís! ¡Perdón, es el polvo del laboratorio! 🤧', 'Achoo! Sorry, lab dust! 🤧'),
+      sneeze: L('Atxim! Perdó, és la pols del laboratori! 🤧', '¡Achís! ¡Perdón, es el polvo del laboratorio! 🤧', 'Achoo! Sorry, lab dust! 🤧'),
     };
     const PARTY = L('Festa al laboratori! 🎉💃', '¡Fiesta en el laboratorio! 🎉💃', 'Lab party! 🎉💃');
 
@@ -640,7 +667,7 @@
       if (!document.getElementById('news-pop').hidden) renderNews();
       document.getElementById('install-label').textContent = M.t(INSTALL);
       document.getElementById('families-label').textContent = M.t(FAMILIES);
-      let n = 0, won = 0;
+      let n = 0;
       // ring: gold arc = how much of the collection she has; the number is how many
       const ring = (g) => {
         const r = window.MELLIS_REWARDS.read(g.id);
@@ -658,9 +685,19 @@
         </a>`;
       // ⭐ Today: new games first, then the last ones played; then one shelf per school subject
       const all = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
-      all.forEach((g) => { const r = window.MELLIS_REWARDS.read(g.id); if (r) won += r.items.length; });
-      document.getElementById('trophy-label').textContent = M.t(TROPHIES);
-      document.getElementById('trophy-count').textContent = won;
+      const won = M.world.joined().reduce((sum, g) => sum + M.world.read(g.id).have, 0); // on the island: the older games' prizes are in the trophy room
+      document.getElementById('world-label').textContent = M.t(ISLAND);
+      const parcel = M.world.waiting().length > 0; // a prize she has not opened yet waits on the island
+      document.getElementById('world-gift').hidden = !parcel;
+      const last = M.world.last(), lastEl = document.getElementById('world-last');
+      if (last) M.world.load(last.corner).then(() => { lastEl.innerHTML = M.world.pic(last.corner, last.id, last.level); }).catch(() => {}); // its drawing is in the corner's file
+      else lastEl.innerHTML = won ? '' : M.mascotsSVG('cheer'); // nothing won yet: the twins themselves call her from there
+      lastEl.classList.toggle('twins', !won);
+      const over = M.world.already().length > 0; // what came over from a game's last album has not been shown to her yet
+      document.getElementById('world-new').hidden = parcel || (won > 0 && !over);
+      document.getElementById('world-new').textContent = M.t(NT.sticker);
+      document.getElementById('world-count').textContent = won;
+      document.getElementById('world-count').hidden = parcel || over || !won;
       const byId = (id) => all.find((g) => g.id === id);
       const recent = Mellis.store.get('mellis.recent', []);
       const today = [...new Set([...all.filter((g) => isNewGame(g.id)).map((g) => g.id), ...recent.slice(0, 3)])]
@@ -673,7 +710,7 @@
           `<section class="games">${all.filter((g) => g.shelf === sh.id).map(card).join('')}</section>`).join('');
     }
     const TODAY_T = L('Avui', 'Hoy', 'Today');
-    const TROPHIES = L('Sala de trofeus', 'Sala de trofeos', 'Trophy room');
+    const ISLAND = L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island');
     const INSTALL = L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab');
     const FAMILIES = L('Per a famílies', 'Para familias', 'For families');
     // only the first render drops the cards in (not a language change); after the intro when it plays. The first render

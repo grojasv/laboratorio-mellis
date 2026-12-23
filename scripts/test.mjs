@@ -12,7 +12,9 @@
 //   linking words in the three languages, and three questions per story.
 // The units use Mellis.shuffle / Mellis.pick from shared/app.js, which needs a page; plain versions stand in for them.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -695,15 +697,156 @@ test('radio: three independent reels, one changed picture, a detective pattern w
   }
 });
 
+
+// ---------- L'illa de les Mellis: the rules of shared/world.js, and every corner's file (docs/WORLD.md) ----------
+const worldSrc = readFileSync(join(root, 'shared/world.js'), 'utf8');
+const rules = new Function(`${worldSrc.slice(worldSrc.indexOf('// rules:start'), worldSrc.indexOf('// rules:end'))}\nreturn rules;`)();
+test('island: what a round brings', () => {
+  const ids = ['a', 'b', 'c'];
+  const w = (levels, chosen, stars) => { const r = rules.win(ids, levels, chosen, stars); return `${r.prize}${r.from}>${r.level}${r.again ? ' again' : ''}`; };
+  assert.equal(rules.target(ids, {}, null), 'a', 'the first shadow');
+  assert.equal(rules.target(ids, { a: 1 }, null), 'b', 'the next shadow');
+  assert.equal(rules.target(ids, { a: 1 }, 'a'), 'a', 'the one she chose, while it can improve');
+  assert.equal(rules.target(ids, { a: 3 }, 'a'), 'b', 'a golden one cannot');
+  assert.equal(rules.target(ids, { a: 3, b: 2, c: 1 }, null), 'c', 'no shadows: the lowest');
+  assert.equal(rules.target(ids, { a: 3, b: 3, c: 3 }, 'a'), null, 'all golden');
+  assert.equal(w({}, null, 1), 'a0>1');
+  assert.equal(w({}, 'c', 3), 'c0>3');
+  assert.equal(w({ a: 1 }, 'a', 2), 'a1>2', 'the chosen one improves');
+  assert.equal(w({ a: 2 }, 'a', 1), 'b0>1', 'it would not improve: the next shadow');
+  assert.equal(w({ a: 2, b: 1, c: 2 }, 'a', 1), 'b1>2', 'no shadows: the lowest goes up with any round');
+  assert.equal(w({ a: 2, b: 2, c: 3 }, null, 2), 'a2>2 again', 'only three stars make gold');
+  assert.equal(w({ a: 3, b: 3, c: 3 }, null, 3), 'a3>3 again');
+});
+test('island: any sequence of rounds brings something, never lowers a level and ends all golden', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `p${i}`);
+  for (let t = 0; t < 200; t++) {
+    const lv = {};
+    for (let n = 0; n < 60; n++) {
+      const chosen = Math.random() < 0.4 ? pick(ids) : null, shadows = ids.some((x) => !lv[x]), r = rules.win(ids, lv, chosen, 1 + Math.floor(Math.random() * 3));
+      assert.ok(r.level >= r.from && r.from === (lv[r.prize] || 0) && r.level <= 3);
+      if (shadows) assert.ok(r.level > r.from, 'something new while there are shadows');
+      lv[r.prize] = r.level;
+    }
+    for (let n = 0; n < 12; n++) { const r = rules.win(ids, lv, null, 3); lv[r.prize] = r.level; }
+    assert.deepEqual(rules.count(ids, lv), { have: 12, total: 12, gold: 12 });
+  }
+});
+test('island: parcels of the same prize join, visitors take turns, odd saved data is cleaned', () => {
+  assert.deepEqual(rules.pack([{ p: 'a', l: 1, f: 0 }], { prize: 'a', level: 3, from: 1 }), [{ p: 'a', l: 3, f: 0 }]);
+  let v = [];
+  for (const p of ['a', 'b', 'c', 'd']) v = rules.visit(v, 'x', p, 'y');
+  assert.deepEqual(v.map((x) => x.p), ['b', 'c', 'd'], 'the oldest of four goes home');
+  assert.deepEqual(rules.visit(v, 'x', 'c', 'z').filter((x) => x.p === 'c'), [{ c: 'x', p: 'c', to: 'z' }], 'in one place at a time');
+  assert.equal(rules.visit(v, 'x', 'c', null).length, 2, 'home again');
+  // what she had won in a game's last album comes over once, with no parcels, and nothing goes down
+  const s = rules.clean({ c: { a: { p: { x: 2, z: 1 }, w: [{ p: 'z', l: 1, f: 0 }] } } });
+  assert.ok(!rules.bring(s, 'a', {}) && !s.b, 'an empty album: it can still come from a backup');
+  assert.ok(rules.bring(s, 'a', { x: 1, y: 3, z: 3, bad: 7 }));
+  assert.deepEqual(rules.clean(s), { f: 2, c: { a: { p: { x: 2, y: 3, z: 3 }, t: null, w: [], s: {} } }, v: [], l: { c: 'a', p: 'y' }, b: { a: ['x', 'y', 'z'] } });
+  assert.ok(!rules.bring({ ...s, b: { a: [] } }, 'a', { k: 3 }), 'only once');
+  for (const odd of [null, 7, 'x', [], { c: 3, v: 'no' }, { c: { a: null, b: [] }, v: [null, {}] }]) assert.deepEqual([rules.clean(odd).v.length, Object.keys(rules.clean(odd).c).length], [0, 0]);
+  const c = rules.clean(JSON.parse('{"c":{"a":{"p":{"x":3,"y":9,"__proto__":1,"z":1},"w":[{"p":"x","l":3,"f":7},{"p":"no","l":1}],"t":{}}},"v":[{"c":"a","p":"x","to":"b"},{"c":"a","p":"z","to":"b"}]}'));
+  assert.deepEqual(c, { f: 2, c: { a: { p: { x: 3, z: 1 }, t: null, w: [{ p: 'x', l: 3, f: 0 }], s: {} } }, v: [{ c: 'a', p: 'x', to: 'b' }] });
+  assert.deepEqual(rules.clean(c), c, 'cleaning twice changes nothing');
+  assert.deepEqual(rules.clean({ ...c, l: { c: 'a', p: 'x' } }).l, { c: 'a', p: 'x' }, 'the last prize she opened');
+  for (const l of [{ c: 'a', p: 'no' }, { c: 'zz', p: 'x' }, 3, null]) assert.ok(!('l' in rules.clean({ ...c, l })));
+});
+// A mellis.world as version 1.59 of the island wrote it, never to be edited: whatever comes later has to open it whole.
+const WORLD_1 = '{"c":{"clock":{"p":{"classic":3,"king":1,"pizza":2},"t":"cool","w":[{"p":"pizza","l":2,"f":1}],"s":{"hour":17}},"cheetah":{"p":{"whale":3},"t":null,"w":[],"s":{"track":["whale",null,"bridge"]}},"crafts":{"p":{"boat":1},"t":null,"w":[],"s":{}}},"v":[{"c":"clock","p":"classic","to":"cheetah"}],"l":{"c":"clock","p":"king"},"b":{"clock":[],"crafts":["boat"]}}';
+test('island: what was saved opens without loss, and what this version does not know stays', () => {
+  const was = JSON.parse(WORLD_1);
+  assert.deepEqual(rules.clean(JSON.parse(WORLD_1)), { ...was, f: rules.FORMAT }, 'the saved world of today, whole');
+  const later = { ...was, f: 9, o: ['lighthouse'], land: { tree1: [3, 4] }, v: [{ ...was.v[0], since: 5 }], l: { ...was.l, at: 7 } };
+  later.c = { ...was.c, clock: { ...was.c.clock, w: [{ ...was.c.clock.w[0], gold: 1 }], hat: 'red' }, tomorrow: { p: { x: 1 }, t: null, w: [], s: {}, z: [1] } };
+  assert.deepEqual(rules.clean(JSON.parse(JSON.stringify(later))), later, 'a newer one goes through this version and comes out the same');
+  assert.ok(!Object.keys(rules.clean(JSON.parse('{"__proto__":{"x":1},"a b":2}'))).some((k) => !'fcv'.includes(k)));
+});
+test('island: the wonders come one after the other, and an open one never closes', () => {
+  const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }], see = (have, open) => rules.wonders(list, have, open).map((w) => `${w.id}${w.open ? '!' : w.stage}`).join(' ');
+  assert.deepEqual([0, 2, 3, 4, 99].map((n) => see(n)), ['a0', 'a1', 'a2', 'a3', 'a3'], 'only the next one is being built');
+  assert.deepEqual([see(4, ['a']), see(7, ['a']), see(10, ['a']), see(0, ['a', 'b'])], ['a! b0', 'a! b1', 'a! b3', 'a! b! c0']);
+  assert.equal(see(500, ['a', 'b', 'c']), 'a! b! c!');
+});
+test('island: every game has a plot of its own, for ever', () => {
+  const box = { window: {} };
+  vm.runInContext(readFileSync(join(root, 'games.js'), 'utf8'), vm.createContext(box));
+  const all = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN];
+  for (const s of box.window.MELLIS_SHELVES) {
+    const mine = all.filter((g) => g.shelf === s.id), taken = mine.map((g) => g.plot), next = Array.from({ length: 99 }, (_, i) => i + 1).find((n) => !taken.includes(n));
+    for (const g of mine) assert.ok(g.plot >= 1 && taken.filter((n) => n === g.plot).length === 1, `${g.id}: plot ${g.plot} of ${s.id} is taken or missing (games.js); the next free one is ${next}`);
+  }
+});
+// Every joined corner of a copy of the lab (dir), checked against docs/WORLD.md
+function cornersIn(dir) {
+  const box = { window: {} };
+  vm.runInContext(readFileSync(join(dir, 'games.js'), 'utf8'), vm.createContext(box));
+  const all = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN], sw = readFileSync(join(dir, 'sw.js'), 'utf8');
+  const tricks = JSON.parse(/const TRICKS = (\[[^\]]+\])/.exec(worldSrc)[1].replace(/'/g, '"'));
+  assert.ok(!sw.includes('world/fixture.js'), 'the test corners are never in PRECACHE');
+  for (const g of all.filter((x) => x.corner)) {
+    const file = `world/corners/${g.id}.js`, got = [], w = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => got.push(d) } } });
+    w.window = w;
+    vm.runInContext(readFileSync(join(dir, file), 'utf8'), w, { filename: file });
+    const d = got[0];
+    assert.ok(got.length === 1 && d.id === g.id, `${file}: adds '${g.id}' once`);
+    assert.ok(sw.includes(`'./${file}'`), `${file}: in PRECACHE`);
+    if (d.mount === 'scene') { // its scene, in a file of its own: it only needs what this one hands over
+      const scene = `world/corners/${g.id}-scene.js`;
+      let fn = null;
+      Object.assign(w.Mellis.world, { def: () => d, mount: (id, f) => { fn = id === g.id && f; } });
+      vm.runInContext(readFileSync(join(dir, scene), 'utf8'), w, { filename: scene });
+      assert.ok(typeof fn === 'function' && sw.includes(`'./${scene}'`), `${scene}: mounts '${g.id}', and is in PRECACHE`);
+    }
+    assert.ok(d.prizes.length >= 12 && d.prizes.length === g.corner, `${file}: ${d.prizes.length} prizes, corner: ${g.corner} in games.js`);
+    assert.equal(new Set(d.prizes.map((p) => p.id)).size, d.prizes.length, `${file}: a repeated prize id`);
+    for (const l of LANGS) assert.ok(str(d.name[l]), `${file}: name in ${l}`);
+    for (const x of d.words ? [...(d.words.next || []), d.words.play] : []) if (x) for (const l of LANGS) assert.ok(str(x[l]), `${file}: its own words in ${l}`);
+    if (g.id === 'crafts') assert.equal(/const IDS = \[([^\]]+)\]/.exec(worldSrc)[1].replace(/[' ]/g, ''), d.prizes.map((p) => p.id).join(), 'the cork board brings the prizes of its corner (BEFORE in shared/world.js)');
+    if (g.id === 'shop') { // 36 things sold, 7 of them golden: the whole stall; with a machine already there, only new ones
+      const old = Object.fromEntries(Array.from({ length: 36 }, (_, i) => [i, i < 7 ? 2 : 1])), all = g.before((k, x) => (k === 'mellis.shop.items' ? old : x), {});
+      assert.deepEqual([Object.keys(all).join(), Object.values(all).join('')], [d.prizes.map((p) => p.id).join(), '332222222222'], 'what she had sold brings the machines of her stall');
+      assert.deepEqual(Object.keys(g.before((k, x) => (k === 'mellis.shop.old' ? { a: 1 } : x), { gum: 1 })), ['scale']);
+    }
+    for (const p of d.prizes) {
+      assert.ok(rules.ID.test(p.id), `${file}: prize id ${p.id}`);
+      for (const l of LANGS) assert.ok(str(p.name[l]), `${file} ${p.id}: name in ${l}`);
+      assert.ok(p.trick == null || typeof p.trick === 'function' || tricks.includes(p.trick), `${file} ${p.id}: trick ${p.trick}`);
+      for (const lv of [0, 1, 2, 3]) {
+        const svg = p.draw(lv).trim(), head = /^<svg[^>]*>/.exec(svg)?.[0] || '';
+        assert.ok(/viewBox="[^"]+"/.test(head) && /<\/svg>$/.test(svg), `${file} ${p.id}: draw(${lv}) is one <svg viewBox>`);
+        assert.ok(!/ (width|height|class|style)=/.test(head), `${file} ${p.id}: only viewBox on its <svg>`);
+        assert.ok(!/ (id|class)=|var\(--|url\(|<(text|image|foreignObject)\b/.test(svg), `${file} ${p.id}: stands alone (no ids, classes, variables, text or pictures)`);
+      }
+    }
+  }
+}
+test('island: every joined game has its corner, as docs/WORLD.md asks', () => cornersIn(root));
+test('island: scripts/new-corner.mjs writes a corner that already keeps every rule', () => {
+  const lab = mkdtempSync(join(tmpdir(), 'lab-')), box = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), box);
+  const g = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN].find((x) => !x.corner);
+  if (!g) return;                                                  // everybody has joined
+  for (const f of ['games.js', 'sw.js', 'world/corners', g.path]) cpSync(join(root, f), join(lab, f), { recursive: true });
+  execFileSync(process.execPath, [join(root, 'scripts/new-corner.mjs'), g.id], { env: { ...process.env, LAB_ROOT: lab } });
+  cornersIn(lab);
+  assert.ok(readFileSync(join(lab, g.path), 'utf8').includes(`world/corners/${g.id}.js"></script>`), 'the page loads it');
+  rmSync(lab, { recursive: true });
+});
+
 // ---------- El circuit de na Chita ----------
 test('cheetah: complete spelling families, sums, mixed gates and fresh practice after misses', () => {
   let weak = [];
-  const M = { pick, shuffle, lang: 'ca', isMuted: () => true, t: v => v[M.lang],
+  const M = { pick, shuffle, lang: 'ca', isMuted: () => true, t: v => v[M.lang], world: { add() {} },
     store: { get: () => weak, set: (_, v) => { weak = v; } } };
   const box = vm.createContext({ window: { Mellis: M } });
-  for (const file of ['data', 'quiz', 'pieces']) vm.runInContext(readFileSync(join(root, 'games/cheetah/cheetah-' + file + '.js'), 'utf8'), box);
+  for (const file of ['data', 'quiz']) vm.runInContext(readFileSync(join(root, 'games/cheetah/cheetah-' + file + '.js'), 'utf8'), box);
+  vm.runInContext(readFileSync(join(root, 'world/corners/cheetah.js'), 'utf8'), box);
   const { CHITA_WORDS: words, CHITA_QUIZ: quiz, CHITA_TRACK: track } = box.window;
   assert.equal(new Set(track.pieces.map(p => p.id)).size, 12);
+  const lap = track.readLap(['whale', 'bridge', 'whale', null, 'orbit', 'unknown'], { whale:1, orbit:3, unknown:1 });
+  assert.equal(lap.length, 12);
+  assert.deepEqual([...lap.slice(0,6)], ['whale', null, null, null, 'orbit', null], 'only won pieces, once, in saved positions');
   for (const piece of track.pieces) {
     assert.ok(piece.shape.length === 2 && piece.shape.every(Number.isFinite));
     assert.ok(track.land[piece.landscape] && piece.feature && piece.gold && piece.draw(1) !== piece.draw(3));
@@ -766,34 +909,31 @@ test('cheetah: complete spelling families, sums, mixed gates and fresh practice 
   }
 });
 
-// ---------- Rellotgeria Tic-Tac: 6 levels, 24 customers, 16 waits, 8 day plans, 24 cuckoos, weak tracker ----------
+// ---------- Rellotgeria Tic-Tac: 6 levels, 24 customers, 16 waits, 8 day plans, 24 tower cuckoos, weak tracker ----------
 // Inject an IN-PLACE shuffle (matching shared/app.js Mellis.shuffle) so mutation bugs are caught immediately!
 const shuffleInPlace = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const clockCtx = vm.createContext({ window: { Mellis: { shuffle: shuffleInPlace, pick, lang: 'ca' } } });
-vm.runInContext(readFileSync(join(root, 'games/clock/cuckoos.js'), 'utf8'), clockCtx, { filename: 'games/clock/cuckoos.js' });
+const clockCorner = [];
+const clockCtx = vm.createContext({ window: { Mellis: { shuffle: shuffleInPlace, pick, lang: 'ca', world: { add: (d) => clockCorner.push(d) } } } });
+vm.runInContext(readFileSync(join(root, 'world/corners/clock.js'), 'utf8'), clockCtx, { filename: 'world/corners/clock.js' });
 vm.runInContext(readFileSync(join(root, 'games/clock/clock-core.js'), 'utf8'), clockCtx, { filename: 'games/clock/clock-core.js' });
-const { CLOCK_CORE: CLK, CLOCK_CUCKOOS: CCK } = clockCtx.window;
+const { CLOCK_CORE: CLK } = clockCtx.window;
 
-test('clock: 24 distinct SVG cuckoos, 24 customers with reasons & actions, 16 duration stories, 8 day plans', () => {
-  assert.equal(CCK.list.length, 24, '24 cuckoos');
-  const cIds = new Set(), svgs = new Set();
-  for (const c of CCK.list) {
-    assert.ok(str(c.id) && !cIds.has(c.id), `unique cuckoo id ${c.id}`);
-    cIds.add(c.id);
-    assert.ok(str(c.trick), `${c.id}: has trick`);
-    for (const l of LANGS) {
-      assert.ok(str(c.name?.[l]) && str(c.call?.[l]), `${c.id}: name & call in ${l}`);
-    }
-    assert.ok(!/[¡¿]/.test(c.call.ca), `${c.id}: no ¡/¿ in Catalan call`);
-    const s0 = c.draw(0), s1 = c.draw(1), s3 = c.draw(3);
-    assert.ok(s0.includes('<svg') && s1.includes('<svg') && s3.includes('gold'), `${c.id}: draws levels 0, 1, 3`);
-    assert.ok(!/<text\b/i.test(s1), `${c.id}: drawn with real SVG paths, not emoji <text>`);
-    const sig = s1.replace(/ck-rb-\d+/g, 'ck-rb');
-    assert.ok(!svgs.has(sig), `${c.id}: distinct drawing`);
-    svgs.add(sig);
+test('clock: 24 distinct tower cuckoos, 24 customers with reasons & actions, 16 duration stories, 8 day plans, old reader removed', () => {
+  const tower = clockCorner[0];
+  assert.ok(tower && tower.prizes.length === 24, '24 tower cuckoos');
+  const svgs = new Set();
+  for (const c of tower.prizes) {
+    const s1 = c.draw(1);
+    assert.ok(!svgs.has(s1), `${c.id}: distinct drawing`);
+    svgs.add(s1);
   }
+  const l0 = tower.landmark({ have: 0, total: 24, gold: 0 });
+  const l6 = tower.landmark({ have: 6, total: 24, gold: 0 });
+  const l12 = tower.landmark({ have: 12, total: 24, gold: 0 });
+  const l24 = tower.landmark({ have: 24, total: 24, gold: 24 });
+  assert.equal(new Set([l0, l6, l12, l24]).size, 4, 'tower landmark grows visually at 0, 6, 12 and 24');
   const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
-  assert.match(rewardsSrc, /clock\(\)\s*\{[\s\S]*?total:\s*24\b/, 'shared/rewards.js clock total is 24');
+  assert.ok(!/\bclock\s*\(\)\s*\{/.test(rewardsSrc), 'old clock() reader removed from shared/rewards.js');
 
   const ACTS = new Set(['launch', 'chomp', 'brush', 'race', 'ring', 'sparkle', 'snooze', 'zap']);
   assert.equal(CLK.CUSTOMERS.length, 24, '24 customers');
@@ -1197,6 +1337,23 @@ test('monsters: a missed word comes back and then rests; a colour is known after
   know = School.learned(know, order, new Set());
   assert.ok(School.knows(know, 'color:green'));
   assert.equal(School.learned({ words: {}, weak: {} }, order, new Set(['color:green'])).words['color:green'] || 0, 0, 'with help it is not learnt yet');
+});
+
+test('monsters: the megaphone says good English, calls the right ones and tells who can', () => {
+  const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['monsters', 'monsters-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const { order, report, match, PARTS, DO } = box.def.english, say = (...a) => order(School, ...a).text;
+  assert.equal(say('color:green', 'top:horns', 'can:fly'), 'Green monsters with horns, fly!');
+  assert.equal(say('color:blue', 'size:big', 'food:cake'), 'Big blue monsters, eat the cake!');
+  assert.equal(say('', 'wear:boots', 'can:catch'), 'Monsters wearing boots, catch the ball!');
+  assert.equal(say('', '', 'can:bike'), 'Monsters, ride a bike!');
+  for (const k of [...PARTS, ...DO]) assert.ok(School.wordOf(k), `${k} is a word of the game`);
+  const all = [{ color: 'green' }, { color: 'green', back: 'wings' }, { color: 'red', can: 'fly' }, { color: 'green', back: 'wings', cant: 'fly' }];
+  assert.deepEqual(same(match(School, all, ['color:green'], 'can:fly').map((m) => [all.indexOf(m.s), m.ok])), [[1, true], [3, false], [0, false]], 'only the green ones; the ones with something to show first');
+  assert.ok(match(School, [{ color: 'red', nolikes: 'cake' }], [], 'food:cake')[0].ok === false);
+  assert.deepEqual([report(School, 'can:fly', 1, 0), report(School, 'can:fly', 3, 1), report(School, 'can:fly', 0, 2), report(School, 'food:cake', 1, 0), report(School, 'food:cake', 2, 1)],
+    ['It can fly!', "Three can fly, but one can't!", "They can't fly!", 'It likes cake!', "Two like cake, but one doesn't!"]);
 });
 
 test('monsters: the old ones still describe themselves, and the school keeps 300 without dropping any', () => {

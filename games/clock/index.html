@@ -30,10 +30,8 @@
   <main id="levels" class="levels">
     <div class="levels-head">
       <div class="tictac big" id="tictac-levels" data-host></div>
-      <div class="levels-tools">
-        <button class="round-btn" id="album-btn" aria-label="album">🐦</button>
-        <button class="round-btn" id="music-levels"></button>
-      </div>
+      <div class="world-shadow" id="world-shadow"></div>
+      <button class="round-btn" id="music-levels"></button>
     </div>
     <p class="levels-ask" id="ask"></p>
     <div class="level-grid">
@@ -75,10 +73,9 @@
       <div class="window" id="window"><span class="sky-body" id="sky-body"></span></div>
       <div class="cuckoo-house" id="house">
         <div class="roof"></div>
-        <div class="door"><div class="bird" id="bird"></div></div>
+        <div class="door"></div>
         <div class="pendulum"></div>
       </div>
-      <div class="call" id="call" hidden></div>
       <div class="customer" id="customer">
         <span class="who" id="who"></span>
         <span class="thing" id="thing"></span>
@@ -163,23 +160,11 @@
       <div class="tictac win-tt" id="win-tt" data-host></div>
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
-      <div class="parade" id="parade"></div>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="other" style="background:#e76f51">🎚️</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--yellow)">🏠</a>
+      <div id="world-gift" class="world-gift"></div>
+      <div class="win-mini-btns">
+        <button class="mini-win-btn" id="again" aria-label="again">🔁</button>
+        <button class="mini-win-btn" id="other" aria-label="levels">🎚️</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Cuckoo album -->
-  <div id="album" class="win" hidden>
-    <div class="win-box album-box">
-      <p class="win-text" id="album-title"></p>
-      <p class="album-count" id="album-count"></p>
-      <div class="album-grid" id="album-grid"></div>
-      <p class="album-name" id="album-name"></p>
-      <button class="big-btn album-ok" id="album-close" style="background:var(--yellow)">👍</button>
     </div>
   </div>
 
@@ -195,7 +180,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
-  <script src="cuckoos.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/clock.js"></script>
   <script src="clock-core.js"></script>
   <script src="clock.js"></script>
 </body>

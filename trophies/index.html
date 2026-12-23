@@ -18,7 +18,8 @@
   <link rel="stylesheet" href="../shared/styles.css">
   <link rel="stylesheet" href="../shared/game.css">
   <style>
-    /* The trophy room: one bookcase, one shelf per game, every reward standing on its plank */
+    /* The trophy room: one bookcase, one shelf per game, every reward standing on its plank. Only the games that have not joined
+       L'illa de les Mellis (world/) are here; the others keep their prizes on the island. */
     .room { max-width: 640px; margin: 0 auto; padding: 0 12px max(24px, env(safe-area-inset-bottom)); }
     .room-head { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; }
     .room-head .mini-twins { width: clamp(64px, 20vw, 96px); }
@@ -67,12 +68,13 @@
     .full { background: #fff6cf; }
     /* Sharing a trophy is for the grown-ups: a quiet link to the families page, where the card is made */
     .room-share { margin: 16px 0 0; text-align: center; }
-    .room-share a {
+    .room-moved { margin: 0 0 12px; text-align: center; }
+    .room-share a, .room-moved a {
       display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
       background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 1rem;
       border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; box-shadow: 0 3px 0 var(--ink);
     }
-    .room-share a:active { transform: translateY(3px); box-shadow: none; }
+    .room-share a:active, .room-moved a:active { transform: translateY(3px); box-shadow: none; }
     /* Dark theme: the same bookcase at night */
     @media (prefers-color-scheme: dark) {
       .case { background-color: #6b4426; }
@@ -95,6 +97,7 @@
       <div class="mini-twins" id="twins" data-host></div>
       <div class="room-say"><p id="say"></p><div class="chips" id="chips"></div></div>
     </section>
+    <p class="room-moved"><a class="room-island" href="../world/index.html">🏝️ <span id="island-link"></span></a></p>
     <div class="case" id="case"></div>
     <p class="room-share" id="room-share" hidden><a href="../families/index.html#trophy-share">👪 <span id="share-link"></span></a></p>
   </main>
@@ -112,6 +115,7 @@
   <script src="../kit/sound.js"></script>
   <script src="../shared/app.js"></script>
   <script src="../games.js"></script>
+  <script src="../shared/world.js"></script>
   <script src="../shared/rewards.js"></script>
   <script>
     (function () {
@@ -124,10 +128,12 @@
         none: L('Encara no hi ha res. Juguem i omplim els prestatges!', 'Todavía no hay nada. ¡Juguemos y llenemos los estantes!', "Nothing here yet. Let's play and fill the shelves!"),
         empty: L('Encara buit. Juga per omplir-lo!', 'Todavía vacío. ¡Juega para llenarlo!', 'Still empty. Play to fill it!'),
         // the share card is made on the families page (the grown-ups' place in the lab), not here
+        // where the prizes of the games that are not on these shelves are now
+        island: L("Ara viuen a l'illa de les Mellis:", 'Ahora viven en la isla de las Mellis:', 'Now living on the Mellis island:'),
         share: L('Per a famílies: compartiu un trofeu', 'Para familias: compartid un trofeo', 'For families: share a trophy'),
       };
       const MAX = 24; // tiles shown per shelf (the count always shows the real number)
-      const games = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
+      const games = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN].filter((g) => !M.world.on(g.id));
 
       function shelfHTML(g, r, n) {
         const shown = r.items.slice(0, r.items.length > MAX ? MAX - 1 : MAX);
@@ -157,6 +163,7 @@
         $('say').textContent = M.t(have ? TEXT.say : TEXT.none);
         $('room-share').hidden = !have;
         $('share-link').textContent = M.t(TEXT.share);
+        $('island-link').textContent = `${M.t(TEXT.island)} ${[...window.MELLIS_GAMES, ...window.MELLIS_LEARN].filter((g) => M.world.on(g.id)).map((g) => g.icon).join(' ')}`;
         $('chips').innerHTML = `<span class="chip">🏅 ${have}</span><span class="chip gold">🥇 ${gold}</span><span class="chip">🏆 ${full}</span>`;
         // shelves with something on them first, in the hub's order
         rows.sort((a, b) => (b.r.items.length > 0) - (a.r.items.length > 0));

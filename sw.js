@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.63.0';
+const CACHE = 'laboratorio-mellis-1.64.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -33,13 +33,16 @@ const PRECACHE = [
   './games/cards/wonders-data.js',
   './games/cheetah/cheetah-art.js',
   './games/cheetah/cheetah-data.js',
-  './games/cheetah/cheetah-pieces.js',
   './games/cheetah/cheetah-quiz.js',
   './games/cheetah/cheetah-scene.js',
   './games/cheetah/cheetah.css',
   './games/cheetah/cheetah.js',
   './games/cheetah/index.html',
   './games/crafts/crafts-art.js',
+  './world/corners/shop.js',
+  './world/corners/shop-scene.js',
+  './world/corners/crafts.js',
+  './world/corners/crafts-scene.js',
   './games/crafts/crafts-core.js',
   './games/crafts/crafts-dimoni.js',
   './games/crafts/crafts-live.js',
@@ -48,7 +51,6 @@ const PRECACHE = [
   './games/crafts/crafts.js',
   './games/crafts/index.html',
   './games/clock/clock.css',
-  './games/clock/cuckoos.js',
   './games/clock/clock-core.js',
   './games/clock/clock.js',
   './games/clock/index.html',
@@ -125,6 +127,32 @@ const PRECACHE = [
   './games/potions/potions.js',
   './games/reading/index.html',
   './shared/rewards.js',
+  './shared/world.js',
+  './world/corners/cheetah.js',
+  './world/corners/cheetah-scene.js',
+  './world/index.html',
+  './world/world.css',
+  './world/world-art.js',
+  './world/land-double.js',
+  './world/land/land.css',
+  './world/land/regions.js',
+  './world/land/pieces.js',
+  './world/land/folk.js',
+  './world/land/shape.js',
+  './world/land/life.js',
+  './world/land/year.js',
+  './world/land/painter.js',
+  './world/land/crowd.js',
+  './world/land/map.js',
+  './world/wonders.js',
+  './world/arrival.js',
+  './world/life.js',
+  './world/light.js',
+  './world/world.js',
+  './world/corners/clock.js',
+  './world/corners/clock-scene.js',
+  './world/corners/monsters.js',
+  './world/corners/monsters-scene.js',
   './trophies/index.html',
   './games/shop/index.html',
   './games/shop/shop.css',
@@ -201,6 +229,9 @@ self.addEventListener('install', (e) => {
   // cache: 'reload' skips the browser's HTTP cache, so the new version gets fresh files
   const reqs = PRECACHE.map((u) => new Request(u, { cache: 'reload' }));
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(reqs)).then(() => self.skipWaiting()));
+  // Chrome sometimes forgets that the new version asked to go first, when the old one was just answering a page: both caches stay
+  // and the old version goes on. Asking again once it is installed wakes it up.
+  [1, 3, 8, 20].forEach((s) => setTimeout(() => { if (self.registration.waiting) self.skipWaiting(); }, s * 1000));
 });
 
 self.addEventListener('activate', (e) => {

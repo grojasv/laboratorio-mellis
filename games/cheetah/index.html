@@ -32,11 +32,12 @@
       <div class="chita-host" id="home-chita" data-host></div>
       <p class="say kit-bubble" data-tail="left" id="home-say"></p>
       <div class="tools">
-        <button class="round-btn" id="wardrobe-btn" aria-label="wardrobe">👗<span class="count" id="star-count"></span></button>
+        <button class="round-btn" id="wardrobe-btn" aria-label="wardrobe">👗<span class="count" id="piece-count"></span></button>
         <button class="round-btn" id="music"></button>
       </div>
     </div>
     <div class="route" id="route" aria-hidden="true"></div>
+    <div id="play-for"></div>
     <div class="modes" id="modes"></div>
   </main>
 
@@ -65,19 +66,14 @@
       <div class="chita-host big" id="win-chita" data-host></div>
       <p class="win-time" id="win-time"></p>
       <p class="win-record" id="win-record" hidden></p>
-      <p class="win-unlock" id="win-unlock" hidden></p>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="to-home" style="background:var(--orange)">🏁</button>
-        <button class="big-btn" id="to-wardrobe" style="background:var(--purple)">👗</button>
-      </div>
+      <div class="win-buttons"><div id="gift"></div><button id="again">🔁</button></div>
     </div>
   </div>
 
   <!-- Wardrobe -->
   <div id="wardrobe" class="win" hidden>
     <div class="win-box wardrobe-box">
-      <p class="ward-title"><span id="ward-title"></span> <b id="ward-stars"></b></p>
+      <p class="ward-title"><span id="ward-title"></span> <b id="ward-pieces"></b></p>
       <div class="chita-host" id="ward-chita" data-host></div>
       <div id="ward-items"></div>
       <button class="big-btn stick-bottom" id="ward-close" style="background:var(--yellow)">👍</button>
@@ -99,7 +95,8 @@
   <script src="cheetah-art.js"></script>
   <script src="cheetah-data.js"></script>
   <script src="cheetah-quiz.js"></script>
-  <script src="cheetah-pieces.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/cheetah.js"></script>
   <script src="cheetah-scene.js"></script>
   <script src="cheetah.js"></script>
 </body>

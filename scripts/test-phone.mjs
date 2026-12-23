@@ -157,7 +157,7 @@ for (const phone of PHONES) {
   test('touch: every game and lesson opens and fits, a card and home again, trophies, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
     await insets(cdp, phone.insets);
     await hub(page);
-    await fits(page, [...TOP, '#mascots', '#greeting', '.trophy-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
+    await fits(page, [...TOP, '#mascots', '#greeting', '.world-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
     await clearOfInsets(page, phone.insets, 'hub');
     await page.locator('#controls .langs [data-lang=es]').tap();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'a tap on a flag');
@@ -184,7 +184,7 @@ for (const phone of PHONES) {
     }
     await page.goto(URL_);
     await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-    for (const [door, page2, ready] of [['#trophy-door', 'trophies/index.html', 'a.home'], ['.families-link', 'families/index.html', '#install-btn']]) {
+    for (const [door, page2, ready] of [['#world-door', 'world/index.html', '#all'], ['.families-link', 'families/index.html', '#install-btn']]) {
       await page.locator(door).scrollIntoViewIfNeeded();
       await page.locator(door).tap();
       await page.waitForURL(`**/${page2}`);
@@ -261,7 +261,7 @@ for (const phone of PHONES) {
   test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
-    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.trophy-door']], ['games/potions/index.html', ['.level']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
+    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['.level']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
       if (path) await page.goto(URL_ + path); else await hub(page);
       await page.locator(sels[0]).first().waitFor();
       await fits(page, [...TOP, ...sels], `sideways: ${path || 'hub'}`);

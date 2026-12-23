@@ -289,6 +289,10 @@
     $('go').textContent = `✂️ ${M.t(TEXT.go)}`;
     $('intro-light').hidden = !craft.light;             // the night she uses it, with no need to go through the steps again
     $('intro-light').setAttribute('aria-label', M.t(TEXT.light));
+    const prize = $('play-for');                         // the prize she plays for, when the screen has room for it
+    prize.hidden = false;
+    M.world.shadow(prize, 'crafts');
+    prize.hidden = document.documentElement.scrollHeight > window.innerHeight + 1;
   }
 
   function openStep(i, speak = true, keepCheer = false) {
@@ -397,6 +401,8 @@
   }
   function renderBoard() {
     const pins = loadBoard();
+    $('board-gift').hidden = !M.world.parcels('crafts').length;    // she left before opening it: it waits here too
+    $('board-gift').href = M.world.url('crafts');
     $('board-title').textContent = `📌 ${M.t(TEXT.board)}`;
     $('pins').innerHTML = pins.length ? pins.map((p, i) => {
       const c = CRAFTS.find((x) => x.id === p.craft) || CRAFTS[0];
@@ -483,6 +489,7 @@
   $('nophoto-btn').addEventListener('click', () => { M.sounds.pop(); pinAndShow([]); });
   function pinAndShow(photos) {
     if (!pin(photos)) { askRoom(photos); return; }
+    reward(lastPin, 1);
     const photo = photos[0] || (waiting || [])[0] || null;    // with no room for her photo, the drawing is pinned, but the one that comes alive is hers
     waiting = null;
     $('full').hidden = true;
@@ -562,6 +569,18 @@
 
   // ---------- ✨ Cobra vida! ----------
   // lv, kept with her craft: 1 made · 2 tried · 3 changed and tried again
+  // Its prize on the island (docs/WORLD.md): made brings one, tried gives it its trick, changed and tried again makes it golden.
+  // One craft, one prize: the pin remembers which, so another day goes on with the same one.
+  function reward(id, lv) {
+    const W = M.world, p = pinOf(id);
+    if (!p) return;
+    if (!p.prize) { const got = W.win('crafts', lv); if (got) board.update(id, { prize: got.prize }); return; }
+    if ((W.levels('crafts')[p.prize] || 0) >= lv) return;
+    const mine = (W.state().c.crafts || {}).t;                    // the one she chose to play for waits for the next craft
+    W.choose('crafts', p.prize);
+    W.win('crafts', lv);
+    if (mine && mine !== p.prize) W.choose('crafts', mine);
+  }
   const pinOf = (id) => loadBoard().find((p) => p.id === id);
   let aliveId = null, line = null, stage = 0, token = 0;       // stage: 0 play · 1 tried, the button to change one thing · 2 changed
   function openAlive(id, photo) {
@@ -583,7 +602,12 @@
     });
     live.ready.catch((e) => { console.warn(e); if (me === token) toBoard(); });   // a photo that no longer opens
   }
-  function reach(lv) { const p = pinOf(aliveId); if (p && (p.lv || 1) < lv) board.update(aliveId, { lv }); }
+  function reach(lv) {
+    const p = pinOf(aliveId), best = Math.max(lv, (p && p.lv) || 1);
+    if (!p) return;
+    if (best !== p.lv) board.update(aliveId, { lv: best });
+    reward(aliveId, best);                                        // also a craft from before the island: it brings its prize now
+  }
   function renderAlive() {
     const lv = Math.max((pinOf(aliveId) || {}).lv || 1, stage + 1);
     $('alive-title').textContent = `${craft.emoji} ${M.t(craft.name)}`;
@@ -591,8 +615,13 @@
     $('alive-say').textContent = line ? M.t(line) : '';
     $('alive-steps').hidden = stage > 0;
     $('alive-steps').innerHTML = [['✂️', W('Feta', 'Hecha', 'Made')], ['▶️', W('Provada', 'Probada', 'Tried')], ['🔁', W('Canviada', 'Cambiada', 'Changed')]].map(([e, t], i) => `<span class="${lv > i ? 'on' : ''}">${e} ${M.t(t)}</span>`).join('');
+    const gift = stage === 2 && M.world.parcels('crafts').length > 0;    // done: the parcel is the big button, the board a small one
     $('alive-next').hidden = stage === 0;
-    $('alive-next').textContent = stage === 2 ? `📌 ${M.t(TEXT.toBoard)}` : `🔁 ${M.t(TEXT.change)}`;
+    $('alive-next').classList.toggle('mini', gift);
+    $('alive-next').setAttribute('aria-label', M.t(stage === 2 ? TEXT.toBoard : TEXT.change));
+    $('alive-next').textContent = stage !== 2 ? `🔁 ${M.t(TEXT.change)}` : gift ? '📌' : `📌 ${M.t(TEXT.toBoard)}`;
+    $('alive-gift').hidden = !gift;
+    if (gift) M.world.gift($('alive-gift'), 'crafts');
   }
   const W = (ca, es, en) => ({ ca, es, en });                  // short words to read, never said
   $('alive-back').addEventListener('click', () => { M.sounds.pop(); toBoard(); });

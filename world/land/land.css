@@ -1,0 +1,40 @@
+/* The land she travels: it fills its box, and over it a few signs. All of it hangs from .isle, the box the island gives. */
+.isle { overflow: hidden; background: #4fc3e0; -webkit-user-select: none; user-select: none; touch-action: none; }
+.i-stage, .i-hud, .i-veil { position: absolute; inset: 0; overflow: hidden; }
+.i-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.i-hud, .i-veil { pointer-events: none; }
+.i-hud button { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility .25s; will-change: transform; font: inherit; color: #3a3a5c; border: 0; background: none; padding: 0; white-space: nowrap; font-weight: 700; line-height: 1; }
+.i-hud .on { opacity: 1; visibility: visible; }   /* a finger always touches the land, which looks for the sign under it (map.js, tap): Chrome would jump to the nearest button */
+.i-hud button:focus-visible { outline: 4px solid #ff5f8f; outline-offset: 2px; border-radius: 14px; }
+.i-hud i { font-style: normal; }
+.i-hud b { display: inline-block; background: #ffe9bf; border: 3px solid #3a3a5c; border-radius: 13px; padding: 5px 9px 6px; box-shadow: 0 3px 0 #3a3a5c; font-size: .84rem; }
+.i-hud .i-sign { display: flex; align-items: center; min-height: 44px; }
+.i-sign i { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 -9px 0 0; z-index: 1; font-size: 1rem; background: #fff; border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; }
+.i-sign i + b { padding-left: 14px; }
+.i-hud .small b { background: #fff; font-size: .76rem; padding: 4px 8px 5px; border-width: 2.5px; border-radius: 11px; }
+.i-hud .i-plate { display: grid; justify-items: center; }
+.i-plate b { font-size: .95rem; }
+.i-plate span:not(.i-hand) { width: 82px; height: 12px; margin-top: -2px; border: 3px solid #3a3a5c; border-radius: 9px; background: #fff; overflow: hidden; }
+.i-plate u { display: block; height: 100%; background: #ffc21a; }
+/* the parcel that waits: big, bouncing, with a ray of light, over every other sign */
+.i-hud .i-parcel { width: 96px; height: 96px; z-index: 5; transform-origin: 50% 100%; transition: opacity .25s, visibility .25s; }
+.i-box { position: absolute; inset: 0; animation: i-gift 1.5s ease-in-out infinite; transform-origin: 50% 100%; font-size: 4.4rem; }
+.i-box svg { width: 100%; height: 100%; display: block; }
+.i-ray { position: absolute; left: 50%; bottom: 0; width: 150px; height: 250px; margin-left: -75px; background: linear-gradient(to top, rgba(255, 236, 130, .85), rgba(255, 236, 130, 0)); clip-path: polygon(32% 100%, 68% 100%, 100% 0, 0 0); animation: i-ray 2.2s ease-in-out infinite; }
+.air .i-ray, .air .i-hand, .edge .i-ray, .more .i-ray { display: none; } .air .i-box { animation: none; } .edge .i-box { inset: 14px; background: #fff; border: 4px solid #ff5f8f; border-radius: 50%; padding: 6px; }
+.i-parcel .i-hand { position: absolute; left: 58%; top: 74%; z-index: 3; font-size: 2.3rem; filter: drop-shadow(0 3px 0 rgba(58, 58, 92, .5)); animation: i-hand 1.1s ease-in-out infinite; }
+@keyframes i-hand { 50% { transform: translateY(9px); } }
+.i-say b { background: #fff; font-size: 1.1rem; padding: 10px 14px; border-radius: 18px; }
+.i-say i { margin-right: -6px; font-size: 1.4rem; position: relative; z-index: 1; }
+.i-hud .i-hi { min-width: 44px; min-height: 44px; }
+.i-hi b { background: #fff; font-size: 1.15rem; padding: 6px 7px; border-radius: 16px 16px 16px 5px; animation: i-hi 1.8s ease-in-out infinite; transform-origin: 20% 100%; }
+@keyframes i-hi { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: rotate(-12deg); } 70%, 90% { transform: rotate(10deg); } }
+.i-found i { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: #fff; border: 4px solid #ff5f8f; border-radius: 50% 50% 50% 8px; box-shadow: 0 4px 0 rgba(58, 58, 92, .5); animation: i-call 1.6s ease-in-out infinite; }
+@keyframes i-call { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-12px) rotate(-9deg); } 88% { transform: scale(1.07, .93); } }
+/* it starts behind the clouds */
+.i-veil { background: #d9f5ff; transition: opacity 1.1s .1s; }
+.i-veil i { position: absolute; width: 130vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(closest-side, #fff 60%, rgba(255, 255, 255, 0)); transition: transform 1.6s cubic-bezier(.5, 0, .4, 1); }
+.i-veil i:nth-child(1) { left: -60vmax; top: -10vmax; } .i-veil i:nth-child(2) { right: -60vmax; top: 5vmax; } .i-veil i:nth-child(3) { left: -50vmax; bottom: -15vmax; } .i-veil i:nth-child(4) { right: -50vmax; bottom: -10vmax; }
+.ready > .i-veil { opacity: 0; } .ready > .i-veil i:nth-child(odd) { transform: translateX(-90vmax); } .ready > .i-veil i:nth-child(even) { transform: translateX(90vmax); }
+@media (prefers-reduced-motion: reduce) { .i-veil, .i-veil i, .i-hud button, .i-hud i, .i-hud b, .i-box, .i-ray, .i-hand { transition: none !important; animation: none !important; } }
+@media (max-height: 480px) { .i-sign b { font-size: .74rem; padding: 4px 8px 5px; } .i-sign i { width: 26px; height: 26px; font-size: .85rem; } .i-hud .i-sign { min-height: 40px; } .i-found i { width: 42px; height: 42px; font-size: 1.4rem; } }

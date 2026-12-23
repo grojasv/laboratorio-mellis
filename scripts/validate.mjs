@@ -59,13 +59,15 @@ const listed = new Set(precache);
 if (listed.size !== precache.length) err('sw.js PRECACHE: a file is listed twice');
 for (const f of precache) if (f && !has(f)) err(`sw.js PRECACHE: ${f} does not exist`);
 const pages = execSync('git ls-files "*.html"', { cwd: root }).toString().trim().split('\n').filter(Boolean);
+// a page for whoever builds the corners: nothing links to it, no phone needs it offline
+const BUILDERS = new Set(['world/workshop.html', 'world/workshop.js']);
 for (const page of pages) {
-  if (!listed.has(page)) err(`${page} is not in sw.js PRECACHE`);
+  if (!listed.has(page) && !BUILDERS.has(page)) err(`${page} is not in sw.js PRECACHE`);
   for (const m of read(page).matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"#?]+)/g)) {
     if (/^(?:https?:|data:|mailto:)/.test(m[1])) continue;
     const f = posix.normalize(posix.join(posix.dirname(page), m[1]));
     if (!has(f)) err(`${page} loads ${f}, which does not exist`);
-    else if (!listed.has(f) && f !== 'icons/og.png') err(`${page} loads ${f}, which is not in sw.js PRECACHE`);
+    else if (!listed.has(f) && f !== 'icons/og.png' && !BUILDERS.has(f)) err(`${page} loads ${f}, which is not in sw.js PRECACHE`);
   }
 }
 for (const [, f] of read('shared/styles.css').matchAll(/url\((fonts\/[^)]+)\)/g)) if (!has(`shared/${f}`) || !listed.has(`shared/${f}`)) err(`shared/styles.css: shared/${f} is missing or not in sw.js PRECACHE`);

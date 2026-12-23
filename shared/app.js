@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.63.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.64.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -1011,6 +1011,7 @@
 
   // ---------- Squishy buttons: a short buzz on every press (Android; iPhones have no vibration) ----------
   function buzz(pattern) {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // before the first tap on a page Chrome refuses, with an error
     if (calm || muted || !navigator.vibrate) return;
     try { navigator.vibrate(pattern); } catch (e) { /* not allowed: ignore */ }
   }
@@ -1148,7 +1149,7 @@
       try { R.ids.forEach((id) => { const r = R.read(id); if (r) prizes += r.items.length; }); } finally { store.get = get; }
     }
     const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
-    if (R) out.push(t({ ca: `Premis a la sala de trofeus: ${prizes}`, es: `Premios en la sala de trofeos: ${prizes}`, en: `Prizes in the trophy room: ${prizes}` }));
+    if (R) out.push(t({ ca: `Premis guanyats: ${prizes}`, es: `Premios ganados: ${prizes}`, en: `Prizes won: ${prizes}` }));
     const radio = shows && shows.length;
     if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de la Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
     return out;

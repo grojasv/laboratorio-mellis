@@ -55,6 +55,7 @@
       <div class="tiso-host" data-host></div>
       <p class="tiso-say"></p>
     </div>
+    <div class="play-for" id="play-for"></div>
     <button class="go-btn stick-bottom" id="go"></button>
   </main>
 
@@ -129,6 +130,7 @@
     <div class="alive-row">
       <div class="alive-steps" id="alive-steps"></div>
       <button class="go-btn" id="alive-next" hidden></button>
+      <div id="alive-gift" hidden></div>
     </div>
   </main>
   <!-- One thing to change in the real one -->
@@ -148,7 +150,7 @@
     <div class="win-box cork">
       <p class="board-title" id="board-title"></p>
       <div class="pins" id="pins"></div>
-      <div class="board-foot"><button class="big-btn" id="board-close" style="background:var(--yellow)">👍</button></div>
+      <div class="board-foot"><a class="big-btn board-gift" id="board-gift" aria-label="parcel" hidden>🎁</a><button class="big-btn" id="board-close" style="background:var(--yellow)">👍</button></div>
     </div>
   </div>
   <div id="zoom" class="win" hidden>
@@ -194,6 +196,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/crafts.js"></script>
   <script src="crafts-core.js"></script>
   <script src="crafts-art.js"></script>
   <script src="crafts-winter.js"></script>

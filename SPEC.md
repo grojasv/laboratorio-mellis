@@ -8,7 +8,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 1. **Learning games for two 7-year-old twin girls**, played on a phone or tablet: numbers, words and stories, English and
    the world around them, on shelves by school subject. Most of the value is here.
 2. **Guessing never pays** (the Mellis rule): every game teaches, and a wrong tap costs something.
-3. **Families can follow along**: a guide that explains each game, and a trophy room that shows what she has collected.
+3. **Families can follow along**: a guide that explains each game, an island where her prizes live, and a trophy room for the games that have not joined it yet.
 
 ## Decisions
 
@@ -16,7 +16,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 |---|---|
 | Audience | Two girls of 7, and their family. Public on GitHub Pages; no accounts; everything stays on the device. |
 | Repo | `grojasv/laboratorio-mellis` → `https://mellis.rvlabs.app/`. Pages from `main`, no build step, relative paths only. |
-| Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `families/` and `trophies/`. Shared code in `shared/`. |
+| Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `world/` (the rewards), `families/` and `trophies/`. Shared code in `shared/`. |
 | Languages | CA / ES / EN everywhere (`Mellis.t({ ca, es, en })`). The first open follows the phone (kit 1.5, the RV Labs rule): the first of CA, ES and EN in the phone's languages, else **English** (accepted by the owner on 2026-12-07; before 1.46.2 it was Catalan). Catalan stays the source language of the content (`<html lang="ca">` before the script runs). Catalan forms are feminine where they refer to the girls. *Differs from the skeleton, where ES is the source.* |
 | Mascots | Two twin scientists in lab coats and goggles (pink and purple), with no names of their own, so the `<title>` is the app's name alone. Drawn in `shared/app.js` (`Mellis.mascotsSVG(mood)`); each game also has its own host character. *The skeleton keeps the mascot in `mascot.js`; here it stays in the core.* |
 | The Mellis rule | 3 hearts per round; a wrong answer breaks one, says "oh oh" and pauses 2 s, with no hint; the 2nd miss on the same question shows the answer; hearts left = stars, ⭐⭐⭐ = a golden reward; 0 hearts = the round restarts with new questions. Shared as `Mellis.round()`. Exceptions: Memory-style games, social-emotional stories, creative and family activities, and games the family judges (Què tenc al cap?: 3 hearts per timed turn, a pass costs one, stars from the family's total) (see `CLAUDE.md`). |
@@ -30,7 +30,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 ## Screens
 - **Hub** (`index.html`): the intro (the twins drop into the lab, about 2 s, once per app open), the twins with a speech
   bubble (tap for jokes and facts; tap the twins for faces, five quick taps tell a secret, many taps start a party; the Konami code or a long press on the version rains twins), the 🎁 news banner when there is news,
-  the trophy-room door, the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
+  the door to L'illa de les Mellis (🎁 when a parcel waits), the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
   per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
   A tapped card grows to fill the screen, then its game opens.
 - **Games** (`games/<id>/index.html`): Numbers: El bosc de la Nou, El calendari d'en Full, Laboratori de pocions,
@@ -41,7 +41,10 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
 - **Per a famílies** (`families/`): what the lab is, install it as an app, the phone's voice to use (`Kit.speech.section`), a backup of everything saved on this device (save a
   copy to a file, restore it here or on another phone), share a trophy as an image card (the twins, the trophy, its game; a name only if one is typed for it, never saved), every game with its guide text, tips, share the lab's link.
-- **Sala de trofeus** (`trophies/`): every game's collection on shelves, read by `shared/rewards.js`. A quiet link sends the grown-ups to the families page to share a trophy as an image card (`Kit.share`).
+- **L'illa de les Mellis** (`world/`): the one rewards world. One land she travels with a finger, with five regions (the hub's shelves) and one corner per game; a finished round
+  brings a prize to the door of its corner by balloon, and one tap opens it (⭐ it arrives, ⭐⭐ its trick, ⭐⭐⭐ golden, and a golden one can visit other corners). Games join one by one
+  (`corner` in `games.js`); each has its plot from the start, and the ones that have not joined still sleep there. Rules, the land, contract and test addresses: `docs/WORLD.md`.
+- **Sala de trofeus** (`trophies/`): the collections of the games that have not joined the island yet, on shelves, read by `shared/rewards.js`. A quiet link sends the grown-ups to the families page to share a trophy as an image card (`Kit.share`).
 - **What's new**: a pop-up on the hub with the kid news, read aloud.
 
 ## Data
@@ -53,6 +56,8 @@ window.MELLIS_GAMES = [{                    // the games (MELLIS_LEARN: the Apre
   id: 'potions', shelf: 'maths', path: 'games/potions/index.html', icon: '🧪', color: '#2ec4b6',
   name: { ca, es, en }, tagline: { ca, es, en },
   guide: { ca, es, en },                    // one or two sentences for families: what she does + what it practises
+  plot: 2,                                  // its place on the island: a number of its shelf's region, never changed
+  corner: 12,                               // only when it has joined L'illa de les Mellis: how many prizes world/corners/<id>.js has
 }];
 window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the hub's order
 ```
@@ -104,19 +109,21 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.reading.books` | Contes en veu alta, by story id: `{ path, q, sheet, fixed }`. `path` = the node ids of her last reading (missing in books from before it was saved: the game asks her what happened), `q` = the index of the question asked last, `sheet` = the repair sheet given last (`A`, `B`, and in Catalan `A2`, `B2`: the same strips with other missing words), `fixed` = the restored book, `{ path, sheet, stars }` (its stars never go down). `mellis.reading.done` and `.gold` stay as they were |
 | `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
 | `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |
-| `mellis.crafts.board` | Taller Mellis: what is pinned, newest first, `{ id, craft, date, photo, cut, lv }` (`photo` = a small JPEG, or `null` for the drawing; `cut` = where the photo lies under the window, `[x, y, size, quarter turns]`, missing until she cuts it out; `lv` = 1 made, 2 tried, 3 changed and tried again). No limit and never trimmed: a photo that does not fit waits for her choice, and about 60 KB always stay free for the other games |
+| `mellis.world` | L'illa de les Mellis, every joined game in one key: the format's number (`f`), prizes and levels, the prize she chose, parcels still closed, each corner's own things, who visits whom, the last prize opened, what came over from the clock's old album, the cork board and the market's basket (`docs/WORLD.md`) |
+| `mellis.crafts.board` | Taller Mellis: what is pinned, newest first, `{ id, craft, date, photo, cut, lv, prize }` (`photo` = a small JPEG, or `null` for the drawing; `cut` = where the photo lies under the window, `[x, y, size, quarter turns]`, missing until she cuts it out; `lv` = 1 made, 2 tried, 3 changed and tried again; `prize` = the prize of the island this craft brought, so another day goes on with the same one). No limit and never trimmed: a photo that does not fit waits for her choice, and about 60 KB always stay free for the other games |
 | `mellis.cheetah.weak` | Up to ten missed maths or language-specific spelling skills, oldest first, with the last missed example. Up to two come back with new examples in a later race. |
-| `mellis.shop.weak` | Up to 24 missed market calculations, oldest first. Up to two return in a later round of their level until solved on the first try. `mellis.shop.items` keeps the basket by emoji (1 bought, 2 golden). |
+| `mellis.shop.weak` | Up to 24 missed market calculations, oldest first. Up to two return in a later round of their level until solved on the first try. `mellis.shop.items` keeps the basket by emoji (1 bought, 2 golden): it is the 🧺 of her stall on the island (its price, Guardiola's money and the photos of the customers are in `mellis.world`). `mellis.shop.old`: the basket as it was before the first round won with the stall on the island, so what she had then can still come over (`before` in `games.js`). |
 | `mellis.clock.weak` | Rellotgeria Tic-Tac weak quarts, minutes and durations (`{ m15: 0, d45: 1, … }`): added on a miss, comes back in later rounds until answered right cleanly twice |
 | `mellis.memory.pantry`, `mellis.memory.opts` | El bosc de la Nou: the jars, `{ 'classic-0': 1, … }` (2 = golden; the same 8 shelves of 5 as the old Memory); `{ size: 6, 8 or 10 pairs, players: 1 or 2 }` |
 | `mellis.memory.best`, `mellis.memory.grow` | the best stars by deck or place (`blanket`, `path`, `sounds`); how hard its next round is, `{ blanket: 0–2, path: 0–1, sounds: 0–2 }`, up after ⭐⭐⭐ and down after ⭐ |
 | `mellis.calendar.torn` | La roda de l'any: ISO date (`YYYY-MM-DD`) of the last daily tear-off completed, so yesterday's page tears off once per day |
 | `mellis.calendar.weak` | La roda de l'any weak calendar skills (`{ 'jump-weeks': 0, 'order-feasts': 1, … }`): added on a miss, returns in later rounds until answered right cleanly twice |
-| `mellis.monsters.album`, `mellis.monsters.waiting` | her monsters, newest first, `{ id, s, g: 1 golden }` with `s` = color, eyes, arms, size, pattern, pcolor, top, mouth, back, feel, wear (a list), can, cant, likes, nolikes (monsters from before the school have neither an `id` nor the last six); up to 300, never cut: the ones that do not fit wait in `waiting` until she says goodbye to another |
+| `mellis.monsters.album`, `mellis.monsters.waiting` | her monsters, newest first, `{ id, s, g: 1 golden }` with `s` = color, eyes, arms, size, pattern, pcolor, top, mouth, back, feel, wear (a list), can, cant, likes, nolikes (monsters from before the school have neither an `id` nor the last six); up to 300, never cut: the ones that do not fit wait in `waiting` until she says goodbye to another. The school's corner on the island (`world/corners/monsters.js`) only reads them |
 | `mellis.monsters.words`, `mellis.monsters.weak`, `mellis.monsters.best` | by word (`color:green`, `can:hop`…): times built right by herself (3 = known, a colour then loses its colour), and how many more times a missed or translated word comes back; the best stars by level |
+| `mellis.cheetah` | Best times by game mode, the outfit Chita wears and the garment ids kept from earlier versions. New clothes unlock from the island prize count. The island saves the circuit in `mellis.world.c.cheetah.s.track`, twelve clockwise sockets holding a prize id or `null`. |
 | `mellis.puppets.plays` | Teatre de titelles: finished folk-tale play posters keyed by `playId::profileId` (reading legacy `playId` too): `{ 'turnip::1700000001': { playId, profileId, stars, played, starName, hasRec, castMap }, … }`. Recorded audio & marionette motion tracks stay on the device in IndexedDB `mellis-puppets-recordings`, never leaving the phone |
 | `mellis.puppets.shows`, `mellis.puppets.demoSeen` | Teatre de titelles: metadata for her last 6 *El meu espectacle* Free Stage recordings (motion + optional audio in IndexedDB `mellis-puppets-recordings`), and whether the first-visit finger demo has played |
-| `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
+| `mellis.<game>.*`, `mellis.puppets` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |
 | `laboratorio-mellis.intro` (sessionStorage) | the intro has played in this app open |

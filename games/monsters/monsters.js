@@ -142,6 +142,7 @@
         `<span class="lv-txt"><span class="level-name">${M.t(c.name)}</span><span class="level-sub" lang="en">${c.sub}</span></span>` +
         `<b class="lv-n">${n}</b>${best[n] ? `<span class="lv-stars" aria-label="${best[n]} / 3">${'⭐'.repeat(best[n])}</span>` : ''}</button>`;
     }).join('');
+    M.world.shadow($('for-prize'), 'monsters');
     const all = album();
     $('school-art').innerHTML = A.school(all.slice(0, 4).map((m) => m.s), { night: halloween() });
     $('count').hidden = !all.length;
@@ -574,6 +575,7 @@
       M.store.set(KEY.waiting, door);
     }
     M.store.set(KEY.best, { ...best, [level]: Math.max(best[level] || 0, stars) });
+    M.world.win('monsters', stars);                          // the parcel is hers from now on, whatever she does next
     $('win').dataset.stage = 'pose';
     $('win').dataset.stars = stars;
     $('win-text').textContent = M.t(DR.cheese);
@@ -598,6 +600,7 @@
     $('parade').querySelectorAll('.mate:not(.star-pupil)').forEach((b) => { b.innerHTML = caught(+b.dataset.i); });
     $('win-text').textContent = M.t(TEXT.win);
     $('win-stars').innerHTML = M.starsHTML(stars);
+    M.world.gift($('gift'), 'monsters');
     $('win-note').hidden = !full();
     setTimeout(() => {
       if ($('win').hidden) return;
@@ -690,21 +693,9 @@
     M.sounds.pop();
     start(lvl);
   });
-  function toLevels() {
-    showing++;
-    order = null;
-    endCall();
-    M.hush();
-    hush();
-    $('play').classList.remove('live');
-    $('play').hidden = true;
-    $('win').hidden = true;
-    $('levels').hidden = false;
-    document.body.classList.remove('lab');
-    renderLevels();
-  }
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
-  $('other').addEventListener('click', () => { M.sounds.pop(); toLevels(); });
+
+  if (location.hash === '#album') openAlbum();               // the school's door on the island
 
   // Test hooks: __order() reads the game; __solve() builds the order as asked, for a quick look at what comes next.
   window.__order = () => ({ order, built, level, made: made.length, busy, know, door: door.length, tab });

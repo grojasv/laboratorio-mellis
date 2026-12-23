@@ -34,10 +34,11 @@
     // Share a trophy: a card made on this device (kit/share.js), only with what is chosen here
     trophyTitle: L('Compartiu un trofeu', 'Compartid un trofeo', 'Share a trophy'),
     trophyLead: L(
-      "Feis una imatge d'un trofeu de la sala de trofeus, amb les Mellis de festa, per enviar-la a qui vulgueu. Només hi surt el que triau aquí: cap nom si no l'escriviu vosaltres, i mai cap foto. No s'envia res fins que la compartiu.",
-      'Haced una imagen de un trofeo de la sala de trofeos, con las Mellis de celebración, para enviarla a quien queráis. Solo sale lo que elijáis aquí: ningún nombre si no lo escribís vosotros, y nunca una foto. No se envía nada hasta que la compartáis.',
-      'Make a picture of a trophy from the trophy room, with the Mellis celebrating, to send to whoever you like. Only what you choose here goes on it: no name unless you type one, and never a photo. Nothing is sent until you share it.'),
-    trophyPick: L('Quin trofeu?', '¿Qué trofeo?', 'Which trophy?'),
+      "Feis una imatge d'un premi de l'illa o d'un trofeu, amb les Mellis de festa, per enviar-la a qui vulgueu. Només hi surt el que triau aquí: cap nom si no l'escriviu vosaltres, i mai cap foto. No s'envia res fins que la compartiu.",
+      'Haced una imagen de un premio de la isla o de un trofeo, con las Mellis de celebración, para enviarla a quien queráis. Solo sale lo que elijáis aquí: ningún nombre si no lo escribís vosotros, y nunca una foto. No se envía nada hasta que la compartáis.',
+      'Make a picture of a prize from the island or of a trophy, with the Mellis celebrating, to send to whoever you like. Only what you choose here goes on it: no name unless you type one, and never a photo. Nothing is sent until you share it.'),
+    trophyPick: L('Quin premi?', '¿Qué premio?', 'Which prize?'),
+    trophyRoom: L('Sala de trofeus', 'Sala de trofeos', 'Trophy room'),
     trophyName: L('Un nom a la targeta (opcional, no es desa)', 'Un nombre en la tarjeta (opcional, no se guarda)', 'A name on the card (optional, not saved)'),
     trophyMake: L('Fes la targeta', 'Haz la tarjeta', 'Make the card'),
     trophyNone: L(
@@ -46,6 +47,9 @@
       'Once something is won in the games, you can share its trophy here.'),
     cardTitle: L('Mira quin trofeu!', '¡Mira qué trofeo!', 'Look at this trophy!'),
     cardTitleName: L('Mira quin trofeu ha guanyat {name}!', '¡Mira qué trofeo ha ganado {name}!', 'Look at the trophy {name} won!'),
+    prizeTitle: L('Mira quin premi!', '¡Mira qué premio!', 'Look at this prize!'),
+    prizeTitleName: L('Mira quin premi ha guanyat {name}!', '¡Mira qué premio ha ganado {name}!', 'Look at the prize {name} won!'),
+    prizeGold: L("🥇 Un premi d'or", '🥇 Un premio de oro', '🥇 A golden prize'),
     cardFull: L('Col·lecció completa! 🏆', '¡Colección completa! 🏆', 'Collection complete! 🏆'),
     cardGold: L("🥇 {n} premis d'or", '🥇 {n} premios de oro', '🥇 {n} golden prizes'),
     cardGold1: L("🥇 1 premi d'or", '🥇 1 premio de oro', '🥇 1 golden prize'),
@@ -102,6 +106,10 @@
       'Endevinar no surt a compte: no hi ha pistes, i les estrelles es guanyen pensant. Si s\'equivoca dues vegades, el joc ensenya la resposta i continua.',
       'Adivinar no sale a cuenta: no hay pistas, y las estrellas se ganan pensando. Si se equivoca dos veces, el juego enseña la respuesta y sigue.',
       "Guessing doesn't pay: there are no hints, and stars are earned by thinking. After two misses, the game shows the answer and moves on.")],
+    ['🏝️', L(
+      "Cada partida acabada duu un premi a l'illa de les Mellis. Amb més estrelles, el premi aprèn un truc o es torna d'or. No hi ha sort ni ratxes, i mai no es perd res.",
+      'Cada partida terminada lleva un premio a la isla de las Mellis. Con más estrellas, el premio aprende un truco o se vuelve de oro. No hay suerte ni rachas, y nunca se pierde nada.',
+      'Every finished round brings a prize to the Mellis island. With more stars, the prize learns a trick or turns golden. There is no luck, there are no streaks, and nothing is ever lost.')],
     ['🔒', L(
       "Sense anuncis, sense comptes i sense compres. Fotos, gravacions i progrés es queden al dispositiu; no s'envia res enlloc.",
       'Sin anuncios, sin cuentas y sin compras. Fotos, grabaciones y progreso se quedan en el dispositivo; no se envía nada a ningún sitio.',
@@ -206,7 +214,14 @@
   // The grown-ups' place in the lab: the trophy room links here. Only what is chosen on this page goes on the card: the
   // trophy and the game, and a name only when one is typed for it (never saved). The kit shows the card before it is sent.
   const games = () => [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
-  const won = () => games().map((g) => ({ g, r: window.MELLIS_REWARDS.read(g.id) })).filter((x) => x.r && x.r.items.length);
+  const W = M.world;
+  const won = () => games().filter((g) => !W.on(g.id)).map((g) => ({ g, r: window.MELLIS_REWARDS.read(g.id) })).filter((x) => x.r && x.r.items.length);
+  // The prizes of L'illa de les Mellis, corner by corner, golden ones first (a corner's file comes when it has something to show)
+  const corners = () => W.joined().filter((g) => W.def(g.id) && W.read(g.id).have).map((g) => {
+    const lv = W.levels(g.id);
+    return { g, d: W.def(g.id), prizes: W.def(g.id).prizes.filter((p) => lv[p.id]).map((p) => ({ p, level: lv[p.id] })).sort((a, b) => b.level - a.level) };
+  });
+  Promise.all(W.joined().filter((g) => W.read(g.id).have).map((g) => W.load(g.id).catch(() => {}))).then((got) => { if (got.length) renderTrophies(); });
   const count = (r) => (r.total ? `${r.have}/${r.total}` : `${r.have}`);
   function renderTrophies() {
     $('trophy-title').textContent = M.t(T.trophyTitle);
@@ -217,37 +232,61 @@
     $('trophy-none').textContent = M.t(T.trophyNone);
     const list = won(), pick = $('trophy-pick'), was = pick.value;
     pick.innerHTML = '';
-    for (const { g, r } of list) {
-      const o = document.createElement('option');
-      o.value = g.id;
-      o.textContent = `${g.icon} ${M.t(r.name)} · ${M.t(g.name)} (${r.full ? '🏆 ' : ''}${count(r)})`;
-      pick.append(o);
-    }
-    if (list.some((x) => x.g.id === was)) pick.value = was;
-    $('trophy-form').hidden = !list.length;
-    $('trophy-none').hidden = !!list.length;
+    const option = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
+    const island = corners();
+    const group = (label, options) => { const o = document.createElement('optgroup'); o.label = label; o.append(...options); pick.append(o); };
+    for (const { g, d, prizes } of island) group(`🏝️ ${M.t(d.name)}`, prizes.map(({ p, level }) => option(`${g.id}/${p.id}`, `${M.t(p.name)} ${'⭐'.repeat(level)}`)));
+    const old = list.map(({ g, r }) => option(g.id, `${g.icon} ${M.t(r.name)} · ${M.t(g.name)} (${r.full ? '🏆 ' : ''}${count(r)})`));
+    if (island.length && old.length) group(`🏆 ${M.t(T.trophyRoom)}`, old); else pick.append(...old);
+    const any = !!pick.options.length;
+    if ([...pick.options].some((o) => o.value === was)) pick.value = was;
+    $('trophy-form').hidden = !any;
+    $('trophy-none').hidden = any;
   }
   // The twins cheering, as a picture of their own (the arms are drawn by the lab's CSS on the page: here inline).
   let appUrl = '';
   Kit.app().then((j) => { appUrl = (j && j.url) || ''; }).catch(() => {});
   const ARMS = '<style>.arm-o{fill:none;stroke:#3a3a5c;stroke-width:20;stroke-linecap:round}.arm{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round}</style>';
   const twins = (pose) => M.mascotsSVG(pose).replace(/(<svg[^>]*>)/, `$1${ARMS}`);
+  // The twins with a prize of the island beside them, as one drawing. The gold is a filter inside the picture (Safari does not
+  // take the page's one there), with the same recipe as shared/world.js.
+  const GILD = '<filter id="gild" color-interpolation-filters="sRGB"><feColorMatrix values=".393 .769 .189 0 0 .349 .686 .168 0 0 .272 .534 .131 0 0 0 0 0 1 0"/><feColorMatrix type="saturate" values="3.6"/><feColorMatrix type="hueRotate" values="-9"/><feComponentTransfer><feFuncR type="linear" slope="1.12"/><feFuncG type="linear" slope="1.12"/><feFuncB type="linear" slope="1.12"/></feComponentTransfer></filter>';
+  // The same gold as W.pic: golden towards the edges, its own colours in the middle, and the crown.
+  const EDGE = '<radialGradient id="gm" cx=".5" cy=".6" r=".6"><stop offset=".34" stop-color="#000"/><stop offset=".84" stop-color="#fff"/></radialGradient><mask id="gk" maskUnits="userSpaceOnUse" x="244" y="54" width="144" height="144"><rect x="244" y="54" width="144" height="144" fill="url(#gm)"/></mask>';
+  function withPrize(id, prize, level) {
+    const svg = W.svgOf(id, prize, level), box = (/viewBox="([^"]+)"/.exec(svg) || [0, '0 0 100 100'])[1], own = W.def(id).gild === false;
+    const pic = `<svg x="252" y="62" width="128" height="128" viewBox="${box}" overflow="visible">${svg.replace(/^[^<]*<svg[^>]*>/, '')}`;
+    return (pose) => twins(pose).replace('viewBox="40 20 220 175"', 'viewBox="40 20 350 175"').replace(/<\/svg>\s*$/, `${level === 3 && !own ? `${GILD}${EDGE}${pic}<g mask="url(#gk)"><g filter="url(#gild)">${pic}</g></g>${W.CROWN.replace('<svg class="w-crown"', '<svg x="293" y="34" width="46" height="36"')}` : pic}</svg>`);
+  }
+  function prizeCard(id, prize, who) {
+    const g = games().find((x) => x.id === id), p = W.prize(id, prize), level = p && W.levels(id)[prize];
+    if (!g || !level) return null;
+    const title = who ? M.t(T.prizeTitleName).replace('{name}', who) : M.t(T.prizeTitle);
+    const lines = [`${g.icon} ${M.t(g.name)}`, level === 3 ? M.t(T.prizeGold) : ''].filter(Boolean);
+    return {
+      title, value: '⭐'.repeat(level), label: M.t(p.name), lines, pose: 'cheer', mascot: withPrize(id, prize, level), colors: accent(),
+      file: `laboratorio-mellis-${id}.png`,
+      text: [title, `${M.t(p.name)} ${'⭐'.repeat(level)}`, ...lines, playIt()].filter(Boolean).join('\n'),
+    };
+  }
+  // The big number in the lab's pink (app.json's theme colour is the pale page colour, too light to read on the card).
+  const accent = () => ({ accent: window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? '#ff8cc6' : '#c2187a' });
+  const playIt = () => (appUrl ? Kit.t('shPlay', { name: M.NAME, url: appUrl }) : '');
   // What goes on the card for a trophy: the headline (with the typed name, if any), the count, the trophy, its game.
   function trophyCard(id, name) {
+    const who = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (id.includes('/')) return prizeCard(...id.split('/'), who);
     const x = won().find((w) => w.g.id === id);
     if (!x) return null;
     const { g, r } = x;
-    const who = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
     const title = who ? M.t(T.cardTitleName).replace('{name}', who) : M.t(T.cardTitle);
     const lines = [`${g.icon} ${M.t(g.name)}`, r.full ? M.t(T.cardFull) : '', r.gold ? (r.gold === 1 ? M.t(T.cardGold1) : M.t(T.cardGold).replace('{n}', r.gold)) : ''].filter(Boolean);
-    // The big number in the lab's pink (app.json's theme colour is the pale page colour, too light to read on the card).
-    const dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     return {
       title, value: count(r), label: M.t(r.name), lines,
-      pose: 'cheer', mascot: twins, colors: { accent: dark ? '#ff8cc6' : '#c2187a' },
+      pose: 'cheer', mascot: twins, colors: accent(),
       file: `laboratorio-mellis-${g.id}.png`,
       // the message that goes with the image (the kit's default would join the headline and the number with a colon)
-      text: [title, `${M.t(r.name)}: ${count(r)}`, ...lines, appUrl ? Kit.t('shPlay', { name: M.NAME, url: appUrl }) : ''].filter(Boolean).join('\n'),
+      text: [title, `${M.t(r.name)}: ${count(r)}`, ...lines, playIt()].filter(Boolean).join('\n'),
     };
   }
   $('trophy-btn').addEventListener('click', () => {

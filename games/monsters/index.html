@@ -33,6 +33,7 @@
       <div id="mascots-levels" class="levels-mascots" data-host></div>
       <button class="school-btn" id="album-btn" aria-label="album"><span id="school-art"></span><b class="count" id="count" hidden></b></button>
       <button class="round-btn" id="music-levels"></button>
+      <div class="for-prize" id="for-prize"></div>
     </div>
     <p class="levels-ask" id="ask"></p>
     <div class="level-buttons" id="level-buttons"></div>
@@ -79,10 +80,9 @@
       <div class="photo" id="parade"></div>
       <button class="big-btn snap" id="snap">📸</button>
       <button class="win-note" id="win-note" hidden></button>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" aria-label="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="other" aria-label="levels" style="background:var(--purple)">🎚️</button>
-        <a class="big-btn" href="../../index.html" aria-label="home" style="background:var(--yellow)">🏠</a>
+      <div class="win-buttons gift-row">
+        <div id="gift"></div>
+        <button class="big-btn small-again" id="again" aria-label="again">🔁</button>
       </div>
     </div>
   </div>
@@ -121,6 +121,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/monsters.js"></script>
   <script src="monsters-data.js"></script>
   <script src="monsters-art.js"></script>
   <script src="monsters.js"></script>

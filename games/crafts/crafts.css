@@ -254,6 +254,15 @@ body.workshop { display: flex; flex-direction: column; min-height: 100dvh; }
 .stage { position: relative; flex: 1 1 0; min-height: 200px; width: 100%; overflow: hidden; border: 4px solid var(--ink); border-radius: 22px; background: #2b2560; box-shadow: 0 6px 0 rgba(0, 0, 0, .25); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .alive-say { flex: 1; margin: 0; color: #fff; font-weight: 700; font-size: 1.15rem; line-height: 1.25; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); min-height: 3.75em; display: flex; align-items: center; }
 .alive-row { width: 100%; min-height: 62px; display: grid; place-items: center; }
+.play-for { display: flex; justify-content: center; }
+.play-for[hidden] { display: none; }
+.alive-row:has(#alive-gift:not([hidden])) { display: flex; justify-content: center; gap: 10px; }
+#alive-gift { min-width: 0; display: flex; }
+#alive-gift .w-gift { min-height: 62px; font-size: 1.25rem; padding: 4px 16px 4px 10px; }
+#alive-gift[hidden] { display: none; }
+.alive-row .go-btn.mini { flex: none; width: 60px; padding: 8px 0; background: var(--surface); color: var(--text); }
+.board-gift { display: inline-grid; place-items: center; text-decoration: none; background: linear-gradient(100deg, #ff6fb5, #ff9f1c); margin-right: 10px; animation: w-shake 2.4s ease-in-out infinite; }
+.board-gift[hidden] { display: none; }
 .alive-row .go-btn { width: min(100%, 320px); animation: say-pop .35s cubic-bezier(.3, 1.6, .6, 1); }
 .alive-steps { display: flex; gap: 6px; width: 100%; justify-content: center; }
 .alive-steps[hidden] { display: none; }
@@ -377,6 +386,9 @@ body.workshop { display: flex; flex-direction: column; min-height: 100dvh; }
   .alive-steps { flex-wrap: wrap; }
   .alive-steps span { font-size: .8rem; padding: 3px 8px; }
   .alive-row .go-btn { font-size: 1.1rem; padding: 8px 10px; }
+  #alive-gift .w-gift { min-height: 56px; font-size: 1rem; padding: 4px 10px; gap: 6px; }
+  #alive-gift .w-gift i { font-size: 1.8rem; }
+  #intro .play-for { grid-column: 1 / -1; }
   .change-box { display: grid; grid-template-columns: 130px minmax(0, 1fr); width: min(600px, 100%); }
   .change-pic { grid-row: 1 / 5; width: 130px; height: 130px; }
   .change-box .go-btn { padding: 7px 14px; font-size: 1.15rem; }

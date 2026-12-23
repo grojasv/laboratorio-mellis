@@ -352,7 +352,7 @@
   // add(list, entry) → the new list, or null when there is no room (the page keeps the monster waiting at the door)
   const add = (album, entry) => (album.length >= ALBUM_MAX ? null : [entry, ...album]);
 
-  // ---------- The megaphone (phase 2, the island's corner): MONSTERS WITH + WINGS + FLY! ----------
+  // ---------- What one monster is and can do: the school's corner on the island uses it (world/corners/monsters.js) ----------
   // Does this monster have the word? has(s, 'top:horns'), has(s, 'wear:boots'), has(s, 'color:green')
   function has(s, key) {
     const [part, raw] = key.split(':'), id = /^\d+$/.test(raw) ? +raw : raw;
@@ -360,16 +360,10 @@
   }
   // What she plugged in decides; otherwise only wings fly, and every monster can do the rest.
   const able = (s, action) => (s.can === action ? true : s.cant === action ? false : action === 'fly' ? s.back === 'wings' : true);
-  // obey(monsters, [keys], action) → [{ i, ok }], the first `max` that match: those that can do it, and those that try and fail
-  function obey(monsters, who, action, max = 8) {
-    return monsters.map((s, i) => ({ s, i })).filter(({ s }) => who.every((k) => has(s, k))).slice(0, max).map(({ s, i }) => ({ i, ok: able(s, action) }));
-  }
-  // Plates are earned by building the word right at least once.
-  const plates = (words) => Object.keys(words).filter((k) => words[k] > 0 && wordOf(k));
 
   window.MonsterSchool = {
     COLORS, LISTS, SMALL, TABS, TAB_INFO, NONE, DEFAULTS, CLASH, LEVELS, NEGATABLE, ALBUM_MAX, KNOWN, COMES_BACK,
     find, wordOf, keyOf, newOrder, startOf, wrongWords, wrongParts, keysOf, missed, learned, knows,
-    sentences, plain, textOf, say, describe, add, has, able, obey, plates, clone, rand,
+    sentences, plain, textOf, say, describe, add, has, able, clone, rand,
   };
 })();

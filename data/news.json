@@ -1,5 +1,21 @@
 [
   {
+    "id": 71,
+    "version": "1.64.0",
+    "date": "2026-12-23",
+    "emoji": "🏝️",
+    "title": {
+      "ca": "L'illa de les Mellis!",
+      "es": "¡La isla de las Mellis!",
+      "en": "The Mellis island!"
+    },
+    "text": {
+      "ca": "Els vostres premis hi viuen! Obriu el paquet del globus!",
+      "es": "¡Vuestros premios viven allí! ¡Abrid el paquete del globo!",
+      "en": "Your prizes live there! Open the parcel from the balloon!"
+    }
+  },
+  {
     "id": 70,
     "version": "1.63.0",
     "date": "2026-12-23",

@@ -6,7 +6,7 @@ name: Record the voice
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'data/news.json', 'shared/app.js', 'trophies/index.html', 'games/**/*.js', 'learn/**/*.js', 'speech/config.json', 'speech/phrases.mjs', 'speech/cards.mjs', 'kit/tools/speech.mjs']
+    paths: ['index.html', 'data/news.json', 'shared/app.js', 'trophies/index.html', 'world/**/*.js', 'games/**/*.js', 'learn/**/*.js', 'speech/config.json', 'speech/phrases.mjs', 'speech/cards.mjs', 'kit/tools/speech.mjs']
   workflow_dispatch:
 permissions:
   contents: write
