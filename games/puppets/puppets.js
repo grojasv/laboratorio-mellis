@@ -1,12 +1,18 @@
-// Puppet Show — English practice from the school's "Back to School" unit.
-// Build a puppet → answer "All about me" → the puppet hosts quiz scenes
-// (feelings, weather, seasons, school things, numbers to 20, food, clothes,
-// family: 6 of the 8 per round) → finale where she
-// reads her own "All about me" out loud and the puppet lip-syncs to her voice.
+// Puppet Show (Teatre de titelles) — Marionette puppets on strings, «El meu espectacle» custom shows,
+// folk-tale plays in English, school units (u1, u2), interactive topic packs (house, farm, body, toys),
+// and All about me finale.
 (function () {
   const M = window.Mellis;
   const A = window.PuppetArt;
+  const PM = window.PuppetMarionette;
+  const PA = window.PuppetPlayArt;
+  const PD = window.PuppetPlaysData;
+  const PP = window.PuppetPlays;
   const STORE = 'mellis.puppets';
+  const SHOWS_STORE = 'mellis.puppets.shows';
+  const DEMO_STORE = 'mellis.puppets.demoSeen';
+  const MAX_CUSTOM_SHOWS = 6;
+  const MAX_SHOW_SEC = 60;
   const SCENES = 6;
   const STAMPS = 3;   // shows finished in a unit → its costume
   const MS_PER_WORD = 300;
@@ -14,12 +20,14 @@
   const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
     'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
-  // ---------- Units: one file each in units/ (see units/units.js), newest first ----------
+  // ---------- Units: school units (order > 0) and extra topic packs (extra: true, order < 0) ----------
   const U = window.PuppetUnits;
-  const UNITS = U.list().map((u) => ({ ...u, topics: Object.keys(u.scenes) }));
+  const ALL_UNITS = U.list().map((u) => ({ ...u, topics: Object.keys(u.scenes) }));
+  const SCHOOL_UNITS = ALL_UNITS.filter((u) => !u.extra);
+  const EXTRA_UNITS = ALL_UNITS.filter((u) => u.extra);
   const MIX = { id: 'mix', icon: '🎲', name: { ca: 'Sorpresa!', es: '¡Sorpresa!', en: 'Surprise!' }, mix: true,
     poster: { from: '#a86bea', to: '#ff6fb5', props: '🎲✨🎩🌟' }, costume: U.extraCostumes.magic,
-    topics: UNITS.flatMap((u) => u.topics.map((t) => u.id + ':' + t)) };
+    topics: ALL_UNITS.flatMap((u) => u.topics.map((t) => u.id + ':' + t)) };
 
   const ABOUT = [
     { id: 'name', q: "What's your name?", sub: { ca: 'Com et dius?', es: '¿Cómo te llamas?', en: 'Type your name' } },
@@ -27,8 +35,8 @@
       opts: [5, 6, 7, 8, 9, 10].map((n) => ({ id: n, en: NUMS[n] })) },
     { id: 'colour', q: "What's your favourite colour?", sub: { ca: 'Quin és el teu color preferit?', es: '¿Cuál es tu color favorito?', en: 'Pick one' },
       opts: Object.keys(A.COLOURS).map((c) => ({ id: c, en: c, swatch: A.COLOURS[c] })) },
-    { id: 'like', q: 'What food do you like?', sub: { ca: 'Quin menjar t\'agrada?', es: '¿Qué comida te gusta?', en: 'Pick one' }, opts: 'food' },
-    { id: 'dislike', q: "What food don't you like?", sub: { ca: 'Quin menjar no t\'agrada?', es: '¿Qué comida no te gusta?', en: 'Pick one' }, opts: 'food' },
+    { id: 'like', q: 'What food do you like?', sub: { ca: "Quin menjar t'agrada?", es: '¿Qué comida te gusta?', en: 'Pick one' }, opts: 'food' },
+    { id: 'dislike', q: "What food don't you like?", sub: { ca: "Quin menjar no t'agrada?", es: '¿Qué comida no te gusta?', en: 'Pick one' }, opts: 'food' },
     { id: 'pet', q: "What's your favourite pet?", sub: { ca: 'Quin és el teu animal preferit?', es: '¿Cuál es tu mascota favorita?', en: 'Pick one' },
       opts: [['dog', '🐶'], ['cat', '🐱'], ['fish', '🐠'], ['rabbit', '🐰'], ['bird', '🐦'], ['hamster', '🐹'], ['horse', '🐴'], ['turtle', '🐢'], ['snake', '🐍']].map(([en, icon]) => ({ id: en, en, icon })) },
     { id: 'can', q: 'What can you do?', sub: { ca: 'Què saps fer?', es: '¿Qué sabes hacer?', en: 'Pick one' },
@@ -65,29 +73,94 @@
     nou: { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' },
     newCostume: { ca: 'Vestit nou!', es: '¡Disfraz nuevo!', en: 'New costume!' },
     stampsLeft: { ca: 'espectacles per al vestit', es: 'espectáculos para el disfraz', en: 'shows to the costume' },
-    unit: { ca: 'Què practicam avui?', es: '¿Qué practicamos hoy?', en: 'What shall we practise?' },
+    unit: { ca: 'Què feim avui?', es: '¿Qué hacemos hoy?', en: 'What shall we play?' },
     sticker: { ca: 'Un adhesiu daurat per al teu titella!', es: '¡Una pegatina dorada para tu títere!', en: 'A golden sticker for your puppet!' },
+    freeCta: { ca: 'Juga amb els titelles de fil!', es: '¡Juega con los títeres de hilos!', en: 'Play with string puppets!' },
+    tabPlays: { ca: '🎬 Obres', es: '🎬 Obras', en: '🎬 Plays' },
+    tabUnits: { ca: '🎒 Unitats', es: '🎒 Unidades', en: '🎒 Units' },
+    tabFree: { ca: '🧵 Fil', es: '🧵 Hilos', en: '🧵 Strings' },
+    extraHeading: { ca: '✨ Més temes en anglès', es: '✨ Más temas en inglés', en: '✨ More English topics' },
+    freeTag: { ca: '🧵 Titelles de fil', es: '🧵 Títeres de hilos', en: '🧵 String puppets' },
+    freeSwap: { ca: 'Canvia de parella', es: 'Cambiar pareja', en: 'Swap partner' },
+    freeBow: { ca: 'Reverència!', es: '¡Reverencia!', en: 'Take a bow!' },
+    freeRec: { ca: 'Grava', es: 'Grabar', en: 'Record' },
+    freeStop: { ca: 'Atura', es: 'Parar', en: 'Stop' },
+    freeMyShow: { ca: 'El meu espectacle', es: 'Mi espectáculo', en: 'My show' },
+    watchPlay: { ca: 'Mira', es: 'Ver', en: 'Watch' },
+    playNow: { ca: 'Actua!', es: '¡Actúa!', en: 'Perform!' },
   };
+  TEXT.more.es = '¡Léelo todo en voz alta!';
 
   const $ = (id) => document.getElementById(id);
   const { pick, shuffle } = M;
   const plain = (html) => html.replace(/<[^>]+>/g, '');
 
-  // ---------- Saved puppets (one per twin) ----------
-  const load = () => M.store.get(STORE, []);
+  // ---------- Saved puppets (backward-compatible normalizer for old/partial profiles) ----------
+  function normalizeProfile(raw, idx) {
+    const p = raw && typeof raw === 'object' ? raw : {};
+    const me = p.me && typeof p.me === 'object' ? { ...p.me } : {};
+    if (!me.name && typeof p.name === 'string') me.name = p.name;
+    if (!me.age) me.age = 7;
+    if (!me.colour) me.colour = (p.puppet && p.puppet.colour) || p.color || 'pink';
+    if (!me.like) me.like = 'pizza';
+    if (!me.dislike) me.dislike = 'broccoli';
+    if (!me.pet) me.pet = 'dog';
+    if (!me.can) me.can = 'dance';
+    const puppet = p.puppet && typeof p.puppet === 'object' ? { ...p.puppet } : {};
+    if (!puppet.colour) puppet.colour = p.color || me.colour || 'blue';
+    if (!puppet.eyes) puppet.eyes = 'round';
+    if (!puppet.hair) puppet.hair = 'none';
+    if (!puppet.extra) puppet.extra = 'none';
+    return {
+      ...p,
+      id: p.id || (1700000000 + idx),
+      puppet,
+      me,
+      stickers: Number(p.stickers) || 0,
+      units: p.units && typeof p.units === 'object' ? { ...p.units } : {},
+    };
+  }
+  const load = () => {
+    const arr = M.store.get(STORE, []);
+    return Array.isArray(arr) ? arr.map(normalizeProfile) : [];
+  };
   const save = (list) => { M.store.set(STORE, list); };
   let profiles = load();
-  let current = null;   // the profile being built / played
+  let current = profiles[0] || null;
 
   // ---------- Screens ----------
+  const ALL_SCREENS = ['wardrobe', 'units', 'freestage', 'play-cast', 'play-rehearse', 'play-perform', 'opening-night', 'build', 'about', 'stage', 'finale'];
   let screen = 'wardrobe';
+  let freeStage = null;
+
   function show(name) {
     screen = name;
-    ['wardrobe', 'units', 'build', 'about', 'stage', 'finale'].forEach((s) => { $(s).hidden = s !== name; });
+    ALL_SCREENS.forEach((s) => { const el = $(s); if (el) el.hidden = s !== name; });
     $('win').hidden = true;
+    $('poster-win').hidden = true;
+    const tip = document.getElementById('word-gloss');
+    if (tip) tip.hidden = true;
     if (name !== 'finale') releaseMic();
+    if (name !== 'freestage') {
+      stopFreeShowRecording(false);
+      freePlaybackAbort = true;
+      if (freeStage) { freeStage.destroy(); freeStage = null; }
+    }
+    if (!name.startsWith('play-') && name !== 'opening-night' && playsCtrl) playsCtrl.cleanup();
     window.scrollTo(0, 0);
   }
+
+  // ---------- Play controller ----------
+  const playsCtrl = PP.createController({
+    showScreen: show,
+    getProfile: () => current || profiles[0] || normalizeProfile({}, 0),
+    getProfiles: () => profiles,
+    onExitToLobby: () => { lobbyTab = 'plays'; startUnits(); },
+    onSaveProfile: (p) => {
+      const i = profiles.findIndex((x) => x.id === p.id);
+      if (i >= 0) { profiles[i] = p; save(profiles); }
+    },
+  });
 
   // ---------- Puppet mouth ----------
   function setJaw(el, v) {
@@ -96,7 +169,6 @@
     jaw.setAttribute('transform', `translate(0 ${(v * 18).toFixed(1)})`);
     cav.setAttribute('height', (4 + v * 18).toFixed(1));
   }
-  // The puppet in `el` says `text` (English voice) with a flapping mouth.
   let flap = 0;
   function talk(el, text, then) {
     clearInterval(flap);
@@ -117,6 +189,7 @@
   // ---------- Wardrobe ----------
   function renderWardrobe() {
     $('pick-label').textContent = M.t(TEXT.pick);
+    $('freestage-cta-label').textContent = M.t(TEXT.freeCta);
     $('cards').innerHTML = profiles.map((p, i) => `
       <div class="card">
         <button class="c-puppet" data-play="${i}" aria-label="${M.t(TEXT.play)}">${A.puppetSVG(p.puppet)}</button>
@@ -135,29 +208,395 @@
     M.sounds.pop();
     if (edit) { current = profiles[+edit.dataset.edit]; startBuild(); return; }
     if (isNew) {
-      current = { id: Date.now(), puppet: { colour: pick(Object.keys(A.COLOURS)), eyes: 'round', hair: 'none', extra: 'none' }, me: { age: 7 }, stickers: 0 };
+      current = normalizeProfile({ id: Date.now(), puppet: { colour: pick(Object.keys(A.COLOURS)), eyes: 'round', hair: 'none', extra: 'none' }, me: { age: 7 }, stickers: 0 }, profiles.length);
       startBuild();
       return;
     }
     current = profiles[+play.dataset.play];
     startUnits();
   });
+  $('open-freestage').addEventListener('click', () => {
+    M.sounds.pop();
+    if (!current) current = profiles[0] || normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
+    startFreeStage();
+  });
 
-  // ---------- Unit picker: newest unit big on top, then older units and the surprise mix ----------
-  let unit = UNITS[0];
+  // ---------- Free Marionette Stage + «El meu espectacle» (C12 + C13) ----------
+  const FREE_BGS = [
+    { id: 'theatre', icon: '🎭' },
+    { id: 'farm', icon: '🚜' },
+    { id: 'forest', icon: '🌲' },
+    { id: 'cottage', icon: '🏠' },
+    { id: 'castle', icon: '🏰' },
+  ];
+  const FREE_PARTNERS = ['pig3', 'wolf', 'grandad', 'goldilocks', 'babyBear', 'gingerbread', 'fox', 'cat'];
+  let freeBg = 'theatre';
+  let freeTwo = true;
+  let freePartnerIdx = 0;
+
+  // «El meu espectacle» recording & playback state
+  let freeRecActive = false;
+  let freeRecStart = 0;
+  let freeRecTick = 0;
+  let freeRecStream = null;
+  let freeRecRecorder = null;
+  let freeRecChunks = [];
+  let freeDrawerOpen = false;
+  let freePlaybackAbort = false;
+
+  const getCustomShows = () => {
+    const arr = M.store.get(SHOWS_STORE, []);
+    return Array.isArray(arr) ? arr : [];
+  };
+  const saveCustomShows = (arr) => M.store.set(SHOWS_STORE, arr);
+
+  function freePartnerDescriptor(p1) {
+    if (!freeTwo) return null;
+    const twin = profiles.find((pr) => pr.id !== p1.id);
+    if (twin && freePartnerIdx === 0) return { kind: 'twin', profileId: twin.id, name: twin.me.name || '' };
+    const partnerId = FREE_PARTNERS[(freePartnerIdx - (twin ? 1 : 0) + FREE_PARTNERS.length) % FREE_PARTNERS.length];
+    return { kind: 'folk', roleId: partnerId, name: '' };
+  }
+
+  function startFreeStage() {
+    show('freestage');
+    $('free-pit').hidden = true;
+    $('free-curtains').classList.remove('closed', 'lights-down');
+    freeDrawerOpen = false;
+    renderFreeStageChrome();
+    mountFreeStage();
+    // C13: First-visit animated finger demo (shows walk, jump, bow — then never bugs her again!)
+    if (!M.store.get(DEMO_STORE, false)) {
+      M.store.set(DEMO_STORE, true);
+      setTimeout(() => { if (screen === 'freestage' && freeStage) freeStage.runFingerDemo('p1'); }, 450);
+    }
+  }
+
+  function renderFreeStageChrome() {
+    $('free-tag').textContent = M.t(TEXT.freeTag);
+    $('free-swap-label').textContent = M.t(TEXT.freeSwap);
+    $('free-bow-label').textContent = M.t(TEXT.freeBow);
+    $('free-count').textContent = freeTwo ? '✌️ 2' : '☝️ 1';
+    $('free-rec').classList.toggle('is-rec', freeRecActive);
+    if (!freeRecActive) $('free-rec-label').textContent = M.t(TEXT.freeRec);
+    $('free-bgs').innerHTML = FREE_BGS.map((b) =>
+      `<button class="bg-chip${b.id === freeBg ? ' on' : ''}" data-bg="${b.id}" aria-label="${b.id}">${b.icon}</button>`
+    ).join('');
+    const shows = getCustomShows();
+    $('free-shows-btn').hidden = !shows.length;
+    $('free-shows-count').textContent = String(shows.length);
+    renderFreeShowsDrawer(shows);
+  }
+
+  function renderFreeShowsDrawer(shows) {
+    const el = $('free-shows-drawer');
+    if (!freeDrawerOpen || !shows.length) { el.hidden = true; return; }
+    el.hidden = false;
+    const bgIcon = (id) => (FREE_BGS.find((b) => b.id === id) || FREE_BGS[0]).icon;
+    el.innerHTML = shows.map((sh, idx) => `
+      <div class="custom-show-chip">
+        <button class="cs-play" data-show-play="${sh.id}">▶️ ${bgIcon(sh.bg)} #${shows.length - idx} · ${sh.sec}s${sh.star ? ' · ' + sh.star : ''}</button>
+        <button class="cs-del" data-show-del="${sh.id}" aria-label="delete">🗑️</button>
+      </div>`).join('');
+  }
+
+  function mountFreeStage(customActors) {
+    if (freeStage) freeStage.destroy();
+    const bgId = (customActors && customActors.bg) || freeBg;
+    freeStage = PM.createStage($('free-stage-box'), {
+      interactive: !customActors,
+      backdropHTML: PA.backdropSVG(bgId),
+      onAction(kind, actorId) {
+        if (kind === 'bow') freeStage.spawnBurst('🌹', actorId === 'p1' ? 30 : 70, 38);
+      },
+    });
+    const p1 = (customActors && customActors.p1) || current || profiles[0] || normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
+    const partner = customActors ? customActors.p2 : freePartnerDescriptor(p1);
+    freeStage.addActor({
+      id: 'p1',
+      svg: A.puppetSVG(p1.puppet, null, { marionette: true }),
+      x: partner ? 0.32 : 0.5,
+      y: 0.87,
+      label: p1.me.name || '',
+    });
+    if (partner) {
+      let svg;
+      if (partner.kind === 'twin') {
+        const tw = profiles.find((pr) => String(pr.id) === String(partner.profileId)) || p1;
+        svg = A.puppetSVG(tw.puppet, null, { marionette: true });
+      } else {
+        svg = PA.castSVG(partner.roleId, null);
+      }
+      freeStage.addActor({ id: 'p2', svg, x: 0.70, y: 0.87, label: partner.name || '' });
+    }
+    window.__freeStage = freeStage;
+  }
+
+  async function startFreeShowRecording() {
+    if (freeRecActive || !freeStage) return;
+    freeRecActive = true;
+    freeRecStart = performance.now();
+    freeRecChunks = [];
+    freeDrawerOpen = false;
+    freeStage.startRecording();
+
+    // Optional mic recording — if unavailable/denied, still records full 60s movement!
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+      try {
+        freeRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, autoGainControl: true } });
+        freeRecRecorder = new MediaRecorder(freeRecStream);
+        freeRecRecorder.ondataavailable = (e) => { if (e.data.size) freeRecChunks.push(e.data); };
+        freeRecRecorder.start();
+      } catch (e) {
+        freeRecStream = null;
+        freeRecRecorder = null;
+      }
+    }
+    renderFreeStageChrome();
+    const updateTimer = () => {
+      if (!freeRecActive) return;
+      const elapsed = Math.min(MAX_SHOW_SEC, Math.floor((performance.now() - freeRecStart) / 1000));
+      $('free-rec-label').textContent = `${M.t(TEXT.freeStop)} ${elapsed}s`;
+      if (elapsed >= MAX_SHOW_SEC) stopFreeShowRecording(true);
+    };
+    updateTimer();
+    freeRecTick = setInterval(updateTimer, 250);
+  }
+
+  async function stopFreeShowRecording(saveAndPlay) {
+    if (!freeRecActive) return;
+    freeRecActive = false;
+    clearInterval(freeRecTick);
+    const sec = Math.max(1, Math.min(MAX_SHOW_SEC, Math.round((performance.now() - freeRecStart) / 1000)));
+    const rec = freeStage ? freeStage.stopRecording() : { frames: [], touched: false };
+
+    let audioBlob = null;
+    if (freeRecRecorder && freeRecRecorder.state !== 'inactive') {
+      audioBlob = await new Promise((resolve) => {
+        const r = freeRecRecorder;
+        r.onstop = () => {
+          resolve(freeRecChunks.length ? new Blob(freeRecChunks, { type: r.mimeType || freeRecChunks[0].type || 'audio/webm' }) : null);
+        };
+        try { r.stop(); } catch (e) { resolve(null); }
+      });
+    }
+    if (freeRecStream) { freeRecStream.getTracks().forEach((t) => t.stop()); freeRecStream = null; }
+    freeRecRecorder = null;
+    renderFreeStageChrome();
+
+    if (!saveAndPlay) return;
+    const p1 = current || profiles[0] || normalizeProfile({}, 0);
+    const partner = freePartnerDescriptor(p1);
+    const id = 'free-' + Date.now();
+    const meta = {
+      id,
+      bg: freeBg,
+      sec,
+      star: p1.me.name || '',
+      p1Id: p1.id,
+      p1Puppet: p1.puppet,
+      p2: partner,
+      hasAudio: !!audioBlob,
+      createdAt: Date.now(),
+    };
+    await PP.saveShowRecord(id, { frames: rec.frames || [], blob: audioBlob, meta });
+    let list = [meta, ...getCustomShows()];
+    while (list.length > MAX_CUSTOM_SHOWS) {
+      const dropped = list.pop();
+      if (dropped) PP.deleteShowRecord(dropped.id);
+    }
+    saveCustomShows(list);
+    renderFreeStageChrome();
+    playCustomShow(id);
+  }
+
+  async function playCustomShow(showId) {
+    const list = getCustomShows();
+    const meta = list.find((s) => s.id === showId);
+    const rec = await PP.loadShowRecord(showId);
+    if (!meta || !rec) return;
+
+    freePlaybackAbort = false;
+    freeDrawerOpen = false;
+    renderFreeStageChrome();
+
+    const p1Prof = profiles.find((pr) => String(pr.id) === String(meta.p1Id)) || { puppet: meta.p1Puppet, me: { name: meta.star || '' } };
+    mountFreeStage({ bg: meta.bg, p1: p1Prof, p2: meta.p2 });
+
+    const wrap = $('free-curtains');
+    const knocksEl = $('free-knocks');
+    const pitEl = $('free-pit');
+    const audEl = $('free-audience');
+    pitEl.hidden = false;
+    audEl.innerHTML = PA.audienceSVG();
+    audEl.classList.remove('cheer', 'giggle');
+    wrap.classList.add('lights-down', 'closed');
+
+    // Curtain + 3 theatrical knocks
+    knocksEl.hidden = false;
+    for (let k = 1; k <= 3; k++) {
+      if (freePlaybackAbort) break;
+      knocksEl.innerHTML = `<span class="knock-ring">${'✊ '.repeat(k).trim()}</span>`;
+      PP.playKnock();
+      await wait(M.calm ? 180 : 420);
+    }
+    knocksEl.hidden = true;
+    wrap.classList.remove('closed');
+    await wait(M.calm ? 160 : 500);
+    wrap.classList.remove('lights-down');
+
+    if (!freePlaybackAbort && freeStage) {
+      const frames = rec.frames || [];
+      if (frames.length >= 2) freeStage.startPlayback(frames);
+      const durationMs = frames.length >= 2 ? Math.max(1200, frames[frames.length - 1].t) : (meta.sec || 2) * 1000;
+      if (rec.blob) {
+        await new Promise((resolve) => {
+          const url = URL.createObjectURL(rec.blob);
+          const audio = new Audio(url);
+          const done = () => { URL.revokeObjectURL(url); resolve(); };
+          audio.onended = done;
+          audio.onerror = done;
+          audio.play().catch(done);
+          setTimeout(() => { if (!audio.paused) { audio.pause(); done(); } }, durationMs + 1500);
+        });
+      } else {
+        await wait(Math.min(durationMs, 60000));
+      }
+      if (freeStage) freeStage.stopPlayback();
+    }
+
+    // Bows + Audience applause!
+    if (!freePlaybackAbort && freeStage) {
+      for (const id of freeStage.actors.keys()) freeStage.triggerBow(id, true);
+      audEl.classList.add('cheer');
+      PP.playApplause();
+      M.sounds.win();
+      M.confetti();
+      await wait(M.calm ? 500 : 1800);
+    }
+    pitEl.hidden = true;
+    if (screen === 'freestage') mountFreeStage();
+  }
+
+  $('free-back').addEventListener('click', () => {
+    M.sounds.pop();
+    stopFreeShowRecording(false);
+    freePlaybackAbort = true;
+    if (profiles.length) startUnits();
+    else { show('wardrobe'); renderWardrobe(); }
+  });
+  $('free-count').addEventListener('click', () => {
+    if (freeRecActive) return;
+    M.sounds.pop(); freeTwo = !freeTwo; renderFreeStageChrome(); mountFreeStage();
+  });
+  $('free-bgs').addEventListener('click', (e) => {
+    const b = e.target.closest('.bg-chip');
+    if (!b || freeRecActive) return;
+    M.sounds.pop();
+    freeBg = b.dataset.bg;
+    renderFreeStageChrome();
+    if (freeStage) freeStage.setBackdrop(PA.backdropSVG(freeBg));
+  });
+  $('free-swap').addEventListener('click', () => {
+    if (freeRecActive) return;
+    M.sounds.pop();
+    freeTwo = true;
+    freePartnerIdx = (freePartnerIdx + 1) % (FREE_PARTNERS.length + (profiles.length > 1 ? 1 : 0));
+    renderFreeStageChrome();
+    mountFreeStage();
+  });
+  $('free-bow').addEventListener('click', () => {
+    if (!freeStage) return;
+    M.sounds.match();
+    for (const id of freeStage.actors.keys()) {
+      freeStage.triggerBow(id, true);
+      setTimeout(() => freeStage && freeStage.triggerBow(id, false), 1200);
+    }
+    freeStage.spawnBurst('💐', 35, 32);
+    freeStage.spawnBurst('🌹', 65, 28);
+  });
+  $('free-rec').addEventListener('click', () => {
+    M.sounds.pop();
+    if (!freeRecActive) startFreeShowRecording();
+    else stopFreeShowRecording(true);
+  });
+  $('free-shows-btn').addEventListener('click', () => {
+    M.sounds.pop();
+    freeDrawerOpen = !freeDrawerOpen;
+    renderFreeStageChrome();
+  });
+  $('free-shows-drawer').addEventListener('click', (e) => {
+    const playBtn = e.target.closest('[data-show-play]');
+    if (playBtn) { M.sounds.pop(); playCustomShow(playBtn.dataset.showPlay); return; }
+    const delBtn = e.target.closest('[data-show-del]');
+    if (delBtn) {
+      M.sounds.pop();
+      const id = delBtn.dataset.showDel;
+      PP.deleteShowRecord(id);
+      saveCustomShows(getCustomShows().filter((s) => s.id !== id));
+      renderFreeStageChrome();
+    }
+  });
+
+  // ---------- Theatre Lobby (Plays / Units + Topic Packs / Free Stage) ----------
+  let unit = SCHOOL_UNITS[0] || ALL_UNITS[0];
+  let lobbyTab = 'plays';
+
   function startUnits() { show('units'); renderUnits(); }
   function renderUnits() {
+    if (!current) current = profiles[0] || normalizeProfile({}, 0);
     $('unit-label').textContent = M.t(TEXT.unit);
     $('units-tag').textContent = M.t(TEXT.showTag);
     $('units-puppet').innerHTML = A.puppetSVG(current.puppet);
+    $('tab-plays').textContent = M.t(TEXT.tabPlays);
+    $('tab-units').textContent = M.t(TEXT.tabUnits);
+    $('tab-free').textContent = M.t(TEXT.tabFree);
+
+    ['plays', 'units', 'free'].forEach((t) => {
+      const btn = $('tab-' + t);
+      if (btn) btn.classList.toggle('on', lobbyTab === t);
+    });
+    $('panel-plays').hidden = lobbyTab !== 'plays';
+    $('panel-units').hidden = lobbyTab !== 'units';
+
+    // Render Plays (Theatre door posters — A2: shows EVERY twin's saved show!)
+    $('plays-list').innerHTML = PD.PLAYS.map((pl) => {
+      const entries = playsCtrl.getPlayEntries(pl.id, profiles);
+      const myEntry = entries.find((e) => String(e.profileId) === String(current.id)) || entries[0] || null;
+      const bestStars = entries.reduce((m, e) => Math.max(m, (e.info && e.info.stars) || 0), 0);
+      const gold = bestStars === 3;
+      const lead = PA.castSVG(pl.posterCast[0], pl.posterCast[0] === 'player' ? current : null);
+      const co = PA.castSVG(pl.posterCast[1], pl.posterCast[1] === 'player' ? current : null);
+      const watchBtns = entries.map((e) => {
+        const who = e.info && e.info.starName ? e.info.starName : (e.profile && e.profile.me && e.profile.me.name) || '';
+        const label = entries.length > 1 && who ? who : (who ? `${M.t(TEXT.watchPlay)} · ${who}` : M.t(TEXT.watchPlay));
+        return `<button class="pc-watch" data-watch-id="${pl.id}" data-profile-id="${e.profileId}">▶️ ${label}</button>`;
+      }).join('');
+      return `<div class="play-card${gold ? ' is-gold' : ''}" style="--pfrom:${pl.poster.from};--pto:${pl.poster.to}">
+        <div class="pc-art" data-play-id="${pl.id}">
+          <div class="pc-char">${lead}</div>
+          <div class="pc-char">${co}</div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-title">${pl.icon} ${M.t(pl.title)}</div>
+          <div class="pc-sub">${M.t(pl.tagline)}</div>
+          <div class="pc-stars">${myEntry && myEntry.info && myEntry.info.stars ? '⭐'.repeat(myEntry.info.stars) : (bestStars ? '⭐'.repeat(bestStars) : '')}</div>
+          <div class="pc-btns">
+            <button class="pc-go" data-play-id="${pl.id}">🎭 ${M.t(TEXT.playNow)}</button>
+            ${watchBtns}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Render School Units + Surprise + Extra Topic Packs
     const done = current.units || {};
-    // each unit is a theatre poster: its pictures, 3 ticket stamps and the costume they unlock
-    $('units-list').innerHTML = [...UNITS, MIX].map((u, i) => {
+    const unitCard = (u, isBig) => {
       const n = done[u.id] || 0, won = n >= STAMPS;
       const stamps = Array.from({ length: STAMPS }, (_, k) => `<span class="stamp${k < n ? ' on' : ''}">${k < n ? '🎟️' : ''}</span>`).join('');
       return `
-      <button class="unit${i === 0 ? ' big' : ''}" data-u="${u.id}" style="--from:${u.poster.from};--to:${u.poster.to}">
-        ${!n && !u.mix ? `<span class="u-new">${M.t(TEXT.nou)}</span>` : ''}
+      <button class="unit${isBig ? ' big' : ''}" data-u="${u.id}" style="--from:${u.poster.from};--to:${u.poster.to}">
+        ${!n && !u.mix && !u.extra ? `<span class="u-new">${M.t(TEXT.nou)}</span>` : ''}
         <span class="u-icon">${u.icon}</span>
         <span class="u-main">
           <span class="u-name">${typeof u.name === 'string' ? u.name : M.t(u.name)}</span>
@@ -166,13 +605,40 @@
         </span>
         <span class="u-costume${won ? ' won' : ''}" title="${M.t(u.costume.name)}">${u.costume.emoji}${won ? '' : '<i>🔒</i>'}</span>
       </button>`;
-    }).join('');
+    };
+    const schoolHTML = [...SCHOOL_UNITS, MIX].map((u, i) => unitCard(u, i === 0)).join('');
+    const extraHTML = EXTRA_UNITS.length
+      ? `<p class="units-divider">${M.t(TEXT.extraHeading)}</p>` + EXTRA_UNITS.map((u) => unitCard(u, false)).join('')
+      : '';
+    $('units-list').innerHTML = schoolHTML + extraHTML;
   }
+
+  $('units-back').addEventListener('click', () => { M.sounds.pop(); show('wardrobe'); renderWardrobe(); });
+  document.querySelector('.lobby-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.ltab');
+    if (!b) return;
+    M.sounds.pop();
+    if (b.dataset.tab === 'free') { startFreeStage(); return; }
+    lobbyTab = b.dataset.tab;
+    renderUnits();
+  });
+  $('plays-list').addEventListener('click', (e) => {
+    const watchBtn = e.target.closest('[data-watch-id]');
+    if (watchBtn) {
+      M.sounds.pop();
+      playsCtrl.rewatchPlay(watchBtn.dataset.watchId, watchBtn.dataset.profileId);
+      return;
+    }
+    const goBtn = e.target.closest('[data-play-id]');
+    if (!goBtn) return;
+    M.sounds.pop();
+    playsCtrl.startPlay(goBtn.dataset.playId);
+  });
   $('units-list').addEventListener('click', (e) => {
     const b = e.target.closest('.unit');
     if (!b) return;
     M.sounds.pop();
-    unit = [...UNITS, MIX].find((u) => u.id === b.dataset.u);
+    unit = [...ALL_UNITS, MIX].find((u) => u.id === b.dataset.u);
     startRound();
   });
 
@@ -184,8 +650,8 @@
     renderBuild();
   }
   function unlockedCostumes(p) {
-    const n = p.units || {};
-    return [...UNITS, MIX].filter((u) => (n[u.id] || 0) >= STAMPS).map((u) => u.costume.id);
+    const n = (p && p.units) || {};
+    return [...ALL_UNITS, MIX].filter((u) => (n[u.id] || 0) >= STAMPS).map((u) => u.costume.id);
   }
   function renderBuild() {
     $('build-puppet').innerHTML = A.puppetSVG(current.puppet);
@@ -237,7 +703,6 @@
     if (step.id === 'name') {
       body.className = 'about-body wide';
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÍÏÒÓÚÜÇÑ'.split('');
-      // ➡️ sits beside the name (not at the bottom) so it never covers the keyboard
       body.innerHTML = `<div class="name-row"><div class="name-box" id="name-box">${current.me.name || ''}&nbsp;</div>
         <button class="go name-go" id="name-go"${current.me.name ? '' : ' hidden'}>➡️</button></div>
         <div class="keys">${letters.map((l) => `<button class="key" data-k="${l}">${l}</button>`).join('')}<button class="key wide" data-k="del">⌫</button></div>`;
@@ -280,7 +745,6 @@
   $('about-next').addEventListener('click', () => {
     M.sounds.pop();
     if (aboutIdx < ABOUT.length - 1) { aboutIdx++; renderAbout(); sayAbout(); return; }
-    // save and go to the wardrobe
     const i = profiles.findIndex((p) => p.id === current.id);
     if (i >= 0) profiles[i] = current; else profiles.push(current);
     save(profiles);
@@ -288,17 +752,14 @@
     renderWardrobe();
   });
 
-  // ---------- Stage: quiz scenes ----------
+  // ---------- Stage: quiz & interactive DO scenes (School units & Extra topic packs) ----------
   const round = M.round({ heartsEl: $('hearts'), onOut: () => startRound() });
   let scenes = [], sceneIdx = 0, scene = null, busy = false, heard = {}, askTimer = 0;
 
-  // topic ids are 'unit:topic' (the surprise mix) or plain 'topic' (one unit)
   function planScenes() {
-    // a small unit repeats its topics (new questions each time), never the same topic twice in a row
     let list = [];
     while (list.length < SCENES) list = list.concat(shuffle(unit.topics.slice()).filter((t, i) => i || t !== list[list.length - 1]));
     const plan = list.slice(0, SCENES).map(makeScene);
-    // "Teach the puppet": once per show (not the first scene) the puppet says something wrong on purpose
     const can = plan.map((s, i) => i).filter((i) => i > 0 && plan[i].claim && plan[i].opts.length >= 3);
     if (can.length) {
       const s = plan[pick(can)];
@@ -308,7 +769,6 @@
     return plan;
   }
 
-  // the stage is painted with the backdrop of the unit the scene comes from
   function paintBackdrop(b) {
     const c = $('stage-curtains');
     c.style.setProperty('--sky', b.sky);
@@ -334,6 +794,12 @@
     nextScene();
   }
 
+  function tappableQuestion(html) {
+    return String(html || '').split(/(<[^>]+>)/g).map((part) =>
+      part.startsWith('<') ? part : PP.tappableHTML(part)
+    ).join('');
+  }
+
   function nextScene() {
     document.querySelectorAll('.flying').forEach((f) => f.remove());
     scene = scenes[sceneIdx];
@@ -343,8 +809,9 @@
     paintBackdrop(U.get(scene.unit).backdrop);
     $('host-puppet').style.visibility = scene.speakerStage ? 'hidden' : '';
     if (scene.teachStep === 1) {
-      // the puppet is wrong: she says No! and then puts it right
-      $('question').innerHTML = `😜 ${scene.claim(scene.teach)}`;
+      $('stage').classList.remove('is-do');
+      $('options').hidden = false;
+      $('question').innerHTML = `😜 ${tappableQuestion(scene.claim(scene.teach))}`;
       $('options').style.gridTemplateColumns = '';
       $('options').innerHTML = '<button class="opt teach-no" data-v="__no">✋ No!</button><button class="opt teach-yes" data-v="__yes">👍 Yes!</button>';
       speaker().classList.remove('talking');
@@ -353,19 +820,90 @@
       return;
     }
     renderOptions();
+    if (scene.interactive === 'drag') wireDragScene();
     speaker().classList.remove('talking');
     clearTimeout(askTimer);
     askTimer = setTimeout(() => talk(speaker(), scene.q), 250);
   }
+
   function renderOptions() {
-    $('question').innerHTML = scene.q;
+    $('question').innerHTML = tappableQuestion(scene.q);
     const opts = $('options');
+    const isDo = !!scene.interactive;
+    $('stage').classList.toggle('is-do', isDo);
+    opts.hidden = isDo;
     opts.style.gridTemplateColumns = scene.cols === 3 ? '1fr 1fr 1fr' : scene.cols === 1 ? '1fr' : '';
     opts.innerHTML = scene.opts.map((o) => scene.pic
       ? `<button class="opt pic" data-v="${o}">${scene.pic(o)}</button>`
       : `<button class="opt" data-v="${o}">${scene.label ? scene.label(o) : o}</button>`).join('');
   }
-  // she caught the puppet's mistake (or it was revealed): "Oops!", then the real question
+
+  // D17: Interactive DO scenes — tap on drawn dollhouse/farm/puppet OR drag teddy/toy to in/on/under!
+  function submitStageValue(val, hitEl) {
+    if (!scene || busy || round.busy || scene.teachStep === 1) return;
+    if (String(val) !== String(scene.ans)) {
+      if (hitEl) hitEl.classList.add('hit-wrong');
+      const optBtn = [...$('options').children].find((x) => String(x.dataset.v) === String(val));
+      if (optBtn) optBtn.classList.add('used');
+      busy = true;
+      round.wrong('scene' + sceneIdx).then(({ reveal }) => {
+        if (!reveal) { busy = false; return; }
+        right(true);
+      });
+      return;
+    }
+    busy = true;
+    right(false);
+  }
+
+  $('scene').addEventListener('click', (e) => {
+    if (!scene || !scene.interactive || busy || round.busy || scene.teachStep === 1) return;
+    const hit = e.target.closest('[data-hit]');
+    if (!hit) return;
+    submitStageValue(hit.dataset.hit, hit);
+  });
+
+  function wireDragScene() {
+    const dragEl = $('scene').querySelector('.drag-item, .drag-toy');
+    if (!dragEl) return;
+    dragEl.style.cursor = 'grab';
+    dragEl.style.touchAction = 'none';
+    let dragging = false, sx = 0, sy = 0;
+    dragEl.addEventListener('pointerdown', (e) => {
+      if (busy || round.busy || scene.teachStep === 1) return;
+      dragging = true;
+      sx = e.clientX; sy = e.clientY;
+      dragEl.classList.add('dragging');
+      if (dragEl.setPointerCapture) try { dragEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    dragEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const svg = dragEl.closest('svg');
+      let dx = e.clientX - sx, dy = e.clientY - sy;
+      if (svg) {
+        const r = svg.getBoundingClientRect();
+        const vb = svg.viewBox.baseVal;
+        if (r.width && vb.width) { dx = dx * (vb.width / r.width); dy = dy * (vb.height / r.height); }
+        dragEl.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+      } else {
+        dragEl.style.transform = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px) scale(1.12)`;
+      }
+    });
+    dragEl.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      dragEl.classList.remove('dragging');
+      dragEl.removeAttribute('transform');
+      dragEl.style.transform = '';
+      const zones = [...$('scene').querySelectorAll('.drop-zone[data-hit]')];
+      const hit = zones.find((z) => {
+        const r = z.getBoundingClientRect();
+        return e.clientX >= r.left - 14 && e.clientX <= r.right + 14 && e.clientY >= r.top - 14 && e.clientY <= r.bottom + 14;
+      });
+      if (hit) submitStageValue(hit.dataset.hit, hit);
+    });
+  }
+
   function teachFixed(revealed) {
     scene.teachStep = 2;
     clearTimeout(askTimer);
@@ -375,12 +913,12 @@
     setTimeout(() => el.classList.remove('move-squash'), 760);
     talk(el, revealed ? `No, I was wrong! ${plain(scene.q)}` : `Oops! Thank you! ${plain(scene.q)}`);
     renderOptions();
+    if (scene.interactive === 'drag') wireDragScene();
     busy = false;
   }
-  // in the feelings scene the big puppet on the stage is the one talking
-  window.__puppetScene = () => scene; // for automated testing
-  window.__puppetTopic = (topic) => { scenes[sceneIdx] = makeScene(topic); nextScene(); }; // test hook: swap the current scene ('u1:food' or 'food')
-  window.__puppetTeach = () => { scene.teach = scene.opts.find((o) => o !== scene.ans); scene.teachStep = 1; nextScene(); }; // test hook
+  window.__puppetScene = () => scene;
+  window.__puppetTopic = (topic) => { scenes[sceneIdx] = makeScene(topic); nextScene(); };
+  window.__puppetTeach = () => { scene.teach = scene.opts.find((o) => o !== scene.ans); scene.teachStep = 1; nextScene(); };
   function speaker() { return scene && scene.speakerStage ? $('scene').firstElementChild : $('host-puppet'); }
 
   $('say').addEventListener('click', () => { M.sounds.pop(); talk(speaker(), scene.teachStep === 1 ? plain($('question').innerHTML.replace('😜 ', '')) : scene.q); });
@@ -395,26 +933,48 @@
       round.wrong('teach' + sceneIdx).then(({ reveal }) => { if (reveal) teachFixed(true); else busy = false; });
       return;
     }
-    if (b.dataset.v !== String(scene.ans)) {
-      b.classList.add('used');
-      busy = true;
-      round.wrong('scene' + sceneIdx).then(({ reveal }) => {
-        if (!reveal) { busy = false; return; }
-        right(true);
-      });
-      return;
-    }
-    busy = true;
-    right(false);
+    submitStageValue(b.dataset.v, null);
   });
 
-  // Correct (or revealed) answer: glow, the puppet says the full sentence, next scene.
   function right(revealed) {
     const btn = [...$('options').children].find((x) => String(x.dataset.v) === String(scene.ans));
-    btn.classList.add('reveal');
-    if (!revealed) M.sounds.match();
-    if (scene.fly) flyIntoBag(btn);
-    if (scene.line) heard[scene.topic] = scene.line;   // one per topic, so the finale never contradicts itself
+    if (btn) btn.classList.add('reveal');
+    const hitEl = $('scene').querySelector(`[data-hit="${scene.ans}"]`);
+    if (hitEl) hitEl.classList.add('hit-ok');
+    if (scene.onRightStage) {
+      $('scene').innerHTML = scene.onRightStage();
+    }
+    if (scene.interactive === 'touch-laugh') {
+      // Item 6: Each body part on HER puppet does its own funny reaction!
+      const part = String(scene.ans);
+      const gag = {
+        ears:  { emoji: '🎵', cls: 'move-wiggle', snd: 'giggle' },
+        head:  { emoji: '🎩', cls: 'move-hop',    snd: 'boing' },
+        eyes:  { emoji: '👀', cls: 'move-twirl',  snd: 'giggle', feel: 'dizzy' },
+        nose:  { emoji: '🔴', cls: 'move-squash', snd: 'boing',  redNose: true },
+        mouth: { emoji: '😂', cls: 'move-wiggle', snd: 'giggle', feel: 'happy' },
+        hands: { emoji: '👏', cls: 'move-hop',    snd: 'match' },
+        feet:  { emoji: '🦶', cls: 'move-hop',    snd: 'boing' },
+      }[part] || { emoji: '😂', cls: 'move-wiggle', snd: 'giggle' };
+      if (gag.feel) $('scene').innerHTML = A.touchPuppetSVG(current.puppet, gag.feel);
+      if (gag.redNose) {
+        const noseDot = $('scene').querySelector('.tp-nose circle');
+        if (noseDot) { noseDot.setAttribute('fill', '#ff3b4e'); noseDot.setAttribute('r', '18'); }
+      }
+      const pWrap = $('scene').querySelector('.touch-puppet-svg, .touch-puppet');
+      if (pWrap) pWrap.classList.add(gag.cls);
+      if (M.sounds[gag.snd]) M.sounds[gag.snd]();
+      const burst = document.createElement('span');
+      burst.className = 'm-burst';
+      burst.textContent = gag.emoji;
+      burst.style.left = '50%'; burst.style.top = '28%';
+      $('scene').appendChild(burst);
+      setTimeout(() => burst.remove(), 1100);
+    } else if (!revealed) {
+      M.sounds.match();
+    }
+    if (scene.fly && btn) flyIntoBag(btn);
+    if (scene.line) heard[scene.topic] = scene.line;
     if (scene.act && !scene.speakerStage) setTimeout(() => actOut(scene.act), revealed ? 600 : 950);
     setTimeout(() => talk(speaker(), scene.a, () => setTimeout(advance, 500)), revealed ? 600 : 300);
   }
@@ -423,7 +983,6 @@
     if (sceneIdx < scenes.length) nextScene();
     else startFinale();
   }
-  // The host puppet acts the answer out (after the shared cheer): hop, twirl, climb... with a prop
   function actOut(act) {
     const el = $('host-puppet');
     el.classList.add('act-' + act.anim);
@@ -439,7 +998,9 @@
   }
   function flyIntoBag(btn) {
     const target = () => (scene.fly === 'host' ? $('host-puppet') : $('bag'));
-    const from = btn.getBoundingClientRect(), to = target().getBoundingClientRect();
+    const tgt = target();
+    if (!tgt) return;
+    const from = btn.getBoundingClientRect(), to = tgt.getBoundingClientRect();
     const f = document.createElement('div');
     f.className = 'flying';
     f.innerHTML = btn.innerHTML;
@@ -456,7 +1017,7 @@
     }, 720);
   }
 
-  // ---------- Finale: All about me show ----------
+  // ---------- Finale: All about me show (100% preserved!) ----------
   let lines = [], lineIdx = 0, recordings = [], micMode = 'unknown';
 
   function makeLines() {
@@ -469,7 +1030,6 @@
       `I don't like <b>${me.dislike}</b>.`,
       `My favourite pet is a <b>${me.pet}</b>.`,
       `I can <b>${me.can}</b>.`,
-      // + 2 sentences from the unit she just played (when the scenes gave some)
       ...shuffle(Object.values(heard)).slice(0, 2).map((l) => `<b>${l}</b>`),
     ];
   }
@@ -508,7 +1068,6 @@
     setTimeout(renderLine, 300);
   }
 
-  // Microphone: voice meter + recording (same tested logic as Contes en veu alta)
   let stream = null, actx = null, analyser = null, recorder = null, live = false, raf = 0, meterProgress = () => 0;
   async function ensureMic() {
     if (stream) return true;
@@ -527,7 +1086,7 @@
   function releaseMic() {
     stopListening(false);
     if (stream) stream.getTracks().forEach((t) => t.stop());
-    if (actx) actx.close();
+    if (actx) { try { actx.close(); } catch (e) { /* ignore */ } }
     stream = actx = analyser = null;
   }
   const words = (html) => plain(html).split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
@@ -570,8 +1129,8 @@
       if (now - lastVoice < 200) voiced += dt;
       const talkNow = now - lastVoice < 120 ? Math.min(1, rms * 8) : 0;
       amp += (talkNow * 0.5 - amp) * 0.25;
-      setJaw($('final-puppet'), talkNow);           // the puppet mouths along
-      move($('final-puppet'), amp, now);             // ...and wiggles a little
+      setJaw($('final-puppet'), talkNow);
+      move($('final-puppet'), amp, now);
       const progress = Math.min(1, voiced / needed);
       $('meter-fill').style.width = (progress * 100).toFixed(1) + '%';
       if (progress >= 1 && !fullAt) fullAt = now;
@@ -602,14 +1161,12 @@
     $('mic-note').hidden = false;
   });
 
-  // Playback: curtains open, her recordings play in a squeaky "puppet voice",
-  // the puppet bounces / sways / waves to her voice, and the show ends with a surprise.
   let playing = false;
   async function watchShow() {
     if (playing) return;
     playing = true;
     $('watch').hidden = true;
-    releaseMic();          // free the mic first so iOS plays through the speaker
+    releaseMic();
     const stage = $('final-curtains'), el = $('final-puppet');
     el.innerHTML = A.puppetSVG(current.puppet);
     $('audience').classList.remove('cheer');
@@ -624,7 +1181,7 @@
       $('line').innerHTML = lines[i];
       $('line-sub').textContent = '';
       if (recordings[i]) await playWithLips(ctx, recordings[i], el);
-      else await new Promise((r) => talk(el, lines[i], r));   // no recording → the puppet says it
+      else await new Promise((r) => talk(el, lines[i], r));
       if (i < lines.length - 1) await danceMove(el);
     }
     ctx.close();
@@ -639,7 +1196,6 @@
     setTimeout(finish, 2600);
   }
 
-  // Voice-driven body motion: bounce, sway, squash and arms up.
   function move(el, amp, t) {
     const svg = el.querySelector('svg.puppet');
     if (!svg) return;
@@ -654,7 +1210,6 @@
   function playWithLips(ctx, url, el) {
     return new Promise((resolve) => {
       const audio = new Audio(url);
-      // squeaky puppet voice: faster + higher (pitch is not preserved)
       audio.preservesPitch = false;
       audio.webkitPreservesPitch = false;
       audio.mozPreservesPitch = false;
@@ -671,7 +1226,7 @@
         let s = 0;
         for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
         const target = Math.min(1, Math.sqrt(s / buf.length) * 9);
-        amp += (target - amp) * 0.35;                // smooth so it wobbles instead of jitters
+        amp += (target - amp) * 0.35;
         setJaw(el, target);
         move(el, amp, t || performance.now());
         raf2 = requestAnimationFrame(loop);
@@ -683,7 +1238,6 @@
     });
   }
 
-  // A quick silly move between lines
   function danceMove(el) {
     const m = pick(['move-hop', 'move-wiggle', 'move-twirl', 'move-squash']);
     el.classList.add(m);
@@ -691,7 +1245,6 @@
     return wait(750).then(() => el.classList.remove(m));
   }
 
-  // ---------- The big finish: a different funny ending each time ----------
   let lastEnding = '';
   function sayP(text) { return new Promise((r) => talk($('final-puppet'), text, r)); }
   async function bigFinish(el, force) {
@@ -701,7 +1254,7 @@
     let ending;
     do { ending = force || pick(options); } while (!force && ending === lastEnding && options.length > 1);
     lastEnding = ending;
-    window.__lastEnding = ending; // for automated testing
+    window.__lastEnding = ending;
 
     if (ending === 'bow') {
       await sayP('Thank you, thank you!');
@@ -747,7 +1300,7 @@
     await wait(300);
     ['end-bow', 'end-sneeze', 'end-dizzy', 'end-burp', 'end-jump'].forEach((c) => el.classList.remove(c));
   }
-  window.__bigFinish = (name) => { lastEnding = ''; return bigFinish($('final-puppet'), name); }; // for testing
+  window.__bigFinish = (name) => { lastEnding = ''; return bigFinish($('final-puppet'), name); };
   function puff(el) {
     const f = document.createElement('span');
     f.className = 'puff';
@@ -769,19 +1322,23 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   $('watch').addEventListener('click', () => { M.sounds.pop(); watchShow(); });
-  window.__finish = () => finish(); // test hook: jump to the end of the show
+  window.__finish = () => finish();
 
-  // ---------- End ----------
+  // Back buttons on play screens
+  $('play-cast-back').addEventListener('click', () => { M.sounds.pop(); lobbyTab = 'plays'; startUnits(); });
+  $('play-reh-back').addEventListener('click', () => { M.sounds.pop(); lobbyTab = 'plays'; startUnits(); });
+  $('play-perf-back').addEventListener('click', () => { M.sounds.pop(); lobbyTab = 'plays'; startUnits(); });
+
+  // ---------- End of unit show ----------
   let lastStars = 0, scored = false, lastWon = null;
   function finish() {
     lastStars = round.stars();
-    // count the show once (watching it again from the win box must not add stamps or stickers)
     let won = null;
     if (!scored) {
       scored = true;
       const before = (current.units || {})[unit.id] || 0;
       current.units = { ...(current.units || {}), [unit.id]: before + 1 };
-      won = before + 1 === STAMPS ? unit.costume : null;    // the 3rd stamp unlocks the unit's costume
+      won = before + 1 === STAMPS ? unit.costume : null;
       if (won) current.puppet = { ...current.puppet, costume: won.id };
       if (lastStars === 3) current.stickers = (current.stickers || 0) + 1;
       lastWon = won;
@@ -806,7 +1363,7 @@
     if (won) $('costume-won').textContent = `${won.emoji} ${M.t(TEXT.newCostume)} ${M.t(won.name)}`;
   }
   $('replay-show').addEventListener('click', () => { M.sounds.pop(); $('win').hidden = true; watchShow(); });
-  $('again').addEventListener('click', () => { M.sounds.pop(); startUnits(); });
+  $('again').addEventListener('click', () => { M.sounds.pop(); lobbyTab = 'units'; startUnits(); });
   $('to-wardrobe').addEventListener('click', () => { M.sounds.pop(); show('wardrobe'); renderWardrobe(); });
 
   // ---------- Language & start ----------
@@ -815,13 +1372,30 @@
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     if (screen === 'wardrobe') renderWardrobe();
     if (screen === 'units') renderUnits();
+    if (screen === 'freestage') renderFreeStageChrome();
     if (screen === 'build') { $('build-label').textContent = M.t(TEXT.build); $('build-tag').textContent = M.t(TEXT.make) + ' · 1/2'; }
     if (screen === 'about') renderAbout();
     if (screen === 'finale') renderLine();
+    if (playsCtrl) playsCtrl.refreshLang();
     if (!$('win').hidden) { $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker); renderWinStamps(); }
   }
   M.mountControls($('controls'));
   M.onLang(renderText);
-  show('wardrobe');
+
+  // Quick URL deep-links for testing (?screen=freestage | ?play=turnip | ?tab=units)
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('screen') === 'freestage') {
+    if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
+    startFreeStage();
+  } else if (qs.get('play')) {
+    if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
+    playsCtrl.startPlay(qs.get('play'), { skipCast: qs.get('cast') === '0' });
+  } else if (qs.get('tab') === 'units') {
+    if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
+    lobbyTab = 'units';
+    startUnits();
+  } else {
+    show('wardrobe');
+  }
   renderText();
 })();

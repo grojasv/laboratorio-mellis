@@ -164,11 +164,11 @@ window.MELLIS_GAMES = [
     icon: '🎭',
     color: '#c0392b',
     name: { ca: 'Teatre de titelles', es: 'Teatro de títeres', en: 'Puppet Show' },
-    tagline: { ca: "Anglès: les unitats de l'escola", es: 'Inglés: las unidades del cole', en: 'English: the school units' },
+    tagline: { ca: 'Titelles de fil, obres i unitats en anglès', es: 'Títeres de hilos, obras y unidades en inglés', en: 'String puppets, plays & English units' },
     guide: {
-      ca: "Crea un titella i respon les seves preguntes en anglès, unitat per unitat com a l'escola. Treballa vocabulari, can / can't i parlar en anglès.",
-      es: "Crea un títere y responde a sus preguntas en inglés, unidad por unidad como en el cole. Trabaja vocabulario, can / can't y hablar en inglés.",
-      en: "Build a puppet and answer its questions in English, unit by unit as at school. Practises vocabulary, can / can't and speaking English.",
+      ca: "Mou els titelles de fil (fins a dos alhora amb dos dits), grava el teu propi espectacle, representa quatre contes en anglès amb el teu titella dins el repartiment i practica les unitats de l'escola i nous temes interactius.",
+      es: "Mueve los títeres de hilos (hasta dos a la vez con dos dedos), graba tu propio espectáculo, representa cuatro cuentos en inglés con tu títere en el reparto y practica las unidades del cole y nuevos temas interactivos.",
+      en: "Move string puppets (two at once with two fingers), record your own show, perform four folk-tale plays in English with your puppet in the cast, and practise school units plus interactive extra topics.",
     },
   },
   {

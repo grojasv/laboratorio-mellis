@@ -1,5 +1,23 @@
 [
   {
+    "id": 70,
+    "version": "1.63.0",
+    "date": "2026-12-23",
+    "emoji": "🎭",
+    "type": "game",
+    "game": "puppets",
+    "title": {
+      "ca": "Titelles amb fils!",
+      "es": "¡Títeres con hilos!",
+      "en": "Puppets on strings!"
+    },
+    "text": {
+      "ca": "Feis quatre contes en anglès i gravau el vostre espectacle!",
+      "es": "¡Representad cuatro cuentos en inglés y grabad vuestro espectáculo!",
+      "en": "Act out four stories in English and record your own show!"
+    }
+  },
+  {
     "id": 69,
     "version": "1.62.0",
     "date": "2026-12-23",

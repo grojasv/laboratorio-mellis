@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.63.0] — 2026-12-23
+### Added
+- **Teatre de titelles**, renewed: every puppet hangs from its strings on a big stage and follows her finger (drag to walk, flick to jump, hold to bow, two puppets with two fingers). Four folk tales to act in English (the enormous turnip, the three little pigs, Goldilocks, the gingerbread man): she chooses who plays whom, says her lines, and then watches the opening night with her own voice. *El meu espectacle* records a show of her own (the last six are kept), and four new packs (house, body, farm, toys) join the school units. Stamps, costumes and saved puppets are kept.
+- Service worker cache `laboratorio-mellis-1.63.0`.
+
 ## [1.62.0] — 2026-12-23
 ### Added
 - **El bosc de la Nou** replaces Memory de la Nou: four places in a wood (*Davall les fulles*, pairs with 13 decks; *Què falta?*; *El camí que canta*; *Portes que sonen*), alone or as a team with a bow for each girl. The glade goes from day to gold to a blue dusk with lanterns as she finds things, times tables show their groups, and every round ends with the feast: guests arrive, eat, play, share a cake and toast. Progress is kept.

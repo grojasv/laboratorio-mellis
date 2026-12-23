@@ -117,7 +117,8 @@ news.forEach((n, i) => {
 const CONTENT = [['games.js'], ['data/news.json'], ['learn/animals/animals-data.js'], ['learn/body/body-data.js'], ['learn/friends/friends-data.js'],
   ['learn/town/town-data.js'], ['games/radio/radio-stories.js'], ['games/reading/stories.js'], ['games/reading/repair-data.js'], ['games/hat/hat-data.js'], ['games/monsters/monsters-data.js'], ['games/press/press-data.js'], ['games/memory/memory-data.js'],
   ['games/cards/wonders-data.js'], ['games/cards/space-data.js'], ['games/cards/dinos-data.js'], ['games/cards/inventions-data.js'],
-  ['games/puppets/units/units.js', 'games/puppets/units/u1.js', 'games/puppets/units/u2.js']];
+  ['games/puppets/plays-data.js'],
+  ['games/puppets/units/units.js', 'games/puppets/units/u1.js', 'games/puppets/units/u2.js', 'games/puppets/units/house.js', 'games/puppets/units/farm.js', 'games/puppets/units/body.js', 'games/puppets/units/toys.js']];
 let texts = 0;
 for (const files of CONTENT) {
   const seen = new Set();

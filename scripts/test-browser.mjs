@@ -2739,6 +2739,211 @@ test('calendar: tear-off, wheel picker and all 5 levels fit at 360×640, 640×36
   }
 });
 
+// ---------- Teatre de titelles: saved data compatibility, marionette multi-touch, full play to opening night & screen sizes ----------
+test('puppets: saved data opens intact, two-finger marionettes move, full play with a miss reaches opening night', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  const saved = [
+    {
+      id: 1700000001,
+      puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow', costume: 'backpack' },
+      me: { name: 'Lola', age: 7, colour: 'pink', like: 'pizza', dislike: 'onions', pet: 'cat', can: 'dance' },
+      stickers: 3,
+      units: { u1: 3, u2: 1 },
+    },
+    {
+      id: 1700000002,
+      puppet: { colour: 'blue', eyes: 'googly', hair: 'spiky', extra: 'crown' },
+      me: { name: 'Mia', age: 7, colour: 'blue', like: 'ice cream', dislike: 'broccoli', pet: 'dog', can: 'climb' },
+      stickers: 1,
+      units: { u1: 2 },
+    },
+  ];
+  await page.addInitScript((profs) => {
+    localStorage.setItem('mellis.puppets', JSON.stringify(profs));
+    // Simulate no microphone so the full play proves no-mic fallback works end to end
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true });
+  }, saved);
+  await page.goto(`${URL_}games/puppets/index.html`);
+  await page.locator('#cards .card').first().waitFor();
+  // Saved puppets, names, stickers, costumes and stamps open exactly as before
+  assert.equal(await page.locator('#cards .c-name').nth(0).textContent(), 'Lola', 'first saved puppet name');
+  assert.equal(await page.locator('#cards .c-name').nth(1).textContent(), 'Mia', 'second saved puppet name');
+  assert.equal(await page.locator('#cards .c-stickers').nth(0).textContent(), '⭐⭐⭐', 'saved golden stickers');
+
+  // Edit screen preserves unlocked backpack costume and All about me text
+  await page.locator('[data-edit="0"]').click();
+  await page.locator('#build:not([hidden])').waitFor();
+  assert.equal(await page.locator('#build-pickers [data-part="costume"][data-v="backpack"].on').count(), 1, 'unlocked costume preserved');
+  await page.locator('#build-next').click();
+  await page.locator('#about:not([hidden])').waitFor();
+  assert.ok((await page.locator('#name-box').textContent()).includes('Lola'), 'All about me name preserved');
+
+  // Two-finger marionette physics: drag BOTH puppets simultaneously + jump + bow
+  await page.goto(`${URL_}games/puppets/index.html?screen=freestage`);
+  await page.locator('#free-stage-box .m-actor').first().waitFor();
+  const phys = await page.evaluate(async () => {
+    const st = document.getElementById('free-stage-box');
+    const r = st.getBoundingClientRect();
+    const fire = (type, id, nx, ny) => st.dispatchEvent(new PointerEvent(type, {
+      pointerId: id, pointerType: 'touch', isPrimary: id === 1, bubbles: true, cancelable: true,
+      clientX: r.left + r.width * nx, clientY: r.top + r.height * ny,
+    }));
+    const b1 = window.__freeStage.getState('p1'), b2 = window.__freeStage.getState('p2');
+    fire('pointerdown', 1, 0.32, 0.65);
+    fire('pointerdown', 2, 0.70, 0.65);
+    await new Promise((res) => setTimeout(res, 50));
+    fire('pointermove', 1, 0.16, 0.62);
+    fire('pointermove', 2, 0.86, 0.28);
+    await new Promise((res) => setTimeout(res, 160));
+    const m1 = window.__freeStage.getState('p1'), m2 = window.__freeStage.getState('p2');
+    fire('pointerup', 1, 0.16, 0.62);
+    fire('pointerup', 2, 0.86, 0.28);
+    await new Promise((res) => setTimeout(res, 50));
+    fire('pointerdown', 3, 0.22, 0.65);
+    await new Promise((res) => setTimeout(res, 540));
+    const bow = window.__freeStage.getState('p1');
+    fire('pointerup', 3, 0.22, 0.65);
+    return { b1, b2, m1, m2, bow };
+  });
+  assert.ok(phys.m1.grabbed && phys.m2.grabbed, 'two fingers grab both puppets at once');
+  assert.ok(phys.m1.x < phys.b1.x - 0.02 && phys.m2.x > phys.b2.x + 0.02, 'both puppets move simultaneously');
+  assert.ok(Math.abs(phys.m1.legL) > 2, 'legs swing when walking');
+  assert.ok(phys.m2.jumpY < -0.02, 'flick up jumps the puppet');
+  assert.ok(phys.bow.bow > 0.3, 'holding makes the puppet bow');
+
+  // Lobby shows saved unit stamps (u1 has 3 stamps + unlocked costume, u2 has 1 stamp) and all 4 plays
+  await page.locator('#free-back').click();
+  await page.locator('#units:not([hidden])').waitFor();
+  assert.equal(await page.locator('#plays-list .play-card').count(), 4, 'four plays on the theatre door');
+  await page.locator('#tab-units').click();
+  assert.equal(await page.locator('.unit[data-u="u1"] .stamp.on').count(), 3, 'saved u1 stamps intact');
+  assert.equal(await page.locator('.unit[data-u="u1"] .u-costume.won').count(), 1, 'saved u1 costume unlocked');
+  assert.equal(await page.locator('.unit[data-u="u2"] .stamp.on').count(), 1, 'saved u2 stamp intact');
+
+  // Full play (The Enormous Turnip): Casting -> Rehearsal (word gloss, option 🔊, 💡 help, 1 miss) -> Perform (no-mic WITH finger motion saved!) -> Opening Night -> Poster Win
+  await page.locator('#tab-plays').click();
+  await page.locator('.pc-go[data-play-id="turnip"]').click();
+  await page.locator('#play-cast:not([hidden])').waitFor();
+  assert.ok((await page.locator('#play-cast-grid .cast-card.is-star').count()) >= 2, 'both twins cast by default');
+  await page.locator('#play-cast-go').click();
+  await page.locator('#play-rehearse:not([hidden])').waitFor();
+  // Tap a word in prompt for Catalan help tooltip
+  await page.locator('#play-prompt .en-w').first().click();
+  await page.locator('#word-gloss:not([hidden])').waitFor();
+  assert.ok((await page.locator('#word-gloss').textContent()).includes('padrí'), 'Catalan word-tap gloss appears');
+  // D15: Option 🔊 button reads without submitting, 💡 toggle allows word help inside options without submitting
+  await page.locator('#play-options .opt-say').first().click();
+  assert.equal((await page.evaluate(() => window.__playState().lineIdx)), 0, 'option 🔊 does not submit answer');
+  await page.locator('#play-help-toggle').click();
+  await page.locator('#play-options .play-opt .en-w').first().click();
+  assert.equal((await page.evaluate(() => window.__playState().lineIdx)), 0, '💡 word-help tap in option does not submit');
+  await page.locator('#play-help-toggle').click();
+
+  let missedOnce = false;
+  for (let i = 0; i < 7; i++) {
+    const st = await page.evaluate(() => window.__playState());
+    if (!missedOnce) {
+      missedOnce = true;
+      const wrongIdx = st.opts.findIndex((o) => o !== st.currentLine);
+      await page.locator(`#play-options [data-idx="${wrongIdx}"]`).click();
+      await page.waitForFunction(() => document.querySelectorAll('#play-hearts .lost').length === 1, null, { timeout: 4000 });
+      await page.waitForFunction(() => !document.querySelector('#mellis-rule .ohoh:not([hidden])') && !window.__playState().busy, null, { timeout: 5000 });
+    }
+    const rightIdx = st.opts.findIndex((o) => o === st.currentLine);
+    await page.locator(`#play-options [data-idx="${rightIdx}"]`).click();
+    if (i < 6) {
+      await page.waitForFunction((n) => window.__playState().lineIdx === n, i + 1, { timeout: 5000 });
+    }
+  }
+  await page.locator('#play-perform:not([hidden])').waitFor({ timeout: 5000 });
+  // Trigger no-mic fallback, drag a puppet on stage (A3), and advance all 7 lines
+  await page.locator('#play-mic').click();
+  await page.locator('#play-mic-note:not([hidden])').waitFor();
+  await page.evaluate(async () => {
+    const st = document.getElementById('play-perf-stage');
+    const r = st.getBoundingClientRect();
+    const fire = (type, nx, ny) => st.dispatchEvent(new PointerEvent(type, {
+      pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
+      clientX: r.left + r.width * nx, clientY: r.top + r.height * ny,
+    }));
+    fire('pointerdown', 0.36, 0.72);
+    await new Promise((res) => setTimeout(res, 90));
+    fire('pointermove', 0.55, 0.72);
+    await new Promise((res) => setTimeout(res, 110));
+    fire('pointerup', 0.55, 0.72);
+  });
+  for (let i = 0; i < 7; i++) {
+    await page.locator('#play-mic').click();
+  }
+  const perfState = await page.evaluate(() => window.__playState());
+  assert.ok(perfState.takesSummary[0].motionLen > 2, 'A3: finger motion recorded even without microphone');
+  await page.locator('#play-start-opening:not([hidden])').waitFor();
+  await page.locator('#play-start-opening').click();
+  await page.locator('#opening-night:not([hidden])').waitFor();
+  await page.locator('#opening-skip').click();
+  await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
+  assert.equal(await page.locator('#poster-win-stars .stars > span:not(.off)').count(), 2, '2 stars after 1 miss');
+  const savedPlaysAfterA = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.puppets.plays') || '{}'));
+  assert.equal(savedPlaysAfterA['turnip::1700000001']?.stars, 2, 'A2: play poster saved per play AND per puppet');
+
+  // A1 & A2 regression: switch to Mia, perform pigs, then rewatch Lola's turnip — takesKey must switch cleanly!
+  await page.locator('#poster-lobby').click();
+  await page.locator('#units-back').click();
+  await page.locator('#cards [data-play="1"]').first().click();
+  await page.locator('.pc-go[data-play-id="pigs"]').click();
+  await page.locator('#play-cast-go').click();
+  await page.evaluate(() => { window.__jumpToPerform(); });
+  await page.locator('#play-perform:not([hidden])').waitFor();
+  await page.evaluate(() => { window.__jumpToOpening(); });
+  await page.locator('#opening-night:not([hidden])').waitFor();
+  await page.locator('#opening-skip').click();
+  await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
+  await page.locator('#poster-lobby').click();
+  await page.locator('#units:not([hidden])').waitFor();
+  const savedBoth = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.puppets.plays') || '{}'));
+  assert.ok(savedBoth['turnip::1700000001'] && savedBoth['pigs::1700000002'], 'A2: both twins keep their own shows');
+  await page.locator('.pc-watch[data-watch-id="turnip"]').first().click();
+  await page.locator('#opening-night:not([hidden])').waitFor();
+  const rewatchState = await page.evaluate(() => window.__playState());
+  assert.equal(rewatchState.takesKey, 'turnip::1700000001', 'A1: watching play A after play B loads play A, never play B');
+  await page.locator('#opening-skip').click();
+  await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
+});
+
+test('puppets: marionette stage, plays, and topic packs fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mellis.puppets', JSON.stringify([
+      { id: 1, puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola', age: 7, colour: 'pink', like: 'pizza', dislike: 'onions', pet: 'cat', can: 'dance' }, stickers: 1, units: {} },
+    ]));
+    localStorage.setItem('mellis.puppets.demoSeen', 'true');
+  });
+  await page.goto(`${URL_}games/puppets/index.html?screen=freestage`);
+  await fits(page, [...TOP, '#free-stage-box', '#free-bgs', '#free-rec', '#free-swap', '#free-bow'], 'puppets: free stage 130%');
+  await page.goto(`${URL_}games/puppets/index.html?play=goldilocks`);
+  await fits(page, [...TOP, '#play-cast-grid', '#play-cast-go'], 'puppets: play cast 130%');
+  await page.locator('#play-cast-go').click();
+  await fits(page, [...TOP, '#play-reh-stage', '#play-prompt', '#play-options .play-opt'], 'puppets: play rehearse 130%');
+  await onScreen(page, '#play-options .play-opt', 'puppets: play options on screen at 130%');
+  await page.evaluate(() => window.__jumpToPerform());
+  await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform 130%');
+
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto(`${URL_}games/puppets/index.html?screen=freestage`);
+  await fits(page, [...TOP, '#free-stage-box', '#free-bgs', '#free-rec', '#free-swap', '#free-bow'], 'puppets: free stage sideways');
+  await page.goto(`${URL_}games/puppets/index.html?play=pigs&cast=0`);
+  await fits(page, [...TOP, '#play-reh-stage', '#play-prompt', '#play-options .play-opt'], 'puppets: play rehearse sideways');
+  await onScreen(page, '#play-reh-stage, #play-options .play-opt', 'puppets: play rehearse on screen sideways');
+  const rehStageH = await page.evaluate(() => document.getElementById('play-reh-stage').getBoundingClientRect().height);
+  assert.ok(rehStageH >= 190, `A4: sideways rehearsal stage is big (${rehStageH}px), not a thin strip`);
+  await page.evaluate(() => window.__jumpToPerform());
+  await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform sideways');
+  await onScreen(page, '#play-mic', 'A4: sideways Perform 🎙️ button fully on screen');
+  await page.evaluate(() => window.__jumpToOpening());
+  await page.locator('#opening-night:not([hidden])').waitFor();
+  await page.locator('#opening-skip').click();
+  await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
+  await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: sideways poster win 3 buttons on screen');
+});
+
 await run();
 await browser.close();
 await server.close();

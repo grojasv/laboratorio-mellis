@@ -83,8 +83,8 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
   orders; the format is at the top of the file; `node scripts/press-check.mjs` lists every order and filling to review).
 - `games/memory/memory-data.js` (`NouData`): the 13 decks of pairs, the noises, the hampers of Què falta? and the songs of El camí que canta; opposites and rhymes are written
   for each language on its own (`OPPOSITES`, `RHYMES`), and each pair's `keys` name what no other pair on a board may repeat, so every card has one partner.
-- `games/puppets/units/*.js`: one file per English school unit, registered with `PuppetUnits.add({ id, order, icon, name,
-  poster, backdrop, costume, scenes })`; the format is at the top of `units/units.js`. `id` keys saved stamps: never rename.
+- `games/puppets/units/*.js`: one file per English school unit or extra topic pack (`extra: true`, negative `order`), registered with `PuppetUnits.add({ id, order, icon, name,
+  poster, backdrop, costume, scenes })`; the format is at the top of `units/units.js`. `id` keys saved stamps: never rename. Folk-tale plays and the tap-a-word glossary live in `games/puppets/plays-data.js`.
 - Every text is `{ ca, es, en }`, usually built with `L(ca, es, en)`.
 
 ### On the device (`localStorage`, prefix `mellis.`; the intro key in `sessionStorage`)
@@ -114,6 +114,8 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.calendar.weak` | La roda de l'any weak calendar skills (`{ 'jump-weeks': 0, 'order-feasts': 1, … }`): added on a miss, returns in later rounds until answered right cleanly twice |
 | `mellis.monsters.album`, `mellis.monsters.waiting` | her monsters, newest first, `{ id, s, g: 1 golden }` with `s` = color, eyes, arms, size, pattern, pcolor, top, mouth, back, feel, wear (a list), can, cant, likes, nolikes (monsters from before the school have neither an `id` nor the last six); up to 300, never cut: the ones that do not fit wait in `waiting` until she says goodbye to another |
 | `mellis.monsters.words`, `mellis.monsters.weak`, `mellis.monsters.best` | by word (`color:green`, `can:hop`…): times built right by herself (3 = known, a colour then loses its colour), and how many more times a missed or translated word comes back; the best stars by level |
+| `mellis.puppets.plays` | Teatre de titelles: finished folk-tale play posters keyed by `playId::profileId` (reading legacy `playId` too): `{ 'turnip::1700000001': { playId, profileId, stars, played, starName, hasRec, castMap }, … }`. Recorded audio & marionette motion tracks stay on the device in IndexedDB `mellis-puppets-recordings`, never leaving the phone |
+| `mellis.puppets.shows`, `mellis.puppets.demoSeen` | Teatre de titelles: metadata for her last 6 *El meu espectacle* Free Stage recordings (motion + optional audio in IndexedDB `mellis-puppets-recordings`), and whether the first-visit finger demo has played |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |

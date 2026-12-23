@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#5b1f3a" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#5b1f3a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#2a0e1b" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,17 +26,168 @@
     <div id="controls"></div>
   </header>
 
-  <!-- Puppet wardrobe: saved puppets (one per twin) -->
+  <!-- Puppet wardrobe: saved puppets (one per twin) + quick jump to string stage -->
   <main id="wardrobe" class="screen">
     <p class="lead" id="pick-label"></p>
     <div class="cards" id="cards"></div>
+    <button class="stage-cta" id="open-freestage">🧵 <span id="freestage-cta-label"></span></button>
   </main>
 
-  <!-- Pick a unit (newest first) or the surprise mix -->
+  <!-- Theatre lobby: Plays (Theatre door posters), School units & Extra topic packs, or Free stage -->
   <main id="units" class="screen" hidden>
-    <p class="mode show" id="units-tag"></p>
-    <div class="units-head"><div class="mini-puppet" id="units-puppet"></div><p class="lead" id="unit-label"></p></div>
-    <div class="units" id="units-list"></div>
+    <div class="lobby-top">
+      <button class="round-btn" id="units-back" aria-label="back">↩️</button>
+      <div class="mini-puppet" id="units-puppet"></div>
+      <p class="lead lobby-lead" id="unit-label"></p>
+    </div>
+    <div class="lobby-tabs" role="tablist">
+      <button class="ltab on" id="tab-plays" data-tab="plays" role="tab"></button>
+      <button class="ltab" id="tab-units" data-tab="units" role="tab"></button>
+      <button class="ltab" id="tab-free" data-tab="free" role="tab"></button>
+    </div>
+    <section id="panel-plays" class="plays-door">
+      <div class="plays-grid" id="plays-list"></div>
+    </section>
+    <section id="panel-units" hidden>
+      <p class="mode show" id="units-tag" hidden></p>
+      <div class="units" id="units-list"></div>
+    </section>
+  </main>
+
+  <!-- Free Marionette Stage: 1 or 2 puppets on strings + «El meu espectacle» (60s custom shows) -->
+  <main id="freestage" class="screen stage" hidden>
+    <div class="status">
+      <button class="round-btn small-btn" id="free-back" aria-label="back">↩️</button>
+      <p class="mode show compact-mode" id="free-tag"></p>
+      <div class="free-top-right">
+        <button class="pill-btn small-pill" id="free-shows-btn" hidden>🎞️ <span id="free-shows-count">0</span></button>
+        <button class="round-btn small-btn" id="free-count" title="1 / 2">✌️ 2</button>
+      </div>
+    </div>
+    <div class="theatre-split free-split">
+      <div class="split-stage">
+        <div class="curtains marionette-curtains free-curtains" id="free-curtains">
+          <div id="free-stage-box"></div>
+          <div class="knocks-layer" id="free-knocks" hidden></div>
+          <div class="footlights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="audience-pit" id="free-pit" hidden>
+          <div class="lab-audience" id="free-audience"></div>
+        </div>
+      </div>
+      <div class="split-side">
+        <div class="free-bar">
+          <div class="free-bgs" id="free-bgs"></div>
+          <div class="free-actions">
+            <button class="pill-btn rec-show-btn" id="free-rec"><span class="rec-dot"></span><span id="free-rec-label"></span></button>
+            <button class="pill-btn" id="free-swap">🎭 <span id="free-swap-label"></span></button>
+            <button class="pill-btn bow-btn" id="free-bow">🌹 <span id="free-bow-label"></span></button>
+          </div>
+          <div class="free-shows-drawer" id="free-shows-drawer" hidden></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Play Casting: «Qui fa de qui?» (choose folk puppet, her puppet, or her sister's puppet) -->
+  <main id="play-cast" class="screen" hidden>
+    <div class="status">
+      <button class="round-btn small-btn" id="play-cast-back" aria-label="back">↩️</button>
+      <p class="lead cast-title" id="play-cast-title"></p>
+      <span style="width:42px"></span>
+    </div>
+    <p class="cast-sub" id="play-cast-sub"></p>
+    <div class="cast-grid" id="play-cast-grid"></div>
+    <button class="go cast-go" id="play-cast-go"></button>
+  </main>
+
+  <!-- Play Rehearsal: listen, choose the line that fits the scene (Mellis rule + option 🔊 + word help) -->
+  <main id="play-rehearse" class="screen stage" hidden>
+    <div class="status">
+      <button class="round-btn small-btn" id="play-reh-back" aria-label="back">↩️</button>
+      <div id="play-hearts"></div>
+      <div class="dots" id="play-dots"></div>
+    </div>
+    <p class="mode show compact-mode" id="play-reh-tag"></p>
+    <div class="theatre-split">
+      <div class="split-stage">
+        <div class="curtains marionette-curtains play-curtains">
+          <div id="play-reh-stage"></div>
+          <div class="footlights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="split-side">
+        <div class="play-cue">
+          <div class="bubble kit-bubble" data-tail="top">
+            <p class="q-en" id="play-prompt"></p>
+            <p class="help-hint" id="play-help-hint"></p>
+          </div>
+          <div class="cue-btns">
+            <button class="round-btn small-btn" id="play-say" aria-label="listen">🔊</button>
+            <button class="round-btn small-btn help-btn" id="play-help-toggle" aria-label="help">💡</button>
+          </div>
+        </div>
+        <div class="options play-options" id="play-options"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Play Perform & Record: move the marionettes and record each line -->
+  <main id="play-perform" class="screen stage" hidden>
+    <div class="status">
+      <button class="round-btn small-btn" id="play-perf-back" aria-label="back">↩️</button>
+      <p class="mode make compact-mode" id="play-perf-tag"></p>
+      <div class="dots" id="play-perf-dots"></div>
+    </div>
+    <div class="theatre-split">
+      <div class="split-stage">
+        <div class="curtains marionette-curtains play-curtains">
+          <div id="play-perf-stage"></div>
+          <div class="footlights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="split-side">
+        <p class="turn-pill" id="play-perf-turn" hidden></p>
+        <p class="chorus-pill" id="play-perf-chorus" hidden></p>
+        <div class="line-box play-line-box">
+          <div class="line-row">
+            <p class="line" id="play-perf-line"></p>
+            <button class="round-btn small-btn" id="play-perf-say" aria-label="listen">🔊</button>
+          </div>
+          <p class="line-sub" id="play-perf-sub"></p>
+        </div>
+        <div class="mic-panel" id="play-mic-panel">
+          <button class="mic" id="play-mic"><span class="mic-icon">🎙️</span><span id="play-mic-label"></span></button>
+          <div class="meter" id="play-meter" hidden><div class="meter-fill" id="play-meter-fill"></div></div>
+          <p class="mic-note" id="play-mic-note" hidden></p>
+          <button class="link-btn" id="play-use-puppet"></button>
+        </div>
+        <button class="watch stick-bottom" id="play-start-opening" hidden></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Opening Night Film: full-height stage (left in landscape), big Lab Audience + line (below in portrait, right in landscape) -->
+  <main id="opening-night" class="screen stage" hidden>
+    <div class="status">
+      <p class="showtime opening-title" id="opening-tag"></p>
+      <button class="pill-btn skip-btn" id="opening-skip"></button>
+    </div>
+    <div class="opening-split">
+      <div class="curtains marionette-curtains opening-curtains closed lights-down" id="opening-curtains">
+        <div id="opening-stage"></div>
+        <div class="knocks-layer" id="opening-knocks" hidden></div>
+        <div class="footlights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="opening-side">
+        <div class="audience-pit" id="opening-pit">
+          <div class="lab-audience" id="opening-audience"></div>
+        </div>
+        <div class="line-box opening-sub">
+          <p class="line" id="opening-line"></p>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Build your puppet -->
@@ -60,13 +211,13 @@
         <p class="q-en" id="about-q"></p>
         <p class="q-sub" id="about-sub"></p>
       </div>
-      <button class="round-btn" id="about-say">🔊</button>
+      <button class="round-btn" id="about-say" aria-label="listen">🔊</button>
     </div>
     <div class="about-body" id="about-body"></div>
     <button class="go stick-bottom" id="about-next" hidden>➡️</button>
   </main>
 
-  <!-- Stage: puppet asks the school questions -->
+  <!-- Stage: puppet asks the school unit & interactive topic pack scenes -->
   <main id="stage" class="screen stage" hidden>
     <div class="status"><div id="hearts"></div><div class="dots" id="scene-dots"></div></div>
     <div class="curtains backdrop" id="stage-curtains">
@@ -78,7 +229,7 @@
       <div class="bubble kit-bubble" data-tail="left">
         <p class="q-en" id="question"></p>
       </div>
-      <button class="round-btn" id="say">🔊</button>
+      <button class="round-btn" id="say" aria-label="listen">🔊</button>
     </div>
     <div class="options" id="options"></div>
   </main>
@@ -102,7 +253,7 @@
     <button class="watch stick-bottom" id="watch" hidden>▶️ <span id="watch-label"></span></button>
   </main>
 
-  <!-- End -->
+  <!-- End of unit show -->
   <div id="win" class="win" hidden>
     <div class="win-box">
       <p class="win-text" id="win-text"></p>
@@ -115,6 +266,25 @@
         <button class="big-btn" id="replay-show" style="background:var(--pink)">▶️</button>
         <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
         <button class="big-btn" id="to-wardrobe" style="background:var(--purple)">🎭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End of Play: Theatre Door Poster overlay (side-by-side in landscape so all 3 buttons fit!) -->
+  <div id="poster-win" class="win" hidden>
+    <div class="win-box poster-win-box">
+      <div class="poster-win-grid">
+        <div id="poster-win-frame"></div>
+        <div class="poster-win-meta">
+          <p class="win-text" id="poster-win-title"></p>
+          <div id="poster-win-stars"></div>
+          <p class="poster-note" id="poster-win-note"></p>
+          <div class="win-buttons">
+            <button class="big-btn" id="poster-rewatch" style="background:var(--pink)" aria-label="listen">▶️</button>
+            <button class="big-btn" id="poster-again" style="background:var(--orange)" aria-label="again">🔁</button>
+            <button class="big-btn" id="poster-lobby" style="background:var(--purple)" aria-label="wardrobe">🎭</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -132,10 +302,18 @@
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
   <script src="art.js"></script>
+  <script src="marionette.js"></script>
+  <script src="plays-art.js"></script>
+  <script src="plays-data.js"></script>
+  <script src="plays.js"></script>
   <script src="units/units.js"></script>
-  <!-- one script per school unit (newest last is fine: they are sorted by their order) -->
+  <!-- one script per school unit and extra topic pack (sorted by order) -->
   <script src="units/u1.js"></script>
   <script src="units/u2.js"></script>
+  <script src="units/house.js"></script>
+  <script src="units/farm.js"></script>
+  <script src="units/body.js"></script>
+  <script src="units/toys.js"></script>
   <script src="puppets.js"></script>
 </body>
 </html>

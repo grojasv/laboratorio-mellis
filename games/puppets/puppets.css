@@ -1,4 +1,4 @@
-/* Theatre: red curtains, warm stage */
+/* Theatre: red curtains, big marionette stage, giant props, below-stage Lab Audience, casting & sideways layout */
 body.theatre {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 230, 160, .5) 0 30%, transparent 60%),
@@ -6,20 +6,22 @@ body.theatre {
   background-attachment: fixed;
 }
 .theatre .title { color: #ffd9a0; }
-.screen { max-width: 640px; margin: 0 auto; padding: 0 max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); /* sideways: clear of the notch */ }
-.lead { color: #ffe9c7; font-size: 1.5rem; font-weight: 700; text-align: center; margin: 4px 0 14px; }
+.screen { max-width: 640px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.lead { color: #ffe9c7; font-size: 1.45rem; font-weight: 700; text-align: center; margin: 4px 0 10px; }
 
 .round-btn {
   width: 46px; height: 46px; flex: none;
-  border-radius: 50%; background: #fff3d6;
+  border-radius: 50%; background: #fff3d6; color: var(--on-light);
   border: 3px solid var(--ink); font-size: 1.3rem;
   display: grid; place-items: center;
 }
+.round-btn.small-btn { width: 40px; height: 40px; font-size: 1.1rem; }
 .round-btn:active { transform: scale(.9); }
+.help-btn.on { background: #ffd23f; box-shadow: 0 0 0 3px #fff, 0 0 10px #ffd23f; }
 .go {
-  display: block; margin: 16px auto 0;
-  background: var(--yellow); border: 4px solid var(--ink); border-radius: 24px;
-  box-shadow: 0 7px 0 var(--ink); padding: 10px 40px; font-size: 2rem;
+  display: block; margin: 14px auto 0;
+  background: var(--yellow); color: var(--on-light); border: 4px solid var(--ink); border-radius: 24px;
+  box-shadow: 0 7px 0 var(--ink); padding: 10px 36px; font-size: 1.8rem; font-weight: 700;
 }
 .go:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 
@@ -33,30 +35,399 @@ body.theatre {
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 12px; }
 .card {
   position: relative;
-  background: #fff9ec; border: 4px solid var(--ink); border-radius: 24px;
+  background: #fff9ec; color: var(--on-light); border: 4px solid var(--ink); border-radius: 24px;
   box-shadow: 0 7px 0 #2a0e1b; padding: 10px 10px 12px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
-.card:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
-.card .c-puppet { width: 100%; aspect-ratio: 200 / 282; }
-.card .c-name { font-size: 1.3rem; font-weight: 700; }
+.card .c-puppet { background: none; border: 0; padding: 0; cursor: pointer; width: auto; height: min(26vh, 178px); max-width: 100%; aspect-ratio: 200 / 282; }
+.card .c-name { font-size: 1.25rem; font-weight: 700; }
 .card .c-stickers { font-size: 1rem; min-height: 1.2em; }
-.card:active { transform: none; box-shadow: 0 7px 0 #2a0e1b; }
-.card .c-puppet { background: none; border: 0; padding: 0; cursor: pointer; width: auto; height: min(30vh, 200px); max-width: 100%; }
 .card .c-play, .card .c-edit { width: 100%; font: inherit; font-weight: 700; border: 3px solid var(--ink); border-radius: 16px; cursor: pointer; }
-.card .c-play { background: var(--red, #e0245e); color: #fff; font-size: 1.15rem; padding: 10px 6px; box-shadow: 0 4px 0 #2a0e1b; }
+.card .c-play { background: var(--red, #e0245e); color: #fff; font-size: 1.1rem; padding: 10px 6px; box-shadow: 0 4px 0 #2a0e1b; }
 .card .c-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a0e1b; }
-.card .c-edit { background: var(--surface); color: var(--text); font-size: .95rem; padding: 6px; margin-top: 2px; }
-/* Which mode she is in: the workshop (making a puppet) or the show (playing) */
-.mode { width: fit-content; margin: 2px auto 8px; padding: 4px 14px; border: 3px solid #2a0e1b; border-radius: 999px; font-weight: 700; font-size: 1rem; }
+.card .c-edit { background: #fff; color: var(--on-light); font-size: .95rem; padding: 6px; margin-top: 2px; }
+.card.new { justify-content: center; font-size: 1.25rem; font-weight: 700; min-height: 200px; border-style: dashed; }
+.card.new .plus { font-size: 3.2rem; }
+.stage-cta {
+  width: 100%; margin-top: 14px; padding: 12px 16px;
+  background: linear-gradient(135deg, #ffd23f, #ff9f1c); color: var(--on-light);
+  border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #2a0e1b;
+  font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.stage-cta:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a0e1b; }
+
+/* Mode badge */
+.mode { width: fit-content; margin: 2px auto 4px; padding: 3px 14px; border: 3px solid #2a0e1b; border-radius: 999px; font-weight: 700; font-size: .94rem; }
 .mode.make { background: #ffe3a3; color: #5e3a1e; }
 .mode.show { background: #c0392b; color: #fff; }
-.units-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
-.units-head .mini-puppet { width: 64px; flex: none; }
-.units-head .lead { margin: 0; }
-#about-next.save { width: auto; padding: 0 22px; font-size: 1.2rem; font-weight: 700; }
-.card.new { justify-content: center; font-size: 1.3rem; font-weight: 700; min-height: 220px; border-style: dashed; }
-.card.new .plus { font-size: 3.4rem; }
+.compact-mode { margin: 0 auto; padding: 2px 12px; font-size: .88rem; }
+
+/* ---------- Theatre Lobby ---------- */
+.lobby-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lobby-top .mini-puppet { width: 54px; flex: none; }
+.lobby-lead { margin: 0; text-align: left; flex: 1; font-size: 1.28rem; }
+.lobby-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.ltab {
+  min-height: 44px; padding: 8px 6px; border: 3px solid #2a0e1b; border-radius: 16px;
+  background: rgba(255, 245, 230, .18); color: #ffe9c7; font-weight: 700; font-size: 1rem;
+  box-shadow: 0 4px 0 #2a0e1b;
+}
+.ltab.on { background: #ffd23f; color: var(--on-light); }
+
+/* Theatre Door Play Posters */
+.plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.play-card {
+  display: flex; gap: 10px; align-items: stretch; padding: 10px;
+  background: linear-gradient(135deg, var(--pfrom), var(--pto));
+  border: 4px solid #2a0e1b; border-radius: 22px; box-shadow: 0 6px 0 #2a0e1b;
+  color: #fff; position: relative;
+}
+.play-card.is-gold { box-shadow: 0 0 0 3px #ffd23f, 0 6px 0 #2a0e1b; }
+.pc-art {
+  width: 104px; flex: none; background: rgba(42, 14, 27, .35); border: 3px solid #2a0e1b; border-radius: 16px;
+  display: flex; align-items: flex-end; justify-content: center; padding: 6px 2px 2px; cursor: pointer; overflow: hidden;
+}
+.pc-char { width: 54%; aspect-ratio: 200 / 352; }
+.pc-char + .pc-char { margin-left: -12%; }
+.pc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.pc-title { font-size: 1.12rem; font-weight: 700; line-height: 1.15; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.pc-sub { font-size: .9rem; opacity: .95; line-height: 1.2; }
+.pc-stars { font-size: 1rem; min-height: 1.15em; }
+.pc-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.pc-go, .pc-watch {
+  min-height: 40px; padding: 6px 10px; border: 3px solid #2a0e1b; border-radius: 14px;
+  font-weight: 700; font-size: .92rem; box-shadow: 0 3px 0 #2a0e1b;
+}
+.pc-go { background: #ffd23f; color: var(--on-light); flex: 1; min-width: 96px; }
+.pc-watch { background: #fff; color: var(--on-light); }
+.units-divider { color: #ffd9a0; font-size: 1.1rem; font-weight: 700; text-align: center; margin: 10px 0 2px; }
+
+/* ---------- Casting Screen («Qui fa de qui?») — Item 9: bigger puppets + twirl ---------- */
+.cast-title { margin: 0; font-size: 1.4rem; flex: 1; }
+.cast-sub { margin: 4px 0 12px; text-align: center; color: #ffe9c7; font-size: 1.02rem; }
+.cast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.cast-card {
+  min-width: 0;
+  background: #fff9ec; color: var(--on-light); border: 4px solid #2a0e1b; border-radius: 22px;
+  box-shadow: 0 6px 0 #2a0e1b; padding: 10px 6px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+}
+.cast-card.is-star { background: #fff4c2; box-shadow: 0 0 0 3px #ffd23f, 0 6px 0 #2a0e1b; }
+.cast-card:active { transform: translateY(3px); }
+.cast-role { font-weight: 700; font-size: 1rem; text-align: center; line-height: 1.15; }
+.cast-puppet { width: min(104px, 92%); aspect-ratio: 200 / 352; }
+.cast-puppet.cast-twirl { animation: cast-twirl .52s cubic-bezier(.25, 1.35, .5, 1); }
+@keyframes cast-twirl { 0% { transform: rotateY(0deg) scale(.88); } 50% { transform: rotateY(180deg) scale(1.1); } 100% { transform: rotateY(360deg) scale(1); } }
+.cast-who {
+  background: var(--ink); color: #fff; font-weight: 700; font-size: .88rem;
+  padding: 4px 10px; border-radius: 12px; text-align: center; line-height: 1.15; max-width: 100%;
+}
+.cast-card.is-star .cast-who { background: #e0245e; }
+.cast-go { font-size: 1.45rem; padding: 12px 38px; margin-top: 18px; }
+
+/* ---------- Viewport-filling theatre screens (B6: stage claims all spare height, yields at 130% text!) ---------- */
+#freestage:not([hidden]),
+#play-rehearse:not([hidden]),
+#play-perform:not([hidden]),
+#opening-night:not([hidden]) {
+  height: calc(100dvh - 60px);
+  max-height: 860px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* ---------- Split layout (vertical in portrait, two-column in landscape 640x360!) ---------- */
+.theatre-split { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.split-stage { flex: 1; min-height: 162px; display: flex; flex-direction: column; }
+.split-side { flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.opening-split { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.opening-side { flex: none; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Marionette Interactive Stage (BIG stage filling portrait!) ---------- */
+.curtains.marionette-curtains { padding: 0; min-height: 0; display: block; overflow: hidden; }
+.curtains.marionette-curtains::before, .curtains.marionette-curtains::after { z-index: 6; width: 20px; pointer-events: none; }
+.curtains.marionette-curtains.closed::before, .curtains.marionette-curtains.closed::after { width: 52%; }
+.free-top-right { display: flex; align-items: center; gap: 6px; }
+#free-count { width: auto; min-width: 64px; border-radius: 999px; padding: 0 10px; font-size: 1rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.m-stage {
+  position: relative; width: 100%; height: 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  overflow: hidden; cursor: grab;
+}
+.m-stage:active { cursor: grabbing; }
+.free-curtains { flex: 1; min-height: 220px; }
+.play-curtains { flex: 1; min-height: 162px; }
+.opening-curtains { flex: 1; min-height: 180px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+
+.m-backdrop, .m-backdrop svg, .m-bg-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.m-bg-out { animation: bg-slide-out .65s ease-in-out forwards; }
+.m-bg-in { animation: bg-slide-in .65s ease-in-out forwards; }
+@keyframes bg-slide-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes bg-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.m-props-back { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.m-actors { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.m-props-front { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.m-strings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.m-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+
+/* Stage-scaled marionettes (width & margins set dynamically by marionette.js to ~half stage height!) */
+.m-actor {
+  position: absolute; left: 0; top: 0;
+  width: 96px; aspect-ratio: 200 / 352;
+  margin-left: -48px; margin-top: -160px;
+  will-change: transform;
+}
+.m-body { width: 100%; height: 100%; transform-origin: 50% 82%; }
+.m-actor.is-grabbed .m-body { filter: drop-shadow(0 0 8px rgba(255, 210, 63, .75)); }
+/* Item 4: Wolf goes RED IN THE FACE (not turning a blue puppet brown!) */
+.face-flush { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.m-actor.is-red .face-flush { opacity: .72; }
+.m-tag {
+  position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+  background: rgba(42, 14, 27, .85); color: #ffd9a0; font-size: .74rem; font-weight: 700;
+  padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+}
+.m-burst {
+  position: absolute; font-size: 2.2rem; transform: translate(-50%, -50%);
+  animation: m-burst 1s ease-out forwards; pointer-events: none;
+}
+@keyframes m-burst { 0% { transform: translate(-50%, -30%) scale(.4); opacity: 1; } 100% { transform: translate(-50%, -130%) scale(1.4); opacity: 0; } }
+
+/* First-visit animated finger demo (C13) */
+.m-demo-finger {
+  position: absolute; font-size: 2.4rem; transform: translate(-30%, -10%);
+  transition: left .6s ease-in-out, top .45s ease-in-out, transform .2s;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); z-index: 8; pointer-events: none;
+}
+.m-demo-finger.is-hold { transform: translate(-30%, -10%) scale(1.22); }
+
+/* Footlights along stage floor */
+.footlights {
+  position: absolute; left: 22px; right: 22px; bottom: 2px; height: 10px; z-index: 7; pointer-events: none;
+  display: flex; justify-content: space-around; align-items: center;
+}
+.footlights span {
+  width: 11px; height: 7px; border-radius: 50% 50% 0 0;
+  background: #ffe885; box-shadow: 0 0 10px 4px rgba(255, 224, 110, .65);
+}
+
+/* ---------- GIANT Stage-Scaled Story Props (Item 1: Turnip taller than puppets, Huge Walk-In Houses!) ---------- */
+.play-prop { position: absolute; pointer-events: none; transition: transform .55s cubic-bezier(.3, 1.5, .6, 1), opacity .45s; }
+.play-prop svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* 1. Towering Enormous Turnip on right — TALLER than any puppet, half-buried in soil mound! */
+.prop-giant-turnip { right: 2%; bottom: 8%; height: 70%; aspect-ratio: 180 / 230; }
+.prop-giant-turnip.is-wiggle { animation: turnip-heave .36s ease-in-out infinite; }
+.prop-giant-turnip.is-popped { transform: translate(-22%, -34%) rotate(-18deg) scale(1.06); }
+.prop-soil { right: 0; bottom: 2%; height: 22%; aspect-ratio: 210 / 68; }
+@keyframes turnip-heave { 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(4deg); } }
+
+/* 2. HUGE Walk-In Houses on left 60% (taller than puppets on both 360x640 and 640x360; wolf stands clear on right!) */
+.prop-big-house { left: 2%; bottom: 4%; width: 60%; height: 82%; }
+.prop-big-house.is-wiggle { animation: house-shake .28s ease-in-out infinite; }
+@keyframes house-shake { 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+.prop-big-house.is-shattered .fly-bit { animation: fly-away .95s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes fly-away { to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; } }
+.wind-gust {
+  position: absolute; left: 34%; top: 38%; font-size: 2.4rem;
+  animation: gust-blow .9s ease-out forwards; pointer-events: none;
+}
+@keyframes gust-blow { from { transform: translateX(80px) scale(.6); opacity: 1; } to { transform: translateX(-70px) scale(1.3); opacity: 0; } }
+
+/* 3. Goldilocks 3 bowls / 3 chairs / 3 beds — wide & bold! */
+.prop-front-wide { left: 50%; bottom: 4%; transform: translateX(-50%); width: clamp(230px, 82%, 340px); height: auto; }
+.prop-front-wide svg { height: auto; }
+.prop-beds-back { bottom: 6%; width: clamp(248px, 88%, 360px); }
+
+/* 4. Gingerbread Big Bakery Oven & SNAP burst */
+.prop-big-oven { left: 2%; bottom: 6%; height: 56%; aspect-ratio: 156 / 156; }
+.snap-burst {
+  position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
+  background: #ffd23f; color: #c0392b; border: 4px solid #2a0e1b; border-radius: 18px;
+  padding: 5px 16px; font-weight: 700; font-size: 1.55rem;
+  animation: snap-pop .45s cubic-bezier(.2, 1.8, .5, 1);
+}
+@keyframes snap-pop { from { transform: translateX(-50%) scale(.3) rotate(-14deg); } to { transform: translateX(-50%) scale(1.06) rotate(-4deg); } }
+
+/* ---------- Free Marionette Stage controls & «El meu espectacle» ---------- */
+.free-bar { display: flex; flex-direction: column; gap: 8px; }
+.free-bgs { display: flex; justify-content: center; gap: 8px; }
+.bg-chip {
+  width: 46px; height: 42px; border-radius: 14px; background: var(--surface);
+  border: 3px solid var(--ink); font-size: 1.35rem; box-shadow: 0 4px 0 #2a0e1b;
+  display: grid; place-items: center;
+}
+.bg-chip.on { background: #ffd23f; transform: scale(1.08); }
+.free-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pill-btn {
+  min-height: 42px; padding: 6px 13px; border-radius: 999px; border: 3px solid var(--ink);
+  background: var(--surface); color: var(--text); font-weight: 700; font-size: .95rem;
+  box-shadow: 0 4px 0 #2a0e1b; display: inline-flex; align-items: center; gap: 6px;
+}
+.pill-btn.small-pill { min-height: 36px; padding: 3px 10px; font-size: .9rem; }
+.pill-btn.bow-btn { background: #ff8cc6; color: var(--on-light); }
+.pill-btn.rec-show-btn { background: #e03131; color: #fff; }
+.pill-btn.rec-show-btn.is-rec { animation: rec-blink .9s ease-in-out infinite; }
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; display: inline-block; }
+.pill-btn.rec-show-btn.is-rec .rec-dot { border-radius: 3px; background: #ffd23f; }
+@keyframes rec-blink { 50% { box-shadow: 0 0 0 4px rgba(255, 210, 63, .85), 0 4px 0 #2a0e1b; } }
+
+.free-shows-drawer {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  background: rgba(42, 14, 27, .45); border: 3px solid #2a0e1b; border-radius: 16px; padding: 8px;
+}
+.custom-show-chip { display: inline-flex; align-items: stretch; border-radius: 12px; overflow: hidden; border: 2px solid #2a0e1b; }
+.cs-play { background: #fff9ec; color: var(--on-light); border: 0; padding: 5px 10px; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.cs-del { background: #ffe0e0; color: var(--on-light); border: 0; border-left: 2px solid #2a0e1b; padding: 5px 8px; cursor: pointer; }
+
+/* ---------- Play Rehearsal & Perform UI ---------- */
+.play-cue { display: flex; align-items: center; gap: 6px; }
+.play-cue .bubble { margin-top: 0; --kit-tail-at: 50%; --kit-bubble-pad-y: 6px; --kit-bubble-pad-x: 11px; }
+.cue-btns { display: flex; gap: 5px; flex: none; }
+.help-hint { margin: 1px 0 0; font-size: .78rem; color: var(--purple-text); }
+
+.play-opt-row { display: flex; align-items: stretch; gap: 6px; }
+.play-opt-row .opt.play-opt { flex: 1; }
+.opt-say {
+  width: 44px; flex: none; border-radius: 16px; background: #fff3d6; color: var(--on-light);
+  border: 3px solid var(--ink); box-shadow: 0 5px 0 #2a0e1b; font-size: 1.15rem;
+  display: grid; place-items: center; cursor: pointer;
+}
+.opt-say:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a0e1b; }
+#play-rehearse.help-on .opt.play-opt .en-w { background: rgba(255, 210, 63, .38); }
+
+.turn-pill {
+  margin: 0 auto; padding: 3px 14px; border-radius: 999px;
+  background: #2ec4b6; color: #fff; border: 3px solid #2a0e1b; font-weight: 700; font-size: .92rem;
+}
+.chorus-pill {
+  margin: 0 auto; padding: 3px 14px; border-radius: 999px;
+  background: #ffd23f; color: var(--on-light); border: 3px solid #2a0e1b; font-weight: 700; font-size: .9rem;
+}
+.play-line-box { padding: 8px 12px; }
+.line-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.line-row .line { flex: 1; font-size: clamp(1.12rem, 4.8vw, 1.55rem); }
+.link-btn {
+  background: rgba(255, 255, 255, .16); color: #ffe9c7; border: 2px solid rgba(255, 233, 199, .45);
+  border-radius: 999px; padding: 5px 14px; font-size: .88rem; font-weight: 700;
+}
+
+/* Word-tap gloss pill */
+.en-w { border-bottom: 2px dotted rgba(155, 93, 229, .6); cursor: pointer; border-radius: 4px; padding: 0 1px; }
+.en-w.en-phrase { border-bottom-style: dashed; border-bottom-color: #e0245e; }
+.en-w:active { background: #fff1b8; }
+.word-gloss {
+  position: fixed; z-index: 90; pointer-events: none;
+  background: #2a0e1b; color: #fff8ef; border: 3px solid #ffd23f; border-radius: 14px;
+  padding: 6px 12px; font-size: .96rem; font-weight: 700; box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+  max-width: calc(100vw - 24px);
+}
+.word-gloss b { color: #ffd23f; }
+
+/* ---------- Opening Night Film + Below-Stage Lab Audience (B9!) ---------- */
+.opening-title { font-size: 1.3rem; margin: 0; }
+.skip-btn { min-height: 36px; padding: 4px 12px; font-size: .88rem; }
+.opening-theatre { display: flex; flex-direction: column; }
+.opening-curtains.lights-down::after, .opening-curtains.lights-down::before { filter: brightness(.55); }
+.opening-curtains.lights-down .m-stage { filter: brightness(.32); transition: filter .6s ease; }
+.opening-curtains .m-stage { transition: filter .6s ease; }
+.knocks-layer {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center;
+  background: rgba(20, 6, 14, .45); pointer-events: none;
+}
+.knock-ring {
+  font-size: 2.5rem; padding: 12px 24px; border-radius: 999px;
+  background: rgba(255, 210, 63, .22); border: 4px solid #ffd23f;
+  animation: knock-pop .45s cubic-bezier(.3, 1.7, .6, 1);
+}
+@keyframes knock-pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* BIG Audience Pit slightly overlapping stage's lower edge with body reactions (Item 7!) */
+.audience-pit {
+  position: relative; height: 84px; margin-top: -12px; z-index: 8;
+  background: linear-gradient(180deg, rgba(58, 18, 36, .88) 18%, #240915 100%);
+  border: 4px solid #2a0e1b; border-top: 3px solid #6b3f2a;
+  border-radius: 0 0 22px 22px; overflow: visible;
+}
+.lab-audience { width: 100%; height: 100%; overflow: visible; }
+.aud-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.aud-char { animation: aud-bob 1.8s ease-in-out infinite; animation-delay: var(--d); }
+.aud-arm-l, .aud-arm-r { transform-box: fill-box; transform-origin: bottom center; opacity: .2; transition: opacity .2s, transform .25s; }
+.aud-hat { transform-box: fill-box; transform-origin: bottom center; transition: transform .25s; }
+.lab-audience.giggle .aud-char { animation: aud-cheer .32s ease-in-out infinite; animation-delay: var(--d); }
+.lab-audience.gasp .aud-char { animation: aud-gasp .42s ease-in-out infinite; animation-delay: var(--d); }
+.lab-audience.gasp .aud-hat { animation: hat-pop .45s ease-out infinite; }
+.lab-audience.jump .aud-char { animation: aud-jump .35s cubic-bezier(.3, 1.8, .5, 1) 2; animation-delay: var(--d); }
+.lab-audience.jump .aud-arm-l, .lab-audience.jump .aud-arm-r,
+.lab-audience.cheer .aud-arm-l, .lab-audience.cheer .aud-arm-r { opacity: 1; animation: hands-up .35s ease-in-out infinite; }
+.lab-audience.jump .aud-hat, .lab-audience.cheer .aud-hat { animation: hat-pop .38s ease-out infinite; }
+.lab-audience.cheer .aud-char { animation: aud-cheer .40s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes aud-bob { 50% { transform: translateY(-2.5px); } }
+@keyframes aud-cheer { 50% { transform: translateY(-12px); } }
+@keyframes aud-gasp { 50% { transform: translateY(-6px) scale(1.06); } }
+@keyframes aud-jump { 45% { transform: translateY(-18px); } }
+@keyframes hands-up { 0%, 100% { transform: translateY(-4px) rotate(-14deg); } 50% { transform: translateY(-14px) rotate(14deg); } }
+@keyframes hat-pop { 50% { transform: translateY(-20px) rotate(-14deg); } }
+/* Reaction bubble anchored at top edge of pit — NEVER covering the puppets' feet! */
+.aud-laugh {
+  position: absolute; top: 4px; right: 10px; left: auto !important; z-index: 12; pointer-events: none;
+  background: #fff; color: var(--on-light); border: 3px solid var(--ink); border-radius: 14px;
+  padding: 2px 10px; font-weight: 700; font-size: .92rem;
+  animation: laugh-pop 1.15s ease-out forwards;
+}
+@keyframes laugh-pop { 0% { transform: scale(.5); opacity: 0; } 20% { transform: scale(1.08); opacity: 1; } 85% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-10px) scale(.95); opacity: 0; } }
+.opening-sub { padding: 8px 12px; }
+.opening-sub .line { font-size: clamp(1.12rem, 5vw, 1.6rem); }
+
+/* ---------- Theatre Door Poster Overlay ---------- */
+.poster-win-box { padding: 14px; max-width: 560px; }
+.poster-win-grid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.poster-win-meta { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.door-poster {
+  margin: 4px auto; width: 224px; padding: 10px;
+  background: linear-gradient(155deg, var(--pfrom), var(--pto));
+  border: 6px solid #7a421c; border-radius: 18px;
+  box-shadow: inset 0 0 0 3px #ffd23f, 0 8px 0 #2a0e1b;
+  color: #fff; text-align: center;
+}
+.door-poster.is-gold { border-color: #d49b1a; box-shadow: 0 0 18px 4px rgba(255, 210, 63, .65), inset 0 0 0 3px #fff3b0, 0 8px 0 #2a0e1b; }
+.dp-top { font-size: 1.05rem; font-weight: 700; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); margin-bottom: 4px; }
+.dp-art {
+  background: rgba(42, 14, 27, .3); border-radius: 12px; padding: 8px 4px 2px;
+  display: flex; justify-content: center; align-items: flex-end; height: 112px; overflow: hidden;
+}
+.dp-char { height: 100%; width: auto; aspect-ratio: 200 / 352; }
+.dp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-weight: 700; font-size: .92rem; }
+.poster-note { margin: 4px 0 8px; font-weight: 700; font-size: .96rem; color: var(--purple-text); text-align: center; }
+
+/* ---------- Interactive DO Scenes in Topic Packs (Item 6: Fill the WHOLE free height!) ---------- */
+#stage.is-do:not([hidden]) {
+  height: calc(100dvh - 58px);
+  max-height: 820px;
+  box-sizing: border-box;
+}
+#stage.is-do .curtains.backdrop {
+  flex: 1; min-height: 290px; padding: 10px 22px;
+  display: flex; align-items: center; justify-content: center;
+}
+#stage.is-do .scene { height: 100%; display: flex; align-items: center; justify-content: center; }
+#stage.is-do .scene .scene-art, #stage.is-do .do-scene {
+  width: min(100%, 360px); height: auto; max-height: 100%; margin: 0 auto;
+}
+#stage.is-do .do-scene svg { width: 100%; height: auto; max-height: 100%; }
+.do-scene { width: min(100%, 340px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; overflow: visible; }
+.do-paint { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; }
+.do-paint .toy-stage { width: clamp(150px, 46vw, 200px); height: clamp(150px, 46vw, 200px); }
+.do-scene .hot-zone, .interactive-svg .hot-zone { cursor: pointer; transition: filter .15s, transform .15s; }
+.do-scene .hot-zone:hover, .do-scene .hot-zone:active, .interactive-svg .hot-zone:hover, .interactive-svg .hot-zone:active { filter: brightness(1.12) drop-shadow(0 0 6px #ffd23f); }
+.interactive-svg .hit-ok, .paint-pot.hit-ok { filter: drop-shadow(0 0 10px #5ccf7a); }
+.interactive-svg .hit-wrong, .paint-pot.hit-wrong { opacity: .35; }
+.paint-pots { display: flex; justify-content: center; gap: 14px; }
+.paint-pot {
+  width: 58px; height: 58px; border-radius: 50%; border: 4px solid var(--ink);
+  box-shadow: 0 5px 0 #2a0e1b; cursor: pointer;
+}
+.paint-pot:active { transform: scale(.9); }
 
 /* ---------- Builder ---------- */
 .build { display: flex; gap: 12px; align-items: flex-start; }
@@ -66,20 +437,17 @@ body.theatre {
 .popt {
   width: 52px; height: 52px; border-radius: 14px;
   background: var(--surface); border: 3px solid var(--ink);
-  display: grid; place-items: center; font-size: 1.5rem; padding: 2px;
+  display: grid; place-items: center; font-size: 1.5rem; padding: 2px; overflow: hidden;
 }
-.popt { overflow: hidden; }
 .popt svg { width: 100%; height: 100%; overflow: hidden; }
 .popt.swatch { border-radius: 50%; }
 .popt.on { box-shadow: 0 0 0 3px #fff, 0 0 12px 4px #ffd23f; transform: scale(1.08); }
 
 /* ---------- About me ---------- */
 .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
-.dots span { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #2a0e1b; background: var(--surface); opacity: .5; }
+.dots span { width: 13px; height: 13px; border-radius: 50%; border: 3px solid #2a0e1b; background: var(--surface); opacity: .5; }
 .dots span.done { background: var(--teal); opacity: 1; }
 .dots span.now { background: var(--yellow); opacity: 1; transform: scale(1.25); }
-/* The puppet on the left, its speech bubble on the right (the kit's .kit-bubble): the bubble's top is fixed from the puppet's top,
-   so the tail stays on its mouth (y 112 of the viewBox's -24…258: 68 % of the puppet's width below its top) with one line or three. */
 .about-head, .host { --pw: 78px; display: flex; align-items: flex-start; gap: 14px; }
 .host { --pw: 88px; }
 .about-head > .round-btn, .host > .round-btn { align-self: center; }
@@ -90,7 +458,7 @@ body.theatre {
   --kit-bubble-edge-width: 4px; --kit-bubble-radius: 20px; --kit-bubble-shadow: drop-shadow(0 5px 0 #2a0e1b);
   --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 14px;
 }
-.q-en { margin: 0; font-family: 'Andika', 'Fredoka', sans-serif; font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700; line-height: 1.25; }
+.q-en { margin: 0; font-family: 'Andika', 'Fredoka', sans-serif; font-size: clamp(1.05rem, 4.4vw, 1.45rem); font-weight: 700; line-height: 1.24; }
 .q-en b { color: #c0392b; }
 .q-sub { margin: 2px 0 0; font-size: 1rem; color: var(--purple-text); }
 
@@ -124,65 +492,58 @@ body.theatre {
 }
 .key:active { transform: translateY(3px); box-shadow: none; }
 .key.wide { grid-column: span 2; background: #ffe0e0; }
-@media (max-height: 700px) {
-  .keys { gap: 5px; } .key { height: 40px; }
-  .about-body { margin-top: 10px; gap: 8px; } .pick { padding: 4px; } .pick .p-icon { font-size: 2rem; }
-}
+#about-next.save { width: auto; padding: 0 22px; font-size: 1.2rem; font-weight: 700; }
 
-/* ---------- Stage ---------- */
-.stage { display: flex; flex-direction: column; gap: 10px; }
-.status { display: flex; justify-content: space-between; align-items: center; }
+/* ---------- Unit Stage ---------- */
+.stage { display: flex; flex-direction: column; gap: 7px; }
+.status { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .status .dots { margin: 0; }
 .curtains {
   position: relative;
   background: linear-gradient(180deg, #3d1528, #2a0e1b);
   border: 4px solid #2a0e1b; border-radius: 22px;
-  padding: 14px 40px 10px;
+  padding: 10px 30px 8px;
   overflow: hidden;
-  min-height: 150px;
+  min-height: 148px;
   display: grid; place-items: center;
 }
 .curtains::before, .curtains::after {
-  content: ''; position: absolute; top: 0; bottom: 0; width: 34px;
+  content: ''; position: absolute; top: 0; bottom: 0; width: 28px;
   background: repeating-linear-gradient(90deg, #c0392b 0 8px, #9c2a1f 8px 16px);
   transition: width .8s ease-in-out;
 }
-.curtains::before { left: 0; border-radius: 0 0 30px 0; }
-.curtains::after { right: 0; border-radius: 0 0 0 30px; }
+.curtains::before { left: 0; border-radius: 0 0 26px 0; }
+.curtains::after { right: 0; border-radius: 0 0 0 26px; }
 .curtains.closed::before, .curtains.closed::after { width: 51%; }
-.scene { width: 100%; display: grid; place-items: center; }
-.scene .window, .scene .table { width: min(100%, 300px); height: auto; }
-.scene .bag-scene { font-size: 5rem; position: relative; }
-.scene .feel-scene { width: 120px; aspect-ratio: 200 / 282; }
+.scene { width: 100%; display: grid; place-items: center; position: relative; }
+.scene .window, .scene .table, .scene .scene-art { width: min(100%, 270px); height: auto; display: block; }
+.scene .toy-stage { position: relative; width: 132px; height: 132px; }
+.scene .toy-stage svg { width: 100%; height: 100%; }
+.toy-mark { position: absolute; right: -8px; top: -4px; font-size: 2.2rem; font-weight: 700; }
+.toy-mark.no { color: #e0245e; }
+.scene .bag-scene { font-size: 4.6rem; position: relative; }
+.scene .feel-scene { width: 112px; aspect-ratio: 200 / 282; }
 .scene .photo-scene {
-  font-size: 4.6rem; line-height: 1; padding: 10px 16px 14px; background: #fff8ef;
+  font-size: 4.2rem; line-height: 1; padding: 10px 16px 14px; background: #fff8ef;
   border: 8px solid #b9772f; border-radius: 10px; box-shadow: inset 0 0 0 3px #7a4a17, 0 6px 0 rgba(0, 0, 0, .25);
   transform: rotate(-3deg);
 }
-.host-puppet { width: var(--pw); flex: none; aspect-ratio: 200 / 282; }
+.host-puppet { width: var(--pw); flex: none; aspect-ratio: 200 / 282; position: relative; }
 
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.options.play-options { grid-template-columns: 1fr; gap: 6px; }
 .opt {
-  background: var(--surface); border: 4px solid var(--ink); border-radius: 20px;
-  box-shadow: 0 7px 0 #2a0e1b; padding: 12px 6px; min-height: 72px;
-  font-family: 'Andika', sans-serif; font-weight: 700; font-size: clamp(1.3rem, 6vw, 1.7rem);
+  background: var(--surface); border: 4px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 5px 0 #2a0e1b; padding: 8px 6px; min-height: 60px;
+  font-family: 'Andika', sans-serif; font-weight: 700; font-size: clamp(1.1rem, 4.8vw, 1.48rem);
   display: grid; place-items: center;
 }
-.opt:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
+.opt.play-opt { display: block; min-height: 44px; padding: 8px 10px; font-size: clamp(.94rem, 4vw, 1.18rem); line-height: 1.22; text-align: center; }
+.opt:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a0e1b; }
 .opt.used { opacity: .35; pointer-events: none; }
-.opt.pic { padding: 6px; height: 104px; }
-@media (max-height: 700px) {
-  .curtains { min-height: 120px; padding-top: 10px; }
-  .scene .window, .scene .table { width: min(100%, 230px); }
-  .scene .feel-scene { width: 96px; }
-  .scene .bag-scene { font-size: 4rem; }
-  .scene .photo-scene { font-size: 3.4rem; padding: 6px 12px 10px; }
-  .host { --pw: 66px; }
-  .opt { min-height: 62px; padding: 8px 6px; }
-  .opt.pic { height: 88px; }
-}
-.opt.pic svg { width: 76px; height: 76px; }
-.thing-emoji { font-size: 3.6rem; line-height: 1; }
+.opt.pic { padding: 6px; height: 92px; }
+.opt.pic svg { width: 68px; height: 68px; }
+.thing-emoji { font-size: 3.2rem; line-height: 1; }
 .flying { position: fixed; z-index: 30; pointer-events: none; width: 70px; height: 70px; display: grid; place-items: center; font-size: 3rem; }
 .flying svg { width: 100%; height: 100%; }
 
@@ -206,47 +567,44 @@ body.theatre {
 .window .melt { animation: drift 2s ease-in-out infinite; }
 
 /* ---------- Finale ---------- */
-.showtime { margin: 0; text-align: center; font-size: 1.8rem; font-weight: 700; color: #ffd23f; text-shadow: 0 3px 0 #2a0e1b; }
-.final-puppet { width: min(42vw, 180px); aspect-ratio: 200 / 282; }
-.curtains.open { min-height: 0; }
-.line-box { background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #2a0e1b; padding: 12px 16px; text-align: center; }
-.line { margin: 0; font-family: 'Andika', sans-serif; font-size: clamp(1.5rem, 7vw, 2.1rem); font-weight: 700; line-height: 1.3; }
+.showtime { margin: 0; text-align: center; font-size: 1.6rem; font-weight: 700; color: #ffd23f; text-shadow: 0 3px 0 #2a0e1b; }
+.final-puppet { width: min(40vw, 170px); aspect-ratio: 200 / 282; position: relative; }
+.curtains.open { min-height: 0; position: relative; padding-bottom: 46px; }
+.line-box { background: var(--surface); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 #2a0e1b; padding: 8px 12px; text-align: center; }
+.line { margin: 0; font-family: 'Andika', sans-serif; font-size: clamp(1.25rem, 5.6vw, 1.85rem); font-weight: 700; line-height: 1.24; }
 .line b { color: #c0392b; }
-.line-sub { margin: 4px 0 0; color: var(--purple-text); font-size: 1rem; }
-.mic-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.line-sub { margin: 2px 0 0; color: var(--purple-text); font-size: .88rem; }
+.mic-panel { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .mic {
   display: flex; align-items: center; gap: 10px;
   background: var(--pink); color: #fff; border: 4px solid var(--ink); border-radius: 999px;
-  box-shadow: 0 7px 0 #2a0e1b; padding: 8px 22px 8px 12px;
-  font-size: clamp(1.1rem, 4.8vw, 1.4rem); font-weight: 700;
+  box-shadow: 0 5px 0 #2a0e1b; padding: 5px 18px 5px 8px;
+  font-size: clamp(1rem, 4.2vw, 1.28rem); font-weight: 700;
 }
-.mic .mic-icon { font-size: 1.8rem; background: var(--surface); border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; border: 3px solid var(--ink); }
+.mic .mic-icon { font-size: 1.55rem; background: var(--surface); border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; border: 3px solid var(--ink); }
 .mic.live { background: #e03131; }
 .mic.live .mic-icon { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.12); } }
-.meter { width: 100%; height: 26px; background: var(--surface); border: 4px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.meter { width: 100%; height: 20px; background: var(--surface); border: 4px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--yellow), var(--pink)); transition: width .15s; }
-.mic-note { margin: 0; color: #ffe9c7; text-align: center; }
+.mic-note { margin: 0; color: #ffe9c7; text-align: center; font-size: .88rem; }
 .watch {
   align-self: center;
-  background: var(--yellow); border: 4px solid var(--ink); border-radius: 999px;
-  box-shadow: 0 7px 0 #2a0e1b; padding: 12px 26px; font-size: 1.5rem; font-weight: 700;
+  background: var(--yellow); color: var(--on-light); border: 4px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 5px 0 #2a0e1b; padding: 9px 22px; font-size: 1.3rem; font-weight: 700;
 }
-.watch:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
+.watch:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a0e1b; }
 
-.win-puppet { width: 120px; aspect-ratio: 200 / 282; margin: 0 auto; }
-.sticker { font-size: 1.2rem; font-weight: 700; color: #b8860b; margin: 4px 0 10px; }
+.win-puppet { width: 116px; aspect-ratio: 200 / 282; margin: 0 auto; }
+.sticker { font-size: 1.15rem; font-weight: 700; color: #b8860b; margin: 4px 0 8px; }
 #win-stars { margin: -4px 0 6px; }
 
-/* ---------- Finale: audience, dance moves and funny endings ---------- */
-.curtains.open { position: relative; padding-bottom: 46px; }
-.final-puppet { position: relative; }
 .final-puppet svg.puppet { transform-origin: 50% 90%; transition: transform .06s linear; }
 .audience {
   position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
   display: flex; justify-content: space-around; align-items: flex-end;
-  background: linear-gradient(180deg, transparent, rgba(0,0,0,.45));
-  font-size: 1.9rem; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .45));
+  font-size: 1.85rem; z-index: 3; pointer-events: none;
 }
 .audience span { animation: crowd 1.4s ease-in-out infinite; }
 .audience span:nth-child(odd) { animation-delay: -.7s; }
@@ -264,31 +622,22 @@ body.theatre {
 @keyframes m-twirl { to { transform: rotateY(360deg); } }
 @keyframes m-squash { 30% { transform: scale(1.25, .7); } 60% { transform: scale(.85, 1.2); } }
 
-/* bow: bends forward, hair/accessory fly off */
 .end-bow { animation: e-bow 1.6s ease-in-out forwards; transform-origin: 50% 95%; }
 @keyframes e-bow { 30%, 70% { transform: rotate(28deg) translateX(10px); } 100% { transform: none; } }
 .end-bow .hair, .end-bow .extra { animation: e-fly 1.6s ease-in forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes e-fly { 25% { transform: translate(30px, -10px) rotate(30deg); } 60% { transform: translate(90px, -120px) rotate(200deg); } 100% { transform: translate(140px, 60px) rotate(400deg); opacity: 0; } }
-
-/* sneeze: inflates, then explodes into a shake */
 .end-sneeze-build { animation: e-build 2s ease-in forwards; }
 @keyframes e-build { to { transform: scale(1.18, 1.08) rotate(-10deg) translateY(-6px); } }
 .end-sneeze { animation: e-sneeze .9s ease-out; }
 @keyframes e-sneeze { 10% { transform: scale(.85, 1.15) rotate(14deg) translateX(18px); } 30% { transform: translateX(-14px) rotate(-8deg); } 50% { transform: translateX(10px); } 70% { transform: translateX(-6px); } }
-
-/* spin: triple spin, then dizzy wobble */
 .end-spin { animation: e-spin 1.5s cubic-bezier(.5, 0, .5, 1); }
 @keyframes e-spin { 50% { transform: rotate(540deg) scale(.8); } to { transform: rotate(1080deg); } }
 .end-dizzy { animation: e-dizzy .8s ease-in-out infinite; transform-origin: 50% 95%; }
 @keyframes e-dizzy { 25% { transform: rotate(-9deg) translateX(-6px); } 75% { transform: rotate(9deg) translateX(6px); } }
-
-/* burp: big jolt */
 .end-burp { animation: e-burp .9s cubic-bezier(.3, 1.6, .6, 1); }
 @keyframes e-burp { 20% { transform: scale(1.25, .8) translateY(10px); } 50% { transform: scale(.9, 1.15) translateY(-20px); } }
 .puff { position: absolute; left: 62%; top: 38%; font-size: 3rem; animation: e-puff 1.4s ease-out forwards; pointer-events: none; }
 @keyframes e-puff { from { transform: scale(.3); opacity: 1; } to { transform: translate(60px, -40px) scale(2.2); opacity: 0; } }
-
-/* jump: out through the top of the stage and back with a squash */
 .end-jump { animation: e-jump 1.7s cubic-bezier(.45, 0, .55, 1); }
 @keyframes e-jump {
   15% { transform: scale(1.2, .75); }
@@ -298,57 +647,42 @@ body.theatre {
   100% { transform: rotate(720deg); }
 }
 
-.flower { position: absolute; top: -40px; font-size: 1.8rem; z-index: 4; animation: e-flower 2.2s ease-in forwards; pointer-events: none; }
-@keyframes e-flower { to { transform: translateY(260px) rotate(300deg); } }
+.flower { position: absolute; top: -40px; font-size: 1.8rem; z-index: 9; animation: e-flower 2.2s ease-in forwards; pointer-events: none; }
+@keyframes e-flower { to { transform: translateY(320px) rotate(300deg); } }
 
-/* Short phones: the finale (stage + line + mic + watch) fits without scrolling */
-@media (max-height: 700px) {
-  .showtime { font-size: 1.4rem; }
-  .final-puppet { width: min(30vw, 130px); }
-  .line-box { padding: 8px 12px; }
-  .line { font-size: clamp(1.3rem, 6vw, 1.8rem); }
-  .line-sub { font-size: .9rem; }
-  .mic .mic-icon { width: 40px; height: 40px; font-size: 1.5rem; }
-  .watch { padding: 8px 22px; }
+/* Unit posters */
+.units { display: flex; flex-direction: column; gap: 10px; }
+.unit {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: linear-gradient(135deg, var(--from, #fff), var(--to, #fff)); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  border: 4px solid #2a0e1b; border-radius: 20px; box-shadow: 0 6px 0 #2a0e1b; font: inherit; text-align: left; cursor: pointer;
 }
+.unit:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a0e1b; }
+.unit .u-icon { font-size: 2rem; line-height: 1; }
+.unit .u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.unit .u-name { font-size: 1.15rem; font-weight: 700; }
+.unit .u-props { font-size: 1.1rem; letter-spacing: 2px; text-shadow: none; }
+.unit.big { padding: 14px; }
+.unit.big .u-icon { font-size: 3rem; }
+.unit.big .u-name { font-size: 1.32rem; }
+.unit:not(.big) .u-props { display: none; }
+.u-stamps, .win-stamps { display: flex; gap: 5px; align-items: center; }
+.stamp { width: 28px; height: 28px; border: 3px dashed rgba(255, 255, 255, .8); border-radius: 8px; display: grid; place-items: center; font-size: 1rem; text-shadow: none; }
+.stamp.on { border-style: solid; background: var(--surface); border-color: #2a0e1b; transform: rotate(-8deg); }
+.u-more { font-size: .9rem; font-weight: 700; }
+.u-costume { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, .92); border: 3px solid #2a0e1b; display: grid; place-items: center; font-size: 1.7rem; text-shadow: none; }
+.u-costume:not(.won) { filter: grayscale(1); opacity: .75; }
+.u-costume i { position: absolute; right: -6px; bottom: -6px; font-size: 1rem; font-style: normal; }
+.u-costume.won { animation: costume-glow 1.6s ease-in-out infinite; }
+@keyframes costume-glow { 50% { box-shadow: 0 0 14px 4px #ffd23f; } }
+.u-new { position: absolute; top: -10px; left: -6px; background: #ffd23f; color: #2a0e1b; text-shadow: none; border: 3px solid #2a0e1b; border-radius: 10px; padding: 0 8px; font-size: .85rem; font-weight: 700; transform: rotate(-10deg); animation: new-wobble 1.4s ease-in-out infinite; }
+@keyframes new-wobble { 50% { transform: rotate(6deg) scale(1.08); } }
 
-/* Unit picker */
-.units { display: flex; flex-direction: column; gap: 12px; }
-.unit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 4px solid #2a0e1b; border-radius: 20px; box-shadow: 0 6px 0 #2a0e1b; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.unit:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a0e1b; }
-.unit .u-icon { font-size: 2.2rem; line-height: 1; }
-.unit .u-name { flex: 1; font-size: 1.15rem; font-weight: 700; }
-.unit .u-stars { font-size: .95rem; white-space: nowrap; }
-.unit.big { flex-wrap: wrap; padding: 18px; background: #fff3c4; }
-.unit.big .u-icon { font-size: 3.6rem; }
-.unit.big .u-name { font-size: 1.4rem; }
-/* Unit 2 scenes: a kid doing an action (✖ = can't), or a kid in a school place */
 .scene .kid-scene { position: relative; }
 .scene .kid-scene .kid { position: absolute; right: -10px; bottom: -6px; font-size: .55em; }
 .scene .kid-scene .act { position: relative; margin-left: 4px; }
 .scene .kid-scene .nope { position: absolute; right: 2px; top: 50%; translate: 0 -50%; font-size: 1.1em; color: #e0245e; font-weight: 700; opacity: .85; }
 
-/* Unit posters: gradient, pictures, 3 ticket stamps, the costume they unlock, NEW! sticker */
-.unit { position: relative; background: linear-gradient(135deg, var(--from, #fff), var(--to, #fff)); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.unit.big { background: linear-gradient(135deg, var(--from, #fff), var(--to, #fff)); }
-.unit .u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.unit .u-name { flex: none; }
-.unit .u-props { font-size: 1.1rem; letter-spacing: 2px; text-shadow: none; }
-.unit.big .u-props { font-size: 1.5rem; }
-.u-stamps, .win-stamps { display: flex; gap: 5px; align-items: center; }
-.stamp { width: 30px; height: 30px; border: 3px dashed rgba(255, 255, 255, .8); border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; text-shadow: none; }
-.stamp.on { border-style: solid; background: var(--surface); border-color: #2a0e1b; transform: rotate(-8deg); }
-.u-more { font-size: .9rem; font-weight: 700; }
-.u-costume { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 3px solid #2a0e1b; display: grid; place-items: center; font-size: 1.8rem; text-shadow: none; }
-.u-costume:not(.won) { filter: grayscale(1); opacity: .75; }
-.u-costume i { position: absolute; right: -6px; bottom: -6px; font-size: 1.1rem; font-style: normal; }
-.u-costume.won { animation: costume-glow 1.6s ease-in-out infinite; }
-@keyframes costume-glow { 50% { box-shadow: 0 0 14px 4px #ffd23f; } }
-.u-new { position: absolute; top: -10px; left: -6px; background: #ffd23f; color: #2a0e1b; text-shadow: none; border: 3px solid #2a0e1b; border-radius: 10px; padding: 0 8px; font-size: .9rem; font-weight: 700; transform: rotate(-10deg); animation: new-wobble 1.4s ease-in-out infinite; }
-@keyframes new-wobble { 50% { transform: rotate(6deg) scale(1.08); } }
-@media (max-width: 345px) { .unit .u-name { font-size: 1rem; } .unit.big .u-name { font-size: 1.15rem; } .u-costume { width: 44px; height: 44px; font-size: 1.5rem; } .stamp { width: 26px; height: 26px; } }
-
-/* Win box: the stamp card and the costume that was just won */
 .win-stamps { justify-content: center; margin: 2px 0 6px; }
 .win-stamps .stamp { border-color: #c9a; }
 .win-stamps .stamp.on { border-color: #2a0e1b; }
@@ -357,14 +691,11 @@ body.theatre {
 .u-left { font-size: .9rem; font-weight: 700; color: #7a4a5a; }
 .costume-won { font-size: 1.2rem; font-weight: 700; color: #b8860b; margin: 2px 0 8px; animation: stamp-in .7s cubic-bezier(.3, 1.8, .6, 1); }
 
-/* Stage backdrop of the unit the scene comes from */
 .curtains.backdrop { background: linear-gradient(180deg, var(--sky, #3d1528) 0 72%, var(--ground, #2a0e1b) 72%); }
 .curtains.backdrop::before, .curtains.backdrop::after { z-index: 2; }
 .backdrop-props { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: space-around; font-size: 2rem; opacity: .45; pointer-events: none; z-index: 0; word-spacing: 30px; }
 .curtains.backdrop .scene { position: relative; z-index: 1; }
 
-/* The host puppet acts the answer out (on the wrapper, so it never fights the shared breathing on the svg) */
-.host-puppet { position: relative; }
 .act-hop { animation: act-hop 1.3s ease-in-out; }
 .act-twirl { animation: act-twirl 1.3s ease-in-out; }
 .act-climb { animation: act-climb 1.3s ease-in-out; }
@@ -379,40 +710,133 @@ body.theatre {
 @keyframes act-squash { 30%, 70% { scale: 1.15 .85; } 50% { scale: .9 1.1; } }
 .act-prop { position: absolute; right: -14px; bottom: 6px; font-size: 1.9rem; animation: prop-bob .4s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes prop-bob { to { translate: 0 -8px; rotate: 12deg; } }
-@media (prefers-reduced-motion: reduce) { [class*="act-"] { animation: none !important; } }
 
-/* Teach the puppet */
 .opt.teach-no { background: #ffe0e0; }
 .opt.teach-yes { background: #e0f7e6; }
-/* Short phones: every poster must fit without scrolling */
-.unit:not(.big) .u-props { display: none; }
-.unit:not(.big) { padding: 8px 12px; }
-@media (max-height: 700px) {
-  .units { gap: 10px; }
-  .units-head { margin-bottom: 6px; }
-  .units-head .mini-puppet { width: 44px; }
-  .units-head .lead { font-size: 1.2rem; }
-  .unit.big { padding: 12px; }
-  .unit.big .u-icon { font-size: 2.6rem; }
-  .unit .u-icon { font-size: 1.8rem; }
+
+/* ---------- Short upright phones (360×640 — B6: BIG stage fills the frame!) ---------- */
+@media (max-height: 700px) and (orientation: portrait) {
+  .keys { gap: 5px; } .key { height: 40px; }
+  .about-body { margin-top: 10px; gap: 8px; } .pick { padding: 4px; } .pick .p-icon { font-size: 2rem; }
+  .curtains { min-height: 118px; padding-top: 8px; }
+  .scene .window, .scene .table, .scene .scene-art { width: min(100%, 215px); }
+  .scene .toy-stage { width: 104px; height: 104px; }
+  .scene .feel-scene { width: 92px; }
+  .scene .bag-scene { font-size: 3.8rem; }
+  .scene .photo-scene { font-size: 3.2rem; padding: 6px 12px 10px; }
+  .host { --pw: 64px; }
+  .opt { min-height: 52px; padding: 6px 6px; }
+  .opt.pic { height: 80px; }
+  .audience-pit { height: 58px; }
+  .opt.play-opt { min-height: 36px; padding: 5px 8px; font-size: clamp(.86rem, 3.5vw, 1.02rem); }
+  .opt-say { width: 40px; }
+  .play-cue .q-en { font-size: clamp(.92rem, 3.8vw, 1.1rem); }
+  .help-hint { font-size: .72rem; }
+  .compact-mode { display: none; }
+  .showtime { font-size: 1.3rem; }
+  .final-puppet { width: min(30vw, 126px); }
+  .line-box { padding: 7px 10px; }
+  .line { font-size: clamp(1.08rem, 4.8vw, 1.48rem); }
+  .line-sub { font-size: .82rem; }
+  .mic .mic-icon { width: 38px; height: 38px; font-size: 1.4rem; }
+  .watch { padding: 8px 20px; font-size: 1.2rem; }
 }
 
-/* ---------- Dark theme: the theatre is dark in both themes; paper cards and the yellow and pale
-   buttons keep their dark ink ---------- */
+/* ---------- Sideways phones (640×360 — A4: true two-column layout, stage left, controls right!) ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .screen { max-width: 100%; padding-bottom: 4px; }
+  .stage { gap: 4px; }
+  .lead { font-size: 1.05rem; margin: 0 0 4px; }
+  .round-btn.small-btn { width: 34px; height: 34px; font-size: .96rem; }
+  .card .c-puppet { height: 92px; }
+  .card.new { min-height: 144px; }
+  .stage-cta { margin-top: 6px; padding: 7px 12px; font-size: .96rem; }
+  .compact-mode, .help-hint { display: none; }
+  #freestage:not([hidden]),
+  #play-rehearse:not([hidden]),
+  #play-perform:not([hidden]),
+  #opening-night:not([hidden]) {
+    height: calc(100dvh - 50px);
+    overflow: hidden;
+  }
+
+  /* Two-column split for Rehearsal, Perform, and Free Stage */
+  .theatre-split {
+    display: grid; grid-template-columns: 1.02fr 1fr; gap: 8px; align-items: stretch;
+  }
+  .theatre-split.free-split { grid-template-columns: 1.32fr 1fr; }
+  .split-stage { min-height: 0; height: 100%; }
+  .play-curtains, .free-curtains { height: 100%; min-height: 196px; }
+  .m-actor, .play-curtains .m-actor { width: 64px; margin-left: -32px; margin-top: -108px; }
+  .free-bar { justify-content: center; height: 100%; gap: 6px; }
+  .free-bgs { flex-wrap: wrap; gap: 5px; }
+  .bg-chip { width: 38px; height: 34px; font-size: 1.1rem; }
+  .free-actions { flex-direction: column; align-items: stretch; gap: 5px; }
+  .free-actions .pill-btn { justify-content: center; min-height: 34px; padding: 3px 10px; font-size: .84rem; }
+
+  /* Rehearsal & Perform right column fits cleanly inside 360px height even at 130% text! */
+  .split-side { justify-content: center; gap: 4px; min-height: 0; }
+  .play-cue { gap: 4px; }
+  .play-cue .bubble { --kit-bubble-pad-y: 3px; --kit-bubble-pad-x: 8px; --kit-bubble-edge-width: 3px; --kit-bubble-radius: 14px; }
+  .play-cue .q-en { font-size: .78rem; line-height: 1.14; }
+  .options.play-options { gap: 4px; }
+  .opt.play-opt { min-height: 30px; font-size: .76rem; line-height: 1.12; padding: 3px 6px; border-width: 3px; border-radius: 14px; box-shadow: 0 3px 0 #2a0e1b; }
+  .opt-say { width: 34px; font-size: .92rem; border-radius: 12px; box-shadow: 0 3px 0 #2a0e1b; }
+  .play-line-box { padding: 5px 8px; border-width: 3px; border-radius: 16px; }
+  .line-row .line { font-size: .88rem; line-height: 1.15; }
+  .line-sub { font-size: .72rem; }
+  .turn-pill, .chorus-pill { padding: 1px 10px; font-size: .76rem; border-width: 2px; }
+  .mic-panel { gap: 4px; }
+  .mic { padding: 3px 12px 3px 5px; font-size: .86rem; border-width: 3px; box-shadow: 0 3px 0 #2a0e1b; }
+  .mic .mic-icon { width: 32px; height: 32px; font-size: 1.15rem; }
+  .link-btn { padding: 3px 10px; font-size: .78rem; }
+  .watch { padding: 6px 16px; font-size: 1rem; }
+
+  /* Item 8: Opening night landscape — full-height stage on left, big Lab Audience + line on right! */
+  .opening-split {
+    display: grid; grid-template-columns: 1.42fr 1fr; gap: 10px; align-items: stretch;
+  }
+  .opening-curtains { height: 100%; min-height: 210px; border-radius: 22px; border-bottom: 4px solid #2a0e1b; }
+  .opening-side { justify-content: space-between; gap: 8px; }
+  .audience-pit {
+    height: 112px; margin-top: 0; border-radius: 20px; border: 4px solid #2a0e1b;
+  }
+  .opening-sub { flex: 1; display: grid; place-items: center; padding: 8px 10px; }
+  .opening-sub .line { font-size: 1rem; }
+
+  /* Casting screen landscape */
+  .cast-sub { margin: 2px 0 6px; font-size: .88rem; }
+  .cast-puppet { width: 62px; }
+  .cast-card { padding: 6px 4px; gap: 3px; }
+  .cast-go { margin-top: 8px; padding: 6px 26px; font-size: 1.1rem; }
+
+  /* Poster win overlay: side-by-side so ALL 3 buttons fit 100% on screen! */
+  .poster-win-box { padding: 10px 14px; max-height: calc(100dvh - 16px); }
+  .poster-win-grid { flex-direction: row; align-items: center; gap: 14px; }
+  .door-poster { width: 178px; padding: 6px; margin: 0; }
+  .dp-top { font-size: .92rem; }
+  .dp-art { height: 78px; }
+  .dp-foot { font-size: .82rem; margin-top: 3px; }
+  .poster-win-meta .win-text { font-size: 1.25rem; margin: 0; }
+  .poster-note { margin: 2px 0 6px; font-size: .86rem; }
+  .poster-win-meta .big-btn { width: 54px; height: 48px; font-size: 1.45rem; }
+
+  #build { padding-right: 112px; }
+  #build-next { width: 84px; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .build-puppet { width: 26%; }
+}
+
+/* ---------- Dark theme ---------- */
 @media (prefers-color-scheme: dark) {
-  .card, .pick.on, .key.wide, .u-costume, .opt.teach-no, .opt.teach-yes, .scene .photo-scene {
+  .card, .pick.on, .key.wide, .u-costume, .opt.teach-no, .opt.teach-yes, .scene .photo-scene,
+  .ltab.on, .bg-chip.on, .pc-go, .pc-watch, .chorus-pill, .cast-card, .opt-say, .drop-zone, .drag-toy, .cs-play, .cs-del {
     color: var(--on-light); --text: #3a3a5c; --surface: #fff; --purple-text: #9b5de5;
   }
   .q-en b, .line b { color: #ff8a7a; }
   .u-left { color: #e0b0c0; }
 }
 
-/* The workshop's ➡️ floats under the puppet, in its own column, so it never covers a choice */
 #build-next { width: 34%; margin-left: 0; padding-left: 0; padding-right: 0; }
-
-/* ---------- Sideways phones: the workshop's ➡️ stands beside the choices, never over them ---------- */
-@media (max-height: 500px) and (orientation: landscape) {
-  #build { padding-right: 112px; }
-  #build-next { width: 84px; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
-  .build-puppet { width: 26%; }
+@media (prefers-reduced-motion: reduce) {
+  [class*="act-"], .aud-char, .prop-giant-turnip.is-wiggle, .prop-big-house.is-wiggle, .pill-btn.rec-show-btn.is-rec { animation: none !important; }
 }

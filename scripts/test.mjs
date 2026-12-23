@@ -89,6 +89,66 @@ test('puppets: every scene, many times over, has a question, the answer among 2�
   assert.ok(made > 0);
 });
 
+test('puppets: extra topic packs are marked extra, have 6 distinct topics (>= 2 interactive, >= 3 opts always), never called Unit 3', () => {
+  const extras = units.filter((u) => u.extra);
+  assert.ok(extras.length >= 4, `expected 4 extra topic packs, got ${extras.length}`);
+  const samplePuppet = { colour: 'pink', eyes: 'round', hair: 'none', extra: 'none' };
+  for (const u of extras) {
+    assert.ok(!/unit\s*3/i.test(u.name), `extra pack ${u.id} must never be called Unit 3`);
+    assert.ok(u.order < 0, `extra pack ${u.id} order should stay below school units`);
+    const topics = Object.keys(u.scenes);
+    assert.ok(topics.length >= 6, `extra pack ${u.id} needs >= 6 distinct scene types so a 6-scene show never repeats, got ${topics.length}`);
+    let doCount = 0;
+    for (const t of topics) {
+      let isDo = false;
+      for (let i = 0; i < 12; i++) {
+        const s = u.scenes[t]({ puppet: samplePuppet });
+        assert.ok(s.opts.length >= 3, `${u.id}.${t}: extra pack scenes must have >= 3 options, got ${s.opts.length}`);
+        if (s.interactive) isDo = true;
+      }
+      if (isDo) doCount++;
+    }
+    assert.ok(doCount >= 2, `extra pack ${u.id} needs >= 2 interactive DO scenes, got ${doCount}`);
+  }
+  assert.equal(units[0].id, 'u2', 'newest school unit stays first');
+});
+
+test('puppets: folk-tale plays have 7 valid lines, hard decoys, role voices, castable roles, and whole-phrase + word glossary', () => {
+  const pCtx = vm.createContext({ window: {} });
+  vm.runInContext(readFileSync(join(root, 'games/puppets/plays-data.js'), 'utf8'), pCtx, { filename: 'games/puppets/plays-data.js' });
+  const { PLAYS, ROLE_VOICE, lookupWord } = pCtx.window.PuppetPlaysData;
+  assert.equal(PLAYS.length, 4, 'four folk-tale plays');
+  for (const pl of PLAYS) {
+    assert.ok(str(pl.id) && str(pl.icon) && str(pl.backdrop), `play ${pl.id}: basics`);
+    assert.ok(Array.isArray(pl.castableRoles) && pl.castableRoles.length >= 2, `play ${pl.id}: castable roles`);
+    for (const l of LANGS) assert.ok(str(pl.title?.[l]) && str(pl.tagline?.[l]), `play ${pl.id}: title/tagline in ${l}`);
+    assert.ok(pl.lines.length >= 6 && pl.lines.length <= 8, `play ${pl.id}: ${pl.lines.length} lines`);
+    assert.ok(pl.lines.some((ln) => ln.chorus), `play ${pl.id}: has repeated chorus lines`);
+    for (const [i, ln] of pl.lines.entries()) {
+      const w = `${pl.id}[${i}]`;
+      assert.ok(str(ln.prompt) && str(ln.line) && str(ln.speaker), `${w}: prompt, line, speaker`);
+      assert.ok(ROLE_VOICE[ln.speaker], `${w}: voice config for ${ln.speaker}`);
+      assert.ok(Array.isArray(ln.cast) && ln.cast.length >= 1 && ln.cast.length <= 6, `${w}: 1..6 puppets on stage`);
+      assert.ok(ln.cast.some((c) => c.id === ln.speaker), `${w}: speaker ${ln.speaker} must be on stage`);
+      assert.ok(Array.isArray(ln.decoys) && ln.decoys.length === 2, `${w}: 2 absurd decoys`);
+      assert.ok(Array.isArray(ln.decoysHard) && ln.decoysHard.length === 2, `${w}: 2 story-coherent hard decoys`);
+      const wordCount = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+      assert.ok(wordCount(ln.prompt) <= 8, `${w}: narrator prompt too long (${wordCount(ln.prompt)} words): ${ln.prompt}`);
+      for (const dh of ln.decoysHard) {
+        assert.ok(wordCount(dh) <= 7, `${w}: hard decoy too long (${wordCount(dh)} words): ${dh}`);
+      }
+      assert.equal(new Set([ln.line, ...ln.decoys]).size, 3, `${w}: duplicate option`);
+      assert.equal(new Set([ln.line, ...ln.decoysHard]).size, 3, `${w}: duplicate hard option`);
+    }
+  }
+  const hit = lookupWord('turnip');
+  assert.ok(hit && hit.ca === 'nap' && hit.es === 'nabo', 'glossary translates turnip');
+  assert.equal(lookupWord('under')?.ca, 'davall', 'glossary keeps Balearic davall');
+  assert.equal(lookupWord('fox')?.ca, 'guineu', 'glossary uses guineu');
+  assert.equal(lookupWord('sticks')?.ca, 'branques', 'glossary uses branques');
+  assert.equal(lookupWord('huff-puff')?.ca, 'bufaré i esbufegaré', 'whole-phrase gloss for huff & puff');
+});
+
 // ---------- La baralla de la Pica: 48 Wonder Cards + constructive dealing + booster pack ----------
 const cardScripts = [
   'learn/animals/animals-data.js',
