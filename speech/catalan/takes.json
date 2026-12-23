@@ -185,6 +185,10 @@
   "say": "Estació Espacial.",
   "seed": 7
  },
+ "01eayqle4k6": {
+  "say": "Ordena el dia d'en Bernat, el forner!",
+  "seed": 7
+ },
  "01ftx2xgonh": {
   "say": "La papallona és ovípara, neix d'un ou.",
   "seed": 7
@@ -295,6 +299,10 @@
  },
  "02h03j544ns": {
   "say": "Avui.",
+  "seed": 7
+ },
+ "02l5px2hmb3": {
+  "say": "Ordena el dia de na Neus, la mestra!",
   "seed": 7
  },
  "02l6r9v6leo": {
@@ -543,10 +551,6 @@
  },
  "057t650a2yp": {
   "say": "Un invertebrat.",
-  "seed": 7
- },
- "057txkbtgtp": {
-  "say": "Ordena el dia d'en Bernat, del matí al vespre!",
   "seed": 7
  },
  "058404k6rsa": {
@@ -1687,10 +1691,6 @@
   "say": "Mira, mira!",
   "seed": 7
  },
- "0fnfyo8rfe2": {
-  "say": "Ordena el dia d'en Toni, del matí al vespre!",
-  "seed": 7
- },
  "0fnhlmk5vib": {
   "say": "Per a famílies, compartiu un trofeu.",
   "seed": 7
@@ -1913,6 +1913,10 @@
  },
  "0hdxx88n0pv": {
   "say": "La bicicleta.",
+  "seed": 7
+ },
+ "0heieiy065h": {
+  "say": "Ordena el dia d'en Toni, el pescador!",
   "seed": 7
  },
  "0hepk4n91ap": {
@@ -2993,6 +2997,10 @@
  },
  "0seyo0pnoi2": {
   "say": "La treim del suro?",
+  "seed": 7
+ },
+ "0sg1g30rc0v": {
+  "say": "Ordena el dia de na Clara, la pagesa!",
   "seed": 7
  },
  "0sg1n4u3qng": {
@@ -8515,10 +8523,6 @@
   "say": "Les bessones detectives!",
   "seed": 7
  },
- "27uf5ou51rd": {
-  "say": "Ordena el dia de na Neus, del matí al vespre!",
-  "seed": 7
- },
  "27ugdlyeo0b": {
   "say": "En falten dues.",
   "seed": 7
@@ -8835,10 +8839,6 @@
  },
  "2ap7i7i9o18": {
   "say": "Fàcil.",
-  "seed": 7
- },
- "2arxl03vyit": {
-  "say": "Ordena el dia de na Clara, del matí al vespre!",
   "seed": 7
  },
  "2ary61p3xl0": {

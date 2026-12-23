@@ -623,11 +623,13 @@ body.shop {
   .go-btn { padding: 6px 34px; font-size: 1.55rem; min-height: 48px; }
   .opt-word { padding: 9px 12px; min-height: 50px; }
   .opt-dig { padding: 14px 16px; min-height: 86px; }
-  .day-sky { padding: 20px 6px 26px; }
+  .day-sky { padding: 14px 6px 20px; }
   .day-stage.playing .day-sky { min-height: 280px; padding: 10px 8px 60px; }
-  .day-slot { min-height: 124px; padding: 5px 3px; }
+  .day-stage { gap: 6px; }
+  .day-slot { min-height: 112px; padding: 4px 3px; }
   .day-tile { min-height: 132px; padding: 6px 4px; }
-  .tile-clock-box { width: 62px; height: 62px; }
+  .tile-clock-box { width: 58px; height: 58px; }
+  .tile-cap { font-size: min(0.85rem, 4.4vw); }   /* bigger text: three lines in both rows and ✅ still on the screen */
   .elapsed-box .clock { width: min(30vw, 118px); }
   .win-box { padding: 12px 14px; }
   .party-banner { font-size: 0.95rem; margin: -2px 0 4px; padding: 2px 10px; }

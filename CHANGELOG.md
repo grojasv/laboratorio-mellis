@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.58.1] — 2026-12-23
+### Fixed
+- Rellotgeria Tic-Tac, *Un dia al poble*: with bigger text on a small phone ✅ could end up half off the screen on some days. The day has more room, and every request says who the person is ("el forner", "la mestra") in two lines.
+- Service worker cache `laboratorio-mellis-1.58.1`.
+
 ## [1.58.0] — 2026-12-23
 ### Added
 - **El circuit de na Chita** (was La cursa de la Chita): 12 track pieces that perform between questions, four in each race, drawn savanna, pine wood, promenade and moonlit canyon, a finish where she flips through the ribbon, and new questions (complete spelling families, sums, mixed gates). Missed skills come back with new examples in a later race (`mellis.cheetah.weak`).

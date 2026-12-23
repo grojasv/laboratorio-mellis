@@ -2346,6 +2346,9 @@ test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% te
   await onScreen(page, '#day-slots .day-slot', 'day-strip 130%');
   await onScreen(page, '#day-tray .day-tile', 'day-tray 130%');
   await onScreen(page, '#done', 'day-order 130%');
+  // the days are drawn at random: 25 of them, so a long one cannot hide
+  const low = await page.evaluate(() => Math.max(...Array.from({ length: 25 }, () => { window.__clock().start(6); return document.querySelector('#done').getBoundingClientRect().bottom; })));
+  assert.ok(low <= 640, `day-order 130%: ✅ reaches ${Math.round(low)} of 640 on the longest day`);
   await page.setViewportSize({ width: 640, height: 360 });
   await onScreen(page, '#day-slots .day-slot', 'day-strip sideways');
   await onScreen(page, '#day-tray .day-tile', 'day-tray sideways');

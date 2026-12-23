@@ -283,7 +283,7 @@
   const DAY_PLANS = [
     {
       id: 'bernat', e: '👨‍🍳', thing: '🥐', act: 'chomp',
-      askOrder: { ca: "Ordena el dia d'en Bernat, del matí al vespre!", es: '¡Ordena el día de Bernat, de la mañana a la noche!', en: "Put Bernat's day in order, from morning to evening!" },
+      askOrder: { ca: "Ordena el dia d'en Bernat, el forner!", es: '¡Ordena el día de Bernat, el panadero!', en: "Put Bernat the baker's day in order!" },
       moments: [
         { period: 'mati', H: 7, m: 30, e: '🥐', do: 'steam', fx: '♨️', text: { ca: 'Enforna ensaïmades', es: 'Hornea ensaimadas', en: 'Bakes warm pastries' } },
         { period: 'migdia', H: 13, m: 0, e: '🥖', do: 'drop', fx: '🧺', text: { ca: 'Ven pa calent', es: 'Vende pan caliente', en: 'Sells warm bread' } },
@@ -297,7 +297,7 @@
     },
     {
       id: 'clara', e: '👩‍🌾', thing: '🍊', act: 'chomp',
-      askOrder: { ca: 'Ordena el dia de na Clara, del matí al vespre!', es: '¡Ordena el día de Clara, de la mañana a la noche!', en: "Put Clara's day in order, from morning to evening!" },
+      askOrder: { ca: 'Ordena el dia de na Clara, la pagesa!', es: '¡Ordena el día de Clara, la granjera!', en: "Put Clara the farmer's day in order!" },
       moments: [
         { period: 'mati', H: 8, m: 15, e: '🍊', do: 'drop', fx: '🧺', text: { ca: 'Cull taronges', es: 'Recoge naranjas', en: 'Picks oranges' } },
         { period: 'migdia', H: 12, m: 45, e: '🍲', do: 'steam', fx: '♨️', text: { ca: 'Dina arròs brut', es: 'Come sopa caliente', en: 'Eats hot stew' } },
@@ -311,7 +311,7 @@
     },
     {
       id: 'toni', e: '👨‍✈️', thing: '⛵', act: 'race',
-      askOrder: { ca: "Ordena el dia d'en Toni, del matí al vespre!", es: '¡Ordena el día de Toni, de la mañana a la noche!', en: "Put Toni's day in order, from morning to evening!" },
+      askOrder: { ca: "Ordena el dia d'en Toni, el pescador!", es: '¡Ordena el día de Toni, el pescador!', en: "Put Toni the fisherman's day in order!" },
       moments: [
         { period: 'mati', H: 7, m: 30, e: '⛵', do: 'sail', fx: '🌊', text: { ca: 'Surt amb el llaüt', es: 'Sale en barca', en: 'Sails his boat' } },
         { period: 'migdia', H: 13, m: 15, e: '🐟', do: 'sweep', fx: '🫧', text: { ca: 'Renta les xarxes', es: 'Lava las redes', en: 'Washes the nets' } },
@@ -325,7 +325,7 @@
     },
     {
       id: 'neus', e: '👩‍🏫', thing: '📚', act: 'sparkle',
-      askOrder: { ca: 'Ordena el dia de na Neus, del matí al vespre!', es: '¡Ordena el día de Neus, de la mañana a la noche!', en: "Put Neus's day in order, from morning to evening!" },
+      askOrder: { ca: 'Ordena el dia de na Neus, la mestra!', es: '¡Ordena el día de Neus, la maestra!', en: "Put Neus the teacher's day in order!" },
       moments: [
         { period: 'mati', H: 9, m: 0, e: '🔔', do: 'music', fx: '🎶', text: { ca: "Obre l'escola", es: 'Abre el cole', en: 'Opens school' } },
         { period: 'migdia', H: 13, m: 30, e: '🍎', do: 'drop', fx: '🧺', text: { ca: 'Dina al pati', es: 'Come en el patio', en: 'Lunch in the yard' } },
