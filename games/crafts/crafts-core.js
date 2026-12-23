@@ -46,7 +46,12 @@
       const list = load().filter((p) => p.id !== id);
       if (loose) loose = list; else try { storage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
     }
-    return { load, add, remove };
+    // changes something small of one of them (its place in the window, how far she got); a phone with no room at all keeps it as it was
+    function update(id, change) {
+      const list = load().map((p) => (p.id === id ? { ...p, ...change } : p));
+      if (loose) loose = list; else try { storage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* as it was */ }
+    }
+    return { load, add, remove, update };
   }
 
   window.CRAFT_CORE = { season, board, KEY };

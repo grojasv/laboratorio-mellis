@@ -293,5 +293,16 @@
     lantern: { steps: LANTERN, preview: lanternPreview, live: lanternOver },
     camel: { steps: CAMELS, preview: camelPreview, live: parade },
   });
-  window.CRAFT_GEO = { teller, tube, ROUND, REST, slits: 10 };   // for the tests: paper never stretches
+  // For «Cobra vida!» (see crafts-art.js): how each one looks from the front, its outline and its place in the photo
+  const ROLL = f(ROUND / 2 / Math.PI * CM), LTOP = f(180 - CM * REST * Math.cos(TIP)), LMID = f(180 - CM * REST * Math.cos(TIP) / 2 - 4), WIDE = f(ROLL + CM * Math.sqrt(HALF * HALF - (REST / 2 - RING) ** 2));
+  Object.assign(window.CRAFT_ART.fortune, { fit: [1.75, C, C], parts: [[`M${C - 72} ${C - 72} H${C + 72} V${C + 72} H${C - 72} Z`, 0, 0]],
+    front: () => svg(`${squareSide(72)}${COLORS.map((c, i) => `<rect x="${[C, C, C - 72, C - 72][i]}" y="${[C - 72, C, C, C - 72][i]}" width="72" height="72" fill="${c}" ${ST}/>`).join('')}`) });
+  Object.assign(window.CRAFT_ART.lantern, { fit: [2, C, 104], front: () => svg(lantern([{ tall: REST }], [0], { cy: 180, between: handle(180, REST) })),
+    parts: [[`M${C - ROLL} ${LTOP} Q${C} ${LTOP - 12} ${C + ROLL} ${LTOP} V${LTOP + 17} L${C + WIDE} ${LMID} L${C + ROLL} 166 V180 Q${C} 192 ${C - ROLL} 180 V166 L${C - WIDE} ${LMID} L${C - ROLL} ${LTOP + 17} Z`, 0, 0],
+      [`M${C - ROLL - 7} ${LTOP + 14} C${C - ROLL - 7} ${LTOP - 72} ${C + ROLL + 7} ${LTOP - 72} ${C + ROLL + 7} ${LTOP + 14} Z`, 0, 0]] });
+  Object.assign(window.CRAFT_ART.camel, { fit: [1.72, 99, 100], front: camelPreview, pivot: [97, 120], radius: R,      // the middle of the circle it rocks on
+    other: (i) => svg(`<g transform="translate(-3 12)">${rider(108, 0, { cloth: KINGS[i].cloak, who: KINGS[i] })}</g>`),
+    parts: [[CAMEL, 97, 120], [`M${-R} -2 H${R} V0 A${R} ${R} 0 0 1 ${-R} 0 Z`, 97, 120], ['M-26 -34 Q-24 -74 -4 -76 Q16 -74 18 -34 Z', 97, 120], ['M-17 -70 L-19 -110 L-11 -103 L-4 -113 L3 -103 L11 -110 L9 -70 Z', 97, 120], ['M44 -66 Q38 -80 50 -80 L54 -66 Z', 97, 120]] });
+  window.CRAFT_GEO = { teller, tube, cam, facing, ROUND, REST, slits: 10 };   // for the tests (paper never stretches) and for the crafts that come alive
+  Object.assign(window.CRAFT_DRAW, { moving, refl, ease, crease });
 })();

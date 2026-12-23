@@ -4,6 +4,7 @@
 // - Teatre de titelles: the school units (games/puppets/units/*.js) and their scene makers. Every scene, made many
 //   times with every puppet colour, has a question, an answer among 2–4 different options, a label or picture for each
 //   option, a stage, and (for "teach the puppet") a wrong claim only where there are 3+ options, as units.js says.
+// - L'escola dels monstres: the orders of the six levels, the marking, the words that come back and the room in the school.
 // - La baralla de la Pica: the Wonder Cards, the dealing and the booster packs.
 // - Taller Mellis: the crafts of the season, the cork board's storage, and the geometry of the folded paper.
 // - El conte desendreçat (Contes en veu alta): both sheets of every branch of every story, their accepted orders, their
@@ -409,7 +410,7 @@ test('press: twelve new books first, never the same page twice running, then a g
 
 // ---------- Taller Mellis: the crafts of these days, the cork board that never drops a photo, paper that does not stretch ----------
 const craftsCtx = vm.createContext({ window: {} });
-for (const f of ['core', 'art', 'winter']) vm.runInContext(readFileSync(join(root, `games/crafts/crafts-${f}.js`), 'utf8'), craftsCtx, { filename: `crafts-${f}.js` });
+for (const f of ['core', 'art', 'winter', 'dimoni']) vm.runInContext(readFileSync(join(root, `games/crafts/crafts-${f}.js`), 'utf8'), craftsCtx, { filename: `crafts-${f}.js` });
 const { CRAFT_CORE: CC, CRAFT_ART: CA, CRAFT_DRAW: CD, CRAFT_GEO: CG } = craftsCtx.window;
 
 test('crafts: the season comes first (New Year, then the Kings), nothing of Halloween in December, always something on top', () => {
@@ -422,6 +423,7 @@ test('crafts: the season comes first (New Year, then the Kings), nothing of Hall
   assert.deepEqual(ids('2026-12-23'), ['fortune', 'lantern', 'camel', 'snow', 'star']);
   assert.deepEqual(ids('2027-01-01').slice(0, 2), ['lantern', 'camel'], 'New Year gone by, the Kings come first');
   assert.equal(ids('2027-01-06')[0], 'camel');
+  assert.equal(ids('2027-01-08')[0], 'dimoni', 'the Kings gone by, Sant Antoni comes first');
   assert.deepEqual(ids('2026-10-20'), ['ghosts', 'mummy']);
   for (let d = new Date('2026-01-01T12:00'); d.getFullYear() < 2028; d.setDate(d.getDate() + 1)) {
     const { now, rest } = CC.season(crafts, d);
@@ -435,6 +437,8 @@ test('crafts: 60 photos and more stay; a full phone refuses the new one, keeps t
   while (b.add({ id: `p${n}`, craft: 'camel', photo }) === 'ok') n++;
   assert.ok(n > 60, `${n} photos fit`);
   assert.equal(b.load().length, n); assert.equal(b.load()[n - 1].id, 'p0', 'the first photo is still there');
+  b.update('p0', { cut: [1, 2, 1.5, 0], lv: 3 }); b.update('nobody', { lv: 3 });
+  assert.deepEqual(plain(b.load()[n - 1]), { id: 'p0', craft: 'camel', photo, cut: [1, 2, 1.5, 0], lv: 3 }, 'coming alive keeps the photo as it was'); assert.equal(b.load().length, n);
   s.setItem('mellis.other', 'y'.repeat(50000));
   assert.deepEqual([...s.m.keys()].sort(), [CC.KEY, 'mellis.other'].sort(), 'nothing left behind');
   assert.equal(b.add({ id: 'drawing', craft: 'camel', photo: null }), 'ok', 'a drawing still fits');
@@ -452,6 +456,10 @@ test('crafts: the snowflake opens from the cuts drawn (each snip starts and ends
   const d = (p, q) => Math.hypot(...p.map((v, i) => v - q[i])), O = [0, 0, 0];
   const poses = [...Array(11)].map((_, i) => ({ up: i / 10 })).concat([0, 1].flatMap((way) => [0.1, 0.3, 0.6].map((wide) => ({ wide, way }))));
   for (const pose of poses) { const { T, P } = CG.teller(pose); T.forEach((t, i) => { near(d(t, O), Math.SQRT2, 'middle to tip'); for (const p of [P[i], P[(i + 1) % 4]]) { near(d(p, O), 1, 'middle to side'); near(d(p, t), 1, 'side to tip'); } }); }
+  // the talking mouth: its two triangles keep their sides at every opening, and it fits on half an A4
+  const { CUT, RISE, CUTLINE, HALF, LONG } = CG.demon;
+  for (const deg of [89, 80, 60, 42, 25, 8]) { const a = deg * Math.PI / 180, m = CG.mouth(a, CUT, RISE), E = [CUT * Math.sin(a), CUT * Math.cos(a), 0]; for (const [tip, z] of [[m.up, RISE], [m.down, -RISE]]) { near(d(tip, [0, 0, z]), RISE, 'the lip along the fold'); near(d(tip, E), CUT, 'the lip along the cut'); } }
+  assert.ok(CUTLINE.every(([x, y]) => x >= 0 && x <= HALF && y >= 0 && y <= LONG), 'the face fits on the folded sheet');
   assert.ok(CG.ROUND / Math.PI > 8.4, 'a phone with its case (8.3 cm) stands inside the lantern'); assert.ok(CG.REST > 17, 'and does not stick out');
 });
 
@@ -829,6 +837,62 @@ test('clock: 500 Village rounds always have chronological ordered & unsolved car
   // Later round 3: 1 right answer clears it!
   w = CLK.recordWeakRight(w, 'm15', { missedThisRound: new Set(), creditedThisRound: new Set() });
   assert.equal('m15' in w, false, 'cleared after 2 later rounds');
+});
+
+// ---------- L'escola dels monstres ----------
+const mctx = vm.createContext({ window: { Mellis: { shuffle, pick } } });
+vm.runInContext(readFileSync(join(root, 'games/monsters/monsters-data.js'), 'utf8'), mctx);
+const School = mctx.window.MonsterSchool;
+const same = (x) => JSON.parse(JSON.stringify(x));   // out of the other context, so deepEqual compares only the values
+
+test('monsters: every order of every level can be built, reads short, and guessing or stripping never solves it', () => {
+  for (let level = 1; level <= 6; level++) {
+    let prev = null;
+    for (let i = 0; i < 1500; i++) {
+      const order = School.newOrder(level, i % 5, { prev, weak: i % 3 ? {} : { 'color:red': 2, 'top:horns': 1, 'feel:sad': 2, 'can:hop': 1 } });
+      const text = School.textOf(order), say = `level ${level}: ${text}`;
+      if (prev) assert.notEqual(text, School.textOf(prev), 'the same order twice running');
+      assert.ok(School.sentences(order).length <= 2 && text.split(' ').length <= 20, `${say} (too long)`);
+      assert.ok(order.tabs.length <= 7, `${say}: ${order.tabs.length} tabs`);
+      // every word asked for has its tab, and every action or food its chip
+      for (const f of Object.keys(order.need)) assert.ok(order.tabs.includes({ pcolor: 'pattern', cant: 'can', likes: 'food', nolikes: 'food' }[f] || f), `${say}: no tab for ${f}`);
+      for (const [f, tray] of [['can', 'can'], ['cant', 'can'], ['likes', 'food'], ['nolikes', 'food']]) if (order.need[f]) assert.ok(order.tray[tray].includes(order.need[f]), `${say}: no chip`);
+      // "NO horns": it arrives with them on, and handing it in as it comes, or right but with the horns, is wrong
+      for (const [p, id] of Object.entries(order.never)) {
+        assert.equal(order.start[p], id, `${say}: it does not arrive with ${id}`);
+        assert.ok(order.need[p] === undefined, `${say}: asks for ${p} and forbids it`);
+        assert.ok(School.wrongWords(order, { ...School.DEFAULTS, ...order.need, [p]: id }).some((w) => w.key === `${p}:${id}`), `${say}: still wearing it and right`);
+      }
+      assert.ok(School.wrongWords(order, order.start).length, `${say}: right before she starts`);
+      const right = { ...School.DEFAULTS, ...same(order.need) };
+      assert.deepEqual(same(School.wrongWords(order, right)), [], `${say}: the right monster is wrong`);
+      for (const f of Object.keys(order.need)) { const less = { ...right }; delete less[f]; assert.ok(School.wrongWords(order, less).length, `${say}: right without ${f}`); }
+      prev = order;
+    }
+  }
+});
+
+test('monsters: a missed word comes back and then rests; a colour is known after three right ones', () => {
+  const weak = School.missed({}, 'color:green');
+  let seen = 0;
+  for (let i = 0; i < 200; i++) if (School.newOrder(1, 0, { weak }).need.color === 'green') seen++;
+  assert.ok(seen > 100, `the missed colour came back in ${seen} of 200 orders`);
+  const order = { need: { color: 'green', eyes: 3 }, never: {} };
+  let know = { words: {}, weak };
+  for (let i = 0; i < 2; i++) { assert.ok(!School.knows(know, 'color:green')); know = School.learned(know, order, new Set()); }
+  assert.ok(!know.weak['color:green'], 'after two right ones it is no longer due');
+  know = School.learned(know, order, new Set());
+  assert.ok(School.knows(know, 'color:green'));
+  assert.equal(School.learned({ words: {}, weak: {} }, order, new Set(['color:green'])).words['color:green'] || 0, 0, 'with help it is not learnt yet');
+});
+
+test('monsters: the old ones still describe themselves, and the school keeps 300 without dropping any', () => {
+  assert.equal(School.describe({ color: 'green', eyes: 3, arms: 2, size: 'big', top: 'hat', mouth: 'teeth' }), 'A big green monster with three eyes, a hat and sharp teeth!');
+  assert.ok(School.describe({ color: 'purple', eyes: 1, arms: 4, size: 'small', back: 'wings', pattern: 'spots', pcolor: 'yellow' }).includes('yellow spots'));
+  let album = [];
+  for (let i = 0; i < 300; i++) album = School.add(album, { id: String(i) });
+  assert.equal(album.length, 300);
+  assert.equal(School.add(album, { id: 'x' }), null, 'full: it waits at the door');
 });
 
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);

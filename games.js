@@ -63,14 +63,14 @@ window.MELLIS_GAMES = [
     id: 'monsters',
     shelf: 'english',
     path: 'games/monsters/index.html',
-    icon: '🎃',
+    icon: '👾',
     color: '#9b5de5',
-    name: { ca: 'Laboratori de monstres', es: 'Laboratorio de monstruos', en: 'Monster Lab' },
-    tagline: { ca: 'Anglès de Halloween', es: 'Inglés de Halloween', en: 'Halloween English' },
+    name: { ca: "L'escola dels monstres", es: 'La escuela de los monstruos', en: 'Monster School' },
+    tagline: { ca: 'Anglès amb monstres', es: 'Inglés con monstruos', en: 'English with monsters' },
     guide: {
-      ca: "Escolta com és el monstre en anglès i construeix-lo. Treballa la comprensió oral en anglès.",
-      es: "Escucha cómo es el monstruo en inglés y constrúyelo. Trabaja la comprensión oral en inglés.",
-      en: "Listen to the monster's description in English and build it. Practises English listening.",
+      ca: "Llegeix i escolta en anglès com és el monstre, com va vestit, com se sent i què pot fer, i el construeix. Treballa la comprensió en anglès amb les paraules de l'escola.",
+      es: "Lee y escucha en inglés cómo es el monstruo, qué ropa lleva, cómo se siente y qué puede hacer, y lo construye. Trabaja la comprensión en inglés con las palabras del colegio.",
+      en: "Read and hear in English what the monster looks like, wears, feels and can do, then build it. Practises understanding English with the words from school.",
     },
   },
   {
@@ -110,9 +110,9 @@ window.MELLIS_GAMES = [
     name: { ca: 'Taller Mellis', es: 'Taller Mellis', en: 'Mellis Craft Workshop' },
     tagline: { ca: 'Manualitats de paper pas a pas', es: 'Manualidades de papel paso a paso', en: 'Paper crafts step by step' },
     guide: {
-      ca: "Manualitats de paper de veritat, pas a pas, amb un dibuix per a cada pas. Treballa seguir instruccions i la motricitat fina.",
-      es: "Manualidades de papel de verdad, paso a paso, con un dibujo para cada paso. Trabaja seguir instrucciones y la motricidad fina.",
-      en: "Real paper crafts, step by step, with a drawing for each step. Practises following instructions and fine motor skills.",
+      ca: "Manualitats de paper de veritat, pas a pas, amb un dibuix per a cada pas. Amb una foto, la manualitat cobra vida. Treballa seguir instruccions, la motricitat fina i provar coses.",
+      es: "Manualidades de papel de verdad, paso a paso, con un dibujo para cada paso. Con una foto, la manualidad cobra vida. Trabaja seguir instrucciones, la motricidad fina y probar cosas.",
+      en: "Real paper crafts, step by step, with a drawing for each step. With a photo, the craft comes alive. Practises following instructions, fine motor skills and trying things out.",
     },
   },
   {

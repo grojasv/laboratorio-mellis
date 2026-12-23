@@ -35,7 +35,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   A tapped card grows to fill the screen, then its game opens.
 - **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
   La botiga de la Guardiola, Rellotgeria Tic-Tac, El circuit de na Chita. Words and stories: La impremta boja, Agència de detectives,
-  Contes en veu alta, Passaport lector. English: Laboratori de monstres, Teatre de titelles. Family time: Taller Mellis,
+  Contes en veu alta, Passaport lector. English: L'escola dels monstres, Teatre de titelles. Family time: Taller Mellis,
   Ràdio Mellis, Pop, pam, pum!, Què tenc al cap?. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album).
@@ -102,9 +102,11 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.reading.books` | Contes en veu alta, by story id: `{ path, q, sheet, fixed }`. `path` = the node ids of her last reading (missing in books from before it was saved: the game asks her what happened), `q` = the index of the question asked last, `sheet` = the repair sheet given last (`A`, `B`, and in Catalan `A2`, `B2`: the same strips with other missing words), `fixed` = the restored book, `{ path, sheet, stars }` (its stars never go down). `mellis.reading.done` and `.gold` stay as they were |
 | `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
 | `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |
-| `mellis.crafts.board` | Taller Mellis: what is pinned, newest first, `{ id, craft, date, photo }` (`photo` = a small JPEG, or `null` for the drawing). No limit and never trimmed: a photo that does not fit waits for her choice, and about 60 KB always stay free for the other games |
+| `mellis.crafts.board` | Taller Mellis: what is pinned, newest first, `{ id, craft, date, photo, cut, lv }` (`photo` = a small JPEG, or `null` for the drawing; `cut` = where the photo lies under the window, `[x, y, size, quarter turns]`, missing until she cuts it out; `lv` = 1 made, 2 tried, 3 changed and tried again). No limit and never trimmed: a photo that does not fit waits for her choice, and about 60 KB always stay free for the other games |
 | `mellis.cheetah.weak` | Up to ten missed maths or language-specific spelling skills, oldest first, with the last missed example. Up to two come back with new examples in a later race. |
 | `mellis.clock.weak` | Rellotgeria Tic-Tac weak quarts, minutes and durations (`{ m15: 0, d45: 1, … }`): added on a miss, comes back in later rounds until answered right cleanly twice |
+| `mellis.monsters.album`, `mellis.monsters.waiting` | her monsters, newest first, `{ id, s, g: 1 golden }` with `s` = color, eyes, arms, size, pattern, pcolor, top, mouth, back, feel, wear (a list), can, cant, likes, nolikes (monsters from before the school have neither an `id` nor the last six); up to 300, never cut: the ones that do not fit wait in `waiting` until she says goodbye to another |
+| `mellis.monsters.words`, `mellis.monsters.weak`, `mellis.monsters.best` | by word (`color:green`, `can:hop`…): times built right by herself (3 = known, a colour then loses its colour), and how many more times a missed or translated word comes back; the best stars by level |
 | `mellis.<game>.*`, `mellis.puppets`, `mellis.cheetah` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |

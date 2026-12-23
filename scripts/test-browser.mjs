@@ -990,12 +990,12 @@ test('hat: two players (one describes every card), a slow round gives one star a
 // ---------- what the polish pass of 1.45.2 fixed (each stays fixed) ----------
 const box = (page, sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
 const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-test('Monster Lab sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
+test('L\'escola dels monstres sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
   await page.goto(`${URL_}games/monsters/index.html`);
   await page.locator('.level').first().click();
-  await page.locator('#order-en b').first().waitFor();
+  await page.locator('#order-en .w').first().waitFor();
   const order = await box(page, '.order');
-  assert.ok(!overlap(order, await box(page, '#dr')), 'Doctor Bubbles covers the order');
+  assert.ok(!overlap(await box(page, '#order-en'), await box(page, '#dr')), 'Doctor Bubbles covers the sentence');
   assert.ok(!overlap(order, await box(page, '#alive')), 'It\'s alive! covers the order');
 });
 test('screen readers: the icon buttons are named in the language in use', { locale: 'es-ES' }, async (page) => {
@@ -1307,6 +1307,83 @@ test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo wit
   assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'restarted at Target 1/5 with 3 hearts');
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
 });
+
+// ---------- L'escola dels monstres (games/monsters/) ----------
+const MONSTERS = `${URL_}games/monsters/index.html`;
+const monster = (page) => page.evaluate(() => { const o = window.__order(); return { need: o.order.need, never: o.order.never, built: o.built, made: o.made, busy: o.busy }; });
+test('monsters: a round of level 3 (it arrives wearing the forbidden part; no hint on the 1st miss, the wrong words on the 2nd; one star; five in the photo and in the school)', { width: 360, height: 640 }, async (page) => {
+  await page.goto(MONSTERS);
+  await page.locator('.level[data-level="3"]').click();
+  await page.locator('#order-en .w').first().waitFor();
+  const first = await monster(page), [[part, id]] = Object.entries(first.never);
+  assert.equal(first.built[part], id, 'it arrives with what it must not have');
+  for (const miss of [1, 2]) {
+    await page.locator('#alive').click();
+    await page.waitForFunction((n) => document.querySelectorAll('#hearts .lost').length === n && !window.__order().busy, miss, { timeout: 6000 });
+    const shown = await page.locator('.tab.wrong').count();
+    if (miss === 1) assert.equal(shown, 0, 'no hint on the 1st miss');
+    else assert.ok(shown > 0 && await page.locator('#order-en .w.wrong').count() > 0, 'the 2nd miss shows which words');
+  }
+  const set = async (tab, value) => { await page.locator(`.tab[data-tab="${tab}"]`).click(); await page.locator(`#panel .opt[data-id="${value}"]`).first().click(); };
+  await set(part, 'none');
+  for (const [f, v] of Object.entries(first.need)) {
+    if (f === 'pcolor') continue;
+    await set(f, v);
+    if (f === 'pattern') await page.locator(`#panel .opt[data-part="pcolor"][data-id="${first.need.pcolor}"]`).click();
+  }
+  for (let i = 0; i < 5; i++) {
+    if (i) await page.evaluate(() => window.__solve());
+    await page.locator('#alive').click();
+    await page.waitForFunction((n) => window.__order().made === n, i + 1);
+    await onScreen(page, '#skip', 'monsters: next');
+    await page.locator('#skip').click();
+  }
+  await page.locator('#win').waitFor();
+  await onScreen(page, '#snap', 'monsters: the camera');
+  await page.locator('#snap').click();
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one heart left, one star');
+  assert.equal(await page.locator('#parade .mate').count(), 5);
+  await onScreen(page, '#again', 'monsters: the photo');
+  await page.locator('#other').click();
+  await page.locator('#album-btn').click();
+  assert.equal(await page.locator('.album-item').count(), 5, 'they live in the school');
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('monsters: the school, an order with two rows of chips and a word\'s meaning fit', { width, height, text, dark }, async (page) => {
+    await page.goto(MONSTERS);
+    await fits(page, [...TOP, '#album-btn', '.level'], 'monsters: the levels');
+    if (text === 100) await onScreen(page, '.level', 'monsters: the levels');
+    // the longest order there is (four lines sideways), never the one that luck brings
+    await page.evaluate(() => {
+      const need = { color: 'orange', pattern: 'stripes', pcolor: 'purple', mouth: 'tongue', likes: 'bananas', nolikes: 'cheese' };
+      window.MonsterSchool.newOrder = () => ({ level: 5, then: 'food', need, never: {}, tray: { food: ['bananas', 'cheese', 'cake', 'soup', 'eggs'] },
+        tabs: window.MonsterSchool.LEVELS[5].tabs, start: { arms: 2, size: 'normal' } });
+    });
+    await page.locator('.level[data-level="5"]').click();
+    await onScreen(page, '.order, #alive, #panel', 'monsters: an order, the colours');
+    await page.locator('.tab[data-tab="food"]').click();
+    await fits(page, [...TOP, '#hearts', '.order', '.tab', '.opt', '#alive'], 'monsters: an order');
+    await onScreen(page, '.order, #alive, #panel', 'monsters: an order');
+    await page.locator('#hint').click();
+    await page.locator('#order-en .w').last().click();
+    await page.locator('#dr-say:not([hidden]) .meaning').waitFor();
+    await fits(page, ['#dr-say'], 'monsters: a word');
+    assert.equal(await page.locator('#order-en .w.asked').count(), 1, 'the word she asked about stays marked');
+    // nothing covers the monster, nor the sentence: not the bubble, the ⚡, the order or the parts; nor while it acts
+    const clear = async (when) => {
+      const its = await box(page, '#monster');
+      for (const other of ['#dr-say', '#dr', '#alive', '#order', '#tabs', '#panel']) {
+        if (await page.locator(other).isVisible()) assert.ok(!overlap(its, await box(page, other)), `${when}: ${other} covers the monster`);
+      }
+      if (await page.locator('#dr-say').isVisible()) assert.ok(!overlap(await box(page, '#order-en'), await box(page, '#dr-say')), `${when}: the bubble covers the sentence`);
+    };
+    await clear('building');
+    await page.evaluate(() => window.__solve());
+    await page.locator('#alive').click();
+    await clear('coming alive');
+    assert.ok(await page.locator('#monster .blink').count() >= 1, 'its eyes are open');
+  });
+}
 
 // ---------- El conte desendreçat: repairing a book she has read (games/reading/repair.js) ----------
 const READING = `${URL_}games/reading/index.html`;
@@ -2191,6 +2268,7 @@ test('crafts: the lantern from the first step to the light and the board; a full
     for (const n of [100000, 1000]) try { for (let i = 0; ; i++) localStorage.setItem(`mellis.fill.${n}.${i}`, 'x'.repeat(n)); } catch (e) { /* full */ }
   });
   await page.locator('#photo-in').setInputFiles({ name: 'craft.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('#cut-go').click();
   await page.locator('#full:not([hidden])').waitFor();
   assert.equal(await page.evaluate(() => window.__crafts().board.length), 45, 'no photo was dropped');
   await page.locator('#full-room').click();
@@ -2199,6 +2277,37 @@ test('crafts: the lantern from the first step to the light and the board; a full
   await page.locator('#zoom-del').click();
   await page.waitForFunction(() => window.__crafts().board.length === 45 && window.__crafts().board[0].craft === 'lantern' && window.__crafts().board[0].photo);
   assert.ok(await page.locator('#full').isHidden(), 'the waiting photo went up by itself');
+  await page.locator('#alive .lv-a').first().waitFor();                  // and comes alive
+});
+test('crafts: her photo goes through the window, comes alive, is tried and changed; a photo of before comes alive too, and stays as it was', { width: 360, height: 640 }, async (page) => {
+  const asked = [];
+  page.on('request', (r) => { if (!r.url().startsWith(URL_) && !/^(data|blob):/.test(r.url())) asked.push(r.url()); });
+  await page.goto(CRAFTS);
+  const photo = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#b98a5a'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#e5383b'; g.fillRect(120, 60, 180, 180); const old = c.toDataURL('image/jpeg'); localStorage.setItem('mellis.crafts.board', JSON.stringify([{ id: 'old', craft: 'mummy', date: '2026-10-31', photo: old }])); return old; });
+  await page.evaluate(() => { window.__crafts().openIntro('camel'); window.__crafts().finish(); });
+  await page.locator('#photo-in').setInputFiles({ name: 'craft.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo.split(',')[1], 'base64') });
+  const at = () => page.evaluate(() => document.getElementById('cut-win').toDataURL().length + document.getElementById('cut-win').toDataURL().slice(-4000));
+  const box = await page.locator('#cut-win').boundingBox(), before = await at();
+  await page.mouse.move(box.x + 60, box.y + 80); await page.mouse.down(); await page.mouse.move(box.x + 100, box.y + 110, { steps: 4 }); await page.mouse.up();
+  assert.notEqual(await at(), before, 'the photo follows her finger');
+  await page.locator('#cut-go').click();
+  await page.waitForFunction(() => document.getElementById('alive-say').textContent, null, { timeout: 15000 });
+  assert.ok(await page.locator('#alive-next').isHidden(), 'first she plays');
+  for (let i = 0; i < 4; i++) { await page.locator('#stage').click({ position: { x: 60 + 50 * i, y: 120 } }); await page.waitForTimeout(120); }
+  await page.locator('#alive-next').click();
+  assert.equal(await page.evaluate(() => window.__crafts().board[0].lv), 2, 'tried');
+  await page.locator('#change-did').click();
+  await page.locator('#change-saw button').last().click();
+  assert.deepEqual(await page.evaluate(() => [window.__crafts().board[0].lv, window.__crafts().board.length]), [3, 2], 'changed and tried again: any answer is good');
+  await page.locator('#alive-next').click();
+  await page.locator('.polaroid[data-id="old"]').click();
+  await page.locator('#zoom-alive').click();
+  await page.locator('#cut-more').click();
+  await page.locator('#cut-go').click();
+  await page.waitForFunction(() => /mòmia/.test(document.getElementById('alive-say').textContent), null, { timeout: 15000 });
+  const old = await page.evaluate(() => window.__crafts().board[1]);
+  assert.equal(old.photo, photo, 'the photo of before is untouched'); assert.equal(old.cut[2], 1.15);
+  assert.deepEqual(asked, [], 'and nothing left the phone');
 });
 test('crafts: a drawing moves as soon as its step opens (these two stood still for their whole first loop)', { width: 360, height: 640 }, async (page) => {
   await page.goto(CRAFTS);
@@ -2231,6 +2340,21 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 10
     await fits(page, [...TOP, '#art', '#caption', '#idea', '#fet'], 'crafts: a step');
     await onScreen(page, '#fet, #idea', 'crafts: a step');
     await page.evaluate(() => { for (let i = 0; i < 6; i++) window.__crafts().pinAndShow([]); });
+    await page.waitForFunction(() => document.querySelector('.lv-colours'));
+    await fits(page, [...TOP, '#alive-back', '#alive-say', '#alive-steps span', '.lv-colours button'], 'crafts: alive');
+    await onScreen(page, '#stage, #alive-say, .lv-colours button', 'crafts: alive');
+    await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 40; window.__crafts().openCut(c); });
+    await fits(page, [...TOP, '#cut-win', '.cut-row button'], 'crafts: the window');
+    await onScreen(page, '#cut-win, .cut-row button', 'crafts: the window');
+    await page.evaluate(() => window.__crafts().openAlive(window.__crafts().board[0].id));
+    await page.evaluate(() => window.__crafts().openChange());
+    await onScreen(page, '#change-did, #change-later', 'crafts: change one thing');
+    await page.locator('#change-did').click();
+    await fits(page, ['#change-saw button'], 'crafts: what she saw');
+    await onScreen(page, '#change-saw button', 'crafts: what she saw');
+    await page.locator('#change-saw button').first().click();
+    await onScreen(page, '#alive-next, #alive-say', 'crafts: back to the board');
+    await page.locator('#alive-next').click();
     await onScreen(page, '#board-close', 'crafts: the board');
     await page.locator('#board-close').click();
     await page.evaluate(() => { window.__crafts().openIntro('lantern'); window.__crafts().finish(); });

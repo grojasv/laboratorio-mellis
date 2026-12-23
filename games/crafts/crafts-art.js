@@ -220,11 +220,13 @@
   // the right half of the star, for the spinning 3D model (4 half-planes meeting at the middle)
   const starHalf = (fill) => { const s = star(100, 100, 80); return svg(starShape(s, fill), '100 0 100 200'); };
 
+  // For «Cobra vida!»: front = the finished craft as the camera sees it; parts = its outline (paths, [path, x, y] when it is moved),
+  // the shape of the window she puts over her photo; fit = [size, the point of the drawing that goes to the middle of the photo].
   window.CRAFT_ART = {
-    ghosts: { steps: GHOSTS, preview: ghostsPreview },
-    mummy: { steps: MUMMY, preview: mummyPreview },
-    snow: { steps: SNOW, preview: snowPreview },
-    star: { steps: STAR, preview: starPreview, half: starHalf },
+    ghosts: { steps: GHOSTS, preview: ghostsPreview, front: () => svg(chain(true)), parts: [0, 1, 2, 3].map((i) => [ghost(32.5 + i * 45, 50, 45, 80).outline, 0, 0]), fit: [1.56, 100, 90] },
+    mummy: { steps: MUMMY, preview: mummyPreview, front: () => svg(`${wrapped()}${eyes()}`), parts: [['M67 38 Q100 24 133 38 V162 Q100 176 67 162 Z', 0, 0]], fit: [2.3, 100, 100] },
+    snow: { steps: SNOW, preview: snowPreview, front: snowPreview, parts: [['M100 4 A96 96 0 1 1 99.9 4 Z', 0, 0]], fit: [1.44, 100, 100] },
+    star: { steps: STAR, preview: starPreview, half: starHalf, front: starPreview, parts: [[star(100, 100, 80).d, 0, 0]], fit: [1.75, 100, 103] },
   };
 
   // the drawing tools, for the crafts in the other files

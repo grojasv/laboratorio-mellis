@@ -1,5 +1,53 @@
 [
   {
+    "id": 66,
+    "version": "1.59.0",
+    "date": "2026-12-23",
+    "emoji": "✨",
+    "title": {
+      "ca": "Cobra vida!",
+      "es": "¡Cobra vida!",
+      "en": "It's alive!"
+    },
+    "text": {
+      "ca": "Fes una foto a la teva manualitat i es mourà!",
+      "es": "¡Haz una foto a tu manualidad y se moverá!",
+      "en": "Take a photo of your craft and it moves!"
+    }
+  },
+  {
+    "id": 65,
+    "version": "1.59.0",
+    "date": "2026-12-23",
+    "emoji": "😈",
+    "title": {
+      "ca": "Dimoni xerraire!",
+      "es": "¡Diablillo parlanchín!",
+      "en": "Chatty little devil!"
+    },
+    "text": {
+      "ca": "Un dimoni de paper que xerra amb la teva veu!",
+      "es": "¡Un diablo de papel que habla con tu voz!",
+      "en": "A paper devil that talks with your voice!"
+    }
+  },
+  {
+    "id": 64,
+    "version": "1.59.0",
+    "date": "2026-12-23",
+    "emoji": "👾",
+    "title": {
+      "ca": "L'escola dels monstres!",
+      "es": "¡La escuela de monstruos!",
+      "en": "Monster School!"
+    },
+    "text": {
+      "ca": "Crea monstres, desperta'ls i fes-los la foto de classe!",
+      "es": "¡Crea monstruos, despiértalos y hazles la foto de clase!",
+      "en": "Make monsters, wake them up and take the class photo!"
+    }
+  },
+  {
     "id": 63,
     "version": "1.58.0",
     "date": "2026-12-23",

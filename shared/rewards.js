@@ -56,7 +56,7 @@
     },
     monsters() {
       const list = S.get('mellis.monsters.album', []);
-      return { name: L('Àlbum de monstres', 'Álbum de monstruos', 'Monster album'), total: 0, items: list.map((m) => ({ e: '👾', g: !!m.g })) };
+      return { name: L("L'escola dels monstres", 'La escuela de los monstruos', 'Monster School'), total: 0, items: list.map((m) => ({ e: '👾', g: !!m.g })) };
     },
     detective() {
       const solved = +S.get('mellis.detective.solved', 0) || 0, gold = +S.get('mellis.detective.gold', 0) || 0;

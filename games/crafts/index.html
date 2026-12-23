@@ -94,6 +94,55 @@
     <input type="file" id="photo-in" accept="image/*" capture="environment" hidden>
   </main>
 
+  <!-- The window: the photo slides under the shape of her craft -->
+  <main id="cut" class="screen" hidden>
+    <div class="bar-row">
+      <button class="sq-btn" id="cut-back" aria-label="back">⬅️</button>
+      <h2 class="intro-title" id="cut-title"></h2>
+    </div>
+    <canvas id="cut-win" width="600" height="800"></canvas>
+    <div class="host-row small">
+      <div class="tiso-host" data-host></div>
+      <p class="tiso-say"></p>
+    </div>
+    <div class="cut-row">
+      <button class="sq-btn" id="cut-less" aria-label="smaller">−</button>
+      <button class="sq-btn" id="cut-more" aria-label="bigger">+</button>
+      <button class="sq-btn" id="cut-turn" aria-label="turn">🔄</button>
+      <button class="go-btn" id="cut-go"></button>
+    </div>
+  </main>
+
+  <!-- It comes alive, and she tries it -->
+  <main id="alive" class="screen" hidden>
+    <div class="bar-row">
+      <button class="sq-btn" id="alive-back" aria-label="back">⬅️</button>
+      <h2 class="intro-title" id="alive-title"></h2>
+      <button class="sq-btn" id="alive-cut" aria-label="cut again">✂️</button>
+      <button class="sq-btn" id="alive-say-btn" aria-label="listen">🔊</button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="host-row small">
+      <div class="tiso-host" data-host></div>
+      <p class="alive-say" id="alive-say"></p>
+    </div>
+    <div class="alive-row">
+      <div class="alive-steps" id="alive-steps"></div>
+      <button class="go-btn" id="alive-next" hidden></button>
+    </div>
+  </main>
+  <!-- One thing to change in the real one -->
+  <div id="change" class="win" hidden>
+    <div class="win-box change-box">
+      <div class="change-pic" id="change-pic"></div>
+      <p class="change-text" id="change-text"></p>
+      <div class="change-saw" id="change-saw"></div>
+      <button class="go-btn light-btn" id="change-light" hidden></button>
+      <button class="go-btn" id="change-did"></button>
+      <button class="change-later" id="change-later"></button>
+    </div>
+  </div>
+
   <!-- The cork board -->
   <div id="board" class="win" hidden>
     <div class="win-box cork">
@@ -106,6 +155,7 @@
     <div class="win-box zoom-box">
       <div id="zoom-pic"></div>
       <p class="zoom-name" id="zoom-name"></p>
+      <button class="go-btn" id="zoom-alive"></button>
       <div class="win-buttons">
         <button class="big-btn" id="zoom-del" style="background:#fff">🗑️</button>
         <button class="big-btn" id="zoom-close" style="background:var(--yellow)">👍</button>
@@ -147,6 +197,8 @@
   <script src="crafts-core.js"></script>
   <script src="crafts-art.js"></script>
   <script src="crafts-winter.js"></script>
+  <script src="crafts-dimoni.js"></script>
+  <script src="crafts-live.js"></script>
   <script src="crafts.js"></script>
 </body>
 </html>

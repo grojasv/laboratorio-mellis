@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.59.0] — 2026-12-23
+### Added
+- **L'escola dels monstres** (was Laboratori de monstres): the monsters go to school and do what the English says (*It can fly! It can't write! It likes soup!*), at six levels, one of them only by ear. Each one wakes up and shows it, and the round ends with the class photo. Words she misses come back.
+- **Taller Mellis, *Cobra vida!***: the photo of her craft is cut out with a window of its shape and moves the way that craft moves: the camel starts the Kings' parade, the lantern lights a dark street, the snowflake snows. Also with the photos already on the board, or with the drawing. Then *Prova-ho!*: she changes one thing in the real one, tries it again and taps what she saw.
+- **Taller Mellis**: a folded paper devil that talks, for Sant Antoni (16 and 17 January); on the screen its mouth follows her voice, and nothing is recorded.
+- Service worker cache `laboratorio-mellis-1.59.0`.
+
 ## [1.58.1] — 2026-12-23
 ### Fixed
 - Rellotgeria Tic-Tac, *Un dia al poble*: with bigger text on a small phone ✅ could end up half off the screen on some days. The day has more room, and every request says who the person is ("el forner", "la mestra") in two lines.

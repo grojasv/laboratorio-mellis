@@ -1,11 +1,12 @@
 // Taller Mellis: real paper crafts, IKEA-style. Tisoreta shows each step, she builds it on the table
-// and taps ✅ Fet!; at the end a photo of her craft is pinned on the cork board.
+// and taps ✅ Fet!; at the end she cuts her craft out of a photo of it with a window of its shape, and it comes alive
+// (crafts-live.js). It stays on the cork board, from where it can come alive again, also the photos of before.
 // A creative activity: no hearts, no wrong answers (CLAUDE.md, Mellis rule exception 8).
 (() => {
   const M = window.Mellis;
   const ART = window.CRAFT_ART;
   const L = (ca, es, en) => ({ ca, es, en });
-  const CORE = window.CRAFT_CORE;
+  const CORE = window.CRAFT_CORE, LIVE = window.CRAFT_LIVE;
   const board = CORE.board(window.localStorage);
 
   const TEXT = {
@@ -21,7 +22,13 @@
     done: L('Fet!', '¡Hecho!', 'Done!'),
     finished: L('Ho has fet tu sola!', '¡Lo has hecho tú sola!', 'You made it yourself!'),
     photo: L('Fes-li una foto', 'Hazle una foto', 'Take a photo'),
-    noPhoto: L('Penja-ho sense foto', 'Cuélgalo sin foto', 'Pin it without a photo'),
+    noPhoto: L('Fes-ho amb el dibuix', 'Hazlo con el dibujo', 'Use the drawing'),
+    alive: L('Cobra vida!', '¡Cobra vida!', 'Bring it to life!'),
+    cutIt: L('Retalla!', '¡Recorta!', 'Cut it out!'),
+    change: L('Canvia una cosa', 'Cambia una cosa', 'Change one thing'),
+    didIt: L('Ja ho he provat!', '¡Ya lo he probado!', 'I tried it!'),
+    later: L('Un altre dia', 'Otro día', 'Another day'),
+    toBoard: L('Al suro', 'Al corcho', 'To the board'),
     board: L('El nostre suro', 'Nuestro corcho', 'Our cork board'),
     empty: L('Encara no hi ha res penjat. Fes una manualitat!', 'Todavía no hay nada colgado. ¡Haz una manualidad!', 'Nothing pinned yet. Make a craft!'),
     remove: L('La treim del suro?', '¿Quitarla del corcho?', 'Take it off the board?'),
@@ -40,12 +47,13 @@
       L('Ets una artista!', '¡Eres una artista!', "You're an artist!"),
       L('Genial, la següent!', '¡Genial, la siguiente!', 'Awesome, next one!'),
     ],
-    photo: L('Fes-li una foto i la penjarem al suro!', '¡Hazle una foto y la colgaremos en el corcho!', "Take a photo and we'll pin it on the board!"),
+    photo: L('Fes-li una foto des de damunt i cobrarà vida!', '¡Hazle una foto desde arriba y cobrará vida!', 'Take a photo from above and it will come alive!'),
+    window: L("Mou la foto amb el dit, fins que la teva manualitat ompli la finestra.", 'Mueve la foto con el dedo, hasta que tu manualidad llene la ventana.', 'Move the photo with your finger until your craft fills the window.'),
+    tried: L('Que bé! I si canvies una cosa?', '¡Qué bien! ¿Y si cambias una cosa?', 'Lovely! What if you change one thing?'),
     lantern: L('El telèfon farà de flama. Mai una espelma, que el paper crema!', 'El teléfono hará de llama. ¡Nunca una vela, que el papel arde!', 'The phone will be the flame. Never a candle: paper burns!'),
     over: L("Posa el telèfon dret, amb un mitjó a cada costat, i tapa'l amb el fanalet.", 'Pon el teléfono de pie, con un calcetín a cada lado, y tápalo con el farolillo.', 'Stand the phone up, with a sock on each side, and put the lantern over it.'),
     full: L('El suro és ple! Vols treure una foto vella, o penjam un dibuix?', '¡El corcho está lleno! ¿Quieres quitar una foto vieja, o colgamos un dibujo?', 'The board is full! Take an old photo off, or shall we pin a drawing?'),
     choose: L('Toca la foto que vulguis treure.', 'Toca la foto que quieras quitar.', 'Tap the photo you want to take off.'),
-    pinned: L('Penjada! Que bonica!', '¡Colgada! ¡Qué bonita!', 'Pinned! So pretty!'),
   };
   const NAME = { ca: 'Tisoreta', es: 'Tijereta', en: 'Snippy' };
 
@@ -130,6 +138,23 @@
       ],
     },
     {
+      id: 'dimoni', emoji: '😈', color: '#e5484d', mins: 20, view: 'still', when: ['12-27', '01-17'], day: '01-17',
+      name: L('Dimoni xerraire', 'Diablillo parlanchín', 'Chatty little devil'), tag: L('Sant Antoni', 'San Antonio', 'Saint Anthony'),
+      need: ['white', 'pencil', 'scissors', 'colours'],
+      steps: [
+        L('Doblega el full per la meitat, com un llibre.', 'Dobla el folio por la mitad, como un libro.', 'Fold the sheet in half, like a book.'),
+        L("Dibuixa mitja cara de dimoni, amb una banya i una orella. El plec és el mig de la cara.", 'Dibuja media cara de diablo, con un cuerno y una oreja. El pliegue es el centro de la cara.', 'Draw half a devil face, with one horn and one ear. The fold is the middle of the face.'),
+        L("Retalla els dos papers junts. No tallis el plec!", 'Recorta los dos papeles juntos. ¡No cortes el pliegue!', "Cut both layers together. Don't cut the fold!"),
+        L('La boca: mesura tres dits des del plec i fes un tall recte.', 'La boca: mide tres dedos desde el pliegue y haz un corte recto.', 'The mouth: measure three fingers from the fold and cut straight.'),
+        L('Doblega les dues puntes del tall: una cap amunt i una cap avall. Marca-ho fort!', 'Dobla las dos puntas del corte: una hacia arriba y otra hacia abajo. ¡Márcalo fuerte!', 'Fold the two points of the cut: one up and one down. Press hard!'),
+        L("Torna-les a lloc, gira el paper i doblega-les també per aquesta cara.", 'Vuelve a ponerlas en su sitio, gira el papel y dóblalas también por este lado.', 'Put them back, turn the paper over and fold them on this side too.'),
+        L("Desdoblega-les i obre'l com un llibre. Estira els dos triangles cap a tu.", 'Desdóblalas y ábrelo como un libro. Tira de los dos triángulos hacia ti.', 'Unfold them and open it like a book. Pull the two triangles towards you.'),
+        L("Tanca'l amb els triangles a dins i prem fort. Obre'l: ja té boca!", 'Ciérralo con los triángulos dentro y aprieta fuerte. Ábrelo: ¡ya tiene boca!', 'Close it with the triangles inside and press hard. Open it: it has a mouth!'),
+        L("Pinta'l: ulls, celles, dents… com més graciós, millor!", 'Píntalo: ojos, cejas, dientes… ¡cuanto más gracioso, mejor!', 'Colour it: eyes, eyebrows, teeth… the funnier, the better!'),
+        L("Agafa'l pels costats. Tanca'l un poc i obre'l: xerra!", 'Cógelo por los lados. Ciérralo un poco y ábrelo: ¡habla!', 'Hold it by the sides. Close it a little and open it: it talks!'),
+      ],
+    },
+    {
       id: 'ghosts', when: ['10-01', '11-02'], day: '10-31', emoji: '👻', color: '#9b5de5', mins: 15, view: 'sway',
       name: L('Garlanda de fantasmes', 'Guirnalda de fantasmas', 'Ghost garland'),
       need: ['white', 'scissors', 'pencil', 'marker'],
@@ -188,6 +213,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const say = (t) => M.speak(M.spoken(M.t(t)), M.lang);
   let craft = null, step = 0, cheer = 0, lastPin = null, waiting = null, drawer = false, ideaAt = -1;
+  let cutting = null, live = null, liveCut = false;
   // ?today=2027-01-05 shows the crafts of another day (to look at them, and for the tests)
   const forced = new URLSearchParams(location.search).get('today'), today = () => (/^\d{4}-\d\d-\d\d$/.test(forced || '') ? new Date(`${forced}T12:00`) : new Date());
 
@@ -196,7 +222,8 @@
   // photos: the same photo, big and then smaller, or [] for the drawing. False: there is no room for it.
   function pin(photos) {
     for (const photo of photos.length ? photos : [null]) {
-      const item = { id: `p${Date.now()}`, craft: craft.id, date: new Date().toISOString(), photo };
+      const item = { id: `p${Date.now()}`, craft: craft.id, date: new Date().toISOString(), photo, lv: 1 };
+      if (photo) item.cut = [0, 0, 1, 0];               // already framed by her: the window goes in the middle
       if (board.add(item) === 'ok') { lastPin = item.id; return true; }
     }
     return false;
@@ -219,8 +246,10 @@
   }
 
   // ---------- Screens ----------
-  const SCREENS = ['home', 'intro', 'build', 'done'];
+  const SCREENS = ['home', 'intro', 'build', 'done', 'cut', 'alive'];
   function show(name) {
+    if (live && name !== 'alive') { live.stop(); live = null; }
+    $('change').hidden = true;
     SCREENS.forEach((s) => { $(s).hidden = s !== name; });
     window.scrollTo(0, 0);
   }
@@ -385,6 +414,7 @@
     $('zoom-pic').innerHTML = p.photo ? `<img src="${p.photo}" alt="">` : `<span class="pin-art big" style="background:${c.color}22">${ART[c.id].preview()}</span>`;
     $('zoom-name').textContent = `${c.emoji} ${M.t(c.name)} · ${dateOf(p)}`;
     $('zoom').dataset.id = id;
+    $('zoom-alive').textContent = `✨ ${M.t(TEXT.alive)}`;
     $('zoom').hidden = false;
   }
 
@@ -440,17 +470,12 @@
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const shot = (W, H, q) => {
-        const c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
-        c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-        return c.toDataURL('image/jpeg', q);
-      };
-      const photos = [shot(300, 400, 0.7), shot(210, 280, 0.6)];   // the second, smaller, for a board that is nearly full
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');   // a light copy to work on
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       $('photo-in').value = '';
-      pinAndShow(photos);
+      openCut(c);
     };
     img.onerror = () => { URL.revokeObjectURL(url); $('photo-in').value = ''; };
     img.src = url;
@@ -458,14 +483,159 @@
   $('nophoto-btn').addEventListener('click', () => { M.sounds.pop(); pinAndShow([]); });
   function pinAndShow(photos) {
     if (!pin(photos)) { askRoom(photos); return; }
+    const photo = photos[0] || (waiting || [])[0] || null;    // with no room for her photo, the drawing is pinned, but the one that comes alive is hers
     waiting = null;
     $('full').hidden = true;
-    M.sounds.match();
-    show('home');
     renderHome();
-    openBoard();
-    tisoSay(SAY.pinned);
+    openAlive(lastPin, photo);
   }
+
+  // ---------- ✂️ The window: she slides the photo under it, and it is cut out with the shape of her craft ----------
+  // src: the photo (a canvas or a picture); pin: the one on the board it belongs to, when it was already there
+  function openCut(src, pin = null) {
+    cutting = { src, pin: pin && pin.id, cut: pin && pin.cut ? [...pin.cut] : [0, 0, 1, 0], mask: null };
+    if (pin) craft = CRAFTS.find((c) => c.id === pin.craft) || CRAFTS[0];
+    show('cut');
+    renderCut();
+    tisoSay(SAY.window);
+  }
+  function renderCut() {
+    $('cut-title').textContent = `${craft.emoji} ${M.t(craft.name)}`;
+    $('cut-go').textContent = `✂️ ${M.t(TEXT.cutIt)}`;
+    paintCut();
+  }
+  function paintCut() {
+    const c = $('cut-win'), g = c.getContext('2d'), q = c.width / LIVE.FW;
+    if (!cutting.mask) {
+      const m = cutting.mask = document.createElement('canvas'), k = (m.width = c.width, m.height = c.height, m.getContext('2d'));
+      k.scale(q, q);
+      k.fillStyle = 'rgba(28, 62, 48, .78)'; k.fillRect(0, 0, LIVE.FW, LIVE.FH);
+      const r = LIVE.room(craft.id);
+      LIVE.shape(k, craft.id, { stroke: '#fff', width: r + 8 });
+      k.globalCompositeOperation = 'destination-out';
+      LIVE.shape(k, craft.id, { fill: '#000', stroke: '#000', width: r });
+    }
+    g.setTransform(q, 0, 0, q, 0, 0);
+    g.fillStyle = '#efe6d8'; g.fillRect(0, 0, LIVE.FW, LIVE.FH);
+    LIVE.photoAt(g, cutting.src, cutting.cut);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cutting.mask, 0, 0);
+  }
+  const limit = (v, a, b) => Math.max(a, Math.min(b, v));
+  function moveCut(dx, dy, k = 1) {
+    const c = cutting.cut;
+    c[2] = limit(c[2] * k, 0.5, 5);
+    c[0] = limit((c[0]) * (k === 1 ? 1 : c[2] > 0.5 && c[2] < 5 ? k : 1) + dx, -LIVE.FW * c[2] * 0.6, LIVE.FW * c[2] * 0.6);
+    c[1] = limit((c[1]) * (k === 1 ? 1 : c[2] > 0.5 && c[2] < 5 ? k : 1) + dy, -LIVE.FH * c[2] * 0.6, LIVE.FH * c[2] * 0.6);
+    paintCut();
+  }
+  const fingers = new Map();
+  $('cut-win').addEventListener('pointerdown', (e) => { try { $('cut-win').setPointerCapture(e.pointerId); } catch (_) { /* a test's finger */ } fingers.set(e.pointerId, [e.clientX, e.clientY]); });
+  $('cut-win').addEventListener('pointermove', (e) => {
+    const was = fingers.get(e.pointerId);
+    if (!was || !cutting) return;
+    const q = LIVE.FW / $('cut-win').clientWidth, now = [e.clientX, e.clientY], other = [...fingers].find(([id]) => id !== e.pointerId);
+    fingers.set(e.pointerId, now);
+    const n = fingers.size > 1 ? 2 : 1;                       // two fingers: also bigger and smaller
+    const far = (p) => Math.hypot(p[0] - other[1][0], p[1] - other[1][1]) || 1;
+    moveCut((now[0] - was[0]) * q / n, (now[1] - was[1]) * q / n, other ? far(now) / far(was) : 1);
+  });
+  ['pointerup', 'pointercancel'].forEach((n) => $('cut-win').addEventListener(n, (e) => fingers.delete(e.pointerId)));
+  $('cut-less').addEventListener('click', () => { M.sounds.pop(); moveCut(0, 0, 1 / 1.15); });
+  $('cut-more').addEventListener('click', () => { M.sounds.pop(); moveCut(0, 0, 1.15); });
+  $('cut-turn').addEventListener('click', () => { M.sounds.flip(); const c = cutting.cut; c[3] = (c[3] + 1) % 4; [c[0], c[1]] = [-c[1], c[0]]; moveCut(0, 0); });
+  $('cut-back').addEventListener('click', () => { M.sounds.pop(); const p = cutting.pin; cutting = null; if (p) { show('home'); renderHome(); openBoard(); } else { show('done'); renderDone(); } });
+  $('cut-go').addEventListener('click', () => {
+    if (!cutting) return;
+    const { src, pin, cut } = cutting;
+    M.sounds.flip();
+    cutting = null;
+    if (pin) { board.update(pin, { cut: cut.map((n) => Math.round(n * 1000) / 1000) }); openAlive(pin); return; }
+    const shot = (W, H, q) => {                                // what she framed is what the board keeps
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = W; c.height = H; g.scale(W / LIVE.FW, H / LIVE.FH);
+      g.fillStyle = '#efe6d8'; g.fillRect(0, 0, LIVE.FW, LIVE.FH);
+      LIVE.photoAt(g, src, cut);
+      return c.toDataURL('image/jpeg', q);
+    };
+    pinAndShow([shot(360, 480, 0.72), shot(270, 360, 0.66), shot(210, 280, 0.6)]);   // the smaller ones, for a board that is nearly full
+  });
+
+  // ---------- ✨ Cobra vida! ----------
+  // lv, kept with her craft: 1 made · 2 tried · 3 changed and tried again
+  const pinOf = (id) => loadBoard().find((p) => p.id === id);
+  let aliveId = null, line = null, stage = 0, token = 0;       // stage: 0 play · 1 tried, the button to change one thing · 2 changed
+  function openAlive(id, photo) {
+    const p = pinOf(id);
+    if (!p) { show('home'); renderHome(); return; }
+    craft = CRAFTS.find((c) => c.id === p.craft) || CRAFTS[0];
+    aliveId = id; lastPin = id; stage = 0; line = null;
+    const src = photo || p.photo || null, me = ++token;
+    liveCut = !!p.photo;
+    $('board').hidden = $('zoom').hidden = $('full').hidden = $('change').hidden = true;
+    if (live) { live.stop(); live = null; }
+    show('alive');
+    renderAlive();
+    live = LIVE.play($('stage'), {
+      id: craft.id, photo: src, cut: p.cut, wishes: Object.values((CRAFTS[0].ideas || {})).flat(),
+      say: (t, then) => { if (me !== token) return; line = t; $('alive-say').textContent = M.t(t); M.speak(M.spoken(M.t(t)), M.lang, then && { onend: then }); },
+      awake: () => { if (me === token) { line = LIVE.WORDS[craft.id].play; renderAlive(); say(line); } },
+      tried: () => { if (me === token) { reach(2); if (stage < 1) { stage = 1; line = SAY.tried; renderAlive(); setTimeout(() => { if (me === token && stage === 1 && $('change').hidden) say(SAY.tried); }, 2600); } } },
+    });
+    live.ready.catch((e) => { console.warn(e); if (me === token) toBoard(); });   // a photo that no longer opens
+  }
+  function reach(lv) { const p = pinOf(aliveId); if (p && (p.lv || 1) < lv) board.update(aliveId, { lv }); }
+  function renderAlive() {
+    const lv = Math.max((pinOf(aliveId) || {}).lv || 1, stage + 1);
+    $('alive-title').textContent = `${craft.emoji} ${M.t(craft.name)}`;
+    $('alive-cut').hidden = !liveCut;
+    $('alive-say').textContent = line ? M.t(line) : '';
+    $('alive-steps').hidden = stage > 0;
+    $('alive-steps').innerHTML = [['✂️', W('Feta', 'Hecha', 'Made')], ['▶️', W('Provada', 'Probada', 'Tried')], ['🔁', W('Canviada', 'Cambiada', 'Changed')]].map(([e, t], i) => `<span class="${lv > i ? 'on' : ''}">${e} ${M.t(t)}</span>`).join('');
+    $('alive-next').hidden = stage === 0;
+    $('alive-next').textContent = stage === 2 ? `📌 ${M.t(TEXT.toBoard)}` : `🔁 ${M.t(TEXT.change)}`;
+  }
+  const W = (ca, es, en) => ({ ca, es, en });                  // short words to read, never said
+  $('alive-back').addEventListener('click', () => { M.sounds.pop(); toBoard(); });
+  $('alive-say-btn').addEventListener('click', () => { if (line) say(line); });
+  $('alive-cut').addEventListener('click', () => {
+    M.sounds.pop();
+    const p = pinOf(aliveId), img = new Image();
+    img.onload = () => openCut(img, p);
+    img.src = p.photo;
+  });
+  $('alive-next').addEventListener('click', () => { M.sounds.pop(); if (stage === 2) toBoard(); else openChange(); });
+  function toBoard() { token++; M.hush(); show('home'); renderHome(); openBoard(); }
+
+  // One thing to change in the real craft, try it again and tap what she saw. Nothing is marked: the one on the screen does what she says.
+  let asking2 = false;
+  function openChange() { asking2 = false; $('change').hidden = false; $('change').scrollTop = 0; renderChange(); say(LIVE.WORDS[craft.id].change); }
+  function renderChange() {
+    const w = LIVE.WORDS[craft.id];
+    $('change-pic').innerHTML = ART[craft.id].preview();
+    $('change-text').textContent = M.t(asking2 ? w.ask : w.change);
+    $('change-did').hidden = $('change-later').hidden = asking2;
+    $('change-light').hidden = asking2 || !craft.light;
+    $('change-light').textContent = `💡 ${M.t(TEXT.light)}`;
+    $('change-did').textContent = `✅ ${M.t(TEXT.didIt)}`;
+    $('change-later').textContent = M.t(TEXT.later);
+    $('change-saw').hidden = !asking2;
+    $('change-saw').innerHTML = asking2 ? w.saw.map(([e, t], i) => `<button data-i="${i}"><span>${e}</span>${M.t(LIVE.words(t))}</button>`).join('') : '';
+  }
+  $('change-light').addEventListener('click', lightOn);
+  $('change-later').addEventListener('click', () => { M.sounds.pop(); M.hush(); $('change').hidden = true; });
+  $('change-did').addEventListener('click', () => { M.sounds.pop(); asking2 = true; renderChange(); say(LIVE.WORDS[craft.id].ask); });
+  $('change-saw').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    $('change').hidden = true;
+    reach(3);
+    stage = 2; line = LIVE.WORDS[craft.id].tiso;
+    renderAlive();
+    M.sounds.match();
+    M.confetti();
+    say(line);
+    if (live) live.act(+b.dataset.i);
+  });
   // No room for the photo: it waits, in sight, until she says what to do. Nothing is ever taken off by itself.
   function askRoom(photos) {
     waiting = photos;
@@ -493,6 +663,16 @@
     if (b) { M.sounds.pop(); openZoom(b.dataset.id); }
   });
   $('zoom-close').addEventListener('click', () => { M.sounds.pop(); $('zoom').hidden = true; });
+  // any craft of the board, also those pinned before this existed: a photo goes through the window the first time
+  $('zoom-alive').addEventListener('click', () => {
+    const p = pinOf($('zoom').dataset.id);
+    if (!p) return;
+    M.sounds.pop();
+    if (!p.photo || p.cut) { openAlive(p.id); return; }
+    const img = new Image();
+    img.onload = () => { $('zoom').hidden = $('board').hidden = true; openCut(img, p); };
+    img.src = p.photo;
+  });
   $('zoom-del').addEventListener('click', () => {
     if (!confirm(M.t(TEXT.remove))) return;
     board.remove($('zoom').dataset.id);
@@ -513,6 +693,9 @@
     if (!$('board').hidden) renderBoard();
     if (!$('full').hidden) renderFull();
     if (!$('light').hidden) renderLight();
+    if (!$('cut').hidden && cutting) renderCut();
+    if (!$('alive').hidden) { renderAlive(); if (live) live.relabel(); }
+    if (!$('change').hidden) renderChange();
   }
   document.querySelectorAll('.tiso-host').forEach((h) => { h.innerHTML = window.TISORETA_SVG; });
   M.mountControls($('controls'));
@@ -522,5 +705,5 @@
   show('home');
   renderText();
   tisoSay(SAY.hello, false);
-  window.__crafts = () => ({ craft, step, CRAFTS, board: loadBoard(), openIntro: (id) => openIntro(CRAFTS.find((c) => c.id === id)), openStep, finish, pinAndShow }); // for automated testing
+  window.__crafts = () => ({ craft, step, CRAFTS, board: loadBoard(), openIntro: (id) => openIntro(CRAFTS.find((c) => c.id === id)), openStep, finish, pinAndShow, openBoard, openAlive, openCut, openChange, stage, line }); // for automated testing
 })();
