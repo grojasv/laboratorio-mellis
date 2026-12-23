@@ -96,9 +96,9 @@ window.MELLIS_GAMES = [
     name: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tic-Tac Clock Shop' },
     tagline: { ca: 'Aprèn a llegir el rellotge', es: 'Aprende a leer el reloj', en: 'Learn to tell the time' },
     guide: {
-      ca: "Posa les agulles i digues quina hora és, també a la manera catalana (\"un quart de cinc\"). Treballa llegir el rellotge.",
-      es: "Pon las agujas y di qué hora es, también a la manera catalana (\"un quart de cinc\" = las 4:15). Trabaja leer el reloj.",
-      en: "Set the hands and say the time, including the Catalan way (\"un quart de cinc\" = 4:15). Practises telling the time.",
+      ca: "Posa les agulles, practica els quarts catalans (4:15 ↔ un quart de cinc), ordena un dia al poble i calcula durades. Treballa llegir el rellotge i entendre el temps.",
+      es: "Pon las agujas, practica los cuartos (4:15 ↔ y cuarto), ordena un día en el pueblo y calcula duraciones. Trabaja leer el reloj y entender el tiempo.",
+      en: "Set the hands, practise quarters (4:15 ↔ quarter past four), order a day in town and work out durations. Practises telling the time and elapsed time.",
     },
   },
   {
@@ -121,7 +121,7 @@ window.MELLIS_GAMES = [
     path: 'games/cheetah/index.html',
     icon: '🐆',
     color: '#e9a23b',
-    name: { ca: 'La cursa de la Chita', es: 'La carrera de Chita', en: "Chita's Dash" },
+    name: { ca: 'El circuit de na Chita', es: 'El circuito de Chita', en: "Chita’s Circuit" },
     tagline: { ca: 'Corre i encerta sumes i paraules', es: 'Corre y acierta sumas y palabras', en: 'Run through sums and words' },
     guide: {
       ca: "Una cursa en què s'ha de posar al carril de la resposta correcta. Treballa el càlcul ràpid i l'ortografia.",

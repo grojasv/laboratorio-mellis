@@ -735,6 +735,94 @@ test('potions: a wrong answer breaks a heart, the 2nd miss shows the answer, a r
   assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
 });
 
+// Shorten the empty road, but play the actual gates, retry, four performances and finish.
+test('cheetah: a mixed race through four landscapes, a miss and a new example next time', { width: 360, height: 640 }, async page => {
+  await page.goto(URL_ + 'games/cheetah/index.html');
+  await page.locator('[data-mode=mix]').tap();
+  await page.waitForFunction(() => window.__chita.race.gate);
+  const first = await page.evaluate(() => {
+    const r = window.__chita.race;
+    // Put a wrong option in the starting lane, then let the gate arrive without input.
+    if (r.gate.opts[1] === r.gate.q.answer) [r.gate.opts[0], r.gate.opts[1]] = [r.gate.opts[1], r.gate.opts[0]];
+    r.gate.d = 10;
+    return r.gate.q.show;
+  });
+  await onScreen(page, '#question, #lanes span, #dash', 'cheetah gate');
+  assert.ok(await page.locator('#dash').isDisabled(), 'sprint rests at a new gate');
+  await page.waitForFunction(() => window.__chita.race.frozen, null, { timeout: 5000 });
+  assert.equal(await page.locator('#lanes .ok').count(), 0);
+  assert.equal(await page.locator('#hearts .lost').count(), 1);
+  const seen = new Set();
+  const track = await page.locator('#track canvas').boundingBox();
+  const tapLane = lane => page.touchscreen.tap(track.x + (lane + 1.5)*track.width/3, track.y + track.height*.55);
+  for (let i = 0; i < 10; i++) {
+    await page.waitForFunction(() => {
+      const r = window.__chita.race;
+      return r.gate && !r.gate.result && !r.frozen;
+    });
+    const lane = await page.evaluate(() => {
+      const g = window.__chita.race.gate;
+      return g.opts.indexOf(g.q.answer) - 1;
+    });
+    await tapLane(lane);
+    assert.equal(await page.evaluate(() => window.__chita.race.lane), lane);
+    assert.ok(await page.locator('#dash').isEnabled(), 'a lane tap arms the sprint');
+    await page.evaluate(() => { window.__chita.race.gate.d = 2; });
+    await page.waitForFunction(() => window.__chita.race.gate?.result === 'right');
+    await page.evaluate(() => { window.__chita.race.gate.d = -10; });
+    if (i === 9) break;
+    await page.waitForFunction(() => window.__chita.race.showT || window.__chita.race.rocks.length || window.__chita.race.gate?.result === null);
+    const scene = await page.evaluate(() => {
+      const r = window.__chita.race;
+      if (r.showT) return r.section.landscape;
+      if (r.rocks.length) return 'rocks';
+    });
+    if (scene === 'rocks') {
+      if (i === 1) {
+        await page.evaluate(() => {
+          const r = window.__chita.race;
+          r.jumpT = 0; // the shortened gate can leave a same-lane jump in progress
+          r.rocks[0].lane = r.lane;
+          r.rocks[0].d = 2.4;
+        });
+        await page.waitForFunction(() => window.__chita.race.tripT > 0);
+        await tapLane(-1);
+        await tapLane(1);
+        await page.waitForFunction(() => window.__chita.race.tripT <= 0);
+        assert.equal(await page.evaluate(() => window.__chita.race.lane), 1, 'last tap during a trip wins');
+      }
+      await page.evaluate(() => { window.__chita.race.rocks.forEach(o => { o.d = -4; }); });
+    } else if (scene) {
+      seen.add(scene);
+      assert.equal(await page.locator('#lanes span').count(), 0);
+      assert.equal(await page.evaluate(() => window.__chita.race.lane), 0);
+      await tapLane(1);
+      if (i === 0) {
+        await page.evaluate(() => { window.__chita.race.showT = .85; });
+        const dash = await page.locator('#dash').boundingBox();
+        for (let j = 0; j < 13; j++) {
+          await page.touchscreen.tap(dash.x + dash.width/2, dash.y + dash.height/2);
+          await page.waitForTimeout(200);
+        }
+        assert.equal(await page.evaluate(() => window.__chita.race.gate.committed), false, 'repeated rolls never sprint into a new gate');
+        assert.ok(await page.locator('#dash').isDisabled());
+      } else await page.evaluate(() => { window.__chita.race.showT = .999; });
+      await page.waitForFunction(() => !window.__chita.race.showT);
+      assert.equal(await page.evaluate(() => window.__chita.race.lane), 1, 'a lane tap beside Chita survives a surprise');
+    }
+  }
+  assert.equal(seen.size, 4);
+  await page.waitForFunction(() => window.__chita.race.phase === 'arrival');
+  assert.equal(await page.evaluate(() => window.__chita.race.lane), 0);
+  await page.locator('#track').tap();
+  assert.ok(await page.evaluate(() => window.__chita.race.done), 'tap skips the celebration');
+  await page.locator('#win:not([hidden])').waitFor();
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  await onScreen(page, '#again', 'cheetah win');
+  await page.locator('#again').tap();
+  assert.ok(await page.evaluate(old => window.__chita.race.qs.some(q => q.review && q.show !== old), first));
+});
+
 // ---------- Sideways on the smallest phone: the older games show their whole play screen ----------
 // Everything she needs to answer (the clock face, the last day of the month, the button) is on screen without scrolling.
 test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen at 640 × 360', { width: 640, height: 360 }, async (page) => {
@@ -2153,6 +2241,119 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 10
     await onScreen(page, '#light-off', 'crafts: the light');
   });
 }
+
+// ---------- Rellotgeria Tic-Tac: Taller dels quarts, Un dia al poble, no mid-round reward, weak items, sizes ----------
+test('clock: Taller dels quarts (2nd-miss hour-hand reveal, weak kept after round, album only at round end) + Un dia al poble (read clocks, sky strip & day play)', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/clock/index.html`);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  assert.equal(await page.locator('#levels .level').count(), 6, '6 levels on picker');
+  await onScreen(page, '#levels .level', 'clock picker');
+  await onScreen(page, '#free-btn', 'clock picker');
+  const subFont = await page.locator('#levels .level-sub').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(subFont >= 12, `picker sub labels readable (${subFont}px >= 12px)`);
+
+  // Start Taller dels quarts (level 5)
+  await page.locator('.level[data-level="5"]').click();
+  await page.locator('#play:not([hidden])').waitFor();
+  const q0 = await page.evaluate(() => window.__clock().q);
+  assert.equal(q0.mode, 'set', 'Taller dels quarts starts with set');
+  assert.ok([15, 30, 45].includes(q0.ans.m), 'quarts only');
+
+  // 1st miss: heart breaks, NO quart-guide reveal, weak saved
+  await page.locator('#done').click();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1 && !window.__clock().busy, null, { timeout: 6000 });
+  assert.equal(await page.locator('#dig-chip.quart-guide:not([hidden])').count(), 0, 'no hour-hand guide on 1st miss');
+  const weakAfterMiss = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.clock.weak') || '{}'));
+  assert.equal(weakAfterMiss['m' + q0.ans.m], 0, 'missed quart stored in mellis.clock.weak');
+
+  // 2nd miss: shows hour-hand travel guide (h -> n) and advances to question 2
+  await page.locator('#done').click();
+  await page.locator('#dig-chip.quart-guide:not([hidden])').waitFor({ timeout: 5000 });
+  const guideTxt = await page.locator('#dig-chip').innerText();
+  assert.ok(guideTxt.includes('→'), `quarts reveal shows h → n (${guideTxt})`);
+  await page.waitForFunction(() => window.__clock().served === 1 && !window.__clock().busy, null, { timeout: 8000 });
+
+  // Answer remaining 4 questions correctly: verify NO mid-round album saving & weak NOT cleared in same round
+  for (let i = 1; i < 5; i++) {
+    const cur = await page.evaluate(() => window.__clock());
+    if (cur.q.mode === 'set') {
+      await page.evaluate(() => { const c = window.__clock(); c.setClock(c.key(c.q.ans)); });
+      await page.locator('#done').click();
+    } else {
+      const k = await page.evaluate(() => { const c = window.__clock(); return c.key(c.q.ans); });
+      await page.locator(`#opts button[data-k="${k}"]`).click();
+    }
+    if (i < 4) {
+      await page.waitForFunction((want) => window.__clock().served === want && !window.__clock().busy, i + 1, { timeout: 6000 });
+      const midAlbum = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.clock.album') || '{}'));
+      assert.equal(Object.keys(midAlbum).length, 0, `no cuckoo saved mid-round after Q${i + 1}`);
+    }
+  }
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 8000 });
+  const endAlbum = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.clock.album') || '{}'));
+  assert.ok(Object.keys(endAlbum).length > 0, 'cuckoos saved to album only at end of round');
+  const weakAfterRound = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.clock.weak') || '{}'));
+  assert.equal(weakAfterRound['m' + q0.ans.m], 0, 'weak item missed in this round is NOT cleared in the same round');
+
+  // Now play Un dia al poble (level 6): read the actual clock SVGs + sun/moon (no period badges or words before answering!)
+  await page.locator('#other').click();
+  await page.locator('.level[data-level="6"]').click();
+  await page.locator('#day-tray .day-tile').first().waitFor();
+  assert.equal(await page.locator('#day-stage .tile-words').count(), 0, 'no time words shown before answering');
+  const trayTxt = await page.locator('#day-tray').innerText();
+  assert.ok(!/\b(Matí|Migdia|Horabaixa|Vespre)\b/i.test(trayTxt), `no period badges before answering (${trayTxt})`);
+
+  // Read each tray card's real time strictly from its SVG hour hand rotation + sun/moon icon!
+  const orderByClock = await page.locator('#day-tray .day-tile').evaluateAll((tiles) =>
+    tiles.map((el) => {
+      const idx = +el.dataset.card;
+      const deg = parseFloat(el.querySelector('svg g[transform*="rotate"]').getAttribute('transform').match(/rotate\(([\d.]+)\)/)[1]);
+      const mins12 = Math.round(deg * 2); // 0..719 (12:00 = 0, 1:00 = 60, 4:00 = 240, 8:00 = 480)
+      const isMoon = el.querySelector('.tile-sky').textContent.includes('🌙');
+      // Map 12h clock + sun/moon to day order: morning (6-11☀️) < midday (12-1☀️) < afternoon (4-6☀️) < evening (🌙)
+      const h12 = Math.floor(mins12 / 60) || 12;
+      const m = mins12 % 60;
+      const H = isMoon ? (h12 === 12 ? 0 : h12 + 12) : (h12 >= 6 && h12 <= 11 ? h12 : h12 === 12 ? 12 : h12 + 12);
+      return { idx, abs: H * 60 + m };
+    }).sort((a, b) => a.abs - b.abs).map((x) => x.idx));
+
+  for (let slot = 0; slot < 3; slot++) {
+    await page.locator(`#day-tray .day-tile[data-card="${orderByClock[slot]}"]`).click();
+    await page.locator(`#day-slots .day-slot[data-slot="${slot}"]`).click();
+  }
+  await page.locator('#done').click();
+  // Day plays! Full-stage show with 1 spotlight card at a time (clock + time words) & big walking actor, skippable via ⏭️
+  await page.locator('#day-stage.playing').waitFor({ timeout: 3000 });
+  await page.locator('#day-spotlight:not([hidden]) .spot-words').waitFor({ timeout: 2000 });
+  const actorH = await page.locator('#day-actor-who').evaluate((e) => e.getBoundingClientRect().height);
+  assert.ok(actorH >= 56, `day-show character is big (${actorH.toFixed(0)}px >= 56px)`);
+  await page.locator('#day-skip').click();
+  await page.waitForFunction(() => window.__clock().served === 1 && !window.__clock().busy, null, { timeout: 5000 });
+
+  // Question 2 is elapsed duration: two clocks + 3 duration buttons
+  await page.locator('#elapsed-stage:not([hidden]) .elapsed-box').nth(1).waitFor();
+  const ansD = await page.evaluate(() => window.__clock().q.d);
+  await page.locator(`#opts button[data-d="${ansD}"]`).click();
+  await page.waitForFunction(() => window.__clock().served === 2 && !window.__clock().busy, null, { timeout: 6000 });
+});
+
+test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/clock/index.html`);
+  await onScreen(page, '#levels .level', 'picker 130%');
+  await onScreen(page, '#free-btn', 'picker 130%');
+  await page.locator('.level[data-level="6"]').click();
+  await onScreen(page, '#day-slots .day-slot', 'day-strip 130%');
+  await onScreen(page, '#day-tray .day-tile', 'day-tray 130%');
+  await onScreen(page, '#done', 'day-order 130%');
+  await page.setViewportSize({ width: 640, height: 360 });
+  await onScreen(page, '#day-slots .day-slot', 'day-strip sideways');
+  await onScreen(page, '#day-tray .day-tile', 'day-tray sideways');
+  await onScreen(page, '#done', 'day-order sideways');
+  await page.evaluate(() => { window.__clock().start(5); });
+  await onScreen(page, '#clock', 'quarts sideways');
+  await onScreen(page, '#done', 'quarts sideways');
+});
 
 await run();
 await browser.close();

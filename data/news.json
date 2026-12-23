@@ -1,5 +1,37 @@
 [
   {
+    "id": 63,
+    "version": "1.58.0",
+    "date": "2026-12-23",
+    "emoji": "🕰️",
+    "title": {
+      "ca": "El poble té rellotge!",
+      "es": "¡El pueblo tiene reloj!",
+      "en": "The village has a clock!"
+    },
+    "text": {
+      "ca": "Juga amb els quarts i posa en ordre un dia al poble!",
+      "es": "¡Juega con los cuartos y ordena un día en el pueblo!",
+      "en": "Play with the quarters and sort out a day in the village!"
+    }
+  },
+  {
+    "id": 62,
+    "version": "1.58.0",
+    "date": "2026-12-23",
+    "emoji": "🐆",
+    "title": {
+      "ca": "El circuit de na Chita!",
+      "es": "¡El circuito de Chita!",
+      "en": "Chita's Circuit!"
+    },
+    "text": {
+      "ca": "Quina arribada! Fes una tombarella i travessa la meta!",
+      "es": "¡Qué llegada! ¡Da una voltereta y cruza la meta!",
+      "en": "What a finish! Do a flip and break the ribbon!"
+    }
+  },
+  {
     "id": 61,
     "version": "1.57.0",
     "date": "2026-12-23",

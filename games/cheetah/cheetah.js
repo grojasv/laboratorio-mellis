@@ -1,16 +1,19 @@
-// La cursa de la Chita: a 3-lane savanna runner. Each race has 10 answer gates;
-// she picks a lane and taps ⚡ to sprint through. Mellis rule on the gates; rocks only cost time.
+// El circuit de na Chita. Ten gates, with a performance between gates on each track piece.
 (function () {
   const M = window.Mellis;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
-  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const { shuffle } = M;
-  const GATES = 10;
+  const { shuffle, pick } = M;
+  const { GATES, seconds, makeRace, canHear, mark } = window.CHITA_QUIZ;
+  const { pieces, land } = window.CHITA_TRACK;
+  const { places, backdrop, paint, perform } = window.CHITA_SCENE;
+  const dark = matchMedia('(prefers-color-scheme: dark)');
 
   const TEXT = {
-    title: L('La cursa de la Chita', 'La carrera de Chita', "Chita's Dash"),
-    hello: L('Hola! Soc la Chita. Soc més ràpida que el vent!', '¡Hola! Soy Chita. ¡Corro más que el viento!', "Hi! I'm Chita. I run faster than the wind!"),
+    title: L('El circuit de na Chita', 'El circuito de Chita', "Chita’s Circuit"),
+    hello: L('Toca el carril bo abans que hi arribi!', '¡Toca el carril correcto a tiempo!', 'Tap the right lane before I get there!'),
+    roll: L('Tombarella!', '¡Voltereta!', 'Roll!'),
+    jump: L('Salta!', '¡Salta!', 'Jump!'),
     num: L('Números', 'Números', 'Numbers'),
     abc: L('Lletres', 'Letras', 'Letters'),
     mix: L('Mescla', 'Mezcla', 'Mixed'),
@@ -27,10 +30,6 @@
     acc: L('Complements', 'Complementos', 'Accessories'),
     trail: L('Rastre', 'Rastro', 'Trail'),
     coat: L('Pelatge', 'Pelaje', 'Coat'),
-    plus: L('més', 'más', 'plus'),
-    minus: L('menys', 'menos', 'minus'),
-    makes: L('fan', 'son', 'is'),
-    what: (a, c) => L(`${a} més quants fan ${c}?`, `¿${a} más cuántos son ${c}?`, `${a} plus what makes ${c}?`),
   };
 
   // Unlocked by the total stars won (gold coat: any ⭐⭐⭐ race).
@@ -55,35 +54,6 @@
     ],
   };
 
-  // Picture → word and heard word. [right, trap, trap]: the traps are never real words in that language.
-  const WORDS = [
-    { e: '🦓', ca: ['ZEBRA', 'SEBRA', 'ZEVRA'], es: ['CEBRA', 'SEBRA', 'CEVRA'], en: ['ZEBRA', 'ZEBBRA', 'ZEEBRA'] },
-    { e: '🦁', ca: ['LLEÓ', 'LEÓ', 'YEÓ'], es: ['LEÓN', 'LLEÓN', 'LEÓM'], en: ['LION', 'LIUN', 'LAION'] },
-    { e: '🦒', ca: ['GIRAFA', 'JIRAFA', 'GIRAFFA'], es: ['JIRAFA', 'GIRAFA', 'JIRRAFA'], en: ['GIRAFFE', 'GIRAFE', 'JIRAFFE'] },
-    { e: '🐆', ca: ['GUEPARD', 'GEPARD', 'GUEPART'], es: null, en: ['CHEETAH', 'CHETAH', 'CHEETA'] },
-    { e: '🐒', ca: ['MICO', 'MIKO', 'MICU'], es: ['MONO', 'MONNO', 'NOMO'], en: ['MONKEY', 'MUNKEY', 'MONKY'] },
-    { e: '🐍', ca: ['SERP', 'SARP', 'CERP'], es: null, en: ['SNAKE', 'SNAIK', 'SNAK'] },
-    { e: '🐢', ca: ['TORTUGA', 'TURTUGA', 'TORTUCA'], es: ['TORTUGA', 'TORTUJA', 'TURTUGA'], en: ['TURTLE', 'TURTEL', 'TURTL'] },
-    { e: '🌳', ca: ['ARBRE', 'ARBE', 'ARVRE'], es: ['ÁRBOL', 'ÁRBOR', 'ÁLBOL'], en: ['TREE', 'TRE', 'TREA'] },
-    { e: '☀️', ca: ['SOL', 'ZOL', 'SUL'], es: ['SOL', 'ZOL', 'SOLL'], en: ['SUN', 'SAN', 'SUNN'] },
-    { e: '🌙', ca: ['LLUNA', 'LUNA', 'LLUMA'], es: ['LUNA', 'LLUNA', 'LUMA'], en: ['MOON', 'MUNE', 'MON'] },
-    { e: '💧', ca: ['AIGUA', 'AYGUA', 'AIGA'], es: ['AGUA', 'AJUA', 'AGÜA'], en: ['WATER', 'WOTER', 'WATTER'] },
-    { e: '🐟', ca: ['PEIX', 'PEIG', 'PEX'], es: ['PEZ', 'PEZZ', 'PEC'], en: ['FISH', 'FICH', 'FISCH'] },
-    { e: '🐦', ca: ['OCELL', 'OSELL', 'OCEL'], es: ['PÁJARO', 'PÁGARO', 'PÁHARO'], en: ['BIRD', 'BURD', 'BERD'] },
-    { e: '🏠', ca: ['CASA', 'KASA', 'CAZA'], es: ['CASA', 'KASA', 'CASSA'], en: ['HOUSE', 'HOWSE', 'HAUSE'] },
-    { e: '🌸', ca: ['FLOR', 'FLUR', 'FLLOR'], es: ['FLOR', 'FLORR', 'FOLR'], en: ['FLOWER', 'FLOWR', 'FLAWER'] },
-    { e: '🍎', ca: ['POMA', 'POME', 'POMMA'], es: ['MANZANA', 'MANSANA', 'MAZANA'], en: ['APPLE', 'APPEL', 'APLE'] },
-    { e: '🐸', ca: ['GRANOTA', 'GRANUTA', 'GRANOTE'], es: ['RANA', 'RRANA', 'RANNA'], en: ['FROG', 'FROGG', 'FRAG'] },
-    { e: '🐝', ca: ['ABELLA', 'AVELLA', 'ABELA'], es: ['ABEJA', 'AVEJA', 'ABEGA'], en: null },
-    { e: '🐱', ca: ['MOIX', 'MOIG', 'MOX'], es: ['GATO', 'GATTO', 'GATU'], en: ['CAT', 'KAT', 'CATT'] },
-    { e: '🐶', ca: ['CA', 'CÀ', 'QA'], es: ['PERRO', 'PERRU', 'PEROO'], en: ['DOG', 'DOGG', 'DAG'] },
-    { e: '🍌', ca: ['PLÀTAN', 'PLÀNTAN', 'PLÀTEN'], es: ['PLÁTANO', 'PLÁTAÑO', 'PLATANNO'], en: ['BANANA', 'BANANNA', 'BANAANA'] },
-    { e: '🦉', ca: ['MUSSOL', 'MUSOL', 'MUSSUL'], es: ['BÚHO', 'BÚO', 'BÚJO'], en: ['OWL', 'OWEL', 'OUL'] },
-    { e: '🐄', ca: ['VACA', 'VAKA', 'VACCA'], es: ['VACA', 'VAKA', 'VACCA'], en: ['COW', 'KOW', 'COWW'] },
-    { e: '🦊', ca: ['GUINEU', 'GINEU', 'GUINEO'], es: ['ZORRO', 'SORRO', 'ZORO'], en: ['FOX', 'FOKS', 'FOXX'] },
-    { e: '🐻', ca: null, es: ['OSO', 'OZO', 'HOSO'], en: ['BEAR', 'BAIR', 'BEAER'] },
-  ];
-
   // ---------- Saved progress (one device, shared by the twins) ----------
   const STORE = 'mellis.cheetah';
   let S = { stars: 0, best: {}, gold: false, wear: { acc: 'none', trail: 'dust', coat: 'normal' } };
@@ -93,45 +63,9 @@
   const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const say = (t, opts) => M.speak(M.spoken(typeof t === 'string' ? t : M.t(t)), M.lang, opts);
 
-  // ---------- Questions ----------
-  function numQ(i) {
-    let a, b, ans, op = '+', missing = false;
-    if (i < 3) { a = rnd(1, 8); b = rnd(1, 10 - a); ans = a + b; }
-    else if (i < 7) {
-      if (i % 2) { a = b = rnd(2, 10); } else { a = rnd(3, 9); b = rnd(Math.max(2, 11 - a), 9); }
-      ans = a + b;
-    } else if (i % 2 === 0) { op = '−'; a = rnd(8, 20); b = rnd(2, Math.min(9, a)); ans = a - b; }
-    else { missing = true; a = rnd(2, 9); b = rnd(2, Math.min(9, 20 - a)); ans = b; }
-    const c = op === '+' ? a + b : a - b;
-    const near = shuffle([ans + 1, ans - 1, ans + 2, ans - 2]).concat([ans + 10, ans - 10, ans + 3]).filter((n) => n >= 0 && n <= 20 && n !== ans);
-    const opts = [ans, ...near.slice(0, 2)].map(String);
-    const word = op === '+' ? TEXT.plus : TEXT.minus;
-    return {
-      kind: 'num', answer: String(ans), opts,
-      show: missing ? `${a} + ? = ${c}` : `${a} ${op} ${b} = ?`,
-      say: () => (missing ? M.t(TEXT.what(a, c)) : `${a} ${M.t(word)} ${b}`),
-      full: `${a} ${op} ${b} = ${c}`,
-      fullSay: () => `${a} ${M.t(word)} ${b} ${M.t(TEXT.makes)} ${c}`,
-    };
-  }
-  function abcQ(w, heard) {
-    const set = w[M.lang];
-    return { kind: heard ? 'heard' : 'pic', e: w.e, answer: set[0], opts: set.slice(), full: `${w.e} ${set[0]}`, fullSay: () => set[0].toLowerCase(), say: () => set[0].toLowerCase() };
-  }
-  // Heard words only when the word is recorded or the language has its own voice (not Catalan read by the Spanish one).
-  const canHear = (word) => !M.isMuted() && (M.recorded(word, M.lang) || (M.canSpeak(M.lang) && M.ownVoice(M.lang)));
-  function makeRace(mode) {
-    const words = shuffle(WORDS.filter((w) => w[M.lang]));
-    let wi = 0;
-    return Array.from({ length: GATES }, (_, i) => {
-      const letters = mode === 'abc' || (mode === 'mix' && i % 2 === 1);
-      const w = letters && words[wi++];
-      const q = letters ? abcQ(w, canHear(w[M.lang][0].toLowerCase()) && (mode === 'abc' ? i % 2 === 1 : wi % 2 === 0)) : numQ(i);
-      q.key = 'q' + i;
-      return q;
-    });
-  }
-
+  // A tour visits all four landscapes. A route is just an ordered array of pieces.
+  const tour = () => shuffle(Object.keys(land)).map(id => pick(pieces.filter(p => p.landscape === id)));
+  let route = tour();
   // ---------- Screens ----------
   function show(id) {
     ['home', 'race'].forEach((s) => { $(s).hidden = s !== id; });
@@ -140,14 +74,33 @@
   }
   const MODES = [
     { id: 'num', e: '🔢', sub: '7 + 5 · 12 − 4', color: '#ff9f1c' },
-    { id: 'abc', e: '🔤', sub: '🦓 ZEBRA · 🔊', color: '#9b5de5' },
+    { id: 'abc', e: '🔤', sub: '🌙 · 🐆 · 🐸', color: '#9b5de5' },
     { id: 'mix', e: '🎲', sub: '🔢 + 🔤', color: '#2ec4b6' },
   ];
+  // A miniature of this very route, starting at Chita's paws.
+  function itinerary() {
+    const way = 'M32 147C76 147 37 61 88 61S115 148 161 148S188 61 233 61S264 148 305 148Q337 148 339 80';
+    const art = route.map((p, i) => {
+      const x = [88, 161, 233, 305][i], y = i%2 ? 148 : 61;
+      return `<g transform="translate(${x-39} ${y-60}) scale(.78)">${p.draw(1)}</g>`;
+    }).join('');
+    return `<svg viewBox="0 0 360 176" aria-hidden="true">
+      <g fill="none" stroke-linecap="round">
+        <path d="${way}" stroke="#373254" stroke-width="26"/>
+        <path d="${way}" stroke="#876597" stroke-width="20"/>
+        <path d="${way}" stroke="#ffe8ac" stroke-width="3" stroke-dasharray="6 8"/>
+      </g>
+      ${art}
+      <g transform="translate(0 82)"><svg width="62" height="66">${CHITA.front(S.wear, 'wow')}</svg></g>
+      <text x="311" y="75" font-size="40">🏁</text>
+    </svg>`;
+  }
   function renderHome() {
     $('title').textContent = M.t(TEXT.title);
     document.title = `${M.t(TEXT.title)} · Laboratorio Mellis`;
     $('home-chita').innerHTML = CHITA.front(S.wear, 'happy');
     $('home-say').textContent = M.t(TEXT.hello);
+    $('route').innerHTML = itinerary();
     $('star-count').textContent = S.stars ? `⭐${S.stars}` : '';
     $('modes').innerHTML = MODES.map((m) => `<button class="mode" data-mode="${m.id}" style="--c:${m.color}">
       <span class="m-e">${m.e}</span><span class="m-text"><b>${M.t(TEXT[m.id])}</b><small>${m.sub}</small></span>
@@ -162,85 +115,142 @@
 
   // ---------- The world (canvas) ----------
   const cv = $('world'), cx = cv.getContext('2d');
-  // No stopping: the gate keeps coming at her pace. The pace adapts: quicker after a right gate, slower after a miss.
+  // The gate always crosses her lane. Sprint only shortens the approach.
   const K = 12, CH = 2, FAR = 70, SPRINT = 46, PACE_MIN = 8, PACE_MAX = 20;
   const RUN = () => R.pace, TURBO = () => R.pace * 1.6;
-  let W = 300, H = 300, HY = 60, RW = 80;
+  let background, W = 300, H = 300, HY = 60, RW = 80;
   const sc = (d) => K / (K + Math.max(d, -K * 0.8));
-  const gy = (d) => HY + (H - HY) * sc(d);
-  const LW = () => (W / 3) * 1.2;
-  const lx = (lane, d) => W / 2 + lane * LW() * sc(d);
+  // Road, verges, signs and scenery share one projection. At Chita's feet the
+  // offset is always zero. The bend grows quadratically towards the horizon.
+  const depth = s => (sc(CH) - s) / (sc(CH) - sc(FAR));
+  const roadX = (lane, s) => W / 2 + lane * LW() * s + W * R.bend * depth(s) ** 2;
+  const roadY = s => {
+    // Keep the foreground pinned to the bottom edge even on a steep descent.
+    const u = Math.max(0, depth(s));
+    return HY + (H - HY) * s - H * R.hill * u * (1.55 - .55 * u);
+  };
+  const gy = d => roadY(sc(d));
+  const lx = (lane, d) => roadX(lane, sc(d));
+  const LW = () => W * .4;
+
+  function steer() {
+    if (M.calm) return;
+    const [turn, grade] = R.section.shape;
+    R.bend = R.hill = 0;
+    if (R.showT || R.rocks.length) {
+      // Round the shoulder, crest the hill, then see the valley below.
+      const t = R.showT || 1 - Math.max(0, R.rocks[0].d) / 46;
+      const arc = Math.sin(Math.PI * t);
+      R.bend = Math.sign(turn) * (.25 + Math.abs(turn) * .68) * arc * (R.showT ? 1 : -1);
+      R.hill = Math.sign(grade) * (.075 + Math.abs(grade) * .52) * Math.sin(2 * Math.PI * t);
+    } else if (R.gate && !R.gate.result) {
+      // The final approach is straight, even at sprint speed.
+      const u = Math.max(0, (R.gate.d - 24) / (FAR - 24));
+      const swing = .34 * Math.sin(Math.PI * u);
+      R.bend = turn * swing;
+      R.hill = grade * swing;
+    }
+    $('runner-body').style.rotate = (R.bend * 34).toFixed(2) + 'deg';
+  }
 
   let R = null; // the current race
   function resize() {
-    const r = $('track').getBoundingClientRect();
+    const r = cv.getBoundingClientRect();
     if (!r.width) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = r.width; H = r.height; HY = H * 0.2;
+    W = r.width; H = r.height; HY = H * .235;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     RW = Math.min(W * 0.27, H * 0.34);
     $('runner').style.width = `${RW}px`;
     placeRunner();
+    if (R && !R.done) { loadScene(); draw(); }
   }
-  window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe($('track'));
+  dark.addEventListener('change', resize);
   function placeRunner() {
     if (!R) return;
     const el = $('runner');
-    el.style.left = `${lx(R.lane, CH) - RW / 2}px`;
+    el.style.transform = `translateX(${lx(R.lane, CH) - RW / 2}px)`;
     el.style.top = `${gy(CH) - RW * 1.12}px`;
   }
 
+  function loadScene() {
+    $('current-piece').innerHTML = R.section.draw(R.section.golden ? 3 : 1);
+    background = backdrop(cv.width, cv.height, R.section.landscape, dark.matches);
+  }
   function drawSky() {
-    const g = cx.createLinearGradient(0, 0, 0, HY);
-    g.addColorStop(0, '#ffc777'); g.addColorStop(1, '#ffe9c4');
-    cx.fillStyle = g; cx.fillRect(0, 0, W, HY + 1);
-    cx.fillStyle = '#fff3b0'; cx.beginPath(); cx.arc(W * 0.78, HY * 0.45, HY * 0.28, 0, 7); cx.fill();
-    // far hills
-    cx.fillStyle = '#d9a35b';
-    cx.beginPath(); cx.moveTo(0, HY);
-    for (let x = 0; x <= W; x += W / 6) cx.quadraticCurveTo(x + W / 12, HY - HY * (0.18 + 0.12 * Math.sin(x)), x + W / 6, HY);
-    cx.fill();
-    // ground
-    const gg = cx.createLinearGradient(0, HY, 0, H);
-    gg.addColorStop(0, '#d8c26a'); gg.addColorStop(1, '#b5a24a');
-    cx.fillStyle = gg; cx.fillRect(0, HY, W, H - HY);
-    // the track: 3 lanes of red earth
-    const e = -1.5, f = 1.5;
-    cx.fillStyle = '#d98b4f';
-    cx.beginPath();
-    cx.moveTo(lx(e, FAR), gy(FAR)); cx.lineTo(lx(f, FAR), gy(FAR));
-    cx.lineTo(lx(f, -K * 0.8 + 0.5), H + 40); cx.lineTo(lx(e, -K * 0.8 + 0.5), H + 40);
-    cx.fill();
-    // lane lines, moving with the run
-    cx.fillStyle = 'rgba(255, 248, 220, .75)';
-    const step = 4, start = Math.ceil((R ? R.dist : 0) / step) * step;
-    for (let z = start; z < (R ? R.dist : 0) + FAR; z += step) {
-      const d1 = z - (R ? R.dist : 0), d2 = d1 + 1.6;
-      if (d1 < -2) continue;
-      [-0.5, 0.5].forEach((b) => {
-        const w1 = 3 * sc(d1), w2 = 3 * sc(d2);
+    // The oversized panorama pans against the bend. Its skyline follows the crest.
+    const top = gy(FAR) - H * .48;
+    cx.drawImage(background, W * (-.14 - R.bend * .33), top, W * 1.28, H * 1.44);
+    const bridge = R.showT && R.section.feature === 'fish';
+    const sea = R.section.landscape === 'sea';
+    const tunnel = R.showT && R.section.feature === 'lights';
+    const place = places[R.section.landscape];
+    const whale = R.showT && R.section.feature === 'lift';
+    if (bridge || whale) {
+      cx.fillStyle = places.sea.ground[+dark.matches]; cx.fillRect(0, gy(FAR), W, H);
+      cx.fillStyle = '#90f9fa99';
+      for (let n = 0; n < 28; n++) cx.fillRect(W * (n * 67 % 360) / 360, gy(FAR) + (n * 31 + R.dist * 5) % H, 25, 2);
+    }
+    if (whale) return; // the whale itself carries the road here
+    if (tunnel) { cx.fillStyle = '#24204ed9'; cx.fillRect(0, 0, W, H); }
+
+    function strip(edge, color) {
+      cx.beginPath();
+      for (const sign of [-1, 1]) {
+        for (let j = 0; j <= 16; j++) {
+          const s = 1 - (1 - sc(FAR)) * (sign < 0 ? j : 16 - j) / 16;
+          cx.lineTo(roadX(sign * edge, s), roadY(s));
+        }
+      }
+      cx.fillStyle = color; cx.fill();
+    }
+    strip(1.62, bridge ? '#713d36' : sea ? '#fff2d6' : tunnel ? '#9a91fb' : '#f7cd8b');
+    strip(1.5, bridge ? '#b9673d' : tunnel ? '#594f87' : place.road[+dark.matches]);
+    if (dark.matches && !bridge) strip(1.5, '#140f3636');
+
+    // Moving sleepers, paving stones or lane dashes.
+    const step = bridge ? 2 : 4;
+    const start = Math.floor(R.dist / step) * step - R.dist;
+    for (let d = start; d < FAR; d += step) {
+      const s = sc(d), far = sc(d + 1.6);
+      if (bridge || sea) {
+        cx.fillStyle = bridge ? '#fbb869' : '#83555450';
+        cx.fillRect(roadX(-1.5, s), roadY(s), 3 * LW() * s, s * (bridge ? 11 : 3));
+      }
+      if (!bridge) {
+        cx.fillStyle = 'rgba(255,248,220,.8)';
+        for (const b of [-.5, .5]) {
+          const x = roadX(b, s), y = roadY(s), x2 = roadX(b, far), y2 = roadY(far);
+          cx.beginPath();
+          cx.moveTo(x - 3*s, y); cx.lineTo(x + 3*s, y);
+          cx.lineTo(x2 + 3*far, y2); cx.lineTo(x2 - 3*far, y2);
+          cx.fill();
+        }
+      }
+    }
+    if (bridge || sea) {
+      for (const side of [-1.56, 1.56]) {
+        cx.strokeStyle = bridge ? '#77412e' : '#678695';
+        cx.lineWidth = 3;
         cx.beginPath();
-        cx.moveTo(lx(b, d1) - w1, gy(d1)); cx.lineTo(lx(b, d1) + w1, gy(d1));
-        cx.lineTo(lx(b, d2) + w2, gy(d2)); cx.lineTo(lx(b, d2) - w2, gy(d2));
-        cx.fill();
-      });
+        for (let j = 0; j <= 16; j++) {
+          const s = sc(FAR) + (1 - sc(FAR)) * j / 16;
+          cx.lineTo(roadX(side, s), roadY(s) - s * 55);
+        }
+        cx.stroke();
+        for (let d = start; d < FAR; d += step) {
+          const s = sc(d);
+          cx.fillStyle = bridge ? '#884631' : '#fff3d4';
+          cx.fillRect(roadX(side, s) - 5*s, roadY(s) - 60*s, 10*s, 60*s);
+        }
+      }
     }
   }
-  function acacia(x, y, s) {
-    cx.strokeStyle = '#6b4423'; cx.lineWidth = 6 * s; cx.lineCap = 'round';
-    cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x, y - 70 * s); cx.lineTo(x - 20 * s, y - 100 * s);
-    cx.moveTo(x, y - 70 * s); cx.lineTo(x + 22 * s, y - 104 * s); cx.stroke();
-    cx.fillStyle = '#5f8a3a';
-    cx.beginPath(); cx.ellipse(x, y - 110 * s, 64 * s, 16 * s, 0, 0, 7); cx.fill();
-    cx.fillStyle = '#7aa64a';
-    cx.beginPath(); cx.ellipse(x - 10 * s, y - 116 * s, 44 * s, 10 * s, 0, 0, 7); cx.fill();
-  }
   function emoji(ch, x, y, size, alpha) {
-    cx.globalAlpha = alpha == null ? 1 : alpha;
-    cx.font = `${Math.max(4, size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-    cx.fillText(ch, x, y);
+    cx.globalAlpha = alpha;
+    paint(cx, ch, x, y - size * .42, size);
     cx.globalAlpha = 1;
   }
   function roundRect(x, y, w, h, r) {
@@ -266,47 +276,138 @@
       cx.fillStyle = fill; cx.fill();
       cx.lineWidth = Math.max(1.5, (mine ? 6 : 3.5) * s);
       cx.strokeStyle = mine ? '#ffb400' : '#3a3a5c'; cx.stroke();
-      let fs = 34 * s;
-      cx.font = `700 ${fs}px Fredoka, sans-serif`;
-      while (fs > 6 && cx.measureText(txt).width > w * 0.86) { fs -= 1; cx.font = `700 ${fs}px Fredoka, sans-serif`; }
+      // Scale a single fixed type size. Never measure or reshape three labels per frame.
+      cx.save();
+      cx.translate(x, top + h / 2);
+      cx.scale(s,s);
+      cx.font = '700 32px Fredoka, sans-serif';
       cx.fillStyle = '#3a3a5c'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(txt, x, top + h / 2 + fs * 0.04);
+      cx.fillText(txt, 0, 1, LW() * .8);
+      cx.restore();
     });
     cx.globalAlpha = 1;
   }
-  function drawFinish(f) {
-    const s = sc(f.d), base = gy(f.d), x1 = lx(-1.5, f.d), x2 = lx(1.5, f.d), top = base - 150 * s, bh = 34 * s;
-    cx.globalAlpha = fade(f.d);
-    cx.fillStyle = '#6b4423'; cx.fillRect(x1, top, 7 * s, base - top); cx.fillRect(x2 - 7 * s, top, 7 * s, base - top);
-    const n = 12, cw = (x2 - x1) / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) {
-      cx.fillStyle = (i + j) % 2 ? '#3a3a5c' : '#fff';
-      cx.fillRect(x1 + i * cw, top + j * bh / 2, cw + 0.5, bh / 2 + 0.5);
+  // Chevrons rush under her paws at take-off. The shadow stays on the road
+  // during the arc, even when she rolls or changes lanes.
+  function drawRamp(t) {
+    if (t <= .4) {
+      for (let i = 0; i < 3; i++) {
+        const d = 24 - 72*t + i*2.3;
+        if (d < -1) continue;
+        const s = sc(d), x = roadX(0, s), y = roadY(s);
+        cx.beginPath();
+        cx.moveTo(x - W*.49*s, y); cx.lineTo(x, y - 25*s); cx.lineTo(x + W*.49*s, y);
+        cx.lineWidth = 19*s; cx.strokeStyle = '#bf4939'; cx.stroke();
+        cx.lineWidth = 11*s; cx.strokeStyle = '#fff378'; cx.stroke();
+      }
     }
-    cx.globalAlpha = 1;
+    if (t > .32 && t < .87) {
+      const r = RW * (.3 - .16 * Math.sin(Math.PI * (t - .32) / .55));
+      cx.fillStyle = '#46213f66'; cx.beginPath();
+      cx.ellipse(lx(R.lane, CH), gy(CH), r, r*.31, 0, 0, 7); cx.fill();
+    }
+  }
+  const CROSS = 1.3, TURN = 1.95, END = 3.2;
+  const unit = u => Math.max(0, Math.min(1, u));
+  function drawArch(t) {
+    // At CROSS the tape is at Chita's chest. The lintel sweeps overhead
+    // while the two halves of the ribbon spring back to their posts.
+    const past = Math.max(0, t - CROSS);
+    const s = sc(FAR) + (sc(CH) - sc(FAR)) * (t / CROSS) ** 2;
+    const base = roadY(s), width = W * 1.02 * s;
+    const left = (W - width) / 2, right = W - left;
+    const top = base - H * (.9 * s + past * 1.1), bh = H * .14 * s;
+    cx.fillStyle = '#704339';
+    for (const x of [left, right - 7*s]) cx.fillRect(x, top, 7*s, base - top);
+    const cw = width / 18;
+    for (let i = 0; i < 18; i++) for (let j = 0; j < 2; j++) {
+      cx.fillStyle = (i + j) % 2 ? '#373254' : '#fff';
+      cx.fillRect(left + i*cw, top + j*bh/2, cw + .5, bh/2 + .5);
+      cx.fillRect(left + i*cw, base + j*6*s, cw + .5, 6*s + .5);
+    }
+    roundRect(W*.5 - width*.24, top - bh*.12, width*.48, bh*1.24, 12*s);
+    cx.fillStyle = '#ffd753'; cx.fill();
+    cx.strokeStyle = '#373254'; cx.lineWidth = 4*s; cx.stroke();
+    cx.fillStyle = '#373254'; cx.font = '700 ' + Math.min(bh*.8, width*.135) + 'px Fredoka';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(M.t(TEXT.finish), W*.5, top + bh*.5, width*.42);
+    const snap = unit(past / .38), y = base - RW * .68 * s;
+    for (const side of [-1, 1]) {
+      const dx = side * width / 2;
+      cx.beginPath();
+      cx.moveTo(W/2 + dx, y);
+      cx.quadraticCurveTo(W/2 + dx*(.52 + snap*.3), y + RW*s*.13, W/2 + dx*snap, y - snap*H*.52);
+      cx.strokeStyle = '#aa2548'; cx.lineWidth = 17*s; cx.stroke();
+      cx.strokeStyle = '#ff4659'; cx.lineWidth = 12*s; cx.stroke();
+    }
+  }
+  function drawFinish(f) {
+    const t = M.calm ? END : f.t;
+    const approach = unit(t / (CROSS + .35));
+    const animals = places[R.section.landscape].animals;
+    for (let i = 0; i < animals.length; i++) {
+      if (i === 2 && t < TURN) drawArch(t);
+      const side = i%2 ? 1 : -1;
+      const s = i < 2 ? .17 + .16 * approach : .26 + .26 * approach;
+      const x = roadX(side * 1.78, s), y = roadY(s);
+      const size = Math.min(W*.5, H*.57) * s;
+      const hop = M.calm || t < .85 ? 0 : Math.abs(Math.sin((t - .85)*7 + i*2)) * .4;
+      cx.fillStyle = '#301e4166'; cx.beginPath();
+      cx.ellipse(x,y,size*.34,size*.08,0,0,7); cx.fill();
+      paint(cx, animals[i], x, y - size*(.4 + hop), size, side * hop * .58, dark.matches);
+    }
+    if (t < CROSS) return;
+    cx.fillStyle = '#301e4166'; cx.beginPath();
+    cx.ellipse(W/2,gy(CH),RW*.42,RW*.08,0,0,7); cx.fill();
+    const burst = t - CROSS;
+    for (let i = 0; i < 14; i++) {
+      const u = burst * (.75 + i%3 * .12);
+      const x = W * (.5 + (i%2 ? 1 : -1) * (.08 + (.25 + i%5*.1)*u));
+      const y = H * (.8 - (1.25 + .16*(i%4))*u + u*u);
+      paint(cx, i%3 ? 'star' : '✨', x, y, RW*(.17 + .06*(i%4)), i+u*5);
+    }
+    if (t > TURN) {
+      // A fan of stars above her ears as she faces the player.
+      for (let i = 0; i < f.stars; i++) {
+        const a = i - (f.stars - 1)/2;
+        const u = unit((t - TURN - i*.1)/.32);
+        paint(cx, 'star', W*(.5 + .21*a), H*(.16 + .08*a*a), RW*.72*u, a*.3 + (1-u)*3);
+      }
+    }
   }
   function draw() {
-    cx.clearRect(0, 0, W, H);
+    if (!R || !background || $('race').hidden) return;
+    steer();
     drawSky();
-    if (!R) return;
     const things = [];
-    R.scenery.forEach((o) => { const d = o.z - R.dist; if (d > -K * 0.6 && d < FAR) things.push({ d, o }); });
+    if (!R.finishLine && !(R.showT && ['fish', 'lights', 'lift'].includes(R.section.feature))) {
+      for (const o of R.scenery) {
+        const d = o.z - R.dist;
+        if (d > -K * .6 && d < FAR) things.push({ d, o });
+      }
+    }
     R.rocks.forEach((o) => things.push({ d: o.d, rock: o }));
-    if (R.gate) things.push({ d: R.gate.d, gate: R.gate });
-    if (R.finishLine) things.push({ d: R.finishLine.d, fin: R.finishLine });
+    if (R.gate && R.gate.d >= 0) things.push({ d: R.gate.d, gate: R.gate });
+    if (R.finishLine) drawFinish(R.finishLine);
     things.sort((a, b) => b.d - a.d).forEach((t) => {
       const s = sc(t.d);
       if (t.gate) drawGate(t.gate);
-      else if (t.fin) drawFinish(t.fin);
       else if (t.rock) emoji(t.rock.e, lx(t.rock.lane, t.d), gy(t.d) + 6 * s, 58 * s, fade(t.d));
-      else if (t.o.kind === 'tree') acacia(lx(t.o.x, t.d), gy(t.d), s);
-      else if (t.o.kind === 'grass') {
-        cx.strokeStyle = '#8a9a3a'; cx.lineWidth = Math.max(1, 2.5 * s);
-        const x = lx(t.o.x, t.d), y = gy(t.d);
-        cx.beginPath(); cx.moveTo(x - 8 * s, y); cx.lineTo(x - 12 * s, y - 16 * s); cx.moveTo(x, y); cx.lineTo(x, y - 20 * s);
-        cx.moveTo(x + 8 * s, y); cx.lineTo(x + 12 * s, y - 16 * s); cx.stroke();
-      } else emoji(t.o.e, lx(t.o.x, t.d), gy(t.d), 70 * s, fade(t.d));
+      else {
+        const size = t.o.size * s;
+        const x = lx(t.o.x, t.d);
+        if (x + size/2 < 0 || x - size/2 > W) return;
+        const bounce = t.o.animal && !M.calm ? Math.abs(Math.sin(t.d * .32)) * size * .17 : 0;
+        emoji(t.o.e, x, gy(t.d) - bounce, size, fade(t.d));
+      }
     });
+    if (R.showT) {
+      if (!M.calm && ['fish', 'flight'].includes(R.section.feature)) drawRamp(R.showT);
+      cx.save(); cx.scale(W/360,H/420);
+      const kick = M.calm ? 0 : Math.sin(Math.PI * Math.max(0, R.jumpT) / .7);
+      perform(cx, R.section, R.showT, R.section.golden, H * 360 / (420 * W), R.bend, R.hill, kick);
+      cx.restore();
+    }
     // trail behind Chita
     R.parts.forEach((p) => {
       const a = Math.max(0, p.life);
@@ -322,15 +423,21 @@
 
   function startRace(mode) {
     show('race');
+    $('title').textContent = M.t(TEXT.title);
+    document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
+    $('count-down').textContent = '';
+    $('runner').style.translate = '';
+    $('runner-body').style.rotate = '';
+    $('runner-body').style.transform = '';
+    const previous = R?.qs || [];
     R = {
-      mode, qs: makeRace(mode), qi: 0, pace: mode === 'num' ? 12.5 : 11, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
-      gate: null, rocks: [], finishLine: null, rockNext: false, scenery: [], nextScene: 0, parts: [], partT: 0,
-      time: 0, phase: 'count', frozen: false, jumpT: 0, tripT: 0, results: [], done: false,
+      mode, qs: makeRace(mode, previous), route, section: route[0], bend: 0, hill: 0, showT: 0, qi: 0, pace: 11.5, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
+      gate: null, rocks: [], finishLine: null, sceneCount: 0, scenery: [], nextScene: 0, parts: [], partT: 0,
+      time: 0, phase: 'count', frozen: false, jumpT: 0, tripT: 0, queuedLane: null, results: [], done: false,
     };
     round.start();
     $('gates').innerHTML = Array.from({ length: GATES }, () => '<span></span>').join('');
-    $('timer').textContent = '0:00';
-    $('question').innerHTML = '';
+    $('question').textContent = M.t(R.section.name);
     $('lanes').innerHTML = '';
     $('question').className = 'question';
     $('runner-body').innerHTML = CHITA.back(S.wear);
@@ -352,7 +459,7 @@
       el.textContent = n;
       el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
       if (i < 3) M.sounds.tick(); else M.sounds.match();
-      if (i === 3) setTimeout(() => { el.hidden = true; R.phase = 'run'; R.target = RUN(); $('runner').className = 'runner'; }, 450);
+      if (i === 3) setTimeout(() => { if (R !== me) return; el.hidden = true; R.phase = 'run'; R.target = RUN(); $('runner').className = 'runner'; }, 450);
     }, 300 + i * 650));
   }
 
@@ -366,7 +473,7 @@
     el.className = 'question pop';
     if (q.kind === 'num') el.innerHTML = `<b class="q-big">${q.show}</b>`;
     else if (q.kind === 'pic') el.innerHTML = `<span class="q-emoji">${q.e}</span><span class="q-small">${M.t(TEXT.spell)}</span>`;
-    else el.innerHTML = `<button class="q-listen" id="q-listen" aria-label="listen">🔊</button><span class="q-small">${M.t(TEXT.listen)}</span>`;
+    else el.innerHTML = `<button class="q-listen" id="q-listen" aria-label="${M.t(TEXT.listen)}">🔊</button><span class="q-small">${M.t(TEXT.listen)}</span>`;
     const lb = $('q-listen');
     if (lb) lb.onclick = () => say(q.say());
   }
@@ -385,61 +492,87 @@
   }
   function renderDash() {
     const g = R && R.gate;
-    const ok = g && !g.result && !g.committed && !g.waiting && !R.frozen;
+    const ok = R.showT || R.rocks.length || (g && !g.result && !g.committed && !R.frozen);
+    const resting = !!(ok && g && (g.restUntil || g.waiting));
     $('dash').disabled = !ok;
-    $('dash').classList.toggle('ready', !!ok);
-    $('dash').innerHTML = `⚡ ${M.t(TEXT.dash)}`;
+    // Keep receiving taps while dimmed so each one postpones the sprint.
+    $('dash').setAttribute('aria-disabled', String(!ok || resting));
+    $('dash').classList.toggle('ready', !!ok && !resting);
+    $('dash').textContent = R.showT ? '🌀 ' + M.t(TEXT.roll) : R.rocks.length ? '⬆️ ' + M.t(TEXT.jump) : '⚡ ' + M.t(TEXT.dash);
   }
-  function spawnGate(again) {
+  function spawnGate() {
     const q = R.qs[R.qi];
     q.opts = shuffle(q.opts.slice());
-    // Decided per gate: the Catalan voice may turn out to be the Spanish fallback mid-race, or the sound gets muted.
+    // A word is never audio-only unless the clip is available and sound is on.
     if (q.kind === 'heard' && !canHear(q.say())) q.kind = 'pic';
-    R.gate = { q, opts: q.opts, d: again ? 50 : FAR, committed: false, waiting: false, result: null, picked: null };
+    R.gate = { q, opts: q.opts, d: FAR, speed: (FAR - CH) / seconds(q, R.pace), restUntil: R.time + 1500, committed: false, waiting: false, result: null, picked: null };
     renderQuestion(q);
     renderLanes();
     renderProgress();
     if (q.kind === 'heard') {
       R.gate.waiting = true;
       const g = R.gate;
-      say(q.say(), { onend: () => { g.waiting = false; renderDash(); } });
+      say(q.say(), { onend: () => { if (R?.gate === g) { g.waiting = false; renderDash(); } } });
     } else if (q.kind === 'num') say(q.say());
     renderDash();
   }
   function spawnRocks() {
     const two = R.qi >= 5 && Math.random() < 0.4;
     const lanes = shuffle([-1, 0, 1]).slice(0, two ? 2 : 1);
-    lanes.forEach((lane) => R.rocks.push({ lane, d: 52, e: Math.random() < 0.5 ? '🪨' : '🪵', hit: false }));
+    lanes.forEach(lane => R.rocks.push({ lane, d: 46, e: pick(places[R.section.landscape].rocks), hit: false }));
+    $('question').textContent = M.t(R.section.name);
+    renderDash();
   }
+  window.addEventListener('mellis-mute', () => {
+    const g = R?.gate;
+    if (g && !g.result && g.q.kind === 'heard' && M.isMuted()) {
+      g.q.kind = 'pic'; g.waiting = false;
+      renderQuestion(g.q); renderDash();
+    }
+  });
   function commit() {
+    if (R?.showT || R?.rocks.length) { jump(); return; }
     const g = R && R.gate;
-    if (!g || g.committed || g.waiting || g.result || R.frozen) return;
+    if (!g || g.committed || g.result || R.frozen) return;
+    if (g.restUntil) { g.restUntil = R.time + 1500; return; }
+    if (g.waiting) return;
     g.committed = true;
+    renderLanes();
     R.target = SPRINT;
     M.sounds.flip();
     renderDash();
   }
   function setLane(l) {
-    if (!R || R.phase === 'count' || R.frozen || R.tripT > 0) return;
+    if (!R || R.phase !== 'run') return;
     const n = Math.max(-1, Math.min(1, l));
-    if (n === R.lane) return;
+    if (R.tripT > 0 || R.showT || R.frozen) { R.queuedLane = n; return; }
+    R.queuedLane = null;
+    if (R.gate?.restUntil) { R.gate.restUntil = 0; renderDash(); }
+    if (n === R.lane) { jump(); return; }
     R.lane = n;
     M.sounds.pop();
     placeRunner();
     renderLanes();
+  }
+  function resumeLane() {
+    const n = R.queuedLane;
+    R.queuedLane = null;
+    if (n !== null && n !== R.lane) setLane(n);
   }
   function jump() {
     if (!R || R.phase !== 'run' || R.frozen || R.jumpT > 0 || R.tripT > 0) return;
     R.jumpT = 0.7;
     M.sounds.boing();
     const el = $('runner');
-    el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump');
+    el.classList.remove('jump', 'roll'); void el.offsetWidth;
+    el.classList.add(R.showT && !M.calm ? 'roll' : 'jump');
   }
 
   function resolve(g) {
     const lane = R.lane;
     g.picked = lane;
     const right = g.opts[lane + 1] === g.q.answer;
+    mark(g.q, right);
     if (right) {
       g.result = 'right';
       R.results[R.qi] = R.results[R.qi] || 'on';
@@ -449,6 +582,7 @@
       R.target = TURBO();
       $('question').className = 'question good';
       renderLanes();
+      renderDash();
       next();
       return;
     }
@@ -460,8 +594,9 @@
     renderDash();
     renderLanes();
     round.wrong(g.q.key).then(({ reveal }) => {
+      if (R?.gate !== g) return;
       $('runner').className = 'runner';
-      if (!reveal) { R.frozen = false; R.target = RUN(); R.gate = null; spawnGate(true); return; }
+      if (!reveal) { R.frozen = false; R.target = RUN(); R.gate = null; resumeLane(); spawnGate(); return; }
       // 2nd miss: show the whole answer, then move on
       const q = g.q;
       g.reveal = true;
@@ -470,52 +605,114 @@
       $('question').innerHTML = `<b class="q-big">${q.full}</b>`;
       say(q.fullSay());
       R.results[R.qi] = 'shown';
-      setTimeout(() => { R.frozen = false; R.target = RUN(); R.gate = null; renderLanes(); next(); }, 2600);
+      setTimeout(() => { if (R?.gate !== g) return; R.frozen = false; R.target = RUN(); R.gate = null; resumeLane(); renderLanes(); next(); }, 2600);
     });
   }
   function next() {
     R.qi++;
     renderProgress();
-    if (R.qi >= GATES) { R.finishLine = { d: 60 }; return; }
-    R.rockNext = R.qi >= 1 && Math.random() < 0.6;
+    // The following transition starts after the signs have gone, including after a reveal.
+    R.transition = true;
+  }
+  function betweenGates() {
+    $('question').className = 'question';
+    $('question').textContent = '';
+    if (R.transition) {
+      R.transition = false;
+      const index = Math.floor(R.qi * R.route.length / GATES);
+      if (R.section !== R.route[index]) {
+        R.section = R.route[index]; loadScene();
+        R.scenery = []; R.nextScene = R.dist;
+      }
+      // One performance per section, on a clear stretch between two questions.
+      if (R.qi === Math.floor((index + .5) * GATES / R.route.length)) {
+        R.parts = [];
+        R.lane = 0;
+        R.jumpT = 0;
+        $('runner').classList.remove('jump', 'roll');
+        placeRunner();
+        R.showT = .001;
+        $('question').textContent = M.t(R.section.name);
+        M.sounds[calls[R.section.feature][0]]();
+        renderDash();
+        return;
+      }
+      if ([2, 4, 7, 9].includes(R.qi)) { spawnRocks(); return; }
+    }
+    spawnGate();
+  }
+
+  // Each performance has a call, a peak, and an answer. Advance on race time so
+  // a backgrounded tab cannot play a sound over the next question.
+  const calls = {
+    fish: ['pop', 'boing', 'pop'], lights: ['clink', 'pop', 'clink'], wheel: ['whoosh', 'flip', 'whoosh'],
+    lift: ['boing', 'whoosh', 'giggle'], gull: ['cuckoo', 'whoosh', 'cuckoo'], regatta: ['flip', 'pop', 'whoosh'],
+    comet: ['whoosh', 'clink', 'clink'], bat: ['flip', 'giggle', 'flip'], orbit: ['clink', 'whoosh', 'pop'],
+    flight: ['pop', 'whoosh', 'clink'], rainbow: ['boing', 'giggle', 'pop'], flutter: ['flip', 'flip', 'giggle'],
+  };
+  function performanceStep(dt) {
+    const before = R.showT;
+    R.showT += dt / (M.calm ? 1.5 : 3);
+    const t = Math.min(1, R.showT), feature = R.section.feature;
+    if (!M.calm) {
+      if (before < .42 && t >= .42) M.sounds[calls[feature][1]]();
+      if (before < .74 && t >= .74) M.sounds[calls[feature][2]]();
+    }
+    let lift = 0;
+    if (feature === 'lift') lift = .41 * Math.sin((M.calm ? .5 : t) * Math.PI);
+    if (!M.calm && (feature === 'fish' || feature === 'flight')) {
+      // Up the ramp, then a short ballistic arc back to the track.
+      const u = Math.max(0, Math.min(1, (t - .32) / .55));
+      lift = .24 * 4 * u * (1-u);
+    }
+    $('runner').style.translate = '0 ' + (-lift * H) + 'px';
+    if (t >= 1) {
+      R.showT = 0; R.jumpT = 0;
+      $('runner').style.translate = '';
+      $('runner').classList.remove('jump', 'roll');
+      resumeLane();
+      renderDash();
+    }
   }
 
   function frame(now) {
+    if (!R || R.done) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const elapsed = Math.max(0, now - last), dt = Math.min(.05, elapsed / 1000);
     last = now;
-    if (hidden || !R) return;
-    if (!R.frozen && R.phase === 'run') {
-      R.time += dt * 1000;
-      $('timer').textContent = fmt(R.time);
-    }
+    if (hidden) return;
+    if (R.phase === 'arrival') { arrivalStep(dt); return; }
+    if (R.phase === 'run') R.time += elapsed;
     // speed
     if (R.turboT > 0) { R.turboT -= dt; if (R.turboT <= 0 && !(R.gate && R.gate.committed)) R.target = RUN(); }
-    if (R.tripT > 0) { R.tripT -= dt; R.speed = 0; if (R.tripT <= 0) { $('runner').className = 'runner'; R.target = R.gate && R.gate.committed ? SPRINT : RUN(); } }
-    else R.speed += (R.target - R.speed) * Math.min(1, dt * 4);
-    if (R.jumpT > 0) R.jumpT -= dt;
-    const move = R.frozen ? 0 : R.speed * dt;
-    R.dist += move;
-
-    // scenery ahead
-    while (R.nextScene < R.dist + FAR) {
-      const side = Math.random() < 0.5 ? -1 : 1, r = Math.random();
-      if (r < 0.35) R.scenery.push({ z: R.nextScene, kind: 'tree', x: side * (2.4 + Math.random() * 1.2) });
-      else if (r < 0.45) R.scenery.push({ z: R.nextScene, kind: 'emoji', x: side * (2.6 + Math.random()), e: ['🦓', '🦒', '🐘', '🦛', '🦩', '🐃'][rnd(0, 5)] });
-      else R.scenery.push({ z: R.nextScene, kind: 'grass', x: side * (1.9 + Math.random() * 1.6) });
-      R.nextScene += 3 + Math.random() * 4;
+    if (R.tripT > 0) {
+      R.tripT -= dt; R.speed = 0;
+      if (R.tripT <= 0) { $('runner').className = 'runner'; R.target = RUN(); resumeLane(); }
     }
-    R.scenery = R.scenery.filter((o) => o.z - R.dist > -K * 0.6);
+    else R.speed += (R.target - R.speed) * Math.min(1, dt * 4);
+    if (R.jumpT > 0) { R.jumpT -= dt; if (R.jumpT <= 0) $('runner').classList.remove('jump', 'roll'); }
+    const move = R.frozen ? 0 : R.speed * dt;
+    if (!M.calm) R.dist += move;
+
+    const place = places[R.section.landscape];
+    while (R.nextScene < R.dist + FAR) {
+      const side = Math.random() < .5 ? 1 : -1;
+      const animal = R.sceneCount++ % 4 === 1;
+      const e = pick(animal ? place.animals : place.side);
+      const size = /^[a-z]+$/.test(e) ? 148 : animal ? 97 : 63;
+      R.scenery.push({ z: R.nextScene, x: side * (1.94 + Math.random() * .68), e, size, animal });
+      R.nextScene += 5 + Math.random() * 4;
+    }
+    R.scenery = R.scenery.filter(o => o.z - R.dist > 1);
 
     if (R.phase === 'run' && !R.frozen) {
-      // what comes next on the track
-      if (!R.gate && !R.rocks.length && !R.finishLine && R.qi < GATES) {
-        if (R.rockNext) { R.rockNext = false; spawnRocks(); } else spawnGate(false);
-      }
+      if (R.showT) performanceStep(dt);
+      else if (!R.gate && !R.rocks.length && R.qi < GATES) betweenGates();
       R.rocks.forEach((k) => {
         k.d -= move;
         if (!k.hit && k.d <= CH + 0.4 && k.d > CH - 1.2 && k.lane === R.lane && R.jumpT <= 0) {
-          k.hit = true;
+          // A second rock in this row is already behind her when she recovers.
+          R.rocks.forEach(rock => { rock.hit = true; });
           R.tripT = 0.9;
           $('runner').className = 'runner trip';
           M.sounds.raspberry();
@@ -524,24 +721,20 @@
       R.rocks = R.rocks.filter((k) => k.d > -3);
       const g = R.gate;
       if (g) {
+        if (g.restUntil && R.time >= g.restUntil && !g.waiting) { g.restUntil = 0; renderDash(); }
         if (!g.waiting && !g.result) {
-          g.d -= move;
+          g.d -= g.committed ? move : g.speed * dt;
           if (g.d <= CH) resolve(g);
         } else if (g.result === 'right') {
           g.d -= move;
-          if (g.d < -3) { R.gate = null; renderLanes(); }
+          if (g.d < -9) { R.gate = null; renderLanes(); $('question').textContent = ''; }
         }
-        renderDash();
       }
-      if (R.finishLine) {
-        R.finishLine.d -= move;
-        if (R.target < TURBO()) R.target = TURBO();
-        if (R.finishLine.d <= CH && !R.done) finish();
-      }
+      if (!R.gate && R.qi === GATES) { arrive(); return; }
     }
     // trail
     R.partT -= dt;
-    if (R.speed > 4 && R.partT <= 0 && !R.frozen) {
+    if (!M.calm && R.parts.length < 12 && R.speed > 4 && R.partT <= 0 && !R.frozen && !R.showT) {
       R.partT = 0.05;
       const x = lx(R.lane, CH) + (Math.random() - 0.5) * RW * 0.4, y = gy(CH) - RW * 0.08;
       const kind = S.wear.trail;
@@ -558,13 +751,51 @@
   }
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; last = performance.now(); });
 
-  function finish() {
-    R.done = true;
-    R.phase = 'end';
-    R.target = 0;
-    $('runner').className = 'runner idle';
-    renderProgress();
+  function arrive() {
+    R.phase = 'arrival';
+    R.lane = 0;
+    R.parts = [];
+    R.time += CROSS * 1000; // Skipping the animation never shortens a record.
     const stars = round.stars();
+    R.finishLine = { t: 0, stars, wear: stars === 3 ? { ...S.wear, coat: 'gold' } : S.wear };
+    $('question').className = 'question';
+    $('question').textContent = '🏁 ' + M.t(TEXT.finish);
+    $('runner').className = 'runner fast';
+    placeRunner();
+    renderDash();
+    renderProgress();
+    prepareWin(stars);
+    arrivalStep(0);
+  }
+  function arrivalStep(dt) {
+    const f = R.finishLine;
+    f.t += dt;
+    if (f.t >= (M.calm ? 1.5 : END)) { finish(); return; }
+    if (M.calm && dt) return;
+    const t = M.calm ? END : f.t;
+    const runner = $('runner'), body = $('runner-body');
+    if (!M.calm) R.dist += dt * SPRINT * unit((TURN - t) / .48);
+    if (t >= CROSS && !f.crossed) {
+      f.crossed = true;
+      if (f.stars === 3) body.innerHTML = CHITA.back(f.wear);
+      M.sounds.clink();
+    }
+    if (t >= TURN && !f.turned) {
+      f.turned = true;
+      runner.className = 'runner idle';
+      body.innerHTML = CHITA.front(f.wear, 'happy');
+      if (!M.calm) M.sounds.giggle();
+    }
+    if (t > TURN - .16) {
+      const scale = 1 + .68 * unit((t - TURN)/.35);
+      const face = .13 + .87 * unit(Math.abs(t - TURN) / .16);
+      const hop = Math.sin(Math.PI * unit((t - TURN + .16) / .67));
+      const tilt = M.calm ? 0 : 7 * Math.sin((t - TURN)*10);
+      body.style.transform = `translateY(${-hop*H*.21}px) rotate(${tilt}deg) scale(${scale*face},${scale})`;
+    }
+    draw();
+  }
+  function prepareWin(stars) {
     const before = S.stars, firstGold = stars === 3 && !S.gold;
     S.stars += stars;
     if (stars === 3) S.gold = true;
@@ -583,19 +814,27 @@
     $('win-record').textContent = `🏆 ${M.t(TEXT.record)}`;
     $('win-unlock').hidden = !fresh.length;
     $('win-unlock').textContent = `🎁 ${M.t(TEXT.unlocked)} ${fresh.map((it) => `${it.e} ${M.t(it.name)}`).join(', ')}`;
-    setTimeout(() => {
-      $('win').hidden = false;
-      M.sounds.win();
-      M.confetti();
-      say(`${M.t(stars === 3 ? TEXT.gold : TEXT.finish)} ${rec ? M.t(TEXT.record) : ''}`);
-    }, 700);
+    R.finishLine.message = M.t(stars === 3 ? TEXT.gold : TEXT.finish) + (rec ? ' ' + M.t(TEXT.record) : '');
   }
-  $('again').onclick = () => { M.sounds.pop(); startRace(R.mode); };
+  function finish() {
+    if (R?.phase !== 'arrival') return;
+    R.done = true;
+    R.phase = 'end';
+    cancelAnimationFrame(raf);
+    $('win').hidden = false;
+    $('race').hidden = true;
+    M.sounds.win();
+    M.confetti();
+    say(R.finishLine.message);
+  }
+  $('race').addEventListener('click', finish);
+  $('again').onclick = () => { M.sounds.pop(); route = tour(); startRace(R.mode); };
   $('to-home').onclick = () => { M.sounds.pop(); goHome(); };
   $('to-wardrobe').onclick = () => { M.sounds.pop(); goHome(); openWardrobe(); };
   function goHome() {
     cancelAnimationFrame(raf);
     R = null;
+    route = tour();
     show('home');
     renderHome();
   }
@@ -607,18 +846,25 @@
     if (!down || !R) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     down = null;
-    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { setLane(R.lane + Math.sign(dx)); return; }
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { setLane((R.queuedLane ?? R.lane) + Math.sign(dx)); return; }
     if (dy < -30) { jump(); return; }
-    const r = $('track').getBoundingClientRect();
-    const lane = Math.max(-1, Math.min(1, Math.round((e.clientX - r.left - W / 2) / (LW() * sc(CH)))));
-    if (lane === R.lane) jump(); else setLane(lane);
+    if (R.showT && !R.gate) {
+      const box = $('runner').getBoundingClientRect();
+      if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) {
+        jump(); return;
+      }
+    }
+    const r = cv.getBoundingClientRect();
+    const lane = Math.floor((e.clientX - r.left) * 3 / W) - 1;
+    setLane(lane);
   });
   $('track').addEventListener('pointercancel', () => { down = null; });
   $('dash').addEventListener('click', commit);
   document.addEventListener('keydown', (e) => {
     if (!R || $('race').hidden) return;
-    if (e.key === 'ArrowLeft') setLane(R.lane - 1);
-    else if (e.key === 'ArrowRight') setLane(R.lane + 1);
+    if (R.phase === 'arrival' && (e.key === 'Enter' || e.key === ' ')) finish();
+    else if (e.key === 'ArrowLeft') setLane((R.queuedLane ?? R.lane) - 1);
+    else if (e.key === 'ArrowRight') setLane((R.queuedLane ?? R.lane) + 1);
     else if (e.key === 'ArrowUp' || e.key === ' ') jump();
     else if (e.key === 'Enter') commit();
     else return;
@@ -671,6 +917,10 @@
   // Test hook: answer the current gate (true = right lane) and sprint.
   window.__chita = {
     get race() { return R; },
+    tour(ids) {
+      const chosen = ids.map(id => pieces.find(p => p.id === id));
+      if (!R && chosen.length === 4 && chosen.every(Boolean)) { route = chosen; renderHome(); }
+    },
     answer(ok) {
       const g = R && R.gate;
       if (!g) return 'no gate';
@@ -678,6 +928,7 @@
       R.lane = ok ? i - 1 : (i === 0 ? 0 : i - 2);
       placeRunner();
       g.waiting = false;
+      g.restUntil = 0;
       commit();
       return g.q.answer;
     },

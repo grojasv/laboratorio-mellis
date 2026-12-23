@@ -626,5 +626,210 @@ test('radio: three independent reels, one changed picture, a detective pattern w
   }
 });
 
+// ---------- El circuit de na Chita ----------
+test('cheetah: complete spelling families, sums, mixed gates and fresh practice after misses', () => {
+  let weak = [];
+  const M = { pick, shuffle, lang: 'ca', isMuted: () => true, t: v => v[M.lang],
+    store: { get: () => weak, set: (_, v) => { weak = v; } } };
+  const box = vm.createContext({ window: { Mellis: M } });
+  for (const file of ['data', 'quiz', 'pieces']) vm.runInContext(readFileSync(join(root, 'games/cheetah/cheetah-' + file + '.js'), 'utf8'), box);
+  const { CHITA_WORDS: words, CHITA_QUIZ: quiz, CHITA_TRACK: track } = box.window;
+  assert.equal(new Set(track.pieces.map(p => p.id)).size, 12);
+  for (const piece of track.pieces) {
+    assert.ok(piece.shape.length === 2 && piece.shape.every(Number.isFinite));
+    assert.ok(track.land[piece.landscape] && piece.feature && piece.gold && piece.draw(1) !== piece.draw(3));
+  }
+  for (const lang of LANGS) {
+    M.lang = lang;
+    const answers = new Set(), traps = [];
+    for (const rows of Object.values(words[lang])) {
+      assert.ok(rows.length >= 2);
+      for (const row of rows) {
+        const [picture, ...opts] = row.split(' ');
+        assert.ok(picture && opts.length === 3 && new Set(opts).size === 3, row);
+        assert.ok(opts.every(o => /^\p{Lu}{2,9}$/u.test(o)), row);
+        assert.ok(!answers.has(opts[0]), row);
+        answers.add(opts[0]); traps.push(...opts.slice(1));
+      }
+    }
+    assert.ok(answers.size >= { ca: 72, es: 72, en: 60 }[lang]);
+    assert.ok(!traps.some(t => answers.has(t)));
+    for (const [type, pairs] of Object.entries(quiz.sums)) for (const pair of pairs) {
+      const q = quiz.numQ(type, pair), [a, b] = pair;
+      const answer = { series: a + b * 3, minus: a - b, missing: b, hundred: 100 - a, half: a / 2 }[type] ?? a + b;
+      assert.equal(q.answer, String(answer), q.show);
+      assert.equal(q.show.replace('?', (type === 'half' ? ' = ' : '') + q.answer), q.full);
+      assert.ok(q.opts.length === 3 && new Set(q.opts).size === 3 && q.opts.includes(q.answer));
+      assert.ok(q.opts.every(n => Number.isInteger(+n) && +n >= 0 && +n <= 100));
+    }
+    const gate = quiz.numQ('add', [4, 3]);
+    const base = quiz.seconds(gate, 11.5);
+    assert.ok(base > 5.8 && base < 6.2 && quiz.seconds(gate, 14) < base);
+    for (const extra of [{ intro: true }, { review: true }, { skill: 'num:series' }, { kind: 'pic', opts: ['GRANERA'] }]) {
+      assert.ok(quiz.seconds({ ...gate, ...extra }, 11.5) > base);
+    }
+    assert.equal(quiz.seconds({ ...gate, skill: 'num:series', review: true }, 8), 9);
+    for (const [type, pair, slip] of [['minus', [12, 4], '16'], ['half', [14], '28'], ['ten', [12, 10], '13'],
+      ['hundred', [30, 70], '80'], ['series', [5, 5], '17']]) {
+      assert.ok(quiz.numQ(type, pair).opts.includes(slip), type);
+    }
+    weak = [];
+    const skills = new Set();
+    for (let i=0; i<100; i++) {
+      const qs = quiz.makeRace('mix');
+      assert.equal(qs.filter(q => q.kind === 'num').length, 5);
+      assert.equal(new Set(qs.map(q => q.show || q.answer)).size, 10);
+      qs.forEach(q => skills.add(q.skill));
+    }
+    assert.ok(skills.has('num:double') && skills.has('num:missing'));
+    const first = quiz.makeRace('mix');
+    first.slice(0,3).forEach(q => quiz.mark(q, false));
+    quiz.mark(first[0], true); // a retry does not remove a miss
+    assert.equal(weak.length, 3);
+    const review = quiz.makeRace('mix', first).filter(q => q.review);
+    assert.equal(review.length, 2);
+    review.forEach((q,i) => {
+      assert.equal(q.skill, first[i].skill);
+      assert.notEqual(q.show || q.answer, first[i].show || first[i].answer);
+      quiz.mark(q, true);
+    });
+    assert.equal(weak.length, 1);
+  }
+});
+
+// ---------- Rellotgeria Tic-Tac: 6 levels, 24 customers, 16 waits, 8 day plans, 24 cuckoos, weak tracker ----------
+// Inject an IN-PLACE shuffle (matching shared/app.js Mellis.shuffle) so mutation bugs are caught immediately!
+const shuffleInPlace = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clockCtx = vm.createContext({ window: { Mellis: { shuffle: shuffleInPlace, pick, lang: 'ca' } } });
+vm.runInContext(readFileSync(join(root, 'games/clock/cuckoos.js'), 'utf8'), clockCtx, { filename: 'games/clock/cuckoos.js' });
+vm.runInContext(readFileSync(join(root, 'games/clock/clock-core.js'), 'utf8'), clockCtx, { filename: 'games/clock/clock-core.js' });
+const { CLOCK_CORE: CLK, CLOCK_CUCKOOS: CCK } = clockCtx.window;
+
+test('clock: 24 distinct SVG cuckoos, 24 customers with reasons & actions, 16 duration stories, 8 day plans', () => {
+  assert.equal(CCK.list.length, 24, '24 cuckoos');
+  const cIds = new Set(), svgs = new Set();
+  for (const c of CCK.list) {
+    assert.ok(str(c.id) && !cIds.has(c.id), `unique cuckoo id ${c.id}`);
+    cIds.add(c.id);
+    assert.ok(str(c.trick), `${c.id}: has trick`);
+    for (const l of LANGS) {
+      assert.ok(str(c.name?.[l]) && str(c.call?.[l]), `${c.id}: name & call in ${l}`);
+    }
+    assert.ok(!/[¡¿]/.test(c.call.ca), `${c.id}: no ¡/¿ in Catalan call`);
+    const s0 = c.draw(0), s1 = c.draw(1), s3 = c.draw(3);
+    assert.ok(s0.includes('<svg') && s1.includes('<svg') && s3.includes('gold'), `${c.id}: draws levels 0, 1, 3`);
+    assert.ok(!/<text\b/i.test(s1), `${c.id}: drawn with real SVG paths, not emoji <text>`);
+    const sig = s1.replace(/ck-rb-\d+/g, 'ck-rb');
+    assert.ok(!svgs.has(sig), `${c.id}: distinct drawing`);
+    svgs.add(sig);
+  }
+  const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
+  assert.match(rewardsSrc, /clock\(\)\s*\{[\s\S]*?total:\s*24\b/, 'shared/rewards.js clock total is 24');
+
+  const ACTS = new Set(['launch', 'chomp', 'brush', 'race', 'ring', 'sparkle', 'snooze', 'zap']);
+  assert.equal(CLK.CUSTOMERS.length, 24, '24 customers');
+  for (const c of CLK.CUSTOMERS) {
+    assert.ok(str(c.e) && str(c.thing) && c.hours.length >= 3, `customer ${c.id}`);
+    assert.ok(ACTS.has(c.act), `customer ${c.id}: valid act ${c.act}`);
+    for (const l of LANGS) {
+      assert.ok(str(c.say?.[l]) && c.say[l].includes('{t}'), `customer ${c.id}: say.${l} has {t}`);
+      assert.ok(str(c.ask?.[l]) && !c.ask[l].includes('{t}'), `customer ${c.id}: ask.${l} is fixed sentence`);
+    }
+    assert.ok(!/[¡¿]/.test(c.say.ca) && !/[¡¿]/.test(c.ask.ca), `customer ${c.id}: Catalan punctuation`);
+  }
+  assert.equal(CLK.WAITS.length, 16, '16 duration stories');
+  for (const w of CLK.WAITS) {
+    assert.ok(ACTS.has(w.act), `wait ${w.id}: valid act ${w.act}`);
+    for (const l of LANGS) assert.ok(str(w.say?.[l]) && w.say[l].includes('{d}'), `wait ${w.id}: say.${l}`);
+  }
+  assert.equal(CLK.DAY_PLANS.length, 8, '8 day plans');
+  for (const p of CLK.DAY_PLANS) {
+    assert.equal(p.moments.length, 4, `plan ${p.id}: 4 moments`);
+    assert.deepEqual(Array.from(p.moments, (m) => m.period), ['mati', 'migdia', 'horabaixa', 'vespre']);
+    for (let i = 1; i < p.moments.length; i++) {
+      assert.ok(p.moments[i].H * 60 + p.moments[i].m > p.moments[i - 1].H * 60 + p.moments[i - 1].m, `plan ${p.id}: chronological moments`);
+    }
+    assert.ok(p.activities.length >= 2, `plan ${p.id}: 2+ activities`);
+    for (const l of LANGS) assert.ok(str(p.askOrder?.[l]), `plan ${p.id}: askOrder.${l}`);
+    for (const a of p.activities) {
+      assert.ok(CLK.DURATIONS.includes(a.d), `plan ${p.id}: valid duration ${a.d}`);
+      for (const l of LANGS) assert.ok(str(a.ask?.[l]) && !a.ask[l].includes('{'), `plan ${p.id}: fixed ask.${l}`);
+    }
+  }
+});
+
+test('clock: 500 Village rounds always have chronological ordered & unsolved cards, Hard mixes words & 24h, restart avoids same first, weak clears only in later rounds', () => {
+  assert.equal(CLK.words({ h: 4, m: 15, H: 16 }, false, 'ca'), 'un quart de cinc');
+  assert.equal(CLK.words({ h: 4, m: 25, H: 16 }, false, 'ca'), 'dos quarts menys cinc de cinc');
+  assert.equal(CLK.words({ h: 4, m: 15, H: 16 }, false, 'es'), 'las cuatro y cuarto');
+  assert.equal(CLK.words({ h: 4, m: 15, H: 16 }, false, 'en'), 'quarter past four');
+
+  // 500 rounds of Level 6 with in-place Mellis.shuffle: check REAL chronological H*60+m times
+  let dayOrderCount = 0;
+  for (let run = 0; run < 500; run++) {
+    const qs = CLK.makeRound(6, {});
+    assert.equal(qs.length, 5);
+    assert.equal(new Set(qs.map((q) => q.plan.id)).size, 5, '5 distinct day plans');
+    for (const q of qs) {
+      if (q.mode === 'day-order') {
+        dayOrderCount++;
+        assert.equal(q.ordered.length, 3);
+        assert.equal(q.cards.length, 3);
+        assert.ok(CLK.isChronological(q.ordered), `ordered is strictly chronological: ${q.ordered.map((m) => m.H + ':' + m.m)}`);
+        assert.ok(!CLK.isChronological(q.cards), `cards never start already solved: ${q.cards.map((m) => m.H + ':' + m.m)}`);
+        assert.deepEqual(
+          Array.from(q.cards, CLK.absMins).sort((a, b) => a - b),
+          Array.from(q.ordered, CLK.absMins),
+          'cards are a permutation of ordered',
+        );
+      } else {
+        assert.equal(q.durOpts.length, 3);
+        assert.ok(q.durOpts.includes(q.d) && new Set(q.durOpts).size === 3);
+      }
+    }
+  }
+  assert.ok(dayOrderCount >= 1000, `checked ${dayOrderCount} day-order questions`);
+
+  // Other levels + restart never opens with the same customer/story/plan
+  for (const lvl of [1, 2, 3, 4, 5, 6]) {
+    let prevFirst = null;
+    for (let run = 0; run < 40; run++) {
+      const qs = CLK.makeRound(lvl, {}, prevFirst ? { avoidIds: [prevFirst] } : {});
+      assert.equal(qs.length, 5, `level ${lvl}: 5 questions`);
+      if (prevFirst) assert.notEqual(qs[0].who.id, prevFirst, `level ${lvl}: restart avoids same first (${prevFirst})`);
+      prevFirst = qs[0].who.id;
+      if (lvl === 3) {
+        const fmts = new Set(qs.filter((q) => q.mode !== 'words').map((q) => q.format));
+        assert.ok(fmts.has('words') && fmts.has('h24'), `Hard mixes words & 24h (got ${[...fmts]})`);
+      }
+      if (lvl === 5) {
+        for (const q of qs) {
+          assert.ok([15, 30, 45].includes(q.ans.m), `Quarts minute is 15/30/45 (got ${q.ans.m})`);
+          assert.equal(new Set([CLK.key(q.ans), ...q.decoys.map(CLK.key)]).size, 3, 'Quarts: 3 distinct options');
+        }
+      }
+    }
+  }
+
+  // Weak items lifecycle: CANNOT be cleared in the same round it was missed; takes 2 LATER rounds
+  let w = {};
+  const missedR1 = new Set(['m15']), creditedR1 = new Set();
+  w = CLK.recordWeakMiss(w, 'm15');
+  assert.equal(w.m15, 0);
+  w = CLK.recordWeakRight(w, 'm15', { missedThisRound: missedR1, creditedThisRound: creditedR1 });
+  w = CLK.recordWeakRight(w, 'm15', { missedThisRound: missedR1, creditedThisRound: creditedR1 });
+  assert.equal(w.m15, 0, 'right answers in the SAME round as a miss never credit it');
+  const nextRound = CLK.makeRound(5, w);
+  assert.ok(nextRound.some((q) => q.ans.m === 15), 'missed quart returns in next Taller dels quarts round');
+  // Later round 2: even 2 right answers only credit once (streak -> 1)
+  const creditedR2 = new Set();
+  w = CLK.recordWeakRight(w, 'm15', { missedThisRound: new Set(), creditedThisRound: creditedR2 });
+  w = CLK.recordWeakRight(w, 'm15', { missedThisRound: new Set(), creditedThisRound: creditedR2 });
+  assert.equal(w.m15, 1, 'needs 2 separate later rounds to clear');
+  // Later round 3: 1 right answer clears it!
+  w = CLK.recordWeakRight(w, 'm15', { missedThisRound: new Set(), creditedThisRound: new Set() });
+  assert.equal('m15' in w, false, 'cleared after 2 later rounds');
+});
+
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
 if (failed) process.exit(1);

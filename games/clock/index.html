@@ -26,7 +26,7 @@
     <div id="controls"></div>
   </header>
 
-  <!-- Level picker -->
+  <!-- Level picker (6 levels in a bold 2×3 grid filling 360×640 with zero scroll) -->
   <main id="levels" class="levels">
     <div class="levels-head">
       <div class="tictac big" id="tictac-levels" data-host></div>
@@ -36,26 +36,30 @@
       </div>
     </div>
     <p class="levels-ask" id="ask"></p>
-    <div class="level-buttons">
-      <button class="level" data-level="1" style="background:var(--orange)">
-        <span class="level-icons">⭐</span>
-        <span class="level-name" id="l1-name"></span>
+    <div class="level-grid">
+      <button class="level" data-level="1" style="background:#d97706">
+        <span class="level-top"><span class="level-icons">⭐</span><span class="level-name" id="l1-name"></span></span>
         <span class="level-sub" id="l1-sub"></span>
       </button>
-      <button class="level" data-level="2" style="background:#e76f51">
-        <span class="level-icons">⭐⭐</span>
-        <span class="level-name" id="l2-name"></span>
+      <button class="level" data-level="5" style="background:#1f8579">
+        <span class="level-top"><span class="level-icons">🍕</span><span class="level-name" id="l5-name"></span></span>
+        <span class="level-sub" id="l5-sub"></span>
+      </button>
+      <button class="level" data-level="2" style="background:#d4543b">
+        <span class="level-top"><span class="level-icons">⭐⭐</span><span class="level-name" id="l2-name"></span></span>
         <span class="level-sub" id="l2-sub"></span>
       </button>
-      <button class="level" data-level="3" style="background:#3a86ff">
-        <span class="level-icons">⭐⭐⭐</span>
-        <span class="level-name" id="l3-name"></span>
+      <button class="level" data-level="3" style="background:#2c6fe0">
+        <span class="level-top"><span class="level-icons">⭐⭐⭐</span><span class="level-name" id="l3-name"></span></span>
         <span class="level-sub" id="l3-sub"></span>
       </button>
       <button class="level" data-level="4" style="background:#6a4c93">
-        <span class="level-icons">⏳</span>
-        <span class="level-name" id="l4-name"></span>
+        <span class="level-top"><span class="level-icons">⏳</span><span class="level-name" id="l4-name"></span></span>
         <span class="level-sub" id="l4-sub"></span>
+      </button>
+      <button class="level" data-level="6" style="background:#2d8a4e">
+        <span class="level-top"><span class="level-icons">🏘️</span><span class="level-name" id="l6-name"></span></span>
+        <span class="level-sub" id="l6-sub"></span>
       </button>
     </div>
     <button class="free-btn" id="free-btn"></button>
@@ -75,17 +79,59 @@
         <div class="pendulum"></div>
       </div>
       <div class="call" id="call" hidden></div>
-      <div class="customer" id="customer"><span class="who" id="who"></span><span class="thing" id="thing"></span></div>
+      <div class="customer" id="customer">
+        <span class="who" id="who"></span>
+        <span class="thing" id="thing"></span>
+      </div>
       <div class="counter">
         <div class="tictac" id="tictac" data-host></div>
         <div class="bubble kit-bubble" data-tail="top" id="bubble"><button class="round-btn say" id="say" aria-label="listen">🔊</button><p class="req" id="req"></p></div>
       </div>
+      <!-- Action stage over the counter/bubble area: never covers the clock or chosen answer -->
+      <div class="act-stage" id="act-stage" hidden aria-hidden="true">
+        <div class="act-card" id="act-card">
+          <span class="act-who" id="act-who"></span>
+          <span class="act-thing" id="act-thing"></span>
+          <span class="act-fx" id="act-fx"></span>
+        </div>
+      </div>
     </div>
     <div class="work" id="work">
+      <p class="right-words" id="right-words" hidden></p>
       <div class="clock-wrap" id="clock-wrap">
         <span class="now-label" id="now-label" hidden></span>
+        <span class="dig-chip" id="dig-chip" hidden></span>
         <svg class="clock" id="clock" viewBox="-125 -125 250 250" xmlns="http://www.w3.org/2000/svg"></svg>
         <span class="badge" id="badge" hidden></span>
+      </div>
+      <div class="elapsed-stage" id="elapsed-stage" hidden></div>
+      <div class="day-stage" id="day-stage" hidden>
+        <div class="day-sky" id="day-sky">
+          <div class="day-stars" aria-hidden="true">✦ ✧ ★ ✦</div>
+          <div class="day-orb" id="day-orb" aria-hidden="true">☀️</div>
+          <div class="day-slots" id="day-slots"></div>
+          <div class="day-spotlight" id="day-spotlight" hidden></div>
+          <div class="day-actor" id="day-actor" hidden>
+            <span class="day-actor-who" id="day-actor-who"></span>
+            <span class="day-actor-prop" id="day-actor-prop"></span>
+            <span class="day-actor-fx" id="day-actor-fx"></span>
+          </div>
+          <svg class="day-village" viewBox="0 0 360 56" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 56 V36 Q45 20 98 32 Q160 44 220 26 Q285 16 360 32 V56 Z" fill="#3a6b48"/>
+            <path d="M0 56 V47 Q180 42 360 47 V56 Z" fill="#d4a373"/>
+            <rect x="20" y="24" width="26" height="26" fill="#d99a6c"/><polygon points="16,24 33,12 50,24" fill="#b84a39"/>
+            <rect x="28" y="34" width="8" height="16" fill="#6b3f2a"/>
+            <rect x="74" y="28" width="28" height="22" fill="#e8c39e"/><polygon points="70,28 88,16 106,28" fill="#c75b39"/>
+            <rect x="162" y="8" width="28" height="42" fill="#d9b382"/><polygon points="158,8 176,0 194,8" fill="#a84432"/>
+            <circle cx="176" cy="20" r="6" fill="#fffaf0" stroke="#3a3a5c" stroke-width="1.6"/>
+            <path d="M176 16 v4 h3" stroke="#3a3a5c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <rect x="242" y="26" width="28" height="24" fill="#e5b98e"/><polygon points="238,26 256,14 274,26" fill="#b84a39"/>
+            <rect x="304" y="22" width="30" height="28" fill="#d99a6c"/><polygon points="300,22 319,10 338,22" fill="#c75b39"/>
+            <circle cx="132" cy="36" r="10" fill="#2d6a4f"/><circle cx="218" cy="36" r="9" fill="#2d6a4f"/><circle cx="288" cy="35" r="8" fill="#2d6a4f"/>
+          </svg>
+        </div>
+        <button type="button" class="day-skip" id="day-skip" hidden aria-label="skip">⏭️</button>
+        <div class="day-tray" id="day-tray"></div>
       </div>
       <div class="opts" id="opts"></div>
       <button class="go-btn" id="done">✅</button>
@@ -109,9 +155,11 @@
     </div>
   </main>
 
-  <!-- Happy shop -->
+  <!-- Grand Shop Party (win screen) -->
   <div id="win" class="win" hidden>
-    <div class="win-box">
+    <div class="win-box" id="win-box">
+      <div class="party-banner" id="party-banner" hidden></div>
+      <div class="party-clocks" id="party-clocks"></div>
       <div class="tictac win-tt" id="win-tt" data-host></div>
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
@@ -147,6 +195,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="cuckoos.js"></script>
+  <script src="clock-core.js"></script>
   <script src="clock.js"></script>
 </body>
 </html>

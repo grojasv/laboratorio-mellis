@@ -65,7 +65,7 @@
     },
     clock() {
       const a = S.get('mellis.clock.album', {});
-      return { name: L('Els cucuts', 'Los cucos', 'The cuckoos'), total: 20, items: keys(a).map((k) => ({ e: '🐦', g: a[k] === 2 })) };
+      return { name: L('Els cucuts', 'Los cucos', 'The cuckoos'), total: 24, items: keys(a).map((k) => ({ e: '🐦', g: a[k] === 2 })) };
     },
     cheetah() {
       const s = S.get('mellis.cheetah', {});

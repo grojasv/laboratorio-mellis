@@ -99,8 +99,12 @@ export function texts(root, lang, { cards = false, only = () => true } = {}) {
   return out;
 }
 
-// The right spelling of every Catalan word of the Cheetah race ({ e, ca: ['ZEBRA', trap, trap], … }), as it says it.
-export const heardWords = (root) => [...readFileSync(join(root, 'games/cheetah/cheetah.js'), 'utf8').matchAll(/\bca: \['([^']+)'/g)].map((m) => m[1].toLowerCase());
+// Each spelling row starts with a picture followed by the word Chita says.
+export function heardWords(root) {
+  const box = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games/cheetah/cheetah-data.js'), 'utf8'), box);
+  return Object.values(box.window.CHITA_WORDS.ca).flat().map(row => row.split(' ')[1].toLowerCase());
+}
 
 export default function phrases({ root }) {
   const spoken = spokenForm(root), { cards = [] } = JSON.parse(readFileSync(join(root, 'speech/config.json'), 'utf8'));

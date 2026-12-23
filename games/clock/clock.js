@@ -1,140 +1,14 @@
 (function () {
   const M = window.Mellis;
-  const ROUND = 5;             // customers per round
+  const C = window.CLOCK_CORE;
+  const CK = window.CLOCK_CUCKOOS;
+  const { ROUND, LEVELS, PHRASES, durWords, mod, pad, words, digital, ART_24, SPOKEN_24, SPOKEN_12, key, fromKey, skyOf, skyIcon, dayIcon, isChronological } = C;
   const INK = '#3a3a5c';
   const ALBUM_KEY = 'mellis.clock.album';
 
   const $ = (id) => document.getElementById(id);
-  const { pick, shuffle } = M;
-  const mod = (n, d) => ((n % d) + d) % d;
-
-  // ---------- Telling the time ----------
-  // A time is { h: 1…12, m: 0…55, H: 0…23 (24 h, for the sky and Hard) }.
-  const HOURS = {
-    ca: ['dotze', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu', 'onze', 'dotze'],
-    es: ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'],
-    en: ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
-  };
-  const caArt = (h) => (h === 1 ? 'la una' : 'les ' + HOURS.ca[h]);
-  const caDe = (h) => (h === 1 || h === 11 ? "d'" : 'de ') + HOURS.ca[h];
-  const esArt = (h) => (h === 1 ? 'la una' : 'las ' + HOURS.es[h]);
-  const en = (h) => HOURS.en[h];
-  // One form per 5-minute mark (index m / 5); h = this hour, n = the next one.
-  // Catalan uses the quarts, counted towards the next hour (un quart de cinc = 4:15).
-  const PHRASES = {
-    ca: [
-      (h) => `${caArt(h)} en punt`,
-      (h) => `${caArt(h)} i cinc`,
-      (h) => `${caArt(h)} i deu`,
-      (h, n) => `un quart ${caDe(n)}`,
-      (h, n) => `un quart i cinc ${caDe(n)}`,
-      (h, n) => `dos quarts menys cinc ${caDe(n)}`,
-      (h, n) => `dos quarts ${caDe(n)}`,
-      (h, n) => `dos quarts i cinc ${caDe(n)}`,
-      (h, n) => `dos quarts i deu ${caDe(n)}`,
-      (h, n) => `tres quarts ${caDe(n)}`,
-      (h, n) => `tres quarts i cinc ${caDe(n)}`,
-      (h, n) => `${caArt(n)} menys cinc`,
-    ],
-    es: [
-      (h) => `${esArt(h)} en punto`,
-      (h) => `${esArt(h)} y cinco`,
-      (h) => `${esArt(h)} y diez`,
-      (h) => `${esArt(h)} y cuarto`,
-      (h) => `${esArt(h)} y veinte`,
-      (h) => `${esArt(h)} y veinticinco`,
-      (h) => `${esArt(h)} y media`,
-      (h, n) => `${esArt(n)} menos veinticinco`,
-      (h, n) => `${esArt(n)} menos veinte`,
-      (h, n) => `${esArt(n)} menos cuarto`,
-      (h, n) => `${esArt(n)} menos diez`,
-      (h, n) => `${esArt(n)} menos cinco`,
-    ],
-    en: [
-      (h) => `${en(h)} o'clock`,
-      (h) => `five past ${en(h)}`,
-      (h) => `ten past ${en(h)}`,
-      (h) => `quarter past ${en(h)}`,
-      (h) => `twenty past ${en(h)}`,
-      (h) => `twenty-five past ${en(h)}`,
-      (h) => `half past ${en(h)}`,
-      (h, n) => `twenty-five to ${en(n)}`,
-      (h, n) => `twenty to ${en(n)}`,
-      (h, n) => `quarter to ${en(n)}`,
-      (h, n) => `ten to ${en(n)}`,
-      (h, n) => `five to ${en(n)}`,
-    ],
-  };
-  // Part of the day for a 24 h hour
-  const PERIODS = {
-    ca: (H) => (H >= 5 && H < 12 ? 'del matí' : H < 14 && H >= 12 ? 'del migdia' : H >= 14 && H < 20 ? 'de l’horabaixa' : H >= 20 && H < 22 ? 'del vespre' : 'de la nit'),
-    es: (H) => (H >= 5 && H < 12 ? 'de la mañana' : H >= 12 && H < 14 ? 'del mediodía' : H >= 14 && H < 21 ? 'de la tarde' : 'de la noche'),
-    en: (H) => (H >= 5 && H < 12 ? 'in the morning' : H >= 12 && H < 18 ? 'in the afternoon' : H >= 18 && H < 21 ? 'in the evening' : 'at night'),
-  };
-  function words(t, withPeriod, lang) {
-    const l = lang || M.lang;
-    const s = PHRASES[l][t.m / 5](t.h, t.h % 12 + 1);
-    return withPeriod ? `${s} ${PERIODS[l](t.H)}` : s;
-  }
-  const pad = (m) => String(m).padStart(2, '0');
-  const digital = (t, h24) => `${h24 ? (t.H || '00') : t.h}:${pad(t.m)}`;
-  // "21:30" inside a sentence: shown as digits, spoken in a form the voice reads well
-  // (change SPOKEN_24 if a voice reads it badly).
-  const ART_24 = { ca: (H) => (H === 1 ? 'la' : 'les'), es: (H) => (H === 1 ? 'la' : 'las'), en: () => '' };
-  const SPOKEN_24 = {
-    ca: (t) => `${ART_24.ca(t.H)} ${t.H}${t.m ? ' i ' + t.m : ' en punt'}`,
-    es: (t) => `${ART_24.es(t.H)} ${t.H}${t.m ? ' y ' + t.m : ' en punto'}`,
-    en: (t) => `${t.H}:${pad(t.m)}`,
-  };
-  const key = (t) => (t.h % 12) * 60 + t.m;           // what the clock face shows
-  const fromKey = (k, H) => {
-    const h = Math.floor(mod(k, 720) / 60) || 12, m = mod(k, 60);
-    return { h, m, H: H === undefined ? h : H };
-  };
-  const durWords = {
-    15: { ca: "un quart d'hora", es: 'un cuarto de hora', en: 'a quarter of an hour' },
-    30: { ca: 'mitja hora', es: 'media hora', en: 'half an hour' },
-    45: { ca: "tres quarts d'hora", es: 'tres cuartos de hora', en: 'three quarters of an hour' },
-    60: { ca: 'una hora', es: 'una hora', en: 'one hour' },
-    90: { ca: 'una hora i mitja', es: 'una hora y media', en: 'an hour and a half' },
-    120: { ca: 'dues hores', es: 'dos horas', en: 'two hours' },
-  };
-
-  // ---------- Levels ----------
-  // step: how the minute hand snaps; mins: which minute marks the questions use.
-  const LEVELS = {
-    1: { style: 'pizza', step: 30, mins: [0, 30, 0, 30] },
-    2: { style: 'pizza', step: 15, mins: [15, 45, 15, 45, 30, 0] },
-    3: { style: 'classic', step: 5, mins: [5, 10, 20, 25, 35, 40, 50, 55, 15, 45, 30, 0], h24: true },
-    4: { style: 'classic', step: 15, mins: [0, 15, 30, 45], expert: true },
-  };
-  const onGrid = (t, lv) => (lv.expert || lv.step === 5 ? t.m % lv.step === 0 : lv.mins.includes(t.m));
-
-  // ---------- Customers ----------
-  // hours: the 24 h hours they come for (so the window shows their sky).
-  const CUSTOMERS = [
-    { e: '🐻', hours: [7, 8, 9, 10], say: { ca: "Desperta'm a {t}, que vull berenar de mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' } },
-    { e: '🐓', hours: [5, 6, 7], say: { ca: 'He de cantar a {t}! Quiquiriquic!', es: '¡Tengo que cantar a {t}! ¡Quiquiriquí!', en: 'I must sing at {t}! Cock-a-doodle-doo!' } },
-    { e: '🧛', hours: [20, 21, 22, 23], say: { ca: "Desperta'm a {t}, que jo de dia dorm!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' } },
-    { e: '👸', hours: [18, 19, 20], say: { ca: 'El ball comença a {t}. No vull fer tard!', es: 'El baile empieza a {t}. ¡No quiero llegar tarde!', en: "The ball starts at {t}. I can't be late!" } },
-    { e: '🦖', hours: [15, 16, 17], say: { ca: 'Tenc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' } },
-    { e: '👩‍🚀', hours: [9, 10, 11, 14, 15], say: { ca: 'El meu coet surt a {t}!', es: '¡Mi cohete sale a {t}!', en: 'My rocket leaves at {t}!' } },
-    { e: '🐢', hours: [8, 9, 10, 11], say: { ca: "Sempre faig tard! Posa'm l'alarma a {t}.", es: '¡Siempre llego tarde! Ponme la alarma a {t}.', en: "I'm always late! Set my alarm for {t}." } },
-    { e: '🦉', hours: [20, 21, 22, 23], say: { ca: 'Vaig a caçar a {t}. Uuu-uuu!', es: 'Salgo a cazar a {t}. ¡Uuu-uuu!', en: 'I go hunting at {t}. Hoo-hoo!' } },
-    { e: '🧙‍♀️', hours: [18, 19, 20, 21], say: { ca: 'La meva poció bull a {t}!', es: '¡Mi poción hierve a {t}!', en: 'My potion boils at {t}!' } },
-    { e: '🐷', hours: [12, 13, 14], say: { ca: 'Vull dinar a {t}. Pizza!', es: 'Como a {t}. ¡Pizza!', en: 'Lunch is at {t}. Pizza!' } },
-    { e: '🐶', hours: [16, 17, 18, 19], say: { ca: 'Em toca passejar a {t}. Bup, bup!', es: 'Mi paseo es a {t}. ¡Guau!', en: 'My walk is at {t}. Woof!' } },
-    { e: '🤖', hours: [9, 13, 16, 22], say: { ca: "M'endoll a {t}. Bip-bup!", es: 'Me enchufo a {t}. ¡Bip-bup!', en: 'I plug in at {t}. Beep-boop!' } },
-  ];
-  // Expert: something that takes a while
-  const WAITS = [
-    { e: '🐷', thing: '🍕', say: { ca: 'La meva pizza ha d’estar {d} al forn.', es: 'Mi pizza tarda {d} en el horno.', en: 'My pizza needs {d} in the oven.' } },
-    { e: '🐻', thing: '🎂', say: { ca: 'El meu pastís triga {d} a coure’s.', es: 'Mi pastel tarda {d} en hacerse.', en: 'My cake needs {d} to bake.' } },
-    { e: '🐢', thing: '🚂', say: { ca: 'El meu tren triga {d} a arribar.', es: 'Mi tren tarda {d} en llegar.', en: 'My train takes {d} to get there.' } },
-    { e: '🧛', thing: '😴', say: { ca: 'La meva migdiada dura {d}.', es: 'Mi siesta dura {d}.', en: 'My nap lasts {d}.' } },
-    { e: '🦖', thing: '🎬', say: { ca: 'La pel·lícula dura {d}.', es: 'La película dura {d}.', en: 'The film lasts {d}.' } },
-    { e: '👩‍🚀', thing: '🌙', say: { ca: 'El viatge a la Lluna dura {d}.', es: 'El viaje a la Luna dura {d}.', en: 'The trip to the Moon takes {d}.' } },
-  ];
+  const { pick } = M;
+  const shuffle = (a) => M.shuffle(a.slice());
 
   const TEXT = {
     title: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tic-Tac Clock Shop' },
@@ -143,27 +17,24 @@
     l2: { ca: 'Mitjà', es: 'Medio', en: 'Medium' },
     l3: { ca: 'Difícil', es: 'Difícil', en: 'Hard' },
     l4: { ca: 'Experta', es: 'Experta', en: 'Expert' },
-    s1: { ca: '🍕 en punt i dos quarts', es: '🍕 en punto y media', en: "🍕 o'clock & half past" },
-    s2: { ca: '🍕 un quart, tres quarts', es: '🍕 y cuarto, menos cuarto', en: '🍕 quarter past & to' },
-    s3: { ca: '🕐 de 5 en 5 · 🌙 21:00', es: '🕐 de 5 en 5 · 🌙 21:00', en: '🕐 5 minutes · 🌙 21:00' },
-    s4: { ca: '⏲️ Quan estarà llest?', es: '⏲️ ¿Cuándo estará listo?', en: '⏲️ When will it be ready?' },
+    l5: { ca: 'Taller dels quarts', es: 'Taller de cuartos', en: 'Quarter Workshop' },
+    l6: { ca: 'Un dia al poble', es: 'Un día en el pueblo', en: 'A Day in Town' },
+    s1: { ca: 'en punt · dos quarts', es: 'en punto · y media', en: "o'clock · half past" },
+    s2: { ca: 'un quart, tres quarts', es: 'y cuarto, menos cuarto', en: 'quarter past & to' },
+    s3: { ca: '5 en 5 · 21:00', es: '5 en 5 · 21:00', en: '5 mins · 21:00' },
+    s4: { ca: 'Quan acabarà?', es: '¿Cuándo acabará?', en: 'When will it end?' },
+    s5: { ca: '4:15 ↔ un quart', es: '4:15 ↔ y cuarto', en: '4:15 ↔ quarter' },
+    s6: { ca: 'Ordena i calcula', es: 'Ordena y calcula', en: 'Order & duration' },
     free: { ca: '🍕 Juga amb el rellotge', es: '🍕 Juega con el reloj', en: '🍕 Play with the clock' },
-    clocks: { ca: 'Cerc el rellotge que marca {t}!', es: '¡Busco el reloj que marca {t}!', en: "I'm looking for the clock that says {t}!" },
-    wordsAsk: { ca: 'Quina hora marca el meu rellotge?', es: '¿Qué hora marca mi reloj?', en: 'What time does my clock say?' },
     now: { ca: 'Ara el rellotge marca {t}.', es: 'Ahora el reloj marca {t}.', en: 'The clock says {t} now.' },
     when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it be done?' },
     nowLabel: { ca: 'Ara', es: 'Ahora', en: 'Now' },
     album: { ca: 'Els meus cucuts', es: 'Mis cucos', en: 'My cuckoos' },
     win: { ca: 'Quina rellotgeria més feliç!', es: '¡Qué relojería más feliz!', en: 'What a happy clock shop!' },
+    goldBanner: { ca: '👑 Festa daurada! 👑', es: '👑 ¡Fiesta dorada! 👑', en: '👑 Golden party! 👑' },
+    partyBanner: { ca: '🔔 Tots els rellotges sonen! 🔔', es: '🔔 ¡Suenan todos los relojes! 🔔', en: '🔔 Every clock chimes! 🔔' },
   };
-  // Senyor Tic-Tac: short lines, never about what is wrong (no hints)
   const TT = {
-    hello: [
-      { ca: 'Tic-tac! Un client!', es: '¡Tic-tac! ¡Un cliente!', en: 'Tick-tock! A customer!' },
-      { ca: 'Endavant, endavant!', es: '¡Adelante, adelante!', en: 'Come in, come in!' },
-      { ca: 'Ai, quina gana de pizza…', es: 'Ay, qué hambre de pizza…', en: 'Oh, I fancy a pizza…' },
-      { ca: 'Rellotges com nous!', es: '¡Relojes como nuevos!', en: 'Clocks good as new!' },
-    ],
     yes: [
       { ca: 'Perfecte! Em ballen els bigotis!', es: '¡Perfecto! ¡Me bailan los bigotes!', en: 'Perfect! My moustache is dancing!' },
       { ca: 'Bravo, ajudanta!', es: '¡Bravo, ayudante!', en: 'Bravo, helper!' },
@@ -171,60 +42,15 @@
       { ca: 'Això es mereix una pizza!', es: '¡Esto se merece una pizza!', en: 'That deserves a pizza!' },
     ],
     reveal: { ca: 'Mira, era així.', es: 'Mira, era así.', en: 'Look, it was like this.' },
+    quartReveal: { ca: 'Mira com viatja l’agulla curta.', es: 'Mira cómo viaja la aguja corta.', en: 'Watch the hour hand travel.' },
+  };
+  const PROP_FX = {
+    launch: '🔥💨✨', chomp: '✨😋', brush: '🫧✨', race: '🏁💨',
+    ring: '🎶🎵', sparkle: '✨⭐', snooze: '💤✨', zap: '⚡✨',
   };
 
-  // ---------- The silly cuckoos (album) ----------
-  // acc: an emoji on the bird at (ax, ay, size); fx: extra sound
-  const CUCKOOS = [
-    { id: 'classic', c: '#a0522d', name: { ca: 'Cucut clàssic', es: 'Cuco clásico', en: 'Classic cuckoo' }, call: { ca: 'Cucut!', es: '¡Cucú!', en: 'Cuckoo!' } },
-    { id: 'sneezy', c: '#7fb069', acc: '💦', ax: 88, ay: 30, as: 18, fx: 'sneeze', name: { ca: 'Cucut esternudador', es: 'Cuco estornudador', en: 'Sneezy cuckoo' }, call: { ca: 'Cu-cu… ATXIM!', es: 'Cu-cu… ¡ACHÍS!', en: 'Cuck… ACHOO!' } },
-    { id: 'sleepy', c: '#8e9aaf', acc: '💤', ax: 82, ay: 12, as: 20, fx: 'yawn', name: { ca: 'Cucut dormilega', es: 'Cuco dormilón', en: 'Sleepy cuckoo' }, call: { ca: 'Cu… cut… rooonc…', es: 'Cu… cú… zzz', en: 'Cuck… oo… zzz' } },
-    { id: 'opera', c: '#e56b6f', acc: '🎤', ax: 86, ay: 46, as: 20, fx: 'opera', name: { ca: 'Cucut cantant', es: 'Cuco cantante', en: 'Opera cuckoo' }, call: { ca: 'Cuuuuu-cuuuuut!', es: '¡Cuuuuu-cúúúú!', en: 'Cuuuuck-ooooo!' } },
-    { id: 'pirate', c: '#5c4d7d', acc: '🏴‍☠️', ax: 50, ay: 14, as: 22, name: { ca: 'Cucut pirata', es: 'Cuco pirata', en: 'Pirate cuckoo' }, call: { ca: 'Cucut, arr!', es: '¡Cucú, arr!', en: 'Cuckoo, arr!' } },
-    { id: 'king', c: '#ff9f1c', acc: '👑', ax: 50, ay: 16, as: 24, name: { ca: 'Cucut rei', es: 'Cuco rey', en: 'King cuckoo' }, call: { ca: 'Cucut reial!', es: '¡Cucú real!', en: 'Royal cuckoo!' } },
-    { id: 'cool', c: '#3a86ff', acc: '🕶️', ax: 56, ay: 36, as: 22, name: { ca: 'Cucut molt guai', es: 'Cuco muy guay', en: 'Cool cuckoo' }, call: { ca: 'Cucut, yeah!', es: '¡Cucú, yeah!', en: 'Cuckoo, yeah!' } },
-    { id: 'pizza', c: '#f4a261', acc: '🍕', ax: 88, ay: 44, as: 20, fx: 'yum', name: { ca: 'Cucut pizzer', es: 'Cuco pizzero', en: 'Pizza cuckoo' }, call: { ca: 'Cucut… nyam!', es: 'Cucú… ¡ñam!', en: 'Cuckoo… yum!' } },
-    { id: 'party', c: '#ff6fb5', acc: '🎉', ax: 50, ay: 14, as: 22, fx: 'giggle', name: { ca: 'Cucut de festa', es: 'Cuco de fiesta', en: 'Party cuckoo' }, call: { ca: 'Cucut, festa!', es: '¡Cucú, fiesta!', en: 'Cuckoo, party!' } },
-    { id: 'wizard', c: '#6a4c93', acc: '🪄', ax: 20, ay: 66, as: 22, fx: 'magic', name: { ca: 'Cucut mag', es: 'Cuco mago', en: 'Wizard cuckoo' }, call: { ca: 'Abracadacucut!', es: '¡Abracadacucú!', en: 'Abracadacuckoo!' } },
-    { id: 'space', c: '#90a4ae', acc: '🚀', ax: 18, ay: 60, as: 22, name: { ca: 'Cucut astronauta', es: 'Cuco astronauta', en: 'Astronaut cuckoo' }, call: { ca: 'Cucut… des de la Lluna!', es: 'Cucú… ¡desde la Luna!', en: 'Cuckoo… from the Moon!' } },
-    { id: 'detective', c: '#bc6c25', acc: '🔍', ax: 84, ay: 62, as: 20, name: { ca: 'Cucut detectiu', es: 'Cuco detective', en: 'Detective cuckoo' }, call: { ca: 'Cucut! Pista trobada!', es: '¡Cucú! ¡Pista encontrada!', en: 'Cuckoo! Clue found!' } },
-    { id: 'fancy', c: '#d4a373', acc: '🎩', ax: 50, ay: 14, as: 24, name: { ca: 'Cucut elegant', es: 'Cuco elegante', en: 'Fancy cuckoo' }, call: { ca: 'Cucut, senyoretes!', es: '¡Cucú, señoritas!', en: 'Cuckoo, ladies!' } },
-    { id: 'rock', c: '#2b2d42', acc: '🎸', ax: 22, ay: 70, as: 24, fx: 'rock', name: { ca: 'Cucut rocker', es: 'Cuco rockero', en: 'Rock cuckoo' }, call: { ca: 'Cucuuut! Rock and roll!', es: '¡Cucúúú! ¡Rock and roll!', en: 'Cuckooo! Rock and roll!' } },
-    { id: 'baby', c: '#ffc8dd', acc: '🍼', ax: 86, ay: 50, as: 18, name: { ca: 'Cucut nadó', es: 'Cuco bebé', en: 'Baby cuckoo' }, call: { ca: 'Cucutet!', es: '¡Cuquito!', en: 'Cuckoo-coo!' } },
-    { id: 'ghost', c: '#eef0ff', ghost: true, name: { ca: 'Cucut fantasma', es: 'Cuco fantasma', en: 'Ghost cuckoo' }, call: { ca: 'Cucuuuuu-uuuu!', es: '¡Cucúúúú-uuuu!', en: 'Cuckooooo-oooo!' } },
-    { id: 'rainbow', c: 'url(#rainbow)', rainbow: true, acc: '🌈', ax: 50, ay: 12, as: 20, name: { ca: 'Cucut de colors', es: 'Cuco arcoíris', en: 'Rainbow cuckoo' }, call: { ca: 'Cucut de colors!', es: '¡Cucú de colores!', en: 'Colourful cuckoo!' } },
-    { id: 'frog', c: '#6fd36f', fx: 'boing', name: { ca: 'Cucut granota', es: 'Cuco rana', en: 'Frog cuckoo' }, call: { ca: 'Cuc-rac! Cuc-rac!', es: '¡Cuc-rac! ¡Cuc-rac!', en: 'Cuck-ribbit!' } },
-    { id: 'robot', c: '#9aa5b1', acc: '⚙️', ax: 50, ay: 14, as: 20, fx: 'beep', name: { ca: 'Cucut robot', es: 'Cuco robot', en: 'Robot cuckoo' }, call: { ca: 'CU-CUT. BIP.', es: 'CU-CÚ. BIP.', en: 'CUCK-OO. BEEP.' } },
-    { id: 'vampire', c: '#3d405b', acc: '🦇', ax: 50, ay: 12, as: 22, name: { ca: 'Cucut vampir', es: 'Cuco vampiro', en: 'Vampire cuckoo' }, call: { ca: 'Cucut… muahaha!', es: 'Cucú… ¡muajaja!', en: 'Cuckoo… mwahaha!' } },
-  ];
-  const cuckooOf = (id) => CUCKOOS.find((c) => c.id === id);
-  function album() {
-    return M.store.get(ALBUM_KEY, {});
-  }
-  function saveAlbum(a) {
-    M.store.set(ALBUM_KEY, a);
-  }
-
-  // ---------- Drawing ----------
-  function birdSVG(c, gold) {
-    const fill = gold ? '#ffd23f' : c.c;
-    const line = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
-    const defs = c.rainbow && !gold ? `<defs><linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff595e"/><stop offset=".3" stop-color="#ffca3a"/><stop offset=".55" stop-color="#8ac926"/>
-      <stop offset=".8" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>` : '';
-    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="bird-svg${gold ? ' gold' : ''}"${c.ghost && !gold ? ' opacity=".85"' : ''}>${defs}
-      <path d="M26 66 l-16 8 l10 -14 z" fill="${fill}" ${line}/>
-      <ellipse cx="48" cy="64" rx="28" ry="24" fill="${fill}" ${line}/>
-      <ellipse cx="54" cy="70" rx="15" ry="12" fill="#fff" opacity=".55"/>
-      <path d="M30 60 q14 -10 26 4 q-12 10 -26 -4 z" fill="#000" opacity=".15"/>
-      <circle cx="54" cy="36" r="19" fill="${fill}" ${line}/>
-      <path class="beak" d="M70 32 L88 37 L70 43 Z" fill="#ff9f1c" ${line}/>
-      <circle cx="60" cy="32" r="4.5" fill="${INK}"/><circle cx="61.5" cy="30.5" r="1.6" fill="#fff"/>
-      <path d="M40 86 v8 M54 87 v8" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>
-      ${c.acc ? `<text x="${c.ax}" y="${c.ay}" font-size="${c.as}" text-anchor="middle" dominant-baseline="middle">${c.acc}</text>` : ''}
-      ${gold ? '<text x="16" y="24" font-size="16">✨</text>' : ''}
-    </svg>`;
-  }
+  function album() { return M.store.get(ALBUM_KEY, {}); }
+  function saveAlbum(a) { M.store.set(ALBUM_KEY, a); }
 
   const TT_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M22 110 q2 -34 38 -36 q36 2 38 36 z" fill="#8d5a2b" stroke="${INK}" stroke-width="3"/>
@@ -240,15 +66,13 @@
     <circle cx="80" cy="14" r="9" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/><path d="M80 9 v5 h4" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>
   </svg>`;
 
-  // Toppings on the pizza clock (fixed, so the pizza never changes under her fingers)
+  // ---------- Clock face SVG ----------
   const PEPPERONI = [[-40, -45], [38, -50], [55, 10], [-58, 8], [-25, 48], [30, 50], [0, -25], [10, 22], [-30, -10], [60, -30]];
   const BASIL = [[-12, -60, 20], [48, -18, -30], [-48, 34, 60], [14, 64, 10], [-60, -30, -50]];
   const polar = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
-  // Pizza-ish crumbs in the eaten quarters
   const CRUMBS = [[20, 60], [35, 80], [60, 40], [70, 70], [110, 55], [130, 80], [150, 45], [200, 60], [215, 82],
     [240, 40], [255, 70], [290, 55], [305, 82], [330, 40], [345, 66]];
 
-  // Inner markup of a clock (viewBox -125…125). t = minutes since 12:00 (0…719).
   function clockInner(t, o) {
     const mins = mod(t, 60), hourDeg = mod(t, 720) / 2, minDeg = mins * 6;
     let s = '';
@@ -257,8 +81,7 @@
         <circle r="102" fill="#e9a94b" stroke="${INK}" stroke-width="3"/><circle r="88" fill="#e05a3a"/><circle r="84" fill="#ffd66b"/>`;
       s += PEPPERONI.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#c0392b" stroke="#8e2a1e" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="2.5" fill="#e8705f"/>`).join('');
       s += BASIL.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#3fa34d" transform="rotate(${r} ${x} ${y})"/>`).join('');
-      // the quarters already eaten (from 12 to the minute hand)
-      if (mins > 0) {
+      if (mins > 0.1) {
         const [ex, ey] = polar(minDeg, 104);
         s += `<path d="M0 0 L0 -104 A104 104 0 ${minDeg > 180 ? 1 : 0} 1 ${ex.toFixed(1)} ${ey.toFixed(1)} Z" fill="#f4f1ea"/>`;
         s += CRUMBS.filter(([a]) => a < minDeg - 6).map(([a, r]) => {
@@ -270,6 +93,18 @@
         const [x, y] = polar(a, 102);
         return `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#a0522d" stroke-width="3" stroke-dasharray="7 5"/>`;
       }).join('');
+      if (o.quartArc) {
+        const { h, n } = o.quartArc;
+        const a0 = (h % 12) * 30, a1 = a0 + 30;
+        const [sx, sy] = polar(a0, 62), [ex, ey] = polar(a1 - 3, 62);
+        const [tipX, tipY] = polar(a1, 62);
+        const [w1x, w1y] = polar(a1 - 9, 55), [w2x, w2y] = polar(a1 - 9, 69);
+        const [hx, hy] = polar(h * 30, 95), [nx, ny] = polar(n * 30, 95);
+        s += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A 62 62 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#1f8579" stroke-width="6" stroke-linecap="round"/>`;
+        s += `<polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${w1x.toFixed(1)},${w1y.toFixed(1)} ${w2x.toFixed(1)},${w2y.toFixed(1)}" fill="#1f8579" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+        s += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="15" fill="#3a86ff" stroke="${INK}" stroke-width="2.5"/>`;
+        s += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="15" fill="#1f8579" stroke="${INK}" stroke-width="2.5"/>`;
+      }
       for (let h = 1; h <= 12; h++) {
         const [x, y] = polar(h * 30, 95);
         s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="num pizza-num">${h}</text>`;
@@ -292,9 +127,9 @@
         }
       }
     }
-    // hands: short fat hour hand, long thin red minute hand
-    s += `<g transform="rotate(${hourDeg})"><path d="M-7 12 L-6 -46 Q0 -58 6 -46 L7 12 Z" fill="${INK}" stroke="#fff" stroke-width="2.5"/>${o.knobs ? `<circle cy="-50" r="11" fill="#3a86ff" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
-    s += `<g transform="rotate(${minDeg})"><path d="M-3.5 16 L-3 -80 Q0 -88 3 -80 L3.5 16 Z" fill="#e63946" stroke="${INK}" stroke-width="1.5"/>${o.knobs ? `<circle cy="-82" r="11" fill="#e63946" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
+    const hourFill = o.quartArc ? '#1f8579' : INK;
+    s += `<g transform="rotate(${hourDeg.toFixed(2)})"><path d="M-7 12 L-6 -46 Q0 -58 6 -46 L7 12 Z" fill="${hourFill}" stroke="#fff" stroke-width="2.5"/>${o.knobs ? `<circle cy="-50" r="11" fill="#3a86ff" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
+    s += `<g transform="rotate(${minDeg.toFixed(2)})"><path d="M-3.5 16 L-3 -80 Q0 -88 3 -80 L3.5 16 Z" fill="#e63946" stroke="${INK}" stroke-width="1.5"/>${o.knobs ? `<circle cy="-82" r="11" fill="#e63946" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
     s += o.style === 'pizza'
       ? `<circle r="10" fill="#333" stroke="${INK}" stroke-width="2"/><circle r="4" fill="#c0392b"/>`
       : `<circle r="8" fill="${INK}"/>`;
@@ -302,13 +137,11 @@
   }
   const clockSVG = (t, o) => `<svg class="clock" viewBox="-125 -125 250 250" xmlns="http://www.w3.org/2000/svg">${clockInner(t, o)}</svg>`;
 
-  // A clock whose hands can be dragged. Keeps one continuous "minutes since 12:00",
-  // so turning the minute hand past 12 moves the hour on (or back), like a real clock.
   function makeClock(svg, o) {
     let raw = 0, drag = null, prevA = 0;
-    const st = { style: o.style, step: o.step, labels: o.labels, knobs: !!o.interactive };
+    const st = { style: o.style, step: o.step, labels: o.labels, knobs: !!o.interactive, quartArc: null };
     const snapped = () => mod(Math.round(raw / st.step) * st.step, 720);
-    const draw = () => { svg.innerHTML = clockInner(snapped(), st); };
+    const draw = (exact) => { svg.innerHTML = clockInner(exact !== undefined ? exact : snapped(), st); };
     function angleOf(e) {
       const r = svg.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * 250 - 125, y = (e.clientY - r.top) / r.height * 250 - 125;
@@ -318,7 +151,7 @@
     svg.addEventListener('pointerdown', (e) => {
       if (!st.knobs || (o.locked && o.locked())) return;
       const { a, d } = angleOf(e), t = snapped();
-      if (!(d >= 14)) return;   // centre, or a hidden clock (NaN)
+      if (!(d >= 14)) return;
       const gm = gap(a, mod(t, 60) * 6), gh = gap(a, t / 2);
       drag = gm + 12 < gh ? 'min' : gh + 12 < gm ? 'hour' : d > 62 ? 'min' : 'hour';
       prevA = a;
@@ -348,20 +181,37 @@
     svg.addEventListener('pointercancel', up);
     return {
       set(t) { raw = mod(t, 720); draw(); },
+      setExact(t) { raw = mod(t, 720); draw(raw); },
       get: snapped,
       config(c) { Object.assign(st, c); draw(); },
     };
   }
 
   // ---------- Game state ----------
-  let level = 1, lv = LEVELS[1], served = 0, earned = [], customers = [], modes = [], q = null, busy = false;
-  const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
+  let level = 1, lv = LEVELS[1], served = 0, earned = [], roundQs = [], q = null, busy = false, missedThisQ = false;
+  let missedThisRound = new Set(), creditedThisRound = new Set(), lastFirstId = null, lastCurrentId = null;
+  let daySel = null, dayRevealed = false, dayPlaying = false, dayStopIdx = 0;
+  let timers = [], rafId = 0, dragState = null;
+
+  function clearAsync() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (dragState && dragState.ghost) { dragState.ghost.remove(); dragState = null; }
+  }
+  function later(fn, ms) {
+    const id = setTimeout(() => { timers = timers.filter((x) => x !== id); fn(); }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level, true) });
   const clock = makeClock($('clock'), { style: 'pizza', step: 30, interactive: true, locked: () => busy });
 
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     $('ask').textContent = M.t(TEXT.ask);
-    [1, 2, 3, 4].forEach((i) => {
+    [1, 2, 3, 4, 5, 6].forEach((i) => {
       $(`l${i}-name`).textContent = M.t(TEXT['l' + i]);
       $(`l${i}-sub`).textContent = M.t(TEXT['s' + i]);
     });
@@ -371,7 +221,11 @@
     if (q && !$('play').hidden && !busy) {
       renderRequest();
       if (!$('now-label').hidden) nowLabel();
-      if (q.mode === 'words') renderWordOpts();
+      if (q.mode === 'words' || q.mode === 'dig2words') renderWordOpts();
+      if (q.mode === 'day-order') renderDayStage();
+      if (q.mode === 'elapsed') { renderElapsedStage(); renderDurOpts(); }
+    } else if (dayPlaying && q && q.mode === 'day-order') {
+      renderSpotlight(dayStopIdx);
     }
     if (!$('free').hidden) freeRead();
   }
@@ -384,109 +238,70 @@
   M.music.play('clock');
   renderText();
 
-  // ---------- Questions ----------
-  function timeFor(customer) {
-    const H = pick(customer.hours), m = pick(lv.mins);
-    return { h: H % 12 || 12, m, H };
-  }
-  // Wrong options a child would really pick: the hour before/after (the quarts trap),
-  // swapped hands, another minute mark, and in Hard 15:00 read as 5.
-  function decoys(ans, n, extra) {
-    const out = [], seen = new Set([key(ans)]);
-    const add = (t) => {
-      if (!t || out.length >= n) return;
-      const k = key(t);
-      if (seen.has(k) || !onGrid(t, lv)) return;
-      seen.add(k);
-      out.push({ ...t, H: (t.h % 12) + (ans.H >= 12 ? 12 : 0) });   // same half of the day as the answer
-    };
-    const near = (dh, m) => fromKey((ans.h + dh) * 60 + (m === undefined ? ans.m : m), ans.H);
-    const pool = [
-      ...(extra || []),
-      lv.h24 && ans.H > 12 && ans.H - 10 <= 12 ? { h: ans.H - 10, m: ans.m, H: ans.H } : null,
-      near(pick([1, -1])),
-      ans.m % 5 === 0 && ans.m > 0 ? { h: ans.m / 5, m: (ans.h % 12) * 5 } : null,
-      near(0, pick(lv.mins.filter((m) => m !== ans.m))),
-      near(pick([1, -1]), pick(lv.mins)),
-      near(1), near(-1), near(2), near(0, mod(ans.m + 30, 60)),
-    ].filter(Boolean);
-    pool.forEach(add);
-    for (let i = 0; out.length < n && i < 40; i++) add(near(pick([-3, -2, -1, 0, 1, 2, 3]), pick(lv.mins)));
-    return out;
-  }
-
-  let used = new Set();   // no repeated answers within a round
-  function newQuestion(i) {
-    let q1;
-    for (let tries = 0; tries < 12; tries++) {
-      q1 = makeQuestion(i);
-      if (!used.has(key(q1.ans))) break;
-    }
-    used.add(key(q1.ans));
-    return q1;
-  }
-  function makeQuestion(i) {
-    const mode = modes[i];
-    if (lv.expert) {
-      const w = customers[i], d = pick([15, 30, 45, 60, 90, 120]);
-      const H0 = pick([9, 10, 11, 15, 16, 17, 18]), now = { h: H0 % 12 || 12, m: pick(lv.mins), H: H0 };
-      const end = fromKey(key(now) + d, H0 + Math.floor((now.m + d) / 60));
-      const extra = [fromKey(key(end) + 15), fromKey(key(end) - 15), now, fromKey(key(now) - d), fromKey(key(end) + 60)];
-      return { mode, who: w, ans: end, now, d, decoys: decoys(end, 2, shuffle(extra)) };
-    }
-    const c = customers[i], ans = timeFor(c);
-    return { mode, who: c, ans, decoys: decoys(ans, 2) };
-  }
-
-  // The time as said in the request: words, or 24 h digits in Hard
+  // ---------- Request text ----------
   function reqTime(lang) {
-    if (lv.h24 && q.mode !== 'words') {
+    if (q.format === 'h24') {
       return { show: `${ART_24[lang](q.ans.H)} <b class="dig">${q.ans.H}:${pad(q.ans.m)}</b>`.trim(), say: SPOKEN_24[lang](q.ans) };
+    }
+    if (q.format === 'dig12') {
+      return { show: `${ART_24[lang](q.ans.h)} <b class="dig">${digital(q.ans, false)}</b>`.trim(), say: SPOKEN_12[lang](q.ans) };
     }
     const w = words(q.ans, false, lang);
     return { show: `<b>${w}</b>`, say: w };
   }
+
   function requestText(lang) {
     const T = (o) => o[lang];
+    if (lv.village) {
+      const s = q.mode === 'day-order' ? T(q.plan.askOrder) : T(q.act.ask);
+      return { show: s, say: s };
+    }
     if (lv.expert) {
       const now = words(q.now, false, lang);
-      const a = T(q.who.say).replace('{d}', T(durWords[q.d]));
+      const dStr = T(durWords[q.d]);
+      const a = T(q.who.say).replace('{d}', dStr);
       const b = T(TEXT.now).replace('{t}', now);
       const showNow = q.mode === 'clocks' ? ` ${b.replace(now, `<b>${now}</b>`)}` : '';
       return {
-        show: `${a.replace(T(durWords[q.d]), `<b>${T(durWords[q.d])}</b>`)}${showNow} ${T(TEXT.when)}`,
+        show: `${a.replace(dStr, `<b>${dStr}</b>`)}${showNow} ${T(TEXT.when)}`,
         say: `${a} ${b} ${T(TEXT.when)}`,
       };
     }
-    if (q.mode === 'words') return { show: T(TEXT.wordsAsk), say: T(TEXT.wordsAsk) };
-    const tpl = q.mode === 'clocks' ? T(TEXT.clocks) : T(q.who.say);
+    if (q.mode === 'words' || q.mode === 'dig2words') {
+      const s = T(q.who.ask);
+      return { show: s, say: s };
+    }
+    const tpl = T(q.who.say);
     const t = reqTime(lang);
     return { show: tpl.replace('{t}', t.show), say: tpl.replace('{t}', t.say) };
   }
   function renderRequest() { $('req').innerHTML = requestText(M.lang).show; }
   function sayRequest() { M.speak(requestText(M.lang).say, M.lang); }
 
-  // Sky in the shop window for the customer's hour
-  const skyOf = (H) => (H >= 6 && H < 8 ? 'dawn' : H >= 8 && H < 18 ? 'day' : H >= 18 && H < 21 ? 'dusk' : 'night');
-  const skyIcon = (H) => (skyOf(H) === 'night' ? '🌙' : '☀️');
   function sky(H) {
     $('window').className = 'window ' + skyOf(H);
     $('sky-body').textContent = skyIcon(H);
   }
 
   // ---------- Round flow ----------
-  function start(lvl) {
+  function start(lvl, fromOut) {
+    clearAsync();
+    M.hush();
+    const avoidIds = [];
+    if (lastFirstId) avoidIds.push(lastFirstId);
+    if (fromOut && lastCurrentId) avoidIds.push(lastCurrentId);
     level = lvl;
-    lv = LEVELS[lvl];
+    lv = LEVELS[lvl] || LEVELS[1];
     round.start();
     served = 0;
     earned = [];
-    used = new Set();
-    customers = shuffle((lv.expert ? WAITS : CUSTOMERS).slice()).slice(0, ROUND);
-    modes = lv.expert
-      ? ['set'].concat(shuffle(['clocks', 'words', 'set', 'clocks']))
-      : ['set'].concat(shuffle(['clocks', 'words', 'set', pick(['clocks', 'words'])]));
-    clock.config({ style: lv.style, step: lv.step, labels: !!lv.h24 || !!lv.expert });
+    missedThisRound = new Set();
+    creditedThisRound = new Set();
+    roundQs = C.makeRound(level, C.readWeak(), { avoidIds });
+    lastFirstId = roundQs[0] && roundQs[0].who ? roundQs[0].who.id : null;
+    clock.config({ style: lv.style, step: lv.step, labels: !!lv.h24 || !!lv.expert, quartArc: null });
+    $('play').classList.remove('party-on');
+    $('act-stage').hidden = true;
     $('levels').hidden = true;
     $('win').hidden = true;
     $('play').hidden = false;
@@ -495,47 +310,102 @@
   }
 
   function next() {
-    q = newQuestion(served);
+    clearAsync();
+    q = roundQs[served];
+    lastCurrentId = q && q.who ? q.who.id : null;
     busy = false;
+    missedThisQ = false;
+    daySel = null;
+    dayRevealed = false;
+    dayPlaying = false;
+    dayStopIdx = 0;
+    if (q.mode === 'day-order') q.slots = [null, null, null];
+    $('act-stage').hidden = true;
+    $('act-stage').classList.remove('closing');
+    $('right-words').hidden = true;
     $('bird').innerHTML = '';
     $('house').classList.remove('open', 'oops');
     $('call').hidden = true;
     const cust = $('customer');
     $('who').textContent = q.who.e;
-    $('thing').textContent = q.who.thing || '';
+    $('thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
     cust.className = 'customer';
     void cust.offsetWidth;
     cust.classList.add('arrive');
-    sky(lv.expert ? q.now.H : q.ans.H);
+    const skyH = lv.expert || q.mode === 'elapsed' ? q.now.H : q.ans.H;
+    sky(skyH);
     renderRequest();
     renderWork();
     M.sounds.boing();
-    setTimeout(sayRequest, 350);
+    later(sayRequest, 350);
   }
 
   function renderWork() {
-    const wrap = $('clock-wrap'), opts = $('opts');
-    const all = shuffle([q.ans].concat(q.decoys));
+    const wrap = $('clock-wrap'), opts = $('opts'), elapsed = $('elapsed-stage'), dayStage = $('day-stage');
     wrap.className = 'clock-wrap' + (lv.expert ? ' with-now' : '');
     opts.className = 'opts';
     opts.innerHTML = '';
+    opts.hidden = false;
+    elapsed.hidden = true;
+    elapsed.innerHTML = '';
+    dayStage.hidden = true;
+    dayStage.classList.remove('playing');
+    $('day-sky').removeAttribute('data-phase');
+    $('day-orb').textContent = '☀️';
+    $('day-spotlight').hidden = true;
+    $('day-spotlight').innerHTML = '';
+    $('day-actor').hidden = true;
+    $('day-actor').className = 'day-actor';
+    $('day-skip').hidden = true;
+    $('day-tray').hidden = false;
     $('badge').hidden = true;
     $('now-label').hidden = true;
+    $('dig-chip').hidden = true;
+    $('dig-chip').className = 'dig-chip';
+    $('right-words').hidden = true;
+    $('done').classList.remove('wait');
+    clock.config({ quartArc: null });
+
+    if (q.mode === 'day-order') {
+      wrap.hidden = true;
+      opts.hidden = true;
+      dayStage.hidden = false;
+      $('done').hidden = false;
+      renderDayStage();
+      return;
+    }
+
+    if (q.mode === 'elapsed') {
+      wrap.hidden = true;
+      $('done').hidden = true;
+      elapsed.hidden = false;
+      renderElapsedStage();
+      opts.classList.add('word-opts');
+      renderDurOpts();
+      return;
+    }
+
+    const all = shuffle([q.ans].concat(q.decoys));
+
     if (q.mode === 'set') {
       wrap.hidden = false;
       $('done').hidden = false;
       clock.config({ knobs: true });
-      // never start on the answer, so ✅ without moving can't win
       let startT = lv.expert ? key(q.now) : key(pick(q.decoys));
       if (startT === key(q.ans)) startT = key(q.ans) + lv.step * 2;
       clock.set(startT);
       if (lv.expert) nowLabel();
-    } else if (q.mode === 'clocks') {
+    } else if (q.mode === 'clocks' || q.mode === 'dig2clock') {
       wrap.hidden = true;
       $('done').hidden = true;
       opts.classList.add('clock-opts');
       const o = { style: lv.style, labels: false };
       opts.innerHTML = all.map((t) => `<button class="opt-clock" data-k="${key(t)}">${clockSVG(key(t), o)}</button>`).join('');
+    } else if (q.mode === 'words2dig') {
+      wrap.hidden = true;
+      $('done').hidden = true;
+      opts.classList.add('dig-opts');
+      opts.innerHTML = all.map((t) => `<button class="opt-dig" data-k="${key(t)}">${digital(t, false)}</button>`).join('');
     } else {
       wrap.hidden = false;
       wrap.classList.add('small');
@@ -544,10 +414,13 @@
       const shown = lv.expert ? q.now : q.ans;
       clock.set(key(shown));
       if (lv.expert) nowLabel();
+      if (q.mode === 'dig2words') {
+        wrap.classList.add('with-chip');
+        $('dig-chip').hidden = false;
+        $('dig-chip').textContent = digital(q.ans, false);
+      }
       q.list = all.map((t) => ({ t }));
       if (lv.h24) {
-        // Hard: the sky tells day from night, so one option can be the right time at the wrong
-        // part of the day, but only when the badge really shows the difference (☀️ vs 🌙)
         const flip = { ...q.ans, H: mod(q.ans.H + 12, 24) };
         const other = skyIcon(flip.H) !== skyIcon(q.ans.H) ? { t: flip, bad: true } : { t: q.decoys[1] };
         q.list = shuffle([{ t: q.ans }, other, { t: q.decoys[0] }]);
@@ -558,9 +431,220 @@
       renderWordOpts();
     }
   }
+
   function renderWordOpts() {
     $('opts').innerHTML = q.list.map((x) =>
       `<button class="opt-word" data-k="${x.bad ? -1 : key(x.t)}">${words(x.t, !!lv.h24)}</button>`).join('');
+  }
+
+  // ---------- Un dia al poble: Sky Strip + Full-Stage Day Show ----------
+  function cardInnerHTML(m, showWords) {
+    const t = { h: m.H % 12 || 12, m: m.m, H: m.H };
+    const icon = dayIcon(m.H);
+    const isNight = icon === '🌙';
+    return `<span class="tile-clock-box">${clockSVG(key(t), { style: 'classic', labels: false })}<span class="tile-sky${isNight ? ' night' : ''}">${icon}</span></span>
+      <span class="tile-cap">${m.e} ${m.text[M.lang]}</span>
+      ${showWords ? `<span class="tile-words">${words(t, true, M.lang)}</span>` : ''}`;
+  }
+
+  function renderDayStage() {
+    const placedSet = new Set(q.slots.filter(Boolean));
+    $('day-slots').innerHTML = q.slots.map((m, i) => {
+      const sel = daySel && daySel.from === 'slot' && daySel.idx === i;
+      const cls = ['day-slot', m ? 'filled' : '', sel ? 'selected' : '', dayRevealed ? 'right' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-slot="${i}">${m ? cardInnerHTML(m, dayRevealed) : `<span class="day-slot-num">${i + 1}</span>`}</button>`;
+    }).join('');
+    $('day-tray').innerHTML = q.cards.map((m, i) => {
+      const used = placedSet.has(m);
+      const sel = daySel && daySel.from === 'tray' && daySel.idx === i;
+      const cls = ['day-tile', used ? 'used' : '', sel ? 'selected' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-card="${i}">${cardInnerHTML(m, false)}</button>`;
+    }).join('');
+    $('done').classList.toggle('wait', q.slots.some((s) => !s));
+  }
+
+  function renderSpotlight(i) {
+    const m = q.ordered[i];
+    const t = { h: m.H % 12 || 12, m: m.m, H: m.H };
+    const icon = dayIcon(m.H);
+    const isNight = icon === '🌙';
+    const dots = [0, 1, 2].map((j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
+    const el = $('day-spotlight');
+    el.hidden = false;
+    el.innerHTML = `<span class="spot-clock">${clockSVG(key(t), { style: 'classic', labels: false })}<span class="tile-sky${isNight ? ' night' : ''}">${icon}</span></span>
+      <span class="spot-info">
+        <span class="spot-cap">${m.e} ${m.text[M.lang]}</span>
+        <span class="spot-words">${words(t, true, M.lang)}</span>
+        <span class="spot-dots" aria-hidden="true">${dots}</span>
+      </span>`;
+  }
+
+  function placeCardInSlot(from, fromIdx, toSlot) {
+    if (from === 'tray') {
+      const card = q.cards[fromIdx];
+      if (!card) return;
+      const existing = q.slots.indexOf(card);
+      if (existing >= 0) q.slots[existing] = null;
+      q.slots[toSlot] = card;
+    } else if (from === 'slot' && fromIdx !== toSlot) {
+      const tmp = q.slots[toSlot];
+      q.slots[toSlot] = q.slots[fromIdx];
+      q.slots[fromIdx] = tmp;
+    }
+    daySel = null;
+    M.sounds.flip();
+    renderDayStage();
+  }
+
+  function returnSlotToTray(slotIdx) {
+    if (!q.slots[slotIdx]) return;
+    q.slots[slotIdx] = null;
+    daySel = null;
+    M.sounds.pop();
+    renderDayStage();
+  }
+
+  function attachDayInteractions() {
+    const stage = $('day-stage');
+    stage.addEventListener('pointerdown', (e) => {
+      if (busy || q.mode !== 'day-order') return;
+      const tile = e.target.closest('.day-tile:not(.used)');
+      const slot = e.target.closest('.day-slot.filled');
+      const srcEl = tile || slot;
+      if (!srcEl) return;
+      const from = tile ? 'tray' : 'slot';
+      const idx = tile ? +tile.dataset.card : +slot.dataset.slot;
+      dragState = { from, idx, x0: e.clientX, y0: e.clientY, active: false, ghost: null, srcEl };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.x0, dy = e.clientY - dragState.y0;
+      if (!dragState.active && Math.hypot(dx, dy) > 8) {
+        dragState.active = true;
+        const g = document.createElement('div');
+        g.className = 'day-tile day-ghost';
+        const m = dragState.from === 'tray' ? q.cards[dragState.idx] : q.slots[dragState.idx];
+        g.innerHTML = cardInnerHTML(m, false);
+        document.body.appendChild(g);
+        dragState.ghost = g;
+      }
+      if (!dragState.active) return;
+      dragState.ghost.style.left = `${e.clientX}px`;
+      dragState.ghost.style.top = `${e.clientY}px`;
+      $('day-slots').querySelectorAll('.day-slot').forEach((s) => s.classList.remove('drop-hover'));
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const overSlot = hit && hit.closest('.day-slot');
+      if (overSlot) overSlot.classList.add('drop-hover');
+    });
+
+    const endDrag = (e) => {
+      if (!dragState) return;
+      const st = dragState;
+      dragState = null;
+      $('day-slots').querySelectorAll('.day-slot').forEach((s) => s.classList.remove('drop-hover'));
+      if (st.ghost) st.ghost.remove();
+      if (!st.active) return;
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const overSlot = hit && hit.closest('.day-slot');
+      const overTray = hit && hit.closest('#day-tray');
+      if (overSlot) {
+        placeCardInSlot(st.from, st.idx, +overSlot.dataset.slot);
+      } else if (overTray && st.from === 'slot') {
+        returnSlotToTray(st.idx);
+      }
+      st.srcEl.dataset.dragged = '1';
+      setTimeout(() => { delete st.srcEl.dataset.dragged; }, 60);
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    $('day-tray').addEventListener('click', (e) => {
+      if (busy || q.mode !== 'day-order') return;
+      const tile = e.target.closest('.day-tile:not(.used)');
+      if (tile && tile.dataset.dragged) return;
+      if (tile) {
+        const idx = +tile.dataset.card;
+        daySel = daySel && daySel.from === 'tray' && daySel.idx === idx ? null : { from: 'tray', idx };
+        M.sounds.pop();
+        renderDayStage();
+      } else if (daySel && daySel.from === 'slot') {
+        returnSlotToTray(daySel.idx);
+      }
+    });
+
+    $('day-slots').addEventListener('click', (e) => {
+      if (busy || q.mode !== 'day-order') return;
+      const slot = e.target.closest('.day-slot');
+      if (!slot || slot.dataset.dragged) return;
+      const idx = +slot.dataset.slot;
+      if (daySel) {
+        if (daySel.from === 'slot' && daySel.idx === idx) returnSlotToTray(idx);
+        else placeCardInSlot(daySel.from, daySel.idx, idx);
+        return;
+      }
+      if (q.slots[idx]) {
+        daySel = { from: 'slot', idx };
+        M.sounds.pop();
+        renderDayStage();
+      }
+    });
+
+    const skipPlayback = () => {
+      if (!dayPlaying) return;
+      dayPlaying = false;
+      clearAsync();
+      leave(true);
+    };
+    $('day-skip').addEventListener('click', (e) => { e.stopPropagation(); skipPlayback(); });
+    $('day-sky').addEventListener('click', () => { if (dayPlaying) skipPlayback(); });
+  }
+  attachDayInteractions();
+
+  // Full-Stage Day Show (~3.6 s, skippable, respects M.calm): unobstructed sky + village,
+  // >=60px character walking across 3 stops and DOING each activity, 1 spotlight card per moment!
+  function playDayStory() {
+    dayRevealed = true;
+    dayPlaying = true;
+    $('day-stage').classList.add('playing');
+    $('day-tray').hidden = true;
+    $('done').hidden = true;
+    $('day-skip').hidden = false;
+
+    const actor = $('day-actor'), whoEl = $('day-actor-who'), propEl = $('day-actor-prop'), fxEl = $('day-actor-fx');
+    const skyEl = $('day-sky'), orbEl = $('day-orb');
+    whoEl.textContent = q.plan.e;
+    actor.hidden = false;
+
+    const showStop = (i) => {
+      dayStopIdx = i;
+      const m = q.ordered[i];
+      skyEl.dataset.phase = String(i);
+      orbEl.textContent = i === 2 && m.H >= 20 ? '🌙' : '☀️';
+      actor.dataset.stop = String(i);
+      actor.className = `day-actor do-${m.do || 'read'}`;
+      propEl.textContent = m.e;
+      fxEl.textContent = m.fx || '✨';
+      renderSpotlight(i);
+    };
+
+    showStop(0);
+    later(() => { if (dayPlaying) showStop(1); }, M.calm ? 1000 : 1200);
+    later(() => { if (dayPlaying) showStop(2); }, M.calm ? 2000 : 2400);
+    later(() => { if (dayPlaying) { dayPlaying = false; leave(true); } }, M.calm ? 3000 : 3700);
+  }
+
+  function renderElapsedStage() {
+    const o = { style: 'classic', labels: false };
+    $('elapsed-stage').innerHTML = `
+      <div class="elapsed-box">${clockSVG(key(q.now), o)}<span class="elapsed-lbl">${words(q.now)}</span></div>
+      <span class="elapsed-arrow" aria-hidden="true">➡️</span>
+      <div class="elapsed-box">${clockSVG(key(q.ans), o)}<span class="elapsed-lbl">${words(q.ans)}</span></div>`;
+  }
+
+  function renderDurOpts() {
+    $('opts').innerHTML = q.durOpts.map((d) =>
+      `<button class="opt-word" data-d="${d}">${M.t(durWords[d])}</button>`).join('');
   }
 
   function nowLabel() {
@@ -568,24 +652,99 @@
     $('now-label').textContent = `${M.t(TEXT.nowLabel)}: ${words(q.now)}`;
   }
 
+  // ---------- Answering ----------
   $('done').addEventListener('click', () => {
-    if (busy || q.mode !== 'set') return;
-    answer(clock.get() === key(q.ans), null);
+    if (busy) return;
+    if (q.mode === 'set') {
+      answer(clock.get() === key(q.ans), null);
+    } else if (q.mode === 'day-order') {
+      if (q.slots.some((s) => !s)) {
+        M.sounds.pop();
+        $('day-slots').querySelectorAll('.day-slot:not(.filled)').forEach((el) => {
+          el.classList.remove('pulse-empty'); void el.offsetWidth; el.classList.add('pulse-empty');
+        });
+        return;
+      }
+      daySel = null;
+      answer(isChronological(q.slots), null);
+    }
   });
+
   $('opts').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || busy) return;
+    if (q.mode === 'elapsed') {
+      answer(+b.dataset.d === q.d, b);
+      return;
+    }
     answer(+b.dataset.k === key(q.ans), b);
   });
 
+  function runQuartsReveal() {
+    const h = q.ans.h, n = h % 12 + 1, targetM = q.ans.m;
+    const startMin = (h % 12) * 60;
+    const endMin = startMin + targetM;
+    const wrap = $('clock-wrap');
+    wrap.hidden = false;
+    wrap.className = 'clock-wrap quart-reveal with-chip' + (q.mode === 'dig2words' ? ' small' : '');
+    if (q.mode === 'words2dig' || q.mode === 'dig2clock') {
+      $('opts').innerHTML = '';
+      $('opts').className = 'opts';
+    }
+    $('done').hidden = true;
+    $('dig-chip').hidden = false;
+    $('dig-chip').className = 'dig-chip quart-guide';
+    $('dig-chip').textContent = `${h} → ${n}  ·  ${digital(q.ans, false)}`;
+    clock.config({ style: 'pizza', step: 15, knobs: false, labels: false, quartArc: { h, n } });
+    $('req').innerHTML = `${M.t(TT.quartReveal)} <b>${digital(q.ans, false)} ↔ ${words(q.ans)}</b>`;
+    M.speak(M.t(TT.quartReveal), M.lang);
+
+    if (M.calm) {
+      clock.setExact(endMin);
+      later(() => leave(false), 3600);
+      return;
+    }
+    clock.setExact(startMin);
+    const hold = 450, dur = 1650;
+    const t0 = performance.now();
+    function step(now) {
+      const elapsed = now - t0;
+      if (elapsed < hold) {
+        clock.setExact(startMin);
+      } else {
+        const u = Math.min(1, (elapsed - hold) / dur);
+        const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        clock.setExact(startMin + (endMin - startMin) * eased);
+      }
+      if (elapsed < hold + dur) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = 0;
+        clock.setExact(endMin);
+      }
+    }
+    rafId = requestAnimationFrame(step);
+    later(() => leave(false), 3800);
+  }
+
   function answer(ok, btn) {
     busy = true;
+    const wk = C.weakKeyOf(q);
     if (ok) {
+      if (!missedThisQ && wk) {
+        C.saveWeak(C.recordWeakRight(C.readWeak(), wk, { missedThisRound, creditedThisRound }));
+      }
       if (btn) btn.classList.add('right');
       happy();
       return;
     }
+    missedThisQ = true;
+    if (wk) {
+      missedThisRound.add(wk);
+      C.saveWeak(C.recordWeakMiss(C.readWeak(), wk));
+    }
     if (btn) btn.classList.add('wrong');
+    if (q.mode === 'day-order') renderDayStage();
     $('customer').classList.remove('arrive', 'nope'); void $('customer').offsetWidth;
     $('customer').classList.add('nope');
     $('house').classList.add('oops');
@@ -593,72 +752,166 @@
       $('house').classList.remove('oops');
       if (btn) btn.classList.remove('wrong');
       if (!reveal) { busy = false; return; }
-      // 2nd miss: show the right answer, then the customer leaves
+
+      if (lv.quarts) {
+        runQuartsReveal();
+        return;
+      }
+      if (q.mode === 'day-order') {
+        q.slots = q.ordered.slice();
+        dayRevealed = true;
+        $('day-tray').hidden = true;
+        $('done').hidden = true;
+        renderDayStage();
+        $('req').innerHTML = M.t(TT.reveal);
+        M.speak(M.t(TT.reveal), M.lang);
+        later(() => leave(false), 3400);
+        return;
+      }
+      if (q.mode === 'elapsed') {
+        $('opts').querySelectorAll('button').forEach((b) => { if (+b.dataset.d === q.d) b.classList.add('right'); });
+        $('req').innerHTML = `${M.t(TT.reveal)} <b>${M.t(durWords[q.d])}</b>`;
+        M.speak(M.t(TT.reveal), M.lang);
+        later(() => leave(false), 3200);
+        return;
+      }
       if (q.mode === 'set') { clock.set(key(q.ans)); $('clock-wrap').classList.add('reveal'); }
       $('opts').querySelectorAll('button').forEach((b) => { if (+b.dataset.k === key(q.ans)) b.classList.add('right'); });
       $('req').innerHTML = `${M.t(TT.reveal)} <b>${lv.h24 ? `${q.ans.H}:${pad(q.ans.m)} · ` : ''}${words(q.ans, !!lv.h24)}</b>`;
       M.speak(M.t(TT.reveal), M.lang);
-      setTimeout(() => leave(false), 3200);
+      later(() => leave(false), 3200);
     });
   }
 
-  // Right answer: the cuckoo pops out, Tic-Tac's moustache dances
+  function pickCheerCuckoo() {
+    const owned = album();
+    const fresh = CK.list.filter((c) => !earned.includes(c.id) && !owned[c.id]);
+    if (fresh.length) return pick(fresh);
+    const notYet = CK.list.filter((c) => !earned.includes(c.id));
+    return pick(notYet.length ? notYet : CK.list);
+  }
+
+  function showCustomerStepForward(act) {
+    const stage = $('act-stage'), card = $('act-card');
+    $('customer').classList.add('stepped');
+    $('act-who').textContent = q.who.e;
+    $('act-thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
+    $('act-fx').textContent = PROP_FX[act] || '✨';
+    card.className = `act-card act-${act}`;
+    stage.classList.remove('closing');
+    stage.hidden = false;
+    // Close the act box right as the ~1.2s action finishes (no empty box lingering!)
+    later(() => { stage.classList.add('closing'); }, 1180);
+    later(() => {
+      stage.hidden = true;
+      stage.classList.remove('closing');
+      $('customer').classList.remove('stepped');
+    }, 1340);
+  }
+
+  function showRightWords() {
+    const el = $('right-words');
+    if (q.mode === 'elapsed') {
+      el.textContent = `✅ ${M.t(durWords[q.d])}`;
+    } else {
+      const dig = lv.h24 ? `${q.ans.H}:${pad(q.ans.m)}` : digital(q.ans, false);
+      el.textContent = `✅ ${dig} · ${words(q.ans, !!lv.h24)}`;
+    }
+    el.hidden = false;
+  }
+
   function happy() {
-    const c = pick(CUCKOOS);
+    const c = pickCheerCuckoo();
     earned.push(c.id);
-    const a = album();
-    a[c.id] = Math.max(a[c.id] || 0, 1);
-    saveAlbum(a);
     M.sounds.match();
-    $('customer').classList.remove('arrive'); void $('customer').offsetWidth;
-    $('customer').classList.add('yay');
+    const act = (q.mode === 'elapsed' && q.act && q.act.act) || q.who.act || 'sparkle';
     $('tictac').classList.add('dance');
-    $('bird').innerHTML = birdSVG(c);
+    $('bird').innerHTML = CK.draw(c, 1);
     $('house').classList.add('open');
-    setTimeout(() => { M.sounds.cuckoo(); cuckooFx(c); }, 250);
+    later(() => { M.sounds.cuckoo(); cuckooFx(c); }, 250);
     $('call').textContent = M.t(c.call);
     $('call').hidden = false;
     $('req').innerHTML = M.t(pick(TT.yes));
     M.speak(M.t(c.call), M.lang, { pitch: 1.9, rate: 1.05 });
     $('progress').children[served].classList.add('done');
-    setTimeout(() => leave(true), 2600);
+
+    if (q.mode === 'day-order') {
+      playDayStory();
+      return;
+    }
+    showRightWords();
+    showCustomerStepForward(act);
+    later(() => leave(true), 2100);
   }
+
   function cuckooFx(c) {
     const fx = { sneeze: 'sneeze', giggle: 'giggle', boing: 'boing', yum: 'pop', magic: 'match', rock: 'raspberry', beep: 'flip', yawn: 'miss', opera: 'win' }[c.fx];
-    if (fx) setTimeout(() => M.sounds[fx](), 500);
+    if (fx) later(() => M.sounds[fx](), 500);
   }
+
   function leave(won) {
     $('tictac').classList.remove('dance');
-    $('clock-wrap').classList.remove('reveal');
+    $('clock-wrap').classList.remove('reveal', 'quart-reveal');
+    $('act-stage').hidden = true;
     if (!won) $('progress').children[served].classList.add('done', 'missed');
     served++;
     if (served === ROUND) party(); else next();
   }
 
+  // Grand Shop Party: all 5 round clocks chime + every cuckoo performs its own trick + rich tier-3 golden party!
   function party() {
+    clearAsync();
     const stars = round.stars();
-    $('win-stars').innerHTML = M.starsHTML(stars);
-    $('parade').innerHTML = earned.map((id) => `<div>${birdSVG(cuckooOf(id), stars === 3)}</div>`).join('');
-    if (stars === 3) {
-      const a = album();
-      earned.forEach((id) => { a[id] = 2; });
-      saveAlbum(a);
+    const a = album();
+    const tier = stars === 3 ? 2 : 1;
+    earned.forEach((id) => { a[id] = Math.max(a[id] || 0, tier); });
+    saveAlbum(a);
+
+    $('play').classList.add('party-on');
+    const box = $('win-box');
+    box.className = `win-box tier-${stars}`;
+    const banner = $('party-banner');
+    if (stars >= 2) {
+      banner.hidden = false;
+      banner.textContent = M.t(stars === 3 ? TEXT.goldBanner : TEXT.partyBanner);
+    } else {
+      banner.hidden = true;
     }
+    const clockStyle = lv.style === 'pizza' ? 'pizza' : 'classic';
+    $('party-clocks').innerHTML = roundQs.map((rq) =>
+      `<div class="party-clock-item">${clockSVG(key(rq.ans), { style: clockStyle, labels: false })}</div>`).join('');
+
+    $('win-stars').innerHTML = M.starsHTML(stars);
+    $('parade').innerHTML = earned.map((id, i) => {
+      const bird = CK.byId(id);
+      const cls = `p-${(bird && bird.trick) || 'hop'}`;
+      return `<div class="${cls}" style="animation-delay:${(i * 0.14).toFixed(2)}s">${CK.draw(id, stars === 3 ? 3 : 1)}</div>`;
+    }).join('');
     $('win-tt').classList.add('dance');
     $('win').hidden = false;
     M.sounds.win();
-    M.confetti();
+    later(() => M.sounds.cuckoo(), 420);
+    if (stars >= 2) later(() => M.sounds.cuckoo(), 760);
+    if (stars === 3) {
+      later(() => M.sounds.clink(), 950);
+      M.confetti(['🕰️', '🐦', '⭐', '👑', '✨']);
+      later(() => M.confetti(['🕰️', '🐦', '⭐', '👑', '✨']), 700);
+    } else if (stars === 2) {
+      M.confetti(['🕰️', '🐦', '⭐']);
+    } else {
+      M.confetti();
+    }
     M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
 
   // ---------- Album ----------
   function openAlbum() {
     const a = album();
-    const have = CUCKOOS.filter((c) => a[c.id]).length;
-    $('album-count').textContent = `${have} / ${CUCKOOS.length}`;
+    const have = CK.list.filter((c) => a[c.id]).length;
+    $('album-count').textContent = `${have} / ${CK.list.length}`;
     $('album-name').textContent = '';
-    $('album-grid').innerHTML = CUCKOOS.map((c) => (a[c.id]
-      ? `<button class="album-item${a[c.id] === 2 ? ' gold' : ''}" data-id="${c.id}">${birdSVG(c, a[c.id] === 2)}</button>`
+    $('album-grid').innerHTML = CK.list.map((c) => (a[c.id]
+      ? `<button class="album-item${a[c.id] === 2 ? ' gold' : ''}" data-id="${c.id}">${CK.draw(c, a[c.id] === 2 ? 3 : 1)}</button>`
       : '<div class="album-item locked">❔</div>')).join('');
     $('album').hidden = false;
   }
@@ -667,8 +920,11 @@
   $('album-grid').addEventListener('click', (e) => {
     const b = e.target.closest('.album-item[data-id]');
     if (!b) return;
-    const c = cuckooOf(b.dataset.id);
-    b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+    const c = CK.byId(b.dataset.id);
+    const cls = `trick-${c.trick || 'hop'}`;
+    b.className = b.className.replace(/\btrick-\w+/g, '').trim();
+    void b.offsetWidth;
+    b.classList.add(cls);
     $('album-name').textContent = M.t(c.name);
     M.sounds.cuckoo();
     cuckooFx(c);
@@ -720,6 +976,10 @@
   document.querySelectorAll('.level').forEach((b) =>
     b.addEventListener('click', () => { M.sounds.pop(); start(+b.dataset.level); }));
   function toLevels() {
+    clearAsync();
+    M.hush();
+    $('play').classList.remove('party-on');
+    $('act-stage').hidden = true;
     $('play').hidden = true;
     $('win').hidden = true;
     $('levels').hidden = false;
@@ -728,6 +988,23 @@
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
   $('other').addEventListener('click', () => { M.sounds.pop(); toLevels(); });
 
-  // test hook
-  window.__clock = () => ({ q, level, served, busy, t: clock.get(), key, words, PHRASES, force: (mode) => { used = new Set(); q = newQuestion(served); q.mode = mode; renderWork(); return q; } });
+  // Test & playtest hook
+  window.__clock = () => ({
+    q, roundQs, level, served, busy, earned, t: clock.get(),
+    key, words, PHRASES, weak: C.readWeak(), cuckoos: CK.list.length,
+    start, openAlbum,
+    setClock: (v) => clock.set(v),
+    force: (mode) => {
+      roundQs = C.makeRound(level, C.readWeak());
+      q = roundQs.find((x) => x.mode === mode) || roundQs[0];
+      q.mode = mode;
+      if (mode === 'day-order') { q.slots = [null, null, null]; daySel = null; dayRevealed = false; dayPlaying = false; dayStopIdx = 0; }
+      $('who').textContent = q.who.e;
+      $('thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
+      sky(lv.expert || q.mode === 'elapsed' ? q.now.H : q.ans.H);
+      renderRequest();
+      renderWork();
+      return q;
+    },
+  });
 })();

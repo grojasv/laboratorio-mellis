@@ -283,7 +283,8 @@ body.lab {
   .levels .level-name { font-size: min(1.4rem, 3.7vw); }
   .levels .level-sub { font-size: min(1rem, 2.5vw); white-space: nowrap; }
   .status .round-btn { width: 38px; height: 38px; font-size: 1.1rem; }
-  .order { grid-area: order; padding: 10px 8px 6px 12px; margin-top: 4px; }
+  .order { grid-area: order; padding: 7px 8px 4px 12px; margin-top: 2px; }
+  .order .order-en { line-height: 1.12; } /* a long order takes three lines */
   .order-en { font-size: min(1.05rem, 2.7vw); }
   .order .round-btn { width: 42px; height: 42px; font-size: 1.2rem; }
   .order-btns { flex-direction: row; }

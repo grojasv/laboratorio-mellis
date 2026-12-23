@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.58.0] — 2026-12-23
+### Added
+- **El circuit de na Chita** (was La cursa de la Chita): 12 track pieces that perform between questions, four in each race, drawn savanna, pine wood, promenade and moonlit canyon, a finish where she flips through the ribbon, and new questions (complete spelling families, sums, mixed gates). Missed skills come back with new examples in a later race (`mellis.cheetah.weak`).
+- **Rellotgeria Tic-Tac**: two new levels, *Taller dels quarts* (only *un quart, dos quarts, tres quarts*; on the second miss the hour hand travels to show why) and *Un dia al poble* (put three moments of a day in order and work out how long things last). 24 customers, 16 duration stories and 24 cuckoos. Missed quarts, minutes and durations come back until answered right twice in later rounds (`mellis.clock.weak`).
+- Fixed: in Laboratori de monstres, a long order at level 3 pushed the parts a little off a phone held sideways.
+- Service worker cache `laboratorio-mellis-1.58.0`.
+
 ## [1.57.0] — 2026-12-23
 ### Added
 - **Taller Mellis**: three crafts for the holidays, a New Year fortune teller (with ideas for its wishes), a Three Kings lantern with the phone as its flame (💡, never a candle) and a rocking camel. What suits the time of year comes first and the others wait in a drawer (`?today=YYYY-MM-DD` shows another day).
