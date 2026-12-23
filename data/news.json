@@ -1,5 +1,23 @@
 [
   {
+    "id": 68,
+    "version": "1.61.0",
+    "date": "2026-12-23",
+    "emoji": "🛒",
+    "type": "game",
+    "game": "shop",
+    "title": {
+      "ca": "El mercat de la Guardiola!",
+      "es": "¡El mercado de Hucha!",
+      "en": "Penny's Market!"
+    },
+    "text": {
+      "ca": "Ven coses, mira com les fan servir i estira el tiquet!",
+      "es": "¡Vende cosas, mira cómo las usan y tira del tique!",
+      "en": "Sell things, watch them being used and pull the ticket!"
+    }
+  },
+  {
     "id": 67,
     "version": "1.60.0",
     "date": "2026-12-23",

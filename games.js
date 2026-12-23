@@ -51,12 +51,12 @@ window.MELLIS_GAMES = [
     path: 'games/shop/index.html',
     icon: '🛒',
     color: '#ff9f1c',
-    name: { ca: 'La botiga de la Guardiola', es: 'La tienda de Hucha', en: "Penny's Shop" },
+    name: { ca: 'El mercat de la Guardiola', es: 'El mercado de Hucha', en: "Penny's Market" },
     tagline: { ca: 'Euros, cèntims i canvi', es: 'Euros, céntimos y cambio', en: 'Euros, cents & change' },
     guide: {
-      ca: "Paga el preu just amb monedes i bitllets, i torna el canvi. Treballa els euros i el càlcul mental.",
-      es: "Paga el precio justo con monedas y billetes, y devuelve el cambio. Trabaja los euros y el cálculo mental.",
-      en: "Pay the exact price with coins and notes, and give the change. Practises euros and mental maths.",
+      ca: "Suma preus, tria un cistell amb els doblers que tens i revisa el canvi. Practica el càlcul mental amb euros i cèntims.",
+      es: "Suma precios, elige una cesta con el dinero que tienes y revisa el cambio. Practica el cálculo mental con euros y céntimos.",
+      en: "Add prices, choose a basket you can afford and check the change. Practise mental maths with euros and cents.",
     },
   },
   {

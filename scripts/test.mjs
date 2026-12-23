@@ -1023,6 +1023,74 @@ test('calendar: all data texts, 12 villages, and every mission across all 5 leve
   assert.equal('order-feasts' in w, false, 'clears after 2 clean right answers');
 });
 
+// The till accepts equivalent coin combinations. Each order has just one
+// amount, one affordable basket, or one verdict (and one corrected amount).
+test('market: every order is solvable and unambiguous, missed sums return, dealing never consumes stock', () => {
+  const market = { window: { Mellis: { shuffle: a => a.reverse() } } }; // in place, like the app
+  for (const f of ['market', 'market-art']) vm.runInNewContext(readFileSync(join(root, 'games/shop/' + f + '.js'), 'utf8'), market);
+  const { Market: m, MarketArt: art } = market.window;
+  const items = m.stock.map(i => i.e).join('');
+  assert.equal(new Set(m.stock.map(i => i.e)).size, 36);
+  // Prices teach what things cost: these limits are written here on their own, not read from the game.
+  const real = { '✏️': [50, 150], '🍪': [50, 200], '🥐': [100, 200], '🎈': [100, 300], '🍦': [200, 300], '⚽': [500, 1200], '🛴': [2000, 4000], '🍎': [30, 100], '🎒': [1500, 3500] };
+  for (const [e, [min, max]] of Object.entries(real)) {
+    const item = m.stock.find(i => i.e === e);
+    assert.ok(item.min >= min && item.max <= max, e);
+  }
+  for (const item of m.stock) {
+    assert.ok(item.min >= 10 && item.min < item.max && item.max <= 5000 && item.max <= item.min * 6, item.e);
+    if (item.action === 'eat' || item.action === 'drink') assert.ok(item.max <= 900, item.e + ': food is not a treasure');
+  }
+  const dear = (items, prices) => items.forEach((item, i) => assert.ok(m.fits(item, prices[i]), `${item.e} for ${prices[i]} cents`));
+  for (const item of m.stock) {
+    for (const lang of LANGS) assert.ok(str(item.name[lang]) && str(item.line[lang]));
+    assert.doesNotMatch(art.product(item.e) + art.pal('nou', [item, item]), /undefined|NaN/);
+  }
+  for (let level = 1; level <= 8; level++) {
+    const pool = m.orders(level);
+    assert.equal(new Set(pool.map(q => q.key)).size, pool.length);
+    for (const q of pool) {
+      const total = q.prices.reduce((a, b) => a + b);
+      assert.equal(total, q.price);
+      if (level === 6) {
+        assert.equal(q.choices.length, 3);
+        assert.equal(q.choices.filter(([a, b]) => a + b <= q.paid).length, 1);
+        assert.ok(total <= q.paid);
+      } else {
+        const target = level === 8 ? 100 - q.paid : q.paid ? q.paid - total : total;
+        assert.equal(q.target, target);
+        const coins = m.fewest(target, level);
+        assert.ok(coins.length > 0 && coins.length <= 10 && coins.every(v => m.wallet[level].includes(v)));
+        assert.equal(m.sum(coins), target);
+        assert.ok(m.wallet[level].some(v => v !== target));
+        if (level === 7) {
+          assert.ok(q.offer > 0 && q.offer < q.paid);
+          assert.equal(m.sum(m.fewest(q.offer, level)), q.offer);
+          assert.equal(q.offer === q.target, q.offer + total === q.paid);
+        }
+      }
+      const weak = m.review([], q.key, true);
+      const batch = m.deal(level, weak, q.key);
+      assert.equal(batch.length, 8);
+      assert.equal(new Set(batch.map(b => b.who)).size, 8);
+      assert.notEqual(batch[0].key, q.key);
+      assert.ok(batch.some(b => b.key === q.key));
+      for (const b of batch) {
+        assert.ok(b.items.length === b.prices.length && b.items.every(Boolean));
+        dear(b.items, level === 6 ? b.options.find(o => o.items === b.items).prices : b.prices);
+        if (level === 6) {
+          assert.equal(new Set(b.options.flatMap(o => o.items)).size, 6);
+          b.options.forEach(o => dear(o.items, o.prices));
+        }
+      }
+      if (level !== 6) assert.equal(new Set(batch.flatMap(b => b.items)).size, batch.flatMap(b => b.items).length);
+      if (level === 7) assert.equal(batch.filter(b => b.target === b.offer).length, 4);
+      assert.equal(m.review(weak, q.key, false).length, 0);
+      assert.equal(m.stock.map(i => i.e).join(''), items);
+    }
+  }
+});
+
 // ---------- L'escola dels monstres ----------
 const mctx = vm.createContext({ window: { Mellis: { shuffle, pick } } });
 vm.runInContext(readFileSync(join(root, 'games/monsters/monsters-data.js'), 'utf8'), mctx);

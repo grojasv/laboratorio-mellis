@@ -823,6 +823,55 @@ test('cheetah: a mixed race through four landscapes, a miss and a new example ne
   assert.ok(await page.evaluate(old => window.__chita.race.qs.some(q => q.review && q.show !== old), first));
 });
 
+// ---------- El mercat de la Guardiola ----------
+test('market: check and correct the change, no early rewards, miss returns after the parade', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/shop/');
+  await page.locator('[data-level="7"]').tap();
+  const first = await page.evaluate(() => __shop().current);
+  const verdict = (yes) => page.locator('[data-answer="' + (yes ? 'yes' : 'fix') + '"]');
+  const coin = v => page.locator('#wallet [data-v="' + v + '"]');
+  const pay = page.locator('#pay');
+  await verdict(first.offer !== first.target).tap();
+  if (first.offer === first.target) await coin(100).tap();
+  await pay.tap();
+  await page.waitForFunction(() => !__shop().busy && document.querySelectorAll('#hearts .lost').length === 1);
+  assert.ok(await pay.isDisabled(), 'change the answer before trying again');
+  for (let i = 0; i < 8; i++) {
+    const q = await page.evaluate(() => __shop().current);
+    assert.equal(await page.evaluate(() => localStorage.getItem('mellis.shop.items')), null);
+    await verdict(q.offer === q.target).tap();
+    if (q.offer !== q.target) {
+      for (const v of await page.evaluate(() => __shop().fewest(__shop().current.target, 7))) await coin(v).tap();
+    }
+    await pay.tap();
+    if (i < 7) await page.waitForFunction(i => __shop().done === i + 1 && !__shop().busy, i);
+  }
+  await page.locator('#show.party').waitFor();
+  assert.equal(await page.locator('#queue .walker .use').count() >= 8, true, 'everybody uses what they bought');
+  await page.locator('#win').waitFor();
+  assert.equal(await page.locator('#paper .row').count(), 10);
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage['mellis.shop.items'])).length), 8);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage['mellis.shop.weak'])), [first.key]);
+  await onScreen(page, '#again', 'market win');
+  await page.locator('#again').tap();
+  assert.ok(await page.evaluate(() => __shop().done === 0 && !document.querySelector('#play').hidden), 'the next round starts');
+});
+
+for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+  test('market: basket, change and cents fit the counter', { width, height, text }, async page => {
+    for (const n of [5, 6, 7, 8]) {
+      await page.goto(URL_ + 'games/shop/');
+      await onScreen(page, '.level', 'market levels');
+      await page.locator('[data-level="' + n + '"]').tap();
+      await onScreen(page, '#choices button, #verdict button, #pay', 'market options');
+      if (n === 7) await page.locator('[data-answer="fix"]').tap();
+      await fits(page, ['#order', '#price', '#line', '#task', '#pay'], 'market question');
+      await onScreen(page, '#wallet button, #pay', 'market checkout');
+    }
+  });
+}
+
 // ---------- Sideways on the smallest phone: the older games show their whole play screen ----------
 // Everything she needs to answer (the clock face, the last day of the month, the button) is on screen without scrolling.
 test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen at 640 × 360', { width: 640, height: 360 }, async (page) => {

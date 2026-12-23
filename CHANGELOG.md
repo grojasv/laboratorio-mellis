@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.61.0] — 2026-12-23
+### Added
+- **El mercat de la Guardiola** (was La botiga de la Guardiola): the shop is now a market stall with eight levels. New: two things in the basket, which basket can I afford, change detective and make a euro. 36 products, each at a believable price, and the customers use what they buy at once. Coins and notes have the euro's colours and relative sizes; Guardiola eats the coins and calls the next customer. A round ends with a parade through the village, where every customer shows what they bought by turns and on a tap, and a long ticket to pull with a finger. Missed sums come back in later rounds (`mellis.shop.weak`). The basket grows from 25 to 36; saved progress is kept.
+- Service worker cache `laboratorio-mellis-1.61.0`.
+
 ## [1.60.0] — 2026-12-23
 ### Added
 - **La roda de l'any** (was El calendari d'en Full): once a day she tears off yesterday's page with her finger and finds today, the countdown to the next feast and a small moving picture of the village (`?today=YYYY-MM-DD` shows another day). A wheel of the twelve months turns the village through the year. Five levels: the week as a train, the month, jumps on a lily pond with a frog, dates and feasts to hang in order on a clothesline, and the wheel of months and seasons. The village grows with every right answer, and a round ends with that month's feast filling the screen (the Three Kings and Sant Antoni, almond blossom and Carnival, Sant Joan's fireworks, the Vermar…), where every character answers her finger. Missed skills come back in later rounds; her stickers are kept.

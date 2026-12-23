@@ -34,7 +34,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
   A tapped card grows to fill the screen, then its game opens.
 - **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
-  La botiga de la Guardiola, Rellotgeria Tic-Tac, El circuit de na Chita. Words and stories: La impremta boja, Agència de detectives,
+  El mercat de la Guardiola, Rellotgeria Tic-Tac, El circuit de na Chita. Words and stories: La impremta boja, Agència de detectives,
   Contes en veu alta, Passaport lector. English: L'escola dels monstres, Teatre de titelles. Family time: Taller Mellis,
   Ràdio Mellis, Pop, pam, pum!, Què tenc al cap?. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
@@ -104,6 +104,7 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.press.page` | the page in progress of La impremta boja (book, language, each line's answer, order, misses and jam, the step, whether the lever is down), or `null`: a reload comes back to it exactly and never saves a heart; emptied when the page is printed or the hearts run out |
 | `mellis.crafts.board` | Taller Mellis: what is pinned, newest first, `{ id, craft, date, photo, cut, lv }` (`photo` = a small JPEG, or `null` for the drawing; `cut` = where the photo lies under the window, `[x, y, size, quarter turns]`, missing until she cuts it out; `lv` = 1 made, 2 tried, 3 changed and tried again). No limit and never trimmed: a photo that does not fit waits for her choice, and about 60 KB always stay free for the other games |
 | `mellis.cheetah.weak` | Up to ten missed maths or language-specific spelling skills, oldest first, with the last missed example. Up to two come back with new examples in a later race. |
+| `mellis.shop.weak` | Up to 24 missed market calculations, oldest first. Up to two return in a later round of their level until solved on the first try. `mellis.shop.items` keeps the basket by emoji (1 bought, 2 golden). |
 | `mellis.clock.weak` | Rellotgeria Tic-Tac weak quarts, minutes and durations (`{ m15: 0, d45: 1, … }`): added on a miss, comes back in later rounds until answered right cleanly twice |
 | `mellis.calendar.torn` | La roda de l'any: ISO date (`YYYY-MM-DD`) of the last daily tear-off completed, so yesterday's page tears off once per day |
 | `mellis.calendar.weak` | La roda de l'any weak calendar skills (`{ 'jump-weeks': 0, 'order-feasts': 1, … }`): added on a miss, returns in later rounds until answered right cleanly twice |

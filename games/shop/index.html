@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mellis">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Penny's Shop · Laboratorio Mellis</title>
+  <title>El mercat de la Guardiola · Laboratorio Mellis</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
@@ -20,71 +20,79 @@
   <link rel="stylesheet" href="shop.css">
 </head>
 <body class="shop">
-  <div class="awning" aria-hidden="true"></div>
+
   <header class="topbar">
     <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <button class="round-btn" id="music"></button>
     <h1 class="title" id="title"></h1>
     <div id="controls"></div>
   </header>
 
-  <!-- Level picker -->
   <main id="levels" class="levels">
-    <div class="levels-head">
-      <div class="pig big" id="pig-levels" data-host></div>
-      <button class="round-btn" id="music-levels"></button>
+    <div class="front">
+      <div class="awning"></div>
+      <div id="shopfront"></div>
+      <div id="pig-levels" data-host></div>
+      <button id="open-album">🧺 <span id="album-label"></span> <b id="album-count"></b></button>
     </div>
-    <p class="levels-ask" id="ask"></p>
-    <div class="level-grid">
-      <button class="level" data-level="1" style="background:var(--teal)">
-        <span class="level-name" id="l1-name"></span>
-        <span class="level-sub">1 € · 2 € · 5 €</span>
-      </button>
-      <button class="level" data-level="2" style="background:var(--orange)">
-        <span class="level-name" id="l2-name"></span>
-        <span class="level-sub" id="l2-sub"></span>
-      </button>
-      <button class="level" data-level="3" style="background:var(--purple)">
-        <span class="level-name" id="l3-name"></span>
-        <span class="level-sub">10 € · 20 €</span>
-      </button>
-      <button class="level" data-level="4" style="background:#3a86ff">
-        <span class="level-name" id="l4-name"></span>
-        <span class="level-sub">10 € − 7 € = ?</span>
-      </button>
-    </div>
-    <button class="shelf-btn" id="open-album">🧺 <span id="album-label"></span> <b id="album-count"></b></button>
+    <div class="level-grid" id="grid"></div>
   </main>
 
-  <!-- Play -->
-  <main id="play" class="play" hidden>
-    <div class="status"><div id="hearts"></div><button class="round-btn" id="music"></button></div>
-    <div class="progress" id="progress"></div>
-    <div class="scene">
-      <div class="who" id="who" data-host></div>
-      <div class="bubble kit-bubble" data-tail="left">
-        <span class="item" id="item"></span>
-        <div class="bubble-text">
-          <p id="line"></p>
-          <p class="tags"><b class="price" id="price"></b><span class="paid" id="paid" hidden></span></p>
-        </div>
+  <main id="play" hidden>
+    <div id="scene">
+      <div class="status">
+        <div id="hearts"></div><div id="progress"></div>
+      </div>
+      <div class="awning"></div>
+      <div class="stage">
+        <div class="counter"></div>
+        <div id="who" data-host></div>
+        <button id="line" class="kit-bubble" data-tail="left"></button>
+        <div id="order"></div>
+        <div id="slip" hidden></div>
       </div>
     </div>
-    <p class="task" id="task"></p>
-    <div class="tray" id="tray"></div>
-    <div class="wallet" id="wallet"></div>
-    <button class="pay" id="pay">✅ <span id="pay-label"></span></button>
+    <div id="desk">
+      <div class="keeper">
+        <div id="pig" data-host></div>
+        <div id="task" class="kit-bubble" data-tail="left"></div>
+        <div id="till"></div>
+      </div>
+      <div id="choices" hidden></div>
+      <div id="verdict" hidden>
+        <button data-answer="yes"></button><button data-answer="fix"></button>
+      </div>
+      <div id="tray"></div>
+      <div id="wallet"></div>
+      <button id="pay"></button>
+      <button id="next" hidden>➡️</button>
+    </div>
   </main>
 
-  <!-- Round finished -->
+  <!-- The finale: first everybody uses what they bought, on the whole screen... -->
+  <div id="show" hidden>
+    <div id="street"></div>
+    <div id="queue"></div>
+    <p id="show-text"></p>
+    <button class="round-btn" id="skip">⏩</button>
+  </div>
+
+  <!-- ...then the long ticket, which she can pull with her finger -->
   <div id="win" class="win" hidden>
     <div class="win-box">
-      <p class="win-text" id="win-text"></p>
-      <div id="win-stars"></div>
-      <div class="bag" id="bag"></div>
+      <div class="win-top">
+        <div id="win-pig" data-host></div>
+        <div><p class="win-text" id="win-text"></p><div id="win-stars"></div></div>
+      </div>
+      <div id="reel">
+        <div id="unroll"><div id="paper"></div></div>
+        <div id="roll"><span></span></div>
+      </div>
       <div class="win-buttons">
         <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" style="background:var(--orange)">🎚️</button>
+        <button class="big-btn" id="other" style="background:var(--orange)">🏪</button>
         <button class="big-btn" id="to-album" style="background:#3fb36b">🧺</button>
+        <button class="big-btn" id="replay" style="background:#73bdff">🎉</button>
       </div>
     </div>
   </div>
@@ -113,6 +121,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="market.js"></script>
+  <script src="market-art.js"></script>
   <script src="shop.js"></script>
 </body>
 </html>

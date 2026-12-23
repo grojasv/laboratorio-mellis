@@ -52,7 +52,7 @@
     },
     shop() {
       const a = S.get('mellis.shop.items', {});
-      return { name: L('El meu cistell', 'Mi cesta', 'My basket'), total: 24, items: keys(a).map((e) => ({ e, g: a[e] === 2 })) };
+      return { name: L('El meu cistell', 'Mi cesta', 'My basket'), total: 36, items: keys(a).map((e) => ({ e, g: a[e] === 2 })) };
     },
     monsters() {
       const list = S.get('mellis.monsters.album', []);
