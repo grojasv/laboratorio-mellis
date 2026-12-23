@@ -808,6 +808,11 @@ function cornersIn(dir) {
       assert.deepEqual([Object.keys(all).join(), Object.values(all).join('')], [d.prizes.map((p) => p.id).join(), '332222222222'], 'what she had sold brings the machines of her stall');
       assert.deepEqual(Object.keys(g.before((k, x) => (k === 'mellis.shop.old' ? { a: 1 } : x), { gum: 1 })), ['scale']);
     }
+    if (g.id === 'detective') { // whoever she had caught, golden if one of the cases was; an old sticker; the friend she had met; and nothing strange breaks it
+      const was = { cases: { cake: { who: 3, g: 1 }, space: { who: 4, g: 0 }, x: null }, caught: [{ who: 3, g: false }, { s: { animal: '🦊' }, g: true }, 7], friend: { story: 1, stars: [2] } };
+      assert.deepEqual({ ...g.before((k, x) => was[k.split('.').pop()] ?? x, {}) }, { bear: 3, panda: 1, fox: 3, bru: 2 }, 'the animals she had caught live in the house');
+      assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
+    }
     for (const p of d.prizes) {
       assert.ok(rules.ID.test(p.id), `${file}: prize id ${p.id}`);
       for (const l of LANGS) assert.ok(str(p.name[l]), `${file} ${p.id}: name in ${l}`);

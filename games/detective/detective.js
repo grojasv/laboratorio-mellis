@@ -108,9 +108,10 @@
         <button id="team" aria-pressed="${team}" aria-label="${L('Dues jugadores','Dos jugadoras','Two players')}">${twin(1)}${twin(2)}</button>
       </div>
       <div class="places">${C.locations.map(p => `<button class="place" data-id="${p.id}"><img src="${image(p.id)}" alt=""><span>${t(p.name)}</span>${office.tally(p.id)}</button>`).join('')}</div>
-      <div class="launch">${btn('random', '🎲 ' + labels.newCase())}<strong>${office.total()}</strong></div>
-      <div class="rooms">${[['office', '🏠', labels.office()], ['gallery', '📁', labels.gallery()], ['mystery', steps, t(X.who) + (friend.story < 3 ? `<b>${friend.traces}/6</b>` : '')], ['sister', '✏️', t(X.make)]]
+      <div class="launch">${btn('random', '🎲 ' + labels.newCase())}<div id="for-prize"></div></div>
+      <div class="rooms">${[['office', '🏠', labels.office()], ['gallery', '📁', labels.gallery() + `<b>${office.total()}</b>`], ['mystery', steps, t(X.who) + (friend.story < 3 ? `<b>${friend.traces}/6</b>` : '')], ['sister', '✏️', t(X.make)]]
         .map(([id, icon, text]) => `<button class="soft" id="${id}"><i>${icon}</i><span>${text}</span></button>`).join('')}</div>`;
+    M.world.shadow($('for-prize'), 'detective');
     each('difficulty', id => { level = +id; render(lobby); });
     on('team', () => {
       team = !team; render(lobby);
@@ -381,6 +382,7 @@
     if (game.closed) return;
     game.closed = true;
     game.stars = round.stars();
+    M.world.win('detective', game.stars);
     const p = game.people[game.answer], had = new Set(office.won().map(w => w.id));
     save('solved', ++solved);
     if (game.stars === 3) save('gold', ++gold);
@@ -423,15 +425,17 @@
       <div class="rank">${golden ? '<b class="badge">🥇</b>' : ''}${M.starsHTML(game.stars)}</div>
       ${game.made || game.golden ? `<h2>${game.golden ? '🌟 ' + labels.golden() : ''}${game.made ? twin(1) + twin(2) + ' ' + line : ''}</h2>` : ''}
       <div class="extras">${game.won.map(w => `<button class="won" data-id="${w.room || 'study'}"><i>${w.draw()}</i><span><small>${t(X.prize)}</small>${t(X.prizes[w.id])}</span></button>`).join('')}
-      ${odd ? `<button id="odd"><i>${odd[0]}</i><span>${t(odd[1])}</span><b>${friend.traces}/6</b></button>` : ''}</div>
-      <div class="row">${btn('homebase','🏠','soft')}${ready ? btn('again', steps + ' ' + t(X.who)) : btn('again','🎲 '+labels.newCase())}</div></div>`;
+      ${ready ? `<button id="odd" class="ready"><i>${steps}</i><span>${t(X.who)}</span><b>6/6</b></button>` : odd ? `<button id="odd"><i>${odd[0]}</i><span>${t(odd[1])}</span><b>${friend.traces}/6</b></button>` : ''}</div>
+      <div class="handing"><div class="bearer" aria-hidden="true">${art.actor(p.id, p.look)}<i>🎁</i></div><div id="gift"></div>${btn('again', '🎲', 'soft')}${btn('homebase','🏠','soft')}</div></div>`;
+    M.world.gift($('gift'), 'detective');                       // whoever did it brings the parcel, to make up for it
+    $('again').setAttribute('aria-label', labels.newCase());
     window.DStage.still($('view').querySelector('.still'), { id: game.id, who: p.id, look: p.look, place: game.location });
     $('homebase').setAttribute('aria-label', labels.agency());
     on('portrait', () => reconstruct(game.id, p.id, p.look, game.people.map(q => q.id), labels.back, () => render(finish)));
     on('homebase', home);
-    on('again', () => { if (ready) { game = null; render(wall.mystery); } else start(); });
+    on('again', () => start());
     each('won', id => { game = null; office.show(id); });
-    if (odd) on('odd', () => say(t(odd[1])));
+    if (ready) on('odd', () => { game = null; render(wall.mystery); }); else if (odd) on('odd', () => say(t(odd[1])));
     say(line + (odd ? ' ' + t(odd[1]) : ''));
   }
   const kit = { $, L, btn, on, each, say, render, home, twin, player, image, placeName, labels, theatre, openMade, start, reconstruct, book,

@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.66.0] — 2026-12-23
+### Added
+- **La casa dels detectius**: Agència de detectives joins L'illa de les Mellis with 23 prizes (its 20 animals and the three secret friends) and a building that grows from a stall to a tower with a searchlight. Its corner is one toy, hide and seek in a house cut open: every animal hides in its own thing, she looks for them with a torch in the dark, by day or night, and the found ones go down a slide through the whole house; or she hides them herself for her sister or for the owl. In the game, the lobby shows the prize she plays for and the culprit hands over the parcel; a secret friend she meets comes to the house in the next one. The animals she had already caught and the friends she had met are there from the start.
+- Service worker cache `laboratorio-mellis-1.66.0`.
+
 ## [1.65.0] — 2026-12-23
 ### Added
 - **Agència de detectives, renewed.** A case is now a dark scene searched with a torch: 13 kinds of trace, each with its own small task and worked example. She never leaves the place: tasks in the torch's light, clues in her notebook, suspects on a cork board with a red thread. *La reconstrucció*: 36 little endings acted out on a full-height stage. A casebook of 36 folders, unsolved cases dealt first, and a great hall that fills up to a party with all 36. A secret friend to discover (three in all), and *Crea un cas*, where one twin prepares a case for the other. The trophy now counts the 36 mysteries. Saved cases, office and album are kept.

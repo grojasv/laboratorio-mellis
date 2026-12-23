@@ -105,7 +105,7 @@ async function gather(page) {
 }
 
 async function wholeCase(page) {
-  await fits(page, '.place, #random, .rooms button');
+  await fits(page, '.place, #random, #for-prize .w-for, .rooms button');
   await tap(page, '.place[data-id="bakery"]');
   await page.locator('#suspects').waitFor();
   assert.equal(await page.evaluate(() => window.dealt.location), 'bakery');
@@ -133,7 +133,8 @@ async function wholeCase(page) {
   await page.waitForTimeout(500);
   for (let i = 0; i < 6; i++) await page.touchscreen.tap(250, 560).catch(() => {});
   if (await page.locator('.theatre').count()) await tap(page, '.theatre .on');
-  await fits(page, '#again, #homebase, #portrait, #odd');
+  await fits(page, '#gift .w-gift, .bearer, #again, #homebase, #portrait, #odd');
+  assert.deepEqual(await page.evaluate(() => [Object.entries(Mellis.world.levels('detective')).filter(([, level]) => level), Mellis.world.parcels('detective').length]), [[['fox', 2]], 1], 'one prize, with its two stars, waits at the house');
   assert.equal(await saved(page, 'solved'), 1);
   await tap(page, '#portrait');
   await tap(page, '.theatre .on');
@@ -152,7 +153,7 @@ async function wholeCase(page) {
 }
 
 async function oldSave(page) {   // from before the renewal: a legacy sticker, a remembered case, the office she had arranged
-  assert.match(await text(page, '.launch strong'), /1\/36/);
+  assert.match(await text(page, '#gallery b'), /1\/36/);
   await tap(page, '#office');
   assert.equal(await page.locator('.decor[aria-pressed=true]').count(), 5);
   assert.equal(await page.locator('.suit:enabled').count(), 4);
@@ -181,6 +182,8 @@ async function oldSave(page) {   // from before the renewal: a legacy sticker, a
   await tap(page, '#done');
   await page.locator('.theatre').waitFor();
   assert.deepEqual(await saved(page, 'friend'), { story: 1, traces: 0, stars: [1] });
+  assert.equal(await page.evaluate(() => Mellis.world.target('detective').id), 'bru', 'the friend she has met comes in the next parcel');
+  assert.ok(await page.evaluate(() => { const home = Mellis.world.def('detective').prizes.map(p => p.id); return DFriends.STORIES.map(s => ({ giant: 'bru', star: 'guspira', water: 'gota' })[s.id]).every(id => home.includes(id)); }), 'each friend has a place in the house');
   await tap(page, '.theatre .on');
   assert.equal(await page.locator('button.frame').count(), 1);
   await tap(page, '#return');
@@ -217,13 +220,13 @@ async function forHerSister(page) {
   await tap(page, '.person', answer);
   await tap(page, '#accuse');
   await tap(page, '.theatre .on');
-  await fits(page, '#again, #homebase');
+  await fits(page, '#gift .w-gift, #again, #homebase');
   assert.equal((await saved(page, 'made'))[0].done, true);
 }
 
 // Every task and every reconstruction with its longest text, at one size.
 async function sizes(page) {
-  await fits(page, '.place, #random, .rooms button, #team');
+  await fits(page, '.place, #random, #for-prize .w-for, .rooms button, #team');
   const wide = await page.evaluate(async () => {
     const bad = [], over = name => { if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(name + ' too wide'); };
     const view = document.getElementById('view');

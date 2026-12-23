@@ -327,6 +327,7 @@ Some games already had something of hers that is a prize here, so it is not take
 - **The clock**: the cuckoos of its last album had the same ids (won → level 1, golden → golden).
 - **The Taller**: each craft on the cork board brings a paper friend, the oldest craft first, at the level she had reached with it. The pin remembers which one (`prize`), so trying or changing that craft another day raises the same friend.
 - **The market**: every three things she had sold before it joined (`mellis.shop.items`, which stays as the 🧺 of her stall) bring a machine she does not have yet, as many golden as there are three golden things. The game's page does not load `games.js`, so before its first new sale it keeps what was there in `mellis.shop.old`: what she sells from then on brings its own prizes.
+- **The detectives**: each different animal in her casebook (`mellis.detective.cases`, `mellis.detective.caught`, the old stickers too) lives in the house, golden if one of its cases was; and the secret friends she had met, with their stars. The casebook and the office stay in the game: they show more than the house does.
 
 The hub says «NOU!», and the first time the island opens they all appear in one moment, "Look who is already here!" (`WorldLife.already`).
 
@@ -341,7 +342,7 @@ It may be there before the game joins (the calendar's is): nothing happens until
 
 ## Weight
 
-The island's own files (the land, the island, the first files of its five corners) are about 485 KB on disk, about 170 KB as they travel (compressed). While a corner is open the land paints nothing.
+The island's own files (the land, the island, the first files of its six corners) are about 515 KB on disk, about 180 KB as they travel (compressed). While a corner is open the land paints nothing.
 
 A corner's file comes only when it is needed: the hub loads one (the last prize she opened), the land each corner's light file, after it is drawn, a corner its scene, a trip the corners she can go to. So a corner must not count on another one's file, and whatever else it needs from its game it loads by itself in `mount`.
 

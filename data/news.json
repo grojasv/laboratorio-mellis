@@ -1,5 +1,21 @@
 [
   {
+    "id": 73,
+    "version": "1.66.0",
+    "date": "2026-12-23",
+    "emoji": "🔦",
+    "title": {
+      "ca": "La casa dels detectius!",
+      "es": "¡La casa de los detectives!",
+      "en": "The detectives' house!"
+    },
+    "text": {
+      "ca": "Jugau a amagar a l'illa, a les fosques i amb llanterna!",
+      "es": "¡Jugad al escondite en la isla, a oscuras y con linterna!",
+      "en": "Play hide and seek on the island, in the dark with a torch!"
+    }
+  },
+  {
     "id": 72,
     "version": "1.65.0",
     "date": "2026-12-23",

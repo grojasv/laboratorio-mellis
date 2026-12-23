@@ -44,13 +44,13 @@
     // all she has won so far, to know what a case has just added
     const won = () => [...PRIZES.filter(has), ...SUITS.map(([, at], i) => ({ id: 'suit' + i, solved: at, draw: () => art.owl(i) })).filter(s => s.solved && has(s)), ...(kit.solved >= 3 ? [{ id: 'compass', draw: () => '<b>🧭</b>' }] : [])];
     const tally = place => `<b class="tally${done(place) ? ' full' : ''}">${done(place) ? '⭐ ' : ''}${count(place)}/${C.byPlace[place].length}</b>`;
-    const total = () => `📁 ${Object.keys(kit.book).length}/${EVERY}`;
+    const total = () => `${Object.keys(kit.book).length}/${EVERY}`;
 
     function casebook() {
       const old = kit.album.filter(e => e && !C.find(e.id)), all = C.locations.find(p => p.id === tab);
       const line = L('Toca una carpeta tancada per investigar-la.', 'Toca una carpeta cerrada para investigarla.', 'Tap a closed folder to investigate it.');
       $('view').innerHTML = `<div class="tabs">${C.locations.map(p => `<button class="tab" data-id="${p.id}" aria-pressed="${p.id === tab}" aria-label="${t(p.name)}"><img src="${kit.image(p.id)}" alt="">${tally(p.id)}</button>`).join('')}</div>
-        <h2>${t(all.name)} <small>${total()}</small></h2>
+        <h2>${t(all.name)} <small>📁 ${total()}</small></h2>
         <div class="files">${C.byPlace[tab].map(s => { const e = kit.book[s.id]; return `<button class="file${e ? e.g ? ' solved gold' : ' solved' : ''}" data-id="${s.id}">${e ? '<div class="still"></div>' : `<i>${s.item}</i><b>?</b>`}<span>${e ? t(s.title) : ''}</span></button>`; }).join('')}</div>
         <div class="row">${btn('return', '← ' + labels.back(), 'soft')}${old.length ? `<div class="stickers" tabindex="0">${old.map(e => { const icons = [e.s?.animal, e.item].filter(s => typeof s === 'string' && /^\p{Extended_Pictographic}️?$/u.test(s)); return `<span class="legacy">${e.g ? '⭐' : ''}${icons.join(' ')}</span>`; }).join('')}</div>` : ''}</div>`;
       document.querySelectorAll('.file:not(.solved)').forEach(b => b.setAttribute('aria-label', t(X.closed)));
@@ -93,7 +93,7 @@
       $('view').innerHTML = `<div class="office-art ${room}">${room === 'study' ? art.office(items.map(p => p.key)) : hall(items)}<div class="owl">${art.owl(kit.outfit)}</div>${pals}</div>
         <div class="toolbar"><div class="row">${['study', 'hall'].map(r => `<button class="room" data-id="${r}" aria-pressed="${r === room}">${r === 'study' ? '🔍' : '🏛️'} ${t(X[r])}</button>`).join('')}</div>
         <div class="row">${toggles}</div>${room === 'study' ? `<div class="row">${suits}</div>` : ''}
-        <div class="row">${btn('return', '← ' + labels.back())}<strong>${total()} 🥇 ${kit.gold}</strong>${room === 'hall' && has(PRIZES.find(p => p.id === 'sky')) ? btn('party', '🎉 ' + t(X.party)) : ''}</div></div>`;
+        <div class="row">${btn('return', '← ' + labels.back())}<strong>📁 ${total()} 🥇 ${kit.gold}</strong>${room === 'hall' && has(PRIZES.find(p => p.id === 'sky')) ? btn('party', '🎉 ' + t(X.party)) : ''}</div></div>`;
       each('room', id => { room = id; render(office); });
       each('decor', id => {
         const { key } = PRIZES.find(p => p.id === id), { hidden } = kit;

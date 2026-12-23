@@ -93,6 +93,8 @@
       friend.story++;
       friend.traces = 0;
       kit.saveFriend();
+      const guest = { giant: 'bru', star: 'guspira', water: 'gota' }[story.id];   // the same friend, as a prize of the island
+      if (!M.world.levels('detective')[guest]) M.world.choose('detective', guest);   // the next parcel brings them home
       meet(i, () => { render(mystery); M.sounds.win(); M.confetti(); });
     }
     return { mystery, portrait };

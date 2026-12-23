@@ -64,7 +64,7 @@
 .verdict { flex: 1; display: grid; align-content: space-evenly; justify-items: center; gap: 8px; position: relative; isolation: isolate; padding: 6px 4px; }
 .verdict h2 { margin: 0; color: #fff5dc; text-shadow: 0 2px 3px #000; font-size: 1.15rem; } .verdict h2 .twin { width: 26px; }
 #view .verdict #portrait { width: min(76vw, 41dvh); padding: 9px 9px 7px; background: #f6efe0; color: var(--pen); border-radius: 7px; rotate: -1.4deg; box-shadow: 0 9px 22px #000a; font-size: 1.05rem; }
-.verdict .still { width: 100%; height: min(70vw, 36dvh); } .verdict:has(.extras > :nth-child(3)) .still { height: 27dvh; }
+.verdict .still { width: 100%; height: min(70vw, 36dvh); } .verdict:has(.extras > :nth-child(3)) .still { height: 27dvh; } @media (max-height: 700px) and (orientation: portrait) { .verdict:has(.extras > :nth-child(2)) .still { height: 29dvh; } .verdict:has(.extras > :nth-child(3)) .still { height: 23dvh; } }
 .still { position: relative; overflow: hidden; border-radius: 4px; pointer-events: none; } .still .stage { width: 100%; height: 100%; } .still .prop { will-change: auto; }
 .seal { position: absolute; right: -14px; bottom: calc(1.9rem + 14px); padding: 3px 11px; border: 4px double #2f62a8; border-radius: 9px; background: #f6efe0eb; color: #2f62a8; font: 700 min(1.5rem, 6.6vw)/1.2 inherit; font-family: inherit; letter-spacing: .05em; rotate: -9deg; white-space: nowrap; }
 .rank { display: flex; align-items: center; gap: 8px; } .rank .stars { font-size: 2.3rem; }
@@ -77,6 +77,10 @@
 .extras { display: grid; gap: 7px; width: min(100%, 400px); } .extras button { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 12px 5px 7px; text-align: left; line-height: 1.12; background: #fff1d2; color: var(--pen); box-shadow: 0 3px #be793a; }
 .extras i { font-style: normal; font-size: 2.3rem; height: 46px; display: grid; place-items: center; } .extras i svg { height: 46px; width: 54px; } .extras small { display: block; color: #a0521b; font-size: .82rem; }
 .extras .won { background: linear-gradient(100deg, #fff6d0, #ffdf7e); } #view .extras #odd { background: #dfe9ff; box-shadow: 0 3px #8ea6d8; }
+.extras #odd.ready i .steps { width: 46px; } #view .extras #odd.ready { background: var(--brass); box-shadow: 0 3px #be793a; }
+.handing { display: flex; align-items: end; justify-content: center; gap: 8px; width: min(100%, 420px); } .handing > .action { flex: none; min-width: 48px; min-height: 48px; padding: 4px; font-size: 1.35rem; }
+#gift { flex: 1; min-width: 0; } #gift .w-gift { width: 100%; min-height: 66px; padding: 6px 10px 6px 44px; box-sizing: border-box; font-size: min(1.25rem, 5.4vw); line-height: 1.1; } #gift .w-gift i { display: none; }
+.bearer { position: relative; z-index: 2; flex: none; width: 66px; margin-right: -46px; pointer-events: none; } .bearer svg { display: block; width: 100%; height: auto; } .bearer i { position: absolute; left: 50%; bottom: 8px; translate: -50%; font-size: 36px; line-height: 1; font-style: normal; }
 .steps { display: inline-block; width: 1.7em; vertical-align: middle; } .rooms .steps { width: 28px; margin-top: 2px; } .rooms .ready .steps { filter: brightness(.55); }
 .extras:empty { display: none; } #view.finish .row .action { font-size: 1.15rem; min-height: 50px; }
 
@@ -85,6 +89,7 @@
   .cork .crossed path { stroke-dasharray: 1; animation: marker .3s ease-out backwards; } .crossed path:last-child { animation-delay: .18s !important; } @keyframes marker { from { stroke-dashoffset: 1; opacity: 0; } }
   .seal { animation: seal .45s .5s cubic-bezier(.3, 1.4, .6, 1) backwards; } @keyframes seal { from { scale: 3; opacity: 0; } }
   .verdict.gold::before { animation: rays 60s linear infinite; } @keyframes rays { to { rotate: 360deg; } }
+  .bearer { animation: bring 1s .4s ease-out backwards, offer 1.8s 1.6s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes bring { from { translate: -40vw 0; } 25%, 75% { rotate: -5deg; } 50% { rotate: 5deg; } } @keyframes offer { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-7px) rotate(3deg); } }
   .extras .won { animation: gift .5s .9s ease-out backwards; } @keyframes gift { from { translate: 0 24px; opacity: 0; } 60% { translate: 0 -5px; } }
 }
 @media (max-height: 700px) { .cork .lineup { row-gap: 10px; } .cork #caption { font-size: .95rem; padding-block: 3px; } .notebook { padding-top: 26px; gap: 5px; } .cork { gap: 6px; padding: 9px 6px; border-width: 7px; } .cork h2 { font-size: .97rem; padding: 4px 10px; } .rank .stars { font-size: 2rem; } .verdict { gap: 5px; } }
@@ -97,5 +102,5 @@
   .cork { padding: 5px 8px; gap: 4px; border-width: 5px; } .cork > #search { position: absolute; right: 8px; top: 8px; } .cork h2 { padding: 2px 10px; font-size: .95rem; } .cork #caption { padding: 1px 10px; font-size: .92rem; min-height: 1.5em; }
   #view .cork .note, .cork .covered { width: 40px; height: 40px; min-height: 0; } .cork .note svg { max-height: 32px; } #view .cork .person { padding: 5px 4px 3px; } .cork .lineup { gap: 9px; } #view .cork .lineup { max-width: none; } .cork .person > svg:first-child { max-height: 21dvh !important; } #view .cork .action { min-height: 40px; }
   .cork.close { grid-template: 1fr 1fr auto / auto minmax(0, 1fr); align-items: center; } .close #portrait { grid-row: 1 / 4; width: 47dvh; margin: 0 10px; } .close #portrait > svg:first-child { max-height: 45dvh; } .close > :not(#portrait, .thread) { grid-column: 2; }
-  .verdict { grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; align-content: center; } #view .verdict #portrait { grid-row: 1 / 6; width: 44vw; } .verdict .still { height: calc(100dvh - 130px); } .verdict > :not(#portrait) { grid-column: 2; } .verdict.gold::before { left: 24%; } .extras i { height: 38px; } .extras i svg { height: 38px; }
+  .verdict { grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; align-content: center; } #view .verdict #portrait { grid-row: 1 / 6; width: 44vw; } .verdict .still { height: calc(100dvh - 130px); } .verdict > :not(#portrait) { grid-column: 2; } .verdict.gold::before { left: 24%; } .extras i { height: 34px; font-size: 1.8rem; } .extras i svg { height: 34px; } .verdict { row-gap: 5px; } .verdict .rank .stars { font-size: 1.6rem; } .verdict .badge { font-size: 1.7rem; } .extras { gap: 5px; } .extras button { padding-block: 2px; } #gift .w-gift { min-height: 54px; } .bearer { width: 54px; margin-right: -40px; } .bearer i { font-size: 29px; }
 }

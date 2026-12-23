@@ -1,6 +1,8 @@
 /* The lobby's doors, the wall of the secret friend and the case one twin makes for the other. */
 .launch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.launch strong { font-size: 1.15rem; white-space: nowrap; }
+.launch .w-for { font-size: .92rem; padding: 3px 10px 3px 4px; gap: 7px; max-width: 46vw; } .launch .w-seat { width: 46px; height: 46px; } .launch .w-pic { width: 38px; }
+@media (max-height: 700px) { .launch .w-for { font-size: min(.86rem, 3.9vw); line-height: 1.08; padding: 1px 8px 1px 3px; border-width: 3px; } .launch .w-seat { width: 40px; height: 40px; } .launch .w-pic { width: 34px; } #view #random { font-size: min(1.1rem, 5vw); } }
+@media (max-height: 520px) and (orientation: landscape) { .launch .w-for { font-size: .82rem; padding-block: 0; box-shadow: 0 3px 0 var(--ink); } .launch .w-seat { width: 32px; height: 32px; } .launch .w-pic { width: 28px; } }
 .rooms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 #view .rooms button { position: relative; padding: 5px 2px 7px; display: grid; justify-items: center; align-content: start; font-size: min(.86rem, 3.7vw); line-height: 1.08; }
 .rooms i { font-style: normal; font-size: 1.45rem; line-height: 1.25; }

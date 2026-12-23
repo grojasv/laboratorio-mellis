@@ -104,6 +104,19 @@ window.MELLIS_GAMES = [
     id: 'detective',
     shelf: 'language',
     plot: 7,
+    corner: 23,
+    // each animal she had caught before the house was on the island lives there, golden if one of its cases was; and the secret friends she had met
+    before(read) {
+      const who = ['fox', 'cat', 'rabbit', 'bear', 'panda', 'tiger', 'mouse', 'dog', 'koala', 'frog', 'pig', 'monkey', 'wolf', 'deer', 'raccoon', 'cow', 'seal', 'otter', 'lion', 'hedgehog'];
+      const faces = [...'🦊🐱🐰🐻🐼🐯🐭🐶🐨🐸🐷🐵🐺🦌🦝🐮🦭🦦🦁🦔'], got = {}, list = (x) => (x && typeof x === 'object' ? Object.values(x) : []).filter((c) => c && typeof c === 'object');
+      const met = read('mellis.detective.friend', null) || {}, stars = Array.isArray(met.stars) ? met.stars : [];
+      [...list(read('mellis.detective.cases', null)), ...list(read('mellis.detective.caught', null))].forEach((c) => {
+        const id = who[c.s ? faces.indexOf(c.s.animal) : c.who];
+        if (id) got[id] = c.g ? 3 : got[id] || 1;
+      });
+      ['bru', 'guspira', 'gota'].slice(0, Math.max(0, Number(met.story) || 0)).forEach((id, i) => { got[id] = [1, 2, 3].includes(stars[i]) ? stars[i] : 1; });
+      return got;
+    },
     path: 'games/detective/index.html',
     icon: '🕵️',
     color: '#ff9f1c',

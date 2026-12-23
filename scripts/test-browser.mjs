@@ -321,20 +321,20 @@ test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the
   await page.reload();
   await page.locator('#room-share a').click(); // the trophy room sends the grown-ups to the families page
   await page.waitForURL(/families\/index\.html#trophy-share$/);
-  await page.locator('#trophy-pick').selectOption('detective');
+  await page.locator('#trophy-pick').selectOption('potions');
   await page.locator('#trophy-name').fill('Júlia');
   const before = await page.evaluate(() => Object.keys(localStorage).sort().join());
   await page.locator('#trophy-btn').click();
   await page.locator('.kit-sh-img').waitFor();
   assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
-  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-detective.png');
+  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-potions.png');
   const buf = readFileSync(await dl.path());
   assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nCasos resolts: 2\/36\n\S+ Agència de detectives/);
+  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nEl jardí màgic: 2\/38\n\S+ Laboratori de pocions/);
   assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
 });
@@ -2510,6 +2510,41 @@ test('cheetah: tap Chita to run, tap a piece to replay it, drag it off to return
   await page.mouse.up();
   assert.equal(await page.locator('.ct-placed, .w-chip, .ct-home, .ct-return, .ct-ready').count(), 0);
   assert.ok(await page.evaluate(() => Mellis.world.get('cheetah','track',[]).every(x => !x)));
+});
+test('detective: hide and seek in the house: she finds them with the torch, then hides one herself for her sister', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}${FIX}&corner=detective&levels=211#detective`);
+  await page.locator('.dh-go[data-go=seek]').waitFor();
+  const stage = await page.locator('#stage').boundingBox(), mid = [stage.x + stage.width / 2, stage.y + stage.height / 2], saved = await page.evaluate(() => JSON.stringify(Mellis.world.levels('detective')));
+  const drag = async (from, to) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2); await page.mouse.move(...to); await page.waitForTimeout(250); await page.mouse.up(); };
+  const hidden = () => page.evaluate(() => [...document.querySelectorAll('.dh-h.in:not(.none)')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.55]; }));
+  const left = () => page.locator('.dh-hud b').innerText();
+  await page.locator('.dh-go[data-go=seek]').tap();
+  await page.locator('.dh.dark.near').waitFor();                       // touched nowhere: the torch goes in by itself
+  assert.match(await left(), /3$/);
+  assert.equal(await page.locator('.dh .w-prize').count(), 0, 'in the dark a tap never opens a card');
+  assert.deepEqual([await page.locator('#play').isVisible(), await page.locator('#back').isVisible(), await page.locator('.dh-on').isVisible()], [false, true, true], 'the bar goes dark with the house; the ways out stay');
+  for (let i = 0; i < 60 && await page.locator('.dh.dark').count(); i++) {
+    const all = await hidden(), near = all.find(([x, y]) => x > stage.x + 12 && x < stage.x + stage.width - 12 && y > stage.y + 60 && y < stage.y + stage.height - 70);
+    if (near) { await page.touchscreen.tap(...near); await page.waitForTimeout(300); } else if (all.length) await drag(mid, [Math.max(stage.x + 6, Math.min(stage.x + stage.width - 6, all[0][0])), Math.max(stage.y + 6, Math.min(stage.y + stage.height - 6, all[0][1]))]);
+    else await page.waitForTimeout(200);
+  }
+  await page.locator('.dh:not(.play)').waitFor();                      // all found: down the slide and home
+  await page.locator('#play').waitFor();
+  assert.equal(await page.locator('.dh .w-prize:not(.w-lv0)').count(), 3);
+  // she hides the fox downstairs, and the curtain closes until her sister takes the torch
+  await page.locator('.dh-go[data-go=hide]').tap();
+  const centre = async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height * 0.6]; };
+  await page.waitForTimeout(300);
+  await drag(await centre('.dh-h:has([data-prize=fox])'), await centre('.dh-room[data-room="6"]'));
+  const [fox] = await hidden(), room = await page.locator('.dh-room[data-room="6"]').boundingBox();
+  assert.ok(fox[0] > room.x && fox[0] < room.x + room.width && fox[1] > room.y && fox[1] < room.y + room.height, 'the fox is hidden where she let go of it');
+  await page.touchscreen.tap(...await centre('.dh-go[data-go=sister]'));
+  await page.locator('.dh-hand button').tap();
+  await page.locator('.dh.dark').waitFor();
+  assert.match(await left(), /3$/);
+  await page.locator('.dh-on').tap();                                  // 💡 whenever she likes: everybody jumps out
+  await page.locator('.dh:not(.play)').waitFor();
+  assert.equal(await page.evaluate(() => JSON.stringify(Mellis.world.levels('detective'))), saved, 'nothing to win or lose here');
 });
 // Every prize on the screen is big enough (docs/WORLD.md: 56 px), inside it and over the bar with ▶️; a yard may have more meadows aside.
 async function bigPrizes(page, id) {
