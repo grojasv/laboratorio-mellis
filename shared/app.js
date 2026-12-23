@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.61.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.61.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -423,7 +423,7 @@
   if (Speech) {
     Speech.start({ id: ID, prefix: STORE, preload: false, more: false });
     // The clips of the language in use come down in the background (only that one: the other languages wait until they are used):
-    // the lab's own lines, and a page's cards (speech/cards.json) only once that page is opened. Kit.speech.preload brings all that
+    // the hub's and the shared lines, and what a game or a lesson says (speech/cards.json) only once it is opened. Kit.speech.preload brings all that
     // the manifest lists under a name, so what is wanted here is listed under a name of its own.
     const wanted = async (lang) => {
       const [m, cards] = await Promise.all([Speech.load(), fetch(Kit.url('speech/cards.json')).then((r) => r.json())]);

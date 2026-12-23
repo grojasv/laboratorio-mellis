@@ -31,7 +31,7 @@ export function catalogue(root) {
 const scripts = (root, dir, keep = () => true) =>
   readdirSync(join(root, dir)).filter((f) => f.endsWith('.js') && keep(f)).sort().map((f) => `${dir}/${f}`);
 
-// What is recorded, most heard first (the lab's own lines stay under about 10 MB a language).
+// What is recorded, most heard first (a phone brings a game's lines only when it is opened: speech/cards.mjs).
 export const FILES = (root) => {
   const { games, lessons } = catalogue(root);
   return [

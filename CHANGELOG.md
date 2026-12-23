@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.61.1] — 2026-12-23
+### Fixed
+- The twins' voice: a phone brings what a game says only when that game is opened, as it already did with the lessons' cards. What comes down by itself goes from 11.4 MB to 2 MB a language, and a new game adds nothing to it.
+- Service worker cache `laboratorio-mellis-1.61.1`.
+
 ## [1.61.0] — 2026-12-23
 ### Added
 - **El mercat de la Guardiola** (was La botiga de la Guardiola): the shop is now a market stall with eight levels. New: two things in the basket, which basket can I afford, change detective and make a euro. 36 products, each at a believable price, and the customers use what they buy at once. Coins and notes have the euro's colours and relative sizes; Guardiola eats the coins and calls the next customer. A round ends with a parade through the village, where every customer shows what they bought by turns and on a tap, and a long ticket to pull with a finger. Missed sums come back in later rounds (`mellis.shop.weak`). The basket grows from 25 to 36; saved progress is kept.
