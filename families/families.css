@@ -54,6 +54,8 @@
 /* The voice picker (kit/speech.js draws it; the lab's buttons) */
 .voice-panel { --kit-ink: var(--text); }
 .voice-panel .kit-sp-hint { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+.voice-credit { margin: 12px 0 0; font: .85rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.voice-credit a { color: inherit; }
 .voice-panel .btn { cursor: pointer; font-family: inherit; }
 .voice-panel .kit-sp-pick { border: 3px solid var(--ink); border-radius: 14px; background: var(--surface); color: var(--text); }
 

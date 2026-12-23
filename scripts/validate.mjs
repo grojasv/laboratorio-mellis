@@ -147,6 +147,8 @@ for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
   for (const f of js) if (!recorded.has(`${dir}/${f}`)) err(`speech/phrases.mjs: ${dir}/${f} (${g.id}) is not recorded and not in NOT_RECORDED`);
 }
 for (const id of Object.keys(speech.NOT_RECORDED)) if (!gameIds.has(id)) err(`speech/phrases.mjs: NOT_RECORDED ${id} is not in games.js`);
+// speech/cards.json names the clips a phone brings only with their page.
+if (readFileSync(join(root, 'speech/cards.json'), 'utf8') !== (await import(join(root, 'speech/cards.mjs'))).cardsFile(root)) err('speech/cards.json is out of date: npm run speech');
 // The form a line is recorded and looked up in (Mellis.spoken) keeps a sentence break where it drops a "!" or "…", and no
 // page drops them by hand before speaking (that ran two sentences into one: "Oh, oh No quedan corazones").
 const spoken = new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();

@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.56.0] — 2026-12-23
+### Added
+- **The twins speak Catalan with their own voice**: every fixed Catalan line (hub, What's new, games, lessons) is recorded with F5-CaTTS on the family's Mac (`npm run speech:ca`, optional: nothing else needs it) and played through kit 1.7's external voices. A line with no clip is still read by the phone. A speech recogniser checks each take; `--odd` finds the clips that stand out in pitch, loudness or speed. The credit is on the families page and in `speech/catalan/LICENSE.md` (CC BY-SA 4.0).
+- **The cards are recorded too**, in Catalan and Spanish: the facts, questions and answers of the four lessons, La baralla de la Pica and La impremta boja. Those pages list the lines they build in `window.MELLIS_LINES()`.
+- La cursa de la Chita asks for heard words in Catalan on phones with no Catalan voice, now that the words are recorded.
+
+### Changed
+- Kit 1.7.0.
+- **Downloads**: a phone still brings by itself only the lab's own lines in the language in use (about 8.4 MB, once); a page's cards (0.4 to 2.8 MB) come down when it is opened (`speech/cards.json`).
+- The Spanish clips lose their empty padding, a third of their weight, with the same sound.
+
+### Fixed
+- "5.000" is one number for the voice: its dot no longer ends the sentence.
+- The voice tests really wait for the clips to be in the cache. Service worker cache `laboratorio-mellis-1.56.0`.
+
 ## [1.55.3] — 2026-12-23
 ### Fixed
 - **Phones held sideways (640 × 360)**: the older games no longer hide what she needs. Rellotgeria Tic-Tac shows the clock beside the customer (the face had no size at all), El calendari d'en Full the whole month beside the question, La cursa de la Chita its bar under the title and the question beside the track, La botiga de la Guardiola the purse and ✅, and Laboratori de monstres the whole monster beside its order. Their levels stand two by two, the memory's decks in rows of four, the Aprenem menus and explore steps fit one screen, and the win and "Oh, oh! No queden cors!" boxes show their buttons. The shared rules are in `shared/game.css`.

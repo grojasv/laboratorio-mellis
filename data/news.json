@@ -1,5 +1,21 @@
 [
   {
+    "id": 60,
+    "version": "1.56.0",
+    "date": "2026-12-23",
+    "emoji": "🗣️",
+    "title": {
+      "ca": "Ara parlam català amb veu nova!",
+      "es": "¡Hablamos catalán con voz nueva!",
+      "en": "We have a new Catalan voice!"
+    },
+    "text": {
+      "ca": "Posa el joc en català i escolta'ns!",
+      "es": "¡Pon el juego en catalán y escúchanos!",
+      "en": "Switch to Catalan and listen!"
+    }
+  },
+  {
     "id": 59,
     "version": "1.55.0",
     "date": "2026-12-22",

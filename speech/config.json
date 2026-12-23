@@ -1,7 +1,9 @@
 {
   "langs": ["es"],
+  "cards": ["ca", "es"],
   "provider": "piper",
   "voices": {
-    "es": { "voice": "es_ES-sharvard-medium", "speaker": 1, "speed": 1 }
+    "es": { "voice": "es_ES-sharvard-medium", "speaker": 1, "speed": 1 },
+    "ca": { "provider": "external", "voice": "f5-cattts-small caf_07803", "settings": { "speed": 0.9, "cfg": 1.2, "steps": 32, "rms": 0.1, "peak": 0.89 } }
   }
 }

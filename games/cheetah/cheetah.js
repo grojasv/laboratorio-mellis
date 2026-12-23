@@ -118,15 +118,15 @@
     const set = w[M.lang];
     return { kind: heard ? 'heard' : 'pic', e: w.e, answer: set[0], opts: set.slice(), full: `${w.e} ${set[0]}`, fullSay: () => set[0].toLowerCase(), say: () => set[0].toLowerCase() };
   }
-  // Heard words only when the language has its own voice (not Catalan read by the Spanish one).
-  const canHear = () => !M.isMuted() && M.canSpeak(M.lang) && M.ownVoice(M.lang);
+  // Heard words only when the word is recorded or the language has its own voice (not Catalan read by the Spanish one).
+  const canHear = (word) => !M.isMuted() && (M.recorded(word, M.lang) || (M.canSpeak(M.lang) && M.ownVoice(M.lang)));
   function makeRace(mode) {
     const words = shuffle(WORDS.filter((w) => w[M.lang]));
-    const hear = canHear();
     let wi = 0;
     return Array.from({ length: GATES }, (_, i) => {
       const letters = mode === 'abc' || (mode === 'mix' && i % 2 === 1);
-      const q = letters ? abcQ(words[wi++], hear && (mode === 'abc' ? i % 2 === 1 : wi % 2 === 0)) : numQ(i);
+      const w = letters && words[wi++];
+      const q = letters ? abcQ(w, canHear(w[M.lang][0].toLowerCase()) && (mode === 'abc' ? i % 2 === 1 : wi % 2 === 0)) : numQ(i);
       q.key = 'q' + i;
       return q;
     });
@@ -394,7 +394,7 @@
     const q = R.qs[R.qi];
     q.opts = shuffle(q.opts.slice());
     // Decided per gate: the Catalan voice may turn out to be the Spanish fallback mid-race, or the sound gets muted.
-    if (q.kind === 'heard' && !canHear()) q.kind = 'pic';
+    if (q.kind === 'heard' && !canHear(q.say())) q.kind = 'pic';
     R.gate = { q, opts: q.opts, d: again ? 50 : FAR, committed: false, waiting: false, result: null, picked: null };
     renderQuestion(q);
     renderLanes();

@@ -1,14 +1,15 @@
-// Every Spanish text the twins say with a recording (kit/tools/speech.mjs records them: npm run speech). A text that is not
-// here is read by the phone's voice, as before: Catalan and English, texts built at run time (names, numbers, a time) and
-// the lesson cards' contents. Ràdio Mellis is never recorded (it is the girls' own show).
-// The lab keeps its texts in its scripts as { ca, es, en } and L(ca, es, en), so this reads every fixed Spanish text of the
-// hub, the trophy room and every game and lesson of the catalogue (games.js; a new one is recorded with no change here) (one with {n} or ${…} in it is built at run time: left out) in the form the lab says it: Mellis.spoken(), the
-// function between the "spoken:" markers in shared/app.js. A sentence the lab never says costs a small clip and nothing else.
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Every Spanish and Catalan text the twins say with a recording: kit/tools/speech.mjs records the Spanish (npm run speech), and
+// speech/catalan/record.mjs the Catalan, on the family's Mac only (npm run speech:ca). A text that is not here is read by the phone's
+// voice: English, and what changes at run time (a name, a number, a time). Ràdio Mellis is never recorded (it is the girls' own show).
+// The lab keeps its texts in its scripts as { ca, es, en } and L(ca, es, en), so this reads every fixed text of the hub, the trophy
+// room and every game and lesson of the catalogue (games.js; a new one is recorded with no change here), in the form the lab says it:
+// Mellis.spoken(), the function between the "spoken:" markers in shared/app.js. One with {n} or ${…} in it is built at run time: left
+// out here, and the pages that build theirs from cards list them (CARD_PAGES, below). A sentence the lab never says costs a small clip.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import vm from 'node:vm';
 
-// The games whose Spanish is never recorded, and why. Every other game and lesson in games.js is recorded by itself: a new
+// The games that are never recorded, and why. Every other game and lesson in games.js is recorded by itself: a new
 // one needs no line here (scripts/validate.mjs fails if a name here is not in the catalogue any more).
 export const NOT_RECORDED = {
   radio: "Ràdio Mellis is the girls' own show: never clips",
@@ -30,36 +31,80 @@ export function catalogue(root) {
 const scripts = (root, dir, keep = () => true) =>
   readdirSync(join(root, dir)).filter((f) => f.endsWith('.js') && keep(f)).sort().map((f) => `${dir}/${f}`);
 
-// What is recorded, most heard first (the clips stay under about 10 MB).
+// What is recorded, most heard first (the lab's own lines stay under about 10 MB a language).
 export const FILES = (root) => {
   const { games, lessons } = catalogue(root);
   return [
     'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
     'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
     'trophies/index.html',
-    // the games' instructions, praise and characters (large card-fact data files in *-data.js use the phone's voice, like learn/)
+    // the games' instructions, praise and characters (the cards, in *-data.js, are below)
     ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),
-    // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, use the phone's voice)
+    // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, are below)
     ...lessons.filter((u) => !NOT_RECORDED[u.id]).flatMap((u) => scripts(root, u.dir, (f) => !f.endsWith('-data.js'))),
   ];
 };
 
 const STR = String.raw`(?:'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\])*\x60)`;
 const literal = (s) => (s[0] === '`' ? (s.includes('${') ? null : s.slice(1, -1)) : vm.runInNewContext(s));
-// The Spanish of every { …, es: '…', … } and L('ca', 'es', 'en') in a file.
-function spanish(src) {
+// The text in one language of every { ca: '…', es: '…', en: '…' } and L('ca', 'es', 'en') in a file.
+const ARG = { ca: 0, es: 1, en: 2 };
+function fixed(src, lang) {
   const out = [];
-  for (const m of src.matchAll(new RegExp(String.raw`\bes:\s*(${STR})`, 'g'))) out.push(literal(m[1]));
-  for (const m of src.matchAll(new RegExp(String.raw`\bL\(\s*${STR}\s*,\s*(${STR})`, 'g'))) out.push(literal(m[1]));
+  for (const m of src.matchAll(new RegExp(String.raw`\b${lang}:\s*(${STR})`, 'g'))) out.push(literal(m[1]));
+  for (const m of src.matchAll(new RegExp(String.raw`\bL\(\s*${`${STR}\\s*,\\s*`.repeat(ARG[lang])}(${STR})`, 'g'))) out.push(literal(m[1]));
   return out.filter((s) => s && !/\{\w*\}|<\w/.test(s) && !/^[A-Z]{2}$|^[a-z]{2}-[A-Z]{2}$/.test(s)); // not a language code
 }
 
-export default function phrases({ root }) {
+// The cards: what the lessons, La baralla de la Pica and La impremta boja say from their *-data.js files. Most of it is built at run
+// time from a card's words («La vaca» + «és herbívora: menja plantes»), so the page itself lists its finished lines: window.MELLIS_LINES(),
+// next to the code that says them, run here with no browser behind it. Only for the languages in "cards" of speech/config.json.
+export const CARD_PAGES = (root) => {
+  const { games, lessons } = catalogue(root);
+  return [...lessons, ...games].map((x) => x.dir)
+    .filter((dir) => existsSync(join(root, dir, 'index.html')) && scripts(root, dir).some((f) => readFileSync(join(root, f), 'utf8').includes('window.MELLIS_LINES =')));
+};
+export function cardLines(root, dir, lang) {
+  const nothing = new Proxy(function () {}, { // whatever the page asks a browser for: it takes everything and gives nothing
+    get: (_, k) => (k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () {} : nothing), set: () => true, apply: () => nothing, construct: () => nothing,
+  });
+  const M = new Proxy({ lang, t: (x) => x[lang], pick: (a) => a[0], shuffle: (a) => a, store: { get: (_, d) => d, set() {} }, spoken: (s) => s }, { get: (o, k) => (k in o ? o[k] : nothing) });
+  const window = { Mellis: M };
+  const quiet = Object.fromEntries(['addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'requestAnimationFrame', 'scrollTo'].map((k) => [k, () => 0]));
+  Object.assign(window, quiet, { matchMedia: () => nothing });
+  const box = vm.createContext({ ...quiet, matchMedia: () => nothing, window, document: nothing, navigator: nothing, location: { search: '', hash: '' } });
+  for (const [, src] of readFileSync(join(root, dir, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)) {
+    const file = join(root, dir, src);
+    if (/^(kit|shared)\W/.test(relative(root, file))) continue;
+    vm.runInContext(readFileSync(file, 'utf8'), box, { filename: file });
+  }
+  return [...window.MELLIS_LINES()].map(String);
+}
+
+// The form a line is said and looked up in: the function between the "spoken:" markers in shared/app.js.
+export function spokenForm(root) {
+  const app = readFileSync(join(root, 'shared/app.js'), 'utf8');
+  return new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();
+}
+
+// Every text of a language as it is written, most heard first (the Catalan recorder wants its ! and …). only(dir): not every page.
+export function texts(root, lang, { cards = false, only = () => true } = {}) {
   const read = (f) => readFileSync(join(root, f), 'utf8');
-  const app = read('shared/app.js');
-  const spoken = new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();
-  const es = FILES(root).flatMap((f) => spanish(read(f)));
+  const out = [
+    ...FILES(root).filter((f) => only(f.split('/').slice(0, -1).join('/'))).flatMap((f) => fixed(read(f), lang)),
+    ...(cards ? CARD_PAGES(root).filter(only).flatMap((dir) => cardLines(root, dir, lang)) : []),
+  ];
   // What's new: the twins read each item's title and text as one line (index.html, openNews)
-  for (const n of JSON.parse(read('data/news.json'))) es.push(`${n.title.es} ${(n.say || n.text).es}`); // say: the spoken form, when there is one
-  return { es: es.map(spoken).filter((s) => /\p{L}/u.test(s)) };
+  if (only('data')) for (const n of JSON.parse(read('data/news.json'))) out.push(`${n.title[lang]} ${(n.say || n.text)[lang]}`); // say: the spoken form, when there is one
+  return out;
+}
+
+// The right spelling of every Catalan word of the Cheetah race ({ e, ca: ['ZEBRA', trap, trap], … }), as it says it.
+export const heardWords = (root) => [...readFileSync(join(root, 'games/cheetah/cheetah.js'), 'utf8').matchAll(/\bca: \['([^']+)'/g)].map((m) => m[1].toLowerCase());
+
+export default function phrases({ root }) {
+  const spoken = spokenForm(root), { cards = [] } = JSON.parse(readFileSync(join(root, 'speech/config.json'), 'utf8'));
+  const of = (lang) => texts(root, lang, { cards: cards.includes(lang) }).map(spoken).filter((s) => /\p{L}/u.test(s));
+  // The words the Cheetah asks her to listen to: many phones have no Catalan voice, so there they are only heard when recorded.
+  return { es: of('es'), ca: [...of('ca'), ...heardWords(root)] };
 }

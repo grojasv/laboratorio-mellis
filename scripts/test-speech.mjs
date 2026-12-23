@@ -1,17 +1,22 @@
 // The twins' voice (kit/speech.js through Mellis.speak in shared/app.js): node scripts/test-speech.mjs
 // 1. The recordings are complete (kit/tools/speech.mjs --check) and the lines the lab says most are among them, in the form
-//    the lab says them (Mellis.spoken).
-// 2. Real Chrome, with the real speech/manifest.json: a recorded Spanish line plays its clips and the phone stays quiet; Catalan,
-//    English and a text built at run time are read by the phone's voice as before (rate 0.85, pitch 1.1, a Spanish voice for
-//    Catalan when the Catalan one fails); What's new reads its items from clips; mute stops a clip mid-line and keeps both
-//    quiet; Ràdio Mellis never plays clips; the voice picker on the families page chooses the phone's voice.
+//    the lab says them (Mellis.spoken). The Catalan ones may be half recorded; what its voice is given to say (numbers in words,
+//    its ! and …) and how a take is judged are tested without Python, the voice or the recogniser (speech/catalan/).
+// 2. Real Chrome, with the real speech/manifest.json: a recorded Spanish or Catalan line plays its clips and the phone stays quiet; a
+//    Catalan line with a sentence missing, English and a text built at run time are read whole by the phone's voice as before (rate
+//    0.85, pitch 1.1, a Spanish voice for Catalan when the Catalan one fails); only the clips of the language in use come down;
+//    What's new reads its items from clips; mute stops a clip mid-line and keeps both quiet; Ràdio Mellis never plays clips; the voice picker on the families page chooses the phone's voice.
 //    The phone's voices are faked (a headless Chrome has none) and every clip is a silent WAV, so the test makes no noise.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, ROOT } from './serve.mjs';
+import { compare, number, numbers, pairs, voiceText } from '../speech/catalan/words.mjs';
+import { judge } from '../speech/catalan/record.mjs';
+import { measure, norms, odd, pitch } from '../speech/catalan/odd.mjs';
+import { CARD_PAGES, cardLines, heardWords, texts } from '../speech/phrases.mjs';
 
 const Speech = createRequire(import.meta.url)(join(ROOT, 'kit/speech.js'));
 let passed = 0, failed = 0;
@@ -32,6 +37,59 @@ await test('the recordings are complete, and they cover the hub, the Mellis rule
   assert.ok(!recorded('Hola, Lola.'), 'a name is left to the phone');
   assert.equal(spoken('¡Muy **BIEN**! 🎉 «Hola»… ¿Sí? NO.'), 'Muy bien. Hola. Sí? no.', 'one spoken form, and a dropped ! or … still ends its sentence');
   assert.deepEqual(Speech.sentences(spoken('¡Oh, oh! ¡No quedan corazones!')), ['Oh, oh.', 'No quedan corazones'], 'two sentences, never one run-on');
+});
+await test('Catalan: the lines she hears most are recorded, and every clip named is there', () => {
+  const has = (text) => Speech.sentences(spoken(text)).every((s) => manifest.clips.ca[Speech.key(s)]);
+  for (const line of ['Hola! Som les Mellis. A què jugam avui?', 'Oh, oh!', 'Oh, oh! No queden cors!', 'Tornem-hi!', "T'estimam!", 'Genial! Quin equip!', 'Lliçó acabada!']) assert.ok(has(line), `recorded: ${line}`);
+  for (const f of Object.values(manifest.clips.ca)) assert.ok(existsSync(join(ROOT, 'speech', f)), f);
+});
+await test('Catalan: numbers in words, with the gender of what they count and the forms of Mallorca', () => {
+  assert.deepEqual([2, 17, 18, 19, 21, 22, 32, 100, 200, 1783].map((n) => number(n)), ['dos', 'desset', 'devuit', 'denou', 'vint-i-un', 'vint-i-dos', 'trenta-dos', 'cent', 'dos-cents', 'mil set-cents vuitanta-tres']);
+  assert.deepEqual([1, 2, 22, 200].map((n) => number(n, 'f')), ['una', 'dues', 'vint-i-dues', 'dues-centes']);
+  assert.equal(numbers('A les 12, les 2 i les 5.'), 'A les dotze, les dues i les cinc.');
+  assert.equal(numbers('Salts de 2 en 2, 2 cartes i 2 cors'), 'Salts de dos en dos, dues cartes i dos cors');
+  assert.equal(numbers('Estrella 1'), 'Estrella u');
+  assert.deepEqual(pairs('Fa més de 5.000 anys! En té 200.', spoken, Speech.sentences).map(([s, w]) => [s, voiceText(w)]), [['Fa més de 5000 anys.', 'Fa més de cinc mil anys!'], ['En té 200.', 'En té dos-cents.']], 'the dot of the thousands ends no sentence');
+  assert.throws(() => numbers('2 xiulets'), /dos or dues/, 'a noun it does not know is asked for, never guessed');
+  for (const t of texts(ROOT, 'ca', { cards: true })) for (const [, w] of pairs(t, spoken, Speech.sentences)) assert.doesNotMatch(voiceText(w), /\d|[^\p{L}\s',.!?…·–—-]/u, t);
+});
+await test('Catalan: the voice gets the sentence as it is written, the app looks it up as it is said', () => {
+  assert.deepEqual(pairs('Oh, oh! No queden cors! 💔', spoken, Speech.sentences), [['Oh, oh.', 'Oh, oh!'], ['No queden cors', 'No queden cors!']]);
+  assert.deepEqual(pairs('Hala… que **BÉ**! Sí?', spoken, Speech.sentences).map((x) => x[1]), ['Hala… que BÉ!', 'Sí?']);
+  assert.equal(voiceText('SEGELLAT!'), 'Segellat!');
+  assert.equal(voiceText('Un rotllo de paper (buit!)'), 'Un rotllo de paper, buit!');
+  assert.equal(voiceText('Aquí us esper', (t) => t), 'Aquí us esper.');
+});
+await test('Catalan: a take is judged by its sound, not its spelling', () => {
+  assert.deepEqual(compare('Hem perdut la lupa…', 'em perdut la lupa'), { miss: 0, lost: [], extra: 0 });
+  assert.deepEqual(compare('El lleó.', 'el lleó'), { miss: 0, lost: [], extra: 0 }, 'el + lleó, never elll…');
+  assert.deepEqual(compare('Tenc desset cartes i devuit punts!', 'tenc de set cartes i de vuit punts').lost, []);
+  const clock = ['A les dotze, les dues, les cinc, les set i les deu.', 'a les dotze les dues les set i les deu'];
+  assert.deepEqual(compare(...clock).lost, ['cinc'], 'one word skipped in a long sentence');
+  assert.deepEqual(judge(clock[0], { heard: clock[1], seconds: 3.6, gap: 0.3 }).why, ['words']);
+  assert.deepEqual(judge('Som les Mellis.', { heard: 'a som les mellis', seconds: 1, gap: 0.01 }).why, ['extra'], 'a stray sound before the first word');
+  assert.deepEqual(judge('Hi ha coses noves!', { heard: 'i ha coses noves', seconds: 1.3, gap: 0.05 }).why, []);
+  assert.deepEqual(judge('Hi ha coses noves!', { heard: 'i ha noves', seconds: 1.3, gap: 0.05 }).why, ['words'], 'a word missing');
+  assert.deepEqual(judge('Hi ha coses noves!', { heard: 'hi ha coses noves', seconds: 4, gap: 0.8 }).why, ['slow', 'gap'], 'far too long, with a hole');
+});
+await test('Catalan: a clip that is higher, louder or quicker than the rest stands out', () => {
+  const tone = (hz, gain, seconds) => Float32Array.from({ length: Math.round(16000 * seconds) }, (_, i) => gain * [1, 0.5, 0.3].reduce((s, a, h) => s + a * Math.sin((2 * Math.PI * hz * (h + 1) * i) / 16000), 0));
+  const say = 'Hola! Som les Mellis.', like = (hz, gain, s) => measure(say, tone(hz, gain, s));
+  assert.ok(Math.abs(pitch(tone(260, 0.2, 1)) - 260) < 6, 'the pitch, not an octave off');
+  const rest = norms([250, 255, 260, 265, 270].map((hz) => like(hz, 0.2, 1.4)));
+  assert.deepEqual(odd(like(262, 0.2, 1.4), rest).why, []);
+  assert.deepEqual(odd(like(340, 0.2, 1.4), rest).why, ['high']);
+  assert.deepEqual(odd(like(260, 0.1, 1.4), rest).why, ['quiet']);
+  assert.deepEqual(odd(like(260, 0.2, 2.4), rest).why, ['slow']);
+  assert.deepEqual(odd(like(330, 0.2, 1.4), norms([150, 175, 200, 230, 270].map((hz) => like(hz, 0.2, 1.4)))).why, ['high'], 'however much they go up and down');
+});
+await test('the cards: every page that builds its lines lists them, whole, in both languages', () => {
+  assert.deepEqual(CARD_PAGES(ROOT).sort(), ['games/cards', 'games/press', 'learn/animals', 'learn/body', 'learn/friends', 'learn/town']);
+  const has = (dir, lang, line) => assert.ok(cardLines(ROOT, dir, lang).includes(line), `${dir}: ${line}`);
+  has('learn/animals', 'ca', 'La vaca és herbívora: menja plantes.');
+  has('learn/town', 'es', 'La maestra enseña a leer y a contar. La maestra trabaja en el colegio.');
+  has('games/press', 'ca', 'El ca té gana.');
+  for (const dir of CARD_PAGES(ROOT)) for (const lang of ['ca', 'es']) for (const l of cardLines(ROOT, dir, lang)) assert.doesNotMatch(l, /undefined|\[object|\[\w+\/|function/, l);
 });
 
 // ---------- 2. the browser ----------
@@ -56,7 +114,8 @@ async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await page.route('**/speech/es/*', (r) => r.fulfill({ body: wav(clipSeconds), contentType: 'audio/wav' }));
+  page.fetched = []; // the clips it asked for: 'ca/…', 'es/…'
+  await page.route(/\/speech\/(es|ca)\//, (r) => { page.fetched.push(r.request().url().split('/speech/')[1]); return r.fulfill({ body: wav(clipSeconds), contentType: 'audio/wav' }); });
   // The phone's voices and what was said and played: window.__said, window.__played (and the players, to see one stop).
   await page.addInitScript(([voices, muted, lang]) => {
     if (!sessionStorage.getItem('test.init')) { // the first load only: a reload keeps what the page saved
@@ -80,7 +139,7 @@ async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 
     HTMLMediaElement.prototype.play = function () { if (this.src.startsWith('blob:')) { window.__played.push(this.src); window.__players.push(this); } return play.call(this); };
   }, [VOICES, muted, lang]);
   await page.goto(server.url + path);
-  if (!path.includes('radio')) await page.waitForFunction(() => window.Kit && Kit.speech && Kit.speech.load().then(() => Kit.speech.has('Te queremos', 'es')));
+  if (!path.includes('radio')) assert.ok(await page.evaluate(() => Kit.speech.load().then(() => Kit.speech.has('Te queremos', 'es'))));
   await page.locator('#controls .mute').waitFor();
   return page;
 }
@@ -89,6 +148,15 @@ async function browserTest(name, fn) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', locale: 'es-ES', hasTouch: true, serviceWorkers: 'block' });
   try { await fn(ctx); passed++; } catch (e) { fail(name, e); }
   await ctx.close();
+}
+// Waits until n clips are in the cache (waitForFunction takes a promise for a yes, so it cannot ask the cache).
+async function inCache(page, n) {
+  let have = 0;
+  for (const end = Date.now() + 60000; Date.now() < end; await page.waitForTimeout(100)) {
+    have = await page.evaluate((id) => caches.open(`${id}-speech`).then((c) => c.keys()).then((k) => k.length), ID);
+    if (have >= n) return;
+  }
+  assert.fail(`${have} clips in the cache, not ${n}`);
 }
 const idle = (page) => page.waitForFunction(() => !Kit.speech.talking, null, { timeout: 5000 });
 
@@ -100,7 +168,7 @@ await browserTest('the hub in Spanish: a tap on the bubble plays the recorded li
   const line = await page.locator('#greeting').textContent();
   assert.equal(await page.evaluate(() => window.__played.length), Speech.sentences(spoken(line)).length, `one clip per sentence: ${line}`);
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone\'s voice stays quiet');
-  await page.waitForFunction((id) => caches.open(`${id}-speech`).then((c) => c.keys()).then((k) => k.length > 100), ID, { timeout: 20000 }); // the rest arrive by themselves
+  await inCache(page, 100); // the rest arrive by themselves
   assert.deepEqual(page.errors, []);
 });
 await browserTest('a line with no clip falls back to the phone\'s voice as before: a name, Catalan (a Spanish voice when the Catalan one fails), English', async (ctx) => {
@@ -120,6 +188,82 @@ await browserTest('a line with no clip falls back to the phone\'s voice as befor
   assert.equal(await page.evaluate(() => window.__said[3].pitch), 1.9, 'a character\'s own pitch is the phone\'s voice');
   assert.equal(await page.evaluate(() => window.__played.length), 0, 'no clip for any of them');
   assert.deepEqual(page.errors, []);
+});
+await browserTest('Catalan: a recorded line plays its clips; one sentence missing and the phone reads it whole; mute stops a clip', async (ctx) => {
+  const page = await open(ctx, '', { lang: 'ca', clipSeconds: 0.3 });
+  await page.locator('.logo').click(); // a tap, so sound may start
+  await page.evaluate(() => Mellis.hush());
+  await page.evaluate(() => { window.__played.length = 0; window.__said.length = 0; Mellis.speak('Oh, oh! No queden cors!', 'ca'); });
+  await page.waitForFunction(() => window.__played.length === 2);
+  await idle(page);
+  assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone\'s voice stays quiet');
+  assert.equal(await page.evaluate(() => Mellis.recorded('Oh, oh! No queden cors!', 'ca') && !Mellis.recorded('Oh, oh! Aquesta frase no hi és.', 'ca')), true);
+  await page.evaluate(() => Mellis.speak('Oh, oh! Aquesta frase no hi és.', 'ca'));
+  await page.waitForFunction(() => window.__said.length === 1);
+  assert.deepEqual(await page.evaluate(() => [window.__said[0].text, window.__played.length]), ['Oh, oh! Aquesta frase no hi és.', 2], 'all of it, in one voice');
+  await idle(page);
+  await page.evaluate(() => Mellis.speak('Hola! Som les Mellis. A què jugam avui?', 'ca'));
+  await page.waitForFunction(() => window.__players.some((a) => !a.paused && a.src.startsWith('blob:')));
+  await page.locator('#controls .mute').click();
+  assert.ok(await page.evaluate(() => !Kit.speech.talking && window.__players.every((a) => a.paused)), 'the clip stopped');
+  const played = await page.evaluate(() => window.__played.length);
+  await page.evaluate(() => Mellis.speak("T'estimam!", 'ca'));
+  await page.waitForTimeout(400);
+  assert.deepEqual(await page.evaluate(() => [window.__played.length, window.__said.length]), [played, 1], 'nothing more once muted');
+  assert.deepEqual(page.errors, []);
+});
+const cards = JSON.parse(readFileSync(join(ROOT, 'speech/cards.json'), 'utf8')), cardKeys = new Set(Object.values(cards).flat());
+const cardFiles = new Set(['es', 'ca'].flatMap((l) => Object.entries(manifest.clips[l]).filter(([k]) => cardKeys.has(k)).map(([, f]) => f)));
+const own = (lang) => Object.keys(manifest.clips[lang]).filter((k) => !cardKeys.has(k)).length; // the lab's own lines: not a page's cards
+await browserTest('a lesson brings its own cards, before the rest and never another page\'s, and says them with the twins\' voice', async (ctx) => {
+  const page = await open(ctx, 'learn/town/');
+  const mine = cards['learn/town'].map((k) => manifest.clips.es[k]).filter(Boolean);
+  await inCache(page, mine.length + own('es'));
+  assert.deepEqual(page.fetched.filter((f) => cardFiles.has(f)).sort(), [...mine].sort());
+  assert.ok(page.fetched.slice(0, mine.length).every((f) => mine.includes(f)), 'the cards first');
+  await page.locator('.lesson').nth(1).click();
+  await page.waitForFunction(() => window.__played.length >= 2); // its intro
+  await page.locator('#groups .group').first().click();
+  await page.waitForFunction(() => window.__played.length >= 4); // «La maestra enseña a leer y a contar. La maestra trabaja en el colegio.»
+  for (const lang of ['es', 'ca']) assert.equal(await page.evaluate((l) => { Mellis.setLang(l); return MELLIS_LINES().filter((x) => /\{|undefined|\[object/.test(x)).length; }, lang), 0);
+  assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone never speaks');
+  assert.deepEqual(page.errors, []);
+});
+await browserTest('only the clips of the language in use come down; switching the language brings the other\'s and speaks with them', async (ctx) => {
+  const page = await open(ctx, '');
+  await inCache(page, own('es'));
+  assert.ok(page.fetched.every((f) => f.startsWith('es/')), 'Spanish: nothing in Catalan is fetched');
+  await page.locator('#controls .langs [data-lang=ca]').click();
+  await inCache(page, own('es') + own('ca'));
+  assert.equal(page.fetched.filter((f) => cardFiles.has(f)).length, 0, 'the hub brings no cards');
+  await page.evaluate(() => { Mellis.hush(); window.__played.length = 0; window.__said.length = 0; Mellis.speak("T'estimam!", 'ca'); });
+  await page.waitForFunction(() => window.__played.length === 1);
+  assert.deepEqual(await page.evaluate(() => window.__said), []);
+  assert.deepEqual(page.errors, []);
+});
+await browserTest('the Cheetah asks her to listen to a word when it is recorded, also on a phone with no Catalan voice; never with the Spanish one', async (ctx) => {
+  const words = heardWords(ROOT);
+  assert.ok(words.length > 20 && words.includes('sol'));
+  const race = async (withClips) => {
+    const page = await ctx.newPage();
+    const ca = withClips ? Object.fromEntries(words.map((w) => [Speech.key(w), `ca/${Speech.key(w)}-abc123.m4a`])) : {};
+    await page.route('**/speech/manifest.json', (r) => r.fulfill({ json: { clips: { ...manifest.clips, ca } } }));
+    await page.route(/\/speech\/(es|ca)\//, (r) => r.fulfill({ body: wav(0.1), contentType: 'audio/wav' }));
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript((voices) => {
+      localStorage.setItem('mellis.lang', 'ca'); localStorage.setItem('mellis.muted', '0');
+      Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => voices, cancel() {}, addEventListener() {}, speak(u) { setTimeout(() => u.onend && u.onend(), 20); } }, configurable: true });
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    }, VOICES.filter((v) => v.lang !== 'ca-ES'));
+    await page.goto(`${server.url}games/cheetah/index.html`);
+    await page.waitForFunction(() => Kit.speech.load());
+    await page.locator('.mode[data-mode=abc]').click();
+    const kinds = await page.evaluate(() => window.__chita.race.qs.map((q) => q.kind));
+    await page.close();
+    return kinds;
+  };
+  assert.ok((await race(true)).includes('heard'), 'recorded: she listens');
+  assert.ok(!(await race(false)).includes('heard'), 'not recorded: only pictures, as before');
 });
 await browserTest('What\'s new reads its items from clips, one after another; Entendido stops it', async (ctx) => {
   const page = await open(ctx, '', { clipSeconds: 0.05 });
@@ -166,6 +310,13 @@ await browserTest('the families page: the voice picker lists the phone\'s voices
   assert.equal(await page.evaluate(() => window.__said[0].voice), 'Paulina');
   await page.locator('#controls .langs [data-lang=ca]').click();
   assert.match(await page.locator('#voice').innerText(), /veu del dispositiu/, 'in the page\'s language');
+  for (const [lang, say] of [['ca', /fetes amb ordinador/], ['es', /hechas con ordenador/], ['en', /made by a computer/]]) { // the licences ask for it: never without these
+    await page.locator(`#controls .langs [data-lang=${lang}]`).click();
+    const credit = page.locator('#voice-credit');
+    assert.match(await credit.innerText(), say);
+    assert.match(await credit.innerText(), /F5-CaTTS.*OpenSLR 69.*2018, 2019 Google.*CC BY-SA 4\.0.*modif/s);
+    assert.deepEqual(await credit.locator('a').evaluateAll((a) => a.map((x) => x.href)), ['https://huggingface.co/BSC-LT/F5-CaTTS', 'https://www.openslr.org/69/', 'https://creativecommons.org/licenses/by-sa/4.0/']);
+  }
   assert.deepEqual(page.errors, []);
 });
 

@@ -173,6 +173,7 @@
     startFeelQ();
   }
   function feelAsk(q) { return TEXT.feelAsk[M.lang](M.t(KIDS[q.kid].the)); }
+  function feelIs(q) { return TEXT.feelIs[M.lang](M.t(KIDS[q.kid].the), adj(q.mood, KIDS[q.kid])); }
   function startFeelQ() {
     tried = new Set();
     busy = false;
@@ -206,7 +207,7 @@
     busy = true;
     b.classList.add('right');
     M.sounds.match();
-    const text = TEXT.feelIs[M.lang](M.t(KIDS[q.kid].the), adj(q.mood, KIDS[q.kid]));
+    const text = feelIs(q);
     $('feel-msg').textContent = text;
     $('feel-msg').hidden = false;
     say(text, {
@@ -281,5 +282,12 @@
   $('say-story').addEventListener('click', () => { M.sounds.pop(); say(M.t(lesson.stories[idx].text) + ' ' + M.t(TEXT.ask)); });
   $('say-feel').addEventListener('click', () => { M.sounds.pop(); const q = lesson.feel[idx]; say(M.t(q.text) + ' ' + feelAsk(q)); });
 
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => LESSONS.flatMap((l) => [
+    M.t(l.intro), ...l.tiles.map((t) => M.t(t.fact)),
+    ...l.stories.flatMap((s) => [M.t(s.text) + ' ' + M.t(TEXT.ask), M.t(s.end),
+      ...s.choices.map((c) => M.t(c.res) + ' ' + M.t(c.ok ? s.end : TEXT.again))]),
+    ...l.feel.flatMap((q) => [M.t(q.text) + ' ' + feelAsk(q), feelIs(q)]),
+  ]);
   window.__lesson = () => ({ screen, lesson: lesson && lesson.id, idx, misses, stories: lesson && lesson.stories, feel: lesson && lesson.feel }); // for automated testing
 })();

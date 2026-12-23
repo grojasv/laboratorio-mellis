@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.55.3'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.56.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -412,17 +412,28 @@
   })();
 
   // ---------- Speech: the twins' recorded voice (Kit.speech), else the phone's voice ----------
-  // A line whose every sentence was recorded (Spanish: speech/manifest.json, made by `npm run speech` from speech/phrases.mjs)
-  // plays the clips; anything else (Catalan, English, texts built at run time, a name) is read by the phone's voice as before.
+  // A line whose every sentence was recorded (speech/manifest.json: Spanish by `npm run speech`, Catalan by `npm run speech:ca`, from
+  // speech/phrases.mjs) plays the clips; anything else (a Catalan line not recorded yet, English, texts built at run time, a name) is
+  // read whole by the phone's voice as before.
   // Ràdio Mellis keeps the phone's voice only: it is the girls' own show and stops speech its own way (its page does not load
   // kit/speech.js, and would not play clips if it did).
   const Speech = window.Kit && Kit.speech;
-  const CLIP_LANGS = ['es'];
+  const CLIP_LANGS = ['es', 'ca'];
   const clipsHere = !!Speech && gameId !== 'radio';
   if (Speech) {
     Speech.start({ id: ID, prefix: STORE, preload: false, more: false });
-    // the clips of the language in use come down in the background (only Spanish has clips: other languages fetch nothing)
-    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => Speech.preload(L.lang).catch(() => {}), 2500); };
+    // The clips of the language in use come down in the background (only that one: the other languages wait until they are used):
+    // the lab's own lines, and a page's cards (speech/cards.json) only once that page is opened. Kit.speech.preload brings all that
+    // the manifest lists under a name, so what is wanted here is listed under a name of its own.
+    const wanted = async (lang) => {
+      const [m, cards] = await Promise.all([Speech.load(), fetch(Kit.url('speech/cards.json')).then((r) => r.json())]);
+      const here = Object.keys(cards).find((dir) => location.pathname.includes(`/${dir}/`)), mine = new Set(cards[here] || []);
+      const others = new Set(Object.values(cards).flat().filter((k) => !mine.has(k)));
+      const list = Object.entries(m.clips[lang] || {}).filter(([k]) => !others.has(k));
+      m.clips[`${lang}-here`] = Object.fromEntries([...list.filter(([k]) => mine.has(k)), ...list.filter(([k]) => !mine.has(k))]); // this page's first
+      return Speech.preload(`${lang}-here`);
+    };
+    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => wanted(L.lang).catch(() => {}), 2500); };
     fetchClips();
     L.onChange(fetchClips);
   }
@@ -436,6 +447,7 @@
       // a ! or … that ends a sentence with another after it becomes a full stop, so the two stay two sentences
       // ('¡Oh, oh! ¡No quedan corazones!' → 'Oh, oh. No quedan corazones', never 'Oh, oh No quedan corazones')
       .replace(/(\?)?[!…]+[»”"]?(?=\s+[¡¿«“"]*[\p{Lu}\p{N}])/gu, (_, q) => q || '.')
+      .replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')   // 5.000 is one number: its dot ends no sentence
       .replace(/\s+([.,](?!\.))/g, '$1')   // an emoji dropped before a stop leaves no space behind
       .replace(/[¡!¿«»“”"…]/g, '')
       .replace(/\bNO\b/g, 'no').replace(/\bSÍ\b/g, 'sí')
@@ -493,6 +505,10 @@
     if (!voices.length) loadVoices();
     if (lang === 'ca' && caBroken) return false;
     return !voices.length || !!voiceFor(VOICE_TAGS[lang] || lang);
+  }
+  // True when the text would play recordings: the twins say it well whatever voices the phone has.
+  function recorded(text, lang) {
+    return clipsHere && CLIP_LANGS.includes(lang) && Speech.has(spoken(text), lang);
   }
   // Stops whatever is being said: a clip or the phone's voice.
   function hush() {
@@ -1140,7 +1156,7 @@
 
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
-    audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
+    audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, recorded, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, confetti,
     onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = L.lang;

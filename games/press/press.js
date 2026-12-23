@@ -774,6 +774,9 @@
   words();
   comeBack();
 
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => BOOKS.flatMap((b) => C.pagesOf(b, M.lang).flatMap((p) => p.map((l) => C.plain(l.text))));
+
   // For the tests and a quick look, in the console: __press.play('cow') a page (add a number: printed that often before), .answer(true)
   // fills the line on screen (false: wrongly), .solve() the whole page, .pull() the lever, .show('cow', 3) the living page with
   // 3 gatecrashers, .unlock() every book, .speed(.2) quicker

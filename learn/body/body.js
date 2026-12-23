@@ -57,6 +57,10 @@
     return cap(n) + '!';
   }
 
+  // "Els ulls! Per veure empram la vista."
+  const senseSaid = (s) => ({ ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} empram ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang]);
+  const partSaid = (p) => (p.fact ? M.t(p.fact) : cap(nameOf(p)) + '!');
+
   // ---------- Screens ----------
   const SCREENS = ['unit', 'explore', 'choose', 'tap', 'order', 'check', 'album'];
   let screen = 'unit', lesson = null;
@@ -257,7 +261,7 @@
     let text;
     if (act.items) { learned.push(t); text = explain(t, 'part'); } else {
       const s = CATS.sense[t.v];
-      text = { ca: `${cap(M.t(s.organ))}! Per ${M.t(s.verb)} empram ${M.t(s.the)}.`, es: `¡${cap(M.t(s.organ))}! Para ${M.t(s.verb)} usamos ${M.t(s.the)}.`, en: `${cap(M.t(s.organ))}! To ${M.t(s.verb)} we use our sense of ${M.t(s.the)}.` }[M.lang];
+      text = senseSaid(s);
     }
     explainThen($('tap-msg'), text, () => {
       idx++;
@@ -370,7 +374,7 @@
     busy = true;
     document.querySelector(`.odd[data-id="${ch.odd.id}"]`).classList.add(revealed ? 'reveal' : 'right');
     if (!revealed) M.sounds.match();
-    const text = ch.qObj ? (ch.odd.fact ? M.t(ch.odd.fact) : cap(nameOf(ch.odd)) + '!') : explain(ch.odd, ch.cat);
+    const text = ch.qObj ? partSaid(ch.odd) : explain(ch.odd, ch.cat);
     if (!ch.qObj) learned.push(ch.odd);
     explainThen($('check-msg'), text, () => {
       checkIdx++;
@@ -443,5 +447,15 @@
   $('say-order').addEventListener('click', () => { M.sounds.pop(); say($('order-ask').textContent); });
   $('say-check').addEventListener('click', () => { M.sounds.pop(); say($('check-ask').textContent); });
 
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => [
+    ...LESSONS.map((l) => M.t(l.intro)),
+    ...Object.values(CATS).flatMap((c) => Object.values(c).flatMap((v) => [v.fact, v.q])).filter(Boolean).map((x) => M.t(x)),
+    ...U.PART_CHECKS.flatMap((c) => [M.t(c.q), ...c.odd.map((k) => partSaid(partByKey(k)))]),
+    ...Object.values(PUZZLES).flatMap((set) => set.map((p) => M.t(p.say))),
+    ...Object.values(CATS.sense).flatMap((s) => [senseSaid(s), TEXT.tapSense[M.lang](M.t(s.verb)), TEXT.notWith[M.lang](M.t(s.organ))]),
+    ...ITEMS.part.flatMap((p) => [TEXT.tapPart[M.lang](M.t(p.the)), explain(p, 'part')]),
+    ...[['sense', 'sense'], ['food', 'food'], ['habit', 'good']].flatMap(([set, cat]) => ITEMS[set].flatMap((it) => [cap(nameOf(it)) + '. ' + M.t(TEXT.ask[cat]), explain(it, cat)])),
+  ];
   window.__lesson = () => ({ screen, lesson: lesson && lesson.id, actIdx, act, list, idx, placed, checks, checkIdx }); // for automated testing
 })();

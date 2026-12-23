@@ -128,6 +128,10 @@
   function getWonders() {
     return (window.PICA_WONDERS || []).slice().sort((a, b) => a.num - b.num);
   }
+  const cardSaid = (c) => `${M.t(c.name)}. ${M.t(c.fact)}`;
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => getWonders().map(cardSaid);
+
   function getAlbum() {
     return M.store.get(ALBUM_KEY, {});
   }
@@ -923,7 +927,7 @@
       M.sounds.pop();
     }
     renderPack();
-    say(`${M.t(item.card.name)}. ${M.t(item.card.fact)}`);
+    say(cardSaid(item.card));
   });
 
   $('pack-again').addEventListener('click', () => {
@@ -1013,7 +1017,7 @@
     state.modalCard = card;
     renderCardModal();
     $('card-modal').hidden = false;
-    say(`${M.t(card.name)}. ${M.t(card.fact)}`);
+    say(cardSaid(card));
   }
 
   function renderCardModal() {
@@ -1028,7 +1032,7 @@
 
   $('modal-listen').addEventListener('click', () => {
     if (!state.modalCard) return;
-    say(`${M.t(state.modalCard.name)}. ${M.t(state.modalCard.fact)}`);
+    say(cardSaid(state.modalCard));
   });
 
   $('modal-close').addEventListener('click', () => {

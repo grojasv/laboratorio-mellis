@@ -29,6 +29,8 @@
   const learnedState = () => { const s = load(LEARNED_KEY, {}); s.places = s.places || {}; s.jobs = s.jobs || {}; return s; };
   const say = (text, opts) => M.speak(M.spoken(text), M.lang, opts);
   const jobAt = (p) => TEXT.worksAt[M.lang](M.t(p.job.the), M.t(p.in));
+  const doesAt = (p) => TEXT.does[M.lang](M.t(p.job.the), M.t(p.job.does)) + ' ' + jobAt(p);
+  const sitAsk = (p) => `${M.t(p.sit)} ${M.t(TEXT.whereGo)}`;
 
   // ---------- The town map ----------
   // opts: { album: true } shows learned places in colour and the workers she knows
@@ -130,7 +132,7 @@
     const p = byId(id);
     heard.add(id);
     M.sounds.pop();
-    const text = lesson.id === 2 ? TEXT.does[M.lang](M.t(p.job.the), M.t(p.job.does)) + ' ' + jobAt(p) : M.t(p.fact);
+    const text = lesson.id === 2 ? doesAt(p) : M.t(p.fact);
     $('explore-fact').textContent = text;
     $('explore-fact').hidden = false;
     say(text);
@@ -173,7 +175,7 @@
   // ---------- Walk: tap the right building, someone walks there ----------
   function walkAsk() {
     const p = list[idx];
-    return act.mode === 'sit' ? `${M.t(p.sit)} ${M.t(TEXT.whereGo)}` : TEXT.whereWork[M.lang](M.t(p.job.the));
+    return act.mode === 'sit' ? sitAsk(p) : TEXT.whereWork[M.lang](M.t(p.job.the));
   }
   function renderWalk() {
     const p = list[idx];
@@ -283,7 +285,7 @@
     if (!revealed) M.sounds.match();
     const p = c.odd;
     if (lesson.check.mode === 'kind') gotPlaces.push(p.id); else gotJobs.push(p.id);
-    const text = lesson.check.mode === 'kind' ? M.t(p.fact) : TEXT.does[M.lang](M.t(p.job.the), M.t(p.job.does)) + ' ' + jobAt(p);
+    const text = lesson.check.mode === 'kind' ? M.t(p.fact) : doesAt(p);
     explainThen($('check-msg'), text, () => {
       checkIdx++;
       if (checkIdx < checks.length) { renderCheck(); say(checkAsk(checks[checkIdx])); } else finish();
@@ -347,5 +349,14 @@
   $('say-tool').addEventListener('click', () => { M.sounds.pop(); sayAsk(); });
   $('say-check').addEventListener('click', () => { M.sounds.pop(); say($('check-ask').textContent); });
 
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => [
+    ...LESSONS.map((l) => M.t(l.intro)), ...Object.values(KINDS).map((k) => M.t(k)),
+    ...PLACES.flatMap((p) => {
+      const the = M.t(p.job.the);
+      return [M.t(p.fact), sitAsk(p), TEXT.whereWork[M.lang](the), jobAt(p), doesAt(p), M.t(p.fact) + ' ' + jobAt(p),
+        TEXT.withWhat[M.lang](the), TEXT.worksWith[M.lang](the, M.t(p.job.tool.the)), TEXT.who[M.lang](M.t(p.in))];
+    }),
+  ];
   window.__lesson = () => ({ screen, lesson: lesson && lesson.id, act, list, idx, checks, checkIdx }); // for automated testing
 })();

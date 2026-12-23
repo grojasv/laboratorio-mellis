@@ -483,5 +483,14 @@
   $('say-order').addEventListener('click', () => { M.sounds.pop(); say($('order-ask').textContent); });
   $('say-check').addEventListener('click', () => { M.sounds.pop(); say($('check-ask').textContent); });
 
+  // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
+  window.MELLIS_LINES = () => [
+    ...Object.values(FIELDS).flatMap((f) => Object.values(f).map((v) => M.t(v.fact))),
+    ...Object.entries(FIELDS).flatMap(([field, vs]) => Object.keys(vs).map((v) => checkAsk({ field, v }))),
+    ...Object.values(ORDER_SETS).flatMap((set) => set.map((p) => M.t(p.say))),
+    ...ANIMALS.map((a) => cap(M.t(a.name)) + '. ' + M.t(TEXT.ask.group)),
+    ...ANIMALS.flatMap((a) => Object.keys(FIELDS).filter((f) => a[f]).map((f) => explain(a, f))),
+    ...ANIMALS.map((a) => ['group'].concat(CARD_FIELDS).filter((f) => a[f]).map((f) => explain(a, f)).join(' ')), // the album
+  ];
   window.__lesson = () => ({ screen, lesson: lesson && lesson.id, actIdx, list, idx, placed, checks, checkIdx, field: actField }); // for automated testing
 })();
