@@ -10,7 +10,7 @@
   const keys = (o) => Object.keys(o || {});
   const repeat = (e, n, golden) => Array.from({ length: n }, (_, i) => ({ e, g: i < golden }));
 
-  // Memory: Nou's pantry, 8 decks × 5 jars (same order as DECKS in games/memory/memory.js)
+  // Memory: Nou's pantry, 8 shelves × 5 jars (same order as SHELVES in games/memory/memory.js)
   const PANTRY = {
     classic: ['🌰', '🥜', '🍄', '🫐', '🍯'], sums: ['🍎', '🍐', '🍊', '🍋', '🍇'], friends: ['🍓', '🍒', '🍑', '🥝', '🍌'],
     doubles: ['🥕', '🌽', '🥦', '🎃', '🫛'], clock: ['🧀', '🥖', '🥐', '🥨', '🧇'], money: ['🍪', '🍩', '🧁', '🍫', '🍬'],

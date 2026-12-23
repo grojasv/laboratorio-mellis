@@ -205,6 +205,7 @@ for (const phone of PHONES) {
     await page.waitForFunction((q) => document.getElementById('question').innerText !== q, q, { timeout: 5000 });
     // a memory board by tap: a card turns over
     await page.goto(`${URL_}games/memory/index.html`);
+    await page.locator('.place[data-place="pairs"]').tap();
     await page.locator('.deck').first().tap();
     await page.locator('#board > *').first().waitFor();
     await fits(page, [...TOP, '.status', '#board'], 'memory: board');

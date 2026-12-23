@@ -33,7 +33,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
   the trophy-room door, the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
   per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
   A tapped card grows to fill the screen, then its game opens.
-- **Games** (`games/<id>/index.html`): Numbers: Memory de la Nou, El calendari d'en Full, Laboratori de pocions,
+- **Games** (`games/<id>/index.html`): Numbers: El bosc de la Nou, El calendari d'en Full, Laboratori de pocions,
   El mercat de la Guardiola, Rellotgeria Tic-Tac, El circuit de na Chita. Words and stories: La impremta boja, Agència de detectives,
   Contes en veu alta, Passaport lector. English: L'escola dels monstres, Teatre de titelles. Family time: Taller Mellis,
   Ràdio Mellis, Pop, pam, pum!, Què tenc al cap?. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
@@ -81,6 +81,8 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
   of Què tenc al cap? that are not in an Aprenem unit file; written with `W(ca, es, en)`, never recorded: a card is never read aloud).
 - `games/press/press-data.js` (`PRESS_BOOKS`: the 12 books of La impremta boja, pages of four lines per language (two per book in Catalan), each with its gaps, tiles and accepted
   orders; the format is at the top of the file; `node scripts/press-check.mjs` lists every order and filling to review).
+- `games/memory/memory-data.js` (`NouData`): the 13 decks of pairs, the noises, the hampers of Què falta? and the songs of El camí que canta; opposites and rhymes are written
+  for each language on its own (`OPPOSITES`, `RHYMES`), and each pair's `keys` name what no other pair on a board may repeat, so every card has one partner.
 - `games/puppets/units/*.js`: one file per English school unit, registered with `PuppetUnits.add({ id, order, icon, name,
   poster, backdrop, costume, scenes })`; the format is at the top of `units/units.js`. `id` keys saved stamps: never rename.
 - Every text is `{ ca, es, en }`, usually built with `L(ca, es, en)`.
@@ -106,6 +108,8 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.cheetah.weak` | Up to ten missed maths or language-specific spelling skills, oldest first, with the last missed example. Up to two come back with new examples in a later race. |
 | `mellis.shop.weak` | Up to 24 missed market calculations, oldest first. Up to two return in a later round of their level until solved on the first try. `mellis.shop.items` keeps the basket by emoji (1 bought, 2 golden). |
 | `mellis.clock.weak` | Rellotgeria Tic-Tac weak quarts, minutes and durations (`{ m15: 0, d45: 1, … }`): added on a miss, comes back in later rounds until answered right cleanly twice |
+| `mellis.memory.pantry`, `mellis.memory.opts` | El bosc de la Nou: the jars, `{ 'classic-0': 1, … }` (2 = golden; the same 8 shelves of 5 as the old Memory); `{ size: 6, 8 or 10 pairs, players: 1 or 2 }` |
+| `mellis.memory.best`, `mellis.memory.grow` | the best stars by deck or place (`blanket`, `path`, `sounds`); how hard its next round is, `{ blanket: 0–2, path: 0–1, sounds: 0–2 }`, up after ⭐⭐⭐ and down after ⭐ |
 | `mellis.calendar.torn` | La roda de l'any: ISO date (`YYYY-MM-DD`) of the last daily tear-off completed, so yesterday's page tears off once per day |
 | `mellis.calendar.weak` | La roda de l'any weak calendar skills (`{ 'jump-weeks': 0, 'order-feasts': 1, … }`): added on a miss, returns in later rounds until answered right cleanly twice |
 | `mellis.monsters.album`, `mellis.monsters.waiting` | her monsters, newest first, `{ id, s, g: 1 golden }` with `s` = color, eyes, arms, size, pattern, pcolor, top, mouth, back, feel, wear (a list), can, cant, likes, nolikes (monsters from before the school have neither an `id` nor the last six); up to 300, never cut: the ones that do not fit wait in `waiting` until she says goodbye to another |

@@ -119,10 +119,7 @@ async function everyScreen(page, oneScreen) {
   if (oneScreen) await onScreen(page, '.bottle', 'potions: the answer bottles');
 
   await page.goto(`${URL_}games/memory/index.html`);
-  await fits(page, [...TOP, '#size-seg', '#players-seg', '.deck'], 'memory: picker');
-  await page.locator('.deck').first().click();
-  await page.locator('#board > *').first().waitFor();
-  await fits(page, [...TOP, '.status', '#board'], 'memory: board');
+  await fits(page, [...TOP, '.host-row', '.place', '.sign-post', '#players-seg'], 'memory: the wood');
 
   await page.goto(`${URL_}games/reading/index.html`);
   await page.locator('#books .book').first().waitFor();
@@ -1356,6 +1353,113 @@ test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo wit
   assert.ok((await page.locator('#target-sub').innerText()).includes('1/5'), 'restarted at Target 1/5 with 3 hearts');
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'pack pouch reset to 0/5');
 });
+
+// ---------- El bosc de la Nou (games/memory/): its questions are in scripts/test.mjs ----------
+const WOOD = `${URL_}games/memory/index.html`;
+const wood = (page) => page.evaluate(() => window.__memory());
+// The two places of one pair still hidden, and a place that is not its partner
+const hidden = (page) => page.evaluate(() => {
+  const { cards } = window.__memory(), left = [...document.querySelectorAll('.card')].map((e, i) => (e.classList.contains('found') ? -1 : i)).filter((i) => i >= 0);
+  const a = left[0], b = left.find((i) => i !== a && cards[i].pairId === cards[a].pairId);
+  return { a, b, other: left.find((i) => i !== a && i !== b) };
+});
+test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one jar for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(WOOD);
+  await page.locator('.place[data-place="blanket"]').click();
+  for (let i = 0; i < 5; i++) {
+    await page.waitForFunction((n) => window.__memory().at === n && window.__memory().phase === 'look', i);
+    await page.locator('#ready').click();
+    await page.waitForFunction(() => window.__memory().phase === 'ask');
+    const { q } = await wood(page), choose = async (list) => { for (const x of list) await page.locator(`${q.kind === 'swap' ? '.thing' : '.option'}[data-x="${x}"]`).click(); };
+    if (!i) for (const miss of [1, 2]) {
+      await choose([q.options.find((x) => !q.right.includes(x))]);
+      await page.locator('#ready').click();
+      await page.waitForFunction((n) => window.__memory().hearts === 3 - n && !window.__memory().busy, miss);
+      assert.equal(await page.locator('.option.told').count(), miss - 1, miss === 1 ? 'no hint on the 1st miss' : 'the 2nd miss shows it');
+    } else { await choose(q.right); await page.locator('#ready').click(); }
+  }
+  await page.locator('#feast').waitFor();
+  assert.equal(await page.locator('.plate').count(), 6, 'what she found is on the cookies, not the one she was shown');
+  assert.equal(await page.evaluate(() => window.NouScene.now()), 1, 'the evening has come');
+  await page.locator('.plate').first().click();
+  await onScreen(page, '#feast-go', 'memory: the feast');
+  await page.locator('#feast-go:enabled').waitFor();
+  // a friend eats, then plays, then eats: whatever she taps, the last cookie ends in the toast
+  for (let i = 0; i < 20 && await page.locator('.plate:not(.eaten)').count(); i++) await page.locator('.guest.here').nth(i % 2).click();
+  await page.locator('#feast.cheers').waitFor();
+  await page.locator('#cake').click();
+  await page.locator('#cake.cut').waitFor();
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('feast-go').click(); document.getElementById('again').click(); });
+  assert.ok(await page.locator('#win').isVisible(), 'a finger still tapping the feast does not choose in the win box');
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 1, 'one heart left, one star');
+  await onScreen(page, '#again', 'memory: the win box');
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('mellis.memory.pantry'))).length), 1, 'one jar a round');
+});
+// Only a browser sees these two: the fox undoes a found pair, and the path starts over after a splash.
+test('memory: as a team the fox hides a pair again after four slips; on the path a wrong stone costs a heart, she sees it again and the 2nd miss lights the stones', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(WOOD);
+  await page.locator('[data-players="2"]').click();
+  await page.locator('.place[data-place="pairs"]').click();
+  await page.locator('.deck[data-deck="rhymes"]').click();
+  await page.locator('.twin.t1').click();                          // each girl taps her own bow, and then it begins
+  await page.locator('.twin.t0').click();
+  await page.locator('#bows').waitFor({ state: 'hidden' });
+  const turn = () => page.evaluate(() => document.getElementById('play').dataset.who);
+  const open = async (...cards) => { await page.waitForFunction(() => !window.__memory().locked); for (const i of cards) await page.locator('.card').nth(i).click(); };
+  const p = await hidden(page);
+  assert.equal(await turn(), '0');
+  await open(p.a, p.b);
+  await page.waitForFunction(() => window.__memory().found === 1);
+  assert.equal(await turn(), '1', 'who turned the 2nd card begins the next pair');
+  const n = await hidden(page), places = () => page.locator('.card').evaluateAll((all) => all.map((c) => [c.offsetLeft, c.offsetTop].join()).join(' ')), before = await places();
+  for (let i = 0; i < 5; i++) await open(n.a, n.other);          // the first look is free, then four slips
+  await page.waitForFunction(() => window.__memory().visits === 1 && window.__memory().found === 0 && !window.__memory().locked);
+  assert.equal(await page.locator('.card.found').count(), 0, 'the pair is hidden again');
+  assert.equal(await places(), before, 'where it was, and no card has moved');
+  await page.locator('#back').click();
+  await page.locator('#glade-back').click();
+  await page.locator('.place[data-place="path"]').click();
+  const walking = (hearts) => page.waitForFunction((h) => window.__memory().phase === 'walk' && window.__memory().hearts === h, hearts, { timeout: 15000 });
+  for (const hearts of [3, 2]) {
+    await walking(hearts);
+    const { path } = await wood(page);
+    await page.locator(`.stone[data-r="0"][data-c="${(path[0] + 1) % 3}"]`).click();
+  }
+  await walking(1);
+  const { path } = await wood(page);
+  assert.equal(await page.locator('.stone.guide').getAttribute('data-c'), String(path[0]), 'the next stone is lit');
+  await page.locator('.stone.guide').click();
+  await page.waitForFunction(() => window.__memory().step === 1);
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('memory: the decks, the biggest board, the fox, the blanket, the river and the feast fit without scrolling', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    const one = async (sel, where) => { await fits(page, [...TOP, ...sel], where); await onScreen(page, sel.join(', '), where); };
+    await page.goto(WOOD);
+    await one(['.place', '#players-seg button'], 'memory: the wood');
+    await page.locator('.place[data-place="pairs"]').click();
+    await one(['#size-seg', '.deck'], 'memory: the decks');
+    await page.locator('[data-size="10"]').click();
+    await page.locator('.deck[data-deck="mix"]').click();
+    await one(['.status', '.say', '.card'], 'memory: 20 cards');
+    await page.locator('.card').first().click();
+    await fits(page, ['.card.open .sign'], 'memory: an open card');
+    await page.evaluate(() => { window.__memory().opts.players = 2; window.__memory.enter('doubles'); });
+    await one(['.twin', '#bows-text'], 'memory: a bow each');
+    for (const b of ['.t0', '.t1']) await page.locator(b).click();
+    await page.locator('#bows').waitFor({ state: 'hidden' });
+    await one(['.status', '.fox-row', '.say', '.card'], 'memory: the fox');
+    await page.evaluate(() => { localStorage.setItem('mellis.memory.grow', '{"blanket":2,"path":1}'); window.__memory.enter('blanket'); });
+    await one(['#cloth', '.tip', '#ready'], 'memory: the blanket');
+    await page.waitForFunction(() => window.__memory().phase === 'look');
+    await page.locator('#ready').click();
+    await page.waitForFunction(() => window.__memory().phase === 'ask');
+    await one(['.thing', '.option', '#ready'], 'memory: what is missing');
+    await page.evaluate(() => window.__memory.enter('path'));
+    await one(['.stone', '.say', '#look-again'], 'memory: the river');
+    await page.evaluate(() => window.__memory.feast(3, Array(10).fill('🍎')));
+    await one(['#feast-title', '.guest', '.plate', '#cake', '#feast-go'], 'memory: the feast');
+  });
+}
 
 // ---------- L'escola dels monstres (games/monsters/) ----------
 const MONSTERS = `${URL_}games/monsters/index.html`;

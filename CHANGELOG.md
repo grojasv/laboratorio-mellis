@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.62.0] — 2026-12-23
+### Added
+- **El bosc de la Nou** replaces Memory de la Nou: four places in a wood (*Davall les fulles*, pairs with 13 decks; *Què falta?*; *El camí que canta*; *Portes que sonen*), alone or as a team with a bow for each girl. The glade goes from day to gold to a blue dusk with lanterns as she finds things, times tables show their groups, and every round ends with the feast: guests arrive, eat, play, share a cake and toast. Progress is kept.
+- Service worker cache `laboratorio-mellis-1.62.0`.
+
 ## [1.61.1] — 2026-12-23
 ### Fixed
 - The twins' voice: a phone brings what a game says only when that game is opened, as it already did with the lessons' cards. What comes down by itself goes from 11.4 MB to 2 MB a language, and a new game adds nothing to it.

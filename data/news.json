@@ -1,5 +1,23 @@
 [
   {
+    "id": 69,
+    "version": "1.62.0",
+    "date": "2026-12-23",
+    "emoji": "🐿️",
+    "type": "game",
+    "game": "memory",
+    "title": {
+      "ca": "El bosc de la Nou!",
+      "es": "¡El bosque de Nou!",
+      "en": "Nou's Wood!"
+    },
+    "text": {
+      "ca": "Ajuda la Nou a recordar-ho tot. I després, festa!",
+      "es": "Ayuda a Nou a recordarlo todo. ¡Y después, fiesta!",
+      "en": "Help Nou remember everything. Then it's party time!"
+    }
+  },
+  {
     "id": 68,
     "version": "1.61.0",
     "date": "2026-12-23",

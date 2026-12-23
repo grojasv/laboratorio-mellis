@@ -9,12 +9,12 @@ window.MELLIS_GAMES = [
     path: 'games/memory/index.html',
     icon: '🐿️',
     color: '#c8733a',
-    name: { ca: 'Memory de la Nou', es: 'Memory de Nou', en: "Nou's Memory" },
-    tagline: { ca: 'Parelles de sumes, hores, doblers i més', es: 'Parejas de sumas, horas, dinero y más', en: 'Pairs of sums, times, money & more' },
+    name: { ca: 'El bosc de la Nou', es: 'El bosque de Nou', en: "Nou's Wood" },
+    tagline: { ca: 'Què hi ha davall les fulles?', es: '¿Qué hay bajo las hojas?', en: 'What is under the leaves?' },
     guide: {
-      ca: "Troba les parelles: una suma i el seu resultat, un rellotge i l'hora, monedes i preu… Sola o per torns. Treballa la memòria i repassa el càlcul.",
-      es: "Encuentra las parejas: una suma y su resultado, un reloj y su hora, monedas y precio… Sola o por turnos. Trabaja la memoria y repasa el cálculo.",
-      en: "Find the pairs: a sum and its answer, a clock and its time, coins and price… Alone or taking turns. Practises memory and reviews maths.",
+      ca: "Quatre jocs de memòria: parelles (càlcul, contraris, rimes, hores, doblers…), què falta, un camí que canta i portes que sonen. Sola o en equip.",
+      es: "Cuatro juegos de memoria: parejas (cálculo, contrarios, rimas, horas, dinero…), qué falta, un camino que canta y puertas que suenan. Sola o en equipo.",
+      en: "Four memory games: pairs (sums, opposites, rhymes, times, money…), what's missing, a singing path and noisy doors. Alone or as a team.",
     },
   },
   {

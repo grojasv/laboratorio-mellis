@@ -1,447 +1,270 @@
-// Memory de la Nou: classic pairs. In most decks the two cards of a pair show the same
-// thing in two ways (7 + 5 ↔ 12, a clock ↔ its time…), so she has to work it out.
-// No hearts (Memory exception of the Mellis rule): stars come from memory slips.
+// El bosc de la Nou: the wood itself. Its four places (memory-pairs.js, memory-blanket.js, memory-path.js), what they share, the
+// win box and the pantry; the feast at the end of every round is in memory-feast.js, the glade
+// and the time that passes in memory-scene.js. What is hidden is in memory-data.js, the drawings in memory-art.js.
+// Saved: mellis.memory.pantry { 'deck-i': 1 | 2 (golden) }, 8 shelves × 5 jars, mellis.memory.opts { size, players },
+//   mellis.memory.best { place or deck: stars } and mellis.memory.grow { blanket, path, sounds }: how hard the next round is.
 (function () {
-  const M = window.Mellis;
-  const { pick, shuffle } = M;
+  const M = window.Mellis, D = window.NouData, A = window.NouArt, S = window.NouSounds, Scene = window.NouScene;
+  const { pick } = M;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
-  const PANTRY_KEY = 'mellis.memory.pantry';   // { 'deck-i': 1 | 2 (golden) }, 8 decks × 5 jars
-  const OPTS_KEY = 'mellis.memory.opts';       // { size: 6 | 8 | 10, players: 1 | 2 }
+  const PANTRY_KEY = 'mellis.memory.pantry', OPTS_KEY = 'mellis.memory.opts', BEST_KEY = 'mellis.memory.best', GROW_KEY = 'mellis.memory.grow';
   const JARS = 5;
-  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-
-  // ---------- Telling the time (o'clock and the quarters, as in Rellotgeria Tic-Tac) ----------
-  const HOURS = {
-    ca: ['dotze', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu', 'onze', 'dotze'],
-    es: ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'],
-    en: ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
-  };
-  const caArt = (h) => (h === 1 ? 'la una' : 'les ' + HOURS.ca[h]);
-  const caDe = (h) => (h === 1 || h === 11 ? "d'" : 'de ') + HOURS.ca[h];
-  const esArt = (h) => (h === 1 ? 'la una' : 'las ' + HOURS.es[h]);
-  const TIME = {
-    ca: [(h) => `${caArt(h)} en punt`, (h, n) => `un quart ${caDe(n)}`, (h, n) => `dos quarts ${caDe(n)}`, (h, n) => `tres quarts ${caDe(n)}`],
-    es: [(h) => `${esArt(h)} en punto`, (h) => `${esArt(h)} y cuarto`, (h) => `${esArt(h)} y media`, (h, n) => `${esArt(n)} menos cuarto`],
-    en: [(h) => `${HOURS.en[h]} o'clock`, (h) => `quarter past ${HOURS.en[h]}`, (h) => `half past ${HOURS.en[h]}`, (h, n) => `quarter to ${HOURS.en[n]}`],
-  };
-  const timeWords = (h, m) => TIME[M.lang][m / 15](h, h % 12 + 1);
-  function clockSVG(h, m) {
-    const hand = (deg, len, w) => {
-      const r = deg * Math.PI / 180;
-      return `<line x1="50" y1="50" x2="${(50 + Math.sin(r) * len).toFixed(1)}" y2="${(50 - Math.cos(r) * len).toFixed(1)}" stroke="#3a3a5c" stroke-width="${w}" stroke-linecap="round"/>`;
-    };
-    const ticks = Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="8" x2="50" y2="${i % 3 ? 12 : 15}" stroke="#3a3a5c" stroke-width="${i % 3 ? 2 : 3.5}" transform="rotate(${i * 30} 50 50)"/>`).join('');
-    const nums = [[12, 50, 29], [3, 79, 55.5], [6, 50, 83], [9, 21, 55.5]].map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#9b5de5">${n}</text>`).join('');
-    return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#3a3a5c" stroke-width="5"/>${ticks}${nums}` +
-      hand((h % 12 + m / 60) * 30, 22, 6) + hand(m * 6, 34, 4) + '<circle cx="50" cy="50" r="4.5" fill="#ff6fb5" stroke="#3a3a5c" stroke-width="2"/></svg>';
-  }
-
-  // ---------- Money (as in La botiga de la Guardiola; amounts in cents) ----------
-  const MONEY = {
-    10: ['c10', '10c'], 20: ['c20', '20c'], 50: ['c50', '50c'], 100: ['e1', '1€'], 200: ['e2', '2€'],
-    500: ['note n5', '5€'], 1000: ['note n10', '10€'], 2000: ['note n20', '20€'],
-  };
-  const AMOUNTS = [30, 60, 70, 80, 120, 150, 170, 250, 300, 400, 600, 700, 900, 1200, 1500, 2500, 3500];
-  function coinsOf(cents) {
-    const out = [];
-    [2000, 1000, 500, 200, 100, 50, 20, 10].forEach((v) => { while (cents >= v) { out.push(v); cents -= v; } });
-    return out;
-  }
-  function priceText(cents) {
-    const e = Math.floor(cents / 100), c = cents % 100;
-    if (!e) return `${c} c`;
-    if (!c) return `${e} €`;
-    const cc = String(c).padStart(2, '0');
-    return M.lang === 'en' ? `€${e}.${cc}` : `${e},${cc} €`;
-  }
-
-  // ---------- Decks ----------
-  // make(n, used) → n pairs [faceA, faceB]. `used`: bare numbers already on the board, so
-  // two cards never show the same number (matters in the mix deck).
-  const CLASSIC = ['🦊', '🦉', '🐿️', '🦔', '🐞', '🦋', '🐌', '🐸', '🐝', '🦆', '🍄', '🌻', '🌈', '⭐', '🌙', '🎈', '🚲', '🪁', '🎨', '⚽', '🧸', '🪀', '🎺', '🚀'];
-  const ENGLISH = [
-    ['🍎', 'apple'], ['🐶', 'dog'], ['🐱', 'cat'], ['📖', 'book'], ['✏️', 'pencil'], ['🎒', 'schoolbag'], ['☀️', 'sun'], ['🌧️', 'rain'],
-    ['❄️', 'snow'], ['🥛', 'milk'], ['🍞', 'bread'], ['🧀', 'cheese'], ['🐟', 'fish'], ['🐦', 'bird'], ['🌳', 'tree'], ['🌼', 'flower'],
-    ['👟', 'shoes'], ['🧦', 'socks'], ['🧢', 'cap'], ['👗', 'dress'], ['🏠', 'house'], ['🪑', 'chair'], ['🥚', 'egg'], ['🍌', 'banana'],
-  ];
-  const FRIENDS = [[1, 9], [2, 8], [3, 7], [4, 6], [5, 5], [10, 90], [20, 80], [30, 70], [40, 60], [50, 50]];
-  const num = (v) => ({ t: 'num', v: String(v) });
-  const take = (list, n) => shuffle(list.slice()).slice(0, n);
-
-  const DECKS = [
-    {
-      id: 'classic', icon: '🌰', color: '#c8733a', name: L('Clàssic', 'Clásico', 'Classic'),
-      task: L('Troba els dibuixos iguals!', '¡Encuentra los dibujos iguales!', 'Find the two pictures that are the same!'),
-      foods: ['🌰', '🥜', '🍄', '🫐', '🍯'],
-      make: (n) => take(CLASSIC, n).map((e) => [{ t: 'pic', v: e }, { t: 'pic', v: e }]),
-    },
-    {
-      id: 'sums', icon: '➕', color: '#ff9f1c', name: L('Sumes i restes', 'Sumas y restas', 'Sums'),
-      task: L('Uneix cada operació amb el resultat!', '¡Une cada operación con su resultado!', 'Match each sum with its answer!'),
-      foods: ['🍎', '🍐', '🍊', '🍋', '🍇'],
-      make: (n, used) => take(range(5, 20).filter((r) => !used.has(r)), n).map((r) => {
-        used.add(r);
-        if (r <= 14 && Math.random() < 0.4) { const b = rand(2, Math.min(9, 20 - r)); return [num(`${r + b} − ${b}`), num(r)]; }
-        const a = rand(2, r - 2);
-        return [num(`${a} + ${r - a}`), num(r)];
-      }),
-    },
-    {
-      id: 'friends', icon: '🔟', color: '#2ec4b6', name: L('Amics del 10', 'Amigos del 10', 'Friends of 10'),
-      task: L('Troba les parelles que fan 10 o 100!', '¡Encuentra las parejas que suman 10 o 100!', 'Find the pairs that make 10 or 100!'),
-      foods: ['🍓', '🍒', '🍑', '🥝', '🍌'],
-      make: (n, used) => take(FRIENDS.filter(([a, b]) => !used.has(a) && !used.has(b)), n).map(([a, b]) => {
-        used.add(a); used.add(b);
-        return [num(a), num(b)];
-      }),
-    },
-    {
-      id: 'doubles', icon: '🪞', color: '#9b5de5', name: L('Dobles', 'Dobles', 'Doubles'),
-      task: L('Uneix cada número amb el seu doble!', '¡Une cada número con su doble!', 'Match each number with its double!'),
-      foods: ['🥕', '🌽', '🥦', '🎃', '🫛'],
-      make: (n, used) => take([2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 50].filter((v) => !used.has(v * 2)), n).map((v) => {
-        used.add(v * 2);
-        return [{ t: 'double', v }, num(v * 2)];
-      }),
-    },
-    {
-      id: 'clock', icon: '🕰️', color: '#3a86ff', name: L('Rellotges', 'Relojes', 'Clocks'),
-      task: L('Uneix cada rellotge amb la seva hora!', '¡Une cada reloj con su hora!', 'Match each clock with its time!'),
-      foods: ['🧀', '🥖', '🥐', '🥨', '🧇'],
-      make: (n) => take(range(0, 47), n).map((k) => {
-        const h = Math.floor(k / 4) + 1, m = (k % 4) * 15;
-        return [{ t: 'clock', h, m }, { t: 'time', h, m }];
-      }),
-    },
-    {
-      id: 'money', icon: '💶', color: '#3fb36b', name: L('Doblers', 'Dinero', 'Money'),
-      task: L('Uneix les monedes amb el preu!', '¡Une las monedas con el precio!', 'Match the coins with the price!'),
-      foods: ['🍪', '🍩', '🧁', '🍫', '🍬'],
-      make: (n) => take(AMOUNTS, n).map((c) => [{ t: 'coins', c }, { t: 'price', c }]),
-    },
-    {
-      id: 'english', icon: '🇬🇧', color: '#e5383b', name: L('English', 'English', 'English'),
-      task: L('Uneix el dibuix amb la paraula en anglès!', '¡Une el dibujo con la palabra en inglés!', 'Match the picture with its word!'),
-      foods: ['🥞', '🍰', '🥧', '🍮', '🍭'],
-      make: (n) => take(ENGLISH, n).map(([e, w]) => [{ t: 'pic', v: e }, { t: 'word', v: w }]),
-    },
-    {
-      id: 'mix', icon: '🎲', color: '#ff6fb5', name: L('Mescla', 'Mezcla', 'Mix'),
-      task: L('Hi ha de tot! Mira el senyal de cada carta.', '¡Hay de todo! Mira la señal de cada carta.', 'A bit of everything! Look at the sign on each card.'),
-      foods: ['🍉', '🍍', '🥥', '🥭', '🍈'],
-      // one pair from each of the other decks, then a second from some of them
-      make: (n, used) => {
-        const order = shuffle(DECKS.filter((d) => d.id !== 'mix'));
-        const count = order.map((_, i) => Math.floor(n / order.length) + (i < n % order.length ? 1 : 0));
-        return order.flatMap((d, i) => d.make(count[i], used).map((p) => p.map((f) => ({ ...f, badge: d.icon }))));
-      },
-    },
-  ];
-  function range(a, b) { return Array.from({ length: b - a + 1 }, (_, i) => a + i); }
-  const deckOf = (id) => DECKS.find((d) => d.id === id);
+  const book = (key) => { const v = M.store.get(key, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
 
   const TEXT = {
-    title: L('Memory de la Nou', 'Memory de Nou', "Nou's Memory"),
-    ask: L('Tria un joc!', '¡Elige un juego!', 'Pick a game!'),
-    pairs: L('parelles', 'parejas', 'pairs'),
-    double: L('el doble de', 'el doble de', 'double'),
-    win: L('Totes les parelles trobades!', '¡Todas las parejas encontradas!', 'All the pairs found!'),
+    title: L('El bosc de la Nou', 'El bosque de Nou', "Nou's Wood"),
+    hello: L("No record on ho vaig enterrar tot. M'ajudes?", 'No me acuerdo de dónde lo enterré todo. ¿Me ayudas?', "I can't remember where I buried it all. Will you help me?"),
+    find: L('Què vols trobar?', '¿Qué quieres encontrar?', 'What do you want to find?'),
+    alone: L('Sola', 'Sola', 'Alone'), team: L('En equip', 'En equipo', 'As a team'),
+    bows: L('Un llaç per a cada una. Tocau el vostre!', 'Un lazo para cada una. ¡Tocad el vuestro!', 'One bow each. Tap yours!'),
+    mute: L('Activa el so per sentir les portes!', '¡Pon el sonido para oír las puertas!', 'Turn the sound on to hear the doors!'),
+    win: L('Quina memòria!', '¡Qué memoria!', 'What a memory!'),
+    thanks: L('Gràcies! Ara tenc el rebost ple per a tot l’hivern!', '¡Gracias! ¡Ahora tengo la despensa llena para todo el invierno!', 'Thank you! Now my pantry is full for the whole winter!'),
     pantry: L('El rebost de la Nou', 'La despensa de Nou', "Nou's pantry"),
     prize: L('Menjar nou per al rebost!', '¡Comida nueva para la despensa!', 'New food for the pantry!'),
     prizeGold: L('Un pot daurat per al rebost!', '¡Un bote dorado para la despensa!', 'A golden jar for the pantry!'),
-    prizeFull: L('Aquest prestatge ja és ple! Amb tres estrelles, els pots es tornen daurats.', '¡Este estante ya está lleno! Con ⭐⭐⭐ los botes se vuelven dorados.', 'This shelf is full! ⭐⭐⭐ turns the jars golden.'),
-    prizeAllGold: L('Tot el prestatge és daurat!', '¡Todo el estante es dorado!', 'The whole shelf is golden!'),
+    prizeFull: L('El rebost ja és ple! Amb tres estrelles, els pots es tornen daurats.', '¡La despensa ya está llena! Con tres estrellas, los botes se vuelven dorados.', 'The pantry is full! Three stars turn the jars golden.'),
+    prizeAllGold: L('Tot el rebost és daurat!', '¡Toda la despensa es dorada!', 'The whole pantry is golden!'),
   };
-  // Nou the forgetful squirrel: never says where a card is (no hints)
-  const NOU = {
-    match: [
-      L('Ara me’n record!', '¡Ahora me acuerdo!', 'Now I remember!'), L('Cap al rebost!', '¡A la despensa!', 'Off to the pantry!'),
-      L('Quina memòria!', '¡Qué memoria!', 'What a memory!'), L('Nyam, nyam!', '¡Ñam, ñam!', 'Yum, yum!'),
-    ],
-    miss: [
-      L('Hmm… aquí no era.', 'Hmm… aquí no era.', 'Hmm… not here.'), L('Ui, m’he despistat!', '¡Uy, me he despistado!', 'Oops, I forgot!'),
-      L('On era, on era…?', '¿Dónde era, dónde era…?', 'Where was it…?'),
-    ],
-    win: L('Gràcies! Ara tenc el rebost ple per a tot l’hivern!', '¡Gracias! ¡Ahora tengo la despensa llena para todo el invierno!', 'Thank you! Now my pantry is full for the whole winter!'),
-  };
+  const PLACES = [
+    { id: 'pairs', color: '#b5541c', name: L('Davall les fulles', 'Bajo las hojas', 'Under the leaves') },
+    { id: 'blanket', color: '#c92a4b', name: L('Què falta?', '¿Qué falta?', "What's missing?") },
+    { id: 'path', color: '#1f6fb8', name: L('El camí que canta', 'El camino que canta', 'The singing path') },
+    { id: 'sounds', color: '#6b4aa8', name: L('Portes que sonen', 'Puertas que suenan', 'Noisy doors') },
+  ];
 
-  const NOU_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g class="tail"><path d="M70 96 C104 98 120 70 108 44 C98 22 72 22 70 42 C68 56 88 54 90 66 C92 80 76 84 70 96 Z" fill="#c8733a" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M96 40 C104 50 104 64 96 72" fill="none" stroke="#e9a46a" stroke-width="5" stroke-linecap="round"/></g>
-    <ellipse cx="52" cy="80" rx="22" ry="24" fill="#d9864a" stroke="#3a3a5c" stroke-width="3"/>
-    <ellipse cx="52" cy="86" rx="12" ry="15" fill="#fbe3c8"/>
-    <path d="M32 32 l-4 -16 l12 9 z M64 30 l6 -15 l4 15 z" fill="#d9864a" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="50" cy="44" r="22" fill="#d9864a" stroke="#3a3a5c" stroke-width="3"/>
-    <ellipse cx="50" cy="52" rx="12" ry="9" fill="#fbe3c8"/>
-    <g class="eyes"><circle cx="42" cy="42" r="4.5" fill="#3a3a5c"/><circle cx="58" cy="42" r="4.5" fill="#3a3a5c"/>
-      <circle cx="43.5" cy="40.5" r="1.6" fill="#fff"/><circle cx="59.5" cy="40.5" r="1.6" fill="#fff"/></g>
-    <ellipse cx="50" cy="50" rx="3.5" ry="2.5" fill="#3a3a5c"/>
-    <path d="M45 55 q5 4 10 0" fill="none" stroke="#3a3a5c" stroke-width="2.5" stroke-linecap="round"/>
-    <rect x="47" y="56" width="6" height="5" rx="1" fill="#fff" stroke="#3a3a5c" stroke-width="1.5"/>
-    <circle cx="36" cy="51" r="4" fill="#ff9ec7" opacity=".7"/><circle cx="64" cy="51" r="4" fill="#ff9ec7" opacity=".7"/>
-    <g class="acorn"><ellipse cx="52" cy="78" rx="8" ry="10" fill="#b5651d" stroke="#3a3a5c" stroke-width="2.5"/>
-      <path d="M43 72 q9 -9 18 0 z" fill="#6b3f2a" stroke="#3a3a5c" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M52 63 v-4" stroke="#3a3a5c" stroke-width="2.5" stroke-linecap="round"/></g>
-    <path d="M38 74 q6 6 14 4 M66 74 q-6 6 -14 4" fill="none" stroke="#3a3a5c" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
-  function nouSay(line, speak) {
-    const el = $('nou-say');
-    el.textContent = M.t(line);
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    if (speak) M.speak(M.t(line), M.lang);
-  }
-  // the shared host dances on a match by itself; a miss has no shared trigger outside Mellis.round
-  function nouOops() {
-    const el = $('nou');
-    el.classList.remove('m-oops'); void el.offsetWidth; el.classList.add('m-oops');
-    setTimeout(() => el.classList.remove('m-oops'), 700);
-  }
-
-  // ---------- Pantry ----------
-  const pantry = () => M.store.get(PANTRY_KEY, {});
-  // One jar per game, from the deck's shelf: a missing food first; on ⭐⭐⭐ it is golden,
-  // and when nothing is missing ⭐⭐⭐ turns one jar golden. → { key, text }
-  function award(deck, gold) {
-    const p = pantry();
-    const slots = deck.foods.map((_, i) => `${deck.id}-${i}`);
-    const missing = slots.filter((k) => !p[k]);
-    const notGold = slots.filter((k) => p[k] !== 2);
-    if (missing.length || (gold && notGold.length)) {
-      const key = pick(missing.length ? missing : notGold);
-      p[key] = gold ? 2 : 1;
-      M.store.set(PANTRY_KEY, p);
-      return { key, text: gold ? TEXT.prizeGold : TEXT.prize };
-    }
-    return { key: null, text: notGold.length ? TEXT.prizeFull : TEXT.prizeAllGold };
-  }
-  const jarHTML = (deck, i, v, cls) => (v
-    ? `<button class="jar${v === 2 ? ' gold' : ''} ${cls || ''}">${deck.foods[i]}</button>`
-    : `<span class="jar empty ${cls || ''}"></span>`);
-  function openPantry() {
-    const p = pantry();
-    $('pantry-count').textContent = `${Object.keys(p).length} / ${DECKS.length * JARS}`;
-    $('shelves').innerHTML = DECKS.map((d) => `
-      <div class="shelf" style="--c:${d.color}">
-        <span class="shelf-icon">${d.icon}</span>
-        ${d.foods.map((_, i) => jarHTML(d, i, p[`${d.id}-${i}`])).join('')}
-      </div>`).join('');
-    $('pantry').hidden = false;
-  }
-  $('shelves').addEventListener('click', (e) => {
-    const b = e.target.closest('button.jar');
-    if (!b) return;
-    b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
-    M.sounds.pop();
-  });
-  $('pantry-btn').addEventListener('click', () => { M.sounds.pop(); openPantry(); });
-  $('pantry-close').addEventListener('click', () => { M.sounds.pop(); $('pantry').hidden = true; });
-
-  // ---------- Picker ----------
-  const opts = Object.assign({ size: 6, players: 1 }, M.store.get(OPTS_KEY, {}));
+  // ---------- What the places share ----------
+  const opts = Object.assign({ size: 6, players: 1 }, book(OPTS_KEY));
   if (![6, 8, 10].includes(opts.size)) opts.size = 6;
   if (opts.players !== 2) opts.players = 1;
-  function renderOpts() {
-    document.querySelectorAll('#size-seg button').forEach((b) => b.classList.toggle('on', +b.dataset.size === opts.size));
-    document.querySelectorAll('#players-seg button').forEach((b) => b.classList.toggle('on', +b.dataset.players === opts.players));
+  let run = 0, mode = null, line = TEXT.hello, sayIn = 'home-say', counting = null, result = null;
+  const replay = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const G = {
+    M, D, A, S, L, $, opts, replay, Scene,
+    get team() { return opts.players === 2; },
+    // later() and mine() belong to the round she is in: leaving it stops them
+    later(ms, fn) { const r = run; return setTimeout(() => { if (r === run) fn(); }, ms); },
+    mine(promise) { const r = run; return new Promise((ok) => promise.then((v) => { if (r === run) ok(v); })); },
+    grow: (id) => +book(GROW_KEY)[id] || 0,
+    grew(id, stars, top) { const g = book(GROW_KEY); g[id] = D.grown(g[id], stars, top); M.store.set(GROW_KEY, g); },
+    say(text, aloud) {
+      line = text;
+      const el = $(sayIn);
+      el.textContent = M.t(text);
+      fitSay();
+      replay(el, 'said');
+      if (aloud) M.speak(M.t(text), M.lang);
+    },
+    // Opens a place: its stage alone, the row on top as it needs it
+    stage(id, { count, basket, hearts }) {
+      run++;
+      show('play');
+      sayIn = 'nou-say';
+      ['board', 'blanket', 'path'].forEach((x) => { $(x).hidden = x !== id; });
+      $('show').hidden = true;
+      $('fox-row').hidden = true;
+      $('play').className = `play on-${id}${hearts ? ' with-hearts' : ''}${G.team ? ' as-team' : ''}`;
+      $('hearts').hidden = !hearts;
+      $('turns').hidden = !G.team;
+      if (G.team && !$('turns').children.length) $('turns').innerHTML = `<span>${G.bow(0)}</span><span>${G.bow(1)}</span>`;
+      counting = { of: count, basket };
+      Scene.time(0);
+      G.count(0);
+    },
+    count(n) { $('count').firstElementChild.textContent = counting.basket; $('count').lastElementChild.textContent = `${n}/${counting.of}`; if (n) { replay($('count'), 'got'); Scene.time(n / counting.of); } }, // each thing found brings the evening closer
+    // Whose turn it is: her bow is the big one and the whole screen has its colour; -1 = the two of them together
+    turns(who) {
+      if (!G.team) return;
+      $('play').dataset.who = who < 0 ? 'both' : who;
+      [...$('turns').children].forEach((b, i) => { b.classList.toggle('on', who < 0 || i === who); if (i === who) replay(b, 'yours'); });
+    },
+    bow: (i) => A.bow(['#ff6fb5', '#9b5de5'][i]),
+    nudge(el) { replay(el, 'nudge'); },
+    oops() { const el = $('nou'); replay(el, 'm-oops'); setTimeout(() => el.classList.remove('m-oops'), 700); },
+    // The round is over: it is all saved first, then the feast, then the win box
+    finish(r) {
+      run++;
+      const best = book(BEST_KEY);
+      best[r.mode] = Math.max(best[r.mode] || 0, r.stars);
+      M.store.set(BEST_KEY, best);
+      result = { ...r, got: award(r.mode, r.stars === 3) };
+      show('feast');
+      feast.start(result);
+    },
+  };
+  // On a board the bubble has one height: with the phone's text bigger, a long line gets as small as it needs
+  function fitSay() {
+    const el = $('nou-say');
+    el.style.fontSize = '';
+    if (!(el.scrollHeight > el.clientHeight)) return;
+    for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight && px > 12; px--) el.style.fontSize = px - 1 + 'px';
   }
-  function setOpt(name, value) {
-    opts[name] = value;
-    M.store.set(OPTS_KEY, opts);
-    M.sounds.pop();
-    renderOpts();
+  const modes = { pairs: window.NouModes.pairs(G), blanket: window.NouModes.blanket(G), path: window.NouModes.path(G) };
+  const feast = window.NouModes.feast(G);
+  // The first time they play as a team, each of them taps her own twin: from then on each has her bow
+  let paired = false;
+  function enter(id) {
+    if (G.team && !paired) { bows(() => enter(id)); return; }
+    if (mode) mode.stop();
+    if (D.deckOf(id) || id === 'sounds') { mode = modes.pairs; mode.start(id); } else { mode = modes[id]; mode.start(); }
   }
-  $('size-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setOpt('size', +b.dataset.size); });
-  $('players-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setOpt('players', +b.dataset.players); });
-  function renderDecks() {
-    const p = pantry();
-    $('decks').innerHTML = DECKS.map((d) => {
-      const jars = d.foods.map((_, i) => p[`${d.id}-${i}`] || 0);
-      const have = jars.filter(Boolean).length;
-      return `<button class="deck" data-deck="${d.id}" style="background:${d.color}">
-        <span class="deck-icon">${d.icon}</span>
-        <span class="deck-name">${M.t(d.name)}</span>
-        <span class="deck-jars${jars.every((v) => v === 2) ? ' gold' : ''}">🫙 ${have}/${JARS}</span>
-      </button>`;
-    }).join('');
-  }
-  $('decks').addEventListener('click', (e) => {
-    const b = e.target.closest('.deck');
-    if (b) { M.sounds.pop(); start(b.dataset.deck); }
-  });
 
-  // ---------- Game state ----------
-  let deck = DECKS[0];
-  let cards = [];        // { pairId, face }
-  let open = [];         // indexes of face-up, unmatched cards (max 2)
-  let seen = new Set();  // indexes she has already looked at
-  let locked = false;
-  let found = 0;
-  let slips = 0;         // mismatches she could have avoided (a card she had already seen)
-  let turn = 0;          // 2 players: whose turn it is (0 | 1)
+  function bows(then) {
+    const all = [...document.querySelectorAll('#bows .twin')];
+    all.forEach((b, i) => { b.className = `twin t${i}`; b.innerHTML = M.mascotsSVG('wave').replace(/viewBox="[^"]*"/, `viewBox="${i ? 128 : 48} 24 104 112"`) + `<span class="her-bow">${G.bow(i)}</span>`; });
+    $('bows-text').textContent = M.t(TEXT.bows);
+    $('bows').hidden = false;
+    M.speak(M.t(TEXT.bows), M.lang);
+    $('bows').onclick = (e) => {
+      const b = e.target.closest('.twin:not(.here)');
+      if (!b) return;
+      b.classList.add('here');
+      S.note(b.dataset.who === '0' ? 'E' : 'G');
+      if (!all.every((x) => x.classList.contains('here')) || paired) return;
+      paired = true;
+      setTimeout(() => { $('bows').hidden = true; then(); }, 700);
+    };
+  }
 
-  function start(id) {
-    deck = deckOf(id);
-    cards = [];
-    deck.make(opts.size, new Set()).forEach((pair, pairId) => pair.forEach((face) => cards.push({ pairId, face })));
-    shuffle(cards);
-    open = []; seen = new Set(); locked = false; found = 0; slips = 0; turn = 0;
-    $('levels').hidden = true;
+  // ---------- Screens ----------
+  const SCREENS = ['home', 'glade', 'play', 'feast'];
+  function show(id) {
+    SCREENS.forEach((s) => { $(s).hidden = s !== id; });
     $('win').hidden = true;
-    $('play').hidden = false;
-    renderStatus();
-    nouSay(deck.task, true);
-    $('board').innerHTML = cards.map((c, i) => `
-      <button class="card" data-i="${i}" aria-label="card">
-        <span class="card-inner">
-          <span class="face back"><span class="acorn-back">🌰</span></span>
-          <span class="face front">${faceHTML(c.face)}</span>
-        </span>
-      </button>`).join('');
-    layout();
+    document.body.dataset.at = id;
+    if (id === 'home' || id === 'glade') Scene.time(0);
+    scrollTo(0, 0);
   }
-  function renderStatus() {
-    $('acorns').textContent = `🌰 ${found}/${cards.length / 2}`;
-    const t = $('turn');
-    t.hidden = opts.players !== 2;
-    t.textContent = turn + 1;
-    t.className = 'turn p' + (turn + 1);
-    $('board').className = 'board' + (opts.players === 2 ? ' p' + (turn + 1) : '');
+  function leave() { run++; if (mode) mode.stop(); mode = null; M.hush(); }
+  function home() {
+    leave();
+    show('home');
+    sayIn = 'home-say';
+    M.music.play('autumn');
+    G.say(TEXT.hello);
+    places();
   }
+  function glade() { leave(); show('glade'); M.music.play('autumn'); decks(); }
 
-  // font size for one line of `len` characters that must fit the card
-  const fit = (len, max) => `--f:min(calc(var(--cw) * ${max}), calc(var(--cw) * 1.45 / ${Math.max(len, 1)}))`;
-  function faceHTML(f) {
-    const badge = f.badge ? `<span class="badge">${f.badge}</span>` : '';
-    if (f.t === 'pic') return badge + `<span class="pic">${f.v}</span>`;
-    if (f.t === 'num') return badge + `<span class="txt" style="${fit(f.v.length, 0.46)}">${f.v}</span>`;
-    if (f.t === 'word') return badge + `<span class="txt" style="${fit(f.v.length, 0.3)}">${f.v}</span>`;
-    if (f.t === 'double') return badge + `<span class="small">${M.t(TEXT.double)}</span><span class="txt" style="${fit(String(f.v).length, 0.42)}">${f.v}</span>`;
-    if (f.t === 'clock') return badge + clockSVG(f.h, f.m);
-    if (f.t === 'time') return badge + `<span class="phrase">${timeWords(f.h, f.m)}</span>`;
-    if (f.t === 'price') { const s = priceText(f.c); return badge + `<span class="txt" style="${fit(s.length, 0.34)}">${s}</span>`; }
-    const coins = coinsOf(f.c);
-    return badge + `<span class="coins">${coins.map((v) => `<i class="coin ${MONEY[v][0]}">${MONEY[v][1]}</i>`).join('')}</span>`;
+  const starsOf = (n) => (n ? `<span class="best" aria-label="${n} / 3">${'⭐'.repeat(n)}</span>` : '');
+  function places() {
+    const best = book(BEST_KEY), pairsBest = Math.max(0, ...D.DECKS.map((d) => best[d.id] || 0));
+    $('places').innerHTML = PLACES.map((p) => `<button class="place" data-place="${p.id}" style="--c:${p.color}">
+      <span class="view">${A.spot(p.id)}${p.id === 'sounds' && M.isMuted() ? '<b class="muted-tag">🔇</b>' : ''}</span>
+      <span class="sign-post">${M.t(p.name)}${starsOf(p.id === 'pairs' ? pairsBest : best[p.id])}</span></button>`).join('');
+    document.querySelectorAll('#players-seg button').forEach((b) => {
+      b.classList.toggle('on', +b.dataset.players === opts.players);
+      b.setAttribute('aria-pressed', +b.dataset.players === opts.players);
+      b.lastElementChild.textContent = M.t(b.dataset.players === '2' ? TEXT.team : TEXT.alone);
+    });
   }
-
-  // Pick the column count that gives the biggest cards for this screen.
-  function layout() {
-    const n = cards.length;
-    if (!n || $('play').hidden) return;
-    const gap = n > 12 ? 6 : 10;
-    const top = $('board').getBoundingClientRect().top + scrollY;
-    const W = Math.min(innerWidth - 24, 900);
-    const H = innerHeight - top - 12;
-    const ratio = n > 16 ? 1.05 : 1.2; // height / width
-    let best = { cw: 0, cols: 4 };
-    for (let cols = 2; cols <= n; cols++) {
-      if (n % cols) continue; // only full rows
-      const rows = n / cols;
-      const cw = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) / ratio);
-      if (cw > best.cw) best = { cw, cols };
-    }
-    const cw = Math.floor(Math.min(best.cw, 170));
-    const board = $('board');
-    board.style.gridTemplateColumns = `repeat(${best.cols}, ${cw}px)`;
-    board.style.setProperty('--cw', cw + 'px');
-    board.style.setProperty('--ch', Math.floor(cw * ratio) + 'px');
-    board.style.setProperty('--gap', gap + 'px');
-  }
-  addEventListener('resize', layout);
-
-  // ---------- Playing ----------
-  $('board').addEventListener('click', (e) => {
-    const el = e.target.closest('.card');
-    if (!el || locked || el.classList.contains('open')) return;
-    const i = +el.dataset.i;
-    el.classList.add('open');
-    M.sounds.flip();
-    if (cards[i].face.t === 'word') M.speak(cards[i].face.v, 'en');   // English words are always read in English
-    open.push(i);
-    if (open.length < 2) return;
-
-    locked = true;
-    const [a, b] = open;
-    const els = open.map((k) => $('board').children[k]);
-    if (cards[a].pairId === cards[b].pairId) {
-      setTimeout(() => {
-        els.forEach((x) => x.classList.add('matched'));
-        M.sounds.match();
-        nouSay(pick(NOU.match));
-        M.fly(els[1], $('acorns'), { html: '🌰', size: 30, scale: 0.7 });
-        open = [];
-        locked = false;
-        found++;
-        renderStatus();
-        if (found === cards.length / 2) setTimeout(win, 900);
-      }, 350);
-    } else {
-      // A slip only when she could have known: she had seen the 2nd card, or the 1st card's partner.
-      const partner = cards.findIndex((c, k) => k !== a && c.pairId === cards[a].pairId);
-      if (seen.has(b) || seen.has(partner)) slips++;
-      seen.add(a); seen.add(b);
-      setTimeout(() => {
-        els.forEach((x) => x.classList.add('shake'));
-        M.sounds.miss();
-        nouSay(pick(NOU.miss));
-        nouOops();
-      }, 500);
-      setTimeout(() => {
-        els.forEach((x) => x.classList.remove('open', 'shake'));
-        open = [];
-        locked = false;
-        if (opts.players === 2) { turn = 1 - turn; renderStatus(); }
-      }, 1400);
-    }
+  $('places').addEventListener('click', (e) => {
+    const b = e.target.closest('.place');
+    if (!b) return;
+    M.sounds.pop();
+    if (b.dataset.place === 'pairs') glade();
+    else if (b.dataset.place === 'sounds' && M.isMuted()) { G.say(TEXT.mute); G.nudge(document.querySelector('#controls .mute')); } else enter(b.dataset.place);
   });
-
-  function stars() {
-    const pairs = cards.length / 2;
-    return slips <= pairs / 2 ? 3 : slips <= pairs ? 2 : 1;
+  function setOpt(name, value) { opts[name] = value; M.store.set(OPTS_KEY, opts); M.sounds.pop(); }
+  $('players-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setOpt('players', +b.dataset.players); places(); } });
+  $('size-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setOpt('size', +b.dataset.size); decks(); } });
+  function decks() {
+    const best = book(BEST_KEY);
+    $('glade-ask').textContent = M.t(TEXT.find);
+    document.querySelectorAll('#size-seg button').forEach((b) => { const on = +b.dataset.size === opts.size; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('decks').innerHTML = D.DECKS.map((d) => `<button class="deck${M.t(d.name).length > 20 ? ' long' : ''}" data-deck="${d.id}" style="--c:${d.color}">
+      <span class="deck-icon">${d.icon}</span><span class="deck-name">${M.t(d.name)}</span>${starsOf(best[d.id])}</button>`).join('');
   }
+  $('decks').addEventListener('click', (e) => { const b = e.target.closest('.deck'); if (b) { M.sounds.pop(); enter(b.dataset.deck); } });
+  $('glade-back').addEventListener('click', () => { M.sounds.pop(); home(); });
+  $('back').addEventListener('click', () => { M.sounds.pop(); if (mode === modes.pairs && modes.pairs.state().deck !== 'sounds') glade(); else home(); });
+
+  $('feast-go').addEventListener('click', () => { if ($('win').hidden && !$('feast-go').disabled) win(); });
+
+  // ---------- Win ----------
+  let wonAt = 0;
   function win() {
-    const n = stars();
-    $('win-stars').innerHTML = M.starsHTML(n);
-    const got = award(deck, n === 3);
-    const i = got.key ? +got.key.split('-')[1] : -1;
-    $('prize').innerHTML = `<p>${M.t(got.text)}</p>` + (got.key ? `<div class="prize-jar">${jarHTML(deck, i, pantry()[got.key], 'big')}</div>` : '');
+    const { stars, got } = result;
+    run++;
+    wonAt = Date.now();
+    $('win-stars').innerHTML = M.starsHTML(stars);
+    prize();
     $('win').hidden = false;
     M.sounds.win();
-    M.confetti(['🌰', deck.icon, ...(got.key ? [deck.foods[i]] : [])]);
-    M.speak(M.t(NOU.win), M.lang);
+    M.confetti(['🌰', '🍂', ...(got.key ? [foodOf(got.key)] : [])]);
+    M.speak(M.t(TEXT.thanks), M.lang);
   }
+  function prize() {
+    const { got } = result;
+    $('prize').innerHTML = `<p>${M.t(got.text)}</p>` + (got.key ? `<div class="prize-jar">${jarHTML(foodOf(got.key), pantry()[got.key], 'big')}</div>` : '');
+  }
+  const settled = () => Date.now() - wonAt > 500;                 // a finger still tapping the feast chooses nothing here
+  $('again').addEventListener('click', () => { if (settled()) { M.sounds.pop(); result.again(); } });
+  $('other').addEventListener('click', () => { if (settled()) { M.sounds.pop(); if (D.deckOf(result.mode)) glade(); else home(); } });
 
-  function showPicker() {
-    $('play').hidden = true;
-    $('win').hidden = true;
-    $('levels').hidden = false;
-    renderDecks();
+  // ---------- Pantry: the eight shelves she already had; the new places and decks fill the first jars still missing ----------
+  const SHELVES = [
+    ['classic', ['🌰', '🥜', '🍄', '🫐', '🍯']], ['sums', ['🍎', '🍐', '🍊', '🍋', '🍇']], ['friends', ['🍓', '🍒', '🍑', '🥝', '🍌']], ['doubles', ['🥕', '🌽', '🥦', '🎃', '🫛']],
+    ['clock', ['🧀', '🥖', '🥐', '🥨', '🧇']], ['money', ['🍪', '🍩', '🧁', '🍫', '🍬']], ['english', ['🥞', '🍰', '🥧', '🍮', '🍭']], ['mix', ['🍉', '🍍', '🥥', '🥭', '🍈']],
+  ].map(([id, foods]) => ({ id, foods, slots: foods.map((_, i) => `${id}-${i}`) }));
+  const pantry = () => book(PANTRY_KEY);
+  const foodOf = (key) => { const [id, i] = key.split('-'); return SHELVES.find((s) => s.id === id).foods[i]; };
+  // One jar a round, golden on ⭐⭐⭐; with nothing missing, ⭐⭐⭐ turns one golden → { key, text }
+  function award(id, gold) {
+    const p = pantry(), own = SHELVES.find((s) => s.id === id);
+    const missing = (list) => list.flatMap((s) => s.slots).filter((k) => !p[k]), plain = (list) => list.flatMap((s) => s.slots).filter((k) => p[k] !== 2);
+    const list = own ? [own, ...SHELVES] : SHELVES;
+    let from = own ? missing([own]) : [];
+    if (!from.length) { const s = list.find((x) => missing([x]).length); from = s ? missing([s]) : []; }
+    if (!from.length && gold) { const s = list.find((x) => plain([x]).length); from = s ? plain([s]) : []; }
+    if (!from.length) return { key: null, text: plain(SHELVES).length ? TEXT.prizeFull : TEXT.prizeAllGold };
+    const key = pick(from);
+    p[key] = gold ? 2 : 1;
+    M.store.set(PANTRY_KEY, p);
+    return { key, text: gold ? TEXT.prizeGold : TEXT.prize };
   }
-  $('again').addEventListener('click', () => { M.sounds.pop(); start(deck.id); });
-  $('other').addEventListener('click', () => { M.sounds.pop(); showPicker(); });
-  $('back').addEventListener('click', () => { M.sounds.pop(); showPicker(); });
+  const jarHTML = (food, v, cls) => (v ? `<button class="jar${v === 2 ? ' gold' : ''} ${cls || ''}">${food}</button>` : '<span class="jar empty"></span>');
+  function openPantry() {
+    const p = pantry();
+    $('pantry-count').textContent = `${SHELVES.flatMap((s) => s.slots).filter((k) => p[k]).length} / ${SHELVES.length * JARS}`;
+    $('shelves').innerHTML = SHELVES.map((s) => `<div class="shelf">${s.slots.map((k, i) => jarHTML(s.foods[i], p[k])).join('')}</div>`).join('');
+    $('pantry').hidden = false;
+  }
+  const wiggle = (e) => { const b = e.target.closest('button.jar'); if (b) { replay(b, 'wiggle'); M.sounds.pop(); } };
+  $('shelves').addEventListener('click', wiggle);
+  $('prize').addEventListener('click', wiggle);
+  $('pantry-btn').addEventListener('click', () => { M.sounds.pop(); openPantry(); });
+  $('pantry-close').addEventListener('click', () => { M.sounds.pop(); $('pantry').hidden = true; });
 
   // ---------- Text & language ----------
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
-    $('ask').textContent = M.t(TEXT.ask);
-    $('pairs-label').textContent = M.t(TEXT.pairs);
+    document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     $('win-text').textContent = M.t(TEXT.win);
     $('pantry-title').textContent = M.t(TEXT.pantry);
-    document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
-    renderDecks();
-    // cards on the table: times, prices and "double" follow the language
-    cards.forEach((c, i) => { const el = $('board').children[i]; if (el) el.querySelector('.front').innerHTML = faceHTML(c.face); });
-    if (!$('play').hidden) $('nou-say').textContent = M.t(deck.task);
+    $('bows-text').textContent = M.t(TEXT.bows);
+    feast.text();
+    $(sayIn).textContent = M.t(line);
+    fitSay();
+    places();
+    decks();
+    if (mode) { mode.text(); mode.layout(); }
+    if (result && !$('win').hidden) prize();
   }
+  ['nou-home', 'nou', 'nou-win'].forEach((id) => { $(id).innerHTML = A.nou(); });
   M.mountControls($('controls'));
   M.onLang(renderText);
-  ['nou-levels', 'nou', 'nou-win'].forEach((id) => { $(id).innerHTML = NOU_SVG; });
-  M.music.button($('music-levels'));
-  M.music.play('autumn');
-  renderOpts();
+  M.music.button($('music-home'));
+  addEventListener('mellis-mute', places);
+  addEventListener('resize', () => { if (mode) { mode.layout(); fitSay(); } });
+  home();
   renderText();
 
-  // test hook
-  window.__memory = () => ({ cards, found, slips, deck: deck.id, opts, turn, stars: stars() });
+  // test hook: where she is, and a way straight to any place (__memory.enter('path'), .feast(3))
+  window.__memory = () => (mode ? { ...mode.state(), opts } : { deck: null, opts, cards: [] });
+  Object.assign(window.__memory, {
+    enter, modes,
+    feast(stars = 3, tokens = ['12', '🍎', '🐸', '🌙', '⭐', '🎈'].map((x) => (/\d/.test(x) ? `<span class="t-num">${x}</span>` : x)), guests = []) { G.finish({ stars, mode: 'classic', tokens, guests, again: () => enter('classic') }); },
+  });
 })();

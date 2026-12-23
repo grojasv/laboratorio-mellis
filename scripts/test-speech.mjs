@@ -84,11 +84,12 @@ await test('Catalan: a clip that is higher, louder or quicker than the rest stan
   assert.deepEqual(odd(like(330, 0.2, 1.4), norms([150, 175, 200, 230, 270].map((hz) => like(hz, 0.2, 1.4)))).why, ['high'], 'however much they go up and down');
 });
 await test('the cards: every page that builds its lines lists them, whole, in both languages', () => {
-  assert.deepEqual(CARD_PAGES(ROOT).sort(), ['games/cards', 'games/press', 'learn/animals', 'learn/body', 'learn/friends', 'learn/town']);
+  assert.deepEqual(CARD_PAGES(ROOT).sort(), ['games/cards', 'games/memory', 'games/press', 'learn/animals', 'learn/body', 'learn/friends', 'learn/town']);
   const has = (dir, lang, line) => assert.ok(cardLines(ROOT, dir, lang).includes(line), `${dir}: ${line}`);
   has('learn/animals', 'ca', 'La vaca és herbívora: menja plantes.');
   has('learn/town', 'es', 'La maestra enseña a leer y a contar. La maestra trabaja en el colegio.');
   has('games/press', 'ca', 'El ca té gana.');
+  has('games/memory', 'es', 'gato, pato');
   for (const dir of CARD_PAGES(ROOT)) for (const lang of ['ca', 'es']) for (const l of cardLines(ROOT, dir, lang)) assert.doesNotMatch(l, /undefined|\[object|\[\w+\/|function/, l);
 });
 

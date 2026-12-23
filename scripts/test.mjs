@@ -5,6 +5,7 @@
 //   times with every puppet colour, has a question, an answer among 2–4 different options, a label or picture for each
 //   option, a stage, and (for "teach the puppet") a wrong claim only where there are 3+ options, as units.js says.
 // - L'escola dels monstres: the orders of the six levels, the marking, the words that come back and the room in the school.
+// - El bosc de la Nou: every deck of pairs (one right partner for every card), the blanket of Què falta? and the singing path.
 // - La baralla de la Pica: the Wonder Cards, the dealing and the booster packs.
 // - Taller Mellis: the crafts of the season, the cork board's storage, and the geometry of the folded paper.
 // - El conte desendreçat (Contes en veu alta): both sheets of every branch of every story, their accepted orders, their
@@ -1145,6 +1146,95 @@ test('monsters: the old ones still describe themselves, and the school keeps 300
   for (let i = 0; i < 300; i++) album = School.add(album, { id: String(i) });
   assert.equal(album.length, 300);
   assert.equal(School.add(album, { id: 'x' }), null, 'full: it waits at the door');
+});
+
+// ---------- El bosc de la Nou (games/memory/memory-data.js) ----------
+const wood = { Mellis: { lang: 'ca' } };
+new Function('window', readFileSync(join(root, 'games/memory/memory-data.js'), 'utf8'))(wood);
+const Nou = wood.NouData;
+
+// A judge that does not read the pairs' own keys: what each card means, worked out again from what it shows.
+// English is not spelt as it sounds, so its rhymes are written here by their sound.
+const SOUND = {
+  cat: 'at', hat: 'at', dog: 'og', frog: 'og', bee: 'ee', tree: 'ee', moon: 'oon', spoon: 'oon', star: 'ar', car: 'ar', snake: 'eik', cake: 'eik', mouse: 'aus', house: 'aus', bear: 'ear', pear: 'ear',
+  king: 'ing', ring: 'ing', fox: 'ox', box: 'ox', goat: 'out', boat: 'out', nose: 'ous', rose: 'ous', sock: 'ok', clock: 'ok', bed: 'ed', red: 'ed', egg: 'eg', leg: 'eg', train: 'ein', rain: 'ein', ball: 'ol', wall: 'ol',
+};
+const LIVES = { hive: '🐝', nest: '🐦', web: '🕷️', kennel: '🐶', anthill: '🐜', henhouse: '🐔', stable: '🐴', sty: '🐷', cave: '🦇', bowl: '🐠', burrow: '🐰', shell: '🐌' };
+const bare = (f) => f.t === 'num' && /^\d+$/.test(f.v);
+const worth = (f) => {
+  if (f.t === 'twice') return f.v * 2;
+  if (f.t === 'half') return f.v / 2;
+  if (f.t !== 'num') return null;
+  const [, a, op, b] = f.v.match(/^(\d+)(?: ([+−×]) (\d+))?$/);
+  return !op ? +a : op === '+' ? +a + +b : op === '−' ? a - b : a * b;
+};
+function together(a, b, lang, deck) {
+  const is = (x, y) => (a.t === x && b.t === y ? [a, b] : a.t === y && b.t === x ? [b, a] : null);
+  let p;
+  if (a.badge !== b.badge) return false;                               // the mix: each card carries its deck's sign
+  if (a.t === 'pic' && b.t === 'pic') return a.v === b.v;
+  if (a.t === 'word' && b.t === 'word') return Nou.OPPOSITES[lang].some(([x, y]) => (x === a.v && y === b.v) || (x === b.v && y === a.v));
+  if (a.t === 'rhyme' && b.t === 'rhyme') return lang === 'en' ? SOUND[a.w] === SOUND[b.w] : a.w.endsWith(b.end) || b.w.endsWith(a.end);
+  if ((p = is('pic', 'home'))) return LIVES[p[1].id] === p[0].v;
+  if ((p = is('pic', 'english'))) return Nou.DECKS.find((d) => d.id === 'english').pool(lang).some((x) => x.a.v === p[0].v && x.b.v === p[1].v);
+  if ((p = is('place', 'name'))) return p[0].id === p[1].id;
+  if ((p = is('clock', 'time'))) return p[0].h === p[1].h && p[0].m === p[1].m;
+  if ((p = is('coins', 'price'))) return Nou.coinsOf(p[0].c).reduce((s, v) => s + v, 0) === p[1].c;
+  if (deck === 'friends' || a.badge === '🔟') return bare(a) && bare(b) && [10, 100].includes(+a.v + +b.v);
+  if (worth(a) !== null && worth(b) !== null) return bare(a) !== bare(b) && worth(a) === worth(b);
+  return false;
+}
+test('memory: every card of every deck, in every size and language, has one right partner', () => {
+  for (const d of Nou.DECKS) for (const lang of LANGS) for (const size of [6, 8, 10]) for (let i = 0; i < 60; i++) {
+    const pairs = Nou.deal(d.id, size, lang), cards = pairs.flatMap((p, k) => [{ f: p.a, k }, { f: p.b, k }]);
+    assert.equal(pairs.length, size, `${d.id} ${lang}: ${pairs.length} pairs for ${size}`);
+    const near = pairs.flatMap((p) => p.keys.filter((k) => k[0] === '~'));
+    assert.equal(new Set(near).size, near.length, `${d.id} ${lang}: two pairs a child could cross (${near})`);
+    cards.forEach((c, x) => {
+      const right = cards.filter((o, y) => y !== x && together(c.f, o.f, lang, d.id));
+      assert.deepEqual(right.map((o) => o.k), [c.k], `${d.id} ${lang}: ${JSON.stringify(c.f)} goes with ${right.map((o) => JSON.stringify(o.f)).join(' and ') || 'nothing'}`);
+    });
+  }
+});
+test('memory: the words of a deck never repeat, and no word rhymes with another pair', () => {
+  for (const lang of LANGS) {
+    const words = Nou.OPPOSITES[lang].flatMap(([a, b]) => [a, b]);
+    assert.equal(new Set(words).size, words.length, `${lang}: a word has two opposites`);
+    const said = Nou.RHYMES[lang].flatMap(([end, ...two]) => two.map((s) => ({ end, w: s.split(' ')[1], e: s.split(' ')[0] })));
+    assert.equal(new Set(said.map((r) => r.e)).size, said.length, `${lang}: two rhymes share a picture`);
+    if (lang !== 'en') for (const r of said) assert.ok(r.w.endsWith(r.end), `${r.w} does not end in -${r.end}`);
+    if (lang === 'en') assert.deepEqual(said.filter((r) => !SOUND[r.w]).map((r) => r.w), [], 'a rhyme with no sound written here');
+  }
+});
+test('memory, What\'s missing?: one right answer, never on the blanket already, and nothing gives it away', () => {
+  for (const g of [0, 1, 2]) for (let i = 0; i < 300; i++) for (const q of Nou.blanketRound(g)) {
+    const w = JSON.stringify(q);
+    assert.equal(new Set(q.things).size, q.n, w);
+    const changed = q.things.filter((x, k) => q.then[k] !== x);
+    if (q.kind === 'swap') assert.deepEqual([...changed].sort(), [...q.right].sort(), w);
+    else {
+      assert.deepEqual(q.things.filter((x) => !q.then.includes(x)).sort(), [...q.right].sort(), w);
+      assert.equal(q.options.filter((x) => q.things.includes(x)).length, q.k, `a wrong option was on the blanket: ${w}`);
+      assert.equal(new Set(q.options).size, q.k === 1 ? 4 : 6, w);
+      if (q.kind === 'mess') assert.ok(q.then.every((x, k) => x !== q.things[k]), `something stayed in its place: ${w}`);
+      else assert.deepEqual(changed.sort(), [...q.right].sort(), w);
+    }
+    // of every choice of k, only one is right
+    const from = q.options || q.things, choices = q.k === 1 ? from.map((x) => [x]) : from.flatMap((x, a) => from.slice(a + 1).map((y) => [x, y]));
+    assert.equal(choices.filter((c) => Nou.solved(q, c)).length, 1, w);
+    assert.ok(!Nou.solved(q, []) && !Nou.solved(q, [q.right[0], q.right[0]].slice(0, q.k === 1 ? 0 : 2)), w);
+  }
+});
+test('memory, the singing path: a walk that grows, never three stones in a line, a note for each; and rounds that adapt', () => {
+  for (let i = 0; i < 400; i++) {
+    const { path, song, sizes } = Nou.newWalk(i % 2);
+    assert.deepEqual([...sizes], i % 2 ? [4, 5, 6, 7, 8] : [3, 4, 5, 6, 7]);
+    assert.ok(path.length >= sizes[4] && song.length >= sizes[4]);
+    path.forEach((c, k) => assert.ok(c >= 0 && c < Nou.LANES && !(k > 1 && path[k - 1] === c && path[k - 2] === c), path.join()));
+  }
+  assert.deepEqual([[0, 3], [2, 3], [1, 2], [1, 1], [0, 1]].map(([g, s]) => Nou.grown(g, s, 2)), [1, 2, 1, 0, 0]);
+  for (const n of [4, 6, 8, 10]) assert.ok(Nou.boardStars(Nou.foxSteps(n) - 1, n) === 3 && Nou.boardStars(Nou.foxSteps(n), n) < 3, 'the fox arrives when the third star goes');
+  assert.equal(new Set(Nou.dealNoises(6).map((p) => p.a.id)).size, 6);
 });
 
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);

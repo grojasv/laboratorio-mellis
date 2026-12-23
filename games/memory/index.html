@@ -4,58 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fff1e0" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#2a1f33" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#bfe7f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141a3a" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mellis">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Memory · Laboratorio Mellis</title>
+  <title>El bosc de la Nou · Laboratorio Mellis</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐿️</text></svg>">
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
   <link rel="stylesheet" href="memory.css">
 </head>
-<body class="pantry-bg">
+<body class="wood">
+  <!-- The wood behind every screen (memory-scene.js): from day to dusk as she plays, night in the dark theme -->
+  <div id="scenery" aria-hidden="true"></div>
+
   <header class="topbar">
     <a class="home" href="../../index.html" aria-label="home">🏠</a>
     <h1 class="title" id="title"></h1>
     <div id="controls"></div>
   </header>
 
-  <!-- Picker: pairs, players, then tap a deck to start -->
-  <main id="levels" class="picker">
-    <div class="picker-head">
-      <button class="round-btn" id="pantry-btn" aria-label="pantry">🫙</button>
-      <div class="nou big" id="nou-levels" data-host></div>
-      <button class="round-btn" id="music-levels"></button>
+  <!-- The four places of the wood -->
+  <main id="home" class="screen">
+    <div class="host-row">
+      <div class="nou" id="nou-home" data-host></div>
+      <p class="say kit-bubble" id="home-say"></p>
+      <div class="tools">
+        <button class="round-btn" id="pantry-btn" aria-label="pantry">🫙</button>
+        <button class="round-btn" id="music-home"></button>
+      </div>
     </div>
-    <div class="opts">
+    <div class="places" id="places"></div>
+    <div class="seg players" id="players-seg" role="group">
+      <button data-players="1" aria-label="one player"><span class="faces">👧</span><span class="seg-word"></span></button>
+      <button data-players="2" aria-label="two players"><span class="faces">👧👧</span><span class="seg-word"></span></button>
+    </div>
+  </main>
+
+  <!-- Under the leaves: how many pairs, then what she wants to find -->
+  <main id="glade" class="screen" hidden>
+    <div class="glade-head">
+      <button class="round-btn" id="glade-back" aria-label="back">⬅️</button>
+      <p class="glade-ask" id="glade-ask"></p>
       <div class="seg" id="size-seg" role="group">
         <button data-size="6">6</button><button data-size="8">8</button><button data-size="10">10</button>
-        <span class="seg-label" id="pairs-label"></span>
-      </div>
-      <div class="seg" id="players-seg" role="group">
-        <button data-players="1" aria-label="one player">👧</button><button data-players="2" aria-label="two players">👧👧</button>
       </div>
     </div>
-    <p class="picker-ask" id="ask"></p>
     <div class="decks" id="decks"></div>
   </main>
 
-  <!-- Board -->
+  <!-- Playing: the same row on top, then the place she is in -->
   <main id="play" class="play" hidden>
     <div class="status">
-      <button class="round-btn" id="back" aria-label="decks">⬅️</button>
+      <button class="round-btn" id="back" aria-label="back">⬅️</button>
+      <div id="hearts"></div>
+      <div class="turns" id="turns" hidden></div>
+      <div class="fox-row" id="fox-row" hidden aria-hidden="true"></div>
+      <span class="count" id="count"><i></i><b></b></span>
       <div class="nou" id="nou" data-host></div>
-      <p class="nou-say" id="nou-say"></p>
-      <span class="turn" id="turn" hidden></span>
-      <span class="acorns" id="acorns"></span>
+      <p class="say kit-bubble" id="nou-say"></p>
     </div>
-    <div id="board" class="board"></div>
+    <div id="board" class="board stage" hidden></div>
+    <div id="blanket" class="blanket stage" hidden></div>
+    <div id="path" class="path stage" hidden></div>
+    <button id="show" class="show" hidden></button>
+  </main>
+
+  <!-- The feast: everything she found -->
+  <main id="feast" class="feast" hidden>
+    <div class="lanterns" id="lanterns" aria-hidden="true"></div>
+    <p class="feast-title" id="feast-title"></p>
+    <div class="guests" id="guests"></div>
+    <div class="cloth-long"><div class="plates" id="plates"></div><button class="cake" id="cake" aria-label="🎂"></button></div>
+    <button class="big-btn feast-go stick-bottom" id="feast-go">➡️</button>
   </main>
 
   <!-- Win -->
@@ -66,14 +92,22 @@
       <div id="win-stars" class="win-stars"></div>
       <div class="prize" id="prize"></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" style="background:var(--teal)">🎚️</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--yellow)">🏠</a>
+        <button class="big-btn" id="again" aria-label="again" style="background:var(--pink)">🔁</button>
+        <button class="big-btn" id="other" aria-label="levels" style="background:var(--teal)">🌳</button>
+        <a class="big-btn" href="../../index.html" aria-label="home" style="background:var(--yellow)">🏠</a>
       </div>
     </div>
   </div>
 
-  <!-- El rebost de la Nou: one shelf of 5 jars per deck -->
+  <!-- En equip: each girl taps her own twin, so each knows her bow -->
+  <div id="bows" class="win" hidden>
+    <div class="win-box bows-box">
+      <p class="win-text" id="bows-text"></p>
+      <div class="bows"><button class="twin t0" data-who="0" aria-label="🎀"></button><button class="twin t1" data-who="1" aria-label="🎀"></button></div>
+    </div>
+  </div>
+
+  <!-- El rebost de la Nou: eight shelves of 5 jars -->
   <div id="pantry" class="win" hidden>
     <div class="win-box pantry-box">
       <p class="win-text" id="pantry-title"></p>
@@ -95,6 +129,14 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="memory-data.js"></script>
+  <script src="memory-art.js"></script>
+  <script src="memory-sounds.js"></script>
+  <script src="memory-scene.js"></script>
+  <script src="memory-pairs.js"></script>
+  <script src="memory-blanket.js"></script>
+  <script src="memory-path.js"></script>
+  <script src="memory-feast.js"></script>
   <script src="memory.js"></script>
 </body>
 </html>
