@@ -924,6 +924,15 @@ test('screen readers: the icon buttons are named in the language in use', { loca
 });
 
 // ---------- the service worker: offline and updates ----------
+// Waits until this is the only shell cache (waitForFunction takes a promise for a yes, so it cannot ask the caches).
+async function onlyShell(page, name) {
+  let have = [];
+  for (const end = Date.now() + 30000; Date.now() < end; await page.waitForTimeout(100)) {
+    have = await page.evaluate(() => shellCaches());
+    if (have.length === 1 && have[0] === name) return;
+  }
+  assert.fail(`the caches are ${have.join(', ')}, not only ${name}`);
+}
 test('service worker: cache named after the version, no reload on first install, a release in that same session waits while busy, then reloads once, offline', { sw: true }, async (page, ctx) => {
   bumped = false;
   await hub(page);
@@ -935,7 +944,7 @@ test('service worker: cache named after the version, no reload on first install,
   // No reload in between: a release that comes out during the very first session must apply too.
   bumped = true; // a new release is out
   await page.evaluate(() => { Mellis.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
-  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 30000, polling: 200 });
+  await onlyShell(page, `${ID}-${VERSION}-next`);
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the page says it is busy');
   const reloaded = page.waitForEvent('load', { timeout: 30000 });
@@ -965,7 +974,7 @@ test('service worker: an update never reloads a game mid-play, even in the first
   await page.evaluate(() => { window.__same = 1; });
   bumped = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForFunction((v) => shellCaches().then((k) => k.length === 1 && k[0] === v), `${ID}-${VERSION}-next`, { timeout: 30000, polling: 200 });
+  await onlyShell(page, `${ID}-${VERSION}-next`);
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the game was not reloaded');
   assert.ok(await page.locator('#play').isVisible(), 'still playing');

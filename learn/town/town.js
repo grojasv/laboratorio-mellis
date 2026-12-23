@@ -287,8 +287,7 @@
     if (lesson.check.mode === 'kind') gotPlaces.push(p.id); else gotJobs.push(p.id);
     const text = lesson.check.mode === 'kind' ? M.t(p.fact) : doesAt(p);
     explainThen($('check-msg'), text, () => {
-      checkIdx++;
-      if (checkIdx < checks.length) { renderCheck(); say(checkAsk(checks[checkIdx])); } else finish();
+      if (checkIdx + 1 < checks.length) { checkIdx++; renderCheck(); say(checkAsk(checks[checkIdx])); } else finish(); // checkIdx stays on a question: a language change draws it again
     });
   }
 

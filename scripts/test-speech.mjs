@@ -256,7 +256,7 @@ await browserTest('the Cheetah asks her to listen to a word when it is recorded,
       window.SpeechSynthesisUtterance = function (text) { this.text = text; };
     }, VOICES.filter((v) => v.lang !== 'ca-ES'));
     await page.goto(`${server.url}games/cheetah/index.html`);
-    await page.waitForFunction(() => Kit.speech.load());
+    await page.evaluate(() => Kit.speech.load());
     await page.locator('.mode[data-mode=abc]').click();
     const kinds = await page.evaluate(() => window.__chita.race.qs.map((q) => q.kind));
     await page.close();

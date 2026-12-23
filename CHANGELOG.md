@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.56.1] — 2026-12-23
+### Fixed
+- **The four Aprenem lessons**: with the win screen up, a change of language (or a late 🔊) asked for a question past the last one and gave a script error. The count now stays on the last question.
+- **Kit 1.7.1**: three Catalan texts (two secret lines and the wait of the share sheet).
+- The two app-update tests and one voice test really wait: `waitForFunction` takes a promise for a yes, so they went on at once.
+- GitHub records the voice with `npm run speech`, so `speech/cards.json` follows too, and `speech/cards.mjs` starts it.
+- Service worker cache `laboratorio-mellis-1.56.1`.
+
 ## [1.56.0] — 2026-12-23
 ### Added
 - **The twins speak Catalan with their own voice**: every fixed Catalan line (hub, What's new, games, lessons) is recorded with F5-CaTTS on the family's Mac (`npm run speech:ca`, optional: nothing else needs it) and played through kit 1.7's external voices. A line with no clip is still read by the phone. A speech recogniser checks each take; `--odd` finds the clips that stand out in pitch, loudness or speed. The credit is on the families page and in `speech/catalan/LICENSE.md` (CC BY-SA 4.0).

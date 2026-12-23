@@ -402,8 +402,7 @@
     say(msg, {
       onend: () => setTimeout(() => {
         busy = false;
-        checkIdx++;
-        if (checkIdx < checks.length) { renderCheck(); say(checkAsk(checks[checkIdx])); } else finish();
+        if (checkIdx + 1 < checks.length) { checkIdx++; renderCheck(); say(checkAsk(checks[checkIdx])); } else finish(); // checkIdx stays on a question: a language change draws it again
       }, 600),
     });
   }

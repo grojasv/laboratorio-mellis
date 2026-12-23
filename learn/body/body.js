@@ -377,8 +377,7 @@
     const text = ch.qObj ? partSaid(ch.odd) : explain(ch.odd, ch.cat);
     if (!ch.qObj) learned.push(ch.odd);
     explainThen($('check-msg'), text, () => {
-      checkIdx++;
-      if (checkIdx < checks.length) { renderCheck(); say(checkAsk(checks[checkIdx])); } else finish();
+      if (checkIdx + 1 < checks.length) { checkIdx++; renderCheck(); say(checkAsk(checks[checkIdx])); } else finish(); // checkIdx stays on a question: a language change draws it again
     });
   }
 

@@ -212,8 +212,7 @@
     $('feel-msg').hidden = false;
     say(text, {
       onend: () => setTimeout(() => {
-        idx++;
-        if (idx < lesson.feel.length) startFeelQ(); else finish();
+        if (idx + 1 < lesson.feel.length) { idx++; startFeelQ(); } else finish(); // idx stays on a question: a language change draws it again
       }, 800),
     });
   });
