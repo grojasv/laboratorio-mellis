@@ -238,3 +238,43 @@ body.shop {
   .album-item.locked { background: #3a3346; }
   .album-item.gold { background: #4a3d1e; }
 }
+
+/* ---------- Bigger text on a short phone: the hearts, the progress and the 🎵 stay on one line, so ✅ stays on screen ---------- */
+@media (max-height: 700px) and (orientation: portrait) {
+  .status { flex-wrap: nowrap; gap: 8px; }
+  .status .hearts { font-size: min(1.5rem, 6.4vw); }
+  .status .progress { font-size: min(1.5rem, 6.4vw); gap: 4px; }
+  .clock-wrap { width: min(84vw, calc(100dvh - 260px - 6.9rem), 340px); }
+  .clock-wrap.with-now .clock { width: min(100%, calc(100dvh - 270px - 8.2rem)); }
+}
+
+/* ---------- Sideways (640 × 360): the shop on the left, the clock as tall as the screen on the right ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tictac.big { width: 56px; }
+  .play {
+    max-width: 860px; padding: 0 max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; align-items: start; gap: 6px 16px;
+    grid-template-areas: "status clock" "scene clock" "go clock";
+  }
+  .status { grid-area: status; flex-wrap: nowrap; gap: 8px; }
+  .status .hearts, .status .progress { font-size: min(1.5rem, 3.8vw); }
+  .req { font-size: min(1.05rem, 2.8vw); }
+  .levels .level-sub { font-size: min(.85rem, 2.3vw); }
+  .levels .level-icons { min-width: 3rem; }
+  .scene { grid-area: scene; }
+  .work { display: contents; }
+  .clock-wrap, .clock-wrap.small { grid-area: clock; width: min(calc(100dvh - 76px), 46vw, 400px); }
+  .clock-wrap.with-now .clock, .clock-wrap.with-now.small .clock { width: min(100%, calc(100dvh - 76px - 2.4rem)); }
+  .now-label { max-width: 46vw; }
+  .go-btn { grid-area: go; justify-self: center; }
+  .opts { grid-area: go; }
+  .opts.clock-opts { grid-area: clock; --oc: min(23vw, calc((100dvh - 92px) / 2), 210px); }
+  .play:has(.word-opts) .scene { padding-top: 42px; }
+  .play:has(.word-opts) .bubble { margin-bottom: 2px; }
+  .word-opts { gap: 4px; }
+  .opt-word { padding: 2px 10px; font-size: min(1.05rem, 2.8vw); line-height: 1.15; border-width: 3px; box-shadow: 0 4px 0 var(--ink); }
+  .free { grid-template-areas: "read clock" "tools clock"; grid-template-rows: auto 1fr; }
+  .free-read { grid-area: read; }
+  .free-tools { grid-area: tools; justify-self: center; }
+  .free-tools .go-btn { grid-area: auto; }
+}

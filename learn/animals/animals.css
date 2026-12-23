@@ -238,3 +238,15 @@ body.meadow {
   .slot { background: rgba(255, 255, 255, .08); }
   .slot.next { background: #4a3a22; }
 }
+
+/* ---------- Sideways phones (640 × 360), every lesson: the lessons two by two and the things to explore in fewer rows ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .unit-mascots { width: 64px; }
+  .unit-head h2 { font-size: 1.6rem; }
+  .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .album-btn { padding: 8px 22px; font-size: 1.25rem; }
+  .lesson-bar { margin: -6px 0 4px; }
+  .screen { gap: 8px; max-width: 760px; }
+  .task { font-size: 1.05rem; }
+  .groups, .feelings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}

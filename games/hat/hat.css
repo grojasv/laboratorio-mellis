@@ -308,3 +308,12 @@
 @media (prefers-reduced-motion: reduce) {
   .spark, .feather, .card.in, .count.beat, .count.ring, .wearer-hat, .wearer-face, .hat-prize, .fam-one, .go-btn, .play.hurry .stage, .member.fresh::after, .deck.fresh { animation: none; }
 }
+
+/* Bigger text on a short upright phone: Capell says his line in fewer lines, so the last row of cards clears the buttons */
+@media (max-height: 700px) and (orientation: portrait) {
+  .say { font-size: min(.95rem, 4.3vw); }
+  .m-e { font-size: min(1.8rem, 8vw); }
+  .d-e { font-size: min(1.6rem, 7.2vw); }
+  .ask { font-size: min(1.15rem, 5.2vw); }
+  #setup .go-btn, #setup .shelf-btn { padding-top: 7px; padding-bottom: 7px; font-size: min(1.25rem, 5.8vw); }
+}

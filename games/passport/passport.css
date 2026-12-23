@@ -176,3 +176,23 @@ body.passport-bg {
   .b-meta { color: #b8b4d6; }
   .title-in { background: var(--surface); color: var(--text); }
 }
+
+/* ---------- Sideways phones: the passport lower, so its button covers nothing ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .screen { gap: 8px; }
+  .pass { padding: 8px 14px; gap: 6px; }
+  .medal { width: 34px; height: 34px; font-size: 1.1rem; }
+  .empty { margin: 0; font-size: 1.05rem; }
+  .go-btn { padding: 7px 20px; font-size: 1.25rem; }
+  .w-body:has(.pick-grid) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; align-items: center; justify-items: center; }
+  .w-body:has(.pick-grid) .w-cover { grid-row: 1 / 3; }
+  .w-body:has(.pick-grid) .cover.big { width: 80px; }
+  .w-body:has(.pick-grid) .photo-btn { grid-column: 1; grid-row: 3; }
+  .w-body:has(.pick-grid) .w-help { grid-column: 2; grid-row: 1; }
+  .w-body:has(.pick-grid) .pick-grid { grid-column: 2; grid-row: 2; }
+  .w-body:has(.pick-grid) .pick-row { grid-column: 2; grid-row: 3; }
+  .pick-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .pick { aspect-ratio: 1.3; min-width: 0; }
+  #wizard { gap: 6px; }
+  #wizard .task { padding: 2px 14px; font-size: 1.1rem; }
+}

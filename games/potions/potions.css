@@ -1152,6 +1152,8 @@ body:has(#play:not([hidden])) .jars { display: none; }
   .level-grid .level-sub { font-size: clamp(.68rem, 1.5vw, .84rem); padding: 1px 6px; }
   .shelf-btn { padding: 4px 16px; font-size: .95rem; margin-top: 0; min-height: 38px; }
 
+  .play:not(.play--shelf) .status { align-self: flex-end; } /* clear of Xiruca's bubble, on the left */
+
   /* Two-column split for shelf play so everything stays on screen without scroll */
   .play.play--shelf {
     display: grid;

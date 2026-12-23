@@ -158,13 +158,6 @@ body.night {
   .dr { width: 58px; }
 }
 
-/* Sideways (640 × 360): the play screen is taller than the phone, so the stage keeps room for the monster, Doctor Bubbles
-   and It's alive! instead of shrinking to nothing under the order card (they covered its words); the page scrolls */
-@media (max-height: 500px) and (orientation: landscape) {
-  .play { height: auto; }
-  .stage { flex: none; min-height: 190px; }
-}
-
 /* ---------- The lab (play screen) ---------- */
 body.lab {
   background:
@@ -175,7 +168,7 @@ body.lab {
   background-attachment: fixed;
 }
 .lab .title { color: #9dffbf; text-shadow: 0 0 12px rgba(124, 255, 160, .6); }
-.lab .order { background: #fff8dc; position: relative; }
+.lab .order { background: #fff8dc; position: relative; padding-top: 12px; } /* clear of the clip */
 .lab .order::before {
   content: ""; position: absolute; top: -9px; left: 50%; width: 60px; height: 16px; margin-left: -30px;
   background: #b0b8c4; border: 3px solid var(--ink); border-radius: 6px;
@@ -266,4 +259,37 @@ body.lab {
   .lab .order { color: var(--on-light); --purple-text: #9b5de5; }
   .lab .order .round-btn { background: #fff3d6; }
   .alive { color: var(--on-light); }
+}
+
+.album-empty { grid-column: 1 / -1; }
+/* Bigger text on a short phone: the hearts, the progress and the 🎵 stay on one line, so the monster keeps its room */
+@media (max-height: 700px) and (orientation: portrait) {
+  .status { flex-wrap: nowrap; gap: 8px; }
+  .status .hearts, .status .progress { font-size: min(1.5rem, 6.4vw); gap: 4px; }
+}
+
+/* ---------- Sideways (640 × 360): the order and the parts on the left, the monster on the right ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .levels-mascots { width: 74px; }
+  .levels-tools .round-btn { width: 40px; height: 40px; }
+  .play {
+    max-width: 860px; height: calc(100dvh - 60px); padding: 0 max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; gap: 6px 14px; align-items: start;
+    grid-template-areas: "status stage" "order stage" "tabs stage" "panel stage";
+  }
+  .status { grid-area: status; justify-self: center; flex-wrap: nowrap; gap: 10px; }
+  .status .hearts, .status .progress { font-size: min(1.5rem, 3.8vw); }
+  .levels .levels-ask { font-size: min(1.3rem, 3.6vw); }
+  .levels .level-name { font-size: min(1.4rem, 3.7vw); }
+  .levels .level-sub { font-size: min(1rem, 2.5vw); white-space: nowrap; }
+  .status .round-btn { width: 38px; height: 38px; font-size: 1.1rem; }
+  .order { grid-area: order; padding: 10px 8px 6px 12px; margin-top: 4px; }
+  .order-en { font-size: min(1.05rem, 2.7vw); }
+  .order .round-btn { width: 42px; height: 42px; font-size: 1.2rem; }
+  .order-btns { flex-direction: row; }
+  .tabs { grid-area: tabs; }
+  .panel { grid-area: panel; padding: 5px; gap: 4px; }
+  .opt { height: 42px; }
+  .opt.swatch { max-width: 38px; }
+  .stage { grid-area: stage; height: 100%; }
 }

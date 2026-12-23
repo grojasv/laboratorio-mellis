@@ -63,3 +63,13 @@ body.town-bg {
   .town { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 5px), #5a6270 calc(25% - 5px) calc(25% + 5px)), #2f5a34; }
   .bld { color: var(--on-light); }
 }
+
+/* ---------- Sideways phones: the town in two streets of six ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .town { max-width: 760px; grid-template-columns: repeat(6, minmax(0, 1fr)); background:
+    repeating-linear-gradient(90deg, transparent 0 calc(16.667% - 4px), #9aa5b1 calc(16.667% - 4px) calc(16.667% + 4px)), #8fd18a; }
+  .bld { aspect-ratio: 1.15; }
+  .b-e { font-size: 1.7rem; }
+  .b-name { font-size: .75rem; }
+  .groups.jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

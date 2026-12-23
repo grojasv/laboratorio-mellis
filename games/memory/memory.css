@@ -177,3 +177,10 @@ body.pantry-bg { --back: #b5651d; background: linear-gradient(180deg, #fff1e0 0%
   .jar.empty { background: rgba(255, 255, 255, .07); }
   .pantry-count { color: #f0c493; }
 }
+
+/* ---------- Sideways (640 × 360): the eight decks in two rows of four ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nou.big { width: 50px; }
+  .decks { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; }
+  .deck-name { font-size: 1rem; }
+}

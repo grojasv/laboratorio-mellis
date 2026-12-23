@@ -735,6 +735,28 @@ test('potions: a wrong answer breaks a heart, the 2nd miss shows the answer, a r
   assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
 });
 
+// ---------- Sideways on the smallest phone: the older games show their whole play screen ----------
+// Everything she needs to answer (the clock face, the last day of the month, the button) is on screen without scrolling.
+test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen at 640 × 360', { width: 640, height: 360 }, async (page) => {
+  for (const [game, start, parts] of [
+    ['clock', '.level[data-level="1"]', ['#clock', '#done']],
+    ['clock', '.level[data-level="4"]', ['#clock', '#done']],
+    ['calendar', '.level[data-level="1"]', ['#bubble', '#grid .cell:last-child']],
+    ['cheetah', '#modes button:nth-child(1)', ['#hearts', '#question', '#track', '#dash']],
+    ['shop', '.level[data-level="4"]', ['#tray', '#wallet', '#pay']],
+    ['monsters', '.level[data-level="3"]', ['#order-en', '#monster', '#panel', '#alive']],
+  ]) {
+    await page.goto(`${URL_}games/${game}/index.html`);
+    await page.locator(start).click();
+    await page.locator(parts[parts.length - 1]).waitFor();
+    const off = await page.evaluate((sel) => sel.filter((q) => {
+      const r = document.querySelector(q).getBoundingClientRect(), bar = document.querySelector('.topbar').getBoundingClientRect().bottom;
+      return !(r.height > 20 && r.top >= bar - 8 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1);
+    }), parts);
+    assert.deepEqual(off, [], `${game} (${start}): off the screen`);
+  }
+});
+
 // ---------- Què tenc al cap?: the family judges (the Mellis rule's exception 9) ----------
 // Every screen of a round at the floor, upright (the turn turns itself sideways) and sideways, with bigger text and dark.
 for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {

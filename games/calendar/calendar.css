@@ -167,3 +167,27 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   .cal-month.winter { background: #24345a; } .cal-month.spring { background: #23402e; }
   .cal-month.summer { background: #4a3f1e; } .cal-month.autumn { background: #4a3020; }
 }
+
+/* ---------- Sideways (640 × 360): Full, his question and the answers on the left, the month page on the right ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .picker { gap: 8px; }
+  .full.big { width: 50px; }
+  .months { max-width: 620px; }
+  .play {
+    max-width: 860px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr; align-items: start; gap: 8px 16px;
+    grid-template-areas: "status cal" "scene cal" "opts cal";
+  }
+  .play > * { max-width: none; }
+  .status { grid-area: status; }
+  .status .hearts { font-size: min(1.4rem, 3.7vw); }
+  .picker .level-name { font-size: min(1.2rem, 3.2vw); }
+  .picker .level-sub { font-size: min(.85rem, 2.3vw); }
+  .scene { grid-area: scene; }
+  .cal { grid-area: cal; }
+  .play > .opts { grid-area: opts; }
+  .bubble { font-size: min(1.05rem, 3vw); --kit-bubble-pad-y: 6px; }
+  .grid { --ch: 36px; }
+  .grid.six { --ch: 33px; }
+  .opts.n7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.55.3] — 2026-12-23
+### Fixed
+- **Phones held sideways (640 × 360)**: the older games no longer hide what she needs. Rellotgeria Tic-Tac shows the clock beside the customer (the face had no size at all), El calendari d'en Full the whole month beside the question, La cursa de la Chita its bar under the title and the question beside the track, La botiga de la Guardiola the purse and ✅, and Laboratori de monstres the whole monster beside its order. Their levels stand two by two, the memory's decks in rows of four, the Aprenem menus and explore steps fit one screen, and the win and "Oh, oh! No queden cors!" boxes show their buttons. The shared rules are in `shared/game.css`.
+- The floating buttons of Teatre de titelles and Passaport lector no longer cover choices; Xiruca's bubble no longer covers a heart.
+- **Bigger text at 360 × 640**: Què tenc al cap? shows its last row of cards above the buttons, and Tic-Tac's ✅ stays on screen.
+- La cursa de la Chita: a long word shrinks instead of breaking in two on its sign.
+- One browser test keeps the five play screens whole at 640 × 360. Service worker cache `laboratorio-mellis-1.55.3`.
+
 ## [1.55.2] — 2026-12-23
 ### Changed
 - **Catalan review, second part**: Laboratori de pocions, Ràdio Mellis, Contes en veu alta and La impremta boja now use the same Balearic written standard as the rest of the lab (verb forms, everyday words, en/na for characters, sounds a voice can read).

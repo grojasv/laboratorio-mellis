@@ -145,3 +145,30 @@ body.shop { background: linear-gradient(180deg, #fff3d6 0%, #ffe9c2 100%); }
   .pay:disabled { background: #4a4766; color: #b8b4d6; }
   .album-grid button.empty { background: #3a3460; text-shadow: 0 0 0 #6a6494; }
 }
+
+/* ---------- Sideways (640 × 360): the shopkeeper and the price on the left, the counter, the purse and ✅ on the right ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .pig.big { width: 52px; }
+  .levels .levels-ask { display: none; }
+  .level-grid { max-width: 620px; }
+  .level-grid .level { padding: 7px 8px; }
+  .shelf-btn { margin-top: 4px; padding: 6px 20px; font-size: 1.15rem; }
+  .play {
+    max-width: 860px; min-height: 0; height: calc(100dvh - 62px); padding: 0 max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+    display: grid; --c: 44px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; gap: 6px 16px; align-items: center; justify-items: center;
+    grid-template-areas: "status tray" "progress tray" "scene tray" "task wallet" "task pay";
+  }
+  .status { grid-area: status; }
+  .status .hearts { font-size: min(1.5rem, 4vw); }
+  .progress { grid-area: progress; }
+  .progress span { width: 26px; height: 26px; font-size: 15px; }
+  .scene { grid-area: scene; align-self: start; }
+  .task { grid-area: task; font-size: min(1.1rem, 3vw); }
+  .bubble-text p { font-size: min(1.1rem, 3vw); }
+  .price { font-size: min(1.3rem, 3.6vw); padding: 0 8px; }
+  .paid { font-size: min(1rem, 2.8vw); }
+  .paid .money { --c: 34px; }
+  .tray { grid-area: tray; height: 100%; min-height: 0; max-height: none; }
+  .wallet { grid-area: wallet; }
+  .pay { grid-area: pay; font-size: min(1.4rem, 3.7vw); }
+}

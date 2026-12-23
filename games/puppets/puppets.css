@@ -406,3 +406,13 @@ body.theatre {
   .q-en b, .line b { color: #ff8a7a; }
   .u-left { color: #e0b0c0; }
 }
+
+/* The workshop's ➡️ floats under the puppet, in its own column, so it never covers a choice */
+#build-next { width: 34%; margin-left: 0; padding-left: 0; padding-right: 0; }
+
+/* ---------- Sideways phones: the workshop's ➡️ stands beside the choices, never over them ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  #build { padding-right: 112px; }
+  #build-next { width: 84px; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .build-puppet { width: 26%; }
+}

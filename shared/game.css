@@ -108,3 +108,17 @@ body { min-height: 100dvh; overflow-x: hidden; } /* vertical scroll stays on: sm
 @media (prefers-color-scheme: dark) {
   .win { background: var(--scrim); }
 }
+
+/* ---------- Sideways phones (640 × 360): a lower top bar, the levels two by two and a win box whose buttons show ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .topbar .home, .topbar .mute { width: 44px; height: 44px; border-radius: 14px; font-size: 1.35rem; }
+  .title { font-size: clamp(1.1rem, 3.4vw, 1.5rem); }
+  .levels { height: auto; padding-bottom: 12px; }
+  .levels .level-buttons, .picker .level-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; max-width: 620px; }
+  .levels .level-buttons .level, .picker .level-buttons .level { max-width: none; }
+  .win { padding: 8px 16px; }
+  .win-box { padding: 12px 20px; }
+  .win .win-text { font-size: 1.4rem; margin: 2px 0 6px; }
+  .win .win-buttons .big-btn { width: 62px; height: 62px; border-radius: 18px; font-size: 1.8rem; }
+}

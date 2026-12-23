@@ -141,7 +141,8 @@ body.savanna {
   .i-e { font-size: 1.4rem; }
 }
 
-/* the 3 answers over the sky, one per lane */
+/* the 3 answers over the sky, one per lane; --n is the longest one's letters and --lw a lane's width: a long word shrinks instead of
+   breaking in two (the answers are spellings) */
 .lanes {
   position: absolute; left: 6px; right: 6px; top: 6px; z-index: 2; pointer-events: none;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
@@ -149,7 +150,7 @@ body.savanna {
 .lanes span {
   display: grid; place-items: center; min-height: 40px; padding: 2px 4px;
   background: #fffdf5; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 rgba(0, 0, 0, .2);
-  font-weight: 700; font-size: clamp(1rem, 5.4vw, 1.5rem); line-height: 1.1; overflow-wrap: anywhere; text-align: center;
+  font-weight: 700; font-size: min(clamp(1rem, 5.4vw, 1.5rem), calc((var(--lw, min(28vw, 170px)) - 18px) / (var(--n, 1) * .72))); line-height: 1.1; overflow-wrap: anywhere; text-align: center;
   transition: transform .12s, background .2s;
 }
 .lanes span.me { border-color: #ff9f1c; box-shadow: 0 0 0 3px #ffb400; transform: scale(1.06); }
@@ -167,4 +168,35 @@ body.savanna {
   .win-record { color: #ff7a7c; }
   .item.on { background: #5a4a22; }
   .lanes span { color: var(--on-light); }
+}
+
+/* ---------- Sideways (640 × 360): the three races side by side; in the race, the question and the button beside the track ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .screen { max-width: 860px; }
+  .host-row { --cw: 80px; }
+  .modes { flex-direction: row; }
+  .mode { flex: 1 1 0; min-width: 0; gap: 8px; padding: 10px 8px; border-left-width: 10px; flex-wrap: wrap; }
+  .m-text b { font-size: 1.2rem; }
+  .race {
+    max-width: 860px; height: calc(100dvh - 60px); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows: auto 1fr auto; gap: 8px 14px;
+    grid-template-areas: "hud track" "question track" "dash track";
+  }
+  .hud { grid-area: hud; flex-wrap: wrap; justify-content: space-between; }
+  .gates { flex: 1 0 100%; order: 3; }
+  .question { grid-area: question; align-self: center; flex-wrap: wrap; text-align: center; }
+  .lanes { --lw: min(17vw, 150px); }
+  .track { grid-area: track; min-height: 0; max-height: none; height: 100%; }
+  .dash { grid-area: dash; margin-bottom: 6px; }
+  #win .win-box {
+    width: min(600px, 100%); display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: center; justify-items: center;
+    grid-template-areas: "chita text" "chita stars" "chita time" "chita record" "chita unlock" "chita btns";
+  }
+  #win .chita-host.big { grid-area: chita; width: 130px; }
+  #win .win-text { grid-area: text; margin: 0; }
+  #win #win-stars { grid-area: stars; }
+  #win .win-time { grid-area: time; margin: 0; font-size: 1.3rem; }
+  #win .win-record { grid-area: record; margin: 0; font-size: 1.1rem; }
+  #win .win-unlock { grid-area: unlock; margin: 0; padding: 3px 10px; font-size: .95rem; }
+  #win .win-buttons { grid-area: btns; }
 }

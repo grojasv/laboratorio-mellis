@@ -374,6 +374,7 @@
   function renderLanes() {
     const g = R && R.gate, el = $('lanes');
     if (!g) { el.innerHTML = ''; return; }
+    el.style.setProperty('--n', Math.max(...g.opts.map((o) => String(o).length)));
     el.innerHTML = g.opts.map((o, i) => {
       const lane = i - 1;
       let c = lane === R.lane ? 'me' : '';
