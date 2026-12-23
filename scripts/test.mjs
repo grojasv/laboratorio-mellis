@@ -839,6 +839,190 @@ test('clock: 500 Village rounds always have chronological ordered & unsolved car
   assert.equal('m15' in w, false, 'cleared after 2 later rounds');
 });
 
+// ---------- La roda de l'any (games/calendar): verified feasts, edge dates, missions & weak skills ----------
+const calCtx = vm.createContext({ window: { Mellis: { shuffle, pick, lang: 'ca' } } });
+for (const f of ['games/calendar/calendar-data.js', 'games/calendar/calendar-core.js', 'games/calendar/calendar-art.js', 'games/calendar/calendar-finale.js']) {
+  vm.runInContext(readFileSync(join(root, f), 'utf8'), calCtx, { filename: f });
+}
+const { CAL_DATA: CALD, CAL_CORE: CALC, CAL_ART: CALA, CAL_FINALE: CALF } = calCtx.window;
+
+test('calendar: verified Easter Sunday, Carnival Sunday (Easter - 49d) and Spain equinoxes/solstices for 2026-2031', () => {
+  // Verified from Timeanddate + Wikipedia/US Census (Easter), Mallorca sources (Sa Rua = Easter - 49d), IGN + Timeanddate Palma (seasons)
+  const expectedEaster = { 2026: '2026-04-05', 2027: '2027-03-28', 2028: '2028-04-16', 2029: '2029-04-01', 2030: '2030-04-21', 2031: '2031-04-13' };
+  const expectedCarnival = { 2026: '2026-02-15', 2027: '2027-02-07', 2028: '2028-02-27', 2029: '2029-02-11', 2030: '2030-03-03', 2031: '2031-02-23' };
+  const expectedSeasons = { 2026: [20, 21, 23, 21], 2027: [20, 21, 23, 22], 2028: [20, 20, 22, 21], 2029: [20, 21, 22, 21], 2030: [20, 21, 23, 21], 2031: [20, 21, 23, 22] };
+  const fmt = (o) => `${o.y}-${String(o.m + 1).padStart(2, '0')}-${String(o.d).padStart(2, '0')}`;
+  for (const y of [2026, 2027, 2028, 2029, 2030, 2031]) {
+    const E = CALD.easterSunday(y), C = CALD.carnivalSunday(y);
+    assert.equal(fmt(E), expectedEaster[y], `Easter ${y}`);
+    assert.equal(fmt(C), expectedCarnival[y], `Carnival ${y}`);
+    assert.equal(new Date(E.y, E.m, E.d).getDay(), 0, `Easter ${y} is Sunday`);
+    assert.equal(new Date(C.y, C.m, C.d).getDay(), 0, `Carnival ${y} is Sunday`);
+    assert.equal(CALC.daysBetween(new Date(C.y, C.m, C.d), new Date(E.y, E.m, E.d)), 49, `Carnival ${y} is 49d before Easter`);
+    assert.deepEqual(plain(CALD.seasonDaysOf(y)), expectedSeasons[y], `Seasons ${y}`);
+    const evs = CALC.eventsOf(y);
+    assert.ok(evs.some((e) => e.id === 'sant-antoni' && e.m === 0 && e.d === 17), `Sant Antoni ${y}`);
+    assert.ok(evs.some((e) => e.id === 'les-verges' && e.m === 9 && e.d === 21), `Les Verges ${y}`);
+    assert.ok(evs.some((e) => e.id === 'sant-jordi' && e.m === 3 && e.d === 23), `Sant Jordi ${y}`);
+    assert.ok(evs.some((e) => e.id === 'sant-joan' && e.m === 5 && e.d === 24), `Sant Joan ${y}`);
+  }
+});
+
+test('calendar: ?today edge dates (Dec 31, Jan 1, Feb 28 leap & non-leap, Feb 29, month-end, DST)', () => {
+  // Dec 31 -> yesterday Dec 30, today feast Nit de Cap d'Any, next feast Cap d'Any (2027-01-01) in 1 day
+  const d31 = CALC.parseToday('?today=2026-12-31');
+  assert.equal(CALC.toISO(d31), '2026-12-31');
+  assert.equal(CALC.toISO(CALC.yesterdayOf(d31)), '2026-12-30');
+  const f31 = CALC.nextFeast(d31);
+  assert.equal(f31.todayFeast?.id, 'nit-cap-any');
+  assert.equal(f31.next?.id, 'cap-any');
+  assert.equal(f31.next?.y, 2027);
+  assert.equal(f31.days, 1);
+
+  // Jan 1 -> yesterday Dec 31 of PREVIOUS year, today feast Cap d'Any, next feast Reis in 5 days
+  const j1 = CALC.parseToday('?today=2027-01-01');
+  assert.equal(CALC.toISO(CALC.yesterdayOf(j1)), '2026-12-31');
+  const fj1 = CALC.nextFeast(j1);
+  assert.equal(fj1.todayFeast?.id, 'cap-any');
+  assert.equal(fj1.next?.id, 'reis');
+  assert.equal(fj1.days, 5);
+
+  // Feb 28 non-leap (2027) -> next feast Illes Balears in 1 day; Feb 28 leap (2028) -> in 2 days!
+  const f28Non = CALC.nextFeast(CALC.parseToday('?today=2027-02-28'));
+  assert.equal(f28Non.next?.id, 'illes-balears');
+  assert.equal(f28Non.days, 1);
+  const f28Leap = CALC.nextFeast(CALC.parseToday('?today=2028-02-28'));
+  assert.equal(f28Leap.next?.id, 'illes-balears');
+  assert.equal(f28Leap.days, 2);
+
+  // Feb 29 leap (2028) -> yesterday Feb 28, next feast Illes Balears in 1 day; invalid Feb 29 2027 falls back safely
+  const feb29 = CALC.parseToday('?today=2028-02-29');
+  assert.equal(CALC.toISO(feb29), '2028-02-29');
+  assert.equal(CALC.toISO(CALC.yesterdayOf(feb29)), '2028-02-28');
+  assert.equal(CALC.nextFeast(feb29).days, 1);
+  assert.equal(CALC.daysIn(2028, 1), 29);
+  assert.equal(CALC.daysIn(2027, 1), 28);
+  const badFeb29 = CALC.parseToday('?today=2027-02-29', new Date(2027, 4, 10));
+  assert.equal(CALC.toISO(badFeb29), '2027-05-10');
+
+  // Last day of April (Apr 30) -> Festa del Treball in 1 day; DST-crossing difference is exact integer
+  const apr30 = CALC.parseToday('?today=2026-04-30');
+  assert.equal(CALC.nextFeast(apr30).next?.id, 'treball');
+  assert.equal(CALC.nextFeast(apr30).days, 1);
+  assert.equal(CALC.daysBetween(new Date(2026, 2, 28), new Date(2026, 2, 30)), 2, 'DST spring forward exact days');
+  assert.equal(CALC.daysBetween(new Date(2026, 9, 24), new Date(2026, 9, 26)), 2, 'DST fall back exact days');
+});
+
+test('calendar: all data texts, 12 villages, and every mission across all 5 levels & 12 months have 1 clear right answer and never start solved', () => {
+  // Check CAL_DATA completeness & Catalan rules
+  assert.equal(CALD.VILLAGE_MONTHS.length, 12);
+  assert.equal(CALD.STICKERS.length, 12);
+  for (let m = 0; m < 12; m++) {
+    const vm = CALD.VILLAGE_MONTHS[m];
+    for (const l of LANGS) {
+      assert.ok(str(vm.title[l]) && str(vm.celebrate[l]), `village month ${m} ${l}`);
+    }
+    assert.ok(!/[¡¿]/.test(vm.title.ca) && !/[¡¿]/.test(vm.celebrate.ca), `village month ${m}: Catalan punctuation`);
+    const svg = CALA.villageSVG(m, { stage: 6, feast: true, gold: m === 0, tall: true });
+    assert.ok(svg.includes('viewBox="0 0 360 460"'), `tall village SVG ${m}`);
+    for (const gold of [false, true]) {
+      const fSvg = CALF.finaleSVG(m, { gold, lang: 'ca' });
+      assert.ok(fSvg.includes('viewBox="0 -100 360 500"') && fSvg.includes('preserveAspectRatio="xMidYMax slice"'), `finale SVG ${m} gold=${gold}`);
+      const actors = [...fSvg.matchAll(/data-actor="([^"]+)"/g)].map((x) => x[1]);
+      assert.ok(actors.length >= 3 && actors.includes('full'), `finale ${m}: >=3 tappable actors incl. full (got ${actors})`);
+    }
+    assert.ok(CALA.fullSVG('GEN', { month: m }).includes('class="eyes"'), `costumed Full ${m}`);
+    assert.ok(!/Es Vermar/.test(vm.title.ca) && !/Es Vermar/.test(vm.celebrate.ca), `month ${m}: el/la Vermar`);
+  }
+  assert.equal(CALD.VILLAGE_MONTHS[9].title.ca, 'Bunyols per les Verges', 'per les Verges wording');
+  assert.ok(CALA.frogSVG().includes('frog-svg'), 'frog SVG');
+  assert.ok(CALA.seasonWheelSVG({ lang: 'ca', selectedIdx: 0 }).includes('season-wheel-svg'), 'season wheel SVG');
+  for (const [aid, act] of Object.entries(CALD.PLANNER_ACTIVITIES)) {
+    for (const l of LANGS) {
+      assert.ok(str(act.name[l]) && str(act.opt[l]) && str(act.ask[l]) && str(act.after[l]), `planner activity verbs ${aid} ${l}`);
+    }
+    assert.ok(CALA.activitySVG(aid).includes('train-pic'), `train illustration ${aid}`);
+  }
+  assert.ok(CALA.activitySVG(null).includes('train-pic'), 'train rest illustration');
+  // Daily village moments + animated vignette SVGs
+  const mEve = CALC.dailyVillageMoment(CALC.parseToday('?today=2026-12-24'), CALC.nextFeast(CALC.parseToday('?today=2026-12-24')), 'ca');
+  assert.equal(mEve.kind, 'eve');
+  assert.ok(str(mEve.text) && CALA.dailyVignetteSVG(mEve.art, 11).includes('<svg'), 'Dec 24 eve prep + vignette');
+  const mDay1 = CALC.dailyVillageMoment(CALC.parseToday('?today=2026-05-10'), CALC.nextFeast(CALC.parseToday('?today=2026-05-10')), 'ca');
+  const mDay2 = CALC.dailyVillageMoment(CALC.parseToday('?today=2026-05-11'), CALC.nextFeast(CALC.parseToday('?today=2026-05-11')), 'ca');
+  assert.equal(mDay1.kind, 'daily');
+  assert.notEqual(mDay1.text, mDay2.text, 'consecutive days show different village moments');
+  assert.ok(CALA.dailyVignetteSVG(mDay1.art, 4).includes('daily-vig-svg'), 'ordinary day animated vignette');
+  // Every level × every month × both non-leap (2026) and leap (2028) years
+  let checked = 0;
+  for (const y of [2026, 2028]) {
+    for (let m = 0; m < 12; m++) {
+      const today = new Date(y, m, Math.min(15, CALC.daysIn(y, m)));
+      for (const lvl of [1, 2, 3, 4, 5]) {
+        const qs = CALC.buildRound(lvl, y, m, today, { greeted: false });
+        assert.equal(qs.length, CALC.ROUND, `y=${y} m=${m} lvl=${lvl}: 6 missions`);
+        if (lvl === 4) {
+          const yrDates = qs.filter((q) => q.skill === 'order-year-dates');
+          const moDates = qs.filter((q) => q.skill === 'order-dates');
+          assert.ok(yrDates.length >= 2 && yrDates.length >= moDates.length * 2, `L4 uses >=2/3 cross-month misleading dates (yr=${yrDates.length}, mo=${moDates.length})`);
+          for (const yd of yrDates) {
+            const ds = yd.ordered.map((c) => c.dayNum);
+            assert.ok(ds[0] > ds[1] || ds[1] > ds[2], `L4 cross-month dates mislead by day number (${ds})`);
+          }
+          for (let i = 1; i < qs.length; i++) assert.notEqual(qs[i].skill, qs[i - 1].skill, `L4 never repeats same instruction consecutively`);
+        }
+        for (const q of qs) {
+          checked++;
+          assert.ok(q.right && q.right.length >= 1, `${q.key}: has right answer`);
+          for (const l of LANGS) {
+            const t = q.text(l);
+            assert.ok(str(t) && t.length <= 92, `${q.key} ${l} len=${t.length}: «${t}»`);
+            if (l === 'ca') assert.ok(!/[¡¿]/.test(t), `${q.key} ca has ¡/¿: ${t}`);
+          }
+          if (q.kind === 'order') {
+            assert.equal(q.ordered.length, 3, `${q.key}: 3 ordered cards`);
+            assert.ok(q.ordered[0].rank < q.ordered[1].rank && q.ordered[1].rank < q.ordered[2].rank, `${q.key}: strictly increasing rank`);
+            const alreadySorted = q.cards.every((c, i) => i === 0 || q.cards[i - 1].rank < c.rank);
+            assert.equal(alreadySorted, false, `${q.key}: order mission must never start solved`);
+            assert.deepEqual(plain(q.cards.map((c) => c.id)).sort(), plain(q.ordered.map((c) => c.id)).sort(), `${q.key}: same 3 cards`);
+          }
+          if (q.kind === 'wheel') {
+            assert.equal(q.right.length, 1, `${q.key}: single right month`);
+            assert.ok(!q.right.includes(q.startM), `${q.key}: wheel must never start solved`);
+            if (q.skill === 'wheel-feast') assert.equal(q.hideIcons, true, `${q.key}: feast icons hidden on wheel`);
+          }
+          if (q.kind === 'wheel-season') {
+            assert.equal(q.right.length, 1, `${q.key}: single right season`);
+            assert.ok(q.startSeason && !q.right.includes(q.startSeason), `${q.key}: season wheel must never start solved`);
+            assert.ok(CALD.PURE_SEASON_MONTHS.includes(q.monthIdx), `${q.key}: unambiguous pure season month`);
+          }
+          if (q.ids) {
+            assert.equal(new Set(q.ids.map(String)).size, q.ids.length, `${q.key}: unique options`);
+            assert.ok(q.right.every((r) => q.ids.map(String).includes(String(r))), `${q.key}: right answer is in options`);
+            assert.ok(q.ids.some((id) => !q.right.map(String).includes(String(id))), `${q.key}: wrong option exists`);
+          }
+          if (q.kind === 'planner' && q.plannerTap) {
+            assert.equal(q.right.length, 1, `${q.key}: single right planner day`);
+            const act = q.week[q.right[0]];
+            assert.equal(q.week.filter((x) => x === act).length, 1, `${q.key}: tapped planner activity is unique in the week`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(checked >= 720, `checked ${checked} calendar missions`);
+
+  // Weak skills lifecycle & injection
+  let w = CALC.recordWeakMiss({}, 'order-feasts');
+  assert.equal(w['order-feasts'], 0);
+  const nextR = CALC.buildRound(4, 2026, 3, new Date(2026, 3, 15), { weak: w });
+  assert.ok(nextR.some((q) => q.skill === 'order-feasts' && q.review), 'missed skill returns in next round');
+  w = CALC.recordWeakRight(w, 'order-feasts');
+  assert.equal(w['order-feasts'], 1);
+  w = CALC.recordWeakRight(w, 'order-feasts');
+  assert.equal('order-feasts' in w, false, 'clears after 2 clean right answers');
+});
+
 // ---------- L'escola dels monstres ----------
 const mctx = vm.createContext({ window: { Mellis: { shuffle, pick } } });
 vm.runInContext(readFileSync(join(root, 'games/monsters/monsters-data.js'), 'utf8'), mctx);

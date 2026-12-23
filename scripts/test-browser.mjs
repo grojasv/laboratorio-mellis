@@ -176,7 +176,7 @@ test('dark theme: dark pages, light text that reads, the bright parts keep dark 
     await page.goto(`${URL_}${path}index.html`);
     assert.ok(await pageIsDark(page), `${path} has a dark background`);
   }
-  await page.goto(`${URL_}games/calendar/index.html`);
+  await page.goto(`${URL_}games/calendar/index.html?tear=0`);
   await page.locator('.level').first().click();
   await page.locator('#grid button.cell').first().waitFor();
   assert.ok(await contrastOf(page, '#grid button.cell:not(.off)') >= 4.5, 'the calendar days read');
@@ -834,7 +834,7 @@ test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen 
     ['shop', '.level[data-level="4"]', ['#tray', '#wallet', '#pay']],
     ['monsters', '.level[data-level="3"]', ['#order-en', '#monster', '#panel', '#alive']],
   ]) {
-    await page.goto(`${URL_}games/${game}/index.html`);
+    await page.goto(`${URL_}games/${game}/index.html${game === 'calendar' ? '?tear=0' : ''}`);
     await page.locator(start).click();
     await page.locator(parts[parts.length - 1]).waitFor();
     const off = await page.evaluate((sel) => sel.filter((q) => {
@@ -2480,6 +2480,110 @@ test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% te
   await page.evaluate(() => { window.__clock().start(5); });
   await onScreen(page, '#clock', 'quarts sideways');
   await onScreen(page, '#done', 'quarts sideways');
+});
+
+// ---------- La roda de l'any (games/calendar): daily tear-off, year wheel, full round with miss + village feast finale ----------
+test('calendar: daily tear-off (?today=2026-12-31), wheel spin, full round with wrong answer + weak skill + village feast finale', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/calendar/index.html?today=2026-12-31`);
+  // Daily tear-off shows Dec 30 on top, Dec 31 underneath; tearing reveals Nit de Cap d'Any + 1 day to Cap d'Any 2027
+  await page.locator('#tear:not([hidden])').waitFor();
+  assert.equal((await page.locator('#yest-num').innerText()).trim(), '30');
+  assert.equal((await page.locator('#today-num').innerText()).trim(), '31');
+  await page.locator('#yest-sheet').click();
+  await page.locator('#tear-after:not([hidden])').waitFor();
+  assert.match(await page.locator('#today-feast-pill').innerText(), /Nit de Cap d'Any/);
+  assert.match(await page.locator('#countdown-pill').innerText(), /Demà és Cap d'Any/);
+  await page.waitForTimeout(400);
+  await page.locator('#tear-go').click();
+  await page.locator('#levels:not([hidden])').waitFor();
+
+  // Turn the wheel to January (Sant Antoni) and check village backdrop updates
+  await page.locator('#wheel-next').click();
+  assert.equal(await page.evaluate(() => window.__calendar().pageM), 0);
+  assert.match(await page.locator('#village-feast').innerText(), /Sant Antoni/);
+
+  // Play a full Level 4 (clothesline order 3 dates/feasts) round with 1 wrong answer -> progressive village -> full-screen interactive finale -> 2 stars
+  await page.locator('.level[data-level="4"]').click();
+  await page.locator('#order-box:not([hidden])').waitFor();
+  await page.locator('#play-village:not([hidden])').waitFor();
+  let missedOnce = false;
+  for (let i = 0; i < 6; i++) {
+    await page.waitForFunction((d) => { const s = window.__calendar(); return s.done === d && !s.busy; }, i, { timeout: 6000 });
+    await page.waitForTimeout(240);
+    const { right } = await page.evaluate(() => { const q = window.__calendar().q; return { right: q.right }; });
+    if (!missedOnce) {
+      missedOnce = true;
+      const wrong = [right[2], right[1], right[0]];
+      for (const cid of wrong) await page.locator(`#order-bank button[data-cid="${cid}"]`).click();
+      await page.locator('#order-check').click();
+      await page.waitForFunction(() => !window.__calendar().busy, null, { timeout: 5000 });
+      assert.equal(await page.locator('#hearts .lost').count(), 1, 'wrong order breaks a heart');
+      assert.ok(await page.evaluate(() => Object.keys(window.__calendar().weakMap).length >= 1), 'miss saved to mellis.calendar.weak');
+      for (let k = 0; k < 3; k++) await page.locator('#order-slots button[data-slot="0"]').click();
+      await page.waitForTimeout(200);
+    }
+    for (const cid of right) await page.locator(`#order-bank button[data-cid="${cid}"]`).click();
+    await page.locator('#order-check').click();
+  }
+  // Full-screen interactive Feast Finale opens before the win box and tapping a character makes THAT character react!
+  await page.locator('#finale:not([hidden])').waitFor({ timeout: 6000 });
+  assert.equal(await page.locator('#finale-art svg.finale-svg').count(), 1, 'full-screen bespoke month feast theatre');
+  await page.locator('#finale-art .fin-actor[data-actor="full"]').click({ force: true });
+  assert.ok(await page.locator('#finale-bursts .f-burst').count() >= 1, 'tapping a character in the feast spawns bursts');
+  await page.locator('#finale-go:not([hidden])').waitFor({ timeout: 3000 });
+  await page.locator('#finale-go').click();
+  await page.locator('#win:not([hidden])').waitFor({ timeout: 4000 });
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2, '2 stars after 1 miss');
+  assert.ok(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('mellis.memory.calendar') || '{}')).length >= 1), 'sticker saved in mellis.memory.calendar');
+});
+
+test('calendar: tear-off, wheel picker and all 5 levels fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}games/calendar/index.html?today=2028-02-29&tear=1`);
+  await fits(page, [...TOP, '#yest-sheet', '#tear-bubble'], 'calendar tear 130%');
+  await page.locator('#yest-sheet').click();
+  await page.locator('#tear-after:not([hidden])').waitFor();
+  await fits(page, [...TOP, '#countdown-pill', '#tear-go'], 'calendar tear after 130%');
+  await page.waitForTimeout(400);
+  await page.locator('#tear-go').click();
+  await fits(page, [...TOP, '#year-wheel', '#levels .level'], 'calendar picker 130%');
+
+  // Check every level toy fits without horizontal overflow at 360×640 130% text and 640×360 sideways
+  for (const lvl of [1, 2, 3, 4, 5]) {
+    await page.evaluate((l) => window.__calendar().start(l), lvl);
+    await fits(page, [...TOP, '#bubble'], `calendar L${lvl} 130%`);
+  }
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.evaluate(() => window.__calendar().showLevels());
+  await fits(page, [...TOP, '#year-wheel', '#levels .level'], 'calendar picker sideways');
+  for (const lvl of [1, 3, 4, 5]) {
+    await page.evaluate((l) => window.__calendar().start(l), lvl);
+    await fits(page, [...TOP, '#bubble'], `calendar L${lvl} sideways`);
+  }
+
+  // Every month finale covers 100% of #finale-stage at 360x640, 390x844, and 640x360 with zero height jump when #finale-go appears!
+  for (const [w, h] of [[360, 640], [390, 844], [640, 360]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { const c = window.__calendar(); c.start(1); c.setMonth(0); c.openFinale(); });
+    const hBefore = await page.locator('#finale-stage').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    await page.locator('#finale-go:not([hidden])').waitFor({ timeout: 3000 });
+    const hAfter = await page.locator('#finale-stage').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    assert.equal(hAfter, hBefore, `calendar finale ${w}x${h}: stage jumped ${hBefore} -> ${hAfter}`);
+    for (let m = 0; m < 12; m++) {
+      await page.evaluate((m) => { const c = window.__calendar(); c.start(1); c.setMonth(m); c.openFinale(); }, m);
+      const cov = await page.evaluate(() => {
+        const st = document.getElementById('finale-stage');
+        const bg = document.querySelector('#finale-art .fin-bg-fill');
+        const sr = st.getBoundingClientRect();
+        const bw = parseFloat(getComputedStyle(st).borderLeftWidth) || 0;
+        const br = bg.getBoundingClientRect();
+        return {
+          l: br.left - (sr.left + bw), r: (sr.right - bw) - br.right,
+          t: br.top - (sr.top + bw), b: (sr.bottom - bw) - br.bottom,
+        };
+      });
+      assert.ok(cov.l <= 1 && cov.r <= 1 && cov.t <= 1 && cov.b <= 1, `calendar finale ${w}x${h} m=${m}: gap ${JSON.stringify(cov)}`);
+    }
+  }
 });
 
 await run();

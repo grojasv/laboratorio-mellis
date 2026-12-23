@@ -1,5 +1,23 @@
 [
   {
+    "id": 67,
+    "version": "1.60.0",
+    "date": "2026-12-23",
+    "emoji": "📅",
+    "type": "game",
+    "game": "calendar",
+    "title": {
+      "ca": "La roda de l'any!",
+      "es": "¡La rueda del año!",
+      "en": "The Wheel of the Year!"
+    },
+    "text": {
+      "ca": "Arrenca el full d'ahir, gira la roda i fes festa al poble!",
+      "es": "¡Arranca la hoja de ayer, gira la rueda y haz fiesta en el pueblo!",
+      "en": "Tear off yesterday's page, spin the wheel and party in the village!"
+    }
+  },
+  {
     "id": 66,
     "version": "1.59.0",
     "date": "2026-12-23",

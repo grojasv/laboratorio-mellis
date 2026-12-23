@@ -23,12 +23,12 @@ window.MELLIS_GAMES = [
     path: 'games/calendar/index.html',
     icon: '📅',
     color: '#e5383b',
-    name: { ca: "El calendari d'en Full", es: 'El calendario de Hojita', en: "Paige's Calendar" },
-    tagline: { ca: 'Dies, setmanes, mesos i festes', es: 'Días, semanas, meses y fiestas', en: 'Days, weeks, months & holidays' },
+    name: { ca: "La roda de l'any", es: 'La rueda del año', en: 'The Wheel of the Year' },
+    tagline: { ca: 'Full d’avui, roda, agenda i festes', es: 'Hoja de hoy, rueda, agenda y fiestas', en: 'Today, year wheel, planner & feasts' },
     guide: {
-      ca: "Missions sobre el calendari real de l'any: demà, d'aquí a 3 dies, fa una setmana, quin dia cau Sant Jordi. Treballa els dies, les dates, els mesos i les estacions.",
-      es: "Misiones sobre el calendario real del año: mañana, dentro de 3 días, hace una semana, qué día cae Sant Jordi. Trabaja los días, las fechas, los meses y las estaciones.",
-      en: "Missions on the real calendar of the year: tomorrow, in 3 days, a week ago, what day a holiday falls on. Practises days, dates, months and seasons.",
+      ca: "Arrenca el full d’ahir, gira la roda dels mesos i mira com canvia el poble, llegeix l’agenda d’en Full, ordena dates i salta amb la granota fins a la festa del mes. Treballa els dies, les setmanes, els mesos i les estacions.",
+      es: "Arranca la hoja de ayer, gira la rueda de los meses y mira cómo cambia el pueblo, lee la agenda de Hojita, ordena fechas y salta con la rana hasta la fiesta del mes. Trabaja los días, las semanas, los meses y las estaciones.",
+      en: "Tear off yesterday's page, turn the wheel of the months as the village changes, read Paige's planner, order dates and hop with the frog to the month's feast. Practises days, weeks, months and seasons.",
     },
   },
   {

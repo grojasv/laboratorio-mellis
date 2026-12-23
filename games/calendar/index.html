@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#e8f4ff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#2e2030" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#1d2c52" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mellis">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Calendari · Laboratorio Mellis</title>
+  <title>La roda de l'any · Laboratorio Mellis</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
@@ -26,71 +26,205 @@
     <div id="controls"></div>
   </header>
 
-  <!-- Picker: the month page, then a level -->
-  <main id="levels" class="picker">
-    <div class="picker-head">
-      <button class="round-btn" id="album-btn" aria-label="album">📒</button>
-      <div class="full big" id="full-levels" data-host></div>
-      <button class="round-btn" id="music-levels"></button>
-    </div>
-    <div class="months" id="months"></div>
-    <div class="level-buttons">
-      <button class="level" data-level="1" style="background:var(--teal)">
-        <span class="level-icons">☀️</span><span class="level-name" id="l1-name"></span><span class="level-sub" id="l1-sub"></span>
-      </button>
-      <button class="level" data-level="2" style="background:var(--orange)">
-        <span class="level-icons">🗓️</span><span class="level-name" id="l2-name"></span><span class="level-sub" id="l2-sub"></span>
-      </button>
-      <button class="level" data-level="3" style="background:var(--purple)">
-        <span class="level-icons">🦘</span><span class="level-name" id="l3-name"></span><span class="level-sub" id="l3-sub"></span>
-      </button>
-      <button class="level" data-level="4" style="background:#e5383b">
-        <span class="level-icons">🌍</span><span class="level-name" id="l4-name"></span><span class="level-sub" id="l4-sub"></span>
-      </button>
+  <!-- Daily tear-off event: once a day, tear off yesterday's page to reveal today, countdown & daily village moment -->
+  <main id="tear" class="tear-screen" hidden>
+    <div class="tear-layout">
+      <div class="tear-host-row">
+        <div class="full tear-full" id="full-tear" data-host></div>
+        <p class="bubble kit-bubble" data-tail="left" id="tear-bubble"><span id="tear-say"></span></p>
+      </div>
+      <div class="pad-stage">
+        <div class="pad-frame">
+          <div class="pad-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+          <!-- Today's page sits directly underneath yesterday's sheet -->
+          <div class="sheet today-sheet" id="today-sheet">
+            <div class="sheet-head" id="today-head"></div>
+            <div class="sheet-body">
+              <span class="sheet-dow" id="today-dow"></span>
+              <span class="sheet-num" id="today-num"></span>
+              <span class="sheet-season" id="today-season"></span>
+            </div>
+          </div>
+          <!-- Yesterday's sheet: swipe down/sideways or tap to tear off -->
+          <button type="button" class="sheet yest-sheet" id="yest-sheet">
+            <span class="perf" aria-hidden="true"></span>
+            <span class="sheet-head" id="yest-head"></span>
+            <span class="sheet-body">
+              <span class="sheet-dow" id="yest-dow"></span>
+              <span class="sheet-num" id="yest-num"></span>
+              <span class="tear-cue" id="tear-cue"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="tear-after" id="tear-after" hidden>
+        <p class="today-feast-pill" id="today-feast-pill" hidden></p>
+        <p class="countdown-pill" id="countdown-pill"></p>
+        <div class="daily-moment" id="daily-moment">
+          <div class="daily-moment-pic" id="daily-moment-pic"></div>
+          <span class="daily-moment-txt" id="daily-moment-txt"></span>
+        </div>
+        <button type="button" class="big-action" id="tear-go"></button>
+      </div>
     </div>
   </main>
 
-  <!-- Play -->
+  <!-- Picker: changing village + big inertia Wheel of the Year + big costumed Full + 5 levels -->
+  <main id="levels" class="picker" hidden>
+    <div class="picker-col-a">
+      <div class="picker-top">
+        <button type="button" class="round-btn" id="album-btn" aria-label="album">📒</button>
+        <button type="button" class="today-pill" id="today-pill"></button>
+        <button type="button" class="round-btn" id="music-levels"></button>
+      </div>
+      <div class="wheel-stage">
+        <div class="village-backdrop" id="village-bg"></div>
+        <div class="village-bar">
+          <span class="village-month" id="village-month"></span>
+          <span class="village-feast" id="village-feast"></span>
+        </div>
+        <div class="wheel-row">
+          <button type="button" class="nudge-btn" id="wheel-prev" aria-label="back">◀</button>
+          <div class="wheel-wrap" id="year-wheel"></div>
+          <div class="wheel-side-col">
+            <button type="button" class="nudge-btn" id="wheel-next" aria-label="next">▶</button>
+            <div class="full picker-full" id="full-levels" data-host></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="picker-col-b">
+      <div class="level-buttons">
+        <button type="button" class="level" data-level="1" style="background:var(--teal)">
+          <span class="level-icons">🚂</span><span class="level-name" id="l1-name"></span><span class="level-sub" id="l1-sub"></span>
+        </button>
+        <button type="button" class="level" data-level="2" style="background:var(--orange)">
+          <span class="level-icons">🗓️</span><span class="level-name" id="l2-name"></span><span class="level-sub" id="l2-sub"></span>
+        </button>
+        <button type="button" class="level" data-level="3" style="background:#38a169">
+          <span class="level-icons">🐸</span><span class="level-name" id="l3-name"></span><span class="level-sub" id="l3-sub"></span>
+        </button>
+        <button type="button" class="level" data-level="4" style="background:var(--purple)">
+          <span class="level-icons">🧺</span><span class="level-name" id="l4-name"></span><span class="level-sub" id="l4-sub"></span>
+        </button>
+        <button type="button" class="level level-wide" data-level="5" style="background:#e5383b">
+          <span class="level-icons">🎡</span><span class="level-name" id="l5-name"></span><span class="level-sub" id="l5-sub"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Play: the village stays alive underneath and builds piece by piece with every right answer -->
   <main id="play" class="play" hidden>
     <div class="status">
-      <button class="round-btn" id="back" aria-label="levels">⬅️</button>
+      <button type="button" class="round-btn" id="back" aria-label="levels">⬅️</button>
       <div id="hearts"></div>
       <div class="progress" id="progress"></div>
     </div>
     <div class="scene">
       <div class="full" id="full" data-host></div>
-      <button class="bubble kit-bubble" data-tail="left" id="bubble"><span id="mission"></span><span class="again">🔊</span></button>
+      <button type="button" class="bubble kit-bubble" data-tail="left" id="bubble"><span id="mission"></span><span class="again">🔊</span></button>
     </div>
-    <div class="cal">
+
+    <!-- Toy 1: Real month calendar page (turns into a lily-pad pond when the frog jumps!) -->
+    <div class="cal" id="cal-box">
       <p class="cal-title" id="cal-title"></p>
       <div class="dow" id="dow"></div>
       <div class="grid" id="grid"></div>
+      <p class="frog-tip" id="frog-tip" hidden></p>
     </div>
+
+    <!-- Toy 2: En Full's 7-carriage illustrated week train -->
+    <div class="planner train-box" id="planner-box" hidden>
+      <p class="planner-title" id="planner-title"></p>
+      <div class="train-track" id="planner-grid"></div>
+    </div>
+
+    <!-- Toy 3: Clothesline for ordering 3 dates/feasts (wind blows when right!) -->
+    <div class="order-box" id="order-box" hidden>
+      <div class="clothesline-stage" id="clothesline-stage">
+        <div class="line-rope" aria-hidden="true"></div>
+        <div class="wind-gust" id="wind-gust" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="order-slots" id="order-slots"></div>
+      </div>
+      <div class="order-bank" id="order-bank"></div>
+      <button type="button" class="check-btn" id="order-check" disabled>✅</button>
+    </div>
+
+    <!-- Toy 4: Spin the 12-month or 4-season Wheel (village behind changes live!) -->
+    <div class="wheel-play-box" id="wheel-play-box" hidden>
+      <div class="wheel-play-row">
+        <button type="button" class="nudge-btn" id="pw-prev" aria-label="back">◀</button>
+        <div class="wheel-wrap wheel-play" id="play-wheel"></div>
+        <button type="button" class="nudge-btn" id="pw-next" aria-label="next">▶</button>
+      </div>
+      <div class="wheel-play-bar">
+        <span class="wheel-play-label" id="pw-label"></span>
+        <button type="button" class="check-btn" id="wheel-check">✅</button>
+      </div>
+    </div>
+
+    <!-- Toy 5: Focused month card (for "How many days does [month] have?" without showing another month's grid) -->
+    <div class="month-card-box" id="month-card-box" hidden>
+      <div class="month-card-full" id="mc-full"></div>
+      <div class="month-card-meta">
+        <span class="month-card-name" id="mc-name"></span>
+        <span class="month-card-year" id="mc-year"></span>
+      </div>
+    </div>
+
+    <!-- Multiple-choice options -->
     <div class="opts" id="opts"></div>
+
+    <!-- Living village built piece by piece during the round (fills the bottom space!) -->
+    <button type="button" class="play-village" id="play-village" aria-label="village">
+      <div class="play-village-art" id="play-village-art"></div>
+      <span class="play-village-tag" id="play-village-tag"></span>
+    </button>
   </main>
 
-  <!-- Round finished -->
+  <section id="finale" class="finale-screen" hidden>
+    <div class="finale-stage" id="finale-stage">
+      <div class="finale-art" id="finale-art"></div>
+      <div class="finale-bursts" id="finale-bursts" aria-hidden="true"></div>
+      <div class="finale-top-banner">
+        <p class="finale-caption" id="finale-caption"></p>
+      </div>
+    </div>
+    <div class="finale-bar">
+      <span class="finale-tap-hint" id="finale-tap-hint"></span>
+      <div class="finale-go-slot">
+        <button type="button" class="big-action finale-go" id="finale-go" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Round finished: stars + stickers (mellis.memory.calendar) -->
   <div id="win" class="win" hidden>
-    <div class="win-box">
-      <div class="full win-full" id="full-win" data-host></div>
+    <div class="win-box win-feast-box">
+      <div class="win-village-wrap">
+        <div class="win-village" id="win-village"></div>
+        <div class="full win-full" id="full-win" data-host></div>
+      </div>
       <p class="win-text" id="win-text"></p>
+      <p class="win-feast-line" id="win-feast-line"></p>
       <div id="win-stars" class="win-stars"></div>
       <div class="prize" id="prize"></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" style="background:var(--teal)">🎚️</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--yellow)">🏠</a>
+        <button type="button" class="big-btn" id="again" style="background:var(--pink)" aria-label="again">🔁</button>
+        <button type="button" class="big-btn" id="other" style="background:var(--teal)" aria-label="levels">🎡</button>
+        <a class="big-btn" href="../../index.html" style="background:var(--yellow)" aria-label="home">🏠</a>
       </div>
     </div>
   </div>
 
-  <!-- El meu calendari: sticker album, 12 months × 3 -->
+  <!-- El meu calendari: sticker album, 12 months × 3 (mellis.memory.calendar) -->
   <div id="album" class="win" hidden>
     <div class="win-box album-box">
       <p class="win-text" id="album-title"></p>
       <p class="album-count" id="album-count"></p>
       <div class="cal-grid" id="cal-grid"></div>
-      <button class="big-btn album-ok stick-bottom" id="album-close" style="background:var(--yellow)">👍</button>
+      <button type="button" class="big-btn album-ok stick-bottom" id="album-close" style="background:var(--yellow)">👍</button>
     </div>
   </div>
 
@@ -106,6 +240,10 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="calendar-data.js"></script>
+  <script src="calendar-core.js"></script>
+  <script src="calendar-art.js"></script>
+  <script src="calendar-finale.js"></script>
   <script src="calendar.js"></script>
 </body>
 </html>

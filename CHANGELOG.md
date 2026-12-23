@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.60.0] — 2026-12-23
+### Added
+- **La roda de l'any** (was El calendari d'en Full): once a day she tears off yesterday's page with her finger and finds today, the countdown to the next feast and a small moving picture of the village (`?today=YYYY-MM-DD` shows another day). A wheel of the twelve months turns the village through the year. Five levels: the week as a train, the month, jumps on a lily pond with a frog, dates and feasts to hang in order on a clothesline, and the wheel of months and seasons. The village grows with every right answer, and a round ends with that month's feast filling the screen (the Three Kings and Sant Antoni, almond blossom and Carnival, Sant Joan's fireworks, the Vermar…), where every character answers her finger. Missed skills come back in later rounds; her stickers are kept.
+- Service worker cache `laboratorio-mellis-1.60.0`.
+
 ## [1.59.0] — 2026-12-23
 ### Added
 - **L'escola dels monstres** (was Laboratori de monstres): the monsters go to school and do what the English says (*It can fly! It can't write! It likes soup!*), at six levels, one of them only by ear. Each one wakes up and shows it, and the round ends with the class photo. Words she misses come back.

@@ -1,250 +1,207 @@
-// El calendari d'en Full: missions on a real month page of the real year (Monday first).
-// Levels: the week → the month → jumps (in 3 days, a week ago) → the year.
-// Important dates: Mallorca + Spain (EVENTS). Mellis rule via Mellis.round().
+// La roda de l'any (El calendari d'en Full):
+// - Daily tear-off event (yesterday's page tears off -> today + countdown + unique daily village moment)
+// - Big Wheel of the Year with physics inertia + wooden click per month + costumed Full + live village
+// - 5 tactile levels: 7-carriage week train, real month page, lily-pad frog with splash, clothesline dates with wind, wheel & seasons
+// - Village stays alive throughout play and builds piece-by-piece across the 6 right answers
+// - Full-screen interactive Feast Finale (tappable bursts & festive sounds) before the stars & stickers box
 (function () {
   const M = window.Mellis;
-  const { pick, shuffle } = M;
+  const D = window.CAL_DATA;
+  const C = window.CAL_CORE;
+  const A = window.CAL_ART;
+  const F = window.CAL_FINALE;
+  const { pick } = M;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
-  const tx = (ca, es, en) => ({ ca, es, en })[M.lang];
-  const ROUND = 8;
-  const ALBUM_KEY = 'mellis.memory.calendar';   // { 'month-sticker': 1 | 2 (golden) }: the album started in the old Memory
-  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  // ---------- Words ----------
-  const DAYS = {
-    ca: ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'],
-    es: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
-    en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-  };
-  const DAYS_PL = {
-    ca: ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabtes', 'diumenges'],
-    es: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'],
-    en: ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'],
-  };
-  const DOW = { ca: ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'], es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] };
-  const MONTHS = {
-    ca: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
-    es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
-    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  };
-  const SEASONS = ['winter', 'spring', 'summer', 'autumn'];
-  const SEASON_NAME = { winter: L('hivern', 'invierno', 'winter'), spring: L('primavera', 'primavera', 'spring'), summer: L('estiu', 'verano', 'summer'), autumn: L('tardor', 'otoño', 'autumn') };
-  const SEASON_ICON = { winter: '❄️', spring: '🌸', summer: '☀️', autumn: '🍂' };
-  const MONTH_SEASON = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-  const ORD = { ca: ['primer', 'segon', 'tercer', 'quart'], es: ['primer', 'segundo', 'tercer', 'cuarto'], en: ['first', 'second', 'third', 'fourth'] };
-  const day = (i) => DAYS[M.lang][i];
-  const month = (m) => MONTHS[M.lang][m];
-  // "de març" / "d'abril" / "de marzo" / "March"
-  const ofMonth = (m) => tx((/^[aeiou]/.test(MONTHS.ca[m]) ? "d'" : 'de ') + MONTHS.ca[m], 'de ' + MONTHS.es[m], MONTHS.en[m]);
-  const nth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-  const theDay = (d) => tx(`el ${d}`, `el ${d}`, `the ${nth(d)}`);
-  const pretend = (d) => tx(`Feim veure que avui és el ${d}.`, `Imagina que hoy es el ${d}.`, `Let's pretend today is the ${nth(d)}.`);
-
-  // ---------- Important dates (Mallorca + Spain) ----------
-  // [month 1-12, day, emoji, name, tells?]. Names fit after "fins a …" / "hasta …" / "until …".
-  const FIXED = [
-    [1, 1, '🎉', L("Cap d'Any", 'Año Nuevo', "New Year's Day")],
-    [1, 6, '👑', L('Reis', 'Reyes', "Three Kings' Day")],
-    [1, 17, '🔥', L('Sant Antoni', 'Sant Antoni', 'Sant Antoni')],
-    [3, 1, '🏝️', L('el Dia de les Illes Balears', 'el Día de las Islas Baleares', 'Balearic Islands Day')],
-    [3, 20, '🌸', L('el primer dia de primavera', 'el primer día de primavera', 'the first day of spring')],
-    [4, 23, '📚', L('Sant Jordi', 'Sant Jordi', 'Sant Jordi, Book Day')],
-    [5, 1, '💪', L('la Festa del Treball', 'el Día del Trabajo', 'Labour Day')],
-    [6, 21, '☀️', L("el primer dia d'estiu", 'el primer día de verano', 'the first day of summer')],
-    [6, 24, '🎆', L('Sant Joan', 'San Juan', 'Sant Joan')],
-    [8, 15, '🏖️', L("la Mare de Déu d'Agost", 'la Virgen de Agosto', 'the August holiday'), true],
-    [9, 23, '🍂', L('el primer dia de tardor', 'el primer día de otoño', 'the first day of autumn')],
-    [10, 12, '🇪🇸', L('la Festa Nacional', 'la Fiesta Nacional', "Spain's National Day")],
-    [10, 21, '🍩', L('les Verges', 'las Vírgenes', 'Les Verges')],
-    [10, 31, '🎃', L('Halloween', 'Halloween', 'Halloween')],
-    [11, 1, '🌼', L('Tots Sants', 'Todos los Santos', "All Saints' Day")],
-    [12, 6, '📜', L('el Dia de la Constitució', 'el Día de la Constitución', 'Constitution Day')],
-    [12, 21, '❄️', L("el primer dia d'hivern", 'el primer día de invierno', 'the first day of winter')],
-    [12, 25, '🎄', L('Nadal', 'Navidad', 'Christmas Day')],
-    [12, 31, '🕛', L("la Nit de Cap d'Any", 'Nochevieja', "New Year's Eve")],
-  ];
-  // Easter Sunday (Gregorian), for the dates that move
-  function easter(y) {
-    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
-    return new Date(y, mo - 1, da);
-  }
-  function eventsOf(y) {
-    const list = FIXED.map(([m, d, e, name, tells]) => ({ m: m - 1, d, e, name, tells }));   // tells: the name gives the month away
-    const E = easter(y);
-    const carnival = new Date(y, E.getMonth(), E.getDate() - 49);   // the Sunday of sa Rua
-    list.push({ m: E.getMonth(), d: E.getDate(), e: '🐣', name: L('Pasqua', 'Pascua', 'Easter Sunday') });
-    list.push({ m: carnival.getMonth(), d: carnival.getDate(), e: '🎭', name: L('Carnaval', 'Carnaval', 'Carnival') });
-    return list;
-  }
-  const until = (ev) => tx(`fins a ${ev.name.ca}`.replace('a el ', 'al '), `hasta ${ev.name.es}`, `until ${ev.name.en}`);
-
-  // ---------- The page ----------
-  const NOW = new Date();
-  const YEAR = NOW.getFullYear();
-  const EVENTS = eventsOf(YEAR);
-  let pageM = NOW.getMonth();          // month of the page she plays on
-  const daysIn = (m) => new Date(YEAR, m + 1, 0).getDate();
-  const firstDow = (m) => (new Date(YEAR, m, 1).getDay() + 6) % 7;   // Monday = 0
-  const dowOf = (d) => (firstDow(pageM) + d - 1) % 7;
-  const eventsIn = (m) => EVENTS.filter((ev) => ev.m === m);
-  const tail = () => (7 - (firstDow(pageM) + daysIn(pageM)) % 7) % 7;   // next month's days that fit in the last row
-
-  // ---------- Missions ----------
-  // { key, text(), kind: 'grid' | 'opts', right: [ids], ids?: [option ids], label?(id), mark?: day, next?: true }
-  const sample = (list, n) => shuffle(list.slice()).slice(0, n);
-  const weekOpts = { ids: [0, 1, 2, 3, 4, 5, 6], label: (i) => cap(day(i)) };
-  const monthOpts = (m) => ({ ids: [m, ...sample(MONTHS.ca.map((_, i) => i).filter((i) => i !== m), 3)].sort((a, b) => a - b), label: (i) => cap(month(i)) });
-  const numOpts = (n, pool) => ({ ids: [n, ...sample((pool || [n - 2, n - 1, n + 1, n + 2, n + 3]).filter((v) => v > 0 && v !== n), 3)].sort((a, b) => a - b), label: (i) => String(i) });
-  const seasonOpts = { ids: SEASONS, label: (s) => `${SEASON_ICON[s]} ${cap(M.t(SEASON_NAME[s]))}` };
-  const D = (d) => 'd' + d;
-
-  const MAKERS = {
-    // The week: yesterday, today, tomorrow, weekend
-    1: [
-      () => { const i = rand(0, 6), fwd = Math.random() < 0.5;
-        return { key: `seq${fwd}${i}`, kind: 'opts', ...weekOpts, right: [(i + (fwd ? 1 : 6)) % 7],
-          text: () => (fwd ? tx(`Quin dia ve després de ${day(i)}?`, `¿Qué día viene después del ${day(i)}?`, `Which day comes after ${day(i)}?`)
-            : tx(`Quin dia ve abans de ${day(i)}?`, `¿Qué día viene antes del ${day(i)}?`, `Which day comes before ${day(i)}?`)) }; },
-      () => { const i = rand(0, 6), fwd = Math.random() < 0.5;
-        return { key: `rel${fwd}${i}`, kind: 'opts', ...weekOpts, right: [(i + (fwd ? 1 : 6)) % 7],
-          text: () => (fwd ? tx(`Avui és ${day(i)}. Quin dia serà demà?`, `Hoy es ${day(i)}. ¿Qué día será mañana?`, `Today is ${day(i)}. What day is tomorrow?`)
-            : tx(`Avui és ${day(i)}. Quin dia era ahir?`, `Hoy es ${day(i)}. ¿Qué día fue ayer?`, `Today is ${day(i)}. What day was yesterday?`)) }; },
-      () => { const d = rand(3, daysIn(pageM) - 2), k = pick([1, -1, 2]);
-        return { key: `near${k}:${d}`, kind: 'grid', mark: d, right: [D(d + k)],
-          text: () => `${pretend(d)} ` + (k === 1 ? tx('Toca demà.', 'Toca mañana.', 'Tap tomorrow.') : k === -1 ? tx('Toca ahir.', 'Toca ayer.', 'Tap yesterday.')
-            : tx('Toca passat demà.', 'Toca pasado mañana.', 'Tap the day after tomorrow.')) }; },
-      () => { const i = rand(0, 6);
-        return { key: `any${i}`, kind: 'grid', right: range(1, daysIn(pageM)).filter((d) => dowOf(d) === i).map(D),
-          text: () => tx(`Toca un ${day(i)}.`, `Toca un ${day(i)}.`, `Tap a ${day(i)}.`) }; },
-      () => ({ key: 'weekend', kind: 'grid', right: range(1, daysIn(pageM)).filter((d) => dowOf(d) > 4).map(D),
-        text: () => tx('Toca un dia del cap de setmana.', 'Toca un día del fin de semana.', 'Tap a weekend day.') }),
-    ],
-    // The month: dates and days of the week
-    2: [
-      () => { const d = rand(1, daysIn(pageM));
-        return { key: `dow${d}`, kind: 'opts', ...weekOpts, right: [dowOf(d)],
-          text: () => tx(`Quin dia de la setmana és el ${d}?`, `¿Qué día de la semana es el ${d}?`, `What day of the week is the ${nth(d)}?`) }; },
-      () => { const i = rand(0, 6), k = rand(0, 3), d = 1 + ((i - firstDow(pageM) + 7) % 7) + 7 * k;
-        return { key: `nth${k}:${i}`, kind: 'grid', right: [D(d)],
-          text: () => tx(`Toca el ${ORD.ca[k]} ${day(i)} del mes.`, `Toca el ${ORD.es[k]} ${day(i)} del mes.`, `Tap the ${ORD.en[k]} ${day(i)} of the month.`) }; },
-      () => ({ key: 'last', kind: 'grid', right: [D(daysIn(pageM))],
-        text: () => tx("Toca el darrer dia del mes.", 'Toca el último día del mes.', 'Tap the last day of the month.') }),
-      () => { const i = rand(0, 6), n = range(1, daysIn(pageM)).filter((d) => dowOf(d) === i).length;
-        return { key: `count${i}`, kind: 'opts', ...numOpts(n, [3, 4, 5, 6]), right: [n],
-          text: () => tx(`Quants ${DAYS_PL.ca[i]} té aquest mes?`, `¿Cuántos ${DAYS_PL.es[i]} tiene este mes?`, `How many ${DAYS_PL.en[i]} are there this month?`) }; },
-      () => ({ key: 'len', kind: 'opts', ...numOpts(daysIn(pageM), [28, 29, 30, 31]), right: [daysIn(pageM)],
-        text: () => tx('Quants dies té aquest mes?', '¿Cuántos días tiene este mes?', 'How many days does this month have?') }),
-      () => { const ev = pick(eventsIn(pageM)); if (!ev) return null;
-        return { key: `evdow${ev.d}`, kind: 'opts', ...weekOpts, right: [dowOf(ev.d)],
-          text: () => tx(`${ev.e} ${cap(ev.name.ca)}: quin dia de la setmana és?`, `${ev.e} ${cap(ev.name.es)}: ¿qué día de la semana es?`, `${ev.e} ${cap(ev.name.en)}: what day of the week is it?`) }; },
-      () => { const ev = pick(eventsIn(pageM)); if (!ev) return null;
-        return { key: `evtap${ev.d}`, kind: 'grid', right: [D(ev.d)],
-          text: () => tx(`Troba al calendari: ${ev.name.ca}.`, `Busca en el calendario: ${ev.name.es}.`, `Find on the calendar: ${ev.name.en}.`) }; },
-    ],
-    // Jumps: in 3 days, 4 days ago, one week later
-    3: [
-      () => { const k = rand(2, 6), d = rand(1, daysIn(pageM) - k);
-        return { key: `in${k}:${d}`, kind: 'grid', mark: d, right: [D(d + k)],
-          text: () => `${pretend(d)} ` + tx(`Toca el dia d'aquí a ${k} dies.`, `Toca el día de dentro de ${k} días.`, `Tap the day ${k} days from now.`) }; },
-      () => { const k = rand(2, 6), d = rand(k + 1, daysIn(pageM));
-        return { key: `ago${k}:${d}`, kind: 'grid', mark: d, right: [D(d - k)],
-          text: () => `${pretend(d)} ` + tx(`Toca el dia de fa ${k} dies.`, `Toca el día de hace ${k} días.`, `Tap the day ${k} days ago.`) }; },
-      () => { const w = pick([1, 1, 2]), fwd = Math.random() < 0.6, d = fwd ? rand(1, daysIn(pageM) - 7 * w) : rand(7 * w + 1, daysIn(pageM));
-        const weeks = () => (w === 1 ? tx('una setmana', 'una semana', 'one week') : tx('dues setmanes', 'dos semanas', 'two weeks'));
-        return { key: `week${fwd}${w}:${d}`, kind: 'grid', mark: d, right: [D(d + (fwd ? 7 : -7) * w)],
-          text: () => `${pretend(d)} ` + (fwd ? tx(`Toca el dia d'aquí a ${weeks()}.`, `Toca el día de dentro de ${weeks()}.`, `Tap the day ${weeks()} from now.`)
-            : tx(`Toca el dia de fa ${weeks()}.`, `Toca el día de hace ${weeks()}.`, `Tap the day ${weeks()} ago.`)) }; },
-      () => { const k = rand(2, 9), d = rand(1, daysIn(pageM) - k);
-        return { key: `left${k}:${d}`, kind: 'opts', mark: d, ...numOpts(k), right: [k],
-          text: () => `${pretend(d)} ` + tx(`Quants dies falten per al dia ${d + k}?`, `¿Cuántos días faltan para el día ${d + k}?`, `How many days until the ${nth(d + k)}?`) }; },
-      () => { const ev = pick(eventsIn(pageM).filter((e) => e.d > 2)); if (!ev) return null;
-        const k = rand(2, Math.min(9, ev.d - 1)), d = ev.d - k;
-        return { key: `evleft${ev.d}:${k}`, kind: 'opts', mark: d, ...numOpts(k), right: [k],
-          text: () => `${pretend(d)} ` + tx(`Quants dies falten ${until(ev)}?`, `¿Cuántos días faltan ${until(ev)}?`, `How many days ${until(ev)}?`) }; },
-    ],
-    // The year: months, seasons, how long each month is, jumps into the next month
-    4: [
-      () => { const m = rand(0, 11), fwd = Math.random() < 0.6, r = (m + (fwd ? 1 : 11)) % 12;
-        return { key: `mseq${fwd}${m}`, kind: 'opts', ...monthOpts(r), right: [r],
-          text: () => (fwd ? tx(`Quin mes ve després ${ofMonth(m)}?`, `¿Qué mes viene después ${ofMonth(m)}?`, `Which month comes after ${ofMonth(m)}?`)
-            : tx(`Quin mes ve abans ${ofMonth(m)}?`, `¿Qué mes viene antes ${ofMonth(m)}?`, `Which month comes before ${ofMonth(m)}?`)) }; },
-      () => { const m = rand(0, 11), d = rand(1, 28), date = `${d}/${String(m + 1).padStart(2, '0')}`;
-        return { key: `mnum${m}`, kind: 'opts', ...monthOpts(m), right: [m],
-          text: () => tx(`La data ${date} és de quin mes?`, `La fecha ${date}, ¿de qué mes es?`, `The date ${date}: which month is it?`) }; },
-      () => { const m = rand(0, 11);
-        return { key: `mlen${m}`, kind: 'opts', ...numOpts(daysIn(m), [28, 29, 30, 31]), right: [daysIn(m)],
-          text: () => tx(`Quants dies té el mes ${ofMonth(m)}?`, `¿Cuántos días tiene el mes ${ofMonth(m)}?`, `How many days does ${ofMonth(m)} have?`) }; },
-      () => { const ev = pick(EVENTS.filter((e) => !e.tells));
-        return { key: `evm${ev.m}:${ev.d}`, kind: 'opts', ...monthOpts(ev.m), right: [ev.m],
-          text: () => tx(`${ev.e} En quin mes és ${ev.name.ca}?`, `${ev.e} ¿En qué mes es ${ev.name.es}?`, `${ev.e} Which month is ${ev.name.en} in?`) }; },
-      () => { const m = pick([0, 1, 3, 4, 6, 7, 9, 10]);   // only months that sit fully inside one season
-        return { key: `season${m}`, kind: 'opts', ...seasonOpts, right: [MONTH_SEASON[m]],
-          text: () => tx(`El mes ${ofMonth(m)}, de quina estació és?`, `El mes ${ofMonth(m)}, ¿de qué estación es?`, `Which season is ${ofMonth(m)} in?`) }; },
-      () => { const t = tail(); if (t < 2) return null;
-        const n = daysIn(pageM), into = rand(1, t), k = rand(into + 1, into + 4), d = n - (k - into);
-        return { key: `cross${k}:${d}`, kind: 'grid', next: true, mark: d, right: ['n' + into],
-          text: () => `${pretend(d)} ` + tx(`Toca el dia d'aquí a ${k} dies.`, `Toca el día de dentro de ${k} días.`, `Tap the day ${k} days from now.`) }; },
-    ],
-  };
-  function range(a, b) { return Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i); }
-  // The first mission of a visit, on this month's page: find the real today
-  const todayMission = () => ({ key: 'today', kind: 'grid', right: [D(NOW.getDate())],
-    text: () => tx("Quin dia és avui de veritat? Toca'l!", '¿Qué día es hoy de verdad? ¡Tócalo!', 'What day is it today for real? Tap it!') });
-
+  // ---------- Fixed texts (lean & whole-sentence for speech recording) ----------
   const TEXT = {
-    title: L("El calendari d'en Full", 'El calendario de Hojita', "Paige's Calendar"),
-    l1: L('La setmana', 'La semana', 'The week'), l1s: L('ahir · avui · demà', 'ayer · hoy · mañana', 'yesterday · today · tomorrow'),
-    l2: L('El mes', 'El mes', 'The month'), l2s: L('dies i dates', 'días y fechas', 'days and dates'),
-    l3: L('Salts', 'Saltos', 'Jumps'), l3s: L("d'aquí a 3 dies…", 'dentro de 3 días…', 'in 3 days…'),
-    l4: L("L'any", 'El año', 'The year'), l4s: L('mesos i estacions', 'meses y estaciones', 'months and seasons'),
+    title: L("La roda de l'any", 'La rueda del año', 'The Wheel of the Year'),
+    tearAsk: L("Arrenca el full d'ahir!", '¡Arranca la hoja de ayer!', "Tear off yesterday's page!"),
+    tearCue: L('Arrenca!', '¡Arranca!', 'Tear off!'),
+    tearDone: L('Bon dia! Comença un full nou!', '¡Buenos días! ¡Empieza una hoja nueva!', 'Good day! A brand new page!'),
+    tearGo: L('A la roda!', '¡A la rueda!', 'To the wheel!'),
+    l1: L('Setmana i tren', 'Semana y tren', 'Week & train'),
+    l1s: L("el tren d'en Full", 'el tren de Hojita', "Paige's week train"),
+    l2: L('El mes', 'El mes', 'The month'),
+    l2s: L('dies i festes', 'días y fiestas', 'days and feasts'),
+    l3: L('Salts i quant falta', 'Saltos y cuánto falta', 'Jumps & how long'),
+    l3s: L('la granota salta', 'la rana salta', 'the frog hops'),
+    l4: L('Què ve primer?', '¿Qué va primero?', 'What comes first?'),
+    l4s: L('penja tres dates', 'cuelga tres fechas', 'hang three dates'),
+    l5: L("La roda i l'any", 'La rueda y el año', 'Wheel & year'),
+    l5s: L('mesos i estacions', 'meses y estaciones', 'months and seasons'),
+    plannerTitle: L("El tren de la setmana d'en Full", 'El tren de la semana de Hojita', "Paige's week train"),
+    frogTip: L('Toca els nenúfars perquè la granota salti!', '¡Toca los nenúfares para que salte la rana!', 'Tap lily pads to hop the frog!'),
+    finaleTap: L('Toca la festa!', '¡Toca la fiesta!', 'Tap the feast!'),
+    finaleGo: L('Veure les estrelles!', '¡Ver las estrellas!', 'See the stars!'),
     win: L('Missions fetes!', '¡Misiones hechas!', 'Missions done!'),
     album: L('El meu calendari', 'Mi calendario', 'My calendar'),
     prize: L('Adhesiu nou per al calendari!', '¡Pegatina nueva para el calendario!', 'A new sticker for the calendar!'),
     prizeGold: L('Adhesius daurats per al calendari!', '¡Pegatinas doradas para el calendario!', 'Golden stickers for the calendar!'),
     reveal: L('Era aquest!', '¡Era este!', 'It was this one!'),
+    check: L('Comprova!', '¡Comprueba!', 'Check!'),
   };
-  // Full the tear-off calendar page: funny, never a hint
   const SAY = {
-    yes: [L('Full arrencat!', '¡Hoja arrancada!', 'Page torn off!'), L('Quin ull!', '¡Qué ojo!', 'Sharp eyes!'), L('Ben trobat!', '¡Bien encontrado!', 'Well found!'), L('Just aquest dia!', '¡Justo ese día!', 'That very day!')],
-    no: [L('Ui, se m’ha girat el full!', '¡Uy, se me ha girado la hoja!', 'Oops, my page flipped!'), L('Hmm, quin dia més estrany!', 'Hmm, ¡qué día más raro!', 'Hmm, what an odd day!'), L('Aquest full no era!', '¡Esa hoja no era!', 'Not that page!')],
+    yes: [
+      L('Full arrencat!', '¡Hoja arrancada!', 'Page torn off!'),
+      L('Quin ull!', '¡Qué ojo!', 'Sharp eyes!'),
+      L('Ben trobat!', '¡Bien encontrado!', 'Well found!'),
+      L('Just aquest dia!', '¡Justo ese día!', 'That very day!'),
+    ],
+    no: [
+      L('Ui, se m’ha girat el full!', '¡Uy, se me ha girado la hoja!', 'Oops, my page flipped!'),
+      L('Hmm, quin dia més estrany!', 'Hmm, ¡qué día más raro!', 'Hmm, what an odd day!'),
+      L('Aquest full no era!', '¡Esa hoja no era!', 'Not that page!'),
+    ],
   };
-  // El meu calendari: 3 stickers per month
-  const STICKERS = [
-    ['👑', '⛄', '🎿'], ['🎭', '🥞', '💌'], ['🌱', '🪁', '🐣'], ['🌹', '📚', '☔'],
-    ['🌼', '🐝', '🍓'], ['🔥', '🎆', '🍒'], ['🏖️', '🍦', '🏊'], ['🍉', '⛱️', '🌻'],
-    ['🎒', '🍇', '✏️'], ['🎃', '🍄', '🦇'], ['🌰', '🍠', '🍂'], ['🎄', '🎁', '⭐'],
+
+  // Representative village month for each season (used when spinning the 4-season wheel!)
+  const SEASON_VILLAGE_M = { winter: 11, spring: 4, summer: 7, autumn: 10 };
+
+  // Festive tap bursts per month in the full-screen finale
+  const FINALE_BURSTS = [
+    ['🔥', '👹', '👑', '🍬', '⭐'],     // 0 Jan: Sant Antoni + Reis
+    ['🌸', '🎭', '🎊', '✨', '🎉'],     // 1 Feb: Ametllers + Carnaval
+    ['🪁', '🌼', '🏝️', '💛', '✨'],    // 2 Mar: Balears + spring
+    ['🌹', '📚', '🥟', '💚', '✨'],     // 3 Apr: Pasqua + Sant Jordi
+    ['🌼', '🐝', '🍓', '🦋', '🌸'],     // 4 May: Poppies + bees
+    ['🎆', '🎇', '🔥', '🌊', '✨'],     // 5 Jun: Sant Joan over sea
+    ['⛵', '🍦', '☀️', '🌊', '✨'],     // 6 Jul: Sails + ice cream
+    ['🏖️', '🍉', '💦', '☀️', '🌊'],    // 7 Aug: August cove
+    ['🍇', '🧺', '💜', '🎶', '✨'],     // 8 Sep: Vermar
+    ['🍩', '🎶', '🎸', '🌺', '✨'],     // 9 Oct: Flying bunyols
+    ['🌰', '🍂', '🍁', '🔥', '✨'],     // 10 Nov: Chestnuts + leaves
+    ['⭐', '🎄', '❄️', '🔔', '✨'],     // 11 Dec: Pessebre + snow
   ];
 
-  // ---------- Full ----------
-  function fullSVG() {
-    const abbr = month(pageM).slice(0, 3).toUpperCase();
-    return `<svg viewBox="0 0 100 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M36 94 v9 h-7 M64 94 v9 h7" fill="none" stroke="#3a3a5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="12" y="14" width="76" height="82" rx="11" fill="#fff" stroke="#3a3a5c" stroke-width="3"/>
-      <path d="M12 40 V25 a11 11 0 0 1 11 -11 H77 a11 11 0 0 1 11 11 V40 Z" fill="#e5383b" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
-      <text x="50" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Fredoka, sans-serif">${abbr}</text>
-      <rect x="29" y="5" width="7" height="17" rx="3.5" fill="#cfd4db" stroke="#3a3a5c" stroke-width="2.5"/>
-      <rect x="64" y="5" width="7" height="17" rx="3.5" fill="#cfd4db" stroke="#3a3a5c" stroke-width="2.5"/>
-      <path d="M88 78 L72 96 H77 a11 11 0 0 0 11 -11 Z" fill="#ffe08a" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/>
-      <g class="eyes"><ellipse cx="37" cy="59" rx="4.5" ry="6" fill="#3a3a5c"/><ellipse cx="63" cy="59" rx="4.5" ry="6" fill="#3a3a5c"/>
-        <circle cx="38.5" cy="57" r="1.7" fill="#fff"/><circle cx="64.5" cy="57" r="1.7" fill="#fff"/></g>
-      <path d="M40 73 q10 9 20 0" fill="none" stroke="#3a3a5c" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="27" cy="70" r="5" fill="#ff9ec7" opacity=".7"/><circle cx="73" cy="70" r="5" fill="#ff9ec7" opacity=".7"/>
-    </svg>`;
+  // ---------- Synthesized playful sounds (respects M.muted) ----------
+  let sfxCtx = null;
+  function getAudio() {
+    if (M.muted) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!sfxCtx) sfxCtx = new AC();
+      if (sfxCtx.state === 'suspended') sfxCtx.resume();
+      return sfxCtx;
+    } catch (e) { return null; }
   }
-  function drawFull() { ['full-levels', 'full', 'full-win'].forEach((id) => { $(id).innerHTML = fullSVG(); }); }
+  function playTearSound() {
+    const ac = getAudio();
+    if (!ac) return;
+    const len = Math.floor(ac.sampleRate * 0.26);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * (i % 900 < 240 ? 1.25 : 0.75);
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1600, ac.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(3400, ac.currentTime + 0.24);
+    bp.Q.value = 1.6;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.001, ac.currentTime);
+    g.gain.linearRampToValueAtTime(0.24, ac.currentTime + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25);
+    src.connect(bp).connect(g).connect(ac.destination);
+    src.start();
+  }
+  function playWheelTick() {
+    const ac = getAudio();
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1150, t0);
+    osc.frequency.exponentialRampToValueAtTime(420, t0 + 0.038);
+    g.gain.setValueAtTime(0.16, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.042);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.05);
+  }
+  function playSplashSound() {
+    const ac = getAudio();
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    // Frog boing + bubbly water splash!
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, t0);
+    osc.frequency.exponentialRampToValueAtTime(620, t0 + 0.14);
+    g.gain.setValueAtTime(0.22, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.17);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.18);
 
-  // ---------- Album ----------
-  const album = () => M.store.get(ALBUM_KEY, {});
-  // One sticker of this month per round (two, golden, on ⭐⭐⭐), missing ones first.
+    const len = Math.floor(ac.sampleRate * 0.16);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(900, t0 + 0.08);
+    bp.frequency.exponentialRampToValueAtTime(2600, t0 + 0.22);
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(0.001, t0 + 0.06);
+    ng.gain.linearRampToValueAtTime(0.18, t0 + 0.09);
+    ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+    src.connect(bp).connect(ng).connect(ac.destination);
+    src.start(t0 + 0.06);
+  }
+  function playFeastChime() {
+    const ac = getAudio();
+    if (!ac) return;
+    const notes = [523, 659, 784, 1047, 880];
+    const f = pick(notes);
+    const t0 = ac.currentTime;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t0);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.12, t0 + 0.14);
+    g.gain.setValueAtTime(0.2, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.2);
+  }
+
+  // ---------- Date state (?today=YYYY-MM-DD, ?tear=1 / ?tear=0) ----------
+  const params = new URLSearchParams(location.search);
+  const TODAY = C.parseToday(location.search, new Date());
+  const TODAY_ISO = C.toISO(TODAY);
+  const YEST = C.yesterdayOf(TODAY);
+  const YEAR = TODAY.getFullYear();
+  const FEAST_INFO = C.nextFeast(TODAY);
+
+  let pageM = TODAY.getMonth();
+  let weakMap = C.readWeak();
+
+  // ---------- Host drawing (Full wears the month's costume!) ----------
+  function drawFull() {
+    const todayAbbr = D.MONTHS_SHORT[M.lang][TODAY.getMonth()];
+    const pageAbbr = D.MONTHS_SHORT[M.lang][pageM];
+    const ft = $('full-tear');
+    if (ft) ft.innerHTML = A.fullSVG(todayAbbr, { month: TODAY.getMonth() });
+    ['full-levels', 'full', 'full-finale', 'full-win'].forEach((id) => {
+      const el = $(id);
+      if (el) el.innerHTML = A.fullSVG(pageAbbr, { month: pageM });
+    });
+  }
+
+  // ---------- Sticker Album (mellis.memory.calendar, kept intact for Phase A) ----------
+  const album = () => M.store.get(C.ALBUM_KEY, {});
   function award(m, gold) {
     const a = album(), got = [];
-    const slots = STICKERS[m].map((_, s) => `${m}-${s}`);
+    const slots = D.STICKERS[m].map((_, s) => `${m}-${s}`);
     for (let n = 0; n < (gold ? 2 : 1); n++) {
       const missing = slots.filter((k) => !a[k]);
       const notGold = slots.filter((k) => a[k] !== 2 && !got.includes(k));
@@ -253,18 +210,18 @@
       a[k] = Math.max(a[k] || 0, gold ? 2 : 1);
       got.push(k);
     }
-    M.store.set(ALBUM_KEY, a);
+    M.store.set(C.ALBUM_KEY, a);
     return got;
   }
   function openAlbum() {
     const a = album();
     $('album-count').textContent = `${Object.keys(a).length} / 36`;
-    $('cal-grid').innerHTML = STICKERS.map((list, m) => `
-      <div class="cal-month ${MONTH_SEASON[m]}">
-        <span class="cal-name">${cap(month(m))}</span>
+    $('cal-grid').innerHTML = D.STICKERS.map((list, m) => `
+      <div class="cal-month ${D.MONTH_SEASON[m]}">
+        <span class="cal-name">${C.cap(C.monthName(m, M.lang))}</span>
         <span class="cal-stickers">${list.map((st, s) => {
           const v = a[`${m}-${s}`];
-          return v ? `<button class="sticker${v === 2 ? ' gold' : ''}" data-m="${m}">${st}</button>` : '<span class="sticker empty">·</span>';
+          return v ? `<button type="button" class="sticker${v === 2 ? ' gold' : ''}" data-m="${m}">${st}</button>` : '<span class="sticker empty">·</span>';
         }).join('')}</span>
       </div>`).join('');
     $('album').hidden = false;
@@ -274,161 +231,1024 @@
     if (!b) return;
     b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
     M.sounds.pop();
-    M.speak(cap(month(+b.dataset.m)), M.lang);
+    M.speak(C.cap(C.monthName(+b.dataset.m, M.lang)), M.lang);
   });
   $('album-btn').addEventListener('click', () => { M.sounds.pop(); openAlbum(); });
   $('album-close').addEventListener('click', () => { M.sounds.pop(); $('album').hidden = true; });
 
-  // ---------- Picker ----------
-  function setMonth(m) {
-    pageM = m;
-    const s = MONTH_SEASON[m];
-    document.body.classList.remove(...SEASONS);
-    document.body.classList.add(s);
-    M.music.play(s);
-    drawFull();
-    renderMonths();
+  // ---------- Daily Tear-Off Screen ----------
+  let tornDone = false;
+  let tearGoLock = 0;
+
+  function renderTearTexts() {
+    const l = M.lang;
+    const tDow = (TODAY.getDay() + 6) % 7;
+    const yDow = (YEST.getDay() + 6) % 7;
+    const tSeason = D.MONTH_SEASON[TODAY.getMonth()];
+    $('today-head').textContent = `${D.MONTHS_SHORT[l][TODAY.getMonth()]} ${TODAY.getFullYear()}`;
+    $('today-dow').textContent = C.cap(C.dayName(tDow, l));
+    $('today-num').textContent = String(TODAY.getDate());
+    $('today-season').textContent = `${D.SEASON_ICON[tSeason]} ${C.cap(D.SEASON_NAME[tSeason][l])}`;
+
+    $('yest-head').textContent = `${D.MONTHS_SHORT[l][YEST.getMonth()]} ${YEST.getFullYear()}`;
+    $('yest-dow').textContent = C.cap(C.dayName(yDow, l));
+    $('yest-num').textContent = String(YEST.getDate());
+    $('tear-cue').textContent = `👇 ${M.t(TEXT.tearCue)}`;
+
+    $('tear-say').textContent = M.t(tornDone ? TEXT.tearDone : TEXT.tearAsk);
+    $('tear-go').textContent = `▶️ ${M.t(TEXT.tearGo)}`;
+
+    if (FEAST_INFO.todayFeast) {
+      $('today-feast-pill').textContent = C.todayFeastLine(FEAST_INFO.todayFeast, l);
+      $('today-feast-pill').hidden = false;
+    } else {
+      $('today-feast-pill').hidden = true;
+    }
+    $('countdown-pill').textContent = C.countdownLine(FEAST_INFO, l);
+    const dm = C.dailyVillageMoment(TODAY, FEAST_INFO, l);
+    $('daily-moment-pic').innerHTML = A.dailyVignetteSVG(dm.art, TODAY.getMonth());
+    $('daily-moment-txt').textContent = dm.text;
   }
-  function renderMonths() {
-    const a = album();
-    $('months').innerHTML = MONTHS[M.lang].map((name, m) => {
-      const have = STICKERS[m].filter((_, s) => a[`${m}-${s}`]).length;
-      return `<button class="${m === pageM ? 'on' : ''}${m === NOW.getMonth() ? ' now' : ''}${have === 3 ? ' done' : ''}" data-m="${m}">${cap(name).slice(0, 3)}</button>`;
-    }).join('');
+
+  function showTear(alreadyTorn) {
+    clearTimers();
+    stopWheels();
+    $('levels').hidden = true;
+    $('play').hidden = true;
+    $('finale').hidden = true;
+    $('win').hidden = true;
+    $('tear').hidden = false;
+    tornDone = !!alreadyTorn;
+    const yEl = $('yest-sheet');
+    yEl.classList.remove('tearing');
+    yEl.style.transform = '';
+    yEl.style.opacity = '';
+    yEl.hidden = tornDone;
+    $('tear-after').hidden = !tornDone;
+    $('today-sheet').classList.remove('pop-today');
+    renderTearTexts();
+    if (!tornDone) M.speak(M.spoken(M.t(TEXT.tearAsk)), M.lang);
   }
-  $('months').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) { M.sounds.pop(); setMonth(+b.dataset.m); }
+
+  function completeTear() {
+    if (tornDone) return;
+    tornDone = true;
+    tearGoLock = Date.now() + 360;
+    M.store.set(C.TORN_KEY, TODAY_ISO);
+    playTearSound();
+    const yEl = $('yest-sheet');
+    if (M.calm) {
+      yEl.hidden = true;
+    } else {
+      yEl.classList.add('tearing');
+      scheduleTimer(() => { yEl.hidden = true; }, 500);
+    }
+    $('today-sheet').classList.add('pop-today');
+    $('tear-after').hidden = false;
+    $('tear-say').textContent = M.t(TEXT.tearDone);
+    const spokenParts = [
+      C.fullDateLabel(TODAY, M.lang),
+      FEAST_INFO.todayFeast ? C.todayFeastLine(FEAST_INFO.todayFeast, M.lang) : '',
+      C.countdownLine(FEAST_INFO, M.lang),
+    ].filter(Boolean).join('. ');
+    M.speak(M.spoken(spokenParts), M.lang);
+  }
+
+  (function bindTearSheet() {
+    const el = $('yest-sheet');
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (tornDone) return;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id || tornDone) return;
+      drag.dx = e.clientX - drag.x0;
+      drag.dy = e.clientY - drag.y0;
+      const dist = Math.hypot(drag.dx, drag.dy);
+      if (dist > 6) {
+        el.style.transition = 'none';
+        el.style.transform = `translate(${drag.dx * 0.7}px, ${Math.max(-10, drag.dy * 0.8)}px) rotate(${(drag.dx * 0.08).toFixed(1)}deg)`;
+      }
+      if (dist >= 48) { drag = null; el.style.transition = ''; completeTear(); }
+    });
+    const finishDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dist = Math.hypot(drag.dx, drag.dy);
+      drag = null;
+      el.style.transition = '';
+      if (dist < 14) completeTear();
+      else if (!tornDone) el.style.transform = '';
+    };
+    el.addEventListener('pointerup', finishDrag);
+    el.addEventListener('pointercancel', () => { drag = null; el.style.transition = ''; el.style.transform = ''; });
+    el.addEventListener('click', () => { if (!tornDone) completeTear(); });
+  })();
+
+  $('tear-go').addEventListener('click', () => {
+    if (Date.now() < tearGoLock) return;
+    M.sounds.pop();
+    showLevels();
   });
 
-  // ---------- Round ----------
-  let level = 1, done = 0, q = null, busy = false, seen = new Set(), greeted = false;
-  const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
+  // ---------- Physics Inertia Spinnable Wheel Widget (12 months OR 4 seasons, click per wedge!) ----------
+  const wheelInstances = [];
+  function stopWheels() { wheelInstances.forEach((w) => w.stop()); }
+
+  function mountWheel(container, opts) {
+    let count = opts.count || 12;
+    let stepDeg = 360 / count;
+    let cur = opts.selected || 0;
+    let angle = -cur * stepDeg;
+    let vel = 0; // degrees per ms
+    let animId = 0;
+    let targetAngle = null;
+    let drag = null;
+
+    function normDiff(tDeg, fromDeg) {
+      let d = ((tDeg - fromDeg) % 360 + 540) % 360 - 180;
+      return fromDeg + d;
+    }
+
+    function applyRotor() {
+      const rotor = container.querySelector('.wheel-rotor');
+      if (rotor) rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+    }
+
+    function draw() {
+      if (opts.mode === 'season') {
+        container.innerHTML = A.seasonWheelSVG({ lang: M.lang, selectedIdx: cur });
+      } else {
+        container.innerHTML = A.wheelSVG({
+          lang: M.lang,
+          selected: cur,
+          nowM: opts.nowM,
+          hideIcons: opts.hideIcons,
+          doneSet: opts.doneSet ? opts.doneSet() : new Set(),
+        });
+      }
+      applyRotor();
+    }
+
+    function syncSnapped(playClick) {
+      const snapped = (((Math.round(-angle / stepDeg) % count) + count) % count);
+      if (snapped !== cur) {
+        cur = snapped;
+        if (playClick) playWheelTick();
+        // Update highlighted wedge fill without rebuilding DOM mid-spin
+        container.querySelectorAll('.wheel-wedge').forEach((w) => {
+          w.classList.toggle('on', +w.dataset.m === cur);
+        });
+        if (opts.onChange) opts.onChange(cur);
+      }
+    }
+
+    function stop() {
+      if (animId) { cancelAnimationFrame(animId); animId = 0; }
+      vel = 0;
+      targetAngle = null;
+    }
+
+    function tickLoop(lastT) {
+      animId = requestAnimationFrame((now) => {
+        const dt = Math.min(40, Math.max(4, now - lastT));
+        if (targetAngle !== null) {
+          const diff = targetAngle - angle;
+          if (Math.abs(diff) < 0.35 || M.calm) {
+            angle = targetAngle;
+            targetAngle = null;
+            animId = 0;
+            syncSnapped(false);
+            draw();
+            return;
+          }
+          angle += diff * Math.min(1, dt * 0.018);
+          applyRotor();
+          syncSnapped(true);
+          tickLoop(now);
+          return;
+        }
+        // Inertia coast with smooth friction -> magnetic snap to nearest wedge
+        angle += vel * dt;
+        vel *= Math.pow(0.92, dt / 16);
+        applyRotor();
+        syncSnapped(true);
+        if (Math.abs(vel) < 0.04 || M.calm) {
+          vel = 0;
+          targetAngle = Math.round(angle / stepDeg) * stepDeg;
+        }
+        tickLoop(now);
+      });
+    }
+
+    function setIdx(idx, notify, animate) {
+      stop();
+      const next = ((idx % count) + count) % count;
+      const dest = normDiff(-next * stepDeg, angle);
+      cur = next;
+      if (animate && !M.calm) {
+        targetAngle = dest;
+        if (notify && opts.onChange) opts.onChange(cur);
+        tickLoop(performance.now());
+      } else {
+        angle = dest;
+        draw();
+        if (notify && opts.onChange) opts.onChange(cur);
+      }
+    }
+
+    function angleAt(e) {
+      const r = container.getBoundingClientRect();
+      return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+      if (opts.locked && opts.locked()) return;
+      stop();
+      const a0 = angleAt(e);
+      drag = { id: e.pointerId, lastA: a0, lastT: performance.now(), moved: false, target: e.target };
+      try { container.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    container.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const now = performance.now();
+      const a = angleAt(e);
+      const da = ((a - drag.lastA) % 360 + 540) % 360 - 180;
+      if (Math.abs(da) > 2) drag.moved = true;
+      angle += da;
+      const dt = Math.max(4, now - drag.lastT);
+      vel = vel * 0.55 + (da / dt) * 0.45;
+      drag.lastA = a;
+      drag.lastT = now;
+      applyRotor();
+      syncSnapped(true);
+    });
+    const endDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasMoved = drag.moved;
+      const startTarget = drag.target;
+      drag = null;
+      if (!wasMoved) {
+        const w = startTarget && startTarget.closest ? startTarget.closest('.wheel-wedge[data-m]') : null;
+        if (w) {
+          playWheelTick();
+          setIdx(+w.dataset.m, true, true);
+          return;
+        }
+      }
+      if (!M.calm && Math.abs(vel) > 0.08) {
+        vel = Math.max(-1.3, Math.min(1.3, vel));
+        tickLoop(performance.now());
+      } else {
+        targetAngle = Math.round(angle / stepDeg) * stepDeg;
+        tickLoop(performance.now());
+      }
+    };
+    container.addEventListener('pointerup', endDrag);
+    container.addEventListener('pointercancel', () => { drag = null; setIdx(cur, false, false); });
+
+    draw();
+    const api = {
+      get: () => cur,
+      set: (m, notify) => setIdx(m, notify, false),
+      step: (delta) => { playWheelTick(); setIdx(cur + delta, true, true); },
+      redraw: draw,
+      stop,
+      reconfigure(patch) {
+        stop();
+        Object.assign(opts, patch);
+        count = opts.count || 12;
+        stepDeg = 360 / count;
+        cur = ((opts.selected || 0) % count + count) % count;
+        angle = -cur * stepDeg;
+        draw();
+      },
+    };
+    wheelInstances.push(api);
+    return api;
+  }
+
+  // ---------- Picker (Village + Big Wheel of the Year) ----------
+  function doneMonthsSet() {
+    const a = album(), s = new Set();
+    for (let m = 0; m < 12; m++) {
+      if (D.STICKERS[m].every((_, i) => a[`${m}-${i}`])) s.add(m);
+    }
+    return s;
+  }
+
+  function updateVillageAndTheme(m) {
+    pageM = ((m % 12) + 12) % 12;
+    const season = D.MONTH_SEASON[pageM];
+    document.body.classList.remove(...D.SEASONS);
+    document.body.classList.add(season);
+    M.music.play(season);
+    const vm = D.VILLAGE_MONTHS[pageM];
+    $('village-bg').innerHTML = A.villageSVG(pageM, { stage: 5, feast: false, gold: false });
+    $('village-month').textContent = `${C.cap(C.monthName(pageM, M.lang))} ${YEAR}`;
+    $('village-feast').textContent = `${vm.icon} ${M.t(vm.title)}`;
+    drawFull();
+  }
+
+  function setMonth(m) {
+    updateVillageAndTheme(m);
+    if (pickerWheel) pickerWheel.set(pageM, false);
+  }
+
+  function renderTodayPill() {
+    const l = M.lang;
+    const shortDate = `${TODAY.getDate()} ${D.MONTHS_SHORT[l][TODAY.getMonth()]}`;
+    const cd = FEAST_INFO.todayFeast
+      ? C.todayFeastLine(FEAST_INFO.todayFeast, l)
+      : C.countdownLine(FEAST_INFO, l);
+    $('today-pill').textContent = `📅 ${shortDate} · ${cd}`;
+  }
+
+  const pickerWheel = mountWheel($('year-wheel'), {
+    count: 12,
+    selected: pageM,
+    nowM: TODAY.getMonth(),
+    doneSet: doneMonthsSet,
+    onChange: (m) => updateVillageAndTheme(m),
+  });
+  $('wheel-prev').addEventListener('click', () => pickerWheel.step(-1));
+  $('wheel-next').addEventListener('click', () => pickerWheel.step(1));
+  $('today-pill').addEventListener('click', () => { M.sounds.pop(); showTear(false); });
+
+  // ---------- Play Wheel (switches seamlessly between 12-month wheel AND 4-season wheel!) ----------
+  let playWheelMode = 'month';
+  const playWheel = mountWheel($('play-wheel'), {
+    count: 12,
+    mode: 'month',
+    selected: 0,
+    hideIcons: false,
+    locked: () => busy || round.busy,
+    onChange: (idx) => {
+      if (q && q.kind === 'wheel-season') {
+        const s = D.SEASONS[idx % 4];
+        $('pw-label').textContent = `${D.SEASON_ICON[s]} ${C.cap(D.SEASON_NAME[s][M.lang])}`;
+        renderPlayVillage(Math.max(4, done), SEASON_VILLAGE_M[s], s);
+      } else {
+        $('pw-label').textContent = C.cap(C.monthName(idx % 12, M.lang));
+      }
+    },
+  });
+  $('pw-prev').addEventListener('click', () => { if (!busy && !round.busy) playWheel.step(-1); });
+  $('pw-next').addEventListener('click', () => { if (!busy && !round.busy) playWheel.step(1); });
+
+  // ---------- Timer management ----------
+  let timers = [];
+  function scheduleTimer(fn, ms) {
+    const id = setTimeout(() => { timers = timers.filter((t) => t !== id); fn(); }, ms);
+    timers.push(id);
+    return id;
+  }
+  function clearTimers() { timers.forEach((id) => clearTimeout(id)); timers = []; }
+
+  // ---------- Living Progressive Play Village (builds across 6 right answers + neighbour reacts!) ----------
+  function renderPlayVillage(stage, overrideMonth, seasonLabel, reactStep) {
+    const m = typeof overrideMonth === 'number' ? overrideMonth : pageM;
+    const vm = D.VILLAGE_MONTHS[m];
+    const st = Math.max(0, Math.min(6, stage));
+    const box = $('play-village');
+    const isTall = !!(box && box.clientHeight > 155);
+    $('play-village-art').innerHTML = A.villageSVG(m, { stage: st, feast: st >= 6, gold: false, tall: isTall, react: reactStep || 0 });
+    $('play-village-tag').textContent = seasonLabel
+      ? `${D.SEASON_ICON[seasonLabel]} ${C.cap(D.SEASON_NAME[seasonLabel][M.lang])}`
+      : `${vm.icon} ${C.cap(C.monthName(m, M.lang))} · ${st}/${C.ROUND}`;
+  }
+  $('play-village').addEventListener('click', () => {
+    playFeastChime();
+    const el = $('play-village');
+    el.classList.remove('stage-pop'); void el.offsetWidth; el.classList.add('stage-pop');
+  });
+
+  // ---------- Round Engine ----------
+  let level = 1, done = 0, q = null, queue = [], busy = false, finished = false, greeted = false;
+  let inputLockUntil = 0;
+  let lastKeys = [];
+  let qMissed = false;
+  let frogAt = null, frogTrail = new Set(), splashDay = null;
+  let orderPicked = [];
+
+  const round = M.round({
+    heartsEl: $('hearts'),
+    onOut: () => start(level),
+  });
 
   function start(lvl) {
-    level = lvl; done = 0; seen = new Set();
+    clearTimers();
+    stopWheels();
+    level = lvl;
+    done = 0;
+    busy = false;
+    finished = false;
+    winAwarded = false;
+    savedWin = null;
+    weakMap = C.readWeak();
+    queue = C.buildRound(level, YEAR, pageM, TODAY, { greeted, weak: weakMap, avoidKeys: lastKeys });
+    if (queue[0] && queue[0].skill === 'today') greeted = true;
+    lastKeys = queue.map((x) => x.key);
     round.start();
-    $('levels').hidden = true; $('win').hidden = true; $('play').hidden = false;
-    $('progress').innerHTML = '<span></span>'.repeat(ROUND);
+    $('tear').hidden = true;
+    $('levels').hidden = true;
+    $('finale').hidden = true;
+    $('win').hidden = true;
+    $('play').hidden = false;
+    $('progress').innerHTML = '<span></span>'.repeat(C.ROUND);
     next();
   }
-  function make() {
-    if (!greeted && pageM === NOW.getMonth()) { greeted = true; return todayMission(); }
-    for (let i = 0; i < 60; i++) {
-      const m = pick(MAKERS[level])();
-      if (m && !seen.has(m.key) && m.right.length) return m;
-    }
-    return pick(MAKERS[level].map((f) => f()).filter(Boolean));
-  }
+
   function next() {
-    q = make();
-    seen.add(q.key);
+    q = queue[done];
+    if (!q) { openFinale(); return; }
     busy = false;
+    qMissed = false;
+    inputLockUntil = Date.now() + 220;
+    frogAt = q.mark || null;
+    frogTrail = new Set();
+    splashDay = null;
+    orderPicked = [];
+    renderPlayVillage(done);
     renderMission(true);
   }
+
   function say(line, speak) {
     $('mission').textContent = line;
     if (speak) M.speak(M.spoken(line), M.lang);
   }
-  function renderMission(speak) {
-    say(q.text(), speak);
-    $('cal-title').textContent = `${cap(month(pageM))} ${YEAR}`;
-    $('dow').innerHTML = DOW[M.lang].map((d, i) => `<span class="${i > 4 ? 'we' : ''}">${d}</span>`).join('');
+
+  function renderCalendarGrid() {
+    $('cal-box').classList.toggle('pond-mode', !!q.frog);
+    $('cal-title').textContent = `${C.cap(C.monthName(pageM, M.lang))} ${YEAR}`;
+    $('dow').innerHTML = D.DOW[M.lang].map((d, i) => `<span class="${i > 4 ? 'we' : ''}">${d}</span>`).join('');
+    const evs = C.eventsIn(YEAR, pageM);
+    const nDays = C.daysIn(YEAR, pageM);
+    const tDays = C.tail(YEAR, pageM);
     const cells = [];
-    for (let i = 0; i < firstDow(pageM); i++) cells.push('<span class="cell off"></span>');
-    for (let d = 1; d <= daysIn(pageM); d++) {
-      const ev = eventsIn(pageM).find((e) => e.d === d);
-      cells.push(`<button class="cell${dowOf(d) > 4 ? ' we' : ''}${q.mark === d ? ' mark' : ''}" data-id="${D(d)}">${d}${ev ? `<i>${ev.e}</i>` : ''}</button>`);
+    for (let i = 0; i < C.firstDow(YEAR, pageM); i++) cells.push('<span class="cell off"></span>');
+    for (let d = 1; d <= nDays; d++) {
+      const ev = evs.find((e) => e.d === d);
+      const isWe = C.dowOf(YEAR, pageM, d) > 4;
+      const isMark = q.mark === d;
+      const isTarget = q.target === d;
+      const isHopped = frogTrail.has(d);
+      const hasFrog = q.frog && frogAt === d;
+      const hasSplash = q.frog && splashDay === d;
+      const badge = isTarget && !ev ? '🚩' : ev ? ev.e : '';
+      cells.push(`<button type="button" class="cell${isWe ? ' we' : ''}${isMark ? ' mark' : ''}${isTarget ? ' target-day' : ''}${isHopped ? ' hopped' : ''}" data-id="d${d}" data-day="${d}">${d}${badge ? `<i>${badge}</i>` : ''}${hasSplash ? '<span class="splash-ring" aria-hidden="true"></span>' : ''}${hasFrog ? `<span class="frog-wrap" aria-hidden="true">${A.frogSVG()}</span>` : ''}</button>`);
     }
-    for (let d = 1; d <= tail(); d++) cells.push(q.next ? `<button class="cell other" data-id="n${d}">${d}</button>` : '<span class="cell off"></span>');
+    for (let d = 1; d <= tDays; d++) {
+      const dd = nDays + d;
+      const hasFrog = q.frog && frogAt === dd;
+      const hasSplash = q.frog && splashDay === dd;
+      cells.push(q.next
+        ? `<button type="button" class="cell other" data-id="n${d}" data-day="${dd}">${d}${hasSplash ? '<span class="splash-ring" aria-hidden="true"></span>' : ''}${hasFrog ? `<span class="frog-wrap" aria-hidden="true">${A.frogSVG()}</span>` : ''}</button>`
+        : '<span class="cell off"></span>');
+    }
     const g = $('grid');
     g.innerHTML = cells.join('');
-    g.className = 'grid' + (q.kind === 'grid' ? ' live' : '') + (cells.length > 35 ? ' six' : '');
-    $('opts').innerHTML = q.kind === 'opts' ? q.ids.map((id) => `<button data-id="${id}">${q.label(id)}</button>`).join('') : '';
-    $('opts').className = 'opts n' + (q.kind === 'opts' ? q.ids.length : 0);
+    g.className = 'grid'
+      + (q.kind === 'grid' ? ' live' : '')
+      + (q.kind === 'frog-count' ? ' frog-hop' : '')
+      + (cells.length > 35 ? ' six' : '');
+    $('frog-tip').hidden = q.kind !== 'frog-count';
+    $('frog-tip').textContent = `🐸 ${M.t(TEXT.frogTip)}`;
   }
-  $('bubble').addEventListener('click', () => { if (q && !busy) say(q.text(), true); });
 
-  function answer(el, id) {
-    if (busy || !q || round.busy) return;
-    busy = true;
-    if (q.right.map(String).includes(String(id))) { right(el); return; }
-    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    say(M.t(pick(SAY.no)));
-    round.wrong(q.key).then(({ reveal }) => {
-      if (!reveal) { busy = false; say(q.text()); return; }
-      // 2nd miss: show the right day (or answer) and move on
-      document.querySelectorAll('#grid [data-id], #opts [data-id]').forEach((x) => { if (q.right.map(String).includes(x.dataset.id)) x.classList.add('reveal'); });
-      say(M.t(TEXT.reveal), true);
-      setTimeout(advance, 2200);
+  function renderPlanner() {
+    $('planner-title').textContent = `🚂 ${M.t(TEXT.plannerTitle)}`;
+    $('planner-grid').innerHTML = q.week.map((actId, i) => {
+      const act = actId ? D.PLANNER_ACTIVITIES[actId] : null;
+      const isWe = i > 4;
+      const tag = q.plannerTap ? 'button type="button"' : 'div';
+      const endTag = q.plannerTap ? 'button' : 'div';
+      return `<${tag} class="train-car${isWe ? ' we' : ''}${q.plannerTap ? ' tap-live' : ''}" data-id="${i}">
+        <span class="train-day">${C.cap(C.dayName(i, M.lang))}</span>
+        <span class="train-win">${A.activitySVG(actId)}</span>
+        <span class="train-lbl">${act ? C.cap(act.name[M.lang]) : '💤'}</span>
+      </${endTag}>`;
+    }).join('');
+  }
+
+  function renderOrder() {
+    $('clothesline-stage').classList.remove('blowing');
+    const cardById = Object.fromEntries(q.cards.map((c) => [c.id, c]));
+    $('order-slots').innerHTML = [0, 1, 2].map((idx) => {
+      const cid = orderPicked[idx];
+      const card = cid ? cardById[cid] : null;
+      return `<button type="button" class="order-slot${card ? ' filled' : ''}" data-slot="${idx}">
+        <span class="slot-ord">${D.ORD_SHORT[M.lang][idx]}</span>
+        ${card ? `<span class="order-ico">${card.icon}</span><span class="order-lbl">${card.label(M.lang)}</span>` : '<span class="order-lbl">?</span>'}
+      </button>`;
+    }).join('');
+    $('order-bank').innerHTML = q.cards.map((c) => {
+      const used = orderPicked.includes(c.id);
+      return `<button type="button" class="order-card${used ? ' used' : ''}" data-cid="${c.id}">
+        <span class="order-ico">${c.icon}</span>
+        <span class="order-lbl">${c.label(M.lang)}</span>
+      </button>`;
+    }).join('');
+    const chk = $('order-check');
+    chk.textContent = `✅ ${M.t(TEXT.check)}`;
+    chk.disabled = orderPicked.length < 3 || busy;
+  }
+
+  function renderWheelPlay(resetPos) {
+    if (q.kind === 'wheel-season') {
+      const startIdx = D.SEASONS.indexOf(q.startSeason);
+      if (resetPos || playWheelMode !== 'season') {
+        playWheelMode = 'season';
+        playWheel.reconfigure({ count: 4, mode: 'season', selected: startIdx, hideIcons: false });
+      } else {
+        playWheel.redraw();
+      }
+      const s = D.SEASONS[playWheel.get() % 4];
+      $('pw-label').className = 'wheel-play-label';
+      $('pw-label').textContent = `${D.SEASON_ICON[s]} ${C.cap(D.SEASON_NAME[s][M.lang])}`;
+      renderPlayVillage(Math.max(4, done), SEASON_VILLAGE_M[s], s);
+    } else {
+      if (resetPos || playWheelMode !== 'month') {
+        playWheelMode = 'month';
+        playWheel.reconfigure({ count: 12, mode: 'month', selected: q.startM, hideIcons: !!q.hideIcons });
+      } else {
+        playWheel.redraw();
+      }
+      $('pw-label').className = 'wheel-play-label';
+      $('pw-label').textContent = C.cap(C.monthName(playWheel.get() % 12, M.lang));
+    }
+    $('wheel-check').textContent = `✅ ${M.t(TEXT.check)}`;
+    $('wheel-check').disabled = busy;
+  }
+
+  function renderMonthCard() {
+    const m = q.monthIdx;
+    $('mc-full').innerHTML = A.fullSVG(D.MONTHS_SHORT[M.lang][m], { month: m });
+    $('mc-name').textContent = `${D.VILLAGE_MONTHS[m].icon} ${C.cap(C.monthName(m, M.lang))}`;
+    $('mc-year').textContent = String(YEAR);
+  }
+
+  function renderMission(speak) {
+    if (!q) return;
+    say(q.text(M.lang), speak);
+    const showCal = q.kind === 'grid' || q.kind === 'opts' || q.kind === 'frog-count';
+    const showWheel = q.kind === 'wheel' || q.kind === 'wheel-season';
+    $('cal-box').hidden = !showCal;
+    $('planner-box').hidden = q.kind !== 'planner';
+    $('order-box').hidden = q.kind !== 'order';
+    $('wheel-play-box').hidden = !showWheel;
+    $('month-card-box').hidden = q.kind !== 'month-card';
+
+    if (showCal) renderCalendarGrid();
+    if (q.kind === 'planner') renderPlanner();
+    if (q.kind === 'order') renderOrder();
+    if (showWheel) renderWheelPlay(speak);
+    if (q.kind === 'month-card') renderMonthCard();
+
+    const hasOpts = Array.isArray(q.ids) && q.ids.length > 0 && !q.plannerTap;
+    $('opts').innerHTML = hasOpts
+      ? q.ids.map((id) => `<button type="button" data-id="${id}">${q.label(id, M.lang)}</button>`).join('')
+      : '';
+    $('opts').className = 'opts n' + (hasOpts ? q.ids.length : 0);
+    if (q.kind !== 'wheel-season') renderPlayVillage(done);
+  }
+
+  $('bubble').addEventListener('click', () => {
+    if (q && !busy) say(q.text(M.lang), true);
+  });
+
+  // Animated frog hop with water splash across lily pads
+  function animateFrogHop(fromDay, toDay, onDone) {
+    if (!fromDay || !toDay || M.calm) {
+      frogAt = toDay;
+      splashDay = toDay;
+      renderCalendarGrid();
+      if (onDone) onDone();
+      return;
+    }
+    const steps = [];
+    let cur = fromDay;
+    const dir = toDay > fromDay ? 1 : -1;
+    while (Math.abs(toDay - cur) >= 7) { cur += dir * 7; steps.push(cur); }
+    while (cur !== toDay) { cur += dir; steps.push(cur); }
+    if (!steps.length) { if (onDone) onDone(); return; }
+    steps.forEach((stepDay, idx) => {
+      scheduleTimer(() => {
+        frogAt = stepDay;
+        splashDay = stepDay;
+        frogTrail.add(stepDay);
+        playSplashSound();
+        renderCalendarGrid();
+        if (idx === steps.length - 1) {
+          const destEl = $('grid').querySelector(`[data-day="${toDay}"]`);
+          if (destEl) destEl.classList.add('ok');
+          if (onDone) onDone();
+        }
+      }, idx * 155);
     });
   }
-  function right(el) {
-    el.classList.add('ok');
+
+  // ---------- Answer checking + progressive village build ----------
+  function handleRight(el) {
+    if (!qMissed && q.skill && q.skill !== 'today') {
+      weakMap = C.recordWeakRight(weakMap, q.skill);
+      C.saveWeak(weakMap);
+    }
+    if (el) el.classList.add('ok');
     M.sounds.match();
     say(M.t(pick(SAY.yes)));
-    // a page is torn off and lands on the progress row
     const slot = $('progress').children[done];
-    M.fly(el, slot, { html: '📄', size: 30, scale: 0.6, spin: 200, ms: 560 }).then(() => { slot.classList.add('full'); });
-    setTimeout(advance, 1000);
+    const fromEl = el || $('bubble');
+    const vm = D.VILLAGE_MONTHS[pageM];
+    // Fly a festive piece right into the living village so a neighbour reacts and builds the feast!
+    M.fly(fromEl, $('play-village'), { html: vm.icon, size: 30, scale: 0.7, spin: 180, ms: 520 }).then(() => {
+      if (slot) slot.classList.add('full');
+      renderPlayVillage(done + 1, undefined, undefined, done + 1);
+    });
+    scheduleTimer(advance, 1020);
   }
+
+  function handleWrong(el, onReveal) {
+    qMissed = true;
+    if (q.skill && q.skill !== 'today') {
+      weakMap = C.recordWeakMiss(weakMap, q.skill);
+      C.saveWeak(weakMap);
+    }
+    if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    say(M.t(pick(SAY.no)));
+    round.wrong(q.key).then(({ reveal }) => {
+      if (!q || $('play').hidden) return;
+      if (!reveal) {
+        busy = false;
+        inputLockUntil = Date.now() + 180;
+        if (q.kind === 'order') renderOrder();
+        if (q.kind === 'wheel' || q.kind === 'wheel-season') $('wheel-check').disabled = false;
+        say(q.text(M.lang));
+        return;
+      }
+      onReveal();
+      say(M.t(TEXT.reveal), true);
+      scheduleTimer(advance, 2200);
+    });
+  }
+
+  function answerSimple(el, id) {
+    if (busy || !q || round.busy || Date.now() < inputLockUntil) return;
+    busy = true;
+    const isRight = q.right.map(String).includes(String(id));
+    if (isRight) {
+      if (q.kind === 'grid' && q.frog && q.mark) {
+        const targetDay = +(el.dataset.day || 0);
+        animateFrogHop(q.mark, targetDay, () => handleRight($('grid').querySelector(`[data-day="${targetDay}"]`) || el));
+        return;
+      }
+      handleRight(el);
+      return;
+    }
+    handleWrong(el, () => {
+      if (q.kind === 'grid' && q.frog && q.mark) {
+        const rightBtn = $('grid').querySelector(`[data-id="${q.right[0]}"]`);
+        const rightDay = rightBtn ? +rightBtn.dataset.day : null;
+        if (rightDay) {
+          animateFrogHop(q.mark, rightDay, () => {
+            const b = $('grid').querySelector(`[data-id="${q.right[0]}"]`);
+            if (b) b.classList.add('reveal');
+          });
+          return;
+        }
+      }
+      document.querySelectorAll('#grid [data-id], #opts [data-id], #planner-grid [data-id]').forEach((x) => {
+        if (q.right.map(String).includes(x.dataset.id)) x.classList.add('reveal');
+      });
+    });
+  }
+
+  $('grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button.cell');
+    if (!b || !q) return;
+    if (q.kind === 'frog-count') {
+      if (busy || round.busy) return;
+      const d = +b.dataset.day;
+      if (d === q.mark) {
+        frogAt = q.mark;
+        frogTrail = new Set();
+        splashDay = null;
+        M.sounds.pop();
+      } else {
+        frogAt = d;
+        splashDay = d;
+        frogTrail.add(d);
+        playSplashSound();
+      }
+      renderCalendarGrid();
+      return;
+    }
+    if (q.kind === 'grid') answerSimple(b, b.dataset.id);
+  });
+
+  $('opts').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) answerSimple(b, b.dataset.id);
+  });
+
+  $('planner-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button.train-car');
+    if (b && q && q.kind === 'planner' && q.plannerTap) answerSimple(b, b.dataset.id);
+  });
+
+  // Clothesline Order interactions
+  $('order-bank').addEventListener('click', (e) => {
+    if (busy || !q || q.kind !== 'order' || round.busy) return;
+    const b = e.target.closest('button.order-card');
+    if (!b || orderPicked.length >= 3) return;
+    const cid = b.dataset.cid;
+    if (orderPicked.includes(cid)) return;
+    orderPicked.push(cid);
+    M.sounds.pop();
+    renderOrder();
+  });
+  $('order-slots').addEventListener('click', (e) => {
+    if (busy || !q || q.kind !== 'order' || round.busy) return;
+    const b = e.target.closest('button.order-slot');
+    if (!b) return;
+    const idx = +b.dataset.slot;
+    if (!orderPicked[idx]) return;
+    orderPicked.splice(idx, 1);
+    M.sounds.pop();
+    renderOrder();
+  });
+  $('order-check').addEventListener('click', () => {
+    if (busy || !q || q.kind !== 'order' || round.busy || orderPicked.length < 3 || Date.now() < inputLockUntil) return;
+    busy = true;
+    $('order-check').disabled = true;
+    const ok = q.right.every((id, i) => orderPicked[i] === id);
+    if (ok) {
+      $('order-slots').querySelectorAll('.order-slot').forEach((s) => s.classList.add('ok'));
+      // Wind blows across the clothesline!
+      $('clothesline-stage').classList.add('blowing');
+      if (M.sounds.whoosh) M.sounds.whoosh();
+      handleRight($('order-check'));
+    } else {
+      handleWrong($('order-slots'), () => {
+        orderPicked = q.right.slice();
+        renderOrder();
+        $('order-slots').querySelectorAll('.order-slot').forEach((s) => s.classList.add('reveal'));
+      });
+    }
+  });
+
+  // Wheel play submit (12-month wheel OR 4-season wheel)
+  $('wheel-check').addEventListener('click', () => {
+    if (busy || !q || (q.kind !== 'wheel' && q.kind !== 'wheel-season') || round.busy || Date.now() < inputLockUntil) return;
+    busy = true;
+    $('wheel-check').disabled = true;
+    playWheel.stop();
+    if (q.kind === 'wheel-season') {
+      const chosenS = D.SEASONS[playWheel.get()];
+      if (q.right.includes(chosenS)) {
+        $('pw-label').classList.add('ok');
+        handleRight($('wheel-check'));
+      } else {
+        handleWrong($('pw-label'), () => {
+          const rightIdx = D.SEASONS.indexOf(q.right[0]);
+          playWheel.set(rightIdx, false);
+          const s = q.right[0];
+          $('pw-label').textContent = `${D.SEASON_ICON[s]} ${C.cap(D.SEASON_NAME[s][M.lang])}`;
+          $('pw-label').classList.add('reveal');
+          renderPlayVillage(Math.max(4, done), SEASON_VILLAGE_M[s]);
+        });
+      }
+      return;
+    }
+    const chosen = playWheel.get();
+    if (q.right.includes(chosen)) {
+      $('pw-label').classList.add('ok');
+      handleRight($('wheel-check'));
+    } else {
+      handleWrong($('pw-label'), () => {
+        playWheel.set(q.right[0], false);
+        $('pw-label').textContent = C.cap(C.monthName(q.right[0], M.lang));
+        $('pw-label').classList.add('reveal');
+      });
+    }
+  });
+
   function advance() {
     const slot = $('progress').children[done];
     if (slot) slot.classList.add('full');
     done++;
-    if (done === ROUND) finish(); else next();
+    renderPlayVillage(done);
+    if (done >= C.ROUND) openFinale(); else next();
   }
-  $('grid').addEventListener('click', (e) => {
-    const b = e.target.closest('button.cell');
-    if (b && q && q.kind === 'grid') answer(b, b.dataset.id);
-  });
-  $('opts').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) answer(b, b.dataset.id);
+
+  // ---------- Full-Screen Interactive Feast Finale -> Stars & Stickers Box ----------
+  let finaleAutoId = 0;
+  let winAwarded = false;
+  let savedWin = null;
+
+  function spawnFinaleBurst(x, y) {
+    const box = $('finale-bursts');
+    const emojis = FINALE_BURSTS[pageM] || FINALE_BURSTS[0];
+    const count = M.calm ? 3 : 8;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'f-burst';
+      sp.textContent = emojis[i % emojis.length];
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 42 + Math.random() * 68;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(0)}px`);
+      sp.style.setProperty('--dy', `${(Math.sin(ang) * dist - 26).toFixed(0)}px`);
+      sp.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 90)}deg`);
+      box.appendChild(sp);
+      setTimeout(() => sp.remove(), 920);
+    }
+  }
+
+  function openFinale() {
+    if (finished) return;
+    finished = true;
+    clearTimers();
+    stopWheels();
+    // Award & save stickers ONCE right at round completion (never double-paid!)
+    const stars = round.stars();
+    const isGold = stars === 3;
+    const got = winAwarded ? (savedWin ? savedWin.got : []) : award(pageM, isGold);
+    winAwarded = true;
+    savedWin = { stars, isGold, got };
+
+    const vm = D.VILLAGE_MONTHS[pageM];
+    $('tear').hidden = true;
+    $('levels').hidden = true;
+    $('play').hidden = true;
+    $('win').hidden = true;
+    $('finale').hidden = false;
+    $('finale-stage').classList.toggle('gold', isGold);
+    $('finale-art').innerHTML = F.finaleSVG(pageM, { gold: isGold, lang: M.lang });
+    $('finale-caption').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
+    $('finale-tap-hint').textContent = `👆 ${M.t(TEXT.finaleTap)}`;
+    $('finale-go').textContent = `⭐ ${M.t(TEXT.finaleGo)}`;
+    $('finale-go').hidden = true;
+    drawFull();
+
+    M.sounds.win();
+    M.speak(M.spoken(M.t(vm.celebrate)), M.lang);
+
+    // Reveal the "See the stars!" button cleanly after 1.5s (anti-accidental-skip)
+    scheduleTimer(() => { $('finale-go').hidden = false; }, M.calm ? 200 : 1500);
+
+    // Auto-advance after 8.8s so both acts / second beat play out fully (resets on every tap!)
+    resetFinaleAuto();
+  }
+
+  function resetFinaleAuto() {
+    if (finaleAutoId) clearTimeout(finaleAutoId);
+    finaleAutoId = setTimeout(() => {
+      finaleAutoId = 0;
+      if (!$('finale').hidden) showWinBox();
+    }, 8800);
+  }
+
+  function playDrumSound() {
+    const ac = getAudio();
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, t0);
+    osc.frequency.exponentialRampToValueAtTime(52, t0 + 0.16);
+    g.gain.setValueAtTime(0.32, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + 0.2);
+  }
+
+  function reactFinaleActor(actorEl) {
+    const id = actorEl.dataset.actor || '';
+    const cls = /drummer|harlequin|guitarist|tree|star/.test(id) ? 'react-spin'
+      : /foguero|cauldron|brazier|rockets|bonfire|melon|cone|panades|poppies|crib/.test(id) ? 'react-pop'
+      : 'react-jump';
+    actorEl.classList.remove('react-jump', 'react-spin', 'react-pop');
+    void actorEl.getBoundingClientRect();
+    actorEl.classList.add(cls);
+    setTimeout(() => actorEl.classList.remove(cls), 580);
+    if (/drummer|treader/.test(id)) playDrumSound();
+    else if (/swimmer|sailor/.test(id)) playSplashSound();
+    else if (/rockets|bonfire|foguero/.test(id)) { M.sounds.whoosh(); playFeastChime(); }
+    else if (/full|dragon|dimoni|baker|cook|lifted/.test(id)) M.sounds.boing();
+    else playFeastChime();
+  }
+
+  $('finale-stage').addEventListener('pointerdown', (e) => {
+    const r = $('finale-stage').getBoundingClientRect();
+    const actorEl = e.target.closest('.fin-actor');
+    if (actorEl) reactFinaleActor(actorEl);
+    else playFeastChime();
+    spawnFinaleBurst(e.clientX - r.left, e.clientY - r.top);
+    resetFinaleAuto();
   });
 
-  function finish() {
-    const stars = round.stars();
+  $('finale-go').addEventListener('click', () => {
+    if (finaleAutoId) { clearTimeout(finaleAutoId); finaleAutoId = 0; }
+    M.sounds.pop();
+    showWinBox();
+  });
+
+  function showWinBox() {
+    if (finaleAutoId) { clearTimeout(finaleAutoId); finaleAutoId = 0; }
+    const { stars, isGold, got } = savedWin || { stars: round.stars(), isGold: round.stars() === 3, got: [] };
+    const vm = D.VILLAGE_MONTHS[pageM];
+    $('finale').hidden = true;
+    $('win-village').innerHTML = A.villageSVG(pageM, { stage: 6, feast: true, gold: isGold });
+    $('win-feast-line').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
     $('win-stars').innerHTML = M.starsHTML(stars);
-    const got = award(pageM, stars === 3);
     const a = album();
-    $('prize').innerHTML = got.length ? `<p>${M.t(stars === 3 ? TEXT.prizeGold : TEXT.prize)}</p>` +
-      `<div class="prize-stickers">${got.map((k) => {
-        const s = +k.split('-')[1];
-        return `<span class="prize-one"><span class="sticker big${a[k] === 2 ? ' gold' : ''}">${STICKERS[pageM][s]}</span>${cap(month(pageM))}</span>`;
-      }).join('')}</div>` : '';
+    $('prize').innerHTML = got.length
+      ? `<p>${M.t(isGold ? TEXT.prizeGold : TEXT.prize)}</p><div class="prize-stickers">${got.map((k) => {
+          const s = +k.split('-')[1];
+          return `<span class="prize-one"><span class="sticker big${a[k] === 2 ? ' gold' : ''}">${D.STICKERS[pageM][s]}</span>${C.cap(C.monthName(pageM, M.lang))}</span>`;
+        }).join('')}</div>`
+      : '';
     $('win').hidden = false;
-    M.sounds.win();
-    M.confetti(['📅', '📄', ...got.map((k) => STICKERS[pageM][+k.split('-')[1]])]);
+    M.confetti(['📅', vm.icon, ...got.map((k) => D.STICKERS[pageM][+k.split('-')[1]])]);
     M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
+
   function showLevels() {
-    $('play').hidden = true; $('win').hidden = true; $('levels').hidden = false;
-    renderMonths();
+    clearTimers();
+    stopWheels();
+    if (finaleAutoId) { clearTimeout(finaleAutoId); finaleAutoId = 0; }
+    busy = false;
+    winAwarded = false;
+    $('tear').hidden = true;
+    $('play').hidden = true;
+    $('finale').hidden = true;
+    $('win').hidden = true;
+    $('levels').hidden = false;
+    renderTodayPill();
+    updateVillageAndTheme(pageM);
+    pickerWheel.redraw();
   }
-  document.querySelectorAll('.level').forEach((b) => b.addEventListener('click', () => { M.sounds.pop(); start(+b.dataset.level); }));
-  $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
+
+  document.querySelectorAll('.level').forEach((b) => b.addEventListener('click', () => {
+    if (!$('levels').hidden) { winAwarded = false; M.sounds.pop(); start(+b.dataset.level); }
+  }));
+  $('again').addEventListener('click', () => { winAwarded = false; M.sounds.pop(); start(level); });
   $('other').addEventListener('click', () => { M.sounds.pop(); showLevels(); });
   $('back').addEventListener('click', () => { M.sounds.pop(); showLevels(); });
 
-  // ---------- Text ----------
+  // ---------- Language sync ----------
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
-    [1, 2, 3, 4].forEach((i) => { $(`l${i}-name`).textContent = M.t(TEXT['l' + i]); $(`l${i}-sub`).textContent = M.t(TEXT[`l${i}s`]); });
+    [1, 2, 3, 4, 5].forEach((i) => {
+      $(`l${i}-name`).textContent = M.t(TEXT['l' + i]);
+      $(`l${i}-sub`).textContent = M.t(TEXT[`l${i}s`]);
+    });
     $('win-text').textContent = M.t(TEXT.win);
     $('album-title').textContent = M.t(TEXT.album);
     drawFull();
-    renderMonths();
-    if (q && !$('play').hidden) renderMission(false);
+    renderTearTexts();
+    renderTodayPill();
+    updateVillageAndTheme(pageM);
+    pickerWheel.redraw();
+    if (q && !$('play').hidden) {
+      renderPlayVillage(done);
+      renderMission(false);
+    }
+    if (!$('finale').hidden) {
+      const vm = D.VILLAGE_MONTHS[pageM];
+      $('finale-art').innerHTML = F.finaleSVG(pageM, { gold: !!(savedWin && savedWin.isGold), lang: M.lang });
+      $('finale-caption').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
+      $('finale-tap-hint').textContent = `👆 ${M.t(TEXT.finaleTap)}`;
+      $('finale-go').textContent = `⭐ ${M.t(TEXT.finaleGo)}`;
+    }
+    if (!$('win').hidden) {
+      const vm = D.VILLAGE_MONTHS[pageM];
+      $('win-feast-line').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
+    }
     if (!$('album').hidden) openAlbum();
   }
+
   M.mountControls($('controls'));
   M.onLang(renderText);
   M.music.button($('music-levels'));
-  setMonth(pageM);
-  renderText();
 
-  // test hook
-  window.__calendar = () => ({ q, level, done, busy, pageM, YEAR, EVENTS, MAKERS, setMonth, daysIn, firstDow, tail, show: (m) => { q = m; busy = false; renderMission(false); } });
+  // ---------- Initial screen ----------
+  const forceTear = params.get('tear');
+  const alreadyTorn = M.store.get(C.TORN_KEY, '') === TODAY_ISO;
+  renderText();
+  if (forceTear === '1' || (forceTear !== '0' && !alreadyTorn)) showTear(false);
+  else showLevels();
+
+  // ---------- Test & playtest hook ----------
+  window.__calendar = () => ({
+    q, queue, level, done, busy, finished, pageM, YEAR, TODAY, TODAY_ISO, YEST, FEAST_INFO,
+    tornDone, weakMap, orderPicked, frogAt,
+    setMonth, showTear, showLevels, start, completeTear, openFinale, showWinBox,
+    show: (m) => { q = m; busy = false; inputLockUntil = 0; orderPicked = []; frogAt = m.mark || null; frogTrail = new Set(); splashDay = null; renderMission(false); },
+    finish: (skipFinale) => { openFinale(); if (skipFinale) showWinBox(); },
+  });
 })();
