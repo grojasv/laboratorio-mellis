@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.67.0] — 2026-12-23
+### Changed
+- **Laboratori de pocions, renewed.** Sixteen drawn customers come to Xiruca's shop, and each potion ends in its own little story, with a moment for her finger and another ending on ⭐⭐⭐. The cauldron takes the screen and answers every ingredient; short gestures between the doses (stir, bellows, stardust, a bottle to shake). One big button starts the level that suits her, and a recipe book holds all twelve: numbers up to 999, halves and doubles, litres in a jug, and mixtures in a real glass (guess, drop, stir, choose the tool that separates them). The bench mixes two spells at once, and a shelf keeps every story and every invented bottle. A last shelf shown after two misses now brings its prize. Everything saved is kept.
+- Service worker cache `laboratorio-mellis-1.67.0`.
+
+### Fixed
+- **The island**: on a slow or busy phone a short tap on the land (the parcel, a house) could count as a long press and be lost. How long it lasted is now told by the finger's own times.
+
 ## [1.66.0] — 2026-12-23
 ### Added
 - **La casa dels detectius**: Agència de detectives joins L'illa de les Mellis with 23 prizes (its 20 animals and the three secret friends) and a building that grows from a stall to a tower with a searchlight. Its corner is one toy, hide and seek in a house cut open: every animal hides in its own thing, she looks for them with a torch in the dark, by day or night, and the found ones go down a slide through the whole house; or she hides them herself for her sister or for the owl. In the game, the lobby shows the prize she plays for and the culprit hands over the parcel; a secret friend she meets comes to the house in the next one. The animals she had already caught and the friends she had met are there from the start.

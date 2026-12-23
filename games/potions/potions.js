@@ -1,7 +1,12 @@
 (function () {
   const M = window.Mellis;
+  const {orders,by,actor,show} = window.PotionOrders;
+  const {draw} = window.PotionSets;
+  let orderIndex = 0, order=orders[0], prize=null, stage=null;
+  const FOUND='mellis.potions.discovered', STARS='mellis.potions.stars', LAST='mellis.potions.last', EFFECTS='mellis.potions.effects';
+  const discovered=()=>M.store.get(FOUND,[]).filter(key=>orders.some(o=>o.trick===key));
   const SHELF = window.POTIONS_SHELF;
-  const ROUND = 10;                       // correct answers needed per potion (levels 1–6)
+  const ROUND = 6;                       // doses in a recipe outside the two shelf levels
   const STORE_KEY = 'mellis.potions.creatures';
   const GOLD_KEY = 'mellis.potions.gold';      // creatures won with ⭐⭐⭐
 
@@ -62,23 +67,14 @@
 
   const TEXT = {
     title: { ca: 'Laboratori de pocions', es: 'Laboratorio de pociones', en: 'Potion Lab' },
-    ask: { ca: 'Tria un nivell!', es: '¡Elige un nivel!', en: 'Pick a level!' },
-    l1: { ca: 'Fins a 20', es: 'Hasta 20', en: 'Up to 20' },
-    l2: { ca: 'Fins a 100', es: 'Hasta 100', en: 'Up to 100' },
-    l3: { ca: 'Repte 100', es: 'Reto 100', en: '100 Challenge' },
-    l4: { ca: 'Ingredient secret', es: 'Ingrediente secreto', en: 'Secret ingredient' },
-    l5: { ca: 'Doble i meitat', es: 'Doble y mitad', en: 'Double & half' },
-    l5sub: { ca: '🪞 doble · meitat', es: '🪞 doble · mitad', en: '🪞 double · half' },
-    l6: { ca: 'Salts màgics', es: 'Saltos mágicos', en: 'Magic hops' },
-    l7: { ca: 'El prestatge', es: 'El estante', en: 'The shelf' },
-    l8: { ca: 'La sèrie trencada', es: 'La serie rota', en: 'Broken series' },
+    quarter: {ca:'Un quart de {n}',es:'Un cuarto de {n}',en:'A quarter of {n}'},
     asc: { ca: 'Del petit al gran', es: 'Del pequeño al grande', en: 'Smallest to largest' },
     desc: { ca: 'Del gran al petit', es: 'Del grande al pequeño', en: 'Largest to smallest' },
     seriesPrompt: { ca: 'Completa la sèrie', es: 'Completa la serie', en: 'Complete the series' },
     stir: { ca: 'Remena!', es: '¡Remueve!', en: 'Stir!' },
     double: { ca: 'El doble de {n}', es: 'El doble de {n}', en: 'Double {n}' },
     half: { ca: 'La meitat de {n}', es: 'La mitad de {n}', en: 'Half of {n}' },
-    win: { ca: 'Poció a punt! Un amic nou!', es: '¡Poción lista! ¡Un nuevo amigo!', en: 'Potion ready! A new friend!' },
+    friend: { ca: 'Un amic nou!', es: '¡Un nuevo amigo!', en: 'A new friend!' },
     garden: { ca: 'El jardí màgic', es: 'El jardín mágico', en: 'The magic garden' },
   };
   // Bruixa Xiruca and her cat Bigotis: funny, varied, never a hint
@@ -174,95 +170,27 @@
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const { pick, shuffle } = M;
 
-  // ---------- Questions (Levels 1–6, unchanged) ----------
-  function sumQuestion(lvl) {
-    const add = Math.random() < 0.5;
-    let a, b;
-    if (lvl === 1) {
-      if (add) { a = rand(1, 19); b = rand(1, 20 - a); }
-      else { a = rand(5, 20); b = rand(1, a); }
-    } else if (lvl === 2) {
-      const kind = pick(['ones', 'tens', 'both']);
-      if (add) {
-        const t1 = rand(1, 8), u1 = rand(0, 8);
-        const t2 = kind === 'ones' ? 0 : rand(1, 9 - t1);
-        const u2 = kind === 'tens' ? 0 : rand(1, 9 - u1);
-        a = 10 * t1 + u1; b = 10 * t2 + u2;
-      } else {
-        const t1 = rand(2, 9), u1 = rand(1, 9);
-        const t2 = kind === 'ones' ? 0 : rand(1, t1 - 1);
-        const u2 = kind === 'tens' ? 0 : rand(1, u1);
-        a = 10 * t1 + u1; b = 10 * t2 + u2;
-      }
-    } else {
-      if (add) {
-        const u1 = rand(1, 9), u2 = rand(Math.max(1, 10 - u1), 9);
-        const t1 = rand(1, 8), t2 = Math.random() < 0.5 ? 0 : rand(0, 8 - t1);
-        a = 10 * t1 + u1; b = 10 * t2 + u2;
-      } else {
-        const u1 = rand(0, 8), u2 = rand(u1 + 1, 9);
-        const t1 = rand(2, 9), t2 = Math.random() < 0.5 ? 0 : rand(0, t1 - 1);
-        a = 10 * t1 + u1; b = 10 * t2 + u2;
-      }
-    }
-    const op = add ? '+' : '−';
-    return { kind: 'sum', parts: [a, op, b, '=', '?'], answer: add ? a + b : a - b, slips: [1, -1, lvl === 1 ? 2 : 10, lvl === 1 ? -2 : -10], key: `${a}${op}${b}` };
-  }
-  function missingQuestion() {
-    const add = Math.random() < 0.6;
-    let a, b;
-    if (Math.random() < 0.5) {
-      if (add) { a = rand(1, 15); b = rand(1, 20 - a); } else { a = rand(6, 20); b = rand(1, a - 1); }
-    } else {
-      if (add) { a = rand(1, 8) * 10; b = rand(1, 9 - a / 10) * 10; } else { a = rand(3, 10) * 10; b = rand(1, a / 10 - 1) * 10; }
-    }
-    const c = add ? a + b : a - b;
-    const op = add ? '+' : '−';
-    const hideFirst = add && Math.random() < 0.4;
-    const parts = hideFirst ? ['?', op, b, '=', c] : [a, op, '?', '=', c];
-    const answer = hideFirst ? a : b;
-    const big = a >= 10 && a % 10 === 0;
-    const other = add ? c + (hideFirst ? b : a) : a + c;
-    return { kind: 'missing', parts, answer, slips: [1, -1, big ? 10 : 2, big ? -10 : -2], extra: [other], key: parts.join('') };
-  }
-  function doubleQuestion() {
-    if (Math.random() < 0.5) {
-      const n = Math.random() < 0.75 ? rand(1, 20) : pick([25, 30, 35, 40, 45, 50]);
-      return { kind: 'double', n, answer: n * 2, slips: [1, -1, 2, -2, 10], extra: [n + 2, n], key: 'd' + n };
-    }
-    const n = Math.random() < 0.75 ? rand(1, 20) * 2 : pick([50, 60, 70, 80, 90, 100]);
-    return { kind: 'half', n, answer: n / 2, slips: [1, -1, 2, -2, 5], extra: [n * 2, n - 2], key: 'h' + n };
-  }
-  function hopQuestion() {
-    const step = pick([2, 5, 10]);
-    const start = step === 10 ? (Math.random() < 0.5 ? rand(1, 5) * 10 : rand(1, 9) + rand(0, 3) * 10)
-      : step * rand(1, step === 2 ? 40 : 14);
-    const seq = [0, 1, 2, 3].map((i) => start + i * step).filter((n) => n <= 100);
-    if (seq.length < 4) return hopQuestion();
-    const hole = Math.random() < 0.7 ? 3 : pick([1, 2]);
-    const answer = seq[hole];
-    const parts = seq.map((n, i) => (i === hole ? '?' : n));
-    const others = [2, 5, 10].filter((s) => s !== step).map((s) => seq[hole - 1 >= 0 ? hole - 1 : 0] + s);
-    return { kind: 'hop', parts, answer, slips: [1, -1, step, -step], extra: others, key: parts.join(',') };
-  }
-  function makeQuestion(lvl) {
-    if (lvl <= 3) return sumQuestion(lvl);
-    if (lvl === 4) return missingQuestion();
-    if (lvl === 5) return doubleQuestion();
-    return hopQuestion();
-  }
-  function options(q) {
-    const wrong = shuffle((q.extra || []).concat(shuffle(q.slips).map((d) => q.answer + d)))
-      .filter((n, i, all) => n >= 0 && n <= 100 && n !== q.answer && all.indexOf(n) === i && !(q.parts || []).includes(n));
-    return shuffle([q.answer, wrong[0], wrong[1]]);
+  const {deal, options, materials, suggest} = window.PotionRecipes;
+  const glass = window.PotionGlass;
+  const WEAK='mellis.potions.weak';
+  let deck=[], missed=false, measure=0;
+  function remember(wrong) {
+    const skill = isShelfLevel() ? [level, current.trap || current.step, current.dir].join(':') : current.key;
+    const weak=M.store.get(WEAK,[]).filter(key=>key!==skill);
+    if(wrong) weak.push(skill);
+    M.store.set(WEAK,weak.slice(-18));
   }
   function questionHTML(q) {
     const hole = '<span class="q">?</span>';
-    if (q.kind === 'double' || q.kind === 'half') {
-      return `🪞 ${M.t(q.kind === 'double' ? TEXT.double : TEXT.half).replace('{n}', q.n)} = ${hole}`;
+    if (['double','half','quarter'].includes(q.kind)) {
+      return `${M.t(TEXT[q.kind]).replace('{n}', q.n)} = ${hole}`;
+    }
+    if (q.kind === 'trio') {
+      const [a, , b, , c] = q.parts;
+      return '<u>' + a + '</u> + ' + b + ' + <u>' + c + '</u> = ' + hole;
     }
     const sep = q.kind === 'hop' ? ', ' : ' ';
-    return (q.kind === 'hop' ? '🦘 ' : '') + q.parts.map((p) => (p === '?' ? hole : p)).join(sep);
+    return q.parts.map((p) => (p === '?' ? hole : p)).join(sep);
   }
 
   // ---------- Collection ----------
@@ -277,6 +205,7 @@
     if (!list.includes(c)) list.push(c);
     M.store.set(key, list);
   }
+  const gardenCount = () => `${owned().filter(creatureOf).length}/${CREATURES.length}`;
   const creatureOf = (e) => CREATURES.find((c) => c.e === e);
 
   // ---------- Characters ----------
@@ -387,7 +316,7 @@
   }
 
   // ---------- Game state ----------
-  let level = 1, done = 0, current = null, busy = false, seen = new Set();
+  let level = 1, done = 0, current = null, busy = false;
   let shelfDeck = [];
   let seriesThemes = [];
   let currentTheme = null;
@@ -405,51 +334,78 @@
   let finishFinaleCb = null;
   let suppressClickUntil = 0;
 
-  const isShelfLevel = () => level >= 7;
+  const isShelfLevel = () => level === 7 || level === 8;
   const roundTotal = () => (isShelfLevel() ? SHELF.SHELF_ROUND : ROUND);
 
   // ---------- Text ----------
   function renderText() {
+    $('mix').ariaLabel = M.t(TEXT.stir);
+    $('fan').ariaLabel = M.t(instructions.fan);
+    $('pinch').ariaLabel = M.t(instructions.pinch);
+    $('shaker').ariaLabel = M.t(instructions.shake);
+    $('order').ariaLabel = $('wish').textContent = M.t(order.line);
+    $('visitor').ariaLabel = M.t(order.line);
+    $('swap-order').ariaLabel = $('other').ariaLabel = M.t({ca:'Una altra comanda',es:'Otro encargo',en:'Another order'});
+    $('replay').ariaLabel = M.t({ca:'Torna-ho a veure!',es:'¡Vuelve a verlo!',en:'Watch again!'});
+    $('win-text').textContent = M.t(order.after);
+    $('new-friend').textContent = M.t(TEXT.friend);
+    if (prize) $('creature-name').textContent=M.t(prize);
     $('title').textContent = M.t(TEXT.title);
-    $('ask').textContent = M.t(TEXT.ask);
-    [1, 2, 3, 4, 5, 6, 7, 8].forEach((i) => { $(`l${i}-name`).textContent = M.t(TEXT['l' + i]); });
-    $('l5-sub').textContent = M.t(TEXT.l5sub);
-    $('win-text').textContent = M.t(TEXT.win);
-    $('garden-label').textContent = M.t(TEXT.garden);
     $('garden-title').textContent = M.t(TEXT.garden);
-    const count = `${owned().filter(creatureOf).length}/${CREATURES.length}`;
-    $('garden-count').textContent = count;
-    $('garden-count2').textContent = count;
+    $('garden-count2').textContent = gardenCount();
+    home.draw();
     if (lastXiLine && !$('play').hidden) $('say').textContent = M.t(lastXiLine);
     if (current && !$('play').hidden) {
       if (isShelfLevel()) {
         renderShelfTextOnly();
-      } else {
-        $('question').innerHTML = questionHTML(current);
+      } else if (!busy && !task) {
+        const chosen=held?.dataset.n;
+        drawDose();
+        if (held) {
+          held=[...$('answers').children].find(b=>b.dataset.n===chosen);
+          held.classList.add('chosen');
+          held.ariaPressed='true';
+        }
       }
     }
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
   }
   M.mountControls($('controls'));
-  M.onLang(renderText);
-  ['xiruca-levels', 'xiruca'].forEach((id) => { $(id).innerHTML = XIRUCA_SVG; });
+  M.onLang(() => { bench.cancel(); renderText(); if (!$('win').hidden) M.hush(); });
+  ['xiruca-levels', 'xiruca', 'xiruca-lab'].forEach((id) => { $(id).innerHTML = XIRUCA_SVG; });
   $('cat').insertAdjacentHTML('afterbegin', CAT_SVG);
   M.music.button($('music'));
   M.music.button($('music-levels'));
   M.music.play('potion');
 
   // ---------- Cauldron ----------
-  const liquid = $('liquid');
-  const potBubbles = $('pot-bubbles');
-  potBubbles.innerHTML = Array.from({ length: 6 }, (_, i) =>
-    `<circle cx="${50 + i * 20}" cy="${8 + (i % 3) * 6}" r="${4 + (i % 3) * 2}" style="animation-delay:${-i * 0.27}s"/>`).join('');
-
-  function setLevel(n, color) {
-    const total = roundTotal();
-    const y = 145 - Math.min(total, n) * ((145 - 62) / total);
-    liquid.style.transform = potBubbles.style.transform = `translateY(${y}px)`;
-    if (color) liquid.setAttribute('fill', color);
-  }
+  const art = window.PotionArt;
+  const bench = art.mount({
+    pot: $('cauldron'), rack: $('answers'), note: playNote,
+    active: () => !busy && !$('play').hidden,
+    onPick(btn, from) {
+      if (busy || task) return;
+      if (!level || from) {
+        release();
+        choose(btn, from);
+        return;
+      }
+      const same=btn===held;
+      release();
+      M.sounds.pop();
+      if (same) { requestDose(); return; }
+      held=btn;
+      held.classList.add('chosen');
+      held.ariaPressed='true';
+      $('cauldron').classList.add('confirm');
+      sceneReactToBottle(btn,'pick');
+      M.speak(M.spoken(M.t(instructions.confirm)),M.lang);
+    },
+    onStir() { if (held) { const btn=held;release();choose(btn);return; } work('mix'); splash($('cauldron').style.getPropertyValue('--brew'), 8); catReact('bat'); },
+    onPinch() { work('pinch'); splash('#ffe27a', 14); bob('xiruca','hop'); },
+    onBlow() { work('fan'); triggerOverflowFoam($('cauldron').style.getPropertyValue('--brew')); bob('xiruca','hop'); },
+  });
+  const setLevel = (n,color) => bench.fill(n/roundTotal(), color);
 
   function splash(color, count) {
     const s = $('splash');
@@ -654,13 +610,14 @@
   function shelfPotionColor(bottles) {
     if (level === 8 && currentTheme) return currentTheme.potion;
     const placed = bottles.find((b) => !b.classList.contains('is-fixed'));
-    return (placed && placed.style.background) || pick(SHELF_COLORS);
+    return (placed && placed.dataset.color) || pick(SHELF_COLORS);
   }
 
   // ---------- Escalating WOW: Shelves 1..4 distinctly bigger, Shelf 5 = full skippable Set Piece! ----------
   function playChainReaction(power, onDone) {
     stopLoupe();
     $('stir-bar').classList.add('is-hidden');
+    $('shelf-banner').hidden = true;        // the cauldron shows its face while everything rings
     const bottles = [...$('shelf-slots').querySelectorAll('.s-bottle')];
     const potionCol = shelfPotionColor(bottles);
 
@@ -691,7 +648,7 @@
 
     bottles.forEach((el, idx) => {
       setTimeout(() => {
-        const col = el.classList.contains('is-fixed') ? potionCol : (el.style.background || potionCol);
+        const col = el.classList.contains('is-fixed') ? potionCol : (el.dataset.color || potionCol);
         el.classList.add('chain-lit');
         playChainNote(baseScale[idx % baseScale.length] * shift, 0, 0.22 + power * 0.03, power >= 3);
         spawnBottleSparks(el, col, power, false);
@@ -703,7 +660,7 @@
       const dropCount = Math.min(bottles.length, power);
       const launchers = bottles.slice(0, dropCount);
       launchers.forEach((b, i) => {
-        const col = b.classList.contains('is-fixed') ? potionCol : (b.style.background || potionCol);
+        const col = b.classList.contains('is-fixed') ? potionCol : (b.dataset.color || potionCol);
         flyDrop(b, col, i * 75, i === launchers.length - 1 ? () => {
           // Shelf 4: CAULDRON OVERFLOWS with coloured bubbling foam!
           if (power >= 4) {
@@ -733,13 +690,14 @@
       ? CREATURES.slice(NEW_CREATURE_START).filter((c) => !have.includes(c.e))
       : [];
     const fresh = freshNew.length ? freshNew : CREATURES.filter((c) => !have.includes(c.e));
-    return pick(fresh.length ? fresh : CREATURES);
+    const improve=CREATURES.filter(c=>!golden().includes(c.e));
+    return pick(fresh.length ? fresh : improve.length ? improve : CREATURES);
   }
 
   // Shelf 5 Set Piece: bottles pour one by one in her order, numbers fly out with rising notes,
   // cauldron changes colour with each, erupts, and the new creature bursts out of it! Skippable by tap.
   function playSetPieceFinale(bottles, fallbackCol) {
-    const rewardCreature = pickRewardCreature();
+    const rewardCreature = award();
     const finaleScale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
     const finalePalette = ['#ff6fb5', '#2ec4b6', '#ff9f1c', '#9b5de5', '#3a86ff', '#5ee37d'];
     let finished = false;
@@ -753,7 +711,7 @@
       const dot = $('progress').children[done - 1];
       if (dot) { dot.style.background = fallbackCol; dot.classList.add('full'); }
       setLevel(done, fallbackCol);
-      showWinCard(rewardCreature);
+      perform();
     };
     finishFinaleCb = completeFinale;
 
@@ -787,7 +745,7 @@
       const t = setTimeout(() => {
         const col = b.classList.contains('is-fixed')
           ? finalePalette[i % finalePalette.length]
-          : (b.style.background || finalePalette[i % finalePalette.length]);
+          : (b.dataset.color || finalePalette[i % finalePalette.length]);
         const numText = b.dataset.val || b.textContent.trim();
         b.classList.add('tilt-pour');
         aimEyesAt(b);
@@ -839,6 +797,21 @@
     finaleTimers.push(setTimeout(completeFinale, hatchAt + 1200));
   }
 
+  // A run of taps can outlast the lost-heart overlay. Count the taps over
+  // the overlay too, so the very next tap cannot submit or skip again.
+  let previousTap, repeating;
+  document.addEventListener('pointerdown', e => {
+    const {clientX:x, clientY:y, timeStamp:t} = e;
+    repeating = previousTap && t - previousTap.t < 350 &&
+      Math.hypot(x - previousTap.x, y - previousTap.y) < 24;
+    previousTap = {x, y, t};
+  }, true);
+  document.addEventListener('click', e => {
+    if (repeating && e.detail && e.target.closest('#stir-btn, #measure, #finale-skip, #effect button, #win button, #brew, #materials button')) {
+      e.stopPropagation();
+    }
+  }, true);
+
   $('finale-skip').addEventListener('click', () => {
     if (finishFinaleCb) finishFinaleCb();
   });
@@ -850,19 +823,29 @@
     stopLoupe();
     clearFinaleArtifacts();
     finishFinaleCb = null;
+    release();
     level = lvl;
     round.start();
     done = 0;
-    seen = new Set();
+    const weak = M.store.get(WEAK, []);
+    deck = lvl && !isShelfLevel() ? deal(lvl, weak, deck[0]?.key) : [];
+    $('jugs').hidden=true;
+    $('play').classList.remove('science','measuring');
     selectedSlot = null;
     selected = null;
     shelfTouched = false;
     missedOnce = false;
-    shelfDeck = lvl === 7 ? SHELF.makeOrderRound() : (lvl === 8 ? SHELF.makeSeriesRound() : []);
+    shelfDeck = lvl === 7 ? SHELF.makeOrderRound(weak) : (lvl === 8 ? SHELF.makeSeriesRound(weak) : []);
     seriesThemes = lvl === 8 ? shuffle(SERIES_THEMES.slice()) : [];
     xiShelfQueue = lvl === 7 ? shuffle(XI.l7Start.slice()) : (lvl === 8 ? shuffle(XI.l8Start.slice()) : []);
 
-    $('levels').hidden = true;
+    closeStage();
+    home.open(null);
+    if (lvl) M.store.set(LAST, lvl);
+    $('my-potions').hidden = $('lab-book').hidden = true;
+    $('play').classList.remove('shaking');
+    $('shaker').hidden = true;
+    $('visitor').hidden = !level;
     $('win').hidden = true;
     $('garden').hidden = true;
     $('play').hidden = false;
@@ -871,43 +854,192 @@
     playEl.classList.toggle('play--shelf', isShelfLevel());
     playEl.classList.toggle('play--order', lvl === 7);
     playEl.classList.toggle('play--series', lvl === 8);
-    $('question').hidden = isShelfLevel();
+    $('shelf-banner').hidden = !isShelfLevel();
     $('answers').hidden = isShelfLevel();
     $('shelf-stage').hidden = !isShelfLevel();
     $('bottle-rack').hidden = lvl !== 8;
     $('stir-bar').classList.remove('is-hidden');
 
-    $('progress').innerHTML = '<span></span>'.repeat(roundTotal());
-    liquid.style.transition = 'none';
-    setLevel(0, '#7ef0e6');
-    void liquid.getBoundingClientRect();
-    liquid.style.transition = '';
-
-    if (!isShelfLevel()) xiSay(pick(XI.hello), true);
+    const herbs=['moon','leaf','flower','drop','star','wing','mushroom','heart','flake'];
+    const sequence=Array.from({length:roundTotal()},(_,i)=>i===roundTotal()-1 ? order.art : herbs[(orderIndex+i*2)%herbs.length]);
+    $('progress').innerHTML=sequence.map(name=>'<span data-symbol="'+name+'">'+draw(name)+'</span>').join('');
+    setLevel(0, '#65ebd6');
+    $('answers').classList.remove('rest');
+    $('jugs').classList.remove('rest');
+    $('play').classList.toggle('inventing', !lvl);
+    $('studio').hidden=$('stages').hidden=lvl!==0;
+    $('hearts').hidden = $('progress').hidden = lvl === 0;
+    $('question').hidden = !lvl || isShelfLevel();
+    if (!level) {
+      current = null;
+      busy = false;
+      inventions.open();
+      return;
+    }
+    task='';
     next();
   }
 
   function next() {
     if (isShelfLevel()) {
+      $('play').classList.remove('waiting-for-stir');
+      $('shelf-stage').inert=false;
       nextShelf();
       return;
     }
-    let q;
-    do { q = makeQuestion(level); } while (seen.has(q.key) && seen.size < 60);
-    seen.add(q.key);
-    current = q;
-    busy = false;
-    const qel = $('question');
-    qel.innerHTML = questionHTML(q);
-    qel.classList.toggle('long', q.kind === 'hop' || q.kind === 'double' || q.kind === 'half');
+    $('question').hidden=false;
+    $('play').classList.remove('waiting-for-stir');
+    $('answers').classList.remove('rest');
+    $('jugs').classList.remove('rest');
+    current={...deck[done]};
+    measure=0;
+    missed=false;
+    busy=false;
+    current.opts=options(current);
+    drawDose();
+    requestDose();
+  }
+
+  function drawDose() {
+    const q=current;
+    const measuring=level===10, science=level===11;
+    $('answers').hidden=measuring;
+    $('jugs').hidden=!measuring;
+    $('play').classList.toggle('measuring',measuring);
+    $('play').classList.toggle('science',science);
+    $('question').classList.toggle('long',!['sum','missing'].includes(q.kind));
+    if(measuring) {
+      glass.measure(q,measure);
+    } else {
+      if(science) glass.ask(q); else $('question').innerHTML=questionHTML(q);
+      if(!q.rack) q.rack=bottles(q.opts);
+      $('answers').innerHTML=q.rack;
+      if(science) for(const btn of $('answers').children) btn.querySelector('b').textContent=M.t(materials[btn.dataset.n]);
+    }
+    const ingredient=$('progress').children[done].dataset.symbol;
+    $('question').dataset.symbol=ingredient;
+    if(!measuring && !science) {
+      $('question').insertAdjacentHTML('afterbegin','<i class="herb">'+draw(ingredient)+'</i>');
+      for(const b of $('answers').querySelectorAll('button')) if(!b.dataset.symbol) { b.dataset.symbol=ingredient; b.insertAdjacentHTML('beforeend','<i class="herb">'+draw(ingredient)+'</i>'); }
+    }
+  }
+
+  function fillJug(delta) {
+    if (busy || task || level!==10) return;
+    measure=Math.min(4,Math.max(0,measure+delta));
+    glass.measure(current,measure);
+    playNote(210+measure*95,0,.24,'sine',.13,470+measure*95);
+  }
+  $('more').onclick=()=>fillJug(1);
+  $('less').onclick=()=>fillJug(-1);
+  $('measure').onclick=()=>choose($('measure'));
+
+  let task = '', held = null;
+  function release() {
+    if (!held) return;
+    held.classList.remove('chosen');
+    held.ariaPressed='false';
+    held=null;
+    $('cauldron').classList.remove('confirm');
+  }
+  const instructions = {
+    confirm:{ca:'Ara toca el calder!',es:'¡Ahora toca el caldero!',en:'Now tap the cauldron!'},
+    drops: {ca:'Quantes gotes hi posam?',es:'¿Cuántas gotas echamos?',en:'How many drops go in?'},
+    mix: {ca:'Remena amb el dit!',es:'¡Remueve con el dedo!',en:'Stir with your finger!'},
+    fan: {ca:'Bufa per fer més foc!',es:'¡Sopla para avivar el fuego!',en:'Blow on the fire!'},
+    pinch: {ca:"Tira-hi un pessic de pols d'estrelles!",es:'¡Echa un pellizco de polvo de estrellas!',en:'Add a pinch of stardust!'},
+    shake: {ca:"Sacseja l'ampolla!",es:'¡Agita la botella!',en:'Shake the bottle!'},
+  };
+  function requestDose() {
+    const q=current;
+    let line=instructions.drops;
+    if(level===10 || level===11) {
+      line=glass.prompt(q);
+      if(q.target) line=Object.fromEntries(Object.entries(line).map(([k,v])=>[k,v.replace('{v}',glass.volume[q.target])]));
+    } else if(q.kind==='missing') {
+      line=q.parts[1]==='+'?{ca:'Quantes gotes hi falten?',es:'¿Cuántas gotas faltan?',en:'How many more drops?'}:
+        {ca:'Quantes gotes en treim?',es:'¿Cuántas gotas quitamos?',en:'How many drops come out?'};
+    } else if(q.kind==='hop') line=TEXT.seriesPrompt;
+    else if(q.kind==='trio') {
+      line={ca:'Suma primer els dos nombres subratllats!',es:'¡Suma primero los dos números subrayados!',en:'Add the two underlined numbers first!'};
+    } else if(q.kind==='sum') {
+      const [a,sign,delta]=q.parts;
+      line=sign==='+'?{ca:`Ajunta ${a} i ${delta} gotes!`,es:`¡Junta ${a} y ${delta} gotas!`,en:`Mix ${a} and ${delta} drops!`}:
+        {ca:`De ${a} gotes en cauen ${delta}. Quantes en queden?`,es:`De ${a} gotas caen ${delta}. ¿Cuántas quedan?`,en:`Start with ${a} drops. Lose ${delta}. How many are left?`};
+    }
+    xiSay(line,true);
+  }
+  function work(action) {
+    if (!task || busy || task!==action) return;
+    busy=true;
+    $('cauldron').classList.remove('need-'+task);
+    task='';
+    playChainNote(523,0,.26,true);
+    setTimeout(next, M.calm?100:540);
+  }
+  // Between doses her hands do something else, twice in a recipe and never the same two in a row of orders. The last one is always
+  // shaking the customer's bottle.
+  const GESTURES = [['mix','pinch'],['fan','mix'],['pinch','fan']];
+  function afterDose() {
+    if (done===ROUND) { fillBottle(); return; }
+    task=done===2 || done===4 ? GESTURES[orderIndex%3][done/2-1] : '';
+    if (!task) {next();return;}
+    $('question').hidden=true;
+    $('cauldron').classList.add('need-'+task);
+    $('answers').classList.add('rest');
+    $('jugs').classList.add('rest');
+    busy=false;
+    xiSay(instructions[task],true);
+  }
+  let shakes=0;
+  function fillBottle() {
+    award();
+    task='shake'; shakes=0;
+    $('question').hidden=true;
+    $('answers').classList.add('rest');
+    $('jugs').classList.add('rest');
+    $('play').classList.add('shaking');
+    $('shaker').innerHTML=art.flask(order.color,0)+'<i>'+draw(order.art)+'</i>';
+    $('shaker').style.setProperty('--fizz',0);
+    $('shaker').hidden=false;
+    M.sounds.pop();
+    busy=false;
+    xiSay(instructions.shake,true);
+  }
+  function shake() {
+    if(task!=='shake' || busy) return;
+    shakes++;
+    const el=$('shaker');
+    el.style.setProperty('--fizz',shakes);
+    playNote(300+shakes*140,0,.16,'triangle',.18,520+shakes*200);
+    if(!M.calm) el.querySelector('svg').animate([{rotate:'0deg'},{rotate:'-17deg',translate:'-9px -12px'},{rotate:'17deg',translate:'9px 4px'},{rotate:'-9deg'},{rotate:'0deg'}],320);
+    splash(order.color,4+shakes*4);
+    if(shakes<3) return;
+    busy=true; task='';
+    M.sounds.boing();
+    triggerOverflowFoam(order.color);
+    if(!M.calm) el.animate([{scale:1},{scale:1.35,offset:.4},{scale:.2,opacity:0}],{duration:620,easing:'ease-in',fill:'forwards'}).onfinish=e=>e.target.cancel();
+    setTimeout(()=>perform(),M.calm?80:600);
+  }
+  $('shaker').onclick=shake;
+  let grip=null;
+  $('shaker').onpointerdown=e=>{ if(e.isPrimary) { grip={x:e.clientX,y:e.clientY,far:0}; e.currentTarget.setPointerCapture(e.pointerId); } };
+  $('shaker').onpointermove=e=>{
+    if(!grip || !e.isPrimary) return;
+    grip.far+=Math.hypot(e.clientX-grip.x,e.clientY-grip.y); grip.x=e.clientX; grip.y=e.clientY;
+    if(grip.far>110) { grip.far=0; shake(); }
+  };
+  $('shaker').onpointerup=$('shaker').onpointercancel=()=>{ grip=null; };
+  function bottles(values) {
+    if(level===11) return values.map(n=>'<button class="bottle" data-n="'+n+'" data-color="'+order.color+'"><i>'+glass.pictures[n]+'</i><b></b></button>').join('');
     const colors = shuffle(COLORS.slice());
-    $('answers').innerHTML = options(q).map((n, i) =>
-      `<button class="bottle" data-n="${n}" style="background:${colors[i]}">${n}</button>`).join('');
+    return values.map((n,i) => `<button class="bottle" data-n="${n}" data-color="${colors[i]}">${art.flask(colors[i],i)}<b>${n}</b></button>`).join('');
   }
 
   // ---------- Levels 7 & 8: Shelf rendering & interactions ----------
   function nextShelf() {
     stopLoupe();
+    $('cat-say').hidden = true;
     current = shelfDeck[done] || (level === 7 ? SHELF.makeOrderShelf(done) : SHELF.makeSeriesShelf(done));
     busy = false;
     selectedSlot = null;
@@ -923,7 +1055,7 @@
 
     if (level === 7) {
       const palette = shuffle(SHELF_COLORS.slice());
-      orderItems = current.items.map((it, i) => ({ ...it, color: palette[i % palette.length] }));
+      orderItems = current.items.map((it, i) => ({ ...it, color: palette[i % palette.length], shape: i }));
       if (current.dir === 'desc') {
         xiSay(pick(XI.descAlert), true);
       } else {
@@ -945,6 +1077,9 @@
     renderShelf();
   }
 
+  const glassOf = (color, shape, label) => art.flask(color, shape % 3) + label;
+  const numbered = (color, shape, n) => glassOf(color, shape, `<span class="b-num">${n}</span>`);
+  const hollow = art.flask('#0000', 0);         // the place of a bottle that is missing
   function renderShelfTextOnly() {
     if (!current || !isShelfLevel()) return;
     renderShelfBanner();
@@ -954,7 +1089,7 @@
         const btn = $('shelf-slots').querySelector(`.s-bottle[data-slot="${idx}"]`);
         if (btn) {
           const fmt = SHELF.formatBottleLabel(item, M.lang);
-          btn.innerHTML = fmt.html;
+          btn.innerHTML = glassOf(item.color, item.shape, fmt.html);
           btn.dataset.label = fmt.text;
           btn.setAttribute('aria-label', fmt.text);
         }
@@ -964,16 +1099,17 @@
 
   function renderShelfBanner() {
     const banner = $('shelf-banner');
+    banner.hidden = !!(task || finishFinaleCb);
     if (level === 7) {
       const asc = current.dir === 'asc';
-      banner.className = 'shelf-banner ' + (asc ? 'is-asc' : 'is-desc');
+      banner.className = 'question shelf-banner ' + (asc ? 'is-asc' : 'is-desc');
       banner.innerHTML = `${dirSVG(current.dir)}<span>${M.t(asc ? TEXT.asc : TEXT.desc)}</span>`;
       const marks = asc ? ['m1', 'm2', 'm3', 'm4'] : ['m4', 'm3', 'm2', 'm1'];
       $('shelf-marks').innerHTML = marks.map((m) => `<i class="${m}"></i>`).join('');
       $('shelf-marks').hidden = false;
     } else {
-      banner.className = 'shelf-banner is-series';
-      banner.innerHTML = `<span>🔗 ${M.t(TEXT.seriesPrompt)}</span>`;
+      banner.className = 'question shelf-banner is-series';
+      banner.innerHTML = `<span>${M.t(TEXT.seriesPrompt)}</span>`;
       $('shelf-marks').innerHTML = '';
       $('shelf-marks').hidden = true;
     }
@@ -1008,7 +1144,7 @@
         const picked = selectedSlot === idx ? ' is-picked' : '';
         const swapped = swappedSlots && swappedSlots.includes(idx) ? ' is-swapped' : '';
         return `<div class="shelf-slot" data-slot="${idx}">`
-          + `<button type="button" class="s-bottle ${fmt.cls}${picked}${swapped}" data-slot="${idx}" data-val="${item.value}" data-label="${fmt.text.replace(/"/g, '&quot;')}" style="background:${item.color}" aria-label="${fmt.text.replace(/"/g, '&quot;')}">${fmt.html}</button>`
+          + `<button type="button" class="s-bottle ${fmt.cls}${picked}${swapped}" data-slot="${idx}" data-val="${item.value}" data-label="${fmt.text.replace(/"/g, '&quot;')}" data-color="${item.color}" aria-label="${fmt.text.replace(/"/g, '&quot;')}">${glassOf(item.color, item.shape, fmt.html)}</button>`
           + `</div>`;
       }).join('');
       $('bottle-rack').hidden = true;
@@ -1019,7 +1155,7 @@
       slotsEl.innerHTML = current.seq.map((val, idx) => {
         if (!gapSet.has(idx)) {
           return `<div class="shelf-slot" data-slot="${idx}">`
-            + `<div class="s-bottle is-fixed" data-fixed="${val}" data-val="${val}" data-label="${val}" style="background:${fixedCol}"><span class="b-num">${val}</span></div>`
+            + `<div class="s-bottle is-fixed" data-fixed="${val}" data-val="${val}" data-label="${val}" data-color="${fixedCol}">${numbered(fixedCol, idx, val)}</div>`
             + `</div>`;
         }
         const placedId = placedByGap[idx];
@@ -1028,8 +1164,8 @@
         const targetCls = (!placedItem && (isSelGap || pickingRack)) ? ' is-target' : '';
         const swapped = swappedSlots && swappedSlots.includes(idx) ? ' is-swapped' : '';
         const inner = placedItem
-          ? `<button type="button" class="s-bottle is-placed${isSelGap ? ' is-picked' : ''}${swapped}" data-gap="${idx}" data-rack-id="${placedItem.id}" data-val="${placedItem.value}" data-label="${placedItem.value}" style="background:${placedItem.color}"><span class="b-num">${placedItem.value}</span></button>`
-          : `<button type="button" class="gap-empty" data-gap="${idx}" aria-label="?">?</button>`;
+          ? `<button type="button" class="s-bottle is-placed${isSelGap ? ' is-picked' : ''}${swapped}" data-gap="${idx}" data-rack-id="${placedItem.id}" data-val="${placedItem.value}" data-label="${placedItem.value}" data-color="${placedItem.color}">${numbered(placedItem.color, +placedItem.id.slice(1), placedItem.value)}</button>`
+          : `<button type="button" class="gap-empty" data-gap="${idx}" aria-label="?">${hollow}<b>?</b></button>`;
         return `<div class="shelf-slot" data-slot="${idx}"><div class="shelf-gap${targetCls}" data-gap="${idx}">${inner}</div></div>`;
       }).join('');
 
@@ -1039,10 +1175,10 @@
       rackEl.innerHTML = rackItems.map((item, i) => {
         const isSel = selected && selected.type === 'rack' && selected.id === item.id;
         if (item.placedAt != null) {
-          return `<div class="rack-spot" data-rack-idx="${i}"><button type="button" class="rack-empty" data-return="1" aria-label="↩">·</button></div>`;
+          return `<div class="rack-spot" data-rack-idx="${i}"><button type="button" class="rack-empty" data-return="1" aria-label="↩">${hollow}</button></div>`;
         }
         return `<div class="rack-spot" data-rack-idx="${i}">`
-          + `<button type="button" class="s-bottle is-rack${isSel ? ' is-picked' : ''}" data-rack-id="${item.id}" data-val="${item.value}" data-label="${item.value}" style="background:${item.color}"><span class="b-num">${item.value}</span></button>`
+          + `<button type="button" class="s-bottle is-rack${isSel ? ' is-picked' : ''}" data-rack-id="${item.id}" data-val="${item.value}" data-label="${item.value}" data-color="${item.color}">${numbered(item.color, i, item.value)}</button>`
           + `</div>`;
       }).join('');
     }
@@ -1198,7 +1334,7 @@
   }
 
   $('shelf-stage').addEventListener('pointerdown', (e) => {
-    if (busy || !isShelfLevel() || e.button > 0) return;
+    if (busy || task || drag || !e.isPrimary || !isShelfLevel() || e.button > 0) return;
     const el = e.target.closest(level === 7 ? '.s-bottle[data-slot]' : '.s-bottle.is-rack, .s-bottle.is-placed');
     if (!el) return;
     drag = {
@@ -1306,11 +1442,20 @@
     const pot = $('cauldron');
     pot.classList.remove('stir'); void pot.offsetWidth; pot.classList.add('stir');
     if (done === SHELF.SHELF_ROUND) setTimeout(finish, 700);
+    else if(done===2) setTimeout(()=>{
+      task='mix';
+      $('play').classList.add('waiting-for-stir');
+      $('shelf-stage').inert=true;
+      $('shelf-banner').hidden=true;
+      $('cauldron').classList.add('need-mix');
+      xiSay(instructions.mix,true);
+      busy=false;
+    },400);
     else setTimeout(nextShelf, 680);
   }
 
   $('stir-btn').addEventListener('click', () => {
-    if (busy || !isShelfLevel() || !current) return;
+    if (busy || task || drag || !isShelfLevel() || !current) return;
     if (level === 8 && !bothGapsFilled()) return;
     stopLoupe();
 
@@ -1330,6 +1475,7 @@
     selected = null;
 
     if (!ok) {
+      remember(true);
       busy = true;
       updateStirButton();
       const shelfEl = $('wood-shelf');
@@ -1370,16 +1516,29 @@
       return;
     }
 
+    if (!missedOnce) remember(false);
     busy = true;
     renderShelf();
     playChainReaction(done + 1, (col) => advanceShelf(col));
   });
 
-  // ---------- Levels 1–6 click & pour (unchanged) ----------
-  $('answers').addEventListener('click', (e) => {
-    const btn = e.target.closest('.bottle');
-    if (!btn || busy) return;
-    if (+btn.dataset.n !== current.answer) {
+  $('toy').onclick = () => { M.sounds.pop(); start(0); };
+  const inventions=window.PotionBench({
+    busy:()=>busy,found:discovered,friends:()=>owned().filter(creatureOf).reverse(),
+    say:xiSay,note:playNote,pot:bench,splash,leave:showLevels,shelf:()=>{ clear(); home.mine(); },
+  });
+  async function choose(btn, from) {
+    if (busy || task) return;
+    sceneReactToBottle(btn,'pick');
+    if (!level) {
+      busy = true;
+      await inventions.drop(btn,from);
+      busy=false;
+      return;
+    }
+    if (String(current.answer) !== btn.dataset.n) {
+      missed=true;
+      remember(true);
       btn.classList.add('wrong');
       busy = true;
       smoke();
@@ -1388,8 +1547,10 @@
       bob('xiruca', 'oops');
       catReact('puff');
       round.wrong(current.key).then(({ reveal }) => {
-        if (!reveal) { busy = false; return; }
-        const right = [...$('answers').children].find((b) => +b.dataset.n === current.answer);
+        btn.classList.remove('wrong');
+        if (!reveal) { busy = false; drawDose(); requestDose(); return; }
+        if(level===10) {measure=current.answer;glass.measure(current,measure);}
+        const right = level===10 ? $('measure') : [...$('answers').children].find(b=>b.dataset.n===String(current.answer));
         right.classList.add('reveal');
         xiSay(XI.reveal);
         setTimeout(() => pour(right), 1400);
@@ -1400,77 +1561,73 @@
     xiSay(pick(XI.yes));
     if (Math.random() < 0.4) catSay(pick(CAT.yes));
     bob('xiruca', 'hop');
-    pour(btn);
-  });
-
-  function pour(btn) {
-    const color = btn.style.background;
-    $('question').querySelector('.q').textContent = current.answer;
-    M.sounds.pop();
-    flyInto(btn, color, () => {
-      done++;
-      M.sounds.match();
-      splash(color);
-      setLevel(done, color);
-      const dot = $('progress').children[done - 1];
-      dot.style.background = color;
-      dot.classList.add('full');
-      const pot = $('cauldron');
-      pot.classList.remove('stir'); void pot.offsetWidth; pot.classList.add('stir');
-      if (done === ROUND) setTimeout(finish, 600);
-      else setTimeout(next, 700);
-    });
+    pour(btn, from);
   }
 
-  function flyInto(btn, color, then) {
-    const from = btn.getBoundingClientRect();
-    const to = $('cauldron').getBoundingClientRect();
-    const drop = document.createElement('div');
-    drop.className = 'flyer';
-    drop.style.background = color;
-    drop.style.left = from.left + from.width / 2 - 20 + 'px';
-    drop.style.top = from.top + 'px';
-    document.body.appendChild(drop);
-    btn.classList.add('gone');
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height * 0.3 - from.top;
-    const anim = drop.animate([
-      { transform: 'translate(0,0) scale(1)' },
-      { transform: `translate(${dx * 0.5}px, ${dy - 80}px) scale(1.3)`, offset: 0.5 },
-      { transform: `translate(${dx}px, ${dy}px) scale(0.6)` },
-    ], { duration: 550, easing: 'ease-in' });
-    let landed = false;
-    const land = () => { if (landed) return; landed = true; drop.remove(); then(); };
-    anim.onfinish = land;
-    setTimeout(land, 900);
+  async function pour(btn, from) {
+    const color=done===ROUND-1 ? order.color : level===10 || level===11 ? COLORS[(done+orderIndex)%COLORS.length] : btn.dataset.color;
+    if(!missed) remember(false);
+    if (level===11) {
+      await glass.prove(current);
+      if(!M.calm) await new Promise(resolve=>setTimeout(resolve,500));
+      await M.fly($('question'), $('cauldron'), {html:'<span class="solid">'+draw('spark')+'</span>',ms:360});
+    } else if(level===10) {
+      await bench.pour($('dose'),from,color);
+      $('dose').classList.remove('gone');
+      btn.classList.remove('reveal');
+    } else {
+      await bench.pour(btn,from,color,done%2 ? '<span class="solid">'+draw(btn.dataset.symbol)+'</span>' : null);
+      $('question').querySelector('.q').textContent = current.answer;
+    }
+    done++;
+    M.sounds.match();
+    splash(color);
+    setLevel(done, color);
+    const dot = $('progress').children[done - 1];
+    dot.style.background = color;
+    dot.classList.add('full');
+    setTimeout(afterDose,M.calm?200:650);
   }
 
-  function showWinCard(creature) {
-    addTo(STORE_KEY, creature.e);
-    const stars = round.stars();
-    if (stars === 3) addTo(GOLD_KEY, creature.e);
+  function award() {
+    const stars=round.stars(), best=M.store.get(STARS,{});
+    prize = pickRewardCreature();
+    prize.fresh = !owned().includes(prize.e);
+    addTo(FOUND,order.trick);
+    addTo(STORE_KEY, prize.e);
+    if (stars === 3) { addTo(GOLD_KEY, prize.e); addTo(EFFECTS, order.trick); }
+    M.store.set(STARS,{...best,[level]:Math.max(best[level]||0,stars)});
+    return prize;
+  }
+  function closeStage() { stage?.close(); stage=null; }
+  // The potion does its work on the stage. When the story is over its last picture stays, and the card comes up beside it.
+  function perform(replay=false) {
+    closeStage();
+    $('win').hidden=true;
+    $('play').hidden=true;
+    M.hush();
+    stage=show($('effect'),order,{gold:round.stars()===3,finish(){ busy=false; showWinCard(prize,replay); }});
+  }
+  function showWinCard(creature,replay) {
+    const stars = round.stars(), next=orders[nextOrder()], box=document.querySelector('.win-box');
     $('win-stars').innerHTML = M.starsHTML(stars);
     const el = $('creature');
     el.textContent = creature.e;
     el.classList.toggle('golden', stars === 3);
-    el.style.background = stars === 3 ? 'radial-gradient(circle, #fff6c9, #ffd23f)' : pick(COLORS);
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    $('creature-name').textContent = M.t(creature);
-    $('win').hidden = false;
+    $('new-friend').hidden = !creature.fresh;
+    $('other').innerHTML = actor(next.who)+'<i>▶</i>';
     renderText();
+    $('win').hidden = false;
+    const room = matchMedia('(orientation:landscape) and (max-height:520px)').matches ? box.offsetWidth : box.offsetHeight;
+    $('effect').style.setProperty('--room', room+'px');
+    M.speak(M.spoken(M.t(order.after)), M.lang);
+    if (replay) return;
     M.sounds.win();
     M.confetti();
-    M.speak(M.spoken(`${M.t(TEXT.win)} ${M.t(creature)}`), M.lang);
   }
 
-  function finish() {
-    const pot = $('cauldron');
-    pot.classList.remove('stir', 'boom'); void pot.offsetWidth; pot.classList.add('boom');
-    M.sounds.boing();
-    setTimeout(() => {
-      showWinCard(pickRewardCreature());
-    }, 800);
-  }
+  // the last shelf shown to her after two misses still finishes the potion
+  function finish() { award(); perform(); }
 
   // ---------- The magic garden (with bespoke tricks for the 8 new creatures!) ----------
   const TRICK_FX = {
@@ -1501,13 +1658,20 @@
     }
   }
 
+  // what grows there: [drawing, across %, up %, size]; the sizes are in the garden's own height, so it looks the same on every phone
+  const gardenPlace = '<div class="grounds" aria-hidden="true"><i class="pond"></i>' + [
+    ['cloud', 6, 82, 12], ['cloud', 52, 90, 9], ['house', 74, 54, 21], ['mushroom', 4, 52, 13], ['flower', 30, 56, 6], ['flower', 60, 47, 6], ['mushroom', 88, 28, 9],
+    ['flower', 3, 34, 8], ['flower', 47, 33, 7], ['leaf', 92, 8, 9], ['flower', 78, 5, 10], ['flower', 14, 6, 9], ['mushroom', 40, 4, 8],
+  ].map(([name, x, y, w]) => `<i style="left:min(${x}%,100% - ${w}cqh);bottom:${y}%;--w:${w}">${draw(name)}</i>`).join('') + '</div>';
   function openGarden() {
     const have = owned().map(creatureOf).filter(Boolean), gold = golden();
     const field = $('garden-field');
-    const shuffled = shuffle(have.map((_, i) => i));
     const cols = have.length > 24 ? 5 : 4;
     const rows = Math.max(3, Math.ceil(have.length / cols));
-    field.innerHTML = have.map((c, i) => {
+    // the grass fills up first, the sky last
+    const spots = Math.max(cols * 2, have.length);
+    const shuffled = shuffle(Array.from({ length: spots }, (_, i) => cols * rows - 1 - i));
+    field.innerHTML = gardenPlace + have.map((c, i) => {
       const cell = shuffled[i];
       const x = 2 + ((cell % cols) + 0.15 + Math.random() * 0.5) / cols * 82;
       const y = 2 + (Math.floor(cell / cols) + 0.1 + Math.random() * 0.5) / rows * 80;
@@ -1549,30 +1713,75 @@
     M.speak(M.t(c), M.lang);
   });
 
-  function showLevels() {
+  function clear() {
+    bench.cancel();
     stopLoupe();
     clearFinaleArtifacts();
     finishFinaleCb = null;
     cleanupDrag();
-    $('play').hidden = true;
-    $('win').hidden = true;
-    $('garden').hidden = true;
-    $('levels').hidden = false;
-    renderText();
+    closeStage();
+    busy = false;
+    $('play').hidden = $('win').hidden = $('garden').hidden = $('my-potions').hidden = $('lab-book').hidden = true;
+  }
+  function showLevels() {
+    if (busy && !$("play").hidden && $("win").hidden) return;
+    clear();
+    home.open('levels');
   }
 
-  document.querySelectorAll('.level').forEach((b) =>
-    b.addEventListener('click', () => { M.sounds.pop(); start(+b.dataset.level); }));
+  function guest(i) {
+    orderIndex=((i%orders.length)+orders.length)%orders.length;
+    order=orders[orderIndex];
+    $('caller').innerHTML=$('visitor').innerHTML=actor(order.who);
+    renderText();
+  }
+  // the first customer nobody has helped yet; when all have been, one whose golden ending is still missing
+  function nextOrder() {
+    for (const list of [discovered(), M.store.get(EFFECTS,[])]) {
+      const i=orders.findIndex((o,k)=>k!==orderIndex && !list.includes(o.trick));
+      if (i>=0) return i;
+    }
+    return (orderIndex+1)%orders.length;
+  }
+  function play(lvl, fromBook) {
+    if (lvl===11 && (fromBook || !M.store.get(STARS,{})[11])) { clear(); home.open(null); glass.explore(()=>start(11),showLevels); }
+    else start(lvl);
+  }
+  const home = window.PotionHome({
+    play, invent:()=>start(0), found:discovered, count:gardenCount,
+    suggest:()=>suggest({stars:M.store.get(STARS,{}),last:M.store.get(LAST,0),weak:M.store.get(WEAK,[]),veteran:owned().length>2}),
+    stars:()=>M.store.get(STARS,{}), effects:()=>M.store.get(EFFECTS,[]),
+    friends:()=>owned().map(creatureOf).filter(Boolean).reverse().map(c=>({...c,gold:golden().includes(c.e)})),
+    bottles:()=>inventions.saved(), label:b=>inventions.label(b), taste:i=>{ start(0); inventions.taste(i); },
+    // a story she has already won, once more: it never pays again
+    watch(trick) {
+      home.open(null); M.hush();
+      window.PotionOrders.watch($('effect'),by(trick),{gold:M.store.get(EFFECTS,[]).includes(trick),leave:()=>home.open('shelf-room')});
+    },
+  });
+  const params=new URLSearchParams(location.search);
+  const requested=Number(params.get('order'));
+  orderIndex=-1;
+  guest(Number.isInteger(requested) && requested>0 && requested<=orders.length ? requested-1 : nextOrder());
+  $('swap-order').onclick=()=>{ M.sounds.flip(); guest(orderIndex+1); $('order').click(); };
+  $('order').onclick=$('visitor').onclick=()=>M.speak(M.spoken(M.t(order.line)),M.lang);
+  $('replay').onclick=()=>perform(true);
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
-  $('other').addEventListener('click', () => { M.sounds.pop(); showLevels(); });
-  $('to-garden').addEventListener('click', () => { M.sounds.pop(); showLevels(); openGarden(); });
+  $('other').addEventListener('click', () => { M.sounds.pop(); guest(nextOrder()); showLevels(); $('order').click(); });
+  $('to-garden').addEventListener('click', () => { M.sounds.pop(); guest(nextOrder()); showLevels(); openGarden(); });
   $('open-garden').addEventListener('click', () => { M.sounds.pop(); openGarden(); });
   $('close-garden').addEventListener('click', () => { M.sounds.pop(); $('garden').hidden = true; });
 
-  renderText();
+  home.open('levels');
+  const directLevel=Number(params.get('level'));
+  if(params.has('effect')) { home.open(null); window.__stage=show($('effect'),{...order,...(params.get('who')&&{who:params.get('who')}),...(params.get('twist')&&{trick2:params.get('twist')})},{gold:params.has('gold'),finish(){}}); }
+  else if(Number.isInteger(directLevel) && directLevel>0 && directLevel<=12) play(directLevel,true);
+  else if(params.has('bench')) start(0);
+  else if(params.has('book')) home.open('book');
+  else if(params.has('shelf')) home.open('shelf-room');
   // test hook
   window.__potions = () => ({
-    current, level, done, busy, makeQuestion, options,
+    current, level, done, busy, order, task, deck, options, measure, held:held?.dataset.n,
     roundTotal: roundTotal(), orderItems, rackItems, placedByGap, CREATURES, SHELF,
     currentTheme, loupeRunning,
   });

@@ -53,11 +53,11 @@ window.MELLIS_GAMES = [
     icon: '🧪',
     color: '#2ec4b6',
     name: { ca: 'Laboratori de pocions', es: 'Laboratorio de pociones', en: 'Potion Lab' },
-    tagline: { ca: 'Sumes, restes, ordre i sèries', es: 'Sumas, restas, orden y series', en: 'Sums, ordering & number series' },
+    tagline: { ca: 'Nombres, litres i mescles', es: 'Números, litros y mezclas', en: 'Numbers, litres & mixtures' },
     guide: {
-      ca: "Tria l'ampolla correcta, ordena el prestatge o completa sèries trencades per fer pocions. Treballa sumes, restes, dobles, ordre i sèries.",
-      es: "Elige la botella correcta, ordena el estante o completa series rotas para hacer pociones. Trabaja sumas, restas, dobles, orden y series.",
-      en: "Pick the right bottle, order the shelf or fix broken series to brew potions. Practises adding, taking away, doubles, ordering and series.",
+      ca: "Ajuda na Xiruca a fer pocions per als amics del laboratori. Compta gotes fins a 999, ordena ampolles, mesura litres i descobreix com separar mescles.",
+      es: "Ayuda a Xiruca a preparar pociones para los amigos del laboratorio. Cuenta gotas hasta 999, ordena botellas, mide litros y descubre cómo separar mezclas.",
+      en: "Help Xiruca brew potions for friends in the lab. Count up to 999 drops, sort bottles, measure litres and discover how to separate mixtures.",
     },
   },
   {

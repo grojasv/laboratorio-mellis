@@ -1,68 +1,11 @@
-/* Xiruca's hut: teal walls, a shelf of jars */
-body.hut {
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 3px, transparent 3px 60px),
-    linear-gradient(180deg, #1f4e5f 0%, #2a6f6f 70%, #5b3a29 70.3%, #4a2e20 100%);
-  background-attachment: fixed;
-}
-.hut .title, .hut .levels-ask { color: #d6fff4; }
-body:has(#play:not([hidden])) .jars { display: none; }
-.jars { position: fixed; left: 0; right: 0; top: 74px; text-align: center; font-size: 1.3rem; letter-spacing: 6px; opacity: .25; white-space: nowrap; overflow: hidden; pointer-events: none; }
-
-.levels-head { display: flex; align-items: center; justify-content: center; gap: 18px; }
+/* Xiruca's hut: the lab, the shelf levels and the garden. The shop is in home.css, what her hands do in lab.css, the stories in stage.css. */
 .xiruca svg, .cat svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.xiruca.big { width: min(26vw, 112px); }
 .round-btn {
   width: 48px; height: 48px; border-radius: 50%;
   background: #fff3d6; border: 3px solid var(--ink);
   font-size: 1.4rem; display: grid; place-items: center; flex: none;
 }
 .round-btn:active { transform: scale(0.9); }
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  max-width: 580px;
-}
-.level-grid .level {
-  padding: 8px 6px;
-  gap: 3px;
-  min-height: 54px;
-  justify-content: center;
-  box-shadow: 0 5px 0 var(--ink);
-  min-width: 0;
-  overflow: visible;
-}
-.level-grid .level-name {
-  font-size: clamp(min(1.02rem, 4.1vw), 4.2vw, 1.38rem);
-  line-height: 1.08;
-  text-align: center;
-  max-width: 100%;
-  overflow-wrap: break-word;
-}
-.level-grid .level-sub {
-  font-size: clamp(min(.72rem, 3.1vw), 3.1vw, .95rem);
-  padding: 1px 7px;
-  line-height: 1.15;
-  white-space: normal;
-  text-align: center;
-  max-width: 100%;
-}
-
-.shelf-btn {
-  margin-top: 6px;
-  background: var(--surface);
-  border: 4px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-  padding: 8px 20px;
-  font-size: clamp(1rem, 4.2vw, 1.25rem);
-  font-weight: 700;
-  min-height: 44px;
-}
-.shelf-btn:active { transform: translateY(4px); box-shadow: none; }
 
 /* ---------- Play (Levels 1-6 untouched + shared chrome) ---------- */
 .play {
@@ -78,8 +21,6 @@ body:has(#play:not([hidden])) .jars { display: none; }
 
 .status { display: flex; align-items: center; gap: 12px; }
 .status .round-btn { width: 40px; height: 40px; font-size: 1.1rem; }
-#win-stars { margin: -6px 0 10px; }
-.shelf-grid span.gold { background: radial-gradient(circle, #fff6c9, #ffd23f); box-shadow: 0 0 12px 3px rgba(255, 210, 63, .8); }
 .progress { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .progress span {
   width: clamp(20px, 6vw, 30px);
@@ -90,20 +31,6 @@ body:has(#play:not([hidden])) .jars { display: none; }
   transition: background 0.3s, transform 0.3s;
 }
 .progress span.full { transform: scale(1.15); }
-
-.question {
-  background: var(--surface);
-  border: 4px solid var(--ink);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  padding: 6px 26px;
-  /* already big: with the phone's text size turned up it stays within the screen (the floor never goes below 10vw) */
-  font-size: clamp(min(2.4rem, 10vw), 11vw, 4rem);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.question .q { color: var(--pink); }
-.question.long { font-size: clamp(min(1.5rem, 6.6vw), 7.4vw, 2.8rem); padding: 6px 16px; }
 
 .lab { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .lab .xiruca { position: absolute; left: 0; bottom: 0; width: clamp(56px, 20vw, 110px); }
@@ -284,40 +211,6 @@ body:has(#play:not([hidden])) .jars { display: none; }
 }
 
 .answers { display: flex; gap: clamp(10px, 4vw, 22px); justify-content: center; width: 100%; }
-.bottle {
-  position: relative;
-  flex: 0 1 140px;
-  height: clamp(96px, 16vh, 130px);
-  border-radius: 26px 26px 44px 44px;
-  border: 4px solid var(--ink);
-  box-shadow: 0 7px 0 var(--ink);
-  font-size: clamp(2rem, 9vw, 3rem);
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 3px 0 rgba(0,0,0,.25);
-  margin-top: 18px;
-  transition: transform 0.12s, box-shadow 0.12s, opacity 0.3s;
-}
-.bottle::before { /* neck + cork */
-  content: '';
-  position: absolute;
-  left: 50%; top: -22px;
-  width: 34px; height: 20px;
-  transform: translateX(-50%);
-  background: #c98b5a;
-  border: 4px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-}
-.bottle::after { /* shine */
-  content: '';
-  position: absolute;
-  left: 14%; top: 14%;
-  width: 14%; height: 34%;
-  border-radius: 999px;
-  background: rgba(255,255,255,.45);
-}
-.bottle:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 .bottle.wrong { animation: nope 0.45s; opacity: 0.35; pointer-events: none; }
 .bottle.gone { opacity: 0; }
 @keyframes nope { 20% { transform: translateX(-10px) rotate(-6deg); } 60% { transform: translateX(10px) rotate(6deg); } }
@@ -349,17 +242,12 @@ body:has(#play:not([hidden])) .jars { display: none; }
   white-space: nowrap;
 }
 
-/* Fullscreen tap-to-skip layer active ONLY during Shelf 5 finale */
 .finale-skip {
   position: fixed;
-  inset: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
   z-index: 65;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
 }
-.finale-skip:active { transform: none; }
 
 /* Clipped full-viewport effect layer so flying drops, numbers & sparks NEVER widen the page */
 .fx-layer {
@@ -369,96 +257,6 @@ body:has(#play:not([hidden])) .jars { display: none; }
   pointer-events: none;
   z-index: 60;
 }
-
-/* ---------- Shelf Play (Levels 7 & 8) ---------- */
-.play.play--shelf {
-  gap: clamp(4px, 1vh, 9px);
-  padding: 0 5px max(8px, env(safe-area-inset-bottom));
-  height: calc(100dvh - 80px);
-  justify-content: flex-start;
-  overflow-x: clip;
-}
-.play.play--shelf .lab {
-  flex: 0 0 auto;
-  height: clamp(134px, 23vh, 178px);
-  min-height: 126px;
-}
-.play.play--series .lab {
-  height: clamp(112px, 19vh, 142px);
-  min-height: 108px;
-}
-.play.play--shelf .lab .xiruca { width: clamp(66px, 20vw, 94px); }
-.play.play--shelf .lab .cat { width: clamp(54px, 16vw, 74px); }
-.play.play--shelf .cauldron { max-height: 136px; }
-.play.play--series .lab .xiruca { width: clamp(58px, 17vw, 80px); }
-.play.play--series .lab .cat { width: clamp(46px, 14vw, 64px); }
-.play.play--series .cauldron { max-height: 104px; }
-.play.play--shelf .say {
-  --xw: clamp(66px, 20vw, 94px);
-  bottom: calc(var(--xw) * 1.28 + 6px);
-  max-width: 66%;
-  font-size: clamp(min(.84rem, 3.5vw), 3.6vw, 1.02rem);
-}
-.play.play--series .say {
-  --xw: clamp(58px, 17vw, 80px);
-  bottom: calc(var(--xw) * 1.28 + 6px);
-}
-.play.play--shelf .xi-loupe {
-  --xw: clamp(66px, 20vw, 94px);
-}
-.play.play--series .xi-loupe {
-  --xw: clamp(58px, 17vw, 80px);
-}
-
-.shelf-stage {
-  width: 100%;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: clamp(5px, 1.1vh, 10px);
-}
-
-/* Direction / task banner */
-.shelf-banner {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
-  font-weight: 700;
-  font-size: clamp(min(.95rem, 4.1vw), 4.1vw, 1.18rem);
-  line-height: 1.15;
-  background: #e6fff9;
-  color: var(--on-light);
-}
-.shelf-banner.is-asc {
-  background: linear-gradient(180deg, #e5fff9, #b9f5ea);
-}
-.shelf-banner.is-desc {
-  background: linear-gradient(180deg, #ffe7ef, #ffc2d4);
-  animation: banner-flip .55s cubic-bezier(.3, 1.5, .6, 1);
-}
-.shelf-banner.is-series {
-  background: linear-gradient(180deg, #fff5d6, #ffe399);
-}
-@keyframes banner-flip {
-  0% { transform: scale(.88); }
-  55% { transform: scale(1.06); }
-  100% { transform: scale(1); }
-}
-.dir-pic {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  flex: none;
-}
-.dir-pic svg { display: block; height: 26px; width: auto; }
 
 /* Wooden shelf */
 .wood-shelf {
@@ -506,37 +304,18 @@ body:has(#play:not([hidden])) .jars { display: none; }
   to { transform: translateX(-50%) scale(1); opacity: 1; }
 }
 
-.shelf-slots {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(5px, 1.5vw, 12px);
-  padding: 16px 0 0;
-  align-items: end;
-  position: relative;
-  z-index: 2;
-}
-.play--series .shelf-slots {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(4px, 1.2vw, 8px);
-  padding: 14px 0 0;
-}
-
-.shelf-plank {
-  position: relative;
-  height: 22px;
-  margin-top: 4px;
-  border-radius: 10px;
-  border: 3px solid var(--ink);
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 224, 178, .16) 0 18px, transparent 18px 40px),
-    linear-gradient(180deg, #b87442 0%, #8f5329 58%, #6d3b1b 100%);
-  box-shadow: 0 5px 0 rgba(0, 0, 0, .28);
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  overflow: hidden;
-  transition: box-shadow .35s, filter .35s;
-}
+/* ---------- Levels 7 and 8: the same lab, with the bottles standing on their shelf ---------- */
+.shelf-stage { width:100%; flex:none; display:flex; flex-direction:column; gap:clamp(5px,1.2dvh,12px); }
+.shelf-banner { display:grid; justify-items:center; line-height:1.15; padding:4px 13px 5px; font-size:min(5.6cqw,5.4cqh,1.5rem); }
+.shelf-banner[hidden] { display:none; }
+.shelf-banner.is-desc { animation:banner-flip .55s cubic-bezier(.3,1.5,.6,1); }
+@keyframes banner-flip { 0% { scale:.88; } 55% { scale:1.08; } }
+.dir-pic svg { display:block; height:1.35em; width:auto; animation:none !important; filter:none !important; }
+.shelf-slots, .bottle-rack { display:grid; grid-template-columns:repeat(var(--in-row,4),minmax(0,1fr)); gap:clamp(3px,1.2vw,10px); padding:0 4px; align-items:end; position:relative; z-index:2; }
+.play--series .shelf-slots { --in-row:6; } .bottle-rack { --in-row:var(--rack-cols,5); }
+.shelf-plank, .bottle-rack::after { position:relative; height:19px; background:linear-gradient(#fdb575 0 5px,var(--wood) 5px); border-bottom:5px solid #5b3135; border-radius:4px 4px 10px 10px; }
+.shelf-plank { display:flex; align-items:center; padding:4px 4px 0; margin-top:-3px; overflow:hidden; transition:box-shadow .35s; }
+.bottle-rack { border-radius:16px; } .bottle-rack::after { content:''; grid-column:1/-1; height:14px; margin:calc(-3px - clamp(3px,1.2vw,10px)) -4px 0; z-index:-1; }
 .shelf-plank::after {
   content: '';
   position: absolute;
@@ -587,192 +366,42 @@ body:has(#play:not([hidden])) .jars { display: none; }
   transform: scale(1.04);
 }
 
-/* Potion bottles on Level 7 shelf: tall, chunky, generous apothecary flasks */
-.s-bottle {
-  position: relative;
-  width: 100%;
-  min-height: 44px;
-  height: clamp(114px, 20vh, 148px);
-  padding: 6px 2px 4px;
-  border-radius: 22px 22px 30px 30px;
-  border: 3.5px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
-  color: #fff;
-  font-weight: 700;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, .28);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  touch-action: none;
-  user-select: none;
-  transition: transform .18s cubic-bezier(.3, 1.6, .6, 1), box-shadow .18s, filter .2s, opacity .18s;
-}
-.s-bottle::before { /* bottle neck + cork */
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -15px;
-  width: 26px;
-  height: 14px;
-  transform: translateX(-50%);
-  background: #d39664;
-  border: 3px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-}
-.s-bottle::after { /* glass shine */
-  content: '';
-  position: absolute;
-  left: 11%;
-  top: 10%;
-  width: 10%;
-  height: 26%;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .42);
-  pointer-events: none;
-}
+/* A bottle is the drawing of the other levels with its number, sum or word on the label. Its letters follow the bottle's own width. */
+.s-bottle, .gap-empty, .rack-empty { position:relative; display:block; width:min(100%,17dvh,140px); min-height:44px; padding:0; border:none; background:none; box-shadow:none; container-type:inline-size; touch-action:none; user-select:none; color:var(--on-light);
+  transition:transform .18s cubic-bezier(.3,1.6,.6,1),filter .2s,opacity .18s; }
+.s-bottle svg, .gap-empty svg, .rack-empty svg { display:block; width:100%; height:auto; overflow:visible; animation:none; pointer-events:none; }
+.s-bottle > span, .gap-empty b { position:absolute; left:50%; top:69%; transform:translate(-50%,-50%); padding:1px 5px; background:#fff7d9; border:2px solid #573548; border-radius:12px; font-weight:700; text-align:center; pointer-events:none; }
+.b-num { font-size:min(32cqw,2.5rem); line-height:1.15; }
+.b-expr { font-size:min(20cqw,1.7rem); line-height:1.5; white-space:nowrap; }
+.b-double { display:grid; line-height:1; padding-bottom:3px; } .b-double small { font-size:min(18.5cqw,1.35rem); } .b-double b { font-size:min(27cqw,2rem); line-height:.95; }
+.s-bottle > .b-word { width:max-content; max-width:calc(100% + 4px); padding:3px; font-size:min(19cqw,1.6rem); line-height:1.02; letter-spacing:-.025em; }
+.s-bottle > .b-word.is-long { font-size:min(18.4cqw,1.5rem); letter-spacing:-.035em; }
+.play--series .s-bottle > span { padding:0 3px; border-radius:9px; }
+.s-bottle.is-fixed { touch-action:manipulation; }
 
-.s-bottle .b-num {
-  font-size: clamp(min(1.75rem, 7.6vw), 7.6vw, 2.45rem);
-  line-height: 1;
-  position: relative;
-  z-index: 1;
-}
+/* the place of a missing bottle: only its outline */
+.gap-empty svg > :not(:first-child), .rack-empty svg > :not(:first-child) { display:none; }
+.gap-empty svg > :first-child { fill:#fff5c82e; stroke:#ffe399; stroke-width:5; stroke-dasharray:9 9; }
+.rack-empty { opacity:.4; } .rack-empty svg > :first-child { fill:none; stroke:#fff; stroke-width:4; stroke-dasharray:6 10; }
+.gap-empty b { padding:0; border:none; background:none; color:#ffe399; font-size:min(44cqw,2.4rem); line-height:1; }
+.shelf-gap { width:100%; display:grid; justify-items:center; transition:transform .16s; }
+.shelf-gap.is-target .gap-empty, .shelf-gap.is-over .gap-empty { transform:scale(1.07); filter:drop-shadow(0 0 7px #ffd23f); }
+.shelf-gap.is-target svg > :first-child, .shelf-gap.is-over svg > :first-child { fill:#ffd23f66; stroke:#fff; }
+.bottle-rack.is-over { background:#ffd23f38; }
+.rack-spot { display:grid; justify-items:center; min-width:0; }
 
-/* Wrap-around parchment potion label for expressions, doubles & word numbers (>=16px readable at 360px!) */
-.s-bottle.is-word, .s-bottle.is-expr, .s-bottle.is-double {
-  padding-left: 0;
-  padding-right: 0;
-}
-.s-bottle .b-tag {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 5px 2px;
-  border-radius: 9px;
-  background: rgba(255, 251, 238, .97);
-  color: var(--on-light);
-  border-top: 2.5px solid var(--ink);
-  border-bottom: 2.5px solid var(--ink);
-  text-shadow: none;
-  line-height: 1.06;
-  overflow-wrap: break-word;
-  hyphens: none;
-}
-.s-bottle .b-expr {
-  font-size: clamp(min(1.06rem, 4.7vw), 4.7vw, 1.38rem);
-  white-space: nowrap;
-}
-.s-bottle .b-double small {
-  font-size: clamp(min(.94rem, 4.2vw), 4.2vw, 1.1rem);
-  text-transform: lowercase;
-  opacity: .88;
-  line-height: 1.05;
-}
-.s-bottle .b-double b {
-  font-size: clamp(min(1.38rem, 6.2vw), 6.2vw, 1.78rem);
-  line-height: 1;
-}
-.s-bottle .b-word {
-  font-size: clamp(min(1rem, 4.45vw), 4.45vw, 1.2rem);
-  letter-spacing: -0.02em;
-  padding: 5px 1px;
-  line-height: 1.04;
-}
-.s-bottle .b-word.is-long {
-  font-size: clamp(min(.94rem, 4.15vw), 4.15vw, 1.12rem);
-  letter-spacing: -0.028em;
-}
-
-/* Series (6-bottle row) generous sizing for small fingers */
-.play--series .s-bottle {
-  height: clamp(72px, 12.2vh, 92px);
-  border-radius: 15px 15px 22px 22px;
-  border-width: 3px;
-  box-shadow: 0 4px 0 var(--ink);
-  padding: 3px 1px;
-}
-.play--series .s-bottle::before {
-  top: -12px;
-  width: 20px;
-  height: 10px;
-  border-width: 2.5px;
-}
-.play--series .s-bottle .b-num {
-  font-size: clamp(min(1.22rem, 5vw), 5vw, 1.68rem);
-}
-
-/* Fixed series bottles: jewel-toned per shelf with brass-capped cork & riveted bottom rim so placed bottles still POP */
-.s-bottle.is-fixed {
-  cursor: default;
-  touch-action: manipulation;
-  box-shadow: 0 4px 0 var(--ink), inset 0 -7px 0 rgba(0, 0, 0, .24), inset 0 4px 0 rgba(255, 255, 255, .18);
-}
-.s-bottle.is-fixed:active { transform: none; }
-.s-bottle.is-fixed::before { background: #705543; }
-
-/* Movable bottle states */
-.s-bottle.is-picked {
-  transform: translateY(-10px) scale(1.07);
-  box-shadow: 0 12px 0 rgba(58, 58, 92, .35), 0 0 0 4px #ffd23f, 0 0 18px rgba(255, 210, 63, .9);
-  z-index: 5;
-}
-.s-bottle.is-dragging {
-  opacity: .25;
-  transform: scale(.94);
-}
-.s-bottle.is-swapped {
-  animation: swap-pop .28s cubic-bezier(.3, 1.7, .6, 1);
-}
-@keyframes swap-pop {
-  0% { transform: scale(.84); }
-  65% { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-.s-bottle.is-placed {
-  box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #fff, 0 0 10px rgba(255, 255, 255, .55);
-}
-
-/* Magnifying-glass scan hop (neutral, identical for right & wrong!) */
-.s-bottle.is-scanning {
-  transform: translateY(-13px) scale(1.09);
-  box-shadow: 0 10px 0 var(--ink), 0 0 0 4px #fff9d6, 0 0 18px rgba(255, 240, 150, .85);
-  z-index: 8;
-}
-
-/* Reveal state (2nd miss on shelf bottles; Levels 1-6 keep shared .bottle.reveal) */
-.s-bottle.reveal {
-  box-shadow: 0 5px 0 var(--ink), 0 0 0 4px #ffd23f, 0 0 22px rgba(255, 210, 63, .95);
-  animation: reveal-glow .65s ease-in-out infinite alternate;
-}
-@keyframes reveal-glow {
-  from { box-shadow: 0 5px 0 var(--ink), 0 0 0 3px #ffd23f, 0 0 10px rgba(255, 210, 63, .7); }
-  to { box-shadow: 0 5px 0 var(--ink), 0 0 0 5px #fff2a6, 0 0 26px rgba(255, 210, 63, 1); }
-}
-
-/* Chain reaction & Finale pour animations */
-.s-bottle.chain-lit {
-  transform: translateY(-11px) scale(1.08);
-  box-shadow: 0 8px 0 var(--ink), 0 0 0 4px #fff6b0, 0 0 26px 8px rgba(255, 224, 90, .95);
-  filter: brightness(1.16) saturate(1.22);
-  z-index: 6;
-}
-.s-bottle.tilt-pour {
-  transform: translateY(-22px) rotate(-24deg) scale(1.12);
-  box-shadow: 0 14px 18px rgba(0, 0, 0, .3), 0 0 0 4px #fff, 0 0 28px 10px rgba(255, 210, 63, 1);
-  z-index: 9;
-}
-.s-bottle.poured {
-  opacity: .55;
-  transform: translateY(-4px) scale(.96);
-  filter: saturate(1.15) brightness(1.08);
-}
+/* what happens to a bottle: she holds it, it lands, the glass looks at it, it is shown, it lights up, it pours */
+.s-bottle.is-picked { transform:translateY(-9px) scale(1.07); filter:drop-shadow(0 0 3px #fff7ab) drop-shadow(0 0 8px gold); z-index:5; }
+.s-bottle.is-dragging { opacity:.25; transform:scale(.94); }
+.s-bottle.is-swapped { animation:swap-pop .28s cubic-bezier(.3,1.7,.6,1); }
+@keyframes swap-pop { 0% { transform:scale(.84); } 65% { transform:scale(1.08); } }
+.s-bottle.is-placed { filter:drop-shadow(0 0 5px #fff); }
+.s-bottle.is-scanning { transform:translateY(-10px) scale(1.09); filter:drop-shadow(0 0 7px #fff9d6); z-index:8; }
+.s-bottle.reveal { box-shadow:none !important; animation:reveal-glow .65s ease-in-out infinite alternate; }
+@keyframes reveal-glow { from { filter:drop-shadow(0 0 4px #ffd23f); } to { filter:drop-shadow(0 0 3px #fff2a6) drop-shadow(0 0 13px #ffd23f); } }
+.s-bottle.chain-lit { transform:translateY(-9px) scale(1.07); filter:brightness(1.1) drop-shadow(0 0 5px #fff6b0) drop-shadow(0 0 13px #ffe05a); z-index:6; }
+.s-bottle.tilt-pour { transform:translateY(-22px) rotate(-24deg) scale(1.12); filter:drop-shadow(0 0 12px #ffd23f); z-index:9; }
+.s-bottle.poured { opacity:.55; transform:scale(.96); } .s-bottle.poured .juice { opacity:0; }
 
 .chain-spark {
   position: fixed;
@@ -793,86 +422,6 @@ body:has(#play:not([hidden])) .jars { display: none; }
   100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot, 0deg)); opacity: 0; }
 }
 
-/* Level 8 gap sockets */
-.shelf-gap {
-  width: 100%;
-  min-height: clamp(72px, 12.2vh, 92px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border-radius: 16px;
-  position: relative;
-}
-.gap-empty {
-  width: 100%;
-  height: clamp(72px, 12.2vh, 92px);
-  border-radius: 15px 15px 22px 22px;
-  border: 3px dashed #ffe399;
-  background: rgba(255, 245, 200, .14);
-  color: #ffe399;
-  font-size: clamp(1.45rem, 5.8vw, 2rem);
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  transition: transform .15s, background .15s, border-color .15s;
-}
-.shelf-gap.is-target .gap-empty,
-.shelf-gap.is-over .gap-empty {
-  background: rgba(255, 210, 63, .32);
-  border-color: #fff;
-  color: #fff;
-  transform: scale(1.06);
-  box-shadow: 0 0 14px rgba(255, 210, 63, .8);
-}
-.shelf-gap.is-over {
-  transform: scale(1.05);
-}
-
-/* Level 8 bottom bottle rack: 2 spacious rows of 3 upright so every rack bottle is wide (>=96px) & effortless to grab! */
-.bottle-rack {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 15px 10px;
-  padding: 18px 10px 10px;
-  border-radius: 20px;
-  border: 3px solid var(--ink);
-  background: rgba(20, 42, 48, .42);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .1);
-  align-items: flex-end;
-  transition: background .15s, box-shadow .15s;
-}
-.bottle-rack.is-over {
-  background: rgba(255, 210, 63, .22);
-  box-shadow: 0 0 0 3px #ffd23f;
-}
-.rack-spot {
-  flex: 0 0 calc((100% - 20px) / 3);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 0;
-}
-.rack-empty {
-  width: 100%;
-  height: clamp(56px, 9.2vh, 72px);
-  border-radius: 16px 16px 22px 22px;
-  border: 2.5px dashed rgba(255, 255, 255, .35);
-  background: rgba(255, 255, 255, .06);
-  color: rgba(255, 255, 255, .55);
-  font-size: 1.2rem;
-  display: grid;
-  place-items: center;
-}
-.bottle-rack .s-bottle {
-  height: clamp(56px, 9.2vh, 72px);
-  border-radius: 16px 16px 24px 24px;
-}
-.bottle-rack .s-bottle .b-num {
-  font-size: clamp(min(1.42rem, 6vw), 6vw, 1.92rem);
-}
-
 /* Floating drag clone */
 .drag-ghost {
   position: fixed;
@@ -882,7 +431,7 @@ body:has(#play:not([hidden])) .jars { display: none; }
   pointer-events: none;
   margin: 0;
   will-change: transform;
-  box-shadow: 0 14px 24px rgba(0, 0, 0, .35), 0 0 0 4px #ffd23f;
+  filter: drop-shadow(0 0 7px #ffd23f) drop-shadow(0 12px 9px #0005);
 }
 
 /* Big Stir Button + optional magnifying-glass look-again button */
@@ -962,19 +511,21 @@ body:has(#play:not([hidden])) .jars { display: none; }
   0% { transform: scale(0) rotate(-180deg); }
   100% { transform: scale(1) rotate(0); }
 }
-.creature-name { margin: -6px 0 14px; font-size: 1.3rem; font-weight: 700; color: var(--purple-text); }
-
 /* ---------- The magic garden ---------- */
 .garden {
   position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column;
-  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background:
     radial-gradient(circle at 80% 12%, #fff6c9 0 6%, transparent 6.5%),
     linear-gradient(180deg, #bfe9ff 0%, #e6f8ff 35%, #9be38f 35.5%, #6fbf73 100%);
 }
 .garden-top { display: flex; align-items: center; gap: 10px; }
 .garden-title { flex: 1; margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--text); }
-.garden-field { position: relative; flex: 1; overflow: hidden; }
+.garden-field { position: relative; flex: 1; overflow: hidden; container-type: size; }
+.grounds { position: absolute; inset: 0; }
+.grounds i { position: absolute; width: calc(var(--w) * 1cqh); aspect-ratio: 1; }
+.grounds i.pond { left: 24%; bottom: 17%; width: 46%; aspect-ratio: 3.4; border: 3px solid var(--ink); border-radius: 50%; background: radial-gradient(ellipse at 40% 30%, #dff8ff 0 12%, #0000 13%), linear-gradient(#8fe0fb, #4db7e6); box-shadow: 0 0 0 7px #ffffff2e; }
+@media (prefers-color-scheme: dark) { .grounds { filter: brightness(.72) saturate(.9); } }
 .critter {
   position: absolute; width: 52px; height: 52px; font-size: 38px; line-height: 1; padding: 0;
   background: none; border: 0; animation: wander ease-in-out infinite alternate;
@@ -1074,175 +625,16 @@ body:has(#play:not([hidden])) .jars { display: none; }
   min-height: 1.6em; margin: 0; text-align: center; font-size: 1.3rem; font-weight: 700;
   background: rgba(255, 255, 255, .85); border: 3px solid var(--ink); border-radius: 16px; padding: 4px;
 }
-.shelf-box { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
-.shelf-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.shelf-grid span {
-  aspect-ratio: 1;
-  display: grid; place-items: center;
-  font-size: 44px;
-  border-radius: 20px;
-  border: 3px solid var(--ink);
-  background: var(--surface);
-}
-.shelf-grid span.locked { border-style: dashed; background: #f3eaff; }
-.shelf-grid span.locked i { filter: brightness(0) opacity(0.15); }
-.shelf-grid i { font-style: normal; }
-
-/* ---------- Short upright phones (360x640, 375x667) ---------- */
-@media (max-height: 700px) {
-  .levels { gap: 6px; padding: 0 12px 12px; height: calc(100dvh - 76px); }
-  .xiruca.big { width: 56px; }
-  .levels-head { gap: 12px; }
-  .levels .levels-ask { display: none; }
-  .level-grid { gap: 7px; }
-  .level-grid .level { padding: 5px 5px; gap: 2px; min-height: 48px; box-shadow: 0 4px 0 var(--ink); }
-  .shelf-btn { padding: 6px 16px; font-size: 1.02rem; margin-top: 2px; min-height: 42px; }
-  .play { gap: 6px; }
-  .bottle { height: 84px; }
-  .creature { width: 130px; height: 130px; font-size: 80px; }
-
-  /* Make full use of 360x640 upright height: zero dead band, big characters, big readable Level 7 & 8 bottles! */
-  .play.play--shelf { gap: 4px; height: calc(100dvh - 72px); padding: 0 4px max(6px, env(safe-area-inset-bottom)); }
-  .play.play--order .lab { height: 146px; min-height: 132px; }
-  .play.play--series .lab { height: 106px; min-height: 98px; }
-  .play.play--order .lab .xiruca { width: 72px; }
-  .play.play--order .lab .cat { width: 58px; }
-  .play.play--order .cauldron { max-height: 122px; }
-  .play.play--series .lab .xiruca { width: 56px; }
-  .play.play--series .lab .cat { width: 44px; }
-  .play.play--series .cauldron { max-height: 90px; }
-  .play.play--order .say { --xw: 72px; bottom: 96px; max-width: 68%; }
-  .play.play--series .say { --xw: 56px; bottom: 72px; max-width: 72%; }
-  .play.play--order .xi-loupe { --xw: 72px; width: 40px; height: 40px; font-size: 1.2rem; bottom: 20px; }
-  .play.play--series .xi-loupe { --xw: 56px; width: 38px; height: 38px; font-size: 1.15rem; bottom: 12px; }
-
-  .play--order .s-bottle { height: 116px; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 64px; min-height: 64px; }
-  .bottle-rack { gap: 11px 8px; padding: 13px 8px 6px; }
-  .rack-spot { flex-basis: calc((100% - 16px) / 3); }
-  .bottle-rack .s-bottle, .rack-empty { height: 50px; }
-  .stir-btn { min-height: 46px; padding: 6px 18px; }
-  .inspect-btn { width: 46px; height: 46px; font-size: 1.3rem; }
-}
-
 /* ---------- Landscape phones (640x360, 844x390) ---------- */
 @media (orientation: landscape) and (max-height: 480px) {
   .topbar { padding: 6px 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .mute, .home { width: 44px; height: 44px; border-radius: 14px; }
-  .levels {
-    gap: 6px;
-    padding: 0 max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
-    height: calc(100dvh - 58px);
-    justify-content: center;
-  }
-  .xiruca.big { width: 40px; }
-  .levels-head .round-btn { width: 40px; height: 40px; font-size: 1.1rem; }
-  .level-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
-    max-width: 760px;
-  }
-  .level-grid .level { padding: 6px 5px; min-height: 58px; }
-  .level-grid .level-name { font-size: clamp(.88rem, 2vw, 1.12rem); }
-  .level-grid .level-sub { font-size: clamp(.68rem, 1.5vw, .84rem); padding: 1px 6px; }
-  .shelf-btn { padding: 4px 16px; font-size: .95rem; margin-top: 0; min-height: 38px; }
-
   .play:not(.play--shelf) .status { align-self: flex-end; } /* clear of Xiruca's bubble, on the left */
 
-  /* Two-column split for shelf play so everything stays on screen without scroll */
-  .play.play--shelf {
-    display: grid;
-    grid-template-columns: minmax(168px, 33%) 1fr;
-    grid-template-rows: auto auto 1fr;
-    column-gap: 12px;
-    row-gap: 4px;
-    align-items: center;
-    max-width: 820px;
-    height: calc(100dvh - 58px);
-    padding: 0 max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
-  }
-  .play.play--shelf .status { grid-column: 1; grid-row: 1; justify-content: center; gap: 8px; }
-  .play.play--shelf .progress { grid-column: 1; grid-row: 2; gap: 5px; }
-  .play.play--shelf .progress span { width: 18px; height: 18px; }
-  .play.play--shelf .lab {
-    grid-column: 1;
-    grid-row: 3;
-    height: 100%;
-    max-height: none;
-    min-height: 0;
-  }
-  .play.play--shelf .lab .xiruca { width: 52px; }
-  .play.play--shelf .lab .cat { width: 42px; }
-  .play.play--shelf .cauldron { max-height: 84px; }
-  /* Sideways: Xiruca's bubble sits high in the open wall space; Bigotis's bubble sits neatly above Bigotis & clear of the cauldron rim, never overlapping cauldron, Xiruca or Xiruca's bubble! */
-  .play.play--shelf .say { --xw: 52px; bottom: 122px; max-width: 100%; font-size: .76rem; }
-  .play.play--shelf .cat-say { right: 0; left: auto; bottom: 84px; top: auto; font-size: .74rem; padding: 2px 8px; width: max-content; max-width: 155px; white-space: nowrap; text-align: center; }
-  .play.play--shelf .xi-loupe { --xw: 52px; width: 34px; height: 34px; font-size: 1rem; bottom: 14px; }
-
-  .play.play--shelf .shelf-stage {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    height: 100%;
-    gap: 6px;
-    justify-content: center;
-  }
-  .shelf-banner { padding: 3px 12px; font-size: .92rem; }
-  .dir-pic svg { height: 22px; }
-  .play--order .s-bottle { height: 92px; }
-  .play--order .s-bottle .b-num { font-size: 1.55rem; }
-  .play--order .s-bottle .b-word { font-size: .9rem; }
-  .play--order .s-bottle .b-word.is-long { font-size: .82rem; }
-  .play--order .s-bottle .b-expr { font-size: 1rem; }
-  .play--series .s-bottle, .shelf-gap, .gap-empty { height: 56px; min-height: 56px; }
-  .play--series .s-bottle .b-num { font-size: 1.15rem; }
-  /* Sideways: plenty of horizontal room in the right column for a single wide row of 5–6 rack bottles (>=58px each) */
-  .bottle-rack { display: grid; grid-template-columns: repeat(var(--rack-cols, 5), minmax(0, 1fr)); padding: 12px 6px 6px; gap: 6px; }
-  .rack-spot { flex: auto; }
-  .bottle-rack .s-bottle, .rack-empty { height: 50px; }
-  .bottle-rack .s-bottle .b-num { font-size: 1.15rem; }
-  .stir-bar { min-height: 44px; }
-  .stir-btn { min-height: 42px; min-width: 170px; font-size: 1.05rem; padding: 5px 16px; }
-  .inspect-btn { width: 42px; height: 42px; font-size: 1.2rem; }
-  .loupe-readout { top: -24px; font-size: 1.15rem; padding: 3px 13px; }
-
-  /* Two-column win card on short sideways screens (all levels): creature on the left, title/stars/name/buttons on the right! */
-  .win { padding: 10px 16px; }
-  .win-box {
-    width: min(560px, 100%);
-    padding: 14px 18px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto auto auto;
-    column-gap: 20px;
-    row-gap: 4px;
-    align-items: center;
-    justify-items: center;
-    text-align: center;
-  }
-  .win-box .creature {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    width: 126px;
-    height: 126px;
-    font-size: 76px;
-    margin: 0;
-  }
-  .win-box .win-text {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 1.45rem;
-    margin: 0;
-    line-height: 1.15;
-  }
-  .win-box #win-stars { grid-column: 2; grid-row: 2; margin: 0; }
-  .win-box .creature-name { grid-column: 2; grid-row: 3; margin: 0 0 4px; font-size: 1.15rem; }
-  .win-box .win-buttons { grid-column: 2; grid-row: 4; gap: 12px; }
-  .win-box .big-btn { width: 64px; height: 64px; font-size: 1.9rem; border-radius: 18px; }
+  .shelf-stage { gap:5px; }
+  .stir-bar { min-height:44px; } .stir-btn { min-height:44px; min-width:170px; font-size:1.05rem; padding:4px 16px; }
+  .inspect-btn { width:44px; height:44px; font-size:1.2rem; }
+  .loupe-readout { font-size:1.15rem; padding:3px 13px; }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -1259,12 +651,108 @@ body:has(#play:not([hidden])) .jars { display: none; }
     radial-gradient(circle at 80% 12%, #f3f0d0 0 6%, transparent 6.5%),
     linear-gradient(180deg, #16204a 0%, #24306a 35%, #2f6a3a 35.5%, #1f4a2a 100%); }
   .garden-name { background: var(--pill); }
-  .shelf-grid span.locked { background: #3a3266; }
-  .shelf-grid span.locked i { filter: brightness(0) invert(1) opacity(0.18); }
-  .bottle-rack { background: rgba(12, 16, 36, .58); }
-  .shelf-plank {
-    background:
-      repeating-linear-gradient(90deg, rgba(255, 224, 178, .1) 0 18px, transparent 18px 40px),
-      linear-gradient(180deg, #8e562e 0%, #6a3d1d 58%, #4d2911 100%);
-  }
 }
+
+/* The workbench */
+.hut {
+  --wood: #96553c;
+  --honey: #ffdb87;
+  --bar-top: max(7px, env(safe-area-inset-top));
+  --bench-height: calc(100dvh - 55px - var(--bar-top));
+}
+.hut .topbar { padding-block: var(--bar-top) 7px; }
+.play .status { width:100%; justify-content:space-evenly; gap:4px; min-height:44px; }
+.play .status .round-btn { width:44px; height:44px; }
+.play .progress { gap:3px; flex-wrap:nowrap; }
+.play .progress span { width:min(4.5vw,19px); height:min(4.5vw,19px); border-width:2px; }
+#play {
+  height:var(--bench-height); padding:0 max(6px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)); gap:6px;
+}
+#play .lab { align-items:center; container-type:size; }
+.cauldron { aspect-ratio:280/256; --brew:#65ebd6; }
+#play .cauldron { height:auto; width:min(88cqw,76cqh,380px); max-width:none; max-height:none; margin-top:14cqh; }
+#play .xiruca { width:min(19cqw,22cqh); top:0; bottom:auto; }
+#play .say { left:min(21cqw,23cqh); top:2cqh; bottom:auto; max-width:76%; font-size:clamp(.95rem,4vw,1.3rem); }
+#play .cat { width:min(21cqw,22cqh); bottom:2%; }
+#play .lab:has(.question:not([hidden])) #pot-face { display:none; }
+#spoon { transform-origin:140px 70px; transition:transform 90ms linear; }
+#whirl { transition:transform 120ms linear; }
+#pot-bubbles circle { animation-duration:var(--simmer); }
+#fire, .flame { transform-box:fill-box; transform-origin:50% 100%; }
+.flame { animation:flicker .45s ease-in-out infinite alternate; }
+@keyframes flicker { to { transform:scale(.88,1.28) skewX(9deg) } }
+#mix { position:absolute; touch-action:none; }
+#mix { inset:0; background:transparent; width:100%; z-index:1; }
+.waiting svg { filter:drop-shadow(0 0 16px #ffe16b); }
+.question { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); padding:4px 11px; background:#fff3cd; color:var(--on-light);
+  font-size:min(8.7cqw,7.2cqh,2.4rem); border:4px solid #552f48; box-shadow:0 3px #ab583b; border-radius:21px; font-weight:700; white-space:nowrap; }
+.question.long { font-size:min(6.6cqw,5.4cqh,1.8rem); }
+.question .q { color:#b91661; }
+.question u { color:#016668; text-decoration: underline 3px #21baa4; text-underline-offset:2px; }
+#answers { background:linear-gradient(transparent 84%,#fdb575 84% 89%,var(--wood) 89%); border-bottom:5px solid #5b3135; border-radius:10px; align-items:end; padding:0 4px 7px; gap:6px; }
+.bottle { position:relative; flex:1; max-width:min(29vw,16dvh,135px); padding:0; touch-action:none; background:none; }
+.bottle svg, .decant svg { display:block; width:100%; }
+.bottle b { position:absolute; top:69%; left:50%; transform:translate(-50%,-50%); background:#fff7d9; color:var(--on-light); border:2px solid #573548; border-radius:14px; padding:0 6px; font-size:min(7vw,4dvh,2rem); line-height:1.2; }
+.bottle:active { scale:.94; }
+.bottle.lifted { opacity:.26; }
+.carried,.decant { pointer-events:none; z-index:71; width:76px; }
+.carried { transition:none; }
+.tipped .juice { animation:empty-vial .38s linear forwards; transform-origin:50px 35px; }
+@keyframes empty-vial { to { transform:scale(.3,0); opacity:.2; } }
+.carried,.tipped { position:fixed; left:0; top:0; }
+.decant .cork { opacity:0; }
+.tipped { transform:translate(-50%,-50%) rotate(130deg); }
+.drip { display:block; width:19px; height:26px; border:2px solid white; border-radius:65% 35% 50% 50%; }
+@media (orientation:landscape) and (max-height:520px) {
+  #play { display:grid; grid-template-columns:52% minmax(0,1fr); grid-template-rows:auto 1fr auto; max-width:820px; }
+  #play .lab { grid-area:1/1/4/2; height:100%; }
+  #play .status { grid-area:1/2; flex-wrap:wrap; }
+  #play .progress { order:3; flex-basis:100%; }
+  #play .say { font-size:min(1rem,4.4dvh); }
+  #play .cat-say { right:0; }
+  #play #answers { grid-area:2/2; }
+  #play .bottle { max-width:30%; min-width:0; }
+  #play .bottle b { font-size:min(1.25rem,3.5vw); }
+  #play .cauldron { margin-top:20cqh; }
+  #play.play--shelf { grid-template-columns:44% minmax(0,1fr); column-gap:10px; }
+  #play .shelf-stage { grid-area:2/2/4/3; align-self:end; }
+}
+
+/* Today's caller and the workbench menu */
+body.hut {
+  background:
+    radial-gradient(ellipse at 50% 50%, #89e0cc40, transparent 70%),
+    repeating-linear-gradient(90deg, #15344430 0 3px, transparent 3px 60px),
+    linear-gradient(#28415c,#217573 68%,#ffc586 68% 69%,#ae6541 69% 71%,#663b39 71%);
+}
+#visitor { width:50px; height:46px; background:transparent; padding:0; }
+#visitor svg { width:100%; display:block; max-height:100%; }
+@media(prefers-color-scheme:dark) {
+  body.hut { background:linear-gradient(#201b3f,#174351 69%,#633a38 69%,#392335); }
+}
+
+#answers.rest { opacity:.45; pointer-events:none; }
+.need-mix #spoon { filter:drop-shadow(0 0 6px gold); animation:beckon .72s infinite alternate; }
+@keyframes beckon { to { translate:0 -6px; scale:1.07; } }
+.need-mix #mix::after { content:'👆'; font-size:2rem; position:absolute; top:20%; left:44%; animation:stir-guide 1.65s linear infinite; }
+@keyframes stir-guide { from { transform:rotate(0) translateX(45px) rotate(0) } to { transform:rotate(360deg) translateX(45px) rotate(-360deg) } }
+.play .progress span { width:min(5.5vw,25px); height:min(5.5vw,25px); display:grid; place-items:center; font-size:min(3.2vw,.91rem); border-radius:50%; opacity:.65; }
+.play .progress .full { opacity:1; border-color:#ffe281; }
+.play.waiting-for-stir #shelf-stage { opacity:.3; }
+@media(orientation:landscape) and (max-height:520px) {
+  .play .progress span { font-size:11px; }
+}
+
+.hut .topbar .home,.hut .topbar .mute { max-height:48px; }
+#play .xi-loupe { left:0; bottom:auto; top:calc(min(19cqw,22cqh) * 1.3 + 4px); }
+#music-levels,#music { font-size:min(1.4rem,5.4vw); }
+#play .lab .say { pointer-events:none; }
+@media (orientation:landscape) and (max-height:520px) {
+  .hut .topbar #music-levels { width:44px;height:44px; }
+  #music-levels,#music { font-size:1.1rem; }
+}
+
+.bottle.chosen { translate:0 -8px; filter:drop-shadow(0 0 7px gold); outline:4px solid #fff7ab; border-radius:17px; }
+.cauldron.confirm #mix::before { content:'👇'; position:absolute; top:1%; left:42%; font-size:min(10vw,2.4rem); filter:drop-shadow(0 1px 3px #fff); animation:beckon .6s infinite alternate; }
+.cauldron.confirm svg { filter:drop-shadow(0 0 8px #fcea96); }
+

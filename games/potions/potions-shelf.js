@@ -301,13 +301,24 @@
     };
   }
 
-  function makeOrderRound() {
+  function makeOrderRound(weak = []) {
     // Guarantee shelves 0-1 are 'asc' and at least one of shelves 2-4 is 'desc'
     const dirs = ['asc', 'asc', 'asc', 'asc', 'asc'];
     const descCount = Math.random() < 0.55 ? 1 : 2;
     const descIndices = shuffle([2, 3, 4]).slice(0, descCount);
     descIndices.forEach((i) => { dirs[i] = 'desc'; });
 
+    // The two opening traps already recur every time. For a missed later
+    // shelf, bring the same skill back in the same direction with new values.
+    const traps = ['mental', 'words', 'hundred'];
+    for (const key of weak) {
+      const [, trap, dir] = key.split(':');
+      if (!key.startsWith('7:') || !traps.includes(trap) || !dirs.includes(dir)) continue;
+      const at = traps.indexOf(trap) + 2;
+      const other = dirs.indexOf(dir, 2);
+      [dirs[at], dirs[other]] = [dirs[other], dirs[at]];
+      break;
+    }
     const round = [];
     const seen = new Set();
     let prevTrap = null;
@@ -521,16 +532,18 @@
     throw new Error('Failed to generate unique series puzzle');
   }
 
-  function makeSeriesRound() {
+  function makeSeriesRound(weak = []) {
     // Guarantee both forward and backward directions across the 5 shelves (at least 2 of each!)
-    const dir2 = pick([1, -1]);
+    // Shelf 3 accepts every step. Keep both directions in the round.
+    const review = weak.find(k => /^8:(2|3|4|5|10):-?1$/.test(k))?.split(':');
+    const dir2 = review ? -Number(review[2]) : pick([1, -1]);
     const dirs = [1, -1, dir2, -dir2, pick([1, -1])];
     const round = [];
     const seen = new Set();
     for (let i = 0; i < SHELF_ROUND; i++) {
       let shelf;
       for (let t = 0; t < 25; t++) {
-        shelf = makeSeriesShelf(i, { dir: dirs[i], crossHundred: i === 4 });
+        shelf = makeSeriesShelf(i, { dir: dirs[i], step: i === 3 && review ? Number(review[1]) : undefined, crossHundred: i === 4 });
         if (!seen.has(shelf.key)) break;
       }
       seen.add(shelf.key);

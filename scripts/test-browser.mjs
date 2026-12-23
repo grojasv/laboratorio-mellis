@@ -114,8 +114,9 @@ async function everyScreen(page, oneScreen) {
   assert.ok(await page.locator('#news-pop').isHidden(), 'Entesos! closes What\'s new');
 
   await page.goto(`${URL_}games/potions/index.html`);
-  await fits(page, [...TOP, '#xiruca-levels', '.level'], 'potions: levels');
-  await page.locator('.level[data-level="1"]').click();
+  await fits(page, [...TOP, '#xiruca-levels', '#order', '#brew', '#open-book'], 'potions: the shop');
+  if (oneScreen) await onScreen(page, '#brew,#open-book', 'potions: the shop');
+  await page.locator('#brew').click();
   await page.locator('#answers .bottle').first().waitFor();
   await fits(page, [...TOP, '#hearts', '#question', '.cauldron', '.bottle'], 'potions: a question');
   if (oneScreen) await onScreen(page, '.bottle', 'potions: the answer bottles');
@@ -152,7 +153,8 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 10
 // ---------- the dark theme (follows the phone) ----------
 // Text against what is really behind it (the nearest opaque background), as WCAG computes it.
 const contrastOf = (page, sel) => page.locator(sel).first().evaluate((el) => {
-  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  // a color-mix() comes back as color(srgb 1 0.9 0.8), from 0 to 1
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map((v, i) => (c.startsWith('color(') && i < 3 ? v * 255 : +v));
   const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   let e = el, bg = null;
   // the kit's speech bubble (kit 1.5) paints its fill as the first layer of its background-image
@@ -170,7 +172,8 @@ test('dark theme: dark pages, light text that reads, the bright parts keep dark 
   for (const sel of ['#world-label', '#news-banner-label']) assert.equal(await page.locator(sel).evaluate((e) => getComputedStyle(e).color), 'rgb(58, 58, 92)', `${sel}: dark ink on its yellow button`);
   for (const sel of ['#greeting', '.game .tag', '#world-count', '.version']) assert.ok(await contrastOf(page, sel) >= 4.5, `${sel} reads in dark (${(await contrastOf(page, sel)).toFixed(2)})`);
   await page.goto(`${URL_}games/potions/index.html`);
-  assert.ok(await contrastOf(page, '.level-sub') >= 4.5, 'the level cards\' pills read');
+  await page.locator('#open-book').click();
+  assert.ok(await contrastOf(page, '.level-sub') >= 4.5, 'the recipes\' pills read');
   for (const path of ['games/calendar/', 'games/memory/', 'games/shop/', 'games/cheetah/', 'games/passport/', 'games/reading/', 'games/clock/', 'learn/animals/', 'learn/body/', 'learn/friends/', 'learn/town/', 'families/', 'trophies/']) {
     await page.goto(`${URL_}${path}index.html`);
     assert.ok(await pageIsDark(page), `${path} has a dark background`);
@@ -246,7 +249,7 @@ test('hub: footer, mute, a card opens its game, back home without the intro', {}
   assert.ok(cards >= games, `every game and lesson has a card (${cards} cards, ${games} games)`);
   await page.locator('#shelves .game[href="games/potions/index.html"]').first().click();
   await page.waitForURL(/games\/potions\/index\.html$/);
-  await page.locator('.level').first().waitFor();
+  await page.locator('#brew').waitFor();
   await page.locator('a.home').click();
   await page.locator('#shelves .game').first().waitFor();
   assert.equal(await page.locator('.intro').count(), 0, 'coming back to the hub does not replay the intro');
@@ -712,27 +715,71 @@ test('radio: record a pair, share WAV and replay from a restored photo cover bes
 });
 
 // ---------- the Mellis rule in a representative game ----------
-test('potions: a wrong answer breaks a heart, the 2nd miss shows the answer, a right one moves on', {}, async (page) => {
+test('potions: from the shop to a dose changed, two misses, the story, a replay, an invention on her shelf', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/potions/index.html`);
-  await page.locator('.level[data-level="1"]').click();
+  await page.locator('#brew').tap(); // the big button: a new girl starts at level 1
   await page.locator('#answers .bottle').first().waitFor();
-  const q1 = await page.locator('#question').innerText();
-  const answer = answerOf(q1);
+  const task = () => page.evaluate(() => __potions().task);
+  assert.equal(await page.evaluate(() => __potions().level), 1);
+  const answer = answerOf(await page.locator('#question').innerText());
   const wrong = page.locator(`#answers .bottle:not([data-n="${answer}"])`);
   assert.equal(await page.locator('#hearts span').count(), 3, 'three hearts');
-  await wrong.first().click();
-  await page.waitForFunction(() => document.querySelectorAll('#hearts span.lost').length === 1, null, { timeout: 2000 });
-  assert.equal(await page.locator('.bottle.reveal').count(), 0, 'no hint on the 1st miss');
-  await page.waitForTimeout(2300); // everything pauses 2 s
-  await wrong.nth(1).click();
-  await page.locator('.bottle.reveal').waitFor({ timeout: 4000 });
-  assert.equal(await page.locator('.bottle.reveal').getAttribute('data-n'), String(answer), 'the 2nd miss shows the right bottle');
-  // the game moves on to a new question by itself
-  await page.waitForFunction((q) => document.getElementById('question').innerText !== q, q1, { timeout: 8000 });
-  const q2 = await page.locator('#question').innerText();
-  await page.locator(`#answers .bottle[data-n="${answerOf(q2)}"]`).click();
-  await page.waitForFunction((q) => document.getElementById('question').innerText !== q, q2, { timeout: 8000 });
-  assert.equal(await page.locator('#hearts span.lost').count(), 2, 'a right answer costs nothing (two hearts lost in all)');
+  const tip = () => page.locator('#mix').tap();
+  const ready = () => page.waitForFunction(() => !__potions().busy);
+  await wrong.nth(1).tap();
+  await page.locator('[data-lang=es]').tap();
+  await page.locator('[data-lang=ca]').tap();
+  assert.equal(await page.locator('#answers .chosen').count(), 1);
+  assert.equal(await page.locator('#answers .chosen').getAttribute('data-symbol'), await page.locator('#progress span').first().getAttribute('data-symbol'));
+  await wrong.first().tap();
+  assert.equal(await page.locator('#hearts .lost').count(), 0, 'she can still change her mind');
+  await tip();
+  await ready();
+  assert.equal(await page.locator('#hearts .lost').count(), 1);
+  assert.equal(await page.locator('.bottle.reveal').count(), 0, 'no hint on the first miss');
+  await wrong.nth(1).tap();
+  await tip();
+  await page.locator('.bottle.reveal').waitFor();
+  assert.equal(await page.locator('.bottle.reveal').getAttribute('data-n'), String(answer));
+  const gestures = [];
+  for (let i = 1; i < 6; i++) {
+    await ready();
+    const gesture = await task();
+    if (gesture) {
+      gestures.push(gesture);
+      await page.locator('#' + gesture).tap();
+      await page.waitForFunction(() => !__potions().busy && !__potions().task);
+    }
+    const n = answerOf(await page.locator('#question').innerText());
+    await page.locator('#answers .bottle[data-n="' + n + '"]').tap();
+    await tip();
+  }
+  assert.equal(new Set(gestures).size, 2, 'two different gestures between the doses');
+  await page.locator('#shaker').waitFor();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.creatures')).length), 1, 'saved before the bottle is shaken');
+  for (let i = 0; i < 3; i++) await page.locator('#shaker').tap();
+  await page.locator('#win').waitFor();
+  assert.equal(await page.locator('#hearts .lost').count(), 2);
+  assert.equal(await page.locator('#win-stars .stars.gold').count(), 0);
+  await page.locator('#replay').tap();
+  await page.locator('#win').waitFor({ state: 'hidden' });
+  await page.locator('#win').waitFor();
+  await page.locator('#other').tap();
+  // the bench of inventions: a colour, two spells and a voice
+  await page.locator('#toy').tap();
+  for (let i = 0; i < 4; i++) {
+    await page.locator('#answers .bottle').first().tap();
+    await ready();
+  }
+  await page.locator('[data-bit="0"]').tap();
+  const name = await page.locator('#saved-note').textContent();
+  await page.locator('#keep').tap();
+  await page.reload();
+  await page.locator('#open-shelf').tap();
+  assert.equal(await page.locator('[data-story]').count(), 1, 'the customer she has helped is on the shelf');
+  await page.locator('#saved').tap();
+  assert.equal((await page.locator('[data-kept] .tag').innerText()).toLowerCase(), name.toLowerCase());
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.potions.creatures')).length), 1, 'neither replay nor invention pays twice');
 });
 
 // Shorten the empty road, but play the actual gates, retry, four performances and finish.
@@ -1159,7 +1206,7 @@ test('service worker: cache named after the version, no reload on first install,
   await page.reload();
   await page.locator('#shelves .game').first().waitFor();
   await page.goto(`${URL_}games/potions/index.html`);
-  await page.locator('.level').first().waitFor();
+  await page.locator('#brew').waitFor();
   await page.goto(`${URL_}learn/animals/index.html`);
   await page.locator('#lessons .lesson').first().waitFor();
   await ctx.setOffline(false);
@@ -1168,7 +1215,7 @@ test('service worker: an update never reloads a game mid-play, even in the first
   bumped = false;
   await page.goto(`${URL_}games/potions/index.html`); // the very first page opened, no worker yet
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 90000 });
-  await page.locator('.level[data-level="1"]').click();
+  await page.locator('#brew').click();
   await page.locator('#answers .bottle').first().waitFor();
   await page.evaluate(() => { window.__same = 1; });
   bumped = true;
@@ -2278,12 +2325,15 @@ test('press: no hearts left is another page, never the same one; a gatecrasher t
 
 // ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
 for (const [width, height, text, dark] of [[640, 360, 100, false], [360, 640, 130, true]]) {
-  test('potions: 8-level picker and levels 7 & 8 fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+  test('potions: the shop, the book, the shelf, levels 7 & 8, the jug, the glass and the bench fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     const oneScreen = text === 100;
     await page.goto(`${URL_}games/potions/index.html`);
-    assert.equal(await page.locator('.level').count(), 8, '8 levels in picker');
-    await fits(page, [...TOP, '#xiruca-levels', '.level', '#open-garden'], 'potions: 8-level picker');
-    if (oneScreen) await onScreen(page, '.level, #open-garden', 'potions: 8-level picker');
+    await fits(page, [...TOP, '#xiruca-levels', '#order', '#brew', '#open-garden', '#open-shelf', '#open-book', '#toy'], 'potions: the shop');
+    await onScreen(page, '#brew, #open-garden, #open-shelf, #open-book, #toy', 'potions: the shop');
+    await page.locator('#open-book').click();
+    assert.equal(await page.locator('.level').count(), 12, 'twelve recipes in the book');
+    await fits(page, ['.level', '#close-book'], 'potions: the book');
+    if (oneScreen) await onScreen(page, '.level, #close-book', 'potions: the book');
 
     // Level 7: El prestatge
     await page.locator('.level[data-level="7"]').click();
@@ -2292,11 +2342,19 @@ for (const [width, height, text, dark] of [[640, 360, 100, false], [360, 640, 13
     if (oneScreen) await onScreen(page, '#stir-btn', 'potions L7 stir button');
 
     // Level 8: La sèrie trencada
-    await page.goto(`${URL_}games/potions/index.html`);
+    await page.goto(`${URL_}games/potions/index.html?book`);
     await page.locator('.level[data-level="8"]').click();
     await page.locator('#bottle-rack .s-bottle').first().waitFor();
     await fits(page, [...TOP, '#hearts', '#shelf-banner', '#wood-shelf', '#bottle-rack', '#stir-btn'], 'potions L8');
     if (oneScreen) await onScreen(page, '#stir-btn', 'potions L8 stir button');
+    for (const [query, actions] of [['level=10', '#more,#less,#measure'], ['level=11', '#materials button,#use-mixture'], ['bench', '#stages button,#answers button,#to-shelf'], ['shelf', '#tab-customers,#saved,#close-shelf']]) {
+      await page.goto(URL_ + 'games/potions/index.html?' + query);
+      await onScreen(page, actions, 'potions ' + query);
+      if (query === 'level=11') {
+        await page.locator('#use-mixture').tap();
+        await onScreen(page, '#answers .bottle', 'mixing');
+      }
+    }
   });
 }
 
@@ -2310,6 +2368,7 @@ test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game
   await page.reload();
   assert.equal((await page.locator('#garden-count').innerText()).trim(), '30/38', 'keeps all 30 existing creatures out of 38');
 
+  await page.locator('#open-book').click();
   await page.locator('.level[data-level="7"]').click();
   await page.locator('#shelf-slots .s-bottle').first().waitFor();
 
@@ -2377,6 +2436,10 @@ test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game
     await page.locator('#stir-btn').click();
     if (s < 4) {
       await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+      if (s === 1) {
+        await page.locator('#mix').tap();
+        await page.waitForFunction(() => !__potions().busy && !__potions().task);
+      }
     }
   }
 
@@ -2396,14 +2459,12 @@ test('potions level 7 (El prestatge): tap-to-swap, drag-outside safety, mid-game
 });
 
 test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (1st miss keeps bottles, 2nd reveals, 0 hearts restarts) & full 5-shelf 3-star win', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
-  await page.goto(`${URL_}games/potions/index.html`);
+  await page.goto(`${URL_}games/potions/index.html?book`);
   await page.locator('.level[data-level="8"]').click();
   await page.locator('#bottle-rack .s-bottle').first().waitFor();
 
   assert.ok(await page.locator('#stir-btn').isDisabled(), 'stir disabled with 0 gaps filled');
-  // Fixed bottles use vibrant jewel theme (never grey #56667a)
-  const fixedBg = await page.locator('#shelf-slots .s-bottle.is-fixed').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.notEqual(fixedBg, 'rgb(86, 102, 122)', 'level 8 fixed bottles are coloured, never grey');
+  assert.equal(await page.locator('#shelf-slots .s-bottle.is-fixed .juice, #bottle-rack .juice').count(), 4 + await page.locator('#bottle-rack .s-bottle').count(), 'every bottle is drawn, with its potion inside');
 
   const fillWrong = async () => {
     const info = await page.evaluate(() => {
@@ -2467,6 +2528,10 @@ test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (
     await page.locator('#stir-btn').click();
     if (s < 4) {
       await page.waitForFunction((want) => window.__potions().done === want && !window.__potions().busy, s + 1, { timeout: 6000 });
+      if (s === 1) {
+        await page.locator('#mix').tap();
+        await page.waitForFunction(() => !__potions().busy && !__potions().task);
+      }
     }
   }
 

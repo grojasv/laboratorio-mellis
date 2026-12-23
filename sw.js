@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.66.0';
+const CACHE = 'laboratorio-mellis-1.67.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -139,7 +139,20 @@ const PRECACHE = [
   './games/pop-pam-pum/pum.js',
   './games/potions/index.html',
   './games/potions/potions.css',
+  './games/potions/home.css',
+  './games/potions/lab.css',
+  './games/potions/stage.css',
   './games/potions/potions-shelf.js',
+  './games/potions/brew.js',
+  './games/potions/cast.js',
+  './games/potions/scenery.js',
+  './games/potions/stage.js',
+  './games/potions/plays.js',
+  './games/potions/recipes.js',
+  './games/potions/glass.js',
+  './games/potions/orders.js',
+  './games/potions/home.js',
+  './games/potions/inventions.js',
   './games/potions/potions.js',
   './games/reading/index.html',
   './shared/rewards.js',

@@ -18,93 +18,71 @@
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
   <link rel="stylesheet" href="potions.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="stage.css">
 </head>
 <body class="hut">
-  <div class="jars" aria-hidden="true">🫙 🧪 🍄 🕯️ 🫙 🌿 ⚗️ 🧪 🦴 🫙 🕯️ 🍄</div>
   <header class="topbar">
     <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <div id="songs"><button class="round-btn" id="music-levels"></button></div>
     <h1 class="title" id="title"></h1>
     <div id="controls"></div>
   </header>
 
-  <!-- Level picker -->
-  <main id="levels" class="levels">
-    <div class="levels-head">
-      <div class="xiruca big" id="xiruca-levels" data-host></div>
-      <div class="levels-tools">
-        <button class="round-btn" id="music-levels"></button>
-      </div>
+  <!-- The shop: today's customer at the counter, and the places she can go to -->
+  <main id="levels" class="shop">
+    <button id="open-garden" class="spot"></button>
+    <button id="open-shelf" class="spot"></button>
+    <div class="guest">
+      <div class="xiruca" id="xiruca-levels" data-host></div>
+      <button id="order" type="button"><span id="wish" class="kit-bubble" data-tail="bottom"></span><span id="caller"></span></button>
+      <button class="round-btn" id="swap-order">▶</button>
     </div>
-    <p class="levels-ask" id="ask"></p>
-    <div class="level-grid">
-      <button class="level" data-level="1" style="background:var(--teal)">
-        <span class="level-name" id="l1-name"></span>
-        <span class="level-sub">7 + 5 · 15 − 3</span>
-      </button>
-      <button class="level" data-level="2" style="background:var(--orange)">
-        <span class="level-name" id="l2-name"></span>
-        <span class="level-sub">34 + 5 · 70 − 20</span>
-      </button>
-      <button class="level" data-level="3" style="background:var(--purple)">
-        <span class="level-name" id="l3-name"></span>
-        <span class="level-sub">38 + 7 · 52 − 9</span>
-      </button>
-      <button class="level" data-level="4" style="background:#3a86ff">
-        <span class="level-name" id="l4-name"></span>
-        <span class="level-sub">🔍 ? + 4 = 9</span>
-      </button>
-      <button class="level" data-level="5" style="background:#e5383b">
-        <span class="level-name" id="l5-name"></span>
-        <span class="level-sub" id="l5-sub"></span>
-      </button>
-      <button class="level" data-level="6" style="background:#3fb36b">
-        <span class="level-name" id="l6-name"></span>
-        <span class="level-sub">🦘 15, 20, 25, ?</span>
-      </button>
-      <button class="level" data-level="7" style="background:#d63384">
-        <span class="level-name" id="l7-name"></span>
-        <span class="level-sub">🧴 44 → 47 → 74</span>
-      </button>
-      <button class="level" data-level="8" style="background:#0e8599">
-        <span class="level-name" id="l8-name"></span>
-        <span class="level-sub">🔗 60, 57, ?, 51, ?</span>
-      </button>
-    </div>
-    <button class="shelf-btn" id="open-garden">🌳 <span id="garden-label"></span> <b id="garden-count"></b></button>
+    <button id="open-book" class="spot"></button>
+    <button id="toy" class="spot"></button>
+    <button id="brew"></button>
+  </main>
+  <main id="book" hidden></main>
+  <main id="shelf-room" hidden></main>
+
+  <!-- Mixtures: what happens inside a glass -->
+  <main id="lab-book" hidden>
+    <div class="asks"><div class="xiruca" id="xiruca-lab" data-host></div><p id="observation" class="kit-bubble" data-tail="left"></p></div>
+    <button id="glass"></button>
+    <div id="materials"></div>
+    <div class="paths"><button id="lab-back" class="round-btn">↩️</button><button id="use-mixture"></button></div>
   </main>
 
   <!-- Play -->
   <main id="play" class="play" hidden>
-    <div class="status"><div id="hearts"></div><button class="round-btn" id="music"></button></div>
-    <div class="progress" id="progress"></div>
-    <div class="question" id="question"></div>
+    <div class="status"><div id="studio" hidden></div><button id="visitor"></button><div id="hearts"></div><div class="progress" id="progress"></div><button class="round-btn" id="music"></button></div>
+
     <div class="lab">
       <p class="say kit-bubble" data-tail="bottom" id="say"></p>
       <div class="xiruca" id="xiruca" data-host></div>
       <button type="button" class="xi-loupe" id="xi-loupe" hidden aria-label="look again">🔍</button>
       <div class="cauldron" id="cauldron">
-        <svg viewBox="0 0 200 170" aria-hidden="true">
-          <defs>
-            <clipPath id="pot-clip"><path d="M30 60 q-8 70 30 92 h80 q38 -22 30 -92 z"/></clipPath>
-          </defs>
-          <path d="M45 152 l-12 16 M155 152 l12 16" stroke="#3a3a5c" stroke-width="8" stroke-linecap="round"/>
-          <path d="M30 60 q-8 70 30 92 h80 q38 -22 30 -92 z" fill="#4b4b72" stroke="#3a3a5c" stroke-width="5"/>
-          <g clip-path="url(#pot-clip)">
-            <rect id="liquid" x="0" y="0" width="200" height="170" fill="#7ef0e6"/>
-            <g id="pot-bubbles" fill="rgba(255,255,255,.7)"></g>
-          </g>
-          <rect x="22" y="50" width="156" height="16" rx="8" fill="#5e5e8c" stroke="#3a3a5c" stroke-width="5"/>
-        </svg>
+        <button id="mix" type="button"></button>
+        <button id="fan" type="button"></button>
+        <button id="pinch" type="button"></button>
+        <div class="question" id="question"></div>
+        <div class="question shelf-banner" id="shelf-banner" hidden></div>
         <div class="splash" id="splash"></div>
         <div class="overflow-foam" id="overflow-foam" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button id="shaker" type="button" hidden></button>
         <div class="cauldron-hatch" id="cauldron-hatch" hidden></div>
         <div class="smoke" id="smoke" hidden><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="cat" id="cat"><span class="cat-say" id="cat-say" hidden></span></div>
     </div>
+    <div id="stages" hidden></div>
     <div class="answers" id="answers"></div>
+    <div id="jugs" hidden>
+      <button id="less">−</button><div id="dose"></div><button id="more">+</button>
+      <button id="measure" data-color="#61caff"></button>
+    </div>
     <section id="shelf-stage" class="shelf-stage" hidden>
-      <div class="shelf-banner" id="shelf-banner"></div>
       <div class="wood-shelf" id="wood-shelf">
         <div class="loupe-readout" id="loupe-readout" hidden aria-live="polite"></div>
         <div class="shelf-slots" id="shelf-slots"></div>
@@ -118,21 +96,23 @@
         <button class="stir-btn" id="stir-btn" type="button"></button>
       </div>
     </section>
-    <button type="button" class="finale-skip" id="finale-skip" hidden aria-label="skip"></button>
+    <button type="button" class="round-btn finale-skip" id="finale-skip" hidden aria-label="skip">⏭️</button>
   </main>
   <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
 
+  <main id="my-potions" hidden></main>
+  <section id="effect" hidden></section>
   <!-- New creature -->
   <div id="win" class="win" hidden>
     <div class="win-box">
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
-      <div class="creature" id="creature"></div>
-      <p class="creature-name" id="creature-name"></p>
+      <div class="prize"><span class="creature" id="creature"></span><p><small id="new-friend"></small><b id="creature-name"></b></p></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" style="background:var(--orange)">🎚️</button>
-        <button class="big-btn" id="to-garden" style="background:#3fb36b">🌳</button>
+        <button class="big-btn" id="replay">🎬</button>
+        <button class="big-btn" id="again">🔁</button>
+        <button class="big-btn" id="to-garden">🌳</button>
+        <button class="big-btn" id="other"></button>
       </div>
     </div>
   </div>
@@ -160,6 +140,16 @@
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
   <script src="potions-shelf.js"></script>
+  <script src="brew.js"></script>
+  <script src="cast.js"></script>
+  <script src="scenery.js"></script>
+  <script src="stage.js"></script>
+  <script src="plays.js"></script>
+  <script src="recipes.js"></script>
+  <script src="glass.js"></script>
+  <script src="orders.js"></script>
+  <script src="home.js"></script>
+  <script src="inventions.js"></script>
   <script src="potions.js"></script>
 </body>
 </html>

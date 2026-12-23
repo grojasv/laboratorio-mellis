@@ -531,6 +531,74 @@ const potionsCtx = vm.createContext({ window: {} });
 vm.runInContext(readFileSync(join(root, 'games/potions/potions-shelf.js'), 'utf8'), potionsCtx, { filename: 'games/potions/potions-shelf.js' });
 const PS = potionsCtx.window.POTIONS_SHELF;
 
+test('potions: every ingredient has just one measure, real slips, a complete recipe and a new first step on retry', () => {
+  const box = vm.createContext({ window: { Mellis: { shuffle } } });
+  for (const f of ['recipes','brew','cast','scenery','orders']) vm.runInContext(readFileSync(join(root, 'games/potions/' + f + '.js'), 'utf8'), box);
+  const { pool, deal, options, materials, mixtures, suggest } = box.window.PotionRecipes;
+  const { orders } = box.window.PotionOrders;
+  assert.equal(new Set(orders.map(o => o.trick)).size, 16);
+  for (const o of orders) assert.ok(LANGS.every(l => str(o.line[l])));
+  for (const mix of mixtures) assert.ok(LANGS.every(l => (mix.seen || mix.name) && [mix.seen, mix.name, mix.apart].every(t => !t || str(t[l]))), mix.id);
+  // the level of the big button: a new girl, one who played before the shop was there, a level to improve, too many misses, the next one
+  assert.deepEqual([{}, { veteran: true }, { last: 6, stars: { 6: 2 } }, { last: 1, stars: { 1: 3 }, weak: ['5:a', '5:b', '5:c'] }, { last: 1, stars: { 1: 3, 2: 3 } }].map(suggest), [1, 3, 6, 5, 4]);
+  const tools = { iron: 'magnet', sand: 'filter', rocks: 'sieve', salt: 'sun', sugar: 'sun' };
+  const solves = (q, n) => {
+    const [a, op, b, , c] = q.parts.map(v => v === '?' ? n : v);
+    switch (q.kind) {
+      case 'sum': case 'missing': return (op === '+' ? a + b : a - b) === c;
+      case 'trio': return a + b + c === n && (a + c) % 10 === 0;
+      case 'double': return a * 2 === n;
+      case 'half': return n * 2 === a;
+      case 'quarter': return n * 4 === a;
+      case 'hop': return q.parts.every((v, i) => (v === '?' ? n : v) === a + i * q.step);
+      case 'litres': case 'scale': return n === parseInt(a, 10);
+      case 'topUp': return n + parseInt(a, 10) === parseInt(op, 10);
+      case 'sun': case 'separate': return n === tools[q.id];
+      case 'dissolve': return n === 'salt' || n === 'sugar';
+      case 'float': return n === 'oil';
+      case 'sink': return n === 'sand' || n === 'rocks';
+      default: assert.fail(q.kind);
+    }
+  };
+  for (const level of [1,2,3,4,5,6,9,10,11,12]) {
+    const all = level === 12 ? [] : pool(level);
+    if (level === 9) assert.equal(Math.max(...all.map(q => q.answer)), 999);
+    assert.equal(new Set(all.map(q => q.key)).size, all.length);
+    for (const q of all) {
+      const shown = options(q);
+      assert.equal(new Set(shown).size, 3, q.key);
+      assert.ok(shown.includes(q.answer));
+      const possible = level === 10 ? [1,2,3,4] : [q.answer, ...q.choices];
+      assert.deepEqual([...possible.filter(n => solves(q, n))], [q.answer], q.key);
+      for (const n of possible) {
+        if (level === 11) {
+          assert.ok(LANGS.every(l => str(materials[n][l]) && str(q.line[l])));
+          assert.equal(['sun','separate'].includes(q.kind), ['sun','filter','sieve','magnet'].includes(n));
+        } else {
+          assert.ok(Number.isInteger(n) && n > 0 && n <= 999);
+          if (n === q.answer || level === 10) continue;
+          assert.ok(!q.parts.includes(n), q.key);
+          const diff = Math.abs(q.answer - n);
+          const slip = [1,2,10,100].includes(diff) || (level === 5 && [q.n / 2,q.n + 2].includes(n))
+            || (level === 6 && [2,5,10].includes(n - q.answer + q.step))
+            || (q.kind === 'trio' && n === q.parts[0] + q.parts[2]);
+          assert.ok(slip, q.key + ' gives ' + n);
+        }
+      }
+    }
+    for (let i = 0; i < 32; i++) {
+      const deck = deal(level);
+      const again = deal(level, deck.map(q => q.key), deck[0].key);
+      assert.notEqual(again[0].key, deck[0].key);
+      for (const d of [deck, again]) {
+        assert.equal(new Set(d.map(q => q.key)).size, 6);
+        for (const q of d) assert.ok(solves(q, q.answer));
+      }
+    }
+  }
+});
+
+
 test('potions: number words (0..120) in CA (Mallorca normative), ES and EN are complete and well-spelled', () => {
   assert.equal(PS.numberWords(0, 'ca'), 'zero');
   assert.equal(PS.numberWords(17, 'ca'), 'desset');
@@ -572,7 +640,8 @@ test('potions: number words (0..120) in CA (Mallorca normative), ES and EN are c
 test('potions level 7 (El prestatge): 1,500 rounds — no duplicates, never pre-sorted, both directions, expressions, words & near-100 finale', () => {
   const dirsSeen = new Set(), kindsSeen = new Set(), trapsSeen = new Set();
   for (let r = 0; r < 1500; r++) {
-    const round = PS.makeOrderRound();
+    const round = PS.makeOrderRound(r % 2 ? ['7:words:desc'] : []);
+    if (r % 2) assert.equal(round[3].dir, 'desc');
     assert.equal(round.length, PS.SHELF_ROUND, 'round length');
     assert.equal(round[0].dir, 'asc', 'first shelf starts smallest-to-largest');
     assert.ok(round.some((s) => s.dir === 'desc'), 'every round practises largest-to-smallest too');
@@ -613,7 +682,8 @@ test('potions level 7 (El prestatge): 1,500 rounds — no duplicates, never pre-
 test('potions level 8 (La sèrie trencada): 1,500 rounds — unique answer verified, all steps 2/3/4/5/10, forwards & backwards, crossing 100', () => {
   const stepsSeen = new Set(), dirsSeen = new Set();
   for (let r = 0; r < 1500; r++) {
-    const round = PS.makeSeriesRound();
+    const round = PS.makeSeriesRound(r % 2 ? ['8:4:-1'] : []);
+    if (r % 2) assert.ok(round[3].step === 4 && round[3].dir === -1);
     assert.equal(round.length, PS.SHELF_ROUND, 'round length');
     assert.ok(round.some((s) => s.dir === 1) && round.some((s) => s.dir === -1), 'every round has forwards & backwards');
 

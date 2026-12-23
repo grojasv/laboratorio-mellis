@@ -28,7 +28,7 @@ const shot = async (name) => { await page.addStyleTag({ content: '.topbar { padd
 await page.goto(`${server.url}?season=none`); await page.waitForTimeout(1500);
 await page.evaluate(() => { const g = document.getElementById('greeting'); g.textContent = "Hi! We're the Mellis. What shall we play today?"; g.classList.add('tapped'); });
 await shot('1-hub');
-await page.goto(`${server.url}games/potions/index.html?season=none`); await page.waitForTimeout(800);
+await page.goto(`${server.url}games/potions/index.html?season=none&book`); await page.waitForTimeout(800);
 await page.locator('.level[data-level="1"]').click(); await page.waitForTimeout(1500);
 await shot('2-potions');
 await page.goto(`${server.url}games/clock/index.html?season=none`); await page.waitForTimeout(800);

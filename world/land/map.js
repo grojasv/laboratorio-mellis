@@ -203,9 +203,10 @@
     async function enter(t) { hush(); setOff(t); if (await flyTo(...doorOf(t), 750, t.region)) island.enter(t.corner); }
 
     // ---------- The finger ----------
+    // how long a tap lasted is told by the finger itself (e.timeStamp): on a busy phone its events come late, and together
     const fingers = new Map(); let down = null, touched = 0, pinch = null, moved = false, lastTap = null;
     const spotAt = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    stage.addEventListener('pointerdown', (e) => { if (!awake || !paint) return; try { stage.setPointerCapture(e.pointerId); } catch (x) { /* a finger already up */ } const [x, y] = spotAt(e); fingers.set(e.pointerId, [x, y]); touched = clock(); vx = vz = 0; if (fingers.size === 1) { down = { x, y, t: clock() }; moved = false; } else { moved = true; pinch = null; stop(); } if (M.audio) M.audio(); });
+    stage.addEventListener('pointerdown', (e) => { if (!awake || !paint) return; try { stage.setPointerCapture(e.pointerId); } catch (x) { /* a finger already up */ } const [x, y] = spotAt(e); fingers.set(e.pointerId, [x, y]); touched = clock(); vx = vz = 0; if (fingers.size === 1) { down = { x, y, t: e.timeStamp }; moved = false; } else { moved = true; pinch = null; stop(); } if (M.audio) M.audio(); });
     stage.addEventListener('pointermove', (e) => {
       const f = fingers.get(e.pointerId); if (!f || !awake || !paint) return; const [x0, y0] = f, [x, y] = spotAt(e); touched = clock(); dirty = true;
       if (fingers.size === 1) {
@@ -217,7 +218,7 @@
       if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinch) zoomAt(mx, my, pinch.d / d, pinch.mx, pinch.my); pinch = { d, mx, my }; }
     });
     function zoomAt(mx, my, k, ox = mx, oy = my) { const a = paint.toLand(ox, oy); v = Math.max(NEAR, Math.min(whole, v * k)); look(); const b = paint.toLand(mx, my); if (a && b) { const cap = v * 0.2; tx += Math.max(-cap, Math.min(cap, a.x - b.x)); tz += Math.max(-cap, Math.min(cap, a.z - b.z)); } keep(); look(); touched = clock(); dirty = true; }
-    const lift = (e) => { if (!fingers.delete(e.pointerId) || !awake || !paint) return; pinch = null; if (e.type === 'pointerup' && !moved && down && clock() - down.t < 700) tap(...spotAt(e)); if (fingers.size) { moved = true; vx = vz = 0; } else if (clock() - touched > 90 || calm()) vx = vz = 0; };
+    const lift = (e) => { if (!fingers.delete(e.pointerId) || !awake || !paint) return; pinch = null; if (e.type === 'pointerup' && !moved && down && e.timeStamp - down.t < 700) tap(...spotAt(e)); if (fingers.size) { moved = true; vx = vz = 0; } else if (clock() - touched > 90 || calm()) vx = vz = 0; };
     stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
     stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!awake || !paint) return; stop(); zoomAt(...spotAt(e), Math.exp(e.deltaY * 0.0016)); }, { passive: false });
     window.addEventListener('keydown', (e) => { if (!awake || !paint || e.altKey || e.ctrlKey || e.metaKey || !(document.activeElement === document.body || root.contains(document.activeElement))) return; const s = v * 0.18, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (k) { e.preventDefault(); flyTo(tx + k[0], tz + k[1], v, 260); } if (e.key === '+') flyTo(tx, tz, Math.max(NEAR, v * 0.7), 300); if (e.key === '-') flyTo(tx, tz, Math.min(whole, v * 1.4), 300); });

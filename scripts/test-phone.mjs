@@ -196,12 +196,14 @@ for (const phone of PHONES) {
     }
     // a round of potions by tap: the right bottle
     await page.goto(`${URL_}games/potions/index.html`);
+    await page.locator('#open-book').tap();
     await page.locator('.level[data-level="1"]').tap();
     await page.locator('#answers .bottle').first().waitFor();
     const q = await page.locator('#question').innerText();
     const [left] = q.replace(/−/g, '-').split('=');
     const answer = String(Function(`return (${left.replace(/[^\d+\- ]/g, '')})`)());
     await page.locator('#answers .bottle', { hasText: new RegExp(`^\\s*${answer}\\s*$`) }).first().tap();
+    await page.locator('#mix').tap();
     await page.waitForFunction((q) => document.getElementById('question').innerText !== q, q, { timeout: 5000 });
     // a memory board by tap: a card turns over
     await page.goto(`${URL_}games/memory/index.html`);
@@ -261,7 +263,7 @@ for (const phone of PHONES) {
   test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
-    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['.level']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
+    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
       if (path) await page.goto(URL_ + path); else await hub(page);
       await page.locator(sels[0]).first().waitFor();
       await fits(page, [...TOP, ...sels], `sideways: ${path || 'hub'}`);

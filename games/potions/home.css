@@ -1,0 +1,150 @@
+/* Xiruca's shop. One grid for both ways of holding the phone: the wall (window, customer, shelf), the counter (book, glassware) and
+   the big button. The places are drawn things with a little wooden sign, never pills. */
+.hut .levels { height:auto; }
+.hut .title { color:#d6fff4; }
+.shop, #book, #shelf-room { height:var(--bench-height); max-width:640px; margin:0 auto; position:relative; }
+.shop { display:grid; padding:0 max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); gap:6px 12px;
+  grid-template:"window rack" minmax(0,25fr) "guest guest" minmax(0,41fr) "book bench" minmax(0,21fr) "brew brew" auto / 1fr 1fr; }
+.shop[hidden], #book[hidden], #shelf-room[hidden] { display:none; }
+/* the counter: from the customer's feet down to the bottom of the screen, as wide as the screen */
+.shop::before { content:''; grid-area:book-start/1/brew-end/-1; position:relative; z-index:1; margin:-4px calc((100% - 100vw) / 2) calc(-12px - env(safe-area-inset-bottom)); border-top:4px solid var(--ink);
+  background:repeating-linear-gradient(90deg,#0000 0 74px,#4a2320 74px 77px) 0 22px/auto 100% no-repeat,linear-gradient(#ffbf7e 0 14px,#d5824f 14px 19px,#93503b 19px); }
+.spot { position:relative; min-width:0; min-height:0; padding:0; background:none; display:grid; place-items:center; color:var(--on-light); }
+.spot:active { transform:scale(.96); }
+.sign { position:absolute; z-index:2; bottom:0; left:50%; translate:-50% 0; max-width:100%; padding:1px 10px 2px; white-space:nowrap; font-size:min(1rem,4.4vw); line-height:1.25; font-weight:700; color:#4b2417; border:3px solid #4a2320; border-radius:9px;
+  background:repeating-linear-gradient(2deg,#ffd595 0 7px,#f8c37c 7px 9px); box-shadow:0 3px 0 #0005; }
+/* the window onto the garden */
+#open-garden { grid-area:window; }
+.view { position:absolute; inset:2px 4% 13px; border:7px solid #a35c3d; border-radius:46% 46% 10px 10px / 34% 34% 10px 10px; outline:3px solid var(--ink); overflow:hidden; box-shadow:inset 0 0 0 3px var(--ink);
+  background:radial-gradient(circle at 78% 26%,#fff3a8 0 11%,#0000 12%),radial-gradient(ellipse at 24% 104%,#5fbd6c 0 46%,#0000 47%),radial-gradient(ellipse at 82% 108%,#86d873 0 52%,#0000 53%),linear-gradient(#8fdcff,#e9fbff 62%,#8fd97a 62%); }
+.view::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#0000 calc(50% - 3px),#a35c3d 0 calc(50% + 3px),#0000 0); }
+.view i { position:absolute; font-style:normal; font-size:min(1.9rem,8vw); line-height:1; left:calc(4% + var(--i) * 19%); bottom:calc(6% + (var(--i) * 13%) - max(0,var(--i) - 2) * 20%); animation:peekaboo 3.4s calc(var(--i) * -.7s) ease-in-out infinite; z-index:1; }
+.view .gold { filter:drop-shadow(0 0 5px #ffd23f) drop-shadow(0 0 2px #fff); }
+@keyframes peekaboo { 50% { translate:0 -9%; rotate:5deg; } }
+/* the shelf with her bottles */
+#open-shelf { grid-area:rack; grid-template-rows:1fr 1fr; align-items:end; padding:2px 0 26px; }
+.plank { display:flex; justify-content:space-evenly; align-items:end; width:100%; height:100%; min-height:0; border-bottom:8px solid #b86f45; box-shadow:0 3px 0 var(--ink); border-radius:0 0 4px 4px; }
+.kept { position:relative; display:block; height:92%; aspect-ratio:100/116; }
+.kept svg { display:block; width:100%; height:100%; }
+.kept i { position:absolute; left:50%; top:68%; width:46%; aspect-ratio:1; translate:-50% -50%; padding:4%; border-radius:50%; background:#fffbea; box-shadow:0 0 0 1.5px #4a2f57; }
+.kept.empty { opacity:.3; }
+/* the customer behind the counter, and Xiruca beside */
+.guest { grid-area:guest; display:grid; grid-template-columns:21% minmax(0,1fr) 48px; align-items:end; gap:4px; min-height:0; position:relative; }
+.shop .xiruca { width:100%; max-width:96px; translate:0 10px; }
+#order { position:relative; height:100%; min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); justify-items:center; padding:0; background:none; }
+#wish { --kit-bubble-bg:#fffaf0; --kit-bubble-ink:var(--on-light); --kit-bubble-edge:var(--ink); --kit-bubble-edge-width:3px; --kit-bubble-pad-y:5px; --kit-bubble-pad-x:12px; --kit-tail-at:50%;
+  font-size:clamp(1.02rem,4.7vw,1.4rem); font-weight:700; line-height:1.12; text-align:center; text-wrap:balance; margin-bottom:11px; }
+#caller { height:calc(100% + 12px); aspect-ratio:1; max-width:100%; animation:waiting 2.6s ease-in-out infinite; transform-origin:50% 100%; display:flex; align-items:flex-end; justify-content:center; }
+#caller .looks { display:block; width:100%; max-height:100%; }
+#caller svg { display:block; width:100%; height:auto; max-height:100%; overflow:visible; }
+@keyframes waiting { 50% { transform:scale(1.03,.97); } }
+#swap-order { align-self:center; width:46px; height:46px; color:var(--on-light); z-index:2; }
+#open-book { grid-area:book; } #toy { grid-area:bench; }
+#open-book, #toy { z-index:2; align-items:start; grid-template:minmax(0,1fr)/minmax(0,1fr); }
+#open-book > svg, #toy > svg { height:100%; width:auto; max-width:100%; translate:0 -9%; overflow:visible; filter:drop-shadow(0 5px 0 #0004); }
+#brew { grid-area:brew; z-index:2; display:grid; justify-items:center; gap:0; padding:7px 12px 8px; color:#fff; background:linear-gradient(#ff6fae,#e02a7f); border:4px solid var(--ink); border-radius:24px; box-shadow:0 6px 0 var(--ink); margin-bottom:6px; }
+#brew:active { transform:translateY(4px); box-shadow:0 2px 0 var(--ink); }
+#brew b { font-size:min(1.75rem,7.6vw); line-height:1.1; text-shadow:0 2px 0 #7c0f43; }
+#brew small { display:flex; align-items:center; gap:8px; font-size:min(1rem,4.5vw); font-weight:700; background:#fff4d8; color:var(--on-light); border-radius:99px; padding:1px 12px; }
+.tiny-stars { display:inline-flex; gap:1px; }
+.tiny-stars i { width:1.05em; height:1.05em; background:#c5b8b0; clip-path:polygon(50% 2%,63% 36%,98% 38%,70% 60%,80% 95%,50% 75%,20% 95%,30% 60%,2% 38%,37% 36%); }
+.tiny-stars .on { background:#f7a90c; }
+
+/* ---------- the recipe book: everything on one open spread ---------- */
+#book { padding:2px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+.pages { position:relative; height:100%; display:grid; gap:4px 12px; padding:8px 10px 8px; border:4px solid var(--ink); border-radius:18px; box-shadow:0 6px 0 #7f2c4b,0 8px 0 var(--ink);
+  background:linear-gradient(90deg,#0000 44%,#a8814f55 50%,#0000 56%),#fff3d6; color:var(--on-light);
+  grid-template:"a a" 3fr "b b" 2fr "c d" 2fr / 1fr 1fr; }
+.chapter { min-width:0; min-height:0; display:grid; gap:5px 12px; grid-template-columns:1fr 1fr; grid-template-rows:auto; grid-auto-rows:minmax(0,1fr); }
+.c0 { grid-area:a; } .c1 { grid-area:b; } .c2 { grid-area:c; } .c3 { grid-area:d; }
+.c2, .c3 { grid-template-columns:1fr; }
+.chapter h2 { grid-column:1/-1; justify-self:start; margin:0; padding:0 12px; font-size:min(1rem,4.4vw); line-height:1.35; border-radius:4px 12px 12px 4px; background:var(--card); color:var(--on-light); }
+#book .level { max-width:none; min-width:0; min-height:44px; padding:2px 4px; gap:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; align-items:center; justify-items:center; column-gap:4px; border:3px solid var(--ink); border-radius:13px; box-shadow:0 3px 0 var(--ink); color:var(--on-light);
+  background:color-mix(in srgb,var(--card) 26%,#fffdf6); }
+#book .level-name { grid-column:1/-1; font-size:min(1.02rem,4.35vw); line-height:1.08; text-shadow:none; text-align:center; overflow-wrap:anywhere; }
+#book .level-sub { font-size:min(.88rem,3.7vw); padding:0 4px; background:none; color:var(--on-light); white-space:nowrap; display:flex; justify-self:center; }
+#book .level-sub svg { width:1.4rem; height:1.4rem; }
+#book .tiny-stars { font-size:min(.86rem,3.5vw); }
+#book .now { outline:4px solid #ffb21c; outline-offset:-1px; }
+#close-book { position:absolute; right:-3px; top:-6px; width:46px; height:46px; }
+
+/* ---------- the shelf with every potion ---------- */
+#shelf-room { display:flex; flex-direction:column; gap:6px; padding:2px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+.tabs { display:flex; gap:6px; align-items:stretch; }
+.tabs button:not(.round-btn) { flex:1; min-width:0; min-height:46px; padding:2px 6px; border:3px solid var(--ink); border-radius:14px; background:#ffe2b0; color:var(--on-light); font-size:min(1rem,4.2vw); line-height:1.1; font-weight:700; opacity:.72; }
+#shelf-room .tabs [aria-pressed=true] { background:#ffd23f; opacity:1; box-shadow:0 3px 0 var(--ink); }
+.boards { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); }
+.boards.hers { grid-template-rows:repeat(3,minmax(0,1fr)); }
+.boards > * { position:relative; min-width:0; min-height:0; padding:6px 0 0; background:none; display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); justify-items:center; align-items:end; border-bottom:9px solid #b86f45; box-shadow:0 3px 0 var(--ink); }
+.boards .kept { height:auto; width:min(94%,14.6dvh); }
+.boards .secret svg { display:block; width:min(94%,14.6dvh); opacity:.5; }
+.boards .secret b { position:absolute; bottom:12%; opacity:.8; color:#fff; font-size:min(1.6rem,7vw); }
+.boards .face { position:absolute; right:0; bottom:-6px; width:44%; max-width:54px; }
+.boards .face svg { width:100%; display:block; filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff); }
+.boards .gilded .kept { filter:drop-shadow(0 0 3px #ffe15c) drop-shadow(0 0 9px #ffc400); }
+.boards .gilded .kept::before { content:''; position:absolute; z-index:1; left:-6px; top:-4px; width:26px; height:26px; background:#ffc31c; clip-path:polygon(50% 2%,63% 36%,98% 38%,70% 60%,80% 95%,50% 75%,20% 95%,30% 60%,2% 38%,37% 36%); filter:drop-shadow(0 1px 0 #7a4a00); }
+.boards .tag { position:absolute; bottom:-10px; max-width:98%; overflow:hidden; padding:0 5px; font-size:min(.86rem,3.6vw); font-weight:700; color:#4b2417; background:#ffe0ac; border:2px solid #4a2320; border-radius:7px; }
+.boards.hers > button { padding-bottom:6px; }
+.boards > p { grid-column:1/-1; align-self:center; border:none; box-shadow:none; margin:0; color:#fff; font-weight:700; font-size:1.2rem; text-align:center; }
+#go-invent { grid-column:1/-1; grid-row:2; border:none; box-shadow:none; }
+#go-invent svg { height:100%; width:auto; }
+.turn { display:flex; justify-content:center; gap:16px; }
+.turn button:disabled { opacity:.35; }
+
+/* ---------- the card at the end: a low one, so the last picture of the story stays in sight ---------- */
+.hut .win { background:none; padding:10px; pointer-events:none; }
+.hut .win-box { pointer-events:auto; margin:auto auto 0; padding:9px 14px 14px; border-radius:26px; width:min(460px,100%); }
+.hut .win-text { font-size:min(1.4rem,6vw); line-height:1.12; margin:0 0 2px; text-wrap:balance; color:var(--text); }
+.hut #win-stars { margin:0; font-size:1.7rem; line-height:1.2; }
+.prize { display:flex; align-items:center; justify-content:center; gap:14px; margin:2px 0 9px; text-align:left; }
+.prize p { margin:0; display:grid; line-height:1.15; }
+.prize small { font-size:.95rem; font-weight:700; color:var(--text); }
+.prize b { font-size:1.15rem; color:var(--purple-text); }
+.hut .creature { width:62px; height:62px; font-size:40px; margin:0; flex:none; border-width:3px; background:#8fe0d4; box-shadow:0 0 0 4px #ffffffb0,0 0 16px 7px #ffd23f99; }
+.hut .creature.golden { background:radial-gradient(circle,#fff6c9,#ffd23f); }
+.win-buttons { display:grid; grid-template-columns:repeat(3,54px) minmax(0,1fr); gap:8px; }
+.win .win-buttons .big-btn { width:100%; height:60px; font-size:1.6rem; border-radius:17px; }
+#replay { background:#69dbce; } #again { background:#ffb9d6; } #to-garden { background:#8fdc86; }
+.hut #other { display:flex; align-items:center; justify-content:center; gap:4px; background:linear-gradient(#ff6fae,#e02a7f); color:#fff; }
+#other .looks { width:50px; } #other svg { width:100%; display:block; } #other i { font-style:normal; }
+.encore { position:absolute; z-index:5; left:0; right:0; bottom:max(16px,env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:18px; }
+.encore .round-btn { width:62px; height:62px; font-size:1.7rem; box-shadow:0 4px 0 var(--ink); }
+
+@media (orientation:landscape) and (max-height:520px) {
+  .shop { max-width:900px; gap:4px 14px; grid-template:"window guest rack" minmax(0,1fr) "book brew bench" minmax(0,.72fr) / 23% minmax(0,1fr) 23%; }
+  .shop::before { grid-area:2/1/3/-1; }
+  .guest { grid-template-columns:13% minmax(0,1fr); }
+  #swap-order { position:absolute; right:-6px; top:0; }
+  #order { grid-template:minmax(0,1fr) / minmax(0,1.05fr) minmax(0,1fr); align-items:center; column-gap:14px; }
+  #wish { font-size:min(1.12rem,2.6vw); margin:0; }
+  #caller { height:calc(100% + 10px); align-self:end; }
+  #brew { align-self:center; }
+  #brew b { font-size:min(1.55rem,4vw); } #brew small { font-size:min(.95rem,2.6vw); }
+  .sign { font-size:min(.95rem,2.4vw); padding-inline:6px; }
+  .view i { font-size:min(1.7rem,4vw); }
+  #open-shelf { padding-bottom:22px; }
+  #book, #shelf-room { max-width:860px; }
+  .pages { grid-template:"a b c" 5fr "a b d" 8fr / 2fr 1fr 1fr; padding:7px 12px; background:#fff3d6; gap:4px 14px; }
+  .c1 { grid-template-columns:1fr; }
+  #book .level { min-height:0; }
+  #book .level-name { font-size:min(1rem,2.3vw); } #book .level-sub { font-size:min(.86rem,2vw); } #book .tiny-stars { font-size:min(.86rem,1.9vw); }
+  .chapter h2 { font-size:min(1rem,2.4vw); }
+  .boards { grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  .boards.hers { grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  .tabs button:not(.round-btn) { font-size:min(1rem,2.6vw); min-height:44px; }
+  .boards .tag { font-size:min(.86rem,2vw); }
+  #shelf-room { position:relative; } .turn { position:absolute; right:10px; bottom:10px; }
+  .hut .win { padding:8px; }
+  .hut .win-box { display:block; margin:auto 0 auto auto; width:min(300px,44vw); padding:10px 12px 14px; }
+  .hut .win-text { font-size:min(1.15rem,3vw); }
+  .win .win-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .win .win-buttons .big-btn { width:100%; height:48px; }
+  .hut #other { grid-column:1/-1; } #other .looks { width:42px; }
+  .hut .creature { width:52px; height:52px; font-size:33px; }
+  .encore { left:auto; right:max(16px,env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion:reduce) { .view i, #caller { animation:none; } }
+@media (prefers-color-scheme:dark) {
+  .view { background:radial-gradient(circle at 78% 26%,#f6efc4 0 9%,#0000 10%),radial-gradient(ellipse at 24% 104%,#2f7a4b 0 46%,#0000 47%),radial-gradient(ellipse at 82% 108%,#3f9159 0 52%,#0000 53%),linear-gradient(#1b2358,#4c4f94 62%,#2f7a4b 62%); }
+  .shop::before { background:repeating-linear-gradient(90deg,#0000 0 74px,#24120f 74px 77px) 0 22px/auto 100% no-repeat,linear-gradient(#c98a55 0 14px,#8c4f33 14px 19px,#55291f 19px); }
+}

@@ -1,5 +1,23 @@
 [
   {
+    "id": 74,
+    "version": "1.67.0",
+    "date": "2026-12-23",
+    "emoji": "🧪",
+    "type": "game",
+    "game": "potions",
+    "title": {
+      "ca": "La botiga de na Xiruca!",
+      "es": "¡La tienda de Xiruca!",
+      "en": "Xiruca's shop!"
+    },
+    "text": {
+      "ca": "Fes pocions i mira què els passa als clients!",
+      "es": "¡Haz pociones y mira qué les pasa a los clientes!",
+      "en": "Make potions and see what happens to the customers!"
+    }
+  },
+  {
     "id": 73,
     "version": "1.66.0",
     "date": "2026-12-23",

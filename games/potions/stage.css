@@ -1,0 +1,54 @@
+/* The stage where a potion does its work: a square of 100 × 100 units that always fits the phone, on a painted place that goes on
+   beyond it. --u is one unit. When the story is over the win card comes up and the stage makes room for it (--room). */
+.theatre { position:fixed; inset:0; z-index:29; overflow:hidden; background:#2b2150; --u:min(100vw / 92, 100dvh / 100); --glow:#fff6b0; }
+.theatre .cam { position:absolute; z-index:0; left:50%; top:52%; width:0; height:0; transition:top .6s, left .6s; }
+.theatre .places, .theatre .world { position:absolute; left:0; top:0; width:0; height:0; }
+.theatre .place { position:absolute; left:calc(-200 * var(--u)); top:calc(-154 * var(--u)); width:calc(400 * var(--u)); height:calc(300 * var(--u)); }
+.theatre .place svg { width:100%; height:100%; display:block; }
+.theatre .world { left:calc(-50 * var(--u)); top:calc(-54 * var(--u)); }
+.theatre .dim { position:absolute; left:-100vmax; top:-100vmax; width:200vmax; height:200vmax; background:#0b0628; opacity:0; pointer-events:none; }
+/* everybody stands on their feet at the point where translate puts them */
+.thing { position:absolute; left:0; top:0; width:20px; aspect-ratio:1; transform-origin:0 0; pointer-events:none; }
+.thing > .hop { position:absolute; left:-50%; top:-100%; width:100%; height:100%; transform-origin:50% 100%; }
+.thing.mid { transform-origin:0 -50%; }
+.thing.mid > .hop { transform-origin:50% 50%; }
+.turn, .twist, .thing .art { position:absolute; inset:0; }
+.turn, .thing.mid .twist { transform-origin:50% 50%; }
+.twist { transform-origin:50% 100%; }
+.thing svg { display:block; width:100%; height:100%; overflow:visible; }
+.worn { position:absolute; aspect-ratio:1; transform-origin:50% 100%; }
+.worn.mid { transform-origin:50% 50%; }
+.worn > .art { transform-origin:50% 50%; }
+.worn.flip svg { transform:scaleX(-1); }
+.looks .gasp, .looks .grin, .looks .peep, .cold { opacity:0; }
+.looks.is-peep .peep, .looks.is-gasp .gasp, .looks.is-grin .grin { opacity:1; }
+.twist.double > .art { left:-32%; width:92%; }
+.twist.double > .art.second { left:40%; }
+/* invisible, but for the face */
+.twist.unseen > .art > svg { visibility:hidden; }
+.twist.unseen .peep, .twist.unseen .gasp, .twist.unseen .grin { visibility:visible; }
+.glow { width:100%; height:100%; border-radius:50%; background:radial-gradient(var(--glow), transparent 68%); }
+.rays { width:100%; height:100%; border-radius:50%; background:repeating-conic-gradient(#fff3a0b0 0 11deg, #ffd53e00 11deg 24deg); -webkit-mask-image:radial-gradient(#000 12%, transparent 70%); mask-image:radial-gradient(#000 12%, transparent 70%); }
+.beam { width:100%; height:190%; margin-top:-90%; background:linear-gradient(transparent, var(--c)); clip-path:polygon(0 0, 100% 0, 54% 100%, 46% 100%); opacity:.6; }
+.lightbox { width:100%; height:320%; margin-top:-0%; border-radius:16% 16% 0 0; background:linear-gradient(90deg, #ffcf3d, #fff3b0 40%, #ffd95e 70%, #ffb92e); border:calc(.8 * var(--u)) solid #35274e; }
+.hill { width:100%; height:100%; border-radius:50% 50% 0 0; background:radial-gradient(circle at 40% 0, #a8e36f, #55b878 60%); border:calc(.8 * var(--u)) solid #35274e; }
+.streak { width:100%; height:calc(1.4 * var(--u)); margin-top:50%; border-radius:9px; background:#fff; }
+.shadow { width:100%; height:26%; margin-top:74%; border-radius:50%; background:#0c2b4bb0; }
+.letter { position:absolute; inset:0; display:grid; place-items:center; }
+.letter svg { position:absolute; inset:0; }
+.letter b { position:relative; color:#1f3f8f; font-size:calc(11 * var(--u)); line-height:1; }
+.touch { position:absolute; inset:0; width:100%; height:100%; background:none; z-index:3; }
+.touch i { position:absolute; left:calc(50% + (var(--x) - 50) * var(--u)); top:calc(52% + (var(--y) - 54) * var(--u)); font-style:normal; font-size:calc(15 * var(--u)); line-height:1; translate:-40% 0; animation:press .7s ease-in-out infinite alternate; filter:drop-shadow(0 2px 3px #0009); }
+.touch i::before { content:''; position:absolute; left:40%; top:4%; width:calc(17 * var(--u)); aspect-ratio:1; translate:-50% -50%; border-radius:50%; border:calc(1.6 * var(--u)) solid #fff; box-shadow:0 0 0 calc(.7 * var(--u)) #35274e88; animation:ringing 1.1s ease-out infinite; }
+@keyframes press { from { translate:-40% 26%; } }
+@keyframes ringing { from { scale:.3; opacity:1; } to { scale:1.5; opacity:0; } }
+.theatre .skip { position:absolute; z-index:4; right:max(12px, env(safe-area-inset-right)); top:max(12px, env(safe-area-inset-top)); }
+.tapped { position:absolute; z-index:5; width:44px; height:44px; translate:-50% -50%; pointer-events:none; animation:tapped .5s ease-out forwards; }
+.tapped svg { width:100%; height:100%; }
+@keyframes tapped { from { scale:.3; } to { scale:1.5; rotate:70deg; opacity:0; } }
+/* the win card is below (upright) or beside it (sideways): the square moves into what is left */
+.theatre.over .cam { top:calc((100dvh - var(--room, 0px)) * .52); }
+@media (orientation:landscape) and (max-height:520px) {
+  .theatre.over .cam { top:52%; left:calc((100vw - var(--room, 0px)) / 2); }
+}
+@media (prefers-reduced-motion:reduce) { .touch i, .touch i::before { animation:none; } .theatre .cam { transition:none; } }
