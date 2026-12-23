@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.57.0] — 2026-12-23
+### Added
+- **Taller Mellis**: three crafts for the holidays, a New Year fortune teller (with ideas for its wishes), a Three Kings lantern with the phone as its flame (💡, never a candle) and a rocking camel. What suits the time of year comes first and the others wait in a drawer (`?today=YYYY-MM-DD` shows another day).
+- Taller Mellis: a full cork board never takes a photo off by itself. She chooses: take an old one off, or pin a drawing.
+- Fixed: in Chrome many step drawings stood still for their first turn, also in the older crafts. Each one now moves from the first second and ends showing the paper as it should be in her hands. Bigger instructions, and Fet! always in the same place.
+- Service worker cache `laboratorio-mellis-1.57.0`.
+
 ## [1.56.1] — 2026-12-23
 ### Fixed
 - **The four Aprenem lessons**: with the win screen up, a change of language (or a late 🔊) asked for a question past the last one and gave a script error. The count now stays on the last question.

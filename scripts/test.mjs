@@ -5,6 +5,7 @@
 //   times with every puppet colour, has a question, an answer among 2–4 different options, a label or picture for each
 //   option, a stage, and (for "teach the puppet") a wrong claim only where there are 3+ options, as units.js says.
 // - La baralla de la Pica: the Wonder Cards, the dealing and the booster packs.
+// - Taller Mellis: the crafts of the season, the cork board's storage, and the geometry of the folded paper.
 // - El conte desendreçat (Contes en veu alta): both sheets of every branch of every story, their accepted orders, their
 //   linking words in the three languages, and three questions per story.
 // The units use Mellis.shuffle / Mellis.pick from shared/app.js, which needs a page; plain versions stand in for them.
@@ -404,6 +405,54 @@ test('press: twelve new books first, never the same page twice running, then a g
   for (const b of PRESS.filter((x) => x.level === 1)) assert.ok(saved[b.id].v === PC.VISITS && saved[b.id].g === 1, `${b.id} is full and golden`);
   assert.equal(PC.reward(saved, 'dog', 'ca', 1, false).next.dog.g, 1, 'gold is never lost');
   for (const id of PA.ids) assert.equal(new Set(PA.guestsOf(id)).size, 3, `${id}: three different gatecrashers`);
+});
+
+// ---------- Taller Mellis: the crafts of these days, the cork board that never drops a photo, paper that does not stretch ----------
+const craftsCtx = vm.createContext({ window: {} });
+for (const f of ['core', 'art', 'winter']) vm.runInContext(readFileSync(join(root, `games/crafts/crafts-${f}.js`), 'utf8'), craftsCtx, { filename: `crafts-${f}.js` });
+const { CRAFT_CORE: CC, CRAFT_ART: CA, CRAFT_DRAW: CD, CRAFT_GEO: CG } = craftsCtx.window;
+
+test('crafts: the season comes first (New Year, then the Kings), nothing of Halloween in December, always something on top', () => {
+  const src = readFileSync(join(root, 'games/crafts/crafts.js'), 'utf8');
+  const crafts = [...src.matchAll(/id: '(\w+)',(.*)/g)].map(([, id, rest]) => ({
+    id, any: /any: true/.test(rest), day: (/day: '([\d-]+)'/.exec(rest) || [])[1], when: ((/when: \['([\d-]+)', '([\d-]+)'\]/.exec(rest) || []).slice(1)),
+  }));
+  assert.deepEqual(crafts.map((c) => c.id).sort(), Object.keys(CA).sort(), 'every craft has its drawings');
+  const on = (d) => CC.season(crafts, new Date(`${d}T12:00`)), ids = (d) => plain(on(d).now.map((c) => c.id));
+  assert.deepEqual(ids('2026-12-23'), ['fortune', 'lantern', 'camel', 'snow', 'star']);
+  assert.deepEqual(ids('2027-01-01').slice(0, 2), ['lantern', 'camel'], 'New Year gone by, the Kings come first');
+  assert.equal(ids('2027-01-06')[0], 'camel');
+  assert.deepEqual(ids('2026-10-20'), ['ghosts', 'mummy']);
+  for (let d = new Date('2026-01-01T12:00'); d.getFullYear() < 2028; d.setDate(d.getDate() + 1)) {
+    const { now, rest } = CC.season(crafts, d);
+    assert.ok(now.length > 0 && now.length + rest.length === crafts.length, `${d.toDateString()}: every craft is somewhere`);
+  }
+});
+test('crafts: 60 photos and more stay; a full phone refuses the new one, keeps the old ones and leaves room for the other games', () => {
+  const phone = (max) => { const m = new Map(), size = (k, v) => [...m].reduce((n, [a, b]) => n + (a === k ? 0 : a.length + b.length), k.length + v.length); return { m, getItem: (k) => m.get(k) ?? null, removeItem: (k) => m.delete(k), setItem(k, v) { if (size(k, String(v)) > max) throw new Error('QuotaExceededError'); m.set(k, String(v)); } }; };
+  const s = phone(2e6), b = CC.board(s), photo = 'x'.repeat(25000);
+  let n = 0;
+  while (b.add({ id: `p${n}`, craft: 'camel', photo }) === 'ok') n++;
+  assert.ok(n > 60, `${n} photos fit`);
+  assert.equal(b.load().length, n); assert.equal(b.load()[n - 1].id, 'p0', 'the first photo is still there');
+  s.setItem('mellis.other', 'y'.repeat(50000));
+  assert.deepEqual([...s.m.keys()].sort(), [CC.KEY, 'mellis.other'].sort(), 'nothing left behind');
+  assert.equal(b.add({ id: 'drawing', craft: 'camel', photo: null }), 'ok', 'a drawing still fits');
+  s.removeItem('mellis.other');
+  b.remove('p0'); b.remove('p1');
+  assert.equal(b.add({ id: 'new', craft: 'camel', photo }), 'ok', 'room made by her');
+  const none = CC.board({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } });
+  assert.equal(none.add({ id: 'a', photo }), 'ok'); assert.equal(none.load().length, 1, 'a phone that saves nothing keeps it while the page is open');
+});
+test('crafts: the snowflake opens from the cuts drawn (each snip starts and ends on a fold), and folded paper never stretches', () => {
+  const w = CD.slice(100), angle = ([x, y]) => Math.atan2(y, x) * 180 / Math.PI, near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, `${m}: ${a}, not ${b}`);
+  assert.equal((CA.snow.preview().match(/<g transform="rotate/g) || []).length, 8, 'three folds, eight slices');
+  for (const [a, tip, b] of w.snips) { near(angle(a), angle(b), 'both ends on the same fold'); assert.ok([90, 135].some((d) => Math.abs(angle(a) - d) < 1e-6)); assert.ok(angle(tip) > 90 && angle(tip) < 135, 'the tip inside the slice'); }
+  near(angle(w.rim[0]), 90, 'the end cut starts on one fold'); near(angle(w.rim.at(-1)), 135, 'and ends on the other');
+  const d = (p, q) => Math.hypot(...p.map((v, i) => v - q[i])), O = [0, 0, 0];
+  const poses = [...Array(11)].map((_, i) => ({ up: i / 10 })).concat([0, 1].flatMap((way) => [0.1, 0.3, 0.6].map((wide) => ({ wide, way }))));
+  for (const pose of poses) { const { T, P } = CG.teller(pose); T.forEach((t, i) => { near(d(t, O), Math.SQRT2, 'middle to tip'); for (const p of [P[i], P[(i + 1) % 4]]) { near(d(p, O), 1, 'middle to side'); near(d(p, t), 1, 'side to tip'); } }); }
+  assert.ok(CG.ROUND / Math.PI > 8.4, 'a phone with its case (8.3 cm) stands inside the lantern'); assert.ok(CG.REST > 17, 'and does not stick out');
 });
 
 // ---------- Laboratori de pocions: Levels 7 (order) & 8 (broken series) ----------

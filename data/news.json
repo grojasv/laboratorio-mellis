@@ -1,5 +1,21 @@
 [
   {
+    "id": 61,
+    "version": "1.57.0",
+    "date": "2026-12-23",
+    "emoji": "🐪",
+    "title": {
+      "ca": "Manualitats per a Reis!",
+      "es": "¡Manualidades para Reyes!",
+      "en": "Crafts for the Three Kings!"
+    },
+    "text": {
+      "ca": "Fes un endevinador, un fanalet i un camell que es gronxa!",
+      "es": "¡Haz un comecocos, un farolillo y un camello que se balancea!",
+      "en": "Make a fortune teller, a lantern and a rocking camel!"
+    }
+  },
+  {
     "id": 60,
     "version": "1.56.0",
     "date": "2026-12-23",

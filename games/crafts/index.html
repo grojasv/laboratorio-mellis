@@ -26,7 +26,7 @@
     <div id="controls"></div>
   </header>
 
-  <!-- Home: Tisoreta + the four crafts -->
+  <!-- Home: Tisoreta, the crafts of these days and a drawer with the others -->
   <main id="home" class="screen" hidden>
     <div class="host-row">
       <div class="tiso-host big" data-host></div>
@@ -44,6 +44,7 @@
     <div class="bar-row">
       <button class="sq-btn" id="intro-back" aria-label="back">⬅️</button>
       <h2 class="intro-title" id="intro-title"></h2>
+      <button class="round-btn" id="intro-light" hidden>💡</button>
     </div>
     <div class="model" id="intro-model"></div>
     <div class="need-box">
@@ -66,7 +67,10 @@
       <button class="sq-btn" id="step-say" aria-label="listen">🔊</button>
     </div>
     <div class="art" id="art"></div>
-    <p class="caption" id="caption"></p>
+    <div class="say-box">
+      <p class="caption" id="caption"></p>
+      <button class="idea" id="idea" hidden></button>
+    </div>
     <div class="fet-row">
       <div class="tiso-host mini" data-host></div>
       <p class="tiso-say"></p>
@@ -83,6 +87,7 @@
       <p class="tiso-say"></p>
     </div>
     <div class="done-btns">
+      <button class="go-btn light-btn" id="light-btn" hidden></button>
       <button class="go-btn" id="photo-btn"></button>
       <button class="go-btn back" id="nophoto-btn"></button>
     </div>
@@ -94,7 +99,7 @@
     <div class="win-box cork">
       <p class="board-title" id="board-title"></p>
       <div class="pins" id="pins"></div>
-      <button class="big-btn board-ok" id="board-close" style="background:var(--yellow)">👍</button>
+      <div class="board-foot"><button class="big-btn" id="board-close" style="background:var(--yellow)">👍</button></div>
     </div>
   </div>
   <div id="zoom" class="win" hidden>
@@ -106,6 +111,25 @@
         <button class="big-btn" id="zoom-close" style="background:var(--yellow)">👍</button>
       </div>
     </div>
+  </div>
+
+  <!-- The board is full: the new photo waits while she chooses -->
+  <div id="full" class="win" hidden>
+    <div class="win-box full-box">
+      <img id="full-pic" alt="">
+      <p class="full-title" id="full-title"></p>
+      <p class="full-why" id="full-why"></p>
+      <button class="go-btn" id="full-room"></button>
+      <button class="go-btn back" id="full-draw"></button>
+    </div>
+  </div>
+
+  <!-- The lantern's flame -->
+  <div id="light" class="light" hidden>
+    <p class="light-hint" id="light-hint"></p>
+    <svg class="flame" viewBox="-50 -90 100 130" aria-hidden="true"><g class="fl"><path d="M0 -84 C40 -36 44 -4 26 18 A33 33 0 0 1 -26 18 C-44 -4 -28 -26 0 -84 Z" fill="#ff9f1c"/><path d="M0 -40 C20 -12 20 4 11 16 A15 15 0 0 1 -11 16 C-20 4 -16 -10 0 -40 Z" fill="#fff7cf"/></g>
+      <path class="smoke" d="M0 10 q-12 -14 0 -28 t0 -28 t0 -28" fill="none" stroke="#8a6a4a" stroke-width="5" stroke-linecap="round"/></svg>
+    <button class="light-off" id="light-off"></button>
   </div>
 
   <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
@@ -120,7 +144,9 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="crafts-core.js"></script>
   <script src="crafts-art.js"></script>
+  <script src="crafts-winter.js"></script>
   <script src="crafts.js"></script>
 </body>
 </html>

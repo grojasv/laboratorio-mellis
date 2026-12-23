@@ -2077,6 +2077,83 @@ test('potions level 8 (La sèrie trencada): stir waits for 2 gaps, Mellis rule (
   assert.equal(gold.length, 1, 'golden creature saved to mellis.potions.gold');
 });
 
+// ---------- Taller Mellis ----------
+const CRAFTS = `${URL_}games/crafts/index.html?today=2026-12-23`;
+test('crafts: the lantern from the first step to the light and the board; a full board never loses a photo, the new one waits for her', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(CRAFTS);
+  assert.equal(await page.locator('.craft:visible').first().getAttribute('data-id'), 'fortune', "New Year's craft first");
+  assert.equal(await page.locator('.craft[data-id="ghosts"]:visible').count(), 0, 'Halloween stays in the drawer');
+  await page.locator('#drawer-btn').click();
+  await page.locator('.craft[data-id="ghosts"]:visible').waitFor();
+  await page.locator('.craft[data-id="lantern"]').click();
+  assert.match(await page.locator('#need').innerText(), /Mai una espelma/, 'never a candle');
+  await page.locator('#go').click();
+  for (let i = 1; i <= 8; i++) {
+    await page.waitForFunction((n) => document.getElementById('step-num').textContent === String(n) && !document.getElementById('fet').disabled, i);
+    await page.locator('#fet').click();
+  }
+  await page.locator('#light-btn').click();
+  await page.locator('#light:not([hidden])').waitFor();
+  await page.locator('#light-off').click();
+  await page.locator('#light').waitFor({ state: 'hidden' });
+  // the phone fills up: 45 photos on the board (more than the old limit) and other games' things
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.evaluate(() => {
+    localStorage.setItem('mellis.crafts.board', JSON.stringify(Array.from({ length: 45 }, (_, i) => ({ id: `old${i}`, craft: 'snow', date: '2026-12-01', photo: `data:image/gif;pad=${'A'.repeat(i === 44 ? 70000 : 400)};base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7` }))));
+    for (const n of [100000, 1000]) try { for (let i = 0; ; i++) localStorage.setItem(`mellis.fill.${n}.${i}`, 'x'.repeat(n)); } catch (e) { /* full */ }
+  });
+  await page.locator('#photo-in').setInputFiles({ name: 'craft.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('#full:not([hidden])').waitFor();
+  assert.equal(await page.evaluate(() => window.__crafts().board.length), 45, 'no photo was dropped');
+  await page.locator('#full-room').click();
+  page.once('dialog', (d) => d.accept());
+  await page.locator('.polaroid[data-id="old44"]').click();
+  await page.locator('#zoom-del').click();
+  await page.waitForFunction(() => window.__crafts().board.length === 45 && window.__crafts().board[0].craft === 'lantern' && window.__crafts().board[0].photo);
+  assert.ok(await page.locator('#full').isHidden(), 'the waiting photo went up by itself');
+});
+test('crafts: a drawing moves as soon as its step opens (these two stood still for their whole first loop)', { width: 360, height: 640 }, async (page) => {
+  await page.goto(CRAFTS);
+  for (const [id, step] of [['camel', 7], ['snow', 1]]) {
+    // real time, on purpose: setting the clock by hand hides it
+    const seen = await page.evaluate(async ([craft, k]) => {
+      window.__crafts().openIntro(craft); window.__crafts().openStep(k);
+      const places = new Set(), end = performance.now() + 3000;
+      while (places.size < 4 && performance.now() < end) {
+        places.add([...document.querySelectorAll('#art svg *')].map((e) => { const m = e.getCTM && e.getCTM(); return m ? `${m.d.toFixed(1)} ${m.f.toFixed(1)}` : ''; }).join());
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      return places.size;
+    }, [id, step]);
+    assert.ok(seen >= 4, `crafts: ${id}, step ${step + 1}: ${seen} different pictures in 3 seconds`);
+  }
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('crafts: the season, a craft, its longest step, the end and the light fit, the button in sight', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await page.goto(CRAFTS);
+    await fits(page, [...TOP, '.craft', '#drawer-btn', '.tiso-say'], 'crafts: home');
+    await page.locator('.craft[data-id="lantern"]').click();
+    await fits(page, [...TOP, '#intro-title', '.need li', '#intro-light', '#go'], 'crafts: what you need');
+    await onScreen(page, '#go', 'crafts: what you need');
+    await page.evaluate(() => window.__crafts().openIntro('camel'));     // the longest list: the last one is not behind the button
+    await onScreen(page, '#go, .need li', 'crafts: the longest list');
+    assert.ok(await page.evaluate(() => { const go = document.getElementById('go').getBoundingClientRect(), box = document.querySelector('.need').getBoundingClientRect(); return go.top >= box.bottom || go.bottom <= box.top; }), 'crafts: the button covers no material');
+    await page.evaluate(() => { window.__crafts().openIntro('fortune'); window.__crafts().openStep(7); });
+    await page.locator('#idea').click();
+    await fits(page, [...TOP, '#art', '#caption', '#idea', '#fet'], 'crafts: a step');
+    await onScreen(page, '#fet, #idea', 'crafts: a step');
+    await page.evaluate(() => { for (let i = 0; i < 6; i++) window.__crafts().pinAndShow([]); });
+    await onScreen(page, '#board-close', 'crafts: the board');
+    await page.locator('#board-close').click();
+    await page.evaluate(() => { window.__crafts().openIntro('lantern'); window.__crafts().finish(); });
+    await fits(page, ['.done-btns button', '#done-text'], 'crafts: the end');
+    await onScreen(page, '.done-btns button', 'crafts: the end');
+    await page.locator('#light-btn').click();
+    await fits(page, ['#light-hint', '#light-off'], 'crafts: the light');
+    await onScreen(page, '#light-off', 'crafts: the light');
+  });
+}
+
 await run();
 await browser.close();
 await server.close();

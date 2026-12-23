@@ -9,16 +9,16 @@
 
   // ---------- building blocks ----------
   let uid = 0;                                       // each drawing gets its own ids (several share a page)
-  const svg = (body, vb = '0 0 200 200') => { const id = `c${++uid}`; return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+  const svg = (body, vb = '0 0 200 200', secs = D) => { const id = `c${++uid}`; return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" data-secs="${secs}">
     <defs><marker id="__ID__ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-    <path d="M0 0 L10 5 L0 10 Z" fill="${INK}"/></marker></defs>${body}</svg>`.replace(/__ID__/g, id); };
+    <path d="M0 0 L10 5 L0 10 Z" fill="${INK}"/></marker></defs>${body}</svg>`.replace(/__ID__/g, id).replaceAll(`dur="${D}s"`, `dur="${secs}s"`); };   // secs: a longer loop for a step with more to do
   const rect = (x, y, w, h, fill = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" ${ST}/>`;
   const poly = (pts, fill = '#fff') => `<polygon points="${pts.map((p) => p.map(f).join(',')).join(' ')}" fill="${fill}" ${ST}/>`;
   const dash = (d, color = INK) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>`;
   const arrow = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" marker-end="url(#__ID__ah)"/>`;
   // shown only between two moments of the loop (fractions 0–1)
-  const during = (body, a, b = 1) => `<g opacity="0">${body}<animate attributeName="opacity" ${LOOP}
-    values="0;0;1;1${b < 1 ? ';0;0' : ''}" keyTimes="0;${a};${Math.min(a + 0.05, b)};${b < 1 ? `${b};${Math.min(b + 0.02, 1)};1` : '1'}"/></g>`;
+  const during = (body, a, b = 1) => `<g opacity="${a ? 0 : 1}">${body}<animate attributeName="opacity" ${LOOP}
+    values="${a ? '0;0;1;1' : '1;1'}${b < 1 ? ';0;0' : ''}" keyTimes="0;${a ? `${a};${Math.min(a + 0.05, b)};` : ''}${b < 1 ? `${b};${Math.min(b + 0.02, 1)};1` : '1'}"/></g>`;
   // draws a line little by little
   const draw = (d, a = 0.05, b = 0.6, color = INK, w = 2.5) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"
     stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
@@ -31,9 +31,23 @@
   const fold = (body, ox, oy, deg, a = 0.15, b = 0.6) => `<g transform="translate(${ox} ${oy}) rotate(${deg})"><g>
     <animateTransform attributeName="transform" type="scale" ${LOOP} values="1 1;1 1;1 -1;1 -1" keyTimes="0;${a};${b};1"/>
     <g transform="rotate(${-deg}) translate(${-ox} ${-oy})">${body}</g></g></g>`;
+  // Paper that turns about the line from p to q and shows its other side: `before` narrows to nothing and `after` (drawn where it
+  // ends up) opens on the other side. keys: [moment, 1 = as before … -1 = turned over], so it can also fold and open again.
+  function turn(before, after, p, q, keys) {
+    const k = [];
+    keys.forEach(([t, s], i) => { const [t0, s0] = keys[i - 1] || [0, s]; if (s0 * s < 0) k.push([t0 + (t - t0) * s0 / (s0 - s), 0]); k.push([t, s]); });
+    const deg = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+    const side = (body, sign) => `<g transform="translate(${p.map(f).join(' ')}) rotate(${f(deg)})"><g>
+      <animateTransform attributeName="transform" type="scale" ${LOOP} values="${k.map(([, s]) => `1 ${f(Math.max(0, s * sign))}`).join(';')}" keyTimes="${k.map(([t]) => Math.round(t * 1000) / 1000).join(';')}"/>
+      <g transform="rotate(${f(-deg)}) translate(${p.map((n) => f(-n)).join(' ')})">${body}</g></g></g>`;
+    return side(before, 1) + side(after, -1);
+  }
   // slides something in from (dx, dy)
   const slide = (body, dx, dy, a = 0.1, b = 0.6) => `<g>${body}<animateTransform attributeName="transform" type="translate" ${LOOP}
     values="${dx} ${dy};${dx} ${dy};0 0;0 0" keyTimes="0;${a};${b};1"/></g>`;
+  // and away to (dx, dy)
+  const slideOut = (body, dx, dy, a, b) => `<g>${body}<animateTransform attributeName="transform" type="translate" ${LOOP}
+    values="0 0;0 0;${dx} ${dy};${dx} ${dy}" keyTimes="0;${a};${b};1"/></g>`;
   const pulse = (x, y, r = 12) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd23f" opacity=".7">
     <animate attributeName="r" ${LOOP} values="${r};${r * 1.5};${r}"/></circle>`;
   const label = (x, y, t, size = 16) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${INK}" text-anchor="middle" font-family="Fredoka, sans-serif">${t}</text>`;
@@ -99,46 +113,58 @@
   const mummyPreview = () => svg(`${wrapped()}${eyes()}<path d="M128 140 q14 6 10 22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`, '30 25 140 150');
 
   // ---------- ❄️ paper snowflake ----------
-  // the unfolded snowflake: 16 mirrored half-wedges = 8 arms, with holes along the folds
-  function flakePath(cx = 100, cy = 100, R = 80) {
-    const prof = [[0, 1], [4, 1], [6, 0.75], [10, 0.82], [13, 0.6], [17, 0.66], [22.5, 0.46]];
-    const pts = [];
-    for (let k = 0; k < 16; k++) {
-      const half = k % 2 ? prof.slice().reverse().map(([a, r]) => [22.5 - a, r]) : prof;
-      half.forEach(([a, r]) => { const t = (k * 22.5 + a - 90) * Math.PI / 180; pts.push([cx + R * r * Math.cos(t), cy + R * r * Math.sin(t)]); });
-    }
-    let d = `M${pts.map((p) => p.map(f).join(' ')).join(' L')} Z`;
-    for (let k = 0; k < 8; k++) {
-      const t = (k * 45 - 90) * Math.PI / 180, r = R * 0.55, x = cx + r * Math.cos(t), y = cy + r * Math.sin(t), q = R * 0.08;
-      d += ` M${f(x + q)} ${f(y)} A${f(q)} ${f(q)} 0 1 0 ${f(x - q)} ${f(y)} A${f(q)} ${f(q)} 0 1 0 ${f(x + q)} ${f(y)} Z`;
-      const t2 = (k * 45 - 67.5) * Math.PI / 180, r2 = R * 0.3, x2 = cx + r2 * Math.cos(t2), y2 = cy + r2 * Math.sin(t2), s = R * 0.08;
-      d += ` M${f(x2)} ${f(y2 - s)} L${f(x2 + s)} ${f(y2)} L${f(x2)} ${f(y2 + s)} L${f(x2 - s)} ${f(y2)} Z`;
-    }
-    return d;
+  // Three folds make 8 equal slices, each the mirror of the next. A slice is the triangle with corners at the middle of the
+  // paper (O), the middle of a side (M) and a corner of the paper (A). Its two long sides, O–M and O–A, are folds: a snip there
+  // opens into a whole hole. All that is drawn, also the open flake, comes from the snips below.
+  const DEG = Math.PI / 180;
+  const at = (deg, r) => [r * Math.cos(deg * DEG), r * Math.sin(deg * DEG)];   // seen from O: M is straight down (90°), A at 135°
+  // each snip on a fold: from r1 to r2 along it, its tip `deep` degrees inside the slice (r = distance from O, the side M is at 1)
+  const SNIPS = { M: [[0.26, 0.42, 0.34, 24], [0.64, 0.82, 0.74, 12]], A: [[0.42, 0.62, 0.5, 20], [0.74, 0.9, 0.83, 8]] };
+  const RIM = [[90, 1], [97, 0.88], [104, 0.98], [113, 0.72], [123, 0.95], [135, 1.12]];   // the outer end: a wavy cut that also takes the corner off
+  function slice(R) {
+    const p = (deg, r) => at(deg, r * R);
+    const snip = (fold, dir) => ([r1, r2, rt, deep]) => [p(fold, r1), p(fold + dir * deep, rt), p(fold, r2)];
+    const m = SNIPS.M.map(snip(90, 1)), a = SNIPS.A.map(snip(135, -1)), rim = RIM.map(([d, r]) => p(d, r));
+    return {
+      O: [0, 0], M: p(90, 1), A: p(135, Math.SQRT2), rim,
+      snips: [...m, ...a],
+      left: [[0, 0], ...m.flat(), ...rim, ...a.slice().reverse().flatMap((q) => q.slice().reverse())],   // the paper that stays
+      creases: [[[0, 0], m[0][0]], [m[0][2], m[1][0]], [m[1][2], rim[0]], [[0, 0], a[0][0]], [a[0][2], a[1][0]], [a[1][2], rim[rim.length - 1]]],
+    };
   }
-  const flake = (body = '') => `<path d="${flakePath()}" fill="#fff" fill-rule="evenodd" ${ST}/>${body}`;
-  // the folded wedge, enlarged: apex = the middle of the paper, bottom = the outer edge
-  function wedgeCuts() {
-    const A = [100, 20], Lb = [34, 180], Rb = [166, 180];
-    const P = (B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
-    const nL = [0.925, -0.38], nR = [-0.925, -0.38];
-    const notch = (B, n, t1, t2, depth) => { const p1 = P(B, t1), p2 = P(B, t2), m = P(B, (t1 + t2) / 2); return [p1, [m[0] + n[0] * depth, m[1] - n[1] * depth], p2]; };
-    const n1 = notch(Lb, [nL[0], -nL[1]], 0.35, 0.5, 16), n2 = notch(Rb, [nR[0], -nR[1]], 0.55, 0.72, 18), n3 = notch(Lb, [nL[0], -nL[1]], 0.68, 0.8, 12);
-    const tri = (n) => `M${n.map((p) => p.map(f).join(' ')).join(' L')}`;
-    const k = 160 / Math.hypot(Lb[0] - A[0], Lb[1] - A[1]), e1 = P(Lb, k), e2 = P(Rb, k);   // round the end: same distance from the middle
-    const edge = `M${f(e1[0])} ${f(e1[1])} Q100 192 ${f(e2[0])} ${f(e2[1])}`;
-    const corners = [[e1, Lb, [100, 180], [70, 177]], [e2, Rb, [100, 180], [130, 177]]];
-    return { A, Lb, Rb, pieces: [n1, n2, n3, ...corners], path: `${tri(n1)} ${tri(n3)} ${tri(n2)} ${edge}` };
+  const line = (pts) => `M${pts.map((p) => p.map(f).join(' ')).join(' L')}`;
+  // the paper of one slice once it is cut: the cut edges in ink, the folds as faint lines
+  function sliceArt(R) {
+    const w = slice(R);
+    return `<path d="${line(w.left)} Z" fill="#fff" stroke="#fff" stroke-width="1"/><path d="${w.creases.map(line).join(' ')}" fill="none" stroke="#b9c6dd" stroke-width="1.2"/>
+      <path d="${[...w.snips, w.rim].map(line).join(' ')}" fill="none" ${ST}/>`;
   }
+  // the 8 slices, opened: the same slice turned (0, 90, 180, 270) and mirrored
+  const TURNS = [0, 90, 180, 270].flatMap((t) => [`rotate(${t})`, `rotate(${t}) scale(-1 1)`]);
+  const flake = (R = 88) => `<g transform="translate(100 100)">${TURNS.map((t) => `<g transform="${t}">${sliceArt(R)}</g>`).join('')}</g>`;
+  // opening it: each fold undone doubles the paper (1 slice, 2, 4, 8), the other way round from folding it
+  function unfolding(R) {
+    const open = (body, deg, a, b) => `${body}<g transform="rotate(${deg})"><g><animateTransform attributeName="transform" type="scale" ${LOOP} values="1 -1;1 -1;1 1;1 1" keyTimes="0;${a};${b};1"/>
+      <g transform="scale(1 -1) rotate(${-deg})">${body}</g></g></g>`;
+    return open(open(open(sliceArt(R), 90, 0.08, 0.26), 45, 0.32, 0.5), -45, 0.56, 0.76);
+  }
+  // Making a square from a sheet: the corner goes down to the other side, and the strip below is cut off
+  // (the strip falls away and the paper opens: what she has at the end is a square)
+  const squareStep = (up = '#fff', down = '#fff') => svg(`${during(poly([[150, 20], [150, 160], [50, 160], [50, 120]], up), 0, 0.62)}
+    ${during(slideOut(poly([[50, 120], [150, 120], [150, 160], [50, 160]], up), 0, 34, 0.62, 0.72), 0.56, 0.72)}${during(poly([[150, 20], [150, 120], [50, 120]], up), 0.56)}
+    ${turn(poly([[150, 20], [50, 20], [50, 120]], up), poly([[150, 20], [150, 120], [50, 120]], down), [150, 20], [50, 120], [[0, 1], [0.05, 1], [0.24, -1], [0.75, -1], [0.92, 1], [1, 1]])}
+    ${during(cut('M50 120 H150', 0.32, 0.56), 0.27, 0.59)}`, undefined, 7);
   const SNOW = [
-    () => svg(`${poly([[50, 20], [150, 120], [150, 160], [50, 160]])}${fold(poly([[50, 20], [150, 20], [150, 120]]), 50, 20, 45, 0.1, 0.45)}${during(cut('M50 120 H150', 0.5, 0.9), 0.48)}`),
+    () => squareStep(),
     () => svg(`${poly([[160, 40], [160, 160], [40, 160]])}${fold(poly([[40, 40], [160, 40], [40, 160]]), 40, 160, -45)}`),
     () => svg(`${poly([[40, 160], [160, 160], [100, 100]])}${fold(poly([[160, 40], [160, 160], [100, 100]]), 100, 100, 45)}`),
-    () => svg(`<g transform="translate(-30 -40) scale(1.3)">${poly([[40, 160], [100, 160], [100, 100]])}${fold(poly([[100, 100], [160, 160], [100, 160]]), 100, 100, 90)}</g>`),
-    () => { const w = wedgeCuts(); return svg(`${poly([w.A, w.Lb, w.Rb])}${w.pieces.map((n, i) => during(poly(n, '#ffb3b3'), 0.12 + i * 0.2)).join('')}${cut(w.path, 0.05, 0.85)}`); },
-    () => svg(`<g><g>${flake()}<animateTransform attributeName="transform" type="scale" ${LOOP} values="0.15;0.15;1;1" keyTimes="0;0.05;0.55;1" additive="sum"/></g>
-      <animateTransform attributeName="transform" type="translate" ${LOOP} values="85 85;85 85;0 0;0 0" keyTimes="0;0.05;0.55;1"/></g>
-      ${during(label(100, 196, '✨', 18), 0.6)}`),
+    () => svg(`<g transform="translate(-20 -68) scale(1.3)">${poly([[40, 160], [100, 160], [100, 100]])}${fold(poly([[100, 100], [160, 160], [100, 160]]), 100, 100, 90)}</g>`),
+    () => {
+      const w = slice(150), last = w.rim.length - 1, bit = (n, i) => during(poly(n, '#ffb3b3'), 0.14 + i * 0.16);
+      return svg(`<g transform="translate(172 22)">${poly([w.O, w.M, w.A])}${w.snips.map(bit).join('')}${bit([...w.rim.slice(0, last), w.rim[last], w.A, w.M], 4)}
+        ${cut([...w.snips, w.rim].map(line).join(' '), 0.05, 0.88)}</g>`, undefined, 7);
+    },
+    () => svg(`<g transform="translate(100 100)">${unfolding(90)}</g>`, undefined, 7),
   ];
   const snowPreview = () => svg(flake());
 
@@ -200,6 +226,9 @@
     snow: { steps: SNOW, preview: snowPreview },
     star: { steps: STAR, preview: starPreview, half: starHalf },
   };
+
+  // the drawing tools, for the crafts in the other files
+  window.CRAFT_DRAW = { INK, LOOP, ST, f, svg, rect, poly, dash, arrow, during, draw, cut, fold, turn, slide, slideOut, pulse, label, line, squareStep, slice };
 
   // Tisoreta, the chatty scissors: two halves that open and close around the screw
   window.TISORETA_SVG = `<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" class="tiso">
