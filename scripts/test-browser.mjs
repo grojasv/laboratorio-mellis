@@ -50,7 +50,7 @@ const { test, run } = pool('test-browser', async (name, { width = 390, height = 
   try {
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
-  } catch (e) { e.message = `(${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''}) ${e.message}`; throw e; } finally { await ctx.close(); }
+  } catch (e) { const line = (/test-browser\.mjs:(\d+)/.exec(e.stack) || [])[1]; e.message = `(${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''}${line ? `, line ${line}` : ''}) ${e.message}`; throw e; } finally { await ctx.close(); }
 });
 
 // ---------- helpers ----------
