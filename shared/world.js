@@ -48,20 +48,25 @@
       const id = want || ids[0];
       return id ? { ...give(id, levelOf(levels, id)), again: true } : null;
     }
-    // A parcel joins the ones still closed; two for the same prize become one (from the oldest level to the newest)
+    // A parcel joins the ones still closed; two for the same prize become one (from the oldest level to the newest). n: how many
+    // rounds are in it (missing: one), because each finished round brings a thing for the land too
+    const rounds = (x) => (Number.isInteger(x.n) && x.n > 1 && x.n < 1000 ? x.n : 1);
     function pack(parcels, got) {
       const same = parcels.find((x) => x.p === got.prize);
       if (!same) return [...parcels, { p: got.prize, l: got.level, f: got.from }];
-      return parcels.map((x) => (x === same ? { p: x.p, l: Math.max(x.l, got.level), f: Math.min(x.f, got.from) } : x));
+      return parcels.map((x) => (x === same ? { p: x.p, l: Math.max(x.l, got.level), f: Math.min(x.f, got.from), n: rounds(x) + 1 } : x));
     }
     const count = (ids, levels) => ({
       have: ids.filter((id) => levelOf(levels, id)).length, total: ids.length, gold: ids.filter((id) => levelOf(levels, id) === 3).length,
     });
-    // The wonders, built by all her prizes together, one after the other and each a little farther: the first at 4 prizes, then 10, 18, 28, 40…
+    // The wonders, built by all her prizes together, one after the other and each a little farther: the first at 4 prizes, the second at
+    // 10, and the last of the list near LAST, within what the corners that have joined give (the test counts them): nobody ever waits for a corner that is not there. So a longer list only comes closer
+    // together, and one that is open never closes. wonderAt(i, n): the prizes that open the i-th (from 1) of n
     // → the ones that are open and the next one, with its building site at stage 0…3 (3: it can open)
-    const STAGES = 3, wonderAt = (i) => i * (i + 3);
+    const STAGES = 3, LAST = 120;
+    const wonderAt = (i, n) => (i < 1 ? 0 : Math.round(6 * i - 2 + (n > 2 ? Math.max(0, Math.min(4, (LAST - 6 * n + 2) / ((n - 1) * (n - 2)))) : 0) * (i - 1) * (i - 2)));
     function wonders(list, have, opened) {
-      const isOpen = (id) => Array.isArray(opened) && opened.includes(id), next = list.findIndex((x) => !isOpen(x.id)), a = wonderAt(next), b = wonderAt(next + 1);
+      const isOpen = (id) => Array.isArray(opened) && opened.includes(id), next = list.findIndex((x) => !isOpen(x.id)), a = wonderAt(next, list.length), b = wonderAt(next + 1, list.length);
       return list.filter((x, i) => isOpen(x.id) || i === next)
         .map((x) => ({ id: x.id, name: x.name, of: STAGES, open: isOpen(x.id), stage: isOpen(x.id) ? STAGES : Math.max(0, Math.min(STAGES, Math.floor(STAGES * (have - a) / (b - a)))) }));
     }
@@ -70,7 +75,8 @@
     //   c: { <corner>: { p: { prize: level }, t: chosen, w: [parcels], s: { the corner's own things } } }, v: [{ c, p, to }],
     //   l: { c, p } the last prize that came out of its parcel, only when there is one,
     //   b: { <corner>: [prizes] } what came over from a game's last album (once), and she has not been shown yet,
-    //   o: [wonders] the ones already open, only when there is one }
+    //   o: [wonders] the ones already open, only when there is one,
+    //   h: her own hand, the things she puts on the land (hand, below) }
     // What it does not know stays as it is (a newer version, or another tab, wrote it): what is saved only ever grows.
     // f only goes up, and only when an old shape means something else: a new field needs no new number.
     const FORMAT = 2;                                               // 1 = up to round 3 of the island, with no number
@@ -125,7 +131,39 @@
       if (come.length) s.l = s.l || { c: id, p: come.find((p) => won[p] === 3) || come[come.length - 1] };
       return true;
     }
-    return { wonders, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
+    // ---------- Her own hand: the things she puts on the island ----------
+    // h: { l: [{ i: its number for ever, t: the thing, x, z: where it stands (missing: in the bag), f: 1 turned round }],
+    //      d: how many she still has to choose, n: the last one that was there when she looked in her bag }
+    // Read clean, never thrown away: what this version does not know (a thing of a newer one, another field) stays where it is
+    const isAt = (x) => Number.isFinite(x.x) && Number.isFinite(x.z) && Math.abs(x.x) < 500 && Math.abs(x.z) < 500;
+    const isThing = (x) => isObj(x) && Number.isInteger(x.i) && x.i > 0 && ID.test(x.t);
+    const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
+    function hand(raw) {
+      const h = isObj(raw) ? raw : {}, seenOnes = new Set();
+      return { ...h, l: (Array.isArray(h.l) ? h.l : []).filter((x) => isThing(x) && !seenOnes.has(x.i) && seenOnes.add(x.i)), d: whole(h.d), n: whole(h.n) };
+    }
+    // One more for her, in the bag. → its number
+    function give(h, t) { const i = h.l.reduce((n, x) => Math.max(n, x.i), 0) + 1; h.l.push({ i, t }); return i; }
+    // A parcel is open: a thing to choose for each round that was in it
+    const due = (h, x) => { h.d += rounds(x); };
+    // She takes one of the two. → its number, or nothing when there is none to choose
+    const pick = (h, t) => { if (!h.d) return 0; h.d -= 1; return give(h, t); };
+    // Somebody who already had prizes when the things came finds a few in her bag, once (h is saved from then on)
+    function start(list, have) { const h = hand(null); for (let i = have < 4 ? 0 : Math.min(5, 3 + Math.floor(have / 20)); i > 0; i--) give(h, offer(list, h)[0]); return h; }
+    // Which two come next: the ones she has fewest of (for how many of it there should be), in the list's order. No luck:
+    // with the same things always the same two, so the one she leaves is one of the two again next time
+    function offer(list, h) {
+      const had = (t) => h.l.filter((x) => x.t === t.id).length / (t.many || 1);
+      return list.map((t, i) => ({ id: t.id, n: had(t), i })).sort((a, b) => a.n - b.n || a.i - b.i).slice(0, 2).map((x) => x.id);
+    }
+    function put(h, i, at, flip) {
+      const x = h.l.find((y) => y.i === i), r = (n) => Math.round(n * 10) / 10;
+      if (!x) return false;
+      delete x.x; delete x.z; delete x.f;
+      if (at) { x.x = r(at[0]); x.z = r(at[1]); if (flip) x.f = 1; }
+      return true;
+    }
+    return { hand, give, offer, due, pick, start, put, isAt, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
   })();
   // rules:end
 
@@ -251,13 +289,34 @@
   // the ones that came over from before the island and that nobody has shown her yet
   const wonders = (list) => rules.wonders(list, joined().reduce((n, g) => n + read(g.id).have - parcels(g.id).filter((x) => !x.from).length, 0) - already().reduce((n, x) => n + x.ids.length, 0), state().o);
   function wonder(id) { const s = state(), o = Array.isArray(s.o) ? s.o : []; s.o = o.includes(id) ? o : [...o, id]; return save(s); } // it is open now, for ever
+  // Her own hand (world/things.js has the list). at: [x, z] of the land; none: it is in the bag
+  const hand = () => rules.hand(state().h);
+  function change(f) { const s = state(), h = rules.hand(s.h), r = f(h); s.h = h; return save(s) && r; }
+  const things = {
+    all: () => hand().l.map((x) => ({ key: x.i, id: x.t, at: rules.isAt(x) ? [x.x, x.z] : null, flip: x.f === 1 })),
+    placed: () => things.all().filter((x) => x.at), bag: () => things.all().filter((x) => !x.at),
+    give: (id) => change((h) => rules.give(h, id)),
+    put: (key, at, flip) => change((h) => rules.put(h, key, at, flip)), home: (key) => change((h) => rules.put(h, key, null)),
+    // Each finished round, one thing: how many she still has to choose, the two to choose from, and the one she takes (→ its key)
+    due: () => hand().d, offer: (list) => rules.offer(list, hand()), pick: (id) => change((h) => rules.pick(h, id)),
+    // The ones in her bag she has not seen there yet, and: she has looked
+    news: () => { const h = hand(); return h.l.filter((x) => !rules.isAt(x) && x.i > h.n).map((x) => x.i); },
+    looked: () => change((h) => { h.n = h.l.reduce((n, x) => Math.max(n, x.i), h.n); return true; }),
+    start(list) { const s = state(); if (s.h) return true; s.h = rules.start(list, joined().reduce((n, g) => n + read(g.id).have, 0)); return save(s); },
+  };
   const get = (id, key, def) => { const s = seen(state(), id).s; return Object.prototype.hasOwnProperty.call(s, key) && s[key] != null ? s[key] : def; };
   function set(id, key, value) { const s = state(); corner(s, id).s[key] = value; return save(s); }
 
   // ---------- Parcels and visitors (the island uses these) ----------
   const parcels = (id) => seen(state(), id).w.filter((x) => !defs[id] || prizeOf(id, x.p)).map((x) => ({ prize: x.p, level: x.l, from: x.f }));
   const waiting = () => joined().filter((g) => parcels(g.id).length).map((g) => g.id);
-  function opened(id, prize) { const s = state(), c = corner(s, id); c.w = c.w.filter((x) => x.p !== prize); s.l = { c: id, p: prize }; return save(s); }
+  function opened(id, prize) {
+    const s = state(), c = corner(s, id), x = c.w.find((y) => y.p === prize);
+    c.w = c.w.filter((y) => y.p !== prize);
+    s.l = { c: id, p: prize };
+    if (x) rules.due(s.h = rules.hand(s.h), x);
+    return save(s);
+  }
   // The last prize that came out of its parcel (the hub's door shows it), or null
   function last() {
     const s = state(), l = s.l;
@@ -430,7 +489,7 @@
   M.world = {
     add, target, shadow, win, gift, read, set, get, make,                              // the games and the corners
     on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
-    css, already, greeted, parcels, waiting, opened, wonders, wonder, last, visit, visiting, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
+    css, already, greeted, parcels, waiting, opened, wonders, wonder, things, last, visit, visiting, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
   };
   bring();
 })();

@@ -50,6 +50,11 @@
     squeeze(el) { [330, 262, 392, 330, 523].forEach((n, i) => W.note(n, i * 0.24, 0.24, 'sawtooth', 0.05)); W.bits(el, ['🔥'], 5, { y: 0.5 }); return run(el, [f(0, 0), f(0, 0, 0, 0.6, 1.12), f(0, 0, 0, 1.22, 0.92), f(0, 0, 0, 0.65, 1.1), f(0, 0, 0, 1.25, 0.9), f(0, 0)], 1500); },
     flap(el) { [0, 1, 2, 3].forEach((i) => W.note(520, i * 0.28, 0.2, 'sine', 0.12, 880)); return run(el, [f(0, 0), f(0, -26, -6, 1, 0.72), f(0, -48, 4, 1, 1.14), f(0, -58, -5, 1, 0.72), f(0, -74, 5, 1, 1.14), f(0, -60, -4, 1, 0.76), f(0, -34, 3, 1, 1.1), f(0, 0, 0, 1.06, 0.92), f(0, 0)], 1900); },
   };
+  // how each one goes about the island
+  const GOES = {
+    boat: ['swims', 'strong'], frog: ['walks', 'plays'], kite: ['flies', 'dances'], cat: ['walks', 'sings'], pinwheel: ['walks', 'rolls'], fish: ['swims', 'dances'],
+    plane: ['flies', 'runs'], tulip: ['walks', 'dances'], fan: ['walks', 'plays'], butterfly: ['flies', 'dances'], dragon: ['walks', 'sings'], crane: ['flies', 'strong'],
+  };
   const prizes = [
     ['boat', L('El barquet', 'El barquito', 'Little boat'), 'splash'], ['frog', L('La granota botadora', 'La rana saltarina', 'Jumping frog'), TRICK.jumps],
     ['kite', L("L'estel", 'La cometa', 'Kite'), 'dance'], ['cat', L('El moix de paper', 'El gato de papel', 'Paper cat'), 'sing'],
@@ -57,7 +62,7 @@
     ['plane', L("L'avió de paper", 'El avión de papel', 'Paper plane'), TRICK.loop], ['tulip', L('La tulipa', 'El tulipán', 'Tulip'), 'dance'],
     ['fan', L('El ventall', 'El abanico', 'Fan'), 'wave'], ['butterfly', L('La papallona', 'La mariposa', 'Butterfly'), 'fly'],
     ['dragon', L('El drac acordió', 'El dragón acordeón', 'Accordion dragon'), TRICK.squeeze], ['crane', L('La grua', 'La grulla', 'Crane'), TRICK.flap],
-  ].map(([id, name, trick]) => ({ id, name, trick, draw: DRAW[id] }));
+  ].map(([id, name, trick]) => ({ id, name, trick, traits: GOES[id], draw: DRAW[id] }));
 
   // ---------- The landmark: a pop-up book, and a village that stands up as she wins ----------
   const house = (x, y, w, h, wall, roof) => `<path d="M${x} ${y} v${-h} h${w} v${h} Z" fill="${wall}" ${O}/><path d="M${x + w / 2} ${y - h} h${w / 2} v${h} h${-w / 2} Z" fill="#2a1f5c" opacity=".12"/><path d="M${x - 5} ${y - h} L${x + w / 2} ${y - h - w * 0.62} L${x + w + 5} ${y - h} Z" fill="${roof}" ${O}/><path d="M${x + w / 2 - 5} ${y} v-14 h10 v14" fill="#7a4a2a" ${O.replace('"4"', '"3"')}/>`;

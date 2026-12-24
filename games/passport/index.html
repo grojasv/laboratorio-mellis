@@ -31,10 +31,9 @@
     <section class="pass">
       <div class="mini-twins pass-twins" id="twins" data-host></div>
       <h2 class="pass-head" id="head"></h2>
-      <div class="members" id="members"></div>
-      <div class="medals" id="medals"></div>
-      <p class="medal-name" id="medal-name" hidden></p>
+      <button class="family-btn" id="family-btn"></button>
     </section>
+    <div class="play-for" id="play-for"></div>
     <div class="stamps" id="stamps"></div>
     <button class="go-btn add-btn stick-bottom" id="add">➕ <span id="add-label"></span></button>
   </main>
@@ -60,58 +59,87 @@
     <button class="go-btn stick-bottom" id="f-ok">👍</button>
   </main>
 
-  <!-- A book's page -->
+  <!-- A book's page: its land -->
   <div id="book" class="win" hidden>
     <div class="win-box book-box">
-      <span class="cover big" id="b-cover"></span>
+      <button class="x-btn" id="b-close" aria-label="✖">✕</button>
+      <div class="land" id="b-land"></div>
       <h3 class="b-title" id="b-title"></h3>
       <p class="b-meta" id="b-meta"></p>
-      <div id="b-readers"></div>
-      <div class="b-tags" id="b-tags"></div>
+      <div class="b-tags" id="b-readers"></div>
       <button class="go-btn dice-btn" id="b-dice"></button>
       <div class="b-buttons">
         <button class="go-btn" id="b-share"></button>
-        <button class="go-btn small" id="b-edit">✏️</button>
-        <button class="go-btn small danger" id="b-del">🗑️</button>
-        <button class="go-btn close" id="b-close">👍</button>
+        <button class="go-btn small" id="b-edit" aria-label="✏️">✏️</button>
+        <button class="go-btn small danger" id="b-del" aria-label="🗑️">🗑️</button>
       </div>
     </div>
   </div>
 
-  <!-- Book-club dice: roll, then everyone answers out loud -->
+  <!-- It is already in the passport -->
+  <div id="same" class="win" hidden>
+    <div class="win-box book-box">
+      <span class="cover big" id="same-cover"></span>
+      <p class="q-text" id="same-text"></p>
+      <button class="go-btn" id="same-yes"></button>
+      <button class="go-btn plain" id="same-no"></button>
+    </div>
+  </div>
+
+  <!-- Book-club dice: roll, then everyone answers out loud and a friend listens -->
   <div id="dice" class="win" hidden>
     <div class="win-box dice-box">
+      <button class="x-btn" id="dice-close" aria-label="✖">✕</button>
       <p class="dice-book" id="dice-book"></p>
+      <div class="w-dots" id="dice-dots"></div>
       <div class="dice-stage">
         <div class="dice-bounce" id="dice-bounce">
           <div class="cube" id="cube">
-            <span class="f front">🦸</span><span class="f back">🦸</span>
-            <span class="f right">✏️</span><span class="f left">✏️</span>
-            <span class="f top">💗</span><span class="f bottom">💗</span>
+            <span class="f front">🦸</span><span class="f back">💬</span>
+            <span class="f right">✏️</span><span class="f left">🗺️</span>
+            <span class="f top">💗</span><span class="f bottom">🎬</span>
           </div>
         </div>
         <div class="dice-shadow"></div>
       </div>
-      <div class="q-card" id="q-card" hidden>
+      <div class="q-card off" id="q-card">
         <p class="q-cat" id="q-cat"></p>
         <p class="q-text" id="q-text"></p>
       </div>
-      <div class="win-buttons">
-        <button class="big-btn" id="dice-again" style="background:var(--orange)">🎲</button>
-        <button class="big-btn" id="dice-say" style="background:var(--teal)">🔊</button>
-        <button class="big-btn" id="dice-ok" style="background:var(--yellow)">👍</button>
+      <div class="listen"><span class="friend" id="dice-friend"></span><span class="hearts-in" id="dice-hearts"></span></div>
+      <div class="dice-go">
+        <button class="go-btn small" id="dice-again" aria-label="🎲">🎲</button>
+        <button class="go-btn small" id="dice-say" aria-label="🔊">🔊</button>
+        <button class="go-btn" id="dice-told"></button>
       </div>
     </div>
   </div>
 
-  <!-- Stamped! -->
+  <!-- They have talked: the book's friend turns golden -->
+  <div id="gold" class="win" hidden>
+    <div class="win-box book-box">
+      <span class="gold-pic" id="gold-pic"></span>
+      <p class="q-text" id="gold-text"></p>
+      <div id="gold-gift"></div>
+      <button class="go-btn small" id="gold-ok" aria-label="👍">👍</button>
+    </div>
+  </div>
+
+  <!-- She brings the stamp down, and the land of the book rises -->
   <div id="stamp" class="win" hidden>
-    <div class="win-box">
-      <div class="stamp-show"><span class="cover big" id="stamp-cover"></span><span class="stamp-word" id="stamp-word"></span></div>
-      <p class="stamp-note" id="stamp-note"></p>
-      <p class="win-text" id="stamp-head"></p>
-      <div class="stamp-medals" id="stamp-medals"></div>
-      <div class="win-buttons"><button class="big-btn" id="stamp-ok" style="background:var(--yellow)">👍</button></div>
+    <div class="win-box stamp-box">
+      <p class="task" id="stamp-say"></p>
+      <div class="stamp-stage">
+        <div class="stamp-page" id="stamp-page"><span class="cover big" id="stamp-cover"></span><span class="stamp-word" id="stamp-word"></span></div>
+        <button class="stamp-hit" id="stamp-hit" aria-label="🛂"><svg viewBox="0 0 120 150" aria-hidden="true"><g stroke="#3a3a5c" stroke-width="5" stroke-linejoin="round"><path d="M60 6 Q88 6 86 34 Q84 52 72 62 L76 96 H44 L48 62 Q36 52 34 34 Q32 6 60 6 Z" fill="#c98a52"/><path d="M44 28 Q46 16 58 15" fill="none" stroke="#f0c08c" stroke-linecap="round"/><path d="M22 96 H98 Q108 96 108 108 V124 H12 V108 Q12 96 22 96 Z" fill="#2a9d8f"/><path d="M16 124 H104 V138 H16 Z" fill="#c0392b"/></g></svg><i aria-hidden="true">👆</i></button>
+        <div class="land" id="stamp-land"></div>
+      </div>
+      <div class="stamp-end" id="stamp-end" hidden>
+        <p class="stamp-note" id="stamp-note"></p>
+        <div class="stamp-medals" id="stamp-medals"></div>
+        <div id="stamp-gift"></div>
+        <div class="stamp-more"><button class="go-btn plain" id="stamp-talk"></button><button class="go-btn small" id="stamp-ok" aria-label="👍">👍</button></div>
+      </div>
     </div>
   </div>
 
@@ -127,6 +155,11 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../games.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/passport.js"></script>
+  <script src="lands.js"></script>
+  <script src="talk.js"></script>
   <script src="passport.js"></script>
 </body>
 </html>

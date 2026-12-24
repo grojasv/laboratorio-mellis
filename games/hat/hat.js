@@ -2,53 +2,40 @@
 // describing it without saying the word. The family judges (✅ guessed, ⏭️ pass), so this is the Mellis rule's exception 9:
 // 3 hearts per timed turn through M.round({ quick: true }), a pass breaks a heart, no hearts ends the turn, and the stars
 // come from the family's total. Capell the hat talks between turns only: never while a card is up.
+// Prizes live on L'illa de les Mellis in La barreteria d'en Capell (world/corners/hat.js).
 (function () {
-  const M = window.Mellis;
+  const M = window.Mellis, W = M.world;
   const { pick, shuffle } = M;
   const $ = (id) => document.getElementById(id);
-  const L = (ca, es, en) => ({ ca, es, en });
+  const L = (ca, es, en) => ({ ca, es, en }); // spoken whole sentences (recorded)
+  const S = (ca, es, en) => ({ ca, es, en }); // display labels only
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const FAMILY_KEY = 'mellis.passport.family';   // shared with the passport and Ràdio Mellis: [{ id, e, name }]
-  const HATS_KEY = 'mellis.hat.hats';            // { <index in HATS>: 1 won | 2 golden }
   const SETUP_KEY = 'mellis.hat.setup';          // { players: [member ids], deck } as picked last time
   const MIN_PLAYERS = 2, MAX_PLAYERS = 4;
   const COLORS = ['#ff6fb5', '#9b5de5', '#2ec4b6', '#ff9f1c']; // one per player: the frame of the cards she describes
-  let turnMs = 60000, countMs = 900, stopMs = 1000;             // a turn and one beat of "3, 2, 1" (the tests shorten them)
+  let turnMs = 60000, countMs = 900, stopMs = 1000, finaleMs = 4600; // tests shorten these
   // stars from the family's total: 3 guessed cards per turn = ⭐⭐, 5 per turn = ⭐⭐⭐
   const goal = (stars, turns) => (stars === 3 ? 5 : 3) * turns;
 
-  // The collection (same order in shared/rewards.js): one new hat per round, golden on ⭐⭐⭐. The crown comes last.
-  const HATS = [
-    ['🎩', L('El copalta', 'La chistera', 'The top hat')],
-    ['👒', L('La pamela', 'La pamela', 'The sun hat')],
-    ['🧢', L('La gorra', 'La gorra', 'The cap')],
-    ['⛑️', L('El casc', 'El casco', 'The helmet')],
-    ['🎓', L('El birret', 'El birrete', 'The graduation cap')],
-    ['🤠', L('El capell de vaquer', 'El sombrero vaquero', 'The cowboy hat')],
-    ['🥳', L('El capell de festa', 'El gorro de fiesta', 'The party hat')],
-    ['🧙‍♀️', L('El capell de bruixa', 'El sombrero de bruja', "The witch's hat")],
-    ['👩‍🍳', L('El capell de cuinera', 'El gorro de cocinera', "The chef's hat")],
-    ['💂', L('El capell de guàrdia', 'El gorro de guardia', "The guard's hat")],
-    ['🎅', L('El capell del Pare Noel', 'El gorro de Papá Noel', "Santa's hat")],
-    ['👑', L('La corona', 'La corona', 'The crown')],
-  ];
-
   const TEXT = {
-    title: L('Què tenc al cap?', '¿Qué tengo en la cabeza?', "What's on my head?"),
+    title: S('Què tenc al cap?', '¿Qué tengo en la cabeza?', "What's on my head?"),
     intro: L('Soc en Capell, el capell més elegant del món! Triau qui juga i amb quines cartes.', '¡Soy Sombrerín, el sombrero más elegante del mundo! Elegid quién juega y unas cartas.', "I'm Hatty, the most elegant hat in the world! Pick who plays and some cards."),
-    who: L('Qui juga?', '¿Quién juega?', "Who's playing?"),
-    deck: L('Quines cartes?', '¿Qué cartas?', 'Which cards?'),
-    go: L('Som-hi!', '¡Vamos!', "Let's go!"),
-    turn: L('Torn {n} de {t}', 'Turno {n} de {t}', 'Turn {n} of {t}'),
+    who: S('Qui juga?', '¿Quién juega?', "Who's playing?"),
+    deck: S('Quines cartes?', '¿Qué cartas?', 'Which cards?'),
+    go: S('Som-hi!', '¡Vamos!', "Let's go!"),
+    turn: S('Torn {n} de {t}', 'Turno {n} de {t}', 'Turn {n} of {t}'),
     change: L('Canvi de capell!', '¡Cambio de sombrero!', 'Hat swap!'),
+    swapCue: S('Canvi de capell! Mòbil al front, de costat.', '¡Cambio de sombrero! Móvil en la frente, de lado.', 'Hat swap! Phone on forehead, sideways.'),
     step1: L("Posa't el mòbil al front, de costat, amb la pantalla cap enfora.", 'Ponte el móvil en la frente, de lado, con la pantalla hacia fuera.', 'Hold the phone on your forehead, sideways, with the screen facing out.'),
     step2: L("Qui surt a la carta l'explica sense dir la paraula. L'altra persona només pot fer mímica.", 'Quien sale en la carta la explica sin decir la palabra. La otra solo puede hacer mímica.', 'Whoever is on the card describes it without saying the word. The other one can only mime.'),
     step2two: L("T'expliquen la carta sense dir la paraula.", 'Te explican la carta sin decir la palabra.', 'They describe the card without saying the word.'),
     step3: L('Si ho endevines, tocau el verd. Passar costa un cor.', 'Si lo adivinas, tocad el verde. Pasar cuesta un corazón.', 'If you guess it, they tap the green one. A pass costs a heart.'),
-    tells: L('Expliquen:', 'Explican:', 'Describing:'),
-    ready: L('A punt!', '¡Ya!', 'Ready!'),
+    tells: S('Expliquen:', 'Explican:', 'Describing:'),
+    ready: S('A punt!', '¡Ya!', 'Ready!'),
+    lift: S('📱⬆️ Al front!', '📱⬆️ ¡A la frente!', '📱⬆️ Forehead!'),
     time: [
       L('Temps! Que bé que em duis!', '¡Tiempo! ¡Qué bien me lleváis!', 'Time! You wear me so well!'),
       L("Temps! Mirau què m'ha caigut a dins!", '¡Tiempo! ¡Mirad qué me ha caído dentro!', 'Time! Look what dropped into me!'),
@@ -57,14 +44,14 @@
     empty: L('Temps! Estic buit, però elegant com sempre.', '¡Tiempo! Estoy vacío, pero sigo siendo elegante.', "Time! I'm empty, but still elegant."),
     out: L('Oh, oh! No queden cors!', '¡Oh, oh! ¡No quedan corazones!', 'Uh oh! No hearts left!'),
     win: L('Bona feina, família!', '¡Buen trabajo, familia!', 'Good job, family!'),
-    newHat: L('Un capell nou per a la col·lecció!', '¡Un sombrero nuevo para la colección!', 'A new hat for the collection!'),
+    newHat: L('Un capell nou per a la capelleria!', '¡Un sombrero nuevo para la sombrerería!', 'A new hat for the hat shop!'),
     goldHat: L("Un capell d'or! Quasi tan elegant com jo!", '¡Un sombrero de oro! ¡Casi tan elegante como yo!', 'A golden hat! Almost as elegant as me!'),
-    album: L("Els capells d'en Capell", 'Los sombreros de Sombrerín', "Hatty's hats"),
+    parade: L('Gran desfilada dels capells!', '¡Gran desfile de sombreros!', 'Grand Hat Parade!'),
     // a tap on Capell: he is very pleased with himself
     vain: [
       L('Eh que soc guapíssim?', '¿A que soy guapísimo?', "Aren't I gorgeous?"),
       L('No em despentineu la ploma!', '¡No me despeinéis la pluma!', "Don't mess up my feather!"),
-      L('Un capell com jo no es veu cada dia.', 'Un sombrero como yo no se ve todos los días.', "You don't see a hat like me every day."),
+      L('Un capell com jo no es veu cada dia.', 'Un sombrero como yo no se ve cada día.', "You don't see a hat like me every day."),
       L('Atxim! Tenc al·lèrgia als caps despentinats!', '¡Achís! ¡Tengo alergia a las cabezas despeinadas!', "Achoo! I'm allergic to messy hair!"),
       L('Alerta, que faig pessigolles al front!', '¡Cuidado, que hago cosquillas en la frente!', 'Careful, I tickle foreheads!'),
     ],
@@ -87,33 +74,98 @@
     <circle cx="38" cy="62" r="5" fill="#ff8fbd" opacity=".75"/><circle cx="82" cy="62" r="5" fill="#ff8fbd" opacity=".75"/>
   </svg>`;
 
-  // Capell's face on the brim during a turn: he watches, blinks and cheers, and never says a word
-  const BRIM_FACE = `<svg viewBox="0 0 90 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g class="eyes">
-      <ellipse cx="30" cy="18" rx="8" ry="10" fill="#fff" stroke="#1a1026" stroke-width="3"/><ellipse cx="60" cy="18" rx="8" ry="10" fill="#fff" stroke="#1a1026" stroke-width="3"/>
-      <circle cx="31" cy="20" r="4.4" fill="#1a1026"/><circle cx="61" cy="20" r="4.4" fill="#1a1026"/>
-      <path d="M20 9 l-5 -5 M26 6 l-2 -6 M70 9 l5 -5 M64 6 l2 -6" stroke="#1a1026" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <path d="M36 34 q9 8 18 0" fill="none" stroke="#1a1026" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="14" cy="32" r="6" fill="#ff8fbd" opacity=".8"/><circle cx="76" cy="32" r="6" fill="#ff8fbd" opacity=".8"/>
+  // Illustrated forehead-phone diagram: understood in 2 seconds without reading!
+  const FOREHEAD_SVG = `<svg viewBox="0 0 150 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="44" cy="52" r="24" fill="#ffd9b8" stroke="${INK}" stroke-width="3.2"/>
+    <path d="M20 46Q22 24 44 24Q66 24 68 46Q56 36 44 38Q32 36 20 46Z" fill="#6b3f2a" stroke="${INK}" stroke-width="3"/>
+    <circle cx="36" cy="54" r="3" fill="${INK}"/><circle cx="52" cy="54" r="3" fill="${INK}"/>
+    <path d="M37 64Q44 70 51 64" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="20" y="14" width="48" height="24" rx="6" fill="#c9498a" stroke="${INK}" stroke-width="3"/>
+    <rect x="25" y="18" width="38" height="16" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/>
+    <circle cx="44" cy="26" r="4" fill="#ffd23f"/>
+    <path d="M74 26H98M92 20L99 26L92 32" fill="none" stroke="#ff6fb5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="122" cy="48" r="18" fill="#ffe794" stroke="${INK}" stroke-width="3"/>
+    <circle cx="116" cy="46" r="2.6" fill="${INK}"/><circle cx="128" cy="46" r="2.6" fill="${INK}"/>
+    <path d="M116 55Q122 61 128 55" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M98 44Q104 40 104 48M94 39Q104 33 104 53" fill="none" stroke="#2ec4b6" stroke-width="2.8" stroke-linecap="round"/>
   </svg>`;
 
-  // ---------- The decks ----------
-  // A card: { k (unique key), pic (an emoji or an <svg>), name: { ca, es, en } }
+  // Capell's face on the brim during a turn: reacts silently to ✅, ⏭️ and the last 10 seconds!
+  function brimFaceSVG(mood) {
+    if (mood === 'yay') {
+      return `<svg viewBox="0 0 90 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M22 20q8 -12 16 0 M52 20q8 -12 16 0" fill="none" stroke="#1a1026" stroke-width="4" stroke-linecap="round"/>
+        <path d="M33 28H57Q55 41 45 41Q35 41 33 28Z" fill="#ff5d8f" stroke="#1a1026" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="14" cy="30" r="6.5" fill="#ffd23f"/><circle cx="76" cy="30" r="6.5" fill="#ffd23f"/>
+      </svg>`;
+    }
+    if (mood === 'oops') {
+      return `<svg viewBox="0 0 90 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M23 13l14 10M37 13l-14 10M53 13l14 10M67 13l-14 10" stroke="#1a1026" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M35 35q5 -5 10 0t10 0" fill="none" stroke="#1a1026" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="14" cy="32" r="5.5" fill="#ff8fbd" opacity=".8"/><circle cx="76" cy="32" r="5.5" fill="#ff8fbd" opacity=".8"/>
+      </svg>`;
+    }
+    if (mood === 'hurry') {
+      return `<svg viewBox="0 0 90 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="eyes">
+          <ellipse cx="30" cy="18" rx="9" ry="11" fill="#fff" stroke="#1a1026" stroke-width="3"/><ellipse cx="60" cy="18" rx="9" ry="11" fill="#fff" stroke="#1a1026" stroke-width="3"/>
+          <circle cx="30" cy="19" r="3.4" fill="#1a1026"/><circle cx="60" cy="19" r="3.4" fill="#1a1026"/>
+        </g>
+        <ellipse cx="45" cy="35" rx="6" ry="5" fill="#1a1026"/>
+        <path d="M80 8Q86 16 80 20Q74 16 80 8Z" fill="#7bdff2" stroke="#1a1026" stroke-width="2"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 90 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="eyes">
+        <ellipse cx="30" cy="18" rx="8" ry="10" fill="#fff" stroke="#1a1026" stroke-width="3"/><ellipse cx="60" cy="18" rx="8" ry="10" fill="#fff" stroke="#1a1026" stroke-width="3"/>
+        <circle cx="31" cy="20" r="4.4" fill="#1a1026"/><circle cx="61" cy="20" r="4.4" fill="#1a1026"/>
+        <path d="M20 9 l-5 -5 M26 6 l-2 -6 M70 9 l5 -5 M64 6 l2 -6" stroke="#1a1026" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path d="M36 34 q9 8 18 0" fill="none" stroke="#1a1026" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="14" cy="32" r="6" fill="#ff8fbd" opacity=".8"/><circle cx="76" cy="32" r="6" fill="#ff8fbd" opacity=".8"/>
+    </svg>`;
+  }
+
+  // Magic hatbox SVG for the finale!
+  const HATBOX_SVG = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="60" cy="102" rx="48" ry="10" fill="#9e2b6b" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M16 48H104V98Q60 112 16 98Z" fill="#ff6fb5" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M34 48V104M60 48V106M86 48V104" stroke="#fff7e8" stroke-width="6" opacity=".6"/>
+    <path d="M16 48H104V98Q60 112 16 98Z" fill="none" stroke="${INK}" stroke-width="3.5"/>
+    <rect x="48" y="48" width="24" height="58" fill="#ffd23f" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="60" cy="48" rx="44" ry="10" fill="#461d5c" stroke="${INK}" stroke-width="3.5"/>
+  </svg>`;
+
+  // Helper to draw a prize hat from world/corners/hat.js
+  const hatDef = () => W && W.def('hat');
+  const hatArt = (id, lv = 2) => {
+    const d = hatDef();
+    if (d && d.own && d.own.hatTop) return d.own.hatTop(id, lv);
+    return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#c9498a"/></svg>';
+  };
+  const prizeById = (id) => {
+    const d = hatDef();
+    return (d && d.prizes.find((p) => p.id === id)) || null;
+  };
+
+  // ---------- The decks (8 decks: 6 original + Accions + Festes) ----------
   const card = (k, pic, name) => ({ k, pic, name });
   const BODY = window.BODY_UNIT.ITEMS;
   const DECKS = [
-    { id: 'animals', e: '🐾', color: '#3fb36b', name: L('Animals', 'Animales', 'Animals'),
+    { id: 'animals', e: '🐾', color: '#3fb36b', name: S('Animals', 'Animales', 'Animals'),
       cards: () => window.ANIMALS.map((a) => card('a:' + a.id, a.e || a.svg, a.name)) },
-    { id: 'town', e: '🏘️', color: '#ff9f1c', name: L('El poble', 'El pueblo', 'The town'),
+    { id: 'town', e: '🏘️', color: '#ff9f1c', name: S('El poble', 'El pueblo', 'The town'),
       cards: () => window.TOWN.PLACES.flatMap((p) => [card('p:' + p.id, p.e, p.name), card('j:' + p.id, p.job.e, p.job.the)]) },
-    { id: 'body', e: '🫀', color: '#ff6fb5', name: L('El cos', 'El cuerpo', 'The body'),
+    { id: 'body', e: '🫀', color: '#ff6fb5', name: S('El cos', 'El cuerpo', 'The body'),
       cards: () => BODY.part.map((p) => card('b:' + p.id, p.e, p.the))
         .concat(Object.entries(window.BODY_UNIT.EXTRA_PARTS).map(([id, p]) => card('b:' + id, p.e, p.name)), own('body')) },
-    { id: 'food', e: '🍎', color: '#e5383b', name: L('Menjar', 'Comida', 'Food'),
+    { id: 'food', e: '🍎', color: '#e5383b', name: S('Menjar', 'Comida', 'Food'),
       cards: () => BODY.food.map((f) => card('f:' + f.id, f.e, f.name)).concat(own('food')) },
-    { id: 'mix', e: '🧸', color: '#3a86ff', name: L('De tot', 'De todo', 'All sorts'), cards: () => own('mix') },
-    { id: 'all', e: '🎁', color: '#9b5de5', name: L('Sorpresa', 'Sorpresa', 'Surprise'),
+    { id: 'actions', e: '🎭', color: '#00a896', name: S('Accions', 'Acciones', 'Actions'), cards: () => own('actions') },
+    { id: 'feasts', e: '🏝️', color: '#f3722c', name: S('Festes', 'Fiestas', 'Feasts'), cards: () => own('feasts') },
+    { id: 'mix', e: '🧸', color: '#3a86ff', name: S('De tot', 'De todo', 'All sorts'), cards: () => own('mix') },
+    { id: 'all', e: '🎁', color: '#9b5de5', name: S('Sorpresa', 'Sorpresa', 'Surprise'),
       cards: () => DECKS.filter((d) => d.id !== 'all').flatMap((d) => d.cards()) },
   ];
   function own(id) { return window.HAT_CARDS[id].map((c) => card(id + ':' + c.e, c.e, c.name)); }
@@ -133,10 +185,10 @@
   if (chosen.length < MIN_PLAYERS) chosen = family().slice(0, 3).map((m) => m.id);
   let deckId = DECKS.some((d) => d.id === saved.deck) ? saved.deck : null;
   let screen = 'setup';
-  let players = [], turn = 0, total = 0, queue = [], seen = new Set();
+  let players = [], turn = 0, total = 0, roundCards = [], queue = [], seen = new Set();
   let current = null, shown = 0, got = [], missed = [], endAt = 0, timer = 0, playing = false, locked = false, out = false, lock = null;
-  let streak = 0;  // guessed cards in a row in this turn
-  let won = null; // { stars, hat (index or null), gold }
+  let streak = 0, faceTimer = 0, finaleTimer = 0;
+  let won = null; // { stars, prize, level, gold, again }
   const round = M.round({ heartsEl: $('hearts'), quick: true, onOut() {} });
 
   const wearer = () => players[turn];
@@ -147,12 +199,18 @@
     screen = name;
     ['setup', 'pass', 'summary'].forEach((s) => { $(s).hidden = s !== name; });
     $('play').hidden = name !== 'play';
+    $('finale').hidden = name !== 'finale';
     $('win').hidden = name !== 'win';
     window.scrollTo(0, 0);
   }
   function say(el, line, speak) {
     el.textContent = line;
     if (speak !== false) M.speak(M.spoken(speak || line), M.lang);
+  }
+  function setBrimMood(mood, ms) {
+    clearTimeout(faceTimer);
+    $('brim-face').innerHTML = brimFaceSVG(mood);
+    if (ms) faceTimer = setTimeout(() => { if (playing) $('brim-face').innerHTML = brimFaceSVG($('play').classList.contains('hurry') ? 'hurry' : 'idle'); }, ms);
   }
 
   // ---------- Setup ----------
@@ -165,6 +223,7 @@
       `<button class="deck${d.id === deckId ? ' on' : ''}" data-id="${d.id}" aria-pressed="${d.id === deckId}" style="--c:${d.color}">
         <span class="d-e">${d.e}</span><span class="d-name">${M.t(d.name)}</span></button>`).join('');
     $('go').disabled = !(deckId && chosen.length >= MIN_PLAYERS);
+    if (W) W.shadow($('for-prize'), 'hat');
   }
   $('members').addEventListener('click', (e) => {
     const b = e.target.closest('.member');
@@ -176,7 +235,7 @@
     else chosen.push(id);
     (on ? M.sounds.boing : M.sounds.pop)();
     renderSetup();
-    if (on) $('members').querySelector(`[data-id="${id}"]`).classList.add('fresh'); // her hat drops on
+    if (on) $('members').querySelector(`[data-id="${id}"]`).classList.add('fresh');
   });
   $('decks').addEventListener('click', (e) => {
     const b = e.target.closest('.deck');
@@ -189,7 +248,7 @@
   $('say').addEventListener('click', () => say($('say'), M.t(TEXT.intro)));
   let vainAt = -1;
   $('capell').addEventListener('click', () => {
-    vainAt = (vainAt + 1 + Math.floor(Math.random() * (TEXT.vain.length - 1))) % TEXT.vain.length; // never the same twice
+    vainAt = (vainAt + 1 + Math.floor(Math.random() * (TEXT.vain.length - 1))) % TEXT.vain.length;
     say($('say'), M.t(TEXT.vain[vainAt]));
   });
   $('go').addEventListener('click', () => {
@@ -201,10 +260,9 @@
   // ---------- A round: every player wears the hat once ----------
   function startRound() {
     const fam = family();
-    players = fam.filter((m) => chosen.includes(m.id));           // in the family's order: the girls first
+    players = fam.filter((m) => chosen.includes(m.id));
     M.store.set(SETUP_KEY, { players: players.map((m) => m.id), deck: deckId });
-    turn = 0; total = 0; won = null;
-    // new cards every round: the ones of the round before go to the bottom of the pile
+    turn = 0; total = 0; roundCards = []; won = null;
     const before = seen;
     seen = new Set();
     const cards = shuffle(DECKS.find((d) => d.id === deckId).cards());
@@ -219,6 +277,9 @@
     $('wearer-face').textContent = w.e;
     $('wearer-name').textContent = w.name || '';
     const two = tellers().length === 1;
+    $('steps').hidden = !first;
+    $('swap-cue').hidden = first;
+    $('swap-cue').textContent = M.t(TEXT.swapCue);
     $('step1').textContent = M.t(TEXT.step1);
     $('step2').textContent = M.t(two ? TEXT.step2two : TEXT.step2);
     $('step3').textContent = M.t(TEXT.step3);
@@ -226,8 +287,7 @@
       `<span class="teller" style="--c:${COLORS[players.indexOf(p)]}">${label(p)}</span>`).join(' ');
     $('ready-label').textContent = M.t(TEXT.ready);
     if (!speak) return;
-    M.sounds.boing();                           // the hat lands on her head
-    // the whole how-to before the first turn; afterwards only the swap and where the phone goes
+    M.sounds.boing();
     const lines = first ? [TEXT.step1, two ? TEXT.step2two : TEXT.step2, TEXT.step3] : [TEXT.change, TEXT.step1];
     M.speak(M.spoken(lines.map((l) => M.t(l)).join(' ')), M.lang);
   }
@@ -235,10 +295,11 @@
 
   // ---------- A turn ----------
   async function startTurn() {
-    M.hush();                                   // Capell is silent while the phone is up
+    M.hush();
     got = []; missed = []; shown = 0; out = false; current = null; playing = false; locked = true; streak = 0;
     round.start();
-    M.music.duck(true);                         // the tune steps back: they have to hear each other
+    M.music.duck(true);
+    setBrimMood('idle');
     $('streak').hidden = true;
     $('tally').textContent = '0';
     $('fuse').style.width = '100%';
@@ -247,11 +308,12 @@
     $('card').classList.add('wait');
     show('play');
     M.busy(true);
-    try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } // the screen stays on
-    const count = $('count');
+    try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; }
+    const count = $('count'), cue = $('count-cue'), num = $('count-num');
+    cue.textContent = M.t(TEXT.lift);
     count.hidden = false;
     for (const n of ['3', '2', '1']) {
-      count.textContent = n;
+      num.textContent = n;
       count.classList.remove('beat'); void count.offsetWidth; count.classList.add('beat');
       M.sounds.pop();
       await wait(countMs);
@@ -272,14 +334,17 @@
       if (sec !== lastSec) {
         lastSec = sec;
         $('secs').textContent = sec;
-        if (sec <= 10 && sec > 0) { M.sounds.tick(); $('play').classList.toggle('hurry', true); }
+        if (sec <= 10 && sec > 0) {
+          M.sounds.tick();
+          if (!$('play').classList.contains('hurry')) { $('play').classList.add('hurry'); setBrimMood('hurry'); }
+        }
       }
       if (left <= 0) endTurn();
     }, 100);
   }
 
   function nextCard() {
-    if (!queue.length) {                         // the pile ran out: the passed and the oldest cards come back, shuffled
+    if (!queue.length) {
       const done = new Set(got.map((c) => c.k).concat(current ? current.k : []));
       queue = shuffle(DECKS.find((d) => d.id === deckId).cards().filter((c) => !done.has(c.k)));
     }
@@ -301,7 +366,6 @@
     if (fresh) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
   }
 
-  // The card that leaves: up into the hat when it is guessed, tumbling away when it is passed
   function leave(how) {
     if (M.calm) return;
     const ghost = $('card').cloneNode(true);
@@ -312,7 +376,6 @@
     $('card').after(ghost);
     setTimeout(() => ghost.remove(), 600);
   }
-  // Stars burst out of the green button, the brim gulps and the count jumps
   function burst() {
     const again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
     again(document.querySelector('.tally'), 'bump');
@@ -324,7 +387,6 @@
       return `<span style="--dx:${(Math.cos(a) * d).toFixed(1)}cqw;--dy:${(Math.sin(a) * d * 1.6).toFixed(1)}cqh;--r:${Math.round(Math.random() * 360)}deg">${e}</span>`;
     }).join('');
   }
-  // The word as big as the card allows, whole words only: it is read from across the table
   function fitWord() {
     const w = $('card-word'), c = $('card'), unit = document.querySelector('.stage').offsetHeight / 100;
     if (!unit) return;
@@ -334,7 +396,7 @@
     }
   }
   window.addEventListener('resize', () => { if (screen === 'play' && current) fitWord(); });
-  // ⏹️ for the grown-up: a turn started by mistake ends when a finger stays on it for a second (a brush does nothing)
+
   let holdAt = 0, holdTimer = 0;
   function holdEnd() {
     clearInterval(holdTimer); holdTimer = 0;
@@ -353,19 +415,21 @@
     }, 40);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('stop').addEventListener(ev, holdEnd));
+
   function judge(ok) {
     if (!playing || locked) return;
     locked = true;
-    setTimeout(() => { locked = false; }, 350);   // one tap, one card: a second finger never eats the next one
+    setTimeout(() => { locked = false; }, 350);
     if (ok) {
       got.push(current);
       streak++;
       $('tally').textContent = got.length;
       M.sounds.match();
-      if (streak >= 3) M.sounds.giggle();          // on a roll
+      if (streak >= 3) M.sounds.giggle();
       $('streak').hidden = streak < 3;
       $('streak').textContent = `🔥 ×${streak}`;
       M.buzz(30);
+      setBrimMood('yay', 550);
       leave('up');
       burst();
       nextCard();
@@ -374,6 +438,7 @@
     missed.push(current);
     streak = 0;
     $('streak').hidden = true;
+    setBrimMood('oops', 600);
     leave('toss');
     round.wrong(current.k).then((r) => {
       if (r.out) { out = true; endTurn(); } else nextCard();
@@ -386,18 +451,21 @@
     if (!playing) return;
     playing = false;
     clearInterval(timer);
+    clearTimeout(faceTimer);
     holdEnd();
     $('play').classList.remove('hurry');
     if (lock) { try { lock.release(); } catch (e) { /* gone already */ } lock = null; }
     M.busy(false);
-    if (!out && current) missed.push(current);     // the card that was up when the time ran out: she sees what it was
+    if (!out && current) missed.push(current);
     current = null;
     total += got.length;
-    M.sounds.raspberry();                           // the buzzer
+    roundCards.push(...got);
+    M.sounds.raspberry();
     M.buzz([200, 80, 200]);
     M.music.duck(false);
-    const count = $('count');                       // the alarm fills the screen: whoever wears the hat feels it shake
-    count.textContent = out ? '💔' : '⏰';
+    const count = $('count');
+    $('count-cue').textContent = '';
+    $('count-num').textContent = out ? '💔' : '⏰';
     count.hidden = false;
     count.classList.remove('beat'); void count.offsetWidth; count.classList.add('beat', 'ring');
     setTimeout(() => { count.hidden = true; count.classList.remove('ring'); showSummary(); }, 900);
@@ -405,6 +473,12 @@
 
   // ---------- After a turn: the cards fly into the hat ----------
   const mini = (c) => `<span class="mini"><span class="mini-pic">${picHTML(c)}</span><span class="mini-word">${esc(cap(M.t(c.name)))}</span></span>`;
+  function renderSummaryProg() {
+    const g2 = goal(2, players.length), g3 = goal(3, players.length);
+    const pct = Math.min(100, Math.round((total / g3) * 100));
+    const targetStars = total >= g3 ? '⭐⭐⭐' : total >= g2 ? '⭐⭐' : '⭐';
+    $('sum-prog').innerHTML = `<span>${targetStars}</span><div class="sum-bar"><div class="sum-fill" style="width:${pct}%"></div></div><span>${total}/${g3}</span>`;
+  }
   function showSummary() {
     show('summary');
     const line = out ? TEXT.out : got.length ? pick(TEXT.time) : TEXT.empty;
@@ -412,6 +486,7 @@
     say($('sum-say'), M.t(line));
     $('sum-face').textContent = wearer().e;
     $('sum-n').textContent = '0';
+    renderSummaryProg();
     $('pile').innerHTML = got.map(mini).join('');
     $('missed').innerHTML = missed.map(mini).join('');
     const hat = $('capell-sum');
@@ -428,7 +503,6 @@
       }, 500 + i * 220);
     });
     if (M.calm) $('sum-n').textContent = got.length;
-    // the last card is in: Capell cheers and the count jumps
     if (got.length) setTimeout(() => {
       if (screen !== 'summary' || turn !== mine) return;
       M.sounds.match();
@@ -442,61 +516,137 @@
     if (turn < players.length) showPass(true); else finish();
   });
 
-  // ---------- The family's total ----------
-  const hats = () => M.store.get(HATS_KEY, {});
-  const owned = () => HATS.filter((h, i) => hats()[i]).length;
+  // ---------- The family's total + Hat Parade Finale ----------
+  function ownedHatIds() {
+    const d = hatDef();
+    if (!d) return ['tophat'];
+    const lv = W.levels('hat');
+    const have = d.prizes.filter((p) => lv[p.id]).map((p) => p.id);
+    return have.length ? have : ['tophat'];
+  }
   function finish() {
     const n = players.length;
     const stars = total >= goal(3, n) ? 3 : total >= goal(2, n) ? 2 : 1;
-    const a = hats();
-    // a new hat every round; when she has them all, ⭐⭐⭐ turns one more golden
-    let hat = HATS.findIndex((h, i) => !a[i]);
-    if (hat < 0 && stars === 3) hat = HATS.findIndex((h, i) => a[i] !== 2);
-    if (hat >= 0) { a[hat] = Math.max(a[hat] || 0, stars === 3 ? 2 : 1); M.store.set(HATS_KEY, a); }
-    won = { stars, hat: hat >= 0 ? hat : null, gold: stars === 3 };
+    // Save prize immediately before any animation (docs/WORLD.md)
+    const gotPrize = W ? W.win('hat', stars) : { prize: 'tophat', level: stars, from: 0, fresh: true };
+    won = { stars, prize: gotPrize.prize, level: gotPrize.level, gold: stars === 3, again: !!gotPrize.again };
     turn = 0;
+    if (M.calm) { openWin(); return; }
+    openFinale();
+  }
+
+  // Illustrated mini L'illa de les Mellis badge for the hat's flight to the island
+  const ISLAND_SVG = `<svg viewBox="0 0 110 80" aria-hidden="true">
+    <ellipse cx="55" cy="64" rx="48" ry="12" fill="#56cfe1" stroke="#3a3a5c" stroke-width="3.2"/>
+    <path d="M16 60Q30 30 55 34Q82 28 94 60Z" fill="#74c69d" stroke="#3a3a5c" stroke-width="3.2"/>
+    <rect x="41" y="34" width="28" height="22" rx="3" fill="#fff3dc" stroke="#3a3a5c" stroke-width="2.6"/>
+    <path d="M38 35L44 16Q55 11 66 16L72 35Z" fill="#c9498a" stroke="#3a3a5c" stroke-width="2.6"/>
+    <path d="M40 28Q55 33 70 28" fill="none" stroke="#ffd23f" stroke-width="4"/>
+    <circle cx="84" cy="18" r="7" fill="#ffd23f" stroke="#3a3a5c" stroke-width="2.2"/>
+  </svg>`;
+  const FIN_STAR_SVG = (col) => `<svg viewBox="0 0 32 32"><path d="M16 3L19.5 11.8L29 12.6L21.8 18.8L24 28L16 23L8 28L10.2 18.8L3 12.6L12.5 11.8Z" fill="${col}" stroke="#3a3a5c" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+  const worldBackdropHTML = (id) => {
+    const d = hatDef();
+    return d && d.own && d.own.worldBackdrop ? d.own.worldBackdrop(id) : '';
+  };
+  const worldEventHTML = (id) => {
+    const d = hatDef();
+    return d && d.own && d.own.worldEventHTML ? d.own.worldEventHTML(id) : '';
+  };
+
+  let finaleStageTimers = [];
+  function clearFinaleTimers() {
+    clearTimeout(finaleTimer);
+    finaleStageTimers.forEach(clearTimeout);
+    finaleStageTimers = [];
+  }
+
+  function openFinale() {
+    clearFinaleTimers();
+    show('finale');
+    const finEl = $('finale');
+    finEl.classList.remove('world-open', 'to-island');
+    const p = prizeById(won.prize);
+    $('fin-banner').textContent = p ? `${M.t(TEXT.parade)} · ${M.t(p.name)}` : M.t(TEXT.parade);
+    $('fin-world').innerHTML = worldBackdropHTML(won.prize);
+    $('fin-event').innerHTML = '';
+    $('fin-island').innerHTML = ISLAND_SVG;
+    $('fin-prize').className = `fin-prize${won.gold ? ' gold' : ''}`;
+    $('fin-prize').innerHTML = hatArt(won.prize, won.level);
+
+    // Pure SVG star burst radiating out as the hat's world opens!
+    const starCols = ['#ffd23f', '#ff5d8f', '#56cfe1', '#7ed957', '#fff48f', '#a58bff'];
+    $('fin-cards').innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2, d = 110 + (i % 3) * 38;
+      return `<span class="fin-card" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 20)}px;--r:${Math.round((i % 2 ? 1 : -1) * 50)}deg;--d:${(0.45 + i * 0.06).toFixed(2)}s">${FIN_STAR_SVG(starCols[i % starCols.length])}</span>`;
+    }).join('');
+
+    const pool = ownedHatIds();
+    $('fin-cast').innerHTML = players.map((pl, i) => {
+      const hid = i === 0 ? won.prize : pool[(pool.length - i + pool.length * 3) % pool.length];
+      return `<button class="fin-player" data-hi="${i}" style="--d:${(0.35 + i * 0.14).toFixed(2)}s">
+        <span class="fin-hat">${hatArt(hid, hid === won.prize ? won.level : 2)}</span>
+        <span class="fin-face">${pl.e}</span>
+        <span class="fin-name">${esc(pl.name || '')}</span>
+      </button>`;
+    }).join('');
+
+    // Stage 2: Hat opens and its living world + BIG animated event burst out across the screen!
+    finaleStageTimers.push(setTimeout(() => {
+      if (screen !== 'finale') return;
+      finEl.classList.add('world-open');
+      $('fin-event').innerHTML = worldEventHTML(won.prize);
+      M.sounds.match();
+    }, Math.min(500, finaleMs * 0.14)));
+
+    // Stage 3: Island appears and the won hat stays 100% visible flying right onto L'illa de les Mellis!
+    finaleStageTimers.push(setTimeout(() => {
+      if (screen !== 'finale') return;
+      finEl.classList.add('to-island');
+      M.sounds.boing();
+    }, Math.max(1000, Math.round(finaleMs * 0.54))));
+
+    M.sounds.win();
+    M.confetti();
+    M.speak(M.spoken(M.t(TEXT.parade)), M.lang);
+    finaleTimer = setTimeout(() => { if (screen === 'finale') openWin(); }, finaleMs);
+  }
+  $('fin-cast').addEventListener('click', (e) => {
+    const btn = e.target.closest('.fin-player');
+    if (!btn) return;
+    const pool = ownedHatIds(), next = pool[Math.floor(Math.random() * pool.length)];
+    btn.querySelector('.fin-hat').innerHTML = hatArt(next, 2);
+    M.sounds.boing();
+    if (!M.calm && btn.animate) btn.animate([{ transform: 'none' }, { transform: 'translateY(-18px) rotate(-8deg)' }, { transform: 'none' }], { duration: 420 });
+  });
+  $('fin-skip').addEventListener('click', () => { clearFinaleTimers(); M.sounds.pop(); openWin(); });
+
+  function openWin() {
+    clearFinaleTimers();
     show('win');
     renderWin();
-    $('win-stars').innerHTML = M.starsHTML(stars);
-    M.sounds.win();
-    M.confetti(won.gold ? ['🎩', '👑', '⭐', '✨'] : null);
-    const line = won.hat == null ? TEXT.win : won.gold ? TEXT.goldHat : TEXT.newHat;
+    $('win-stars').innerHTML = M.starsHTML(won.stars);
+    if (W) W.gift($('gift'), 'hat');
+    const line = won.again ? TEXT.win : won.gold ? TEXT.goldHat : TEXT.newHat;
     M.speak(M.spoken(`${M.t(TEXT.win)} ${line === TEXT.win ? '' : M.t(line)}`.trim()), M.lang);
   }
   function renderWin() {
     if (!won) return;
+    $('win-world').innerHTML = worldBackdropHTML(won.prize);
     $('win-text').textContent = M.t(TEXT.win);
     $('win-total').textContent = total;
-    const h = won.hat == null ? null : HATS[won.hat];
-    $('new-hat').innerHTML = h ? `<span class="hat-prize${won.gold ? ' gold' : ''}">${h[0]}</span>` : '';
-    $('new-hat-name').textContent = h ? M.t(h[1]) : '';
-    // the whole family in a row, each under a hat of the collection
-    const mine = HATS.filter((x, i) => hats()[i]).map((x) => x[0]);
-    $('fam').innerHTML = players.map((p, i) =>
-      `<span class="fam-one" style="--i:${i}"><span class="fam-hat">${mine.length ? mine[(mine.length - 1 - i + mine.length * 4) % mine.length] : '🎩'}</span><span class="fam-face">${p.e}</span></span>`).join('');
+    const p = prizeById(won.prize);
+    $('new-hat').innerHTML = `<span class="hat-prize${won.gold ? ' gold' : ''}">${hatArt(won.prize, won.level)}</span>`;
+    $('new-hat-name').textContent = p ? M.t(p.name) : '';
+    const pool = ownedHatIds();
+    $('fam').innerHTML = players.map((pl, i) => {
+      const hid = i === 0 ? won.prize : pool[(pool.length - i + pool.length * 3) % pool.length];
+      return `<span class="fam-one" style="--i:${i}"><span class="fam-hat">${hatArt(hid, hid === won.prize ? won.level : 2)}</span><span class="fam-face">${pl.e}</span></span>`;
+    }).join('');
   }
+  $('replay-finale').addEventListener('click', () => { if (!won) return; M.sounds.pop(); openFinale(); });
   function toSetup() { show('setup'); renderText(); }
   $('again').addEventListener('click', () => { M.sounds.pop(); toSetup(); });
-  $('to-album').addEventListener('click', () => { M.sounds.pop(); toSetup(); openAlbum(); });
-
-  // ---------- The hat collection ----------
-  function openAlbum() {
-    const a = hats();
-    $('album-grid').innerHTML = HATS.map((h, i) =>
-      `<button class="${a[i] ? (a[i] === 2 ? 'gold' : '') : 'empty'}" data-i="${i}">${h[0]}</button>`).join('');
-    $('album-name').textContent = owned() ? '👆' : '🎩 ?';
-    $('album').hidden = false;
-  }
-  $('album-grid').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.classList.contains('empty')) return;
-    const h = HATS[b.dataset.i];
-    M.sounds.pop();
-    $('album-name').textContent = `${h[0]} ${M.t(h[1])}`;
-    M.speak(M.spoken(M.t(h[1])), M.lang);
-  });
-  $('open-album').addEventListener('click', () => { M.sounds.pop(); openAlbum(); });
-  $('close-album').addEventListener('click', () => { M.sounds.pop(); $('album').hidden = true; });
 
   // ---------- Text ----------
   function renderText() {
@@ -506,10 +656,6 @@
     $('who-ask').textContent = M.t(TEXT.who);
     $('deck-ask').textContent = M.t(TEXT.deck);
     $('go-label').textContent = M.t(TEXT.go);
-    $('album-title').textContent = M.t(TEXT.album);
-    const count = `${owned()}/${HATS.length}`;
-    $('album-count').textContent = count;
-    $('album-count2').textContent = count;
     renderSetup();
     if (screen === 'pass') showPass(false);
     if (screen === 'play') renderCard(false);
@@ -517,23 +663,65 @@
       const k = $('sum-say').dataset.line || '';
       const line = k.startsWith('time:') ? TEXT.time[+k.slice(5)] : TEXT[k];
       if (line) $('sum-say').textContent = M.t(line);
+      renderSummaryProg();
       $('pile').innerHTML = got.map(mini).join('');
       $('missed').innerHTML = missed.map(mini).join('');
     }
+    if (screen === 'finale') {
+      const p = won && prizeById(won.prize);
+      $('fin-banner').textContent = p ? `${M.t(TEXT.parade)} · ${M.t(p.name)}` : M.t(TEXT.parade);
+    }
     if (screen === 'win') renderWin();
-    if (!$('album').hidden) openAlbum();
   }
   M.mountControls($('controls'));
   M.onLang(renderText);
   $('capell').innerHTML = CAPELL_SVG;
   $('capell-sum').innerHTML = CAPELL_SVG;
   $('capell-win').innerHTML = CAPELL_SVG;
-  $('brim-face').innerHTML = BRIM_FACE;
+  $('forehead-demo').innerHTML = FOREHEAD_SVG;
+  $('brim-face').innerHTML = brimFaceSVG('idle');
   M.music.button($('music'));
   M.music.play('jazz');
   renderText();
 
-  // test hook
+  // test hook & direct playtest addresses (?step=pass|play|summary|finale|win, &turn=2, &gold=1, &hat=witch)
   window.__hat = () => ({ screen, players, turn, total, current, got, missed, playing, out, won, hearts: round.hearts, decks: DECKS.map((d) => ({ id: d.id, cards: d.cards() })) });
-  window.__hat.speed = (turn, count, stop) => { turnMs = turn; countMs = count; if (stop) stopMs = stop; };
+  window.__hat.speed = (turn, count, stop, fin) => { turnMs = turn; countMs = count; if (stop) stopMs = stop; if (fin != null) finaleMs = fin; };
+
+  const params = new URLSearchParams(location.search);
+  const step = params.get('step');
+  if (step) {
+    const fam = family();
+    players = fam.slice(0, 3);
+    deckId = DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : 'actions';
+    queue = shuffle(DECKS.find((d) => d.id === deckId).cards());
+    turn = Math.max(0, Math.min(players.length - 1, (Number(params.get('turn')) || 1) - 1));
+    const gold = params.get('gold') === '1' || params.has('gold') && params.get('gold') !== '0';
+    const d = hatDef();
+    const prizeId = (d && d.prizes.some((p) => p.id === params.get('hat'))) ? params.get('hat') : (d ? d.prizes[0].id : 'tophat');
+    if (step === 'pass') {
+      showPass(false);
+    } else if (step === 'play') {
+      got = []; missed = []; shown = 0; out = false; current = null; streak = 0;
+      round.start();
+      setBrimMood('idle');
+      $('streak').hidden = true;
+      $('tally').textContent = '0';
+      $('fuse').style.width = '100%';
+      $('spark').style.left = '100%';
+      $('secs').textContent = '60';
+      show('play');
+      playing = true; locked = false;
+      endAt = performance.now() + turnMs;
+      nextCard();
+    } else if (step === 'summary') {
+      got = queue.slice(0, 4); missed = queue.slice(4, 5); total = 4;
+      showSummary();
+    } else if (step === 'finale' || step === 'win') {
+      roundCards = queue.slice(0, 10);
+      total = gold ? goal(3, players.length) : goal(2, players.length);
+      won = { stars: gold ? 3 : 2, prize: prizeId, level: gold ? 3 : 2, gold, again: false };
+      if (step === 'finale') openFinale(); else openWin();
+    }
+  }
 })();

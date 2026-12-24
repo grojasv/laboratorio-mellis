@@ -507,9 +507,17 @@
     },
   ];
 
+  // How each one goes about the island: what it meets there comes from here (docs/WORLD.md, traits)
+  const GOES = {
+    classic: 'flies sings', king: 'walks strong', pizza: 'walks runs', pirate: 'walks strong', cool: 'walks dances', party: 'walks dances',
+    frog: 'walks plays', sneezy: 'flies runs', baby: 'walks plays', diver: 'swims plays', rainbow: 'flies dances', detective: 'walks runs',
+    fancy: 'walks dances', opera: 'walks sings', rock: 'walks sings', wizard: 'walks glows', vampire: 'flies sleeps', sleepy: 'walks sleeps',
+    space: 'flies plays', ghost: 'flies glows', painter: 'walks plays', dragon: 'flies glows', robot: 'walks rolls', chef: 'walks strong',
+  };
   const PRIZES = BIRDS.map((b) => ({
     id: b.id,
     name: b.name,
+    traits: (GOES[b.id] || 'walks').split(' '),
     trick: cuckooTrick(b.kind, b.call, b.fx),
     draw: b.draw,
   }));

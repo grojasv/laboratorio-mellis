@@ -4,6 +4,22 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.69.0] — 2026-12-24
+### Added
+- **L'illa de les Mellis grows**: eight wonders that many prizes wake up together (the lighthouse, the little train, the big wheel, the firework harbour, the orange balloon, the submarine, the whale and the cable car), each with something to do with the finger; 15 kinds of meeting between friends of different games; 28 things to place on the land, two to choose from in every parcel, and a bag that keeps them.
+- **La casa de na Xiruca**, the corner of Laboratori de pocions: an enchanted wood with 16 friends who live in it. A friend jumps into the cauldron and makes a cloud with its spell; what it rains on is enchanted (16 spells, two at a time, five things at once). Two enchanted things that meet set off one of 12 big events, and each one seen lights a lamp of the garland that plays it again.
+- **La capelleria d'en Capell**, the corner of Què tenc al cap?: a hat shop with a stand she turns with a finger. Each of the 12 hats opens its own world, a second hat changes its sky, its ground and who lives there, three make a tower, and everybody parades down a Mallorcan street to the square by the sea.
+- **El vaixell dels llibres**, the corner of Passaport lector: a ship with twelve readers that grows from a rowing boat to a flying ship and sails to the land of every book of the family. Nine kinds of land, each with a great moment that changes with one, two or three friends ashore.
+- Service worker cache `laboratorio-mellis-1.69.0`.
+
+### Changed
+- **Passaport lector, renewed**: adding a book takes four short steps, each sticker builds a piece of the book's land, and she brings the stamp down herself. The club die has 36 questions, and talking about a book turns its friend golden. Books, photos, ratings and stamps keep their format; books stamped before bring their friends once.
+- **Què tenc al cap?**: the hat she has won opens into its world at the end of the game and flies to the island.
+- **The island**: the parcel waits beside the door, clear of the building, and every house of a full region says who it is, with its name or with the drawing of its game.
+
+### Fixed
+- **The island**: a corner could end up scrolled off centre, almost empty, when something outside the screen took the focus.
+
 ## [1.68.0] — 2026-12-24
 ### Added
 - **La casa de l'arbre**, the corner of El bosc de la Nou on the island: twelve animals in a tree where things roll down. She pulls the rope, and each animal changes what passes. She arranges the chain by dragging them, or sends them down in the basket. When a light passes all twelve lanterns, the whole tree dances.

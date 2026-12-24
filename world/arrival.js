@@ -1,9 +1,12 @@
 // The arrival of a prize: the twins' balloon drops a parcel, she pops it, the prize comes out and performs.
-//   WorldArrival.play({ corner, prize, level, from, land, down }) → Promise, when it is over
+//   WorldArrival.play({ corner, prize, level, from, land, down, took }) → Promise, when it is over
 //   down: she has already tapped it (at the door, on the land): it does not fall again, it opens at once
 //   land(): puts the prize in the corner and returns its element (or nothing): the prize flies there
 // One star: its shadow fills with colour. Two: it also learns its trick. Three: the night falls and it turns golden.
-// A tap opens the parcel; any other tap goes straight to the end. Nothing is saved here: the prize was saved when it was won.
+//   took(key): she has chosen a thing, and this is its number
+// A tap opens the parcel; any other tap goes straight to the end. The prize was saved when it was won.
+// With it come two things for the land: one tap on the one she wants and it goes to her 🎒, saved at once, at any moment of the arrival.
+// She never has to: if she goes, both are there the next time. When there is nothing new to win, the things are what it is about.
 window.WorldArrival = (() => {
   const M = window.Mellis, W = M.world, Art = window.WorldArt;
   const L = (ca, es, en) => ({ ca, es, en });
@@ -12,7 +15,8 @@ window.WorldArrival = (() => {
     1: L('Ja és aquí!', '¡Ya está aquí!', "It's here!"),
     2: L('I sap fer un truc!', '¡Y sabe hacer un truco!', 'And it can do a trick!'),
     3: L("Visca! És d'or!", '¡Viva! ¡Es de oro!', 'Hooray! It is golden!'),
-    again: L('Ha vengut a fer festa!', '¡Ha venido de fiesta!', 'It came to party!'),
+    again: L('Mirau què duu!', '¡Mirad qué trae!', 'Look what it brought!'),
+    pick: L('Triau-ne una!', '¡Elegid una!', 'Choose one!'),
   };
   const PAPER = ['#ff6fb5', '#2ec4b6', '#ffd23f', '#9b5de5', '#ff9f1c', '#3a86ff'];
   const GOLD = ['#ffd23f', '#ffb300', '#fff3bf', '#ff9f1c'];
@@ -68,10 +72,11 @@ window.WorldArrival = (() => {
     });
   };
 
-  function play({ corner, prize, level, from, land, down }) {
+  function play({ corner, prize, level, from, land, down, took }) {
+    const Things = window.WorldThings, two = () => (W.things.due() ? W.things.offer(Things.list) : []);
     const def = W.prize(corner, prize), name = M.t(def.name), again = level === from;
     const pic = (l) => W.pic(corner, prize, l);
-    layer.className = `arrival lv${level}`;
+    layer.className = `arrival lv${level}${again ? ' again' : ''}`;
     layer.innerHTML = `
       <div class="a-night"></div>
       <div class="a-rays"></div>
@@ -79,6 +84,8 @@ window.WorldArrival = (() => {
       <div class="a-balloon">${Art.balloon('cheer')}</div>
       <div class="a-box"><button class="a-parcel" aria-label="${M.t(T.parcel)}"><span class="a-chute">${Art.chute()}</span><span class="a-pack">${Art.parcel(level)}</span></button><span class="a-shade"></span></div>
       <div class="a-prize" hidden><div class="a-turn"><div class="a-now">${pic(from)}</div><div class="a-next" hidden></div></div></div>
+      <div class="a-things"></div>
+      <span class="a-bag" aria-hidden="true">🎒</span>
       <div class="a-flash"></div>
       <div class="a-stars" hidden>${[1, 2, 3].map((i) => `<span class="${i <= from ? 'on' : ''}">⭐</span>`).join('')}</div>
       <div class="a-word"><p class="a-name" hidden></p><p class="a-hint">${down ? '' : M.t(T.parcel)}</p>${down ? '' : '<span class="a-finger">👆</span>'}</div>`;
@@ -104,10 +111,37 @@ window.WorldArrival = (() => {
     return new Promise((over) => {
       let tapped, shut;
       const tap = new Promise((r) => { tapped = r; }), close = new Promise((r) => { shut = r; });
+      // The two things: behind the prize while it performs, beside it when it has said its name (the styles move them)
+      const shelf = $('.a-things'), bag = $('.a-bag');
+      const peep = () => { shelf.innerHTML = two().map((id) => `<button class="a-thing" data-pick="${id}" aria-label="${M.t(Things.get(id).name)}"><span>${Things.svg(id)}</span></button>`).join(''); void shelf.offsetWidth; shelf.classList.add('here');
+        if (shelf.children.length) [0, 0.12].forEach((t, i) => W.note(620 + i * 200, 0.3 + t, 0.14, 'triangle', 0.12, 1100 + i * 260)); };
+      const offers = () => [...shelf.children].filter((b) => !b.classList.contains('mine'));
+      const ask = () => { say(M.t(T.pick)); $('.a-hint').textContent = M.t(T.pick); shelf.classList.add('ask'); offers().forEach((b) => W.make('hop', b.firstElementChild, true)); };
+      shelf.onclick = async (e) => {
+        const b = e.target.closest('.a-thing');
+        if (!b || state === 'gone') return;
+        e.stopPropagation();
+        if (shelf.classList.contains('took')) return;               // the last one is still on its way
+        const key = W.things.pick(b.dataset.pick);
+        if (!key) return;
+        shelf.classList.add('took'); shelf.classList.remove('ask');
+        b.classList.add('mine'); bag.classList.add('on');
+        say(M.t(Things.get(b.dataset.pick).name));
+        W.note(500, 0, 0.35, 'triangle', 0.16, 1300); M.buzz(25);
+        const [bx, by] = mid(b), [gx, gy] = [bag.offsetLeft + bag.offsetWidth / 2, bag.offsetTop + bag.offsetHeight / 2];
+        if (!M.calm) await b.firstElementChild.animate([{ transform: 'none' }, { transform: `translate(${(gx - bx) * 0.4}px, ${(gy - by) * 0.4 - 90}px) scale(1.2) rotate(-14deg)`, offset: 0.45 }, { transform: `translate(${gx - bx}px, ${gy - by}px) scale(.2) rotate(20deg)` }], { duration: 520, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+        b.remove();
+        W.note(170, 0, 0.16, 'sine', 0.22, 80); W.note(1400, 0.06, 0.18, 'triangle', 0.1);
+        if (!M.calm) bag.animate([{ transform: 'none' }, { transform: 'scale(1.35, .8)' }, { transform: 'scale(.9, 1.25)' }, { transform: 'none' }], 380);
+        if (took) took(key);
+        shelf.classList.remove('took');
+        if (W.things.due()) { shelf.classList.remove('here'); peep(); } else { shelf.classList.add('done'); if (state === 'end') timers.push(setTimeout(shut, 450)); }
+      };
       layer.onclick = () => {
         if (state === 'drop') hurry();
         else if (state === 'wait') { state = 'show'; tapped(); }
         else if (state === 'show') hurry();
+        else if (offers().length && !shelf.matches('.ask, .took, .done')) ask(); // one tap beside them does not take them away
         else shut();
       };
       (async () => {
@@ -139,6 +173,7 @@ window.WorldArrival = (() => {
         move($('.a-flash'), [{ opacity: 0.9 }, { opacity: 0 }], 380);
         hero.hidden = false;
         $('.a-stars').hidden = false;
+        peep();
         await move(turn, [{ transform: 'translateY(38%) scale(.15) rotate(-220deg)' }, { transform: 'translateY(-26%) scale(1.14) rotate(12deg)', offset: 0.6 }, { transform: 'translateY(4%) scale(1.06, .92)', offset: 0.82 }, { transform: 'none' }], 760);
 
         // 3. The twins throw one star for each one she won: colour, trick, gold
@@ -194,7 +229,10 @@ window.WorldArrival = (() => {
         const was = fast;
         fast = false; wake = []; state = 'end';
         move($('.a-word'), [{ transform: 'translateY(30px) scale(.7)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none' }], 420);
-        await Promise.race([close, new Promise((r) => timers.push(setTimeout(r, was ? 2200 : level === 3 ? 3800 : 2800)))]);
+        // With a thing to choose it waits a little for her: that is hers to do, not something to sit through
+        const rest = was ? 2200 : level === 3 ? 3800 : 2800;
+        await Promise.race([close, new Promise((r) => timers.push(setTimeout(() => { if (!offers().length) { r(); return; } if (!shelf.classList.contains('took')) ask(); timers.push(setTimeout(r, 7000)); }, rest)))]);
+        while (shelf.classList.contains('took')) await new Promise((r) => setTimeout(r, 60));
         state = 'gone';
 
         // 5. It flies to its place in the corner

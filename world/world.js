@@ -11,6 +11,10 @@
     title: L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island'),
     old: L('Trofeus', 'Trofeos', 'Trophies'),
     all: L('Tots els racons', 'Todos los rincones', 'Every corner'),
+    mine: L('La motxilla', 'La mochila', 'The bag'),
+    news: L('Teniu coses noves a la motxilla!', '¡Tenéis cosas nuevas en la mochila!', 'You have new things in the bag!'),
+    pick: L('Triau-ne una!', '¡Elegid una!', 'Choose one!'),
+    place: L('Posau-ho allà on vulgueu!', '¡Ponedlo donde queráis!', 'Put it wherever you like!'),
     play: L('A jugar!', '¡A jugar!', 'Play!'),
     prizes: L('Premis', 'Premios', 'Prizes'),
     want: L('Volem aquest!', '¡Queremos este!', 'We want this one!'),
@@ -22,6 +26,8 @@
       L('Amb dues estrelles farà un truc!', '¡Con dos estrellas hará un truco!', 'With two stars it will do a trick!'),
       L("Amb tres estrelles serà d'or!", '¡Con tres estrellas será de oro!', 'Three stars will turn it gold!'),
       L("És d'or! Pot anar de visita!", '¡Es de oro! ¡Puede ir de visita!', 'It is golden! It can go visiting!'), L("És d'or!", '¡Es de oro!', 'It is golden!')],
+    leave: L('Ja està!', '¡Listo!', 'Done!'),
+    bag: L('A la motxilla!', '¡A la mochila!', 'Back in the bag!'),
     lost: L('Aquest racó encara dorm. Tornau-hi després!', 'Este rincón aún duerme. ¡Volved luego!', 'This corner is still asleep. Come back later!'),
   };
   const say = (line) => M.speak(M.spoken(M.t(line)), M.lang);
@@ -52,6 +58,8 @@
   function go(id) { follow(id); show(); }
   // Up one level: the browser's own step back when that is where she came from
   function up() {
+    if (toy) { land.stop(); return; }
+    if (held) { letGo(); return; }
     if (where.view === 'corner') {
       if (inside() && !W.on(history.state.from)) { history.back(); return; }
       history.replaceState({}, '', address(home(where.id)));
@@ -78,12 +86,14 @@
     if (where.view === 'corner') {       // the corner grows out of its door, and the land rests under it
       corner.hidden = false;
       drawCorner();
+      held = null; toy = ''; hands();                                 // what was in her hand stays where it was
       const id = where.id, done = () => { if (where.view === 'corner') { island.hidden = true; land.sleep(); } };
       if (was.view === 'island') door(id, true).then(done); else done();
     } else {
       island.hidden = false;
       land.change();
       if (was.view === 'island') { if (was.id !== where.id) land.flyTo(where.id ? { region: where.id } : {}); } else land.show(was.view === 'corner' ? { corner: was.id } : where.id ? { region: where.id } : {});
+      hands();
       if (was.view === 'corner') door(was.id, false).then(() => { if (where.view !== 'corner') { corner.hidden = true; corner.innerHTML = ''; } });
     }
     back();
@@ -111,7 +121,7 @@
     return anim(corner, into ? [near, { transform: 'scale(.4)', opacity: 1, offset: 0.35 }, open] : [open, { transform: 'scale(.4)', opacity: 1, offset: 0.65 }, near], into ? 300 : 260, { easing: 'ease-in-out' });
   }
   // 🏠 from the whole island, ⬅️ from anywhere nearer
-  const high = () => where.view === 'island' && !where.id;
+  const high = () => where.view === 'island' && !where.id && !held && !toy;
   function back() {
     const b = $('back'), top = high();
     b.textContent = top ? '🏠' : '⬅️';
@@ -173,7 +183,7 @@
   }
   let pointed = '';                                                 // the corner a finger points at
   function openLand() {
-    island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button data-step="-1" id="prev" aria-label="⬅️">◀</button><button id="all" aria-label="${esc(M.t(T.all))}">🎒</button><button data-step="1" id="next" aria-label="➡️">▶</button></nav>`);
+    island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button data-step="-1" id="prev" aria-label="⬅️">◀</button><button id="all" aria-label="${esc(M.t(T.all))}">🗺️</button><button id="bag" aria-label="${esc(M.t(T.mine))}" hidden>🎒</button><button data-step="1" id="next" aria-label="➡️">▶</button></nav>`);
     land = window.IslandLand($('land'), {
       corners, date: now,
       wonders: () => W.wonders(window.WorldWonders),
@@ -191,31 +201,80 @@
         title();
       },
       prize() {}, wonder() {},
+      things: () => W.things.placed(),
+      put: (key, at, flip) => { W.things.put(key, at, flip); },       // saved each time her finger lets go
+      home: (key) => { W.things.home(key); },
+      thing: (key) => offerLift(key), lift: (key) => { const t = W.things.all().find((x) => x.key === key); if (t) hold(t); },
+      playing(id) { toy = id || ''; hands(); back(); },
     });
     // the buildings and the prizes of all her corners come after the first picture
     land.ready.then(() => Promise.all(W.joined().map((g) => W.load(g.id).catch(() => {})))).then(() => { if (!island.hidden) land.change(); });
     $('all').onclick = openAll;
+    $('bag').onclick = openBag;
     island.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { M.sounds.flip(); land.step(Number(b.dataset.step)); }; });
   }
+  // ---------- Her own hand: a thing she is putting somewhere, and a wonder she is driving ----------
+  // While a thing is in her hand ◀ 🗺️ 🎒 ▶ are 🎒 (back in the bag) and ✅ (it stays). The land does the rest: the shadow, the free ground, the finger
+  let held = null, toy = '', lifted = 0;                              // lifted: the one she has just touched, and ✋ offers to move
+  function hands() {
+    const nav = island.querySelector('.w-nav'), news = land.hold ? W.things.due() + W.things.news().length : 0;
+    $('bag').hidden = !land.hold || !(news || W.things.bag().length); // it is there when there is something in it
+    $('bag').innerHTML = `🎒${news ? `<b class="n">${news}</b>` : ''}`;
+    island.dataset.hand = toy ? 'toy' : held ? 'yes' : '';
+    nav.querySelectorAll('[data-hand]').forEach((b) => b.remove());
+    if (held) nav.insertAdjacentHTML('beforeend', `<button data-hand="bag" aria-label="${esc(M.t(T.bag))}">🎒</button><button data-hand="stay" aria-label="${esc(M.t(T.leave))}">✅</button>`);
+    else if (lifted && !toy) nav.insertAdjacentHTML('beforeend', '<button data-hand="lift" aria-label="✋">✋</button>');
+  }
+  function offerLift(key) { lifted = key; hands(); clearTimeout(offerLift.t); offerLift.t = setTimeout(() => { lifted = 0; hands(); }, 6000); }
+  async function hold(t) {
+    if (held) await letGo();
+    held = t; lifted = 0;
+    if (!t.at) say(W.things.placed().length ? (window.WorldThings.get(t.id) || {}).name || T.place : T.place); // the first one says what to do
+    hands(); back();
+    const ok = await land.hold(t.at ? t : { key: t.key, id: t.id });
+    if (!ok && held === t) { held = null; hands(); back(); }
+  }
+  async function letGo(bag) {
+    const r = bag && island.querySelector('[data-hand="bag"]').getBoundingClientRect();
+    held = null;
+    hands(); back();
+    await land.drop(r ? [r.left + r.width / 2, r.top + r.height / 2] : null);
+    hands();
+    if (!held) arrive();                                            // what was waiting while her hands were busy
+  }
+  island.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hand]'), what = b && b.tagName === 'BUTTON' && b.dataset.hand;
+    if (what === 'lift') { const t = W.things.all().find((x) => x.key === lifted); if (t) hold(t); } else if (what) { M.sounds.pop(); letGo(what === 'bag'); }
+  });
   // ---------- What asks for her when she arrives on the land ----------
   // One thing each time she arrives, the first there is of these: a parcel that waits, a wonder that is ready, who was already here
   // (and after them the land's own surprise of the day). Each parcel, one wonder and that moment come once in a visit.
   const brought = new Set();                                        // the corners whose parcel is already at the door
-  let opened = false, arrivals = 0;
+  let opened = false, arrivals = 0, invited = false, toHold = 0;     // toHold: the thing she has just chosen and wants to place now
   async function arrive() {
     const mine = ++arrivals;
     await land.ready;
+    const thing = toHold && W.things.all().find((x) => x.key === toHold);
+    toHold = 0;
+    if (thing) { hold(thing); return; }
     await nap(M.calm ? 100 : 900);                                  // first the land
-    if (mine !== arrivals || where.view !== 'island' || landing || !tray.hidden) return;
+    if (mine !== arrivals || where.view !== 'island' || landing || !tray.hidden || held || toy) return;
     const gift = W.waiting().find((id) => !brought.has(id));
     if (gift) { bring(gift); return; }
     const next = !opened && W.wonders(window.WorldWonders).find((x) => !x.open && x.stage === x.of);
-    if (!next) { alreadyHere().catch((e) => console.error(e)); return; }
+    if (!next) { alreadyHere().catch((e) => console.error(e)).then((moment) => { if (!moment) invite(); }); return; }
     opened = true;
     W.wonder(next.id);                                              // saved before anything moves
     say(window.WorldWonders.find((x) => x.id === next.id).says);
     await land.unveil(next.id);
     if (!island.hidden) land.change();
+  }
+  // New things in her bag: it hops and the twins say so, once a visit. After that only its number stays, until she looks
+  function invite() {
+    if (invited || $('bag').hidden || !$('bag').querySelector('.n') || where.view !== 'island' || held || toy || !tray.hidden) return;
+    invited = true;
+    say(T.news);
+    anim($('bag'), [{ transform: 'none' }, { transform: 'translateY(-26px) rotate(-10deg)' }, { transform: 'scale(1.15, .85)' }, { transform: 'translateY(-12px) rotate(8deg)' }, { transform: 'none' }], 900);
   }
   // The twins' balloon leaves the parcel at the door of its corner. She opens it, never the page: with a tap (gift, below)
   async function bring(id) {
@@ -225,7 +284,21 @@
     await (land.bring ? land.bring(id) : land.flyTo({ corner: id }));
   }
   async function visit(id) { if (await land.flyTo({ corner: id })) go(id); }
-  // 🎒: every corner of the island in one list. One tap more and she is there. The trophies of the games that have no corner yet, at the end
+  // 🎒: what she has for the land. First the two to choose from, when a parcel closed without her choosing. The same thing several times is
+  // one, with its number, so there is room for hundreds; the new ones come first. One tap and it is in her hand
+  function openBag() {
+    const news = W.things.news(), get = window.WorldThings.get, kinds = [];
+    for (const t of W.things.bag().reverse()) { if (!get(t.id)) continue; const k = kinds.find((x) => x.id === t.id), n = news.includes(t.key); if (k) { k.n++; k.fresh = k.fresh || n; k.key = t.key; } else kinds.push({ id: t.id, n: 1, fresh: n, key: t.key }); }
+    kinds.sort((a, b) => b.fresh - a.fresh);
+    const tile = (id, attr, more) => `<button class="tile" ${attr} aria-label="${esc(M.t(get(id).name))}">${window.WorldThings.svg(id)}${more || ''}</button>`;
+    tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>🎒 ${esc(M.t(T.mine))}</h2><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
+      <div class="bag-in">${W.things.due() ? `<div class="bag-two"><b>🎁 ${esc(M.t(T.pick))}</b><div>${W.things.offer(window.WorldThings.list).map((id) => tile(id, `data-pick="${id}"`)).join('')}</div></div>` : ''}
+      <div class="bag">${kinds.map((k) => tile(k.id, `data-take="${k.key}"`, `${k.n > 1 ? `<b class="n">${k.n}</b>` : ''}${k.fresh ? '<i aria-hidden="true">✨</i>' : ''}`)).join('')}</div></div></div>`;
+    tray.hidden = false;
+    W.things.looked();
+    hands();
+  }
+  // 🗺️: every corner of the island in one list. One tap more and she is there. The trophies of the games that have no corner yet, at the end
   function openAll() {
     const list = byShelf(), gifts = W.waiting(), olds = all().some((g) => !W.on(g.id));
     tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(T.all))}</h2><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
@@ -282,7 +355,7 @@
       <div class="c-back"></div>
       <div class="c-stage" id="stage"></div>
       <div class="c-bar">
-        <button class="c-tray" id="tray-btn"><i aria-hidden="true">🎒</i><b id="tray-n"></b></button>
+        <button class="c-tray" id="tray-btn"><i aria-hidden="true">📒</i><b id="tray-n"></b></button>
         <button class="c-trip" id="trip" hidden></button>
         <button class="c-play" id="play"><i aria-hidden="true">▶️</i><span>${M.t(T.play)}</span><u id="play-for"></u></button>
       </div>`;
@@ -313,12 +386,14 @@
       if (r.dead) return;
       if (!relang) $('play').insertAdjacentHTML('beforeend', finger);
     }
+    let mine = 0;                                                   // the last thing she chose
     for (const x of parcels) {
       if (r.dead) return;
       r.busy = true;
       const had = count(r);
       const el = await window.WorldArrival.play({
         corner: id, ...x, down: x === parcels[0] && brought.has(id), // she has just tapped it at the door
+        took(key) { mine = key; },
         land() {
           r.levels[x.prize] = x.level;
           let out = null;
@@ -334,8 +409,18 @@
       await Life.grew(r, had, count(r)); // 6, 12, all of them: the corner grows, a party
     }
     if (parcels.length || fresh()) $('play').classList.add('ready');
-    if (parcels.length && W.waiting().length) more();
+    if (mine && land.hold) placeIt(mine); else if (parcels.length && W.waiting().length) more();
     if (relang) { relang = false; show(); } // the language changed in the middle of it
+  }
+  // The thing she has just chosen: ✋ takes it to the land in her hand, or it waits in her bag
+  function placeIt(key) {
+    const b = $('trip'), t = W.things.all().find((x) => x.key === key);
+    b.dataset.for = '✋';
+    b.setAttribute('aria-label', M.t(T.place));
+    b.innerHTML = `<span class="thing">${window.WorldThings.svg(t.id)}</span><i aria-hidden="true">✋</i>`;
+    b.onclick = () => { toHold = key; up(); };
+    b.hidden = false;
+    b.parentElement.classList.add('with-trip');
   }
   // More parcels in other corners: the next one is a tap away, on the land
   function more() {
@@ -431,7 +516,7 @@
     if (room.levels[id] === 3 && others().length && !e.wUsed) offer(el, room.id, '🧳', () => openTrip(id));
     guestsDance();
   });
-  // Go visiting 🧳 or come home 🏠: a button of the bottom bar, between 🎒 and ▶️, so it never covers the scene. The sign flies
+  // Go visiting 🧳 or come home 🏠: a button of the bottom bar, between 📒 and ▶️, so it never covers the scene. The sign flies
   // there from the prize she tapped, and the button shows that prize.
   let offerT = 0;
   function offer(el, from, sign, fn) {
@@ -507,7 +592,9 @@
   }
   function closeTray() { tray.hidden = true; tray.innerHTML = ''; }
   tray.addEventListener('click', (e) => {
-    const tile = e.target.closest('.tile'), to = e.target.closest('[data-go]');
+    const tile = e.target.closest('.tile'), to = e.target.closest('[data-go]'), take = e.target.closest('[data-take]'), one = e.target.closest('[data-pick]');
+    if (one) { W.things.pick(one.dataset.pick); say(window.WorldThings.get(one.dataset.pick).name); M.sounds.match(); openBag(); return; }
+    if (take) { closeTray(); const t = W.things.all().find((x) => x.key === +take.dataset.take); if (t) hold(t); return; }
     if (to) { closeTray(); W.note(440, 0, 0.3, 'triangle', 0.14, 880); W.enter(to.dataset.go).catch(() => {}); visit(to.dataset.go); } else if (tile) openCard(tile.dataset.tile);
     else if (!e.target.closest('.tray-box') || e.target.closest('.x')) closeTray();
   });
@@ -657,13 +744,14 @@
   // moment. Then they run to where they live, and a finger shows it.
   async function alreadyHere() {
     const all = W.already();
-    if (!all.length) return;
+    if (!all.length) return false;
     const list = (await Promise.all(all.map((x) => W.load(x.corner).then((d) => x.ids.filter((p) => W.prize(d.id, p)).map((p) => ({ corner: d.id, id: p, level: W.levels(d.id)[p] })), () => [])))).flat();
-    if (!list.length) return;
+    if (!list.length) return false;
     W.greeted();                                                   // they are hers already: this is only the moment
     await Life.already(list, (id) => land.door(land.where.whole ? { region: home(id) } : { corner: id }));
     pointed = list[0].corner;
     land.change();
+    return true;
   }
 
   // ---------- Start ----------
@@ -680,7 +768,7 @@
     if (W.FIXTURE) await script('fixture.js');
     if (!window.IslandLand || /[?&]land=double/.test(location.search)) await script('land-double.js');
     openLand();
-    if (window.Fixture) await window.Fixture.ready;
+    if (window.Fixture) await window.Fixture.ready; else W.things.start(window.WorldThings.list);
     show();
   })();
   M.island = { show, go, get room() { return room; }, get land() { return land; }, brought };                      // for the tests

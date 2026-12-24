@@ -16,6 +16,13 @@
 .i-plate b { font-size: .95rem; }
 .i-plate span:not(.i-hand) { width: 82px; height: 12px; margin-top: -2px; border: 3px solid #3a3a5c; border-radius: 9px; background: #fff; overflow: hidden; }
 .i-plate u { display: block; height: 100%; background: #ffc21a; }
+.many .i-plate b { font-size: .8rem; padding: 4px 7px 5px; border-width: 2.5px; border-radius: 11px; box-shadow: 0 2px 0 #3a3a5c; }
+.many .i-plate span:not(.i-hand) { width: 58px; height: 9px; border-width: 2.5px; }
+/* no room for the name: the game's own drawing on its house */
+.i-plate i { display: none; }
+.i-plate.pin { width: 44px; height: 44px; }
+.i-plate.pin i { display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; font-size: 23px; background: #ffe9bf; border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; }
+.i-plate.pin b, .i-plate.pin span:not(.i-hand) { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 /* the parcel that waits: big, bouncing, with a ray of light, over every other sign */
 .i-hud .i-parcel { width: 96px; height: 96px; z-index: 5; transform-origin: 50% 100%; transition: opacity .25s, visibility .25s; }
 .i-box { position: absolute; inset: 0; animation: i-gift 1.5s ease-in-out infinite; transform-origin: 50% 100%; font-size: 4.4rem; }
@@ -38,3 +45,9 @@
 .ready > .i-veil { opacity: 0; } .ready > .i-veil i:nth-child(odd) { transform: translateX(-90vmax); } .ready > .i-veil i:nth-child(even) { transform: translateX(90vmax); }
 @media (prefers-reduced-motion: reduce) { .i-veil, .i-veil i, .i-hud button, .i-hud i, .i-hud b, .i-box, .i-ray, .i-hand { transition: none !important; animation: none !important; } }
 @media (max-height: 480px) { .i-sign b { font-size: .74rem; padding: 4px 8px 5px; } .i-sign i { width: 26px; height: 26px; font-size: .85rem; } .i-hud .i-sign { min-height: 40px; } .i-found i { width: 42px; height: 42px; font-size: 1.4rem; } }
+
+/* what to do with a wonder: a little hand that does it, until her finger does */
+.i-do { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity .4s; } .i-do.on { opacity: 1; }
+.i-do .i-hand { position: absolute; left: -26px; top: -10px; font-size: 3.1rem; animation: i-tap 1.3s infinite; } .i-do.drag .i-hand { animation: i-drag 2.6s ease-in-out infinite; }
+@keyframes i-tap { 0%, 100% { transform: translateY(14px) scale(1); } 40% { transform: scale(.82); } }
+@keyframes i-drag { 0%, 100% { transform: translate(-34px, 14px); } 50% { transform: translate(38px, -12px); } }

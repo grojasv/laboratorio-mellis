@@ -13,7 +13,10 @@
         <div class="row grown">${[0, 1, 6, 12, total].filter((n, i, l) => n <= total && l.indexOf(n) === i).map((have) => `<div>${d.landmark ? d.landmark({ have, total, gold: have === total ? total : 0 }) : '–'}${have}/${total}</div>`).join('')}</div><br>
         <div class="row">${d.prizes.map((p) => `<div class="prize"><div>${[0, 1, 2, 3].map((l) => `<button data-corner="${d.id}" data-prize="${p.id}" data-level="${l}" aria-label="${p.id} ${l}">${W.pic(d.id, p.id, l)}</button>`).join('')}</div><b>${M.t(p.name)}</b><br>${p.id} · ${typeof p.trick === 'function' ? 'ƒ' : p.trick} · ${W.traits(d.id, p.id).join(', ')}</div>`).join('')}</div>`;
     }).join('')}
-      <h2>🏗️</h2><div class="row">${window.WorldWonders.map((w, i) => `<div><b>${M.t(w.name)}</b><br>${w.id} · ${(i + 1) * (i + 4)} 🎁<br>${M.t(w.says)}</div>`).join('')}</div>
+      <h2>🏗️ <small><a href="index.html?fixture=1&open=all">▶️</a></small></h2><div class="row">${window.WorldWonders.map((w, i) => `<div><b>${M.t(w.name)}</b><br>${w.id} · ${W.rules.wonderAt(i + 1, window.WorldWonders.length)} 🎁<br>${M.t(w.says)}</div>`).join('')}</div>
+      <h2>🤝 <small>${window.Meetings.KINDS.length}</small></h2><div class="row">${window.Meetings.KINDS.map((k) => `<div><a href="index.html?fixture=1&all=2&meet=${k.id}${k.night ? '&at=2026-07-20T23:00' : ''}">▶️ <b>${k.id}</b></a><br>${k.who.join(' + ')}${k.more ? ` (+ ${k.more})` : ''}${k.night ? ' 🌙' : ''}${k.sea ? ' 🌊' : ''}</div>`).join('')}</div>
+      <h2>🎒 <small>${window.WorldThings.list.length} · <a href="index.html?fixture=1&things=${window.WorldThings.list.map((t) => t.id).join()}#pla">▶️</a></small></h2>
+      <div class="row">${window.WorldThings.list.map((t) => `<a class="thing" href="index.html?fixture=1&things=${t.id}#pla">${window.WorldThings.svg(t.id)}<b>${M.t(t.name)}</b><br>${t.id} · ${t.on || 'land'}${t.many > 1 ? ` · ×${t.many}` : ''}</a>`).join('')}</div>
       <h2>🕐</h2>${DAYS.map(([d, icon]) => `<div class="row">${HOURS.map((h) => { const url = `index.html?fixture=1&all=2&at=2026-${d}T${h}`; return `<a class="land" href="${url}"><iframe loading="lazy" src="${url}" tabindex="-1" title="${d} ${h}"></iframe>${icon} ${h}</a>`; }).join('')}</div><br>`).join('')}`;
   };
   box.addEventListener('click', (e) => {

@@ -114,18 +114,18 @@
   };
   // [its name, the shared move of its trick, what flies out of it]. What each one does to the walnut is in the scene
   const WHO = {
-    frog: [L('La granota golafre', 'La rana tragona', 'Gulping frog'), 'hop', '💦'],
-    firefly: [L('La cuca de llum', 'La luciérnaga', 'Firefly'), 'glow', '✨', 'flies'],
-    rabbit: [L('El conill saltador', 'El conejo saltarín', 'Jumping rabbit'), 'hop', '🥕'],
-    mouse: [L('El ratolí corredor', 'El ratón corredor', 'Racing mouse'), 'spin', '💨'],
-    woodpecker: [L('El picot fuster', 'El pájaro carpintero', 'Woodpecker'), 'wave', '🪵', 'flies'],
-    owl: [L('El mussol pilot', 'El búho piloto', 'Pilot owl'), 'fly', '☁️', 'flies'],
-    ladybird: [L('La marieta pintora', 'La mariquita pintora', 'Painter ladybird'), 'dance', '🎨'],
-    hedgehog: [L("L'eriçó rodador", 'El erizo rodador', 'Rolling hedgehog'), 'spin', '🍂'],
-    mole: [L('El talp excavador', 'El topo excavador', 'Digging mole'), 'splash', '🟤'],
+    frog: [L('La granota golafre', 'La rana tragona', 'Gulping frog'), 'hop', '💦', 'walks', 'plays'],
+    firefly: [L('La cuca de llum', 'La luciérnaga', 'Firefly'), 'glow', '✨', 'flies', 'glows'],
+    rabbit: [L('El conill saltador', 'El conejo saltarín', 'Jumping rabbit'), 'hop', '🥕', 'walks', 'runs'],
+    mouse: [L('El ratolí corredor', 'El ratón corredor', 'Racing mouse'), 'spin', '💨', 'walks', 'runs'],
+    woodpecker: [L('El picot fuster', 'El pájaro carpintero', 'Woodpecker'), 'wave', '🪵', 'flies', 'plays'],
+    owl: [L('El mussol pilot', 'El búho piloto', 'Pilot owl'), 'fly', '☁️', 'flies', 'sleeps'],
+    ladybird: [L('La marieta pintora', 'La mariquita pintora', 'Painter ladybird'), 'dance', '🎨', 'walks', 'dances'],
+    hedgehog: [L("L'eriçó rodador", 'El erizo rodador', 'Rolling hedgehog'), 'spin', '🍂', 'walks', 'rolls'],
+    mole: [L('El talp excavador', 'El topo excavador', 'Digging mole'), 'splash', '🟤', 'walks', 'strong'],
     cricket: [L('El grill violinista', 'El grillo violinista', 'Fiddler cricket'), 'sing', '🎵', 'walks', 'sings'],
-    pica: [L('La garsa Pica', 'La urraca Pica', 'Pica the magpie'), 'fly', '💍', 'flies'],
-    fox: [L('La guineu maga', 'El zorro mago', 'Magician fox'), 'wave', '🪄'],
+    pica: [L('La garsa Pica', 'La urraca Pica', 'Pica the magpie'), 'fly', '💍', 'flies', 'sings'],
+    fox: [L('La guineu maga', 'El zorro mago', 'Magician fox'), 'wave', '🪄', 'walks', 'plays'],
   };
   const prizes = Object.keys(WHO).map((id) => {
     const [name, move, bit, ...traits] = WHO[id];

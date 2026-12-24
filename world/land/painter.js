@@ -89,12 +89,22 @@ window.Painter = (canvas, built, opt = {}) => {
   // ---------- The sea ----------
   const SEA_V = `layout(location=0) in vec2 p; out vec3 vW; out float vD; uniform vec2 uSeaX, uSeaZ;
   void main() { vec3 P = vec3(mix(uSeaX.x, uSeaX.y, p.x), 0., mix(uSeaZ.x, uSeaZ.y, p.y * p.y)); vW = P; P.y -= roll(P.z); vec4 c = proj(P); vD = c.w; gl_Position = c; }`;
-  const SEA_F = `in vec3 vW; in float vD; out vec4 o; uniform sampler2D uH, uM, uZ1; uniform vec3 uSea0, uSea1, uSea2; uniform float uGlit; uniform vec2 uRes;
+  const SEA_F = `in vec3 vW; in float vD; out vec4 o; uniform sampler2D uH, uM, uZ1; uniform vec3 uSea0, uSea1, uSea2; uniform float uGlit; uniform vec2 uRes; uniform vec3 uDive;
+  // the bottom of the sea, seen through the window that goes with the submarine: sand with ripples, meadows, and the light that plays on it
+  vec3 bottom(vec3 col, float n) {
+    vec2 w = vW.xz - uDive.xy; float a = atan(w.y, w.x), R = uDive.z * (1. + .022 * sin(a * 5. + uTime * 1.3) + .016 * sin(a * 9. - uTime * 1.9)), e = length(w * vec2(1., 1.12));
+    if (e > R + 1.2) return col;
+    float b = texture(uZ1, vW.xz * .07 + 1.7).r, g = texture(uZ1, vW.xz * .11 + 5.).g, rip = sin(vW.z * 3.4 + b * 14. + vW.x * .5), net = abs(texture(uZ1, vW.xz * .1 + uTime * .013).r - .5) + abs(texture(uZ1, vW.zx * .085 - uTime * .011).r - .5);
+    vec3 s = mix(vec3(.98,.88,.66), vec3(.88,.74,.55), aa(rip, .78) * .7); s = mix(s, vec3(.52,.80,.62), aa(b, .68) * .75); s = mix(s, vec3(.80,.74,.80), aa(g, .74) * .8);
+    s = mix(s, mix(vec3(.36,.86,.90), vec3(.10,.40,.72), uNight), .42 + .3 * uNight); s += .16 * (1. - aa(net, .07)) * (1. - .5 * uNight); s *= 1.06 - .18 * smoothstep(.45, 1., e / R) + .2 * uNight * smoothstep(5., 1., length(w));
+    float wall = 1. - aa(length((w + vec2(0., -1.5)) * vec2(1., 1.12)), R); s = mix(uSea2 * .62, s, max(wall, step(0., w.y)));   // the far side of the window has some depth
+    float rim = abs(e - R); vec3 f = mix(vec3(1.), vec3(.62,.70,1.), uNight * .7); col = mix(col, s, 1. - aa(e, R)); return mix(col, f, (1. - aa(rim, .17 + .09 * sin(a * 7. - uTime * 2.))) * .95 + (1. - aa(abs(e - R - .8), .06)) * .5); }
   void main() {
     vec2 uv = (vW.xz - ORG) / SIZ; vec2 inside = step(vec2(0.), uv) * step(uv, vec2(1.)); float d = inside.x * inside.y > 0. ? -texture(uH, uv).r * 3.7 : 12.6, lake = inside.x * inside.y > 0. ? texture(uM, uv).a : 0.;
     float n = texture(uZ1, vW.xz * .045 + vec2(uTime * .006, uTime * .004)).r;
 #ifdef LOW
     { vec3 c = mix(uSea0, uSea1, aa(d + (n - .5) * 3., 2.6)); c = mix(c, uSea2, aa(d + (n - .5) * 3., 8.)); vec3 fm = mix(vec3(1.), vec3(.62,.70,1.), uNight * .75); if (lake > .3) c = mix(c, vec3(1.,.70,.78) * mix(vec3(1.), vec3(.5,.5,.86), uNight), aa(lake, .42));
+      if (uDive.z > 0.) { o = vec4(bottom(c * mix(vec3(1.), uLight, .5), n), 1.); return; }
       c = mix(c * mix(vec3(1.), uLight, .5), fm, 1. - aa(d, .42 + .2 * sin(uTime * .9 + n * 9.))); o = vec4(mist(c, vD), 1.); return; }
 #endif
     float n2 = texture(uZ1, vW.xz * .16 - vec2(uTime * .012, 0.)).r, near = 1. - smoothstep(70., 190., vD);
@@ -115,7 +125,7 @@ window.Painter = (canvas, built, opt = {}) => {
     // the sun, or the moon, on the water
     float sx = (gl_FragCoord.x / uRes.x - .5 - uSun.x * .3) * 2.6; vec2 g2 = vW.xz * vec2(.42, 1.05); g2.x += .5 * mod(floor(g2.y), 2.); vec2 i2 = floor(g2); float r2 = fract(sin(dot(i2, vec2(39.34, 11.13))) * 24634.6); vec2 e2 = (fract(g2) - .5) * vec2(1.6, 2.6);
     float gl = (1. - aa(length(e2) + abs(e2.x) * .3, .42)) * smoothstep(.5, .95, sin(uTime * (.7 + r2) + r2 * 50.)) * exp(-sx * sx * 2.) * uGlit * step(lake, .3);
-    col *= mix(vec3(1.), uLight, .5); col = mix(col, foam, f); col = mix(col, min(uLight * 1.05 + .12, vec3(1.)), clamp(gl, 0., .85));
+    col *= mix(vec3(1.), uLight, .5); col = mix(col, foam, f); col = mix(col, min(uLight * 1.05 + .12, vec3(1.)), clamp(gl, 0., .85)); if (uDive.z > 0.) col = bottom(col, n);
     o = vec4(mist(col, vD), 1.); }`;
   // ---------- The sky ----------
   const SKY_V = `layout(location=0) in vec2 p; out vec2 v; void main() { v = p; gl_Position = vec4(p * 2. - 1., .9999, 1.); }`;
@@ -214,7 +224,7 @@ window.Painter = (canvas, built, opt = {}) => {
   // ---------- The album of drawings ----------
   // add([{ id, svg, w, h, px }]) → Promise: draws them all at once in one picture and keeps where each one is (art). A drawing that
   // changes keeps its place; drop(id) leaves its place free for another one of the same size.
-  const art = opt.art || {}, album = opt.album || new Map(), free = []; let layer = 0, cy = 0;
+  const art = opt.art || {}, album = opt.album || new Map(), free = [], shelves = []; let layer = 0, cy = 0;   // shelves: where there is still room: the end of a row, and under what is shorter than its row
   const GAP = 8, NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
   async function sheet(place, L0, top, wide, hgt, left = 0) {
     const c = document.createElement('canvas'); c.width = wide; c.height = hgt; const g = c.getContext('2d');
@@ -228,20 +238,26 @@ window.Painter = (canvas, built, opt = {}) => {
     URL.revokeObjectURL(im.src); upload(c, L0, top, left);
   }
   async function add(list) {
-    const place = [], again = [], todo = list.map((q) => ({ ...q, pw: Math.ceil(q.w * q.px * SHARP), ph: Math.ceil(q.h * q.px * SHARP) })).sort((a, b) => b.ph - a.ph);
+    const place = [], again = [], ends = new Map(), todo = list.map((q) => ({ ...q, pw: Math.ceil(q.w * q.px * SHARP), ph: Math.ceil(q.h * q.px * SHARP) })).sort((a, b) => b.ph - a.ph);
     let x = GAP, y = cy + GAP, row = 0;
     const flush = async () => { if (!place.length) return; const top = Math.max(0, place[0].y - GAP), hgt = Math.min(SIZE, Math.ceil(y + row + GAP)) - top; await sheet(place.splice(0), layer, top, SIZE, hgt); };
     const keep = (q, spot) => { art[q.id] = Object.assign(art[q.id] || {}, { u0: spot.x / SIZE, v0: spot.y / SIZE, u1: (spot.x + q.pw) / SIZE, v1: (spot.y + q.ph) / SIZE, layer: spot.layer, w: q.w, h: q.h, spot }); album.set(q.id, { id: q.id, svg: q.svg, w: q.w, h: q.h, px: q.px, gold: q.gold }); };
+    const shut = () => { if (row && x < SIZE - 60) shelves.push({ layer, y, h: row, x }); };
+    const under = [], left = (l, x, y, h, w, full) => { if (full - h - GAP > 44 && w > 44) under.push({ layer: l, x, y: y + h + GAP, h: full - h - GAP, end: x + w + GAP }); };
     for (const q of todo) {
       const w = q.pw, h = q.ph, same = art[q.id] && art[q.id].on === gl && art[q.id].spot, k = same && same.w === w && same.h === h ? -2 : free.findIndex((f) => f.w === w && f.h === h);
       if (k !== -1) { const spot = k === -2 ? same : free.splice(k, 1)[0]; if (k !== -2 && same) free.push(same); keep(q, spot); art[q.id].on = gl; again.push([q, spot]); continue; }
-      if (x + w + GAP > SIZE) { x = GAP; y += row + GAP; row = 0; }
-      if (y + h + GAP > SIZE) { if (layer + 1 >= LAYERS) { console.warn('The album is full', q.id); continue; } await flush(); layer++; cy = 0; x = GAP; y = GAP; row = 0; }
+      const end = shelves.filter((r) => r.h >= h && (q.any || r.h < h * 1.7) && r.x + w + GAP <= (r.end || SIZE)).sort((a, b) => a.h - b.h)[0];
+      if (end) { if (same) free.push(same); keep(q, { x: end.x, y: end.y, w, h, layer: end.layer }); art[q.id].on = gl; if (!ends.has(end)) ends.set(end, []); ends.get(end).push({ id: q.id, svg: q.svg, x: end.x, y: end.y, w, h, gold: q.gold }); left(end.layer, end.x, end.y, h, w, end.h); end.x += w + GAP; continue; }
+      if (x + w + GAP > SIZE) { shut(); x = GAP; y += row + GAP; row = 0; }
+      // the next page takes what is left at the foot of this one as one more row; and with no page left: any row where it fits, or else smaller
+      if (y + h + GAP > SIZE) { if (layer + 1 >= LAYERS) { if (!q.any) { shelves.push(...under.splice(0)); todo.push({ ...q, any: 1 }); } else if (h > 60) todo.push({ ...q, pw: Math.ceil(w * 0.7), ph: Math.ceil(h * 0.7) }); else console.warn('The album is full', q.id); continue; } shut(); await flush(); if (!row && SIZE - y > 60) shelves.push({ layer, y, h: SIZE - GAP - y, x: GAP }); layer++; cy = 0; x = GAP; y = GAP; row = 0; }
       if (same) free.push(same);
       place.push({ id: q.id, svg: q.svg, x, y, w, h, gold: q.gold }); keep(q, { x, y, w, h, layer }); art[q.id].on = gl;
-      x += w + GAP; row = Math.max(row, h);
+      x += w + GAP; row = Math.max(row, h); left(layer, x - w - GAP, y, h, w, row);
     }
-    const last = place.length ? y + row : cy; await flush(); cy = last;
+    shut(); shelves.push(...under); const last = place.length ? y + row : cy; await flush(); cy = last;
+    for (const [r, list] of ends) { const x0 = list[0].x - 4, z = list[list.length - 1]; await sheet(list, r.layer, r.y - 4, Math.min(SIZE - x0, z.x + z.w + 4 - x0), Math.min(SIZE - r.y + 4, r.h + 8), x0); }
     for (const [q, f] of again) await sheet([{ id: q.id, svg: q.svg, x: f.x, y: f.y, w: f.w, h: f.h, gold: q.gold }], f.layer, Math.max(0, f.y - 4), Math.min(SIZE - Math.max(0, f.x - 4), f.w + 8), Math.min(SIZE - Math.max(0, f.y - 4), f.h + 8), Math.max(0, f.x - 4));
     gl.activeTexture(gl.TEXTURE0); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     return { layer, used: cy };
@@ -264,10 +280,10 @@ window.Painter = (canvas, built, opt = {}) => {
     return { x: ((x - C[0]) * S[0] / d * 0.5 + 0.5) * cam.w, y: (0.5 - cy * 0.5) * cam.h, s: (S[1] * cam.h * 0.5) / d, d };
   }
   // where the finger touches the ground (flat, at the height the camera looks at)
-  function toLand(px, py) {
+  function toLand(px, py, high = cam.y) {
     const nx = (px / cam.w) * 2 - 1, ny = 1 - (py / cam.h) * 2 - cam.off, rx = nx / S[0], ry = ny / S[1];
     const dy = -U[1] + ry * U[0], dz = -U[0] - ry * U[1]; if (dy > -0.02) return null;
-    const t = (cam.y - C[1]) / dy; return { x: C[0] + rx * t, z: C[2] + dz * t };
+    const t = (high - C[1]) / dy; return { x: C[0] + rx * t, z: C[2] + dz * t };
   }
 
   // ---------- One picture ----------
@@ -309,7 +325,7 @@ window.Painter = (canvas, built, opt = {}) => {
     if (!low) { gl.uniform1f(u.uInk, (L.ink || 1.5) * 2 * (canvas.height / cam.h) / canvas.height); land(); }
     if (railN && L.rails > 0) { gl.bindVertexArray(railVao); u = use(P.rail, L); gl.uniform1f(u.uDone, L.rails); gl.drawArrays(gl.TRIANGLE_STRIP, 0, railN); }
     T.land = runs.reduce((n, r) => n + r[1] - r[0], 0) / 3;
-    gl.bindVertexArray(seaVao); u = use(P.sea, L); const wide = cam.dist * 3 + 120; gl.uniform2f(u.uSeaX, cam.x - wide, cam.x + wide); gl.uniform2f(u.uSeaZ, Math.min(130, cam.z + cam.dist * 1.2 + 30), cam.z - cam.dist * 5 - 160); gl.uniform3fv(u.uSea0, L.sea[0]); gl.uniform3fv(u.uSea1, L.sea[1]); gl.uniform3fv(u.uSea2, L.sea[2]); gl.uniform1f(u.uGlit, L.glitter); gl.drawElements(gl.TRIANGLES, seaCount, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(seaVao); u = use(P.sea, L); const wide = cam.dist * 3 + 120; gl.uniform2f(u.uSeaX, cam.x - wide, cam.x + wide); gl.uniform2f(u.uSeaZ, Math.min(130, cam.z + cam.dist * 1.2 + 30), cam.z - cam.dist * 5 - 160); gl.uniform3fv(u.uSea0, L.sea[0]); gl.uniform3fv(u.uSea1, L.sea[1]); gl.uniform3fv(u.uSea2, L.sea[2]); gl.uniform1f(u.uGlit, L.glitter); if (u.uDive) gl.uniform3f(u.uDive, ...(L.dive || [0, 0, 0])); gl.drawElements(gl.TRIANGLES, seaCount, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(skyVao); u = use(P.sky, L); gl.uniform3fv(u.uTop, L.top); gl.uniform3fv(u.uLow, L.low); gl.uniform1f(u.uHor, L.horizon); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     // the drawings: shadows first (each spot darkens only once), then themselves from the back to the front
     gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * F);

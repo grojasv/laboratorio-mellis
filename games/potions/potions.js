@@ -348,8 +348,7 @@
     $('swap-order').ariaLabel = $('other').ariaLabel = M.t({ca:'Una altra comanda',es:'Otro encargo',en:'Another order'});
     $('replay').ariaLabel = M.t({ca:'Torna-ho a veure!',es:'¡Vuelve a verlo!',en:'Watch again!'});
     $('win-text').textContent = M.t(order.after);
-    $('new-friend').textContent = M.t(TEXT.friend);
-    if (prize) $('creature-name').textContent=M.t(prize);
+    $('to-garden').ariaLabel = (prize?.fresh ? M.t(TEXT.friend)+' ' : '') + (prize ? M.t(prize) : M.t(TEXT.garden));
     $('title').textContent = M.t(TEXT.title);
     $('garden-title').textContent = M.t(TEXT.garden);
     $('garden-count2').textContent = gardenCount();
@@ -1591,6 +1590,7 @@
 
   function award() {
     const stars=round.stars(), best=M.store.get(STARS,{});
+    M.world.win('potions', stars);
     prize = pickRewardCreature();
     prize.fresh = !owned().includes(prize.e);
     addTo(FOUND,order.trick);
@@ -1614,7 +1614,6 @@
     const el = $('creature');
     el.textContent = creature.e;
     el.classList.toggle('golden', stars === 3);
-    $('new-friend').hidden = !creature.fresh;
     $('other').innerHTML = actor(next.who)+'<i>▶</i>';
     renderText();
     $('win').hidden = false;
@@ -1734,9 +1733,16 @@
     order=orders[orderIndex];
     $('caller').innerHTML=$('visitor').innerHTML=actor(order.who);
     renderText();
+    // the customer she helps is the friend who will live in the enchanted wood (world/corners/potions.js), until they are golden
+    const goal = M.world.target('potions');
+    if (goal && goal.id !== order.who && M.world.levels('potions')[order.who] < 3) M.world.choose('potions', order.who);
+    M.world.shadow($('for-prize'), 'potions');
   }
-  // the first customer nobody has helped yet; when all have been, one whose golden ending is still missing
+  // the friend she plays for on the island; if that one is already at the counter, the first customer nobody has helped yet, and
+  // when all have been, one whose golden ending is still missing
   function nextOrder() {
+    const goal = M.world.target('potions'), wanted = goal ? orders.findIndex(o => o.who === goal.id) : -1;
+    if (wanted >= 0 && wanted !== orderIndex) return wanted;
     for (const list of [discovered(), M.store.get(EFFECTS,[])]) {
       const i=orders.findIndex((o,k)=>k!==orderIndex && !list.includes(o.trick));
       if (i>=0) return i;
@@ -1765,6 +1771,7 @@
   guest(Number.isInteger(requested) && requested>0 && requested<=orders.length ? requested-1 : nextOrder());
   $('swap-order').onclick=()=>{ M.sounds.flip(); guest(orderIndex+1); $('order').click(); };
   $('order').onclick=$('visitor').onclick=()=>M.speak(M.spoken(M.t(order.line)),M.lang);
+  M.world.gift($('gift'), 'potions');
   $('replay').onclick=()=>perform(true);
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
   $('other').addEventListener('click', () => { M.sounds.pop(); guest(nextOrder()); showLevels(); $('order').click(); });

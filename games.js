@@ -59,6 +59,15 @@ window.MELLIS_GAMES = [
     id: 'potions',
     shelf: 'maths',
     plot: 4,
+    corner: 16,
+    // each customer she had already helped lives in the wood, golden if its story ended with three stars
+    before(read) {
+      const who = { dash: 'snail', light: 'ghost', sing: 'wolf', grow: 'mouse', float: 'elephant', rainbow: 'chameleon', bubbles: 'fish', tiny: 'dragon', bloom: 'cactus', twins: 'penguin', bounce: 'frog', snow: 'yeti', spin: 'octopus', moon: 'mole', hide: 'bunny', rain: 'duck' };
+      const got = {}, bring = (key, level) => { const list = read(key, []); if (Array.isArray(list)) list.forEach((x) => { if (typeof x === 'string' && Object.hasOwn(who, x)) got[who[x]] = level; }); };
+      bring('mellis.potions.discovered', 1);
+      bring('mellis.potions.effects', 3);
+      return got;
+    },
     path: 'games/potions/index.html',
     icon: '🧪',
     color: '#2ec4b6',
@@ -246,15 +255,22 @@ window.MELLIS_GAMES = [
     id: 'passport',
     shelf: 'language',
     plot: 5,
+    corner: 12,
+    // each book the family had stamped brings one of the crew, the oldest first; from the thirteenth on, they turn golden. The books stay as they are
+    before(read) {
+      const IDS = ['worm', 'gull', 'ghost', 'turtle', 'octopus', 'crab', 'genie', 'cloud', 'jack', 'firefly', 'giraffe', 'moon'], w = read('mellis.world', {}), list = read('mellis.passport.books', []);
+      const by = ((((w && w.c) || {}).passport || {}).s || {}).by || {}, old = (Array.isArray(list) ? list : []).filter((b) => b && !by[b.id]);
+      return Object.fromEntries(IDS.slice(0, old.length).map((id, i) => [id, old.length > IDS.length + i ? 3 : 2]));
+    },
     path: 'games/passport/index.html',
     icon: '🛂',
     color: '#2a9d8f',
     name: { ca: 'Passaport lector', es: 'Pasaporte lector', en: 'Reading passport' },
     tagline: { ca: 'Els llibres que llegim en família', es: 'Los libros que leemos en familia', en: 'The books we read as a family' },
     guide: {
-      ca: "El passaport de la família per als llibres de paper: afegiu-los, puntuau-los i guanyau segells. Anima a llegir plegats.",
-      es: "El pasaporte de la familia para los libros de papel: añadidlos, puntuadlos y ganad sellos. Anima a leer juntos.",
-      en: "The family's passport for paper books: add them, rate them and earn stamps. Encourages reading together.",
+      ca: "El passaport de la família per als llibres de paper: afegiu-los, digau què us han semblat i segellau-los. Cada llibre té la seva terra, i el dau us fa parlar de la història. Anima a llegir plegats.",
+      es: "El pasaporte de la familia para los libros de papel: añadidlos, decid qué os han parecido y selladlos. Cada libro tiene su tierra, y el dado os hace hablar de la historia. Anima a leer juntos.",
+      en: "The family's passport for paper books: add them, say what you thought and stamp them. Every book gets a land of its own, and the die gets you talking about the story. Encourages reading together.",
     },
   },
   {
@@ -291,6 +307,16 @@ window.MELLIS_GAMES = [
     id: 'hat',
     shelf: 'make',
     plot: 7,
+    corner: 12,
+    // the twelve hats from before the island (mellis.hat.hats: { 0..11: 1 won | 2 golden })
+    before(read) {
+      const ids = ['tophat', 'sunhat', 'cap', 'helmet', 'grad', 'cowboy', 'party', 'witch', 'chef', 'guard', 'santa', 'crown'];
+      const old = read('mellis.hat.hats', null), got = {};
+      if (old && typeof old === 'object' && !Array.isArray(old)) {
+        ids.forEach((id, i) => { const v = old[i] || old[String(i)]; if (v === 1 || v === 2) got[id] = v === 2 ? 3 : 1; });
+      }
+      return got;
+    },
     path: 'games/hat/index.html',
     icon: '🎩',
     color: '#b23a78',

@@ -62,17 +62,17 @@
   };
   // In the order they arrive. Never rename an id: it is what is saved (and BEFORE in shared/world.js lists them)
   const prizes = [
-    ['gum', L('La màquina dels xiclets', 'La máquina de los chicles', 'Gumball machine'), ['walks']],
+    ['gum', L('La màquina dels xiclets', 'La máquina de los chicles', 'Gumball machine'), ['walks', 'plays']],
     ['scale', L('La balança ballarina', 'La balanza bailarina', 'Dancing scales'), ['walks', 'dances']],
     ['parrot', L('El lloro xerrador', 'El loro charlatán', 'Chatty parrot'), ['flies', 'sings']],
     ['trolley', L('El carretó boig', 'El carrito loco', 'Crazy trolley'), ['walks', 'rolls']],
-    ['popcorn', L('La crispetera botadora', 'La palomitera saltarina', 'Jumping popcorn maker'), ['walks']],
+    ['popcorn', L('La crispetera botadora', 'La palomitera saltarina', 'Jumping popcorn maker'), ['walks', 'plays']],
     ['icecream', L('El carretó dels gelats', 'El carrito de los helados', 'Ice cream cart'), ['walks', 'sings']],
     ['robot', L('El robot de caixa', 'El robot cajero', 'Till robot'), ['walks', 'dances']],
-    ['claw', L('El ganxo agafatot', 'El gancho pillatodo', 'Grab-it-all claw'), ['walks']],
+    ['claw', L('El ganxo agafatot', 'El gancho pillatodo', 'Grab-it-all claw'), ['walks', 'strong']],
     ['scanner', L('El lector que fa bip', 'El lector que hace bip', 'Beeping scanner'), ['walks', 'glows']],
     ['juicer', L("L'espremedora de colors", 'El exprimidor de colores', 'Rainbow juicer'), ['walks', 'rolls']],
-    ['balloons', L('El carret dels globus', 'El carrito de los globos', 'Balloon cart'), ['flies']],
+    ['balloons', L('El carret dels globus', 'El carrito de los globos', 'Balloon cart'), ['flies', 'dances']],
     ['bell', L('La campaneta copiona', 'La campanilla copiona', 'Copycat bell'), ['walks', 'sings']],
   ].map(([id, name, traits]) => ({ id, name, traits, trick: TRICK[id], draw: draw(id) }));
 

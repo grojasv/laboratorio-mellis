@@ -1,41 +1,17 @@
 (function () {
-  const M = window.Mellis;
+  const M = window.Mellis, W = M.world, B = window.BOOK_LANDS;
   const L = (ca, es, en) => ({ ca, es, en });
   const BOOKS_KEY = 'mellis.passport.books';   // newest first: { id, date, title, cover?, emoji, color, lang, readers: {memberId: face}, tags: [] }
   const FAMILY_KEY = 'mellis.passport.family'; // [{ id, e, name }]
-  // Photos and everything else stay on this device (localStorage).
+  // Photos and everything else stay on this device (localStorage). What a book brought is the corner's own (mellis.world), under 'by':
+  // { bookId: { p: prize, t: its title in short, d: day, g: 1 when they have talked about it, w: 1 while its parcel waits for another day } }
 
-  const FACES = [
-    { e: '🥱', name: L('Avorrit', 'Aburrido', 'Boring') },
-    { e: '😐', name: L('Normalet', 'Normalito', 'So-so') },
-    { e: '🙂', name: L('Bé', 'Bien', 'Good') },
-    { e: '😃', name: L('Molt xulo', 'Muy chulo', 'Really cool') },
-    { e: '🤩', name: L('Increïble!', '¡Increíble!', 'Amazing!') },
-  ];
-  const TAGS = [
-    { id: 'funny', e: '😂', name: L('Divertit', 'Divertido', 'Funny') },
-    { id: 'scary', e: '😱', name: L('Fa por', 'Da miedo', 'Scary') },
-    { id: 'sad', e: '😢', name: L('Trist', 'Triste', 'Sad') },
-    { id: 'sweet', e: '🥰', name: L('Tendre', 'Tierno', 'Sweet') },
-    { id: 'wow', e: '🤯', name: L('Sorprenent', 'Sorprendente', 'Surprising') },
-    { id: 'adventure', e: '🐉', name: L('Aventura', 'Aventura', 'Adventure') },
-    { id: 'magic', e: '🪄', name: L('Màgic', 'Mágico', 'Magic') },
-    { id: 'learn', e: '🧠', name: L('Aprens coses', 'Aprendes cosas', 'You learn things') },
-    { id: 'animals', e: '🐾', name: L('Animals', 'Animales', 'Animals') },
-  ];
-  const COVER_EMOJI = ['📕', '📗', '📘', '📙', '🐉', '🦄', '🐶', '🐱', '🚀', '🏰', '🧚', '🦖', '🌈', '⚽', '👑', '🌊'];
+  const { FACES, TAGS, MEDALS, books, family } = B;
+  const COVER_EMOJI = ['📕', '📗', '📘', '📙', '🐉', '🦄', '🐶', '🐱', '🚀', '🏰', '🧚', '🦖', '🌈', '⚽', '👑', '🌊', '🐻', '🔍'];
   const COLORS = ['#ff6fb5', '#9b5de5', '#3a86ff', '#2ec4b6', '#3fb36b', '#ffd23f', '#ff9f1c', '#e5383b'];
   const LANGS = { ca: 'CA', es: 'ES', en: 'EN' };
   const MEMBER_EMOJI = ['👧', '👧🏻', '👧🏽', '👦', '👩', '👨', '👵', '👴', '🧑'];
-  const MEDALS = [
-    { id: 'first', e: '🎫', name: L('Primer segell', 'Primer sello', 'First stamp'), ok: (b) => b.length >= 1 },
-    { id: 'five', e: '🥉', name: L('5 llibres', '5 libros', '5 books'), ok: (b) => b.length >= 5 },
-    { id: 'ten', e: '🥈', name: L('10 llibres', '10 libros', '10 books'), ok: (b) => b.length >= 10 },
-    { id: 'twenty', e: '🥇', name: L('20 llibres', '20 libros', '20 books'), ok: (b) => b.length >= 20 },
-    { id: 'family', e: '👨‍👩‍👧‍👧', name: L('Llibre de família', 'Libro de familia', 'Family book'), ok: (b) => b.some((x) => Object.keys(x.readers).length >= 3) },
-    { id: 'polyglot', e: '🌍', name: L('Poliglotes', 'Políglotas', 'Polyglots'), ok: (b) => new Set(b.map((x) => x.lang)).size >= 3 },
-    { id: 'feelings', e: '🎭', name: L('Totes les emocions', 'Todas las emociones', 'All the feelings'), ok: (b) => ['funny', 'scary', 'sad', 'sweet'].every((t) => b.some((x) => x.tags.includes(t))) },
-  ];
+  const A_DAY = 3;                              // parcels in one day: more books are stamped all the same, and their parcels come another day
 
   const TEXT = {
     title: L('Passaport lector', 'Pasaporte lector', 'Reading passport'),
@@ -48,39 +24,82 @@
     steps: {
       cover: L('Com és la coberta?', '¿Cómo es la portada?', 'What does the cover look like?'),
       title: L('Com es diu el llibre?', '¿Cómo se llama el libro?', "What's the book called?"),
-      readers: L("Qui l'ha llegit?", '¿Quién lo ha leído?', 'Who read it?'),
-      rate: L("Quant t'ha agradat?", '¿Cuánto te ha gustado?', 'How much did you like it?'),
+      readers: L("Qui l'ha llegit i quant li ha agradat?", '¿Quién lo ha leído y cuánto le ha gustado?', 'Who read it, and how much did they like it?'),
       tags: L('Com és el llibre? Tria fins a 3.', '¿Cómo es el libro? Elige hasta 3.', 'What is the book like? Pick up to 3.'),
     },
     photo: L('Fes una foto', 'Haz una foto', 'Take a photo'),
     orEmoji: L('O tria un dibuix:', 'O elige un dibujo:', 'Or pick a picture:'),
     titlePh: L('Títol del llibre', 'Título del libro', 'Book title'),
     readIn: L('El vàrem llegir en:', 'Lo leímos en:', 'We read it in:'),
+    press: L('Segellau-lo!', '¡Selladlo!', 'Stamp it!'),
     stamped: L('SEGELLAT!', '¡SELLADO!', 'STAMPED!'),
-    newMedal: L('Medalla nova!', '¡Medalla nueva!', 'New medal!'),
+    newMedal: L('Bandera nova al vaixell!', '¡Bandera nueva en el barco!', 'A new flag on the ship!'),
+    tomorrow: L('Avui el vaixell ja va ple. Demà durà el paquet!', 'Hoy el barco ya va lleno. ¡Mañana traerá el paquete!', 'The ship is full today. It brings the parcel tomorrow!'),
+    already: L("Ja el teniu al passaport! Qui més l'ha llegit?", '¡Ya lo tenéis en el pasaporte! ¿Quién más lo ha leído?', 'It is already in your passport! Who else has read it?'),
+    another: L('És un altre', 'Es otro', "It's another one"),
     share: L('Comparteix', 'Compartir', 'Share'),
     talk: L('En parlam?', '¿Hablamos?', "Let's talk!"),
+    gold: L("Parlau del llibre i serà d'or!", '¡Hablad del libro y será de oro!', 'Talk about a book and it turns gold!'),
+    golden: L("Ja és d'or! Quina conversa!", '¡Ya es de oro! ¡Qué conversación!', 'It turned gold! What a chat!'),
+    chat: L('Quina conversa més bona!', '¡Qué buena conversación!', 'What a lovely chat!'),
+    ship: L('Al vaixell', 'Al barco', 'To the ship'),
     recommend: L('Et recoman aquest llibre!', '¡Te recomiendo este libro!', 'I recommend this book!'),
-    del: L('Esborra', 'Borrar', 'Delete'),
     sure: L('Segur? Toca una altra vegada', '¿Seguro? Toca otra vez', 'Sure? Tap again'),
     noRoom: L("No hi cap la foto: hem guardat el llibre amb un dibuix.", 'No cabe la foto: hemos guardado el libro con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
+    full: L('El telèfon és ple. Demanau ajuda a una persona gran.', 'El teléfono está lleno. Pedid ayuda a una persona mayor.', 'The phone is full. Ask a grown-up for help.'),
     untitled: L('Llibre sense títol', 'Libro sin título', 'Untitled book'),
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const say = (t) => M.speak(M.spoken(t), M.lang);
-  const load = M.store.get;
   function save(key, v) { localStorage.setItem(key, JSON.stringify(v)); } // throws when full: callers handle it
-  const books = () => load(BOOKS_KEY, []);
-  function family() {
-    const f = load(FAMILY_KEY, null);
-    return f && f.length ? f : [{ id: 'm1', e: '👧', name: '' }, { id: 'm2', e: '👧🏻', name: '' }, { id: 'm3', e: '👩', name: '' }, { id: 'm4', e: '👨', name: '' }];
+  const memberLabel = (m) => `${esc(m.e)}${m.name ? ' ' + esc(m.name) : ''}`;
+  const coverHTML = B.cover;
+  const dateLabel = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[M.lang], { day: 'numeric', month: 'short' }).replace(/ de | d['’]/, ' ').replace('.', ''); };
+  const bestFace = (b) => { const v = B.readersOf(b).map((m) => m.face); return v.length ? FACES[Math.max(...v)].e : '📖'; };
+  const today = () => { const t = new URLSearchParams(location.search).get('today'); if (t) return t; const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  // ---------- What a book brings: one parcel for each book, once ----------
+  const plain = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const short = (t) => { let h = 5381; for (const c of plain(t)) h = (h * 33 + c.codePointAt(0)) % 4294967291; return plain(t) ? h.toString(36) : ''; };
+  const by = () => { const o = W.get('passport', 'by', {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
+  const note = (id, v) => W.set('passport', 'by', { ...by(), [id]: { ...by()[id], ...v } });
+  const ids = W.def('passport').prizes.map((p) => p.id);
+  // The books from before the island brought their crew all at once (before, in games.js), the oldest first: which one was whose
+  function settle() {
+    const mine = by(), old = books().filter((b) => b.id !== undefined && !mine[b.id]).reverse();
+    if (old.length) W.set('passport', 'by', { ...mine, ...Object.fromEntries(old.map((b, i) => [b.id, { p: ids[i % ids.length], t: short(b.title), d: '' }])) });
   }
-  const memberLabel = (m) => `${m.e}${m.name ? ' ' + esc(m.name) : ''}`;
-  const coverHTML = (b) => (b.cover ? `<img src="${b.cover}" alt="">` : `<span class="c-emoji" style="background:${b.color}">${b.emoji}</span>`);
-  const dateLabel = (iso) => new Date(iso).toLocaleDateString({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[M.lang], { day: 'numeric', month: 'short' });
-  const bestFace = (b) => { const v = Object.values(b.readers); return v.length ? FACES[Math.max(...v)].e : '📖'; };
+  function deliver(id) {
+    const mine = by(), me = mine[id] || {}, day = today();
+    if (Object.values(mine).filter((x) => x && x.d === day).length >= A_DAY) { note(id, { w: 1 }); return null; }
+    const got = W.win('passport', me.g ? 3 : 2);
+    if (got) note(id, { p: got.prize, d: day, w: 0 });
+    return got;
+  }
+  // A new book: a parcel today, or another day; and none for a book that already brought one (deleted and added again)
+  function reward(b) {
+    const t = short(b.title), was = t && Object.keys(by()).find((k) => k !== String(b.id) && by()[k] && by()[k].t === t);
+    if (was) { note(b.id, { ...by()[was], t, w: 0, d: '' }); return { again: true }; }
+    note(b.id, { t });
+    const got = deliver(b.id);
+    return got ? { got } : { later: true };
+  }
+  function late() { const mine = by(); books().map((b) => b.id).reverse().filter((id) => mine[id] && mine[id].w).forEach(deliver); }
+  // They have talked about it: the friend this book brought turns golden. The prize she was playing for stays the same
+  function gild(id) {
+    const me = by()[id];
+    if (!me || me.g) return false;
+    note(id, { g: 1 });
+    if (!me.p || (W.levels('passport')[me.p] || 0) >= 3) return false;
+    const chosen = (W.state().c.passport || {}).t;
+    W.choose('passport', me.p);
+    W.win('passport', 3);
+    if (chosen && chosen !== me.p) W.choose('passport', chosen);
+    return true;
+  }
+  const waiting = () => W.parcels('passport').length > 0;
 
   // ---------- Screens ----------
   const SCREENS = ['home', 'wizard', 'family'];
@@ -92,132 +111,140 @@
   // ---------- Home: the passport ----------
   function renderHome() {
     const list = books();
-    const fam = family();
     $('head').textContent = M.t(TEXT.head);
     $('add-label').textContent = M.t(TEXT.add);
-    $('members').innerHTML = fam.map((m) => {
-      const n = list.filter((b) => b.readers[m.id] !== undefined).length;
-      return `<span class="member">${memberLabel(m)} <b>${n}</b></span>`;
-    }).join('') + '<button class="round-btn" id="family-btn" aria-label="family">✏️</button>';
-    $('medals').innerHTML = MEDALS.map((md) =>
-      `<button class="medal${md.ok(list) ? ' got' : ''}" data-id="${md.id}" aria-label="${M.t(md.name)}">${md.e}</button>`).join('');
+    $('family-btn').innerHTML = `${family().slice(0, 5).map((m) => esc(m.e)).join('')} ✏️`;
+    if (waiting()) W.gift($('play-for'), 'passport'); else W.shadow($('play-for'), 'passport');
     $('stamps').innerHTML = list.length
-      ? list.map((b) => `<button class="stamp-card" data-id="${b.id}">
+      ? list.map((b) => `<button class="stamp-card" data-id="${esc(b.id)}">
           <span class="cover">${coverHTML(b)}</span>
           <span class="stamp-mark">${bestFace(b)}<small>${dateLabel(b.date)}</small></span>
-          <span class="s-title">${esc(b.title || M.t(TEXT.untitled))}</span></button>`).join('')
+          ${b.title || !b.cover ? `<span class="s-title">${esc(b.title || M.t(TEXT.untitled))}</span>` : ''}</button>`).join('')
       : `<p class="empty">${M.t(TEXT.empty)}</p>`;
+    // while the page is nearly empty: the land of the next book, in pencil, and the ship that goes by behind it
+    if (list.length > 3) return;
+    const n = document.createElement('button');
+    n.type = 'button'; n.className = `next-land${list.length ? ' more' : ''}`; n.setAttribute('aria-label', M.t(TEXT.add));
+    n.innerHTML = `<span class="next-ship">${W.def('passport').landmark({ have: Object.values(W.levels('passport')).filter(Boolean).length, total: 12 })}</span>`;
+    n.append(B.sketch());
+    $('stamps').append(n);
   }
-  $('medals').addEventListener('click', (e) => {
-    const b = e.target.closest('.medal');
-    if (!b) return;
-    const md = MEDALS.find((x) => x.id === b.dataset.id);
-    M.sounds.pop();
-    $('medal-name').textContent = `${md.e} ${M.t(md.name)}`;
-    $('medal-name').hidden = false;
-    say(M.t(md.name));
-    clearTimeout(renderHome.t);
-    renderHome.t = setTimeout(() => { $('medal-name').hidden = true; }, 2200);
-  });
-  $('members').addEventListener('click', (e) => { if (e.target.closest('#family-btn')) { M.sounds.pop(); openFamily(); } });
-  $('stamps').addEventListener('click', (e) => { const b = e.target.closest('.stamp-card'); if (b) { M.sounds.pop(); openBook(b.dataset.id); } });
+  $('family-btn').addEventListener('click', () => { M.sounds.pop(); openFamily(); });
+  $('stamps').addEventListener('click', (e) => { if (e.target.closest('.next-land')) { M.sounds.pop(); startWizard(null); return; } const b = e.target.closest('.stamp-card'); if (b) { M.sounds.pop(); openBook(b.dataset.id); } });
   $('add').addEventListener('click', () => { M.sounds.pop(); startWizard(null); });
+  const byId = (id) => books().find((x) => String(x.id) === String(id));
 
   // ---------- Wizard: add / edit a book ----------
-  const STEPS = ['cover', 'title', 'readers', 'rate', 'tags'];
-  let draft = null, step = 0, editing = null;
+  const STEPS = ['cover', 'title', 'readers', 'tags'];
+  let draft = null, step = 0, editing = null, other = false, saving = false;
 
   function startWizard(id, preset, atStep) {
-    editing = id;
-    const b = id && books().find((x) => x.id === id);
-    draft = b ? JSON.parse(JSON.stringify(b))
+    editing = id; other = false; saving = false;
+    const b = id !== null && byId(id);
+    draft = b ? { emoji: COVER_EMOJI[0], color: COLORS[0], lang: M.lang, title: '', cover: null, ...JSON.parse(JSON.stringify(b)) }
       : { id: 'b' + Date.now(), date: new Date().toISOString(), title: '', cover: null, emoji: COVER_EMOJI[0], color: COLORS[0], lang: M.lang, readers: {}, tags: [], ...(preset || {}) };
+    if (!draft.readers || typeof draft.readers !== 'object') draft.readers = {};
+    if (!Array.isArray(draft.tags)) draft.tags = [];
+    if (preset && editing !== null) draft.readers = { ...preset.readers, ...draft.readers };
     step = atStep ? STEPS.indexOf(atStep) : 0;
     show('wizard');
     renderStep(true);
   }
+  // What each step needs: a photo or a title, somebody who has read it, and a sticker to build its land with
+  const ready = (name) => (name === 'title' ? !!(draft.cover || draft.title.trim() || editing !== null) : name === 'readers' ? Object.keys(draft.readers).length > 0 : name === 'tags' ? draft.tags.length > 0 || editing !== null : true);
+  function next() { $('w-next').disabled = !ready(STEPS[step]); }
   function renderStep(speak) {
     const name = STEPS[step];
     $('w-dots').innerHTML = STEPS.map((s, i) => `<span class="${i < step ? 'done' : i === step ? 'now' : ''}">●</span>`).join('');
     $('w-ask').textContent = M.t(TEXT.steps[name]);
-    $('w-back').hidden = false;
     const fam = family();
     let html = '';
     if (name === 'cover') {
-      html = `<div class="w-cover"><span class="cover big">${coverHTML(draft)}</span></div>
-        <button class="go-btn photo-btn" id="photo-btn">📷 ${M.t(TEXT.photo)}</button>
+      html = `<div class="w-top"><span class="cover">${coverHTML(draft)}</span>
+        <button class="go-btn photo-btn" id="photo-btn"><i>📷</i>${M.t(TEXT.photo)}</button></div>
         <p class="w-help">${M.t(TEXT.orEmoji)}</p>
         <div class="pick-grid">${COVER_EMOJI.map((e) => `<button class="pick${!draft.cover && draft.emoji === e ? ' on' : ''}" data-emoji="${e}">${e}</button>`).join('')}</div>
         <div class="pick-row">${COLORS.map((c) => `<button class="swatch${!draft.cover && draft.color === c ? ' on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div>`;
     } else if (name === 'title') {
       html = `<div class="w-cover"><span class="cover">${coverHTML(draft)}</span></div>
-        <input class="title-in" id="title-in" maxlength="60" placeholder="${M.t(TEXT.titlePh)}" value="${esc(draft.title)}" autocomplete="off">
+        <input class="title-in" id="title-in" maxlength="60" placeholder="${M.t(TEXT.titlePh)}" value="${esc(draft.title)}" autocomplete="off" enterkeyhint="done">
         <p class="w-help">${M.t(TEXT.readIn)}</p>
         <div class="pick-row">${Object.keys(LANGS).map((l) => `<button class="flag flag-${l}${draft.lang === l ? ' active' : ''}" data-book-lang="${l}"><span>${LANGS[l]}</span></button>`).join('')}</div>`;
     } else if (name === 'readers') {
-      html = `<div class="readers">${fam.map((m) => `<button class="reader${draft.readers[m.id] !== undefined ? ' on' : ''}" data-m="${m.id}"><span class="r-e">${m.e}</span><span>${m.name ? esc(m.name) : ''}</span></button>`).join('')}</div>`;
-    } else if (name === 'rate') {
-      html = fam.filter((m) => draft.readers[m.id] !== undefined).map((m) => `
-        <div class="rate-row"><span class="r-who">${memberLabel(m)}</span>
-          <div class="faces">${FACES.map((f, i) => `<button class="face${draft.readers[m.id] === i ? ' on' : ''}" data-m="${m.id}" data-f="${i}" aria-label="${M.t(f.name)}">${f.e}</button>`).join('')}</div></div>`).join('')
-        + `<p class="face-name" id="face-name"></p>`;
+      html = `<div class="rates">${fam.map((m) => `
+        <div class="rate-row${draft.readers[m.id] !== undefined ? ' on' : ''}" data-m="${esc(m.id)}"><span class="r-who"><span class="r-e">${esc(m.e)}</span>${m.name ? `<small>${esc(m.name)}</small>` : ''}</span>
+          <div class="faces">${FACES.map((f, i) => `<button class="face${draft.readers[m.id] === i ? ' on' : ''}" data-m="${esc(m.id)}" data-f="${i}" aria-label="${M.t(f.name)}">${f.e}</button>`).join('')}</div></div>`).join('')}</div>
+        <p class="face-name" id="face-name"></p>`;
     } else {
-      html = `<div class="tags">${TAGS.map((t) => `<button class="tag${draft.tags.includes(t.id) ? ' on' : ''}" data-t="${t.id}"><span class="t-e">${t.e}</span><span>${M.t(t.name)}</span></button>`).join('')}</div>`;
+      html = `<div class="w-land" id="w-land"></div>
+        <div class="tags">${TAGS.map((t) => `<button class="tag${draft.tags.includes(t.id) ? ' on' : ''}" data-t="${t.id}"><span class="t-e">${t.e}</span><span>${M.t(t.name)}</span></button>`).join('')}</div>`;
     }
     $('w-body').innerHTML = html;
-    $('w-next').textContent = step === STEPS.length - 1 ? '🛂' : '➡️';
-    $('w-next').disabled = name === 'readers' && !Object.keys(draft.readers).length;
+    $('w-body').dataset.step = name;
+    $('w-next').textContent = step === STEPS.length - 1 ? (editing !== null ? '👍' : '🛂') : '➡️';
+    if (name === 'tags') land();
+    next();
     if (speak) say(M.t(TEXT.steps[name]));
+  }
+  // its land, built before her eyes with every sticker
+  function land(fresh) {
+    const el = B.make(draft, family());
+    $('w-land').replaceChildren(el);
+    if (fresh) { const x = el.querySelector(`.bl-t[data-tag="${fresh}"]`); if (x) { B.rise(x); setTimeout(() => { if (x.isConnected) B.act(el, fresh, x); }, M.calm ? 0 : 520); } }
   }
 
   $('w-body').addEventListener('click', (e) => {
     const t = e.target;
     const pickE = t.closest('[data-emoji]'), sw = t.closest('[data-color]'), lang = t.closest('[data-book-lang]');
-    const reader = t.closest('.reader'), face = t.closest('.face'), tag = t.closest('.tag');
+    const face = t.closest('.face'), row = t.closest('.r-who'), tag = t.closest('.tag');
     if (t.closest('#photo-btn')) { $('photo-in').click(); return; }
     if (pickE) { draft.emoji = pickE.dataset.emoji; draft.cover = null; }
     else if (sw) { draft.color = sw.dataset.color; draft.cover = null; }
     else if (lang) { draft.title = $('title-in').value; draft.lang = lang.dataset.bookLang; }
-    else if (reader) {
-      const id = reader.dataset.m;
-      if (draft.readers[id] !== undefined) delete draft.readers[id]; else draft.readers[id] = 2;
-    } else if (face) {
-      draft.readers[face.dataset.m] = +face.dataset.f;
-      const f = FACES[+face.dataset.f];
-      renderStep(false);
-      $('face-name').textContent = `${f.e} ${M.t(f.name)}`;
-      say(M.t(f.name));
+    else if (face || row) {                                           // one tap: she has read it, and this is how much she liked it. The same tap again: not her
+      const m = (face || row.closest('.rate-row')).dataset.m, f = face ? +face.dataset.f : 2, off = draft.readers[m] === f || (!face && draft.readers[m] !== undefined);
+      if (off) delete draft.readers[m]; else draft.readers[m] = f;
       M.sounds.pop();
+      renderStep(false);
+      if (!off) { $('face-name').textContent = `${FACES[f].e} ${M.t(FACES[f].name)}`; say(M.t(FACES[f].name)); }
       return;
     } else if (tag) {
-      const id = tag.dataset.t;
-      if (draft.tags.includes(id)) draft.tags = draft.tags.filter((x) => x !== id);
+      const id = tag.dataset.t, on = draft.tags.includes(id);
+      if (on) draft.tags = draft.tags.filter((x) => x !== id);
       else if (draft.tags.length < 3) { draft.tags.push(id); say(M.t(TAGS.find((x) => x.id === id).name)); }
       else { M.sounds.boing(); return; }
+      M.sounds.pop();
+      tag.classList.toggle('on', !on);
+      land(on ? '' : id); next();
+      return;
     } else return;
     M.sounds.pop();
     renderStep(false);
   });
-  $('w-body').addEventListener('input', (e) => { if (e.target.id === 'title-in') draft.title = e.target.value; });
+  $('w-body').addEventListener('input', (e) => { if (e.target.id === 'title-in') { draft.title = e.target.value; next(); } });
+  $('w-body').addEventListener('keydown', (e) => { if (e.target.id === 'title-in' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 
   // a photo of the cover, shrunk so many fit on the device
+  function shrink(img, w0, h0, q) {
+    const c = document.createElement('canvas');
+    c.width = w0; c.height = h0;
+    const k = Math.max(w0 / img.width, h0 / img.height), w = img.width * k, h = img.height * k;
+    c.getContext('2d').drawImage(img, (w0 - w) / 2, (h0 - h) / 2, w, h);
+    return c.toDataURL('image/jpeg', q);
+  }
   $('photo-in').addEventListener('change', () => {
     const file = $('photo-in').files[0];
     if (!file) return;
-    const img = new Image();
-    const url = URL.createObjectURL(file);
+    const img = new Image(), url = URL.createObjectURL(file), mine = draft;
+    img.onerror = () => { URL.revokeObjectURL(url); $('photo-in').value = ''; M.sounds.boing(); };
     img.onload = () => {
-      const W = 300, H = 400;
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const k = Math.max(W / img.width, H / img.height);
-      const w = img.width * k, h = img.height * k;
-      c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-      draft.cover = c.toDataURL('image/jpeg', 0.7);
+      mine.cover = shrink(img, 300, 400, 0.7);
       URL.revokeObjectURL(url);
       $('photo-in').value = '';
       M.sounds.match();
-      renderStep(false);
+      if (draft !== mine || STEPS[step] !== 'cover' || $('wizard').hidden) return;
+      renderStep(false);                                              // she sees it for a moment, and on it goes
+      setTimeout(() => { if (draft === mine && STEPS[step] === 'cover' && mine.cover && !$('wizard').hidden) { step++; renderStep(true); } }, 1100);
     };
     img.src = url;
   });
@@ -228,155 +255,163 @@
     step--;
     renderStep(true);
   });
+  let tapped = 0;
   $('w-next').addEventListener('click', () => {
-    if ($('w-next').disabled) return;
+    if ($('w-next').disabled || saving) return;
+    if (performance.now() - tapped < 350) return;                     // a quick finger never skips a step she has not seen
+    tapped = performance.now();
     M.sounds.pop();
-    if (STEPS[step] === 'title' && $('title-in')) draft.title = $('title-in').value.trim();
+    if (STEPS[step] === 'title') {
+      draft.title = $('title-in').value.trim();
+      const twin = editing === null && !other && plain(draft.title) && books().find((b) => plain(b.title) === plain(draft.title));
+      if (twin) { same(twin); return; }
+    }
     if (step < STEPS.length - 1) { step++; renderStep(true); return; }
     stampIt();
   });
+  // The book is already there: somebody else has read it, or it is another one with the same name
+  function same(b) {
+    $('same-cover').innerHTML = coverHTML(b);
+    $('same-text').textContent = M.t(TEXT.already);
+    $('same-yes').textContent = `📖 ${b.title}`;
+    $('same-no').textContent = M.t(TEXT.another);
+    $('same').hidden = false;
+    $('same-yes').onclick = () => { M.sounds.pop(); $('same').hidden = true; startWizard(b.id, null, 'readers'); };
+    $('same-no').onclick = () => { M.sounds.pop(); $('same').hidden = true; other = true; step++; renderStep(true); };
+    say(M.t(TEXT.already));
+  }
 
-  function stampIt() {
-    const before = books();
-    const hadMedals = MEDALS.filter((m) => m.ok(before)).map((m) => m.id);
-    const list = editing ? before.map((b) => (b.id === editing ? draft : b)) : [draft].concat(before);
-    let note = '';
-    try { save(BOOKS_KEY, list); } catch (e) {
-      draft.cover = null;
-      note = M.t(TEXT.noRoom);
-      try { save(BOOKS_KEY, editing ? before.map((b) => (b.id === editing ? draft : b)) : [draft].concat(before)); } catch (e2) { /* still full */ }
+  // Saved before anything moves. If the phone is full: a smaller photo, then a drawing, and never in silence → a note, or false
+  async function keep() {
+    const before = books(), put = () => save(BOOKS_KEY, editing !== null ? before.map((b) => (String(b.id) === String(editing) ? draft : b)) : [draft].concat(before));
+    try { put(); return ''; } catch (e) { /* full */ }
+    if (draft.cover) {
+      const small = await new Promise((ok) => { const img = new Image(); img.onload = () => ok(shrink(img, 180, 240, 0.5)); img.onerror = () => ok(null); img.src = draft.cover; }), big = draft.cover;
+      if (small && small.length < big.length) try { draft.cover = small; put(); return ''; } catch (e) { /* still full */ }
+      try { draft.cover = null; put(); return M.t(TEXT.noRoom); } catch (e) { draft.cover = big; }
     }
-    const fresh = MEDALS.filter((m) => m.ok(books()) && !hadMedals.includes(m.id));
+    return false;
+  }
+  async function stampIt() {
+    saving = true;
+    const had = MEDALS.filter((m) => m.ok(books())).map((m) => m.id), what = await keep();
+    saving = false;
+    if (what === false) { $('w-ask').textContent = M.t(TEXT.full); say(M.t(TEXT.full)); M.sounds.boing(); return; }
+    if (editing !== null) { const id = editing; note(id, { t: short(draft.title) }); show('home'); renderHome(); openBook(id, true); return; }
+    const won = reward(draft);
     show('home');
     renderHome();
-    if (editing) return;
-    $('stamp-cover').innerHTML = coverHTML(draft);
-    $('stamp-word').textContent = M.t(TEXT.stamped);
-    $('stamp-note').textContent = note;
-    $('stamp-medals').innerHTML = fresh.map((m) => `<span>${m.e} ${M.t(m.name)}</span>`).join('');
-    $('stamp-head').textContent = fresh.length ? M.t(TEXT.newMedal) : '';
-    $('stamp').hidden = false;
-    M.sounds.win();
-    M.confetti();
-    say(M.t(TEXT.stamped) + (fresh.length ? ' ' + M.t(TEXT.newMedal) + ' ' + fresh.map((m) => M.t(m.name)).join(', ') : ''));
+    ceremony(draft, won, MEDALS.filter((m) => m.ok(books()) && !had.includes(m.id)), what);
   }
-  $('stamp-ok').addEventListener('click', () => { M.sounds.pop(); $('stamp').hidden = true; });
 
-  // ---------- A book's page ----------
+  // ---------- The stamp: she brings it down herself, and the land of the book rises ----------
+  let act = 0;
+  function ceremony(b, won, flags, what) {
+    const mine = ++act, box = $('stamp');
+    box.dataset.phase = 'press';
+    $('stamp-cover').innerHTML = coverHTML(b);
+    $('stamp-word').textContent = M.t(TEXT.stamped);
+    $('stamp-say').textContent = M.t(TEXT.press);
+    $('stamp-land').innerHTML = '';
+    $('stamp-end').hidden = true;
+    box.hidden = false;
+    say(M.t(TEXT.press));
+    const hit = $('stamp-hit');
+    let y0 = null, far = 0, done = false;
+    hit.style.translate = '';
+    const fall = () => {
+      if (done) return;
+      done = true; hit.style.translate = '';
+      box.dataset.phase = 'down';
+      setTimeout(() => {
+        if (mine !== act) return;
+        W.note(90, 0, 0.35, 'sine', 0.5, 45); W.note(180, 0, 0.1, 'square', 0.12); M.buzz(60);
+        box.dataset.phase = 'ink';
+        W.bits($('stamp-page'), ['💥', '⭐', '✨'], 9);
+        say(M.t(TEXT.stamped));
+      }, M.calm ? 0 : 190);
+      setTimeout(() => { if (mine === act) up(b, won, flags, what); }, M.calm ? 900 : 1500);
+    };
+    hit.onpointerdown = (e) => { y0 = e.clientY; far = 0; try { hit.setPointerCapture(e.pointerId); } catch (x) { /* already up */ } };
+    hit.onpointermove = (e) => { if (y0 === null || done) return; far = Math.max(0, e.clientY - y0); hit.style.translate = `0 ${far}px`; if (far > 60) fall(); };
+    hit.onpointerup = () => { if (y0 !== null && far < 10) fall(); };
+    hit.onpointercancel = hit.onlostpointercapture = () => { y0 = null; if (!done) hit.style.translate = ''; };
+    hit.onclick = (e) => { if (e.detail === 0) fall(); };              // from a keyboard
+    $('stamp-page').onclick = fall;
+  }
+  function up(b, won, flags, what) {
+    const el = B.make(b, family());
+    $('stamp-land').replaceChildren(el);
+    $('stamp').dataset.phase = 'land';
+    [el.querySelector('.bl-book'), ...el.querySelectorAll('.bl-t')].forEach((x, i) => B.rise(x, i + 1));
+    M.sounds.win(); M.confetti();
+    setTimeout(() => { if (el.isConnected) { B.open(el, true); const t = B.tagsOf(b)[0]; if (t) setTimeout(() => el.isConnected && B.all(el, t), 900); } }, M.calm ? 0 : 1000);
+    $('stamp-note').textContent = [what, won.later ? M.t(TEXT.tomorrow) : ''].filter(Boolean).join(' ');
+    $('stamp-medals').innerHTML = flags.length ? `<b>${M.t(TEXT.newMedal)}</b>${flags.map((m) => `<span>${m.e} ${M.t(m.name)}</span>`).join('')}` : '';
+    if (waiting()) W.gift($('stamp-gift'), 'passport');
+    else $('stamp-gift').innerHTML = `<a class="go-btn" href="${W.url('passport')}">⛵ ${M.t(TEXT.ship)}</a>`;
+    $('stamp-talk').textContent = `🎲 ${M.t((by()[b.id] || {}).g ? TEXT.talk : TEXT.gold)}`;
+    $('stamp-end').hidden = false;
+    if (won.later) say(M.t(TEXT.tomorrow));
+    $('stamp-talk').onclick = () => { M.sounds.pop(); $('stamp').hidden = true; talk(b.id); };
+  }
+  $('stamp-ok').addEventListener('click', () => { act++; M.sounds.pop(); $('stamp').hidden = true; renderHome(); });
+
+  // ---------- Talking about it: the friend this book brought listens, and turns golden ----------
+  function talk(id) {
+    const b = byId(id), me = by()[id] || {}, p = me.p && W.prize('passport', me.p);
+    if (!b) return;
+    const lv = p ? Math.max(1, W.levels('passport')[me.p] || 0) : 0, shut = p && W.parcels('passport').some((x) => x.prize === me.p && !x.from);
+    window.BOOK_TALK.open(b, { need: 2, friend: p ? W.pic('passport', me.p, shut ? 0 : lv) : M.mascotsSVG('wave'), done() {
+      const gold = gild(id);
+      M.sounds.win(); M.confetti();
+      $('gold-text').textContent = M.t(gold ? TEXT.golden : TEXT.chat);
+      $('gold-pic').innerHTML = p ? W.pic('passport', me.p, shut ? 0 : W.levels('passport')[me.p] || 1) : M.mascotsSVG('dance');  // still in its parcel: only its shadow, shining
+      $('gold-pic').classList.toggle('shut', !!shut);
+      $('gold-gift').innerHTML = '';
+      if (waiting()) W.gift($('gold-gift'), 'passport');
+      $('gold').hidden = false;
+      $('book').hidden = true;
+      renderHome();
+      say(M.t(gold ? TEXT.golden : TEXT.chat));
+    } });
+  }
+  $('gold-ok').addEventListener('click', () => { M.sounds.pop(); $('gold').hidden = true; });
+
+  // ---------- A book's page: its land ----------
   let openId = null, delArmed = false;
-  function openBook(id) {
+  function openBook(id, quiet) {
     openId = id;
     delArmed = false;
     renderBook();
     $('book').hidden = false;
-    const b = books().find((x) => x.id === id);
-    if (b && b.title) say(b.title);
+    const b = byId(id);
+    if (b && b.title && !quiet) say(b.title);
+    setTimeout(() => { const el = $('b-land').firstElementChild; if (el && openId === id && !$('book').hidden && !el.classList.contains('open')) B.open(el, true); }, M.calm ? 0 : 600);
   }
   function renderBook() {
-    const b = books().find((x) => x.id === openId);
+    const b = byId(openId);
     if (!b) { $('book').hidden = true; return; }
-    const fam = family();
-    $('b-cover').innerHTML = coverHTML(b);
-    $('b-title').textContent = b.title || M.t(TEXT.untitled);
-    $('b-meta').textContent = `${dateLabel(b.date)} · ${LANGS[b.lang]}`;
-    $('b-readers').innerHTML = fam.filter((m) => b.readers[m.id] !== undefined).map((m) =>
-      `<div class="rate-row small"><span class="r-who">${memberLabel(m)}</span><span class="r-face">${FACES[b.readers[m.id]].e} ${M.t(FACES[b.readers[m.id]].name)}</span></div>`).join('');
-    $('b-tags').innerHTML = b.tags.map((id) => { const t = TAGS.find((x) => x.id === id); return `<span class="chip">${t.e} ${M.t(t.name)}</span>`; }).join('');
+    $('b-land').replaceChildren(B.make(b, family()));
+    $('b-title').textContent = b.title || (b.cover ? '' : M.t(TEXT.untitled));
+    $('b-meta').textContent = [dateLabel(b.date), LANGS[b.lang]].filter(Boolean).join(' · ');
+    $('b-readers').innerHTML = B.readersOf(b).map((m) => `<span class="chip">${memberLabel(m)} ${FACES[m.face].e}</span>`).join('');
     $('b-share').textContent = '📤 ' + M.t(TEXT.share);
     $('b-dice').textContent = '🎲 ' + M.t(TEXT.talk);
-    $('b-del').textContent = delArmed ? '🗑️ ' + M.t(TEXT.sure) : '🗑️';
+    delText();
   }
+  function delText() { $('b-del').textContent = delArmed ? '🗑️ ' + M.t(TEXT.sure) : '🗑️'; }
   $('b-close').addEventListener('click', () => { M.sounds.pop(); $('book').hidden = true; });
   $('b-edit').addEventListener('click', () => { M.sounds.pop(); $('book').hidden = true; startWizard(openId); });
+  $('b-dice').addEventListener('click', () => { M.sounds.pop(); talk(openId); });
   $('b-del').addEventListener('click', () => {
     M.sounds.pop();
-    if (!delArmed) { delArmed = true; renderBook(); return; }
-    save(BOOKS_KEY, books().filter((b) => b.id !== openId));
+    if (!delArmed) { delArmed = true; delText(); return; }
+    save(BOOKS_KEY, books().filter((b) => String(b.id) !== String(openId)));
     $('book').hidden = true;
     renderHome();
   });
-  $('b-share').addEventListener('click', () => { M.sounds.pop(); shareBook(books().find((x) => x.id === openId)); });
-
-  // ---------- Book-club dice: a 3D die picks a kind of question, everyone answers out loud ----------
-  const QUESTIONS = {
-    chars: { e: '🦸', name: L('Personatges', 'Personajes', 'Characters'), list: [
-      L('Quin és el teu personatge preferit? Per què?', '¿Cuál es tu personaje favorito? ¿Por qué?', 'Who is your favourite character? Why?'),
-      L('Amb quin personatge et faries amiga?', '¿Con qué personaje te harías amiga?', 'Which character would you be friends with?'),
-      L('Quin personatge no convidaries mai a casa teva?', '¿A qué personaje no invitarías nunca a tu casa?', 'Which character would you never invite home?'),
-      L('Si fossis un personatge del llibre, quin series?', 'Si fueras un personaje del libro, ¿cuál serías?', 'If you were a character in the book, who would you be?'),
-      L('Quin personatge és el més valent?', '¿Qué personaje es el más valiente?', 'Which character is the bravest?'),
-      L('Quina pregunta li faries al protagonista?', '¿Qué pregunta le harías al protagonista?', 'What would you ask the main character?'),
-    ] },
-    change: { e: '✏️', name: L('Canvia la història', 'Cambia la historia', 'Change the story'), list: [
-      L('Canvia el final! Com acabaria si l\'escrivissis tu?', '¡Cambia el final! ¿Cómo acabaría si lo escribieras tú?', 'Change the ending! How would it end if you wrote it?'),
-      L('I si el dolent fos bo? Què passaria?', '¿Y si el malo fuera bueno? ¿Qué pasaría?', 'What if the baddie was good? What would happen?'),
-      L('Afegeix un personatge nou a la història. Qui és?', 'Añade un personaje nuevo a la historia. ¿Quién es?', 'Add a new character to the story. Who is it?'),
-      L('I si la història passés al nostre poble?', '¿Y si la historia pasara en nuestro pueblo?', 'What if the story happened in our town?'),
-      L("Què creus que passa després de la darrera pàgina?", '¿Qué crees que pasa después de la última página?', 'What do you think happens after the last page?'),
-      L('Inventa un títol nou per al llibre!', '¡Inventa un título nuevo para el libro!', 'Make up a new title for the book!'),
-    ] },
-    feel: { e: '💗', name: L('Com et sents', 'Cómo te sientes', 'Feelings & me'), list: [
-      L("Quina part t'ha fet riure més?", '¿Qué parte te ha hecho reír más?', 'Which part made you laugh the most?'),
-      L("Hi ha alguna part que t'hagi fet por o pena?", '¿Hay alguna parte que te haya dado miedo o pena?', 'Was there a part that scared you or made you sad?'),
-      L('Què hauries fet tu en el lloc del protagonista?', '¿Qué habrías hecho tú en el lugar del protagonista?', 'What would you have done in the main character\'s place?'),
-      L("T'ha recordat alguna cosa que t'ha passat a tu?", '¿Te ha recordado algo que te ha pasado a ti?', 'Did it remind you of something that happened to you?'),
-      L('Com se sentia el protagonista al final? I tu?', '¿Cómo se sentía el protagonista al final? ¿Y tú?', 'How did the main character feel at the end? And you?'),
-      L('A qui regalaries aquest llibre? Per què?', '¿A quién le regalarías este libro? ¿Por qué?', 'Who would you give this book to? Why?'),
-    ] },
-  };
-  // the die's faces: opposite faces share a kind of question (rotation that brings each face to the front)
-  const FACES3D = [
-    { cat: 'chars', x: 0, y: 0 }, { cat: 'chars', x: 0, y: 180 },
-    { cat: 'change', x: 0, y: -90 }, { cat: 'change', x: 0, y: 90 },
-    { cat: 'feel', x: -90, y: 0 }, { cat: 'feel', x: 90, y: 0 },
-  ];
-  let asked = {}, rolling = false, current = null, turns = 0;
-  function openDice() {
-    const b = books().find((x) => x.id === openId);
-    asked = {};
-    $('dice-book').textContent = b && b.title ? `📖 ${b.title}` : '';
-    $('q-card').hidden = true;
-    $('dice').hidden = false;
-    roll();
-  }
-  function roll() {
-    if (rolling) return;
-    rolling = true;
-    current = null;
-    $('q-card').hidden = true;
-    const face = FACES3D[Math.floor(Math.random() * 6)];
-    turns += 2 + Math.floor(Math.random() * 2);
-    const cube = $('cube');
-    // a slight tilt at rest so it reads as a real 3D die
-    cube.style.transform = `rotateX(-16deg) rotateY(-22deg) rotateX(${face.x + 360 * turns}deg) rotateY(${face.y + 360 * (turns + 1)}deg) rotateZ(${360 * turns}deg)`;
-    const bounce = $('dice-bounce');
-    bounce.classList.remove('roll'); void bounce.offsetWidth; bounce.classList.add('roll');
-    [0, 160, 340, 540, 760, 1000].forEach((t) => setTimeout(() => M.sounds.flip(), t));
-    setTimeout(() => {
-      M.sounds.boing();
-      const q = QUESTIONS[face.cat];
-      const left = q.list.map((_, i) => i).filter((i) => !(asked[face.cat] || []).includes(i));
-      const pickI = (left.length ? left : q.list.map((_, i) => i))[Math.floor(Math.random() * (left.length || q.list.length))];
-      asked[face.cat] = left.length ? (asked[face.cat] || []).concat(pickI) : [pickI];
-      current = { cat: face.cat, i: pickI };
-      renderQuestion();
-      $('q-card').hidden = false;
-      $('q-card').classList.remove('pop'); void $('q-card').offsetWidth; $('q-card').classList.add('pop');
-      rolling = false;
-      sayQuestion();
-    }, 1500);
-  }
-  function renderQuestion() {
-    if (!current) return;
-    const q = QUESTIONS[current.cat];
-    $('q-cat').textContent = `${q.e} ${M.t(q.name)}`;
-    $('q-text').textContent = M.t(q.list[current.i]);
-  }
-  function sayQuestion() { if (current) say(M.t(QUESTIONS[current.cat].list[current.i])); }
-  $('b-dice').addEventListener('click', () => { M.sounds.pop(); openDice(); });
-  $('dice-again').addEventListener('click', () => { M.sounds.pop(); roll(); });
-  $('dice-say').addEventListener('click', () => { M.sounds.pop(); sayQuestion(); });
-  $('dice-ok').addEventListener('click', () => { M.sounds.pop(); $('dice').hidden = true; });
+  $('b-share').addEventListener('click', () => { M.sounds.pop(); shareBook(byId(openId)); });
 
   // ---------- Share: a recommendation card as an image ----------
   function wrap(ctx, text, max) {
@@ -410,12 +445,11 @@
     x.fillStyle = '#3a3a5c'; x.font = 'bold 44px Fredoka, sans-serif';
     wrap(x, b.title || M.t(TEXT.untitled), 620).forEach((l, i) => x.fillText(l, 360, 540 + i * 52));
     // ratings + tags
-    const fam = family();
-    const rates = fam.filter((m) => b.readers[m.id] !== undefined).map((m) => m.e + FACES[b.readers[m.id]].e).join('   ');
+    const rates = B.readersOf(b, family()).map((m) => m.e + FACES[m.face].e).join('   ');
     x.font = '56px sans-serif';
     x.fillText(rates, 360, 680);
     x.font = 'bold 34px Fredoka, sans-serif';
-    x.fillText(b.tags.map((id) => { const t = TAGS.find((y) => y.id === id); return `${t.e} ${M.t(t.name)}`; }).join("  "), 360, 770);
+    x.fillText(B.tagsOf(b).map((id) => { const t = TAGS.find((y) => y.id === id); return `${t.e} ${M.t(t.name)}`; }).join("  "), 360, 770);
     x.fillStyle = '#2a9d8f'; x.font = 'bold 28px Fredoka, sans-serif';
     x.fillText('🛂 ' + M.t(TEXT.title) + ' · Laboratorio Mellis', 360, 900);
     return c;
@@ -458,7 +492,7 @@
       <div class="f-row" data-i="${i}">
         <button class="f-emoji" data-i="${i}">${m.e}</button>
         <input class="f-name" data-i="${i}" maxlength="16" value="${esc(m.name)}" autocomplete="off">
-        ${famDraft.length > 1 ? `<button class="f-del" data-i="${i}">✖️</button>` : ''}
+        ${famDraft.length > 1 ? `<button class="f-del" data-i="${i}" aria-label="✖">✕</button>` : ''}
       </div>`).join('');
   }
   $('f-list').addEventListener('click', (e) => {
@@ -488,18 +522,21 @@
     if (!$('wizard').hidden) { if ($('title-in')) draft.title = $('title-in').value; renderStep(false); }
     if (!$('family').hidden) renderFamily();
     if (!$('book').hidden) renderBook();
-    if (!$('dice').hidden) renderQuestion();
+    if (!$('dice').hidden) window.BOOK_TALK.render();
   }
   M.mountControls($('controls'));
   $('twins').innerHTML = M.mascotsSVG('wave');
+  B.style();
+  settle();
+  late();
   M.onLang(renderText);
   show('home');
   renderText();
-  // a book sent from Ràdio Mellis: pre-filled, straight to "how much did you like it?"
+  // a book sent from Ràdio Mellis: pre-filled, straight to who read it. The same play again: the book that is already there
   try {
     const pending = JSON.parse(localStorage.getItem('mellis.passport.pending'));
     localStorage.removeItem('mellis.passport.pending');
-    if (pending) startWizard(null, pending, 'rate');
+    if (pending) { const twin = plain(pending.title) && books().find((b) => plain(b.title) === plain(pending.title)); startWizard(twin ? twin.id : null, pending, 'readers'); }
   } catch (e) { /* ignore */ }
-  window.__passport = () => ({ draft, step, books: books(), family: family() }); // for automated testing
+  window.__passport = () => ({ draft, step: STEPS[step], books: books(), family: family(), by: by() }); // for automated testing
 })();

@@ -112,8 +112,13 @@
     }
     return `<svg viewBox="0 0 100 100"><g stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${artWork}</g></svg>`;
   }
+  // How each one goes about the island
+  const goes = {
+    whale: ['swims','sings'], flutter: ['walks','dances'], rainbow: ['walks','strong'], gulls: ['walks','glows'], orbit: ['flies','rolls'], bridge: ['walks','strong'],
+    mill: ['walks','rolls'], regatta: ['swims','plays'], tunnel: ['walks','glows'], comet: ['flies','glows'], bats: ['flies','sleeps'], flight: ['flies','strong'],
+  };
   const prizes = Object.keys(tricks).map(id => ({
-    id, name: byId[id].name, draw: level => picture(byId[id], level),
+    id, name: byId[id].name, traits: goes[id], draw: level => picture(byId[id], level),
     trick(el, level) {
       const [move, first, extra] = tricks[id];
       W.bits(el, level === 3 ? [first, extra] : [first], level === 3 ? 6 : 3, { up: true });

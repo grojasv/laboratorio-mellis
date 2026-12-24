@@ -42,6 +42,7 @@
     <button id="open-book" class="spot"></button>
     <button id="toy" class="spot"></button>
     <button id="brew"></button>
+    <div id="for-prize"></div>
   </main>
   <main id="book" hidden></main>
   <main id="shelf-room" hidden></main>
@@ -107,11 +108,11 @@
     <div class="win-box">
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
-      <div class="prize"><span class="creature" id="creature"></span><p><small id="new-friend"></small><b id="creature-name"></b></p></div>
+      <div id="gift"></div>
       <div class="win-buttons">
         <button class="big-btn" id="replay">🎬</button>
         <button class="big-btn" id="again">🔁</button>
-        <button class="big-btn" id="to-garden">🌳</button>
+        <button class="big-btn" id="to-garden">🌳<span class="creature" id="creature"></span></button>
         <button class="big-btn" id="other"></button>
       </div>
     </div>
@@ -139,6 +140,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/potions.js"></script>
   <script src="potions-shelf.js"></script>
   <script src="brew.js"></script>
   <script src="cast.js"></script>

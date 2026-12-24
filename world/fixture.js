@@ -5,6 +5,7 @@
 //   &levels=3210    the levels of the first prizes, in order (the rest are shadows) · &all=2 every prize at that level
 //   &gift=3         a parcel is waiting, won with that many stars (&gift=1,2,3: three parcels) · &from=1 it was already at that level
 //   &levels=11111&gift=1  the corner grows at 6 prizes; eleven ones and &gift=1, the party at 12
+//   &open=all        the wonders that are open (or &open=wheel,balloon)
 //   &guests=2       golden visitors from the other test corner · &keep=1 leaves what this tab already had
 //   &play=fixture   the pretend game: the shadow she plays for, and 1, 2 or 3 stars to win
 // From the console: Fixture.set({ corner, levels, all, gift, from, guests }) does the same and draws again; Fixture.win(3) plays a round.
@@ -80,6 +81,14 @@
       const from = +o.from || 0, p = ids.filter((x) => (c.p[x] || 0) === from)[i] || ids[i];
       c.p[p] = Math.max(+n, from); c.w.push({ p, l: c.p[p], f: from });
     });
+    if (o.open) s.o = o.open === 'all' ? window.WorldWonders.map((w) => w.id) : String(o.open).split(',');
+    // things: in her bag · due: that many still to choose · placed: that many standing all over the land (it finds each one free ground)
+    if (o.things || o.placed || o.due) {
+      const h = (s.h = W.rules.hand(null)), list = window.WorldThings.list;
+      h.d = +o.due || 0;
+      String(o.things || '').split(',').filter((t) => window.WorldThings.get(t)).forEach((t) => W.rules.give(h, t));
+      for (let i = 0; i < Math.min(2000, +o.placed || 0); i++) { const r = 44 * Math.sqrt((i + 0.5) / +o.placed), a = i * 2.39996; W.rules.put(h, W.rules.give(h, list[i % list.length].id), [r * Math.cos(a), 1.3 * r * Math.sin(a)], i % 2); }
+    }
     W.save(s);
   }
   const q = new URLSearchParams(location.search), opts = Object.fromEntries(q);
@@ -89,6 +98,17 @@
     if (g) { g.corner = g.corner || +opts.n || 12; ready = W.load(g.id).then(() => { if (!opts.keep) set(opts); }); }
   } else if (!opts.keep) set({ levels: '3213', ...opts });
   window.Fixture = { ready, set(o) { set(o); M.island.show(); }, win(n, id) { const r = W.win(id || 'fixture', n); M.island.show(); return r; } };
+
+  // &meet=choir: two prizes in that meeting (land/meetings.js), again and again
+  if (opts.meet) {
+    const again = () => {
+      const T = M.island && M.island.land && M.island.land.test, k = T && T.full && window.Meetings.KINDS.find((x) => x.id === opts.meet); setTimeout(again, k ? k.s * 1000 + 1500 : 400); if (!k) return;
+      const two = T.live.filter((t) => t.prize && t.a && !t.sea && !t.meet && !t.car && !t.hidden).slice(0, k.more ? 3 : 2); if (two.length < 2) return;
+      two.forEach((t, i) => { const w = k.who[i] || k.more; if (/^\w/.test(w)) t.traits = [w.split('|')[0]]; if (k.sea) [t.x, t.z, t.sea] = [i * 3, 66, true]; });
+      T.at = [(two[0].x + two[1].x) / 2, (two[0].z + two[1].z) / 2 - 1, 20]; T.stay(); T.crowd().meet.start(k.id, two[0], two[1]);
+    };
+    again();
+  }
 
   // ---------- The pretend game: what a real one does with M.world ----------
   if (opts.play) {

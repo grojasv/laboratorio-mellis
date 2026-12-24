@@ -65,6 +65,7 @@ window.Life = (() => {
       if (what === 'cone') { if (t.piece === 'pine' && W.rand() < 0.5) W.visitor(t, 'squirrel'); else W.drop(t, 'cone', 3); return; }
       if (what === 'bird') { W.voice('bird'); W.fly(t, 'bird', 4); return; }
       if (what === 'butterfly') { W.fly(t, 'butterfly', 3); return; }
+      if (what === 'bubble') { W.voice('splash'); W.burst(t, 'bubble', 7, 0.6); return; }
       if (what === 'date') { W.drop(t, 'date', 5); return; }
       if (what === 'chestnut') { if (W.season(t) === 'autumn') W.drop(t, 'chestnutbit', 4); W.drift(t, W.season(t) === 'autumn' ? 'leafred' : 'leafbit', 9); return; }
       if (what === 'grape') { if (W.season(t) === 'autumn') W.drop(t, 'grape', 2); W.drift(t, W.season(t) === 'autumn' ? 'leafred' : 'leafbit', 5); return; }

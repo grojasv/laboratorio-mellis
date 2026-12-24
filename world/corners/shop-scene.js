@@ -549,7 +549,7 @@
     $('.shop-shelf').addEventListener('click', (e) => {
       const el = e.target.closest('.w-prize'), id = el && el.dataset.prize;
       if (!id || !levels[id] || el.dataset.moved || el.classList.contains('w-away') || !art) return;
-      api.used(e);                                                // it is for the customer: no trip is offered (that is in 🎒)
+      api.used(e);                                                // it is for the customer: no trip is offered (that is in 📒)
       serve(id);
     });
 

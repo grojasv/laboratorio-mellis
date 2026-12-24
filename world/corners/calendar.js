@@ -92,7 +92,7 @@
     {
       id: 'milotxa', month: 2,
       name: L('Na Milotxa', 'La Cometa', 'Kitey'),
-      traits: ['flies'],
+      traits: ['flies', 'dances'],
       trick(el) {
         // Dizzying sky loop-the-loop with wind swirls & whistle!
         note(380, 0, 0.55, 'sine', 0.14, 1080);
@@ -216,7 +216,7 @@
     {
       id: 'flamenc', month: 7,
       name: L('En Flamenc', 'El Flamenco', 'Pool Flamingo'),
-      traits: ['swims'],
+      traits: ['swims', 'sleeps'],
       trick(el) {
         // Belly-flop splash with huge turquoise water drops!
         note(680, 0, 0.34, 'sine', 0.16, 170);

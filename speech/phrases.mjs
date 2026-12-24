@@ -38,8 +38,8 @@ export const FILES = (root) => {
     'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
     'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
     'trophies/index.html',
-    // L'illa de les Mellis: what the twins say there, and the names of the prizes (world/fixture.js is only for the tests)
-    'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js',
+    // L'illa de les Mellis: what the twins say there, and the names of the prizes and of the things (world/fixture.js is only for the tests)
+    'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/things.js',
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),
     // the games' instructions, praise and characters (the cards, in *-data.js, are below)
     ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),

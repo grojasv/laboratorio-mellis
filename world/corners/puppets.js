@@ -89,17 +89,17 @@
   // In the order they arrive, so that the stage soon has jobs that mix. Never rename an id: it is what is saved
   const prizes = [
     ['light', L('La cuca de llum', 'La luciérnaga de los focos', 'Spotlight firefly'), ['flies', 'glows']],
-    ['drum', L('El ratolí del tambor', 'El ratón del tambor', 'Drummer mouse'), ['walks', 'dances']],
-    ['rain', L("L'ovella de la pluja", 'La oveja de la lluvia', 'Rain sheep'), ['walks']],
-    ['trap', L('El talp de la trapa', 'El topo de la trampilla', 'Trapdoor mole'), ['walks']],
-    ['painter', L('El camaleó pintor', 'El camaleón pintor', 'Painter chameleon'), ['walks']],
+    ['drum', L('El ratolí del tambor', 'El ratón del tambor', 'Drummer mouse'), ['walks', 'sings']],
+    ['rain', L("L'ovella de la pluja", 'La oveja de la lluvia', 'Rain sheep'), ['walks', 'sleeps']],
+    ['trap', L('El talp de la trapa', 'El topo de la trampilla', 'Trapdoor mole'), ['walks', 'strong']],
+    ['painter', L('El camaleó pintor', 'El camaleón pintor', 'Painter chameleon'), ['walks', 'plays']],
     ['wind', L('El paó del vent', 'El pavo real del viento', 'Windy peacock'), ['walks', 'dances']],
     ['tailor', L("L'eriçó sastre", 'El erizo sastre', 'Tailor hedgehog'), ['walks', 'rolls']],
     ['music', L("L'eruga acordió", 'La oruga acordeón', 'Accordion caterpillar'), ['walks', 'sings']],
-    ['thunder', L('El cranc dels trons', 'El cangrejo de los truenos', 'Thunder crab'), ['walks', 'dances']],
-    ['fly', L('La ratapinyada voladora', 'El murciélago volador', 'High-flying bat'), ['flies']],
-    ['prompter', L('La tortuga apuntadora', 'La tortuga apuntadora', 'Prompter tortoise'), ['walks']],
-    ['usher', L('El pingüí acomodador', 'El pingüino acomodador', 'Usher penguin'), ['walks', 'swims']],
+    ['thunder', L('El cranc dels trons', 'El cangrejo de los truenos', 'Thunder crab'), ['walks', 'strong']],
+    ['fly', L('La ratapinyada voladora', 'El murciélago volador', 'High-flying bat'), ['flies', 'plays']],
+    ['prompter', L('La tortuga apuntadora', 'La tortuga apuntadora', 'Prompter tortoise'), ['walks', 'sleeps']],
+    ['usher', L('El pingüí acomodador', 'El pingüino acomodador', 'Usher penguin'), ['walks', 'swims', 'runs']],
   ].map(([id, name, traits]) => ({ id, name, traits, trick: TRICK[id], draw: draw(id) }));
 
   // ---------- The theatre on the land: a striped booth in the street, a wooden theatre, then the great one with its columns ----------

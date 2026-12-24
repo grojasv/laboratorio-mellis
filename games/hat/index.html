@@ -37,8 +37,8 @@
     <div class="members" id="members"></div>
     <p class="ask" id="deck-ask"></p>
     <div class="decks" id="decks"></div>
+    <div class="for-prize" id="for-prize"></div>
     <div class="setup-nav stick-bottom">
-      <button class="shelf-btn" id="open-album">🎩 <b id="album-count"></b></button>
       <button class="go-btn" id="go" disabled>▶️ <span id="go-label"></span></button>
     </div>
   </main>
@@ -46,13 +46,17 @@
   <!-- Pass the phone: who wears the hat now -->
   <main id="pass" class="screen" hidden>
     <p class="turn-count" id="turn-count"></p>
-    <div class="wearer"><span class="wearer-hat">🎩</span><span class="wearer-face" id="wearer-face"></span></div>
+    <div class="wearer-row">
+      <div class="wearer"><span class="wearer-hat">🎩</span><span class="wearer-face" id="wearer-face"></span></div>
+      <div class="forehead-demo" id="forehead-demo" aria-hidden="true"></div>
+    </div>
     <p class="wearer-name" id="wearer-name"></p>
-    <ol class="steps">
+    <ol class="steps" id="steps">
       <li><span class="step-pic">📱↪️</span><span id="step1"></span></li>
       <li><span class="step-pic">🗣️🚫</span><span id="step2"></span></li>
       <li><span class="step-pic">✅ ⏭️💔</span><span id="step3"></span></li>
     </ol>
+    <p class="swap-cue" id="swap-cue" hidden></p>
     <p class="tellers" id="tellers"></p>
     <button class="go-btn stick-bottom" id="ready">▶️ <span id="ready-label"></span></button>
   </main>
@@ -66,13 +70,18 @@
       <div class="brim-face" id="brim-face" data-host="quiet" aria-hidden="true"></div>
       <div class="grip grip-l" aria-hidden="true"></div>
       <div class="grip grip-r" aria-hidden="true"></div>
-      <button class="judge skip" id="skip" aria-label="pass">⏭️<span class="judge-cost">💔</span></button>
+      <button class="judge skip" id="skip" aria-label="pass">
+        <svg class="judge-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 14L34 32L12 50Z M34 14L52 32L34 50Z M52 14V50" fill="#fff" stroke="#1a1026" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span class="judge-cost">💔</span>
+      </button>
       <div class="card" id="card">
         <span class="card-teller" id="card-teller"></span>
         <span class="card-pic" id="card-pic"></span>
         <span class="card-word" id="card-word"></span>
       </div>
-      <button class="judge got" id="got" aria-label="guessed">✅</button>
+      <button class="judge got" id="got" aria-label="guessed">
+        <svg class="judge-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 34L26 48L54 16" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div class="band">
         <div id="hearts"></div>
         <div class="fuse"><div class="fuse-left" id="fuse"></div><span class="spark" id="spark">✨</span></div>
@@ -83,7 +92,7 @@
       <div class="brim" aria-hidden="true"></div>
       <div class="pops" id="pops" aria-hidden="true"></div>
       <div class="streak" id="streak" hidden></div>
-      <div class="count" id="count" hidden></div>
+      <div class="count" id="count" hidden><span class="count-cue" id="count-cue"></span><span class="count-num" id="count-num"></span></div>
     </div></div>
   </div>
 
@@ -93,38 +102,55 @@
       <div class="capell" id="capell-sum" data-host></div>
       <p class="kit-bubble say" id="sum-say" data-tail="left"></p>
     </div>
-    <p class="sum-count"><span id="sum-face"></span> <b id="sum-n">0</b> 🃏</p>
+    <div class="sum-head">
+      <p class="sum-count"><span id="sum-face"></span> <b id="sum-n">0</b> 🃏</p>
+      <div class="sum-prog" id="sum-prog"></div>
+    </div>
     <div class="pile" id="pile"></div>
     <div class="pile missed" id="missed"></div>
     <button class="go-btn stick-bottom" id="sum-next">➡️</button>
   </main>
 
-  <!-- The family's round is over -->
-  <div id="win" class="win" hidden>
-    <div class="win-box">
-      <p class="win-text" id="win-text"></p>
-      <p class="win-total"><b id="win-total"></b> 🃏</p>
-      <div id="win-stars"></div>
-      <div class="crowned"><div class="new-hat" id="new-hat"></div><div class="capell" id="capell-win" data-host></div></div>
-      <p class="new-hat-name" id="new-hat-name"></p>
-      <div class="fam" id="fam"></div>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="to-album" style="background:#3fb36b">🎩</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--orange)">🏠</a>
-      </div>
+  <!-- The reward inside the game: the won hat grows, opens its living world, and flies to the island! -->
+  <div id="finale" class="finale" hidden>
+    <div class="fin-world" id="fin-world" aria-hidden="true"></div>
+    <div class="fin-event" id="fin-event" aria-hidden="true"></div>
+    <div class="fin-rays" aria-hidden="true"></div>
+    <div class="fin-island" id="fin-island" aria-hidden="true"></div>
+    <button class="round-btn fin-skip" id="fin-skip" aria-label="skip">
+      <svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M10 8L20 18L10 28M20 8L30 18L20 28" fill="none" stroke="#3a3a5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="fin-banner" id="fin-banner"></p>
+    <div class="fin-stage">
+      <div class="fin-prize" id="fin-prize"></div>
+      <div class="fin-cards" id="fin-cards" aria-hidden="true"></div>
     </div>
+    <div class="fin-cast" id="fin-cast"></div>
   </div>
 
-  <!-- The hat collection -->
-  <div id="album" class="win" hidden>
-    <div class="win-box album-box">
-      <div class="album-top">
-        <p class="album-title"><span id="album-title"></span> <b id="album-count2"></b></p>
-        <button class="round-btn" id="close-album">↩️</button>
+  <!-- The family's round is over -->
+  <div id="win" class="win" hidden>
+    <div class="win-world" id="win-world" aria-hidden="true"></div>
+    <div class="win-box">
+      <div class="win-hero">
+        <button class="crowned" id="replay-finale" type="button" aria-label="replay">
+          <div class="new-hat" id="new-hat"></div>
+          <div class="capell" id="capell-win" data-host></div>
+        </button>
+        <p class="new-hat-name" id="new-hat-name"></p>
+        <div class="fam" id="fam"></div>
       </div>
-      <div class="album-grid" id="album-grid"></div>
-      <p class="album-name" id="album-name"></p>
+      <div class="win-info">
+        <p class="win-text" id="win-text"></p>
+        <p class="win-total"><b id="win-total"></b> 🃏</p>
+        <div id="win-stars"></div>
+        <div class="win-buttons gift-row">
+          <div id="gift"></div>
+          <button class="big-btn small-again" id="again" aria-label="again">
+            <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><path d="M29 15A10 10 0 1 0 30 24M23 15H31V7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -140,6 +166,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/hat.js"></script>
   <!-- the Aprenem units' own cards: the decks follow the lessons -->
   <script src="../../learn/animals/animals-data.js"></script>
   <script src="../../learn/body/body-data.js"></script>

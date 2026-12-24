@@ -1,5 +1,69 @@
 [
   {
+    "id": 81,
+    "version": "1.69.0",
+    "date": "2026-12-24",
+    "emoji": "🎆",
+    "title": {
+      "ca": "L'illa creix!",
+      "es": "¡La isla crece!",
+      "en": "The island is growing!"
+    },
+    "text": {
+      "ca": "Hi ha un tren, una balena i un far. Descobriu quins amics els desperten!",
+      "es": "Hay un tren, una ballena y un faro. ¡Descubrid qué amigos los despiertan!",
+      "en": "There is a train, a whale and a lighthouse. Find out which friends wake them up!"
+    }
+  },
+  {
+    "id": 80,
+    "version": "1.69.0",
+    "date": "2026-12-24",
+    "emoji": "🛂",
+    "title": {
+      "ca": "El vaixell dels llibres!",
+      "es": "¡El barco de los libros!",
+      "en": "The book ship!"
+    },
+    "text": {
+      "ca": "Cada llibre que llegiu té una terra. Pujau al vaixell i anau-hi!",
+      "es": "Cada libro que leéis tiene una tierra. ¡Subid al barco e id a verla!",
+      "en": "Every book you read has its own land. Climb aboard and sail there!"
+    }
+  },
+  {
+    "id": 79,
+    "version": "1.69.0",
+    "date": "2026-12-24",
+    "emoji": "🎩",
+    "title": {
+      "ca": "La capelleria d'en Capell!",
+      "es": "¡La sombrerería de Sombrerín!",
+      "en": "Hatty's hat shop!"
+    },
+    "text": {
+      "ca": "Mesclau dos capells i mirau quin món surt!",
+      "es": "¡Mezclad dos sombreros y mirad qué mundo sale!",
+      "en": "Mix two hats and see what world comes out!"
+    }
+  },
+  {
+    "id": 78,
+    "version": "1.69.0",
+    "date": "2026-12-24",
+    "emoji": "🌧️",
+    "title": {
+      "ca": "La casa de na Xiruca!",
+      "es": "¡La casa de Xiruca!",
+      "en": "Xiruca's house!"
+    },
+    "text": {
+      "ca": "Passejau un núvol màgic pel bosc encantat. Què passa quan dos encanteris es troben?",
+      "es": "Pasead una nube mágica por el bosque encantado. ¿Qué pasa cuando dos hechizos se encuentran?",
+      "en": "Take a magic cloud for a walk in the enchanted wood. What happens when two spells meet?"
+    }
+  },
+  {
     "id": 77,
     "version": "1.68.0",
     "date": "2026-12-24",
