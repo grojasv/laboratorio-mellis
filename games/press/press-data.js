@@ -1,4 +1,4 @@
-// La impremta boja: the 12 silly books. One book = one drawing (games/press/press-art.js) and a four-line page per language (two in Catalan).
+// La impremta boja: the 15 silly books. One book = one drawing (games/press/press-art.js) and a four-line page per language (two in Catalan).
 // The four lines tell the four moments of the drawing, in order; each language has its own words and its own spelling to
 // practise (never a translation). A round prints one page: the first time it brings the book, the next times a gatecrasher
 // into its drawing, and the lines change kind (see `kinds`).
@@ -129,6 +129,33 @@
         line('cg', '[Wh/W]at [a/an] party in there!'),
       ],
     } },
+    { id: 'frog', level: 1, e: '🐸', color: '#4fb84c', title: L('La granota amb singlot', 'La rana con hipo', 'The frog with hiccups'), pages: {
+      ca: [
+        [
+          line('cg', 'La granota té [s/c]inglot.'),
+          line('gc', 'Bota damunt un ar[br/b]e!'),
+          line('bg', 'Ara seu damunt un nú[v/b]ol.', '*ara|seu|damunt un|núvol', ['ara damunt un núvol seu']),
+          line('cg', 'I el sol ta[mb/nb]é en té!'),
+        ], [
+          line('cg', '[Qu/C]in singlot més fort!'),
+          line('gc', "La granota pu[j/tj]a a l'ar[br/b]e."),
+          line('bg', 'Un altre bot i to[c/qu]a un nú[v/b]ol!', '*un altre bot|i|toca|un|núvol', ['un altre bot i un núvol toca']),
+          line('cg', 'A[r/rr]a el sol fa hic, hic, hic!'),
+        ],
+      ],
+      es: [
+        line('cg', 'La [r/rr]ana tiene [hi/i]po.'),
+        line('gc', 'Salta encima de un á[rb/br]ol.'),
+        line('bg', 'A[ho/o]ra toca una nu[b/v]e.', '*ahora|toca|una|nube', ['ahora una nube toca']),
+        line('cg', '¡El sol ta[mb/nb/nv]ién tiene [hi/i]po!'),
+      ],
+      en: [
+        line('cg', 'The frog has hi[cc/c]ups.'),
+        line('gc', '[Sh/S]e jumps on a tr[ee/ea].'),
+        line('bg', 'She lands on [a/an] white cl[ou/ow]d.', '*she|lands|on|a white|cloud'),
+        line('cg', 'N[ow/ou] the sun has them t[oo/u]!'),
+      ],
+    } },
 
     // ---------- 2: a little longer ----------
     { id: 'snail', level: 2, e: '🐌', color: '#ff9f1c', title: L('El caragol coet', 'El caracol cohete', 'The rocket snail'), pages: {
@@ -239,6 +266,33 @@
         line('cg', 'It [ea/ee]ts a bit of [ch/sh]eese!'),
       ],
     } },
+    { id: 'cat', level: 2, e: '🐱', color: '#e8842a', title: L('El moix i la balena', 'El gato y la ballena', 'The cat and the whale'), pages: {
+      ca: [
+        [
+          line('cg', 'El mo[ix/x] surt a pes[c/qu]ar.'),
+          line('gc', 'Treu una sa[b/v]ata mu[ll/y]ada!'),
+          line('bg', 'Ara pi[c/qu]a un pe[ix/x] molt gros.', '*ara|pica|un|peix|molt gros', ['ara un peix molt gros pica', 'ara pica un molt gros peix', 'ara un molt gros peix pica']),
+          line('cg', 'És una [b/v]alena! [Qu/C]in esglai!'),
+        ], [
+          line('bg', 'El moix du una ca[ny/ni]a no[v/b]a.', '*el moix|du|una|canya|nova', ['el moix du una nova canya', 'el moix una canya nova du', 'el moix una nova canya du']),
+          line('gc', 'Només pes[c/qu]a una sa[b/v]ata.'),
+          line('cg', 'Esti[r/rr]a amb molta for[ç/ss]a!'),
+          line('cg', 'La [b/v]alena el fa [v/b]olar!'),
+        ],
+      ],
+      es: [
+        line('cg', 'El gato [v/b]a a pes[c/qu]ar.'),
+        line('gc', 'Saca una bota [v/b]ie[j/g]a.'),
+        line('bg', 'A[ho/o]ra pi[c/qu]a un pez enorme.', '*ahora|pica|un|pez|enorme', ['ahora un pez enorme pica', 'ahora pica un enorme pez', 'ahora un enorme pez pica']),
+        line('cg', '¡Es una [b/v]a[ll/y]ena gigante!'),
+      ],
+      en: [
+        line('cg', 'The cat goes fi[sh/ch]ing.'),
+        line('gc', 'He pu[ll/l]s out [an/a] old boot.'),
+        line('bg', '[Th/D]en a big fi[sh/ch] bites.', '*then|a|big|fish|bites'),
+        line('cg', 'It is [a/an] whale! [Wh/W]at a ride!'),
+      ],
+    } },
 
     // ---------- 3: the hard ones ----------
     { id: 'giraffe', level: 3, e: '🦒', color: '#e0a21b', title: L('La bufanda infinita', 'La bufanda infinita', 'The endless scarf'), pages: {
@@ -347,6 +401,33 @@
         line('gc', 'Can I have banana [sh/ch]amp[oo/u]?'),
         line('cg', '[Wh/W]at a l[ou/ow]d noise!'),
         line('cg', 'She l[oo/u]ks like a cl[ou/ow]d!'),
+      ],
+    } },
+    { id: 'king', level: 3, e: '👑', color: '#d9356b', title: L('El rei sense calçons', 'El rey sin pantalones', 'The king with no trousers'), pages: {
+      ca: [
+        [
+          line('bg', 'El rei surt a pa[ss/s]e[j/tj]ar.', '*el|rei|surt|a|passejar', ['el rei a passejar surt']),
+          line('cg', "El [v/b]ent s'endú els cal[ç/ss]ons!"),
+          line('gc', 'Ara els du una o[v/b]e[ll/y]a.'),
+          line('cg', '[Qu/C]ins cal[ç/ss]otets amb cors!'),
+        ], [
+          line('bg', 'El rei [v/b]a molt ben [v/b]estit.', '*el rei|va|molt|ben|vestit', ['el rei molt ben vestit va']),
+          line('cg', 'De cop [b/v]ufa molt de [v/b]ent!'),
+          line('gc', "L'o[v/b]ella va amb cal[ç/ss]ons!"),
+          line('cg', 'Fins [i tot/itot] el rei r[iu/ui]!'),
+        ],
+      ],
+      es: [
+        line('bg', 'El re[y/i] sale a pasear.', '*el|rey|sale|a|pasear', ['el rey a pasear sale']),
+        line('cg', 'Se le [v/b]uela el pantal[ó/o]n.'),
+        line('gc', '¡Lo [ll/y]eva una o[v/b]eja!'),
+        line('cg', '¡Se [r/rr]íe [ha/a]sta el rey!'),
+      ],
+      en: [
+        line('bg', '[Th/D]e king goes for a w[al/a]k.', '*the king|goes|for|a|walk'),
+        line('cg', 'His tr[ou/ow]sers fly aw[ay/ai]!'),
+        line('gc', 'Now [a/an] sh[ee/ie]p wears them.'),
+        line('cg', 'L[oo/u]k at his pi[nk/nc] pants!'),
       ],
     } },
   ];

@@ -199,6 +199,16 @@ window.MELLIS_GAMES = [
     id: 'reading',
     shelf: 'language',
     plot: 2,
+    corner: 16,
+    // before the village was on the island: each book she had read brings the first of its story, golden if the book was, and each one she
+    // had mended the second, with the stars of that day. The books stay in the game's keys (mellis.reading.*) and the village reads them there
+    before(read) {
+      const HOME = { dragon: ['drac', 'oliba'], alien: ['alien', 'pizza'], sock: ['mixa', 'ca'], umbrella: ['padrina', 'cabra'], fridge: ['paco', 'ratoli'], robot: ['bolt', 'mestra'], siurell: ['siurell', 'batle'], geganta: ['tonina', 'capgros'] }, got = {};
+      const list = (key) => { const x = read(key, []); return Array.isArray(x) ? x : []; }, gold = list('mellis.reading.gold'), books = read('mellis.reading.books', null) || {};
+      for (const id of [...list('mellis.reading.done'), ...gold]) if (Object.hasOwn(HOME, id)) got[HOME[id][0]] = gold.includes(id) ? 3 : 1;
+      for (const id of Object.keys(HOME)) { const f = books[id] && books[id].fixed; if (f) got[HOME[id][1]] = Math.max(1, Math.min(3, Number(f.stars) || 1)); }
+      return got;
+    },
     path: 'games/reading/index.html',
     icon: '📖',
     color: '#3a86ff',
@@ -214,6 +224,14 @@ window.MELLIS_GAMES = [
     id: 'press',
     shelf: 'language',
     plot: 3,
+    corner: 12,
+    // the books she had printed: each brings a helper she does not have yet, golden the golden ones first (they stay her books, and the heroes of the workshop)
+    before(read, mine) {
+      const had = Object.values(read('mellis.press.old', null) || read('mellis.press.books', null) || {}).filter((b) => b && typeof b === 'object'), got = {};
+      const won = had.map((b) => [b.g ? 3 : 0, (b.ca || 0) + (b.es || 0) + (b.en || 0)]).filter(([g, n]) => g || n > 0).map(([g, n]) => g || (n > 1 ? 2 : 1)).sort((a, b) => b - a);
+      ['pump', 'copy', 'flip', 'roller', 'motor', 'mixer', 'stamp', 'plane', 'scissors', 'glue', 'letters', 'rewind'].filter((id) => !mine[id]).slice(0, won.length).forEach((id, i) => { got[id] = won[i]; });
+      return got;
+    },
     path: 'games/press/index.html',
     icon: '🖨️',
     color: '#6a4fd0',
@@ -344,6 +362,24 @@ window.MELLIS_GAMES = [
     id: 'cards',
     shelf: 'make',
     plot: 5,
+    corner: 16,
+    // Three Wonder Cards for each friend. Its own picture is first.
+    packs: {
+      tri: ['d01','d04','d06'], stego: ['d02','d03','d07'], ptera: ['d09','d10','d11'], rex: ['d12','d05','d08'],
+      wheel: ['i01','i02','i04'], balloon: ['i08','i03','i05'], plane: ['i10','i07','i11'], rocket: ['i12','i06','i09'],
+      sun: ['s01','s03','s11'], moon: ['s02','s07','s08'], saturn: ['s05','s04','s09'], comet: ['s06','s10','s12'],
+      serra: ['w01','w02','w05'], reef: ['w03','w07','w11'], sand: ['w04','w08','w10'], fuji: ['w09','w06','w12'],
+    },
+    // The game loads this catalogue too, before its first deal. Later packs have their own parcels.
+    before(read, mine) {
+      if (Object.keys(mine).length) return {};
+      const album = read('mellis.cards.album', null) || {}, got = {};
+      for (const [id, cards] of Object.entries(this.packs)) {
+        const won = cards.map((key) => album[key]).filter((v) => v === 1 || v === 2);
+        if (won.length) got[id] = won.includes(2) ? 3 : Math.min(won.length, 2);
+      }
+      return got;
+    },
     path: 'games/cards/index.html',
     icon: '🃏',
     color: '#1f8a68',

@@ -92,7 +92,7 @@
 .em.blue { filter: hue-rotate(190deg) saturate(1.6) drop-shadow(0 0 2px #fff); }
 .em.drawn { width: 1em; height: 1em; }
 .em.drawn > svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.em.d-twins { width: 1.45em; height: 1.15em; } .em.d-alienround { width: 1.35em; height: 1.35em; }
+.em.d-twins { width: 1.45em; height: 1.15em; } .em.d-alienround { width: 1.35em; height: 1.35em; } .em.d-tonina { width: 1.42em; height: 1.42em; } .em.d-moixet { width: .74em; height: .74em; } .em.d-formiga { width: .6em; height: .6em; }
 .em { position: relative; } .worn { position: absolute; left: 50%; font-weight: 400; line-height: 1; } .worn svg { display: block; width: 100%; height: auto; overflow: visible; }
 .worn-sock { width: .72em; top: -.58em; margin-left: -.36em; rotate: 10deg; } .worn-cap { width: .86em; top: -.3em; margin-left: -.43em; rotate: -6deg; } .worn-it { font-size: .62em; top: -.62em; translate: -50% 0; rotate: 8deg; }
 .pic-em .giant { font-size: 1.5em; margin: 0 -.12em; }

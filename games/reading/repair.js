@@ -173,8 +173,8 @@ window.MellisRepair = function (api) {
 
   function drawPick() {
     const rows = crossroads(job.story);
-    $('r-body').innerHTML = `<p class="r-title">${job.story.icon} ${M.t(job.story.title)}</p>` + rows.map((list, r) =>
-      `<div class="r-cross">${list.map((c) => `<button class="choice${picked[r] === c.to ? ' on' : ''}" data-row="${r}" data-to="${c.to}" aria-pressed="${picked[r] === c.to}"><span class="c-icon">${c.icon}</span>${M.t(c.label)}</button>`).join('')}</div>`).join('');
+    $('r-body').innerHTML = `<p class="r-title">${ART.badge(job.story.id)} ${M.t(job.story.title)}</p>` + rows.map((list, r) =>
+      `<div class="r-cross">${list.map((c) => `<button class="choice${picked[r] === c.to ? ' on' : ''}" data-row="${r}" data-to="${c.to}" aria-pressed="${picked[r] === c.to}"><span class="c-icon">${ART.icon(c.icon)}</span>${M.t(c.label)}</button>`).join('')}</div>`).join('');
     $('r-foot').innerHTML = `<button class="r-round" id="r-read" aria-label="${M.t(L('Torna a llegir el conte', 'Vuelve a leer el cuento', 'Read the story again'))}">📖</button>` +
       `<button class="r-go" id="r-picked" aria-label="${M.t(TEXT.next)}" ${rows.every((_, i) => picked[i]) ? '' : 'disabled'}>➡️</button>`;
   }
@@ -401,14 +401,16 @@ window.MellisRepair = function (api) {
     stars = round.stars();
     const { story, path, which } = job, old = api.book(story.id).fixed;
     api.saveBook(story.id, { fixed: { path, sheet: which, stars: Math.max(stars, (old && old.stars) || 0) } });
+    api.award(story.id, stars);
     fresh = true;
     popUp();
   }
 
   // ---------- The closed book: the gust, the closing, the clasp ----------
   function bindHTML(story) {
+    const fixed = (api.book(story.id) || {}).fixed, path = job && job.story === story ? job.path : fixed && fixed.path, end = Array.isArray(path) ? (path.includes('e2') ? 2 : path.includes('e1') ? 1 : 0) : 0;
     return `<div class="bk" style="--c:${story.color}"><div class="bk-back"></div><div class="bk-pages"><i></i><i></i><i></i></div>
-      <div class="bk-cover"><div class="bk-out"><span class="b-icon">${story.icon}</span><span class="b-title">${M.t(story.title)}</span></div><div class="bk-in"></div></div>
+      <div class="bk-cover"><div class="bk-out"><span class="b-icon">${ART.cover(story.id, end)}</span><span class="b-title">${M.t(story.title)}</span></div><div class="bk-in"></div></div>
       <div class="bk-clasp"></div></div>`;
   }
   async function gust(me) {
@@ -485,6 +487,8 @@ window.MellisRepair = function (api) {
     $('rwin-text').textContent = M.t(best === 3 ? TEXT.gold : TEXT.done);
     $('rwin-stars').innerHTML = M.starsHTML(stars || best);
     $('rwin-book').innerHTML = api.bookHTML(job.story);
+    if (stars) M.world.gift($('rwin-gift'), 'reading');
+    $('rwin-gift').hidden = !stars;    // only looked at again: no new parcel
     $('rwin-again').setAttribute('aria-label', M.t(TEXT.again));
     $('rwin-pop').setAttribute('aria-label', M.t(TEXT.pop));
     $('rwin-shelf').setAttribute('aria-label', M.t(TEXT.shelf));

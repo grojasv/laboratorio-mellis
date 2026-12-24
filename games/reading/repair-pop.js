@@ -26,12 +26,13 @@ window.MellisPopup = function (api) {
     sea: { back: '🏝️ ⛵', near: '🐠 🐚', hang: '☁️ ☁️', fly: '🐦', bits: '💧 ⭐' }, sunny: { back: '🌳 🏡', near: '🌻 🌷', hang: '☁️ ☁️', fly: '🦋', bits: '🌸 🌼' },
     rainbow: { back: '🌳 🌳', near: '🌷 🌻', hang: '☁️ ☁️', fly: '🐦', bits: '🌸 💛' }, school: { back: '🌍 📚', near: '🎒 📏', hang: '✏️ ✂️', fly: '✈️', bits: '⭐ ✏️' },
     party: { back: '🎈 🎈', near: '🎁 🍰', hang: '⭐ ⭐', fly: '🎈', bits: '🎊 ⭐' }, home: { back: '🌵 📚', near: '🧸 🍪', hang: '⭐ 💛', fly: '🦋', bits: '✨ 💛' },
+    fair: { back: '🎪 🎈', near: '🍬 🌻', hang: '⭐ ⭐', fly: '🐦', bits: '✨ 🌼' }, plaza: { back: '🌳 🎈', near: '🌷 🥁', hang: '☁️ ☁️', fly: '🐦', bits: '🎊 ⭐' }, belfry: { back: '🐦 🐦', near: '🌿 🌼', hang: '⭐ 🌙', fly: '🦇', bits: '✨ ⭐' },
     stage: { back: '🎸 🥁', near: '🎺 🎻', hang: '⭐ ⭐', fly: '🎵', bits: '🎵 ⭐' },
   };
   const INDOORS = ['bedroom', 'laundry', 'kitchen', 'nightkitchen', 'school', 'home', 'party', 'stage'];
   // What hides in the first scene of each story, and who comes out
-  const SURPRISE = { dragon: ['🥚', '🐣'], sock: ['🥿', '🦔'], alien: ['📦', '👾'], umbrella: ['👒', '🐸'], fridge: ['🍉', '🐛'], robot: ['🎩', '🐤'] };
-  const ALIVE = '🐉 🐲 🦉 🐌 👴 🐱+@cap 🐱 🐭 🐶 @alien @granny @grannygreen 🐐 🐋 👧 @twins 🦜 👨 👩 🤖 🤖+👒'.split(' ');   // who bows at the end
+  const SURPRISE = { dragon: ['🥚', '🐣'], sock: ['🥿', '🦔'], alien: ['📦', '👾'], umbrella: ['👒', '🐸'], fridge: ['🍉', '🐛'], robot: ['🎩', '🐤'], siurell: ['🎁', '🐤'], geganta: ['🥁', '@formiga'] };
+  const ALIVE = '🐉 🐲 🦉 🐌 👴 🐱+@cap 🐱 🐭 🐶 @alien @granny @grannygreen 🐐 🐋 👧 @twins 🦜 👨 👩 🤖 🤖+👒 @siurell @batle @forner @tonina @capgros @batlenu @moixet @formiga'.split(' ');   // who bows at the end
   const SAME = { '@alienround': '@alien', '@alienpink': '@alien', '🐭+@sock': '🐭' };
   const PENNANTS = `<svg viewBox="0 0 320 46" aria-hidden="true"><path d="M-4 5 Q80 30 160 12 T324 5" fill="none" stroke="#3a3a5c" stroke-width="2.500"/>${[...Array(11)].map((_, i) => {
     const x = 10 + i * 30, y = 9 + 9 * Math.abs(Math.sin((x / 320) * Math.PI * 1.5));
@@ -74,13 +75,13 @@ window.MellisPopup = function (api) {
     let who = [];
     pages.forEach((pg) => ART.actors(pg.pic).forEach((a) => { const e = SAME[a.id] || a.id; if (ALIVE.includes(e) && !who.includes(e)) who.push(e); }));
     if (who.includes('@grannygreen')) who = who.filter((e) => e !== '@granny');
-    if (!who.length) who.push(job.story.icon);
+    if (!who.length) who.push('✨');
     return who.slice(0, 5).map((e) => e + '-').join(' ');
   }
 
   const things = (text, cls) => text.split(' ').map((e, i) => `<span class="${cls} n${i}" style="--i:${i}"><span class="ld">${ART.actorHTML(ART.actors(e)[0])}</span></span>`).join('');
   // Opposite Fil, in the other corner of the floor: never in front of who the sentence is about
-  const friendHTML = (friend) => `<span class="act friend"><span class="mv mv-hop" style="--i:2"><span class="ld">${ART.actorHTML({ html: friend })}</span></span></span>`;
+  const friendHTML = (friend) => `<span class="act friend"><span class="mv mv-hop" style="--i:2"><span class="ld">${ART.actorHTML(ART.actors(friend)[0])}</span></span></span>`;
   function sceneHTML(pg) {
     const l = ART.layers(pg.place), set = SETS[pg.place], cast = ART.actors(pg.pic), [shell, friend] = SURPRISE[job.story.id];
     return `<div class="floor" style="--ground:${ART.GROUND[pg.place]}"></div><div class="leaf"><div class="leaf-in">${l.tall}</div><div class="leaf-rev"></div></div>
@@ -91,7 +92,7 @@ window.MellisPopup = function (api) {
       <div class="lay cast c${cast.length}"><i class="beam"></i>${cast.map((a, i) => `<span class="act${a.move === 'giant' ? ' big' : ''}" data-id="${a.id}" style="--i:${i}"><span class="mv mv-${a.move || 'none'}"><span class="ld">${ART.actorHTML(a)}</span></span></span>`).join('')}</div>
       <div class="lay near">${things(set.near, 'pr')}</div>
       <div class="lay front">${l.front}</div>
-      <div class="lay worm"><span class="act fil-in"><span class="ld">${ART.FIL}</span></span>${found ? friendHTML(friend) : pg.end ? '' : `<button class="sur" aria-label="${M.t(TEXT.hidden)}">${ART.actorHTML({ html: shell })}</button>`}</div>`;
+      <div class="lay worm"><span class="act fil-in"><span class="ld">${ART.FIL}</span></span>${found ? friendHTML(friend) : pg.end ? '' : `<button class="sur" aria-label="${M.t(TEXT.hidden)}">${ART.actorHTML(ART.actors(shell)[0])}</button>`}</div>`;
   }
   function next() {
     halt();
@@ -298,7 +299,7 @@ window.MellisPopup = function (api) {
       await nap(1250 + all().length * 220);
       all().forEach((x) => bow(x));                               // …and all together
       zoom(1.08, 1500);
-      sparks(document.querySelector('.cast'), ['🌹', '🌸', '⭐'], 14);
+      sparks(document.querySelector('.cast'), ['🌷', '🌸', '⭐'], 14);
       await nap(1500);
       scene().classList.add('out');
       M.sounds.whoosh();

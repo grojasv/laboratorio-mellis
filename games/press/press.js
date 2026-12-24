@@ -5,7 +5,7 @@
 // The lines and their checks: press-core.js. The texts of the pages: press-data.js. The drawings: press-art.js, press-scenes.css. How
 // Tinta and the press move (never a sign of right or wrong): press-life.js.
 (function () {
-  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, T = window.PressLife, BOOKS = window.PRESS_BOOKS;
+  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, T = window.PressLife, Cast = window.PressCast, BOOKS = window.PRESS_BOOKS;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,6 +17,7 @@
   const BOOKS_KEY = 'mellis.press.books';            // { [book]: { ca, es, en: times printed, v: gatecrashers, g: 1 golden, c: 1 caught it herself } }
   const SETUP_KEY = 'mellis.press.setup';            // { level, last: the last page's book }
   const PAGE_KEY = 'mellis.press.page';              // the page in progress (press-core.js, pack): gone when it is printed or the hearts run out
+  const OLD_KEY = 'mellis.press.old';                // the books as they were before the island: `before` in games.js counts only those
   const SPLATS = ['#ff6fb5', '#2ec4b6', '#ffd23f', '#4b4fb8', '#ff9f1c'];
 
   const TEXT = {
@@ -44,7 +45,7 @@
   };
   // On the buttons (never read aloud)
   const LABEL = {
-    next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' },
+    next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' }, resume: { ca: 'Continua', es: 'Continúa', en: 'Carry on' },
     levels: [{ ca: 'Fàcil', es: 'Fácil', en: 'Easy' }, { ca: 'Mitjà', es: 'Medio', en: 'Medium' }, { ca: 'Difícil', es: 'Difícil', en: 'Hard' }],
   };
   const t = (o) => M.t(o);
@@ -97,13 +98,14 @@
     $('say').style.minHeight = '';
   }
 
-  // ---------- The start: three shelves of four books ----------
+  // ---------- The start: three shelves of five books ----------
   const cover = (b, s) => `<span class="cover${s ? '' : ' closed'}${s && s.g ? ' gold' : ''}" style="--c:${b.color}">${s ? A.scene(b.id, { act: 4, still: true, guests: s.v || 0 }) : `${A.shadow(b.id)}<i>?</i>`}</span>`;
   function drawSetup() {
     const s = saved(), have = BOOKS.filter((b) => s[b.id]).length;
     $('levels').innerHTML = [1, 2, 3].map((n) => `<button class="lvl lvl${n}" data-level="${n}"><span class="lvl-name">${'✏️'.repeat(n)} ${esc(t(LABEL.levels[n - 1]))}</span>`
       + `<span class="lvl-books">${BOOKS.filter((b) => b.level === n).map((b) => cover(b, s[b.id])).join('')}</span></button>`).join('');
     $('shelf-count').textContent = $('shelf-count2').textContent = `${have}/${BOOKS.length}`;
+    if (!have && $('resume').hidden) $('levels').firstElementChild.insertAdjacentHTML('beforeend', '<span class="tap-me here">👆</span>');   // the first time: here
     $('levels').querySelectorAll('.lvl').forEach((b) => { b.onclick = () => { M.sounds.pop(); level = +b.dataset.level; newPage(); }; });
   }
 
@@ -521,8 +523,10 @@
   function finish() {
     const j = job(), stars = round.stars();
     const caught = j.lines.some((l) => l.wasWrong && !l.jams);
-    const r = C.reward(saved(), book.id, lang, stars, caught);
+    const was = saved(), r = C.reward(was, book.id, lang, stars, caught);
+    if (!M.store.get(OLD_KEY, null)) M.store.set(OLD_KEY, was);
     M.store.set(BOOKS_KEY, r.next);
+    M.world.win('press', stars);                            // the parcel is hers from now on, before anything moves
     drop();
     const guests = (r.next[book.id].v || 0) - (r.visitor != null ? 1 : 0);
     openSheet({ book, lang, lines: j.lines.map(C.printed), guests, visitor: r.visitor, stars, caught, first: r.fresh, prize: r.gold ? 'gold' : r.fresh ? 'fresh' : r.visitor != null ? 'visitor' : 'again', gold: r.gold, from: 'press' });
@@ -551,9 +555,12 @@
     $('win-stars').innerHTML = $('prize-text').textContent = '';
     $('living-buttons').classList.add('later');
     $('stamp').hidden = true;
-    $('go-home').hidden = !press;
+    $('replay').classList.add('later');
+    stay();
+    $('gift').innerHTML = '';
+    if (press) M.world.gift($('gift'), 'press');
     $('again').textContent = press ? '🔁' : '↩️';
-    $('to-shelf').hidden = !press;
+    $('again').setAttribute('aria-label', press ? 'again' : 'back');
     $('living').hidden = false;
     $('living').scrollTop = 0;
     fitTale();
@@ -571,9 +578,9 @@
     if (press) await prizes(s, go);
     if (!go()) return;
     $('sketch').innerHTML = '';
-    $('living-buttons').classList.remove('later');
+    ['living-buttons', 'replay'].forEach((id) => $(id).classList.remove('later'));
     busy = false;
-    invite();
+    if (press) leap(); else invite();
     $('living-buttons').scrollIntoView({ block: 'nearest', behavior: M.calm ? 'auto' : 'smooth' });
   }
   // The prize's row is as tall from the start as what will come into it (the stars, and the longest thing Tinta says there)
@@ -610,7 +617,10 @@
     [1, 2, 3, 4].forEach((k) => s.classList.toggle(`on${k}`, k <= n));
     [...$('tale').children].forEach((b, i) => { b.classList.toggle('now', i === n - 1); b.classList.toggle('told', i < n); });
   }
-  const read = (text, ms) => Promise.all([wait(ms), new Promise((r) => M.speak(text, sheet.lang, { onend: r }))]);
+  // A tap on the page goes on to the next line (not in its first second: she sees something of each)
+  let hurry = null;
+  const read = (text, ms) => Promise.race([Promise.all([wait(ms), new Promise((r) => M.speak(text, sheet.lang, { onend: r }))]), new Promise((r) => { const from = Date.now(); hurry = () => { if (Date.now() - from > 1000 * speed) r(); }; })]).then(() => { hurry = null; });
+  $('sheet').addEventListener('click', () => { if (busy && hurry) hurry(); });
   const NOISE = ['pop', 'boing', 'giggle', 'match'];
   async function tell(go) {
     for (let i = 0; i < sheet.lines.length; i++) {
@@ -657,6 +667,61 @@
     g.classList.remove('poked'); void g.getBoundingClientRect(); g.classList.add('poked');
     setTimeout(() => g.classList.remove('poked'), 520);
   };
+  // ---------- The hero comes out of the paper ----------
+  // It peels off the picture, jumps down the lines she has written (each one gives way under it), lands on the parcel and comes back to
+  // stand in front of its page. Two stars: with a somersault on every line. Three: in gold, and a lap of honour round the page.
+  // Nothing waits for it: the parcel can be opened from the first moment.
+  let out = [];
+  function stay() { out.forEach((x) => x.remove()); out = []; const s = scene(); if (s) s.querySelectorAll('.peeled').forEach((x) => x.classList.remove('peeled')); }
+  function leap() {
+    stay();
+    const id = sheet.book.id, stars = sheet.stars, page = $('sheet'), at = Cast.over(id, scene()), me = run;
+    if (!at) return;
+    const o = page.getBoundingClientRect(), box = $('pic').getBoundingClientRect(), left = o.left + page.clientLeft, top = o.top + page.clientTop, img = (look, cls) => Object.assign(document.createElement('img'), { src: Cast.src(id, look), alt: '', className: cls });
+    const hole = img({ hole: 1 }, 'left'), hero = img(stars === 3 ? { gold: 1 } : {}, 'hero');
+    hole.style.cssText = `left:${at.x - box.left - $('pic').clientLeft}px;top:${at.y - box.top - $('pic').clientTop}px;width:${at.size}px`;
+    $('colour').appendChild(hole);
+    at.parts.forEach((x) => x.classList.add('peeled'));
+    page.appendChild(hero);
+    out = [hole, hero];
+    // where its feet go (px in the page) and how big it is there
+    const base = at.size, feet = (x, y, size, more) => ({ x, y, size, ...more }), last = Math.min(box.height * 0.86, base * 1.25), small = Math.min(box.height * 0.5, 92);
+    const end = feet(box.left - left + last * 0.46, box.bottom - top + 5, last);
+    hero.style.width = `${base}px`;
+    const put = (p, squash = 0, turn = 0) => `translate(${p.x - base / 2}px, ${p.y - base * 0.965}px) scale(${p.size / base * (1 + squash * 0.5)}, ${p.size / base * (1 - squash)}) rotate(${turn}deg)`;
+    if (M.calm || !hero.animate) { hero.style.transform = put(end); return; }
+    const start = feet(at.x - left + base / 2, at.y - top + base * 0.965, base), stops = [];
+    [...$('tale').children].forEach((b, i) => { const r = b.getBoundingClientRect(); stops.push(feet(r.left - left + r.width * (i % 2 ? 0.3 : 0.72), r.top - top + r.height * 0.62, small, { on: b })); });
+    const g = $('gift').getBoundingClientRect();
+    stops.push(feet(g.left - left + g.width / 2, g.top - top + 8, small * 1.1, { on: $('gift').firstElementChild, gift: true }));
+    if (stars === 3) { const w = page.clientWidth, h = page.clientHeight; [[w - 44, h * 0.62], [w - 50, h * 0.3], [w * 0.5, small * 1.05], [50, h * 0.32]].forEach(([x, y]) => stops.push(feet(x, y, small, { spark: true }))); }
+    stops.push({ ...end, home: true });
+    const frames = [{ transform: put(start), t: 0 }, { transform: put(start, 0, -7), t: 160 }, { transform: put(start, 0, 7), t: 320 }, { transform: put({ ...start, size: base * 1.22 }), t: 620 }], hits = [];
+    let from = { ...start, size: base * 1.22 }, now = 620;
+    stops.forEach((s, i) => {
+      const ms = s.spark ? 230 : s.home ? 460 : 380, turn = s.spark ? (i % 4) * 90 : stars > 1 && !s.home ? 360 : 0, high = s.spark ? 0 : 46;
+      if (!s.spark) frames.push({ transform: put({ x: (from.x + s.x) / 2, y: Math.min(from.y, s.y) - high, size: Math.max(from.size, s.size) * 1.1 }, 0, turn / 2), t: now + ms * 0.45, easing: 'ease-in' });
+      now += ms;
+      frames.push({ transform: put(s, s.spark ? 0 : 0.26, turn), t: now, easing: 'ease-out' });
+      if (!s.spark) frames.push({ transform: put(s, 0, turn), t: now + 90 }, { transform: put(s), t: now + 91, easing: 'ease-out' });
+      hits.push([now, s]);
+      if (!s.spark) now += 100;
+      from = s;
+    });
+    frames.forEach((f) => { f.offset = f.t / now; delete f.t; });
+    frames[frames.length - 1].offset = 1;
+    hero.style.transform = put(end);
+    hero.animate(frames, { duration: now * speed });
+    M.sounds.whoosh();
+    const N = M.world.note, SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+    hits.forEach(([ms, s], i) => setTimeout(() => {
+      if (me !== run || !hero.isConnected) return;
+      N(SCALE[i % 10], 0, 0.22, 'triangle', 0.16);
+      if (s.on && s.on.animate) s.on.animate([{ transform: 'none' }, { transform: `translateY(${s.gift ? 7 : 9}px) rotate(${i % 2 ? -2 : 2}deg)` }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 420 });
+      if (s.gift) M.sounds.boing();
+      if (s.spark || s.home) M.world.bits(hero, s.home ? ['⭐'] : ['✦', '✨'], s.home ? stars * 2 : 4, { color: '#ffb300' });
+    }, ms * speed));
+  }
   // The one in the drawing that jumps, with a finger on it, until she taps the drawing
   let inviting = 0;
   function invite() {
@@ -685,11 +750,13 @@
     const me = run;
     busy = true;
     uninvite();
-    $('living-buttons').classList.add('later');
+    stay();
+    $('replay').classList.add('later');                     // the parcel stays where it is: only the page is read again
     await tell(() => me === run);
     if (me !== run) return;
     busy = false;
-    $('living-buttons').classList.remove('later');
+    $('replay').classList.remove('later');
+    if (sheet.from === 'press') leap();
   };
   function closeSheet() { uninvite(); run++; busy = false; M.hush(); $('living').hidden = true; }
   $('again').onclick = () => {
@@ -698,7 +765,6 @@
     closeSheet();
     if (from === 'press') newPage(); else openShelf();
   };
-  $('to-shelf').onclick = () => { M.sounds.pop(); closeSheet(); goSetup(true); openShelf(); };
 
   // ---------- The shelf ----------
   function openShelf() {
@@ -755,6 +821,7 @@
     openStep();
   }
   function words() {
+    $('resume').textContent = `▶️ ${t(LABEL.resume)}`;
     $('title').textContent = t(TEXT.title);
     drawSay();
     document.title = `${t(TEXT.title)} · Laboratorio Mellis`;
@@ -769,6 +836,7 @@
   M.music.button($('music'));
   M.music.play('workshop');
   $('tinta').innerHTML = A.tinta();
+  M.world.shadow($('for-prize'), 'press');
   M.onLang(words);
   goSetup(true);
   words();
@@ -788,6 +856,6 @@
     answer(right) { const l = line(); if (right) C.solve(l); else if (l.kind === 'c') l.ans = new Set([0, 1]); else if (l.kind === 'b') l.ans = [...l.ans.slice(0, l.fixed), ...l.order]; else l.ans = l.gaps.map((g) => g.opts.find((o) => o !== g.right)); drawBench(true); },
     pull,
     show(id, guests, page) { reread(BOOKS.find((b) => b.id === id), { [M.lang]: page || 1, v: guests || 0 }); },
-    unlock(n) { const s = {}; BOOKS.slice(0, n || 12).forEach((b, i) => { s[b.id] = { [M.lang]: 1 + (i % 4), v: i % 4, g: i % 2, c: i % 3 ? 0 : 1 }; }); M.store.set(BOOKS_KEY, s); goSetup(true); },
+    unlock(n) { const s = {}; BOOKS.slice(0, n || BOOKS.length).forEach((b, i) => { s[b.id] = { [M.lang]: 1 + (i % 4), v: i % 4, g: i % 2, c: i % 3 ? 0 : 1 }; }); M.store.set(BOOKS_KEY, s); goSetup(true); },
   };
 })();

@@ -224,7 +224,8 @@
     {
       game: 'reading', spot: 'tales',
       line: L('Aquí hi aniran els contes que llegiu!', '¡Aquí irán los cuentos que leáis!', 'The stories you read will go here!'),
-      files: ['games/reading/stories.js'],
+      // the game's own paper: who lives in the story on its cover, and its scenes with whoever is in them
+      files: ['world/corners/reading.js', 'games/reading/stories.js', 'games/reading/repair-data.js', 'games/reading/props.js', 'games/reading/repair-art.js', 'games/reading/diorama.js'],
       read(get) {
         const books = dict(get('mellis.reading.books', {})), gold = words(get('mellis.reading.gold', []));
         return [...new Set(words(get('mellis.reading.done', [])))].filter((id) => /^[a-z]{2,16}$/.test(id)).reverse()
@@ -232,23 +233,23 @@
       },
       book: (x) => (window.MELLIS_STORIES || []).find((s) => s.id === x.id),
       name(x) { const s = this.book(x); return s ? s.title : ''; },
-      art(x) { const s = this.book(x); return s ? `<span class="hb-cover hb-tale" style="background:${s.color}"><b>${s.icon}</b></span>` : ''; },
+      art(x) { const s = this.book(x); return s ? `<span class="hb-cover hb-tale" style="background:${s.color}"><b>${window.MELLIS_REPAIR_ART.badge(s.id)}</b></span>` : ''; },
       // the way she took, page by page; without one, the first way there is
       way(s, path) {
         const next = (id) => { const n = s.nodes[id], c = n && (typeof n.choices === 'string' ? s.choiceSets[n.choices] : n.choices); return n ? (c ? c.map((y) => y.to) : n.next ? [n.next] : []) : []; };
         const out = ['start'];
         while (out.length < 20) { const to = next(out[out.length - 1]); if (!to.length) break; out.push(to.includes(path[out.length]) ? path[out.length] : to[0]); }
-        return out.map((id) => s.nodes[id]).filter(Boolean);
+        return out.filter((id) => s.nodes[id]);
       },
       show(box, x, k) {
         const s = this.book(x), way = this.way(s, x.path);
-        box.innerHTML = pages(`<div class="hb-scene hb-sky" style="--c:${s.color}"></div><p class="hb-text"></p>${ear}`);
+        box.innerHTML = pages(`<div class="hb-scene hb-paper"></div><p class="hb-text"></p>${ear}`);
         const pic = box.querySelector('.hb-scene'), p = box.querySelector('p');
         let at = 0;
         return {
           pages: way.length,
-          turn(n) { at = n; pic.innerHTML = `<b>${way[n].scene}</b>`; p.textContent = k.t(way[n].text); p.scrollTop = 0; },
-          act() { k.voice(k.t(way[at].text), k.M.lang); k.W.make('hop', pic.firstElementChild); },
+          turn(n) { at = n; pic.innerHTML = window.MellisDiorama.picture(s, way[n], way); p.textContent = k.t(s.nodes[way[n]].text); p.scrollTop = 0; },
+          act() { k.voice(k.t(s.nodes[way[at]].text), k.M.lang); pic.querySelectorAll('.act').forEach((a) => k.W.make('hop', a)); },
         };
       },
     },

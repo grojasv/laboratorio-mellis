@@ -1,5 +1,69 @@
 [
   {
+    "id": 91,
+    "version": "1.71.0",
+    "date": "2026-12-24",
+    "emoji": "🪺",
+    "title": {
+      "ca": "El niu volador de la Pica",
+      "es": "El nido volador de Pica",
+      "en": "Pip's flying nest"
+    },
+    "text": {
+      "ca": "Guanya cromos, omple l'arbre d'amics i dibuixa camins pel cel!",
+      "es": "¡Gana cromos, llena el árbol de amigos y dibuja caminos por el cielo!",
+      "en": "Win cards, fill the tree with friends and draw roads in the sky!"
+    }
+  },
+  {
+    "id": 90,
+    "version": "1.71.0",
+    "date": "2026-12-24",
+    "emoji": "📖",
+    "title": {
+      "ca": "El poble dels contes",
+      "es": "El pueblo de los cuentos",
+      "en": "Storybook Village"
+    },
+    "text": {
+      "ca": "Dos contes nous! Tirau un personatge dins el llibre i mesclau dos contes.",
+      "es": "¡Dos cuentos nuevos! Lanzad un personaje dentro del libro y mezclad dos cuentos.",
+      "en": "Two new stories! Throw somebody into the book and mix two stories."
+    }
+  },
+  {
+    "id": 89,
+    "version": "1.71.0",
+    "date": "2026-12-24",
+    "emoji": "🐸",
+    "title": {
+      "ca": "Tres llibres nous a la impremta",
+      "es": "Tres libros nuevos en la imprenta",
+      "en": "Three new books at the press"
+    },
+    "text": {
+      "ca": "Una granota amb singlot, un moix que pesca una balena i un rei sense calçons.",
+      "es": "Una rana con hipo, un gato que pesca una ballena y un rey sin pantalones.",
+      "en": "A frog with hiccups, a cat that fishes a whale and a king with no trousers."
+    }
+  },
+  {
+    "id": 88,
+    "version": "1.71.0",
+    "date": "2026-12-24",
+    "emoji": "🐙",
+    "title": {
+      "ca": "El taller de na Tinta",
+      "es": "El taller de Tinta",
+      "en": "Inky's workshop"
+    },
+    "text": {
+      "ca": "Estira la palanca i mira què en surt!",
+      "es": "¡Tira de la palanca y mira qué sale!",
+      "en": "Pull the lever and see what comes out!"
+    }
+  },
+  {
     "id": 87,
     "version": "1.70.0",
     "date": "2026-12-24",

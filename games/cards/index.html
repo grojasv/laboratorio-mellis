@@ -58,7 +58,8 @@
       <div class="decks" id="decks"></div>
     </section>
 
-    <button class="start-btn" id="start-btn" type="button">
+    <div id="shadow"></div>
+    <button class="start-btn stick-bottom" id="start-btn" type="button">
       <span>🃏</span> <span id="start-label"></span>
     </button>
   </main>
@@ -83,8 +84,6 @@
       </div>
     </div>
 
-    <div class="reveal-bar" id="reveal-bar" hidden></div>
-
     <div class="play-left">
       <div class="teammates" id="teammates"></div>
 
@@ -106,13 +105,16 @@
     </div>
 
     <section class="hand-tray play-right">
+      <div class="reveal-bar" id="reveal-bar" hidden>
+        <div id="solution"></div>
+        <button id="next-target" class="play-btn">➡️</button>
+      </div>
       <div class="turn-head">
         <div class="turn-tabs" id="turn-tabs"></div>
-        <span class="swap-hint" id="swap-hint"></span>
       </div>
       <div class="hand-cards" id="hand-cards"></div>
       <button class="play-btn" id="play-btn" type="button" disabled>
-        <span class="play-ico">🃏</span>
+        <span class="play-ico">✅</span>
         <span id="play-label"></span>
       </button>
     </section>
@@ -120,24 +122,28 @@
 
   <!-- 3. Foil Booster Pack opening -->
   <main id="pack" class="pack" hidden>
+    <div class="pack-sky" aria-hidden="true"><i></i></div>
     <div class="pack-side">
       <div class="pack-head">
         <div class="pica" id="pica-pack" data-host></div>
         <p class="kit-bubble pica-bubble" id="pack-say" data-tail="left"></p>
+        <button id="nest" hidden></button>
       </div>
       <div class="pack-stars" id="pack-stars"></div>
       <div class="pack-actions" id="pack-actions" hidden>
-        <button class="big-btn" id="pack-again" style="background:var(--pink)" aria-label="again">🔁</button>
-        <button class="big-btn" id="pack-album-btn" style="background:var(--teal)" aria-label="album">📖</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--yellow)" aria-label="home">🏠</a>
+        <div id="gift"></div>
+        <button class="round-btn" id="pack-again" aria-label="again">🔁</button>
+        <button class="round-btn" id="pack-album-btn" aria-label="album">📖</button>
       </div>
     </div>
 
     <div class="pack-main">
       <div class="foil-stage" id="foil-stage">
+        <div class="foil-light" aria-hidden="true"><i></i><b></b></div>
         <div class="foil-burst" id="foil-burst" hidden></div>
         <button class="foil-pack" id="rip-btn" type="button">
           <span class="foil-top" id="foil-top">✂️ · · · · · · · · ·</span>
+          <span class="foil-band"></span>
           <span class="foil-body">
             <span class="foil-emblem">♠️</span>
             <span class="foil-brand" id="foil-brand"></span>
@@ -145,11 +151,17 @@
             <span class="foil-cta" id="rip-label"></span>
           </span>
         </button>
+        <div class="tug" id="tug" aria-hidden="true">
+          <svg class="tug-perch" viewBox="0 0 110 40"><path d="M112 14Q60 8 6 17Q-2 20 8 24Q60 22 112 32Z" fill="#b8764c" stroke="#3a3a5c" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 18Q10 2 28 0Q38 12 18 18Z" fill="#8dc956" stroke="#3a3a5c" stroke-width="3" stroke-linejoin="round"/></svg>
+          <div class="tug-pica"><div class="pica" id="pica-tug" data-host></div></div>
+          <svg class="tug-ribbon" viewBox="0 0 340 260"><g stroke-linecap="round" stroke-linejoin="round"><g class="tug-line" fill="none"><path d="M150 84Q226 132 303 160" stroke="#3a3a5c" stroke-width="17"/><path d="M150 84Q226 132 303 160" stroke="#ff4f7b" stroke-width="11"/><path d="M160 87Q228 129 296 154" stroke="#ff9db4" stroke-width="2.5"/></g><g class="tug-bow" stroke="#3a3a5c" stroke-width="4"><path d="M150 84Q112 44 96 66Q88 92 150 84ZM150 84Q188 44 204 66Q212 92 150 84Z" fill="#ff4f7b"/><path d="M150 84Q122 66 110 72M150 84Q178 66 190 72" fill="none" stroke-width="3"/><path d="M146 90L122 124L142 120L150 134L158 92Z" fill="#e93566"/><circle cx="150" cy="84" r="13" fill="#ff86a3"/></g></g></svg>
+        </div>
       </div>
 
       <div class="pack-cards" id="pack-cards" hidden></div>
       <div class="pack-fact" id="pack-fact" hidden></div>
     </div>
+    <div class="pack-mates" id="pack-mates" aria-hidden="true"></div>
   </main>
 
   <!-- 4. L'Àlbum de la Pica (48 Wonder Cards, 4 tabbed sets of 12) -->
@@ -190,6 +202,9 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../games.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/cards.js"></script>
   <!-- Aprenem data reused for the Nature & World play deck -->
   <script src="../../learn/animals/animals-data.js"></script>
   <script src="../../learn/body/body-data.js"></script>

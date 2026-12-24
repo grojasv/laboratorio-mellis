@@ -50,9 +50,9 @@
       color: '#ff9f1c',
       name: L('Sagrada Família', 'Sagrada Familia', 'Sagrada Família'),
       fact: L(
-        'Gaudí la va imaginar a Barcelona: per dins, les columnes semblen arbres d’un bosc de pedra!',
-        'Gaudí la imaginó en Barcelona: ¡por dentro, las columnas parecen árboles de un bosque de piedra!',
-        'Gaudí dreamed it up in Barcelona: inside, the columns look like the trees of a stone forest!'
+        'Gaudí la va imaginar a Barcelona. Les columnes semblen arbres d’un bosc de pedra!',
+        'Gaudí la imaginó en Barcelona. ¡Las columnas parecen árboles de un bosque de piedra!',
+        'Gaudí dreamed it up in Barcelona. Its columns look like trees in a stone forest!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w02-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -125,9 +125,9 @@
       color: '#ffd23f',
       name: L('Piràmides de Gizeh', 'Pirámides de Guiza', 'Pyramids of Giza'),
       fact: L(
-        'Els antics egipcis les varen construir amb blocs enormes de pedra fa més de 4500 anys!',
-        '¡Los antiguos egipcios las construyeron con bloques enormes de piedra hace más de 4500 años!',
-        'The ancient Egyptians built them from huge stone blocks more than 4,500 years ago!'
+        'Els antics egipcis varen alçar les piràmides amb blocs de pedra enormes. Fa més de 4500 anys!',
+        'Los antiguos egipcios levantaron las pirámides con enormes bloques de piedra. ¡Hace más de 4500 años!',
+        'The ancient Egyptians built the pyramids from huge stone blocks. That was over 4,500 years ago!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w04-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -157,9 +157,9 @@
       color: '#3fb36b',
       name: L('Machu Picchu', 'Machu Picchu', 'Machu Picchu'),
       fact: L(
-        'Els inques varen construir aquesta ciutat de pedra dalt de les muntanyes dels Andes, al Perú, sovint entre núvols!',
-        '¡Los incas construyeron esta ciudad de piedra en lo alto de los Andes, en Perú, a menudo entre nubes!',
-        'The Incas built this stone city high in the Andes mountains of Peru, often up in the clouds!'
+        'Els inques varen fer aquesta ciutat de pedra als Andes, al Perú. És tan amunt que sovint queda entre núvols!',
+        'Los incas construyeron esta ciudad de piedra en los Andes, en Perú. ¡Está tan alta que a menudo queda entre nubes!',
+        'The Incas built this stone city high in the Andes of Peru. It is so high that clouds often float around it!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w05-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -259,9 +259,9 @@
       color: '#ff6fb5',
       name: L('Petra', 'Petra', 'Petra'),
       fact: L(
-        'Fa uns 2000 anys, els nabateus varen tallar edificis enormes directament a les roques rosades de Jordània!',
-        '¡Hace unos 2000 años, los nabateos tallaron edificios enormes directamente en las rocas rosadas de Jordania!',
-        'About 2,000 years ago, the Nabataeans carved huge buildings straight into the pink rocks of Jordan!'
+        'A Petra hi ha edificis tallats dins la roca rosa. Els nabateus els varen fer a Jordània fa uns 2000 anys.',
+        'En Petra hay edificios tallados en la roca rosa. Los nabateos los hicieron en Jordania hace unos 2000 años.',
+        'Petra has buildings carved into pink rock. The Nabataeans made them in Jordan around 2,000 years ago.'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w08-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -326,9 +326,9 @@
       color: '#ff6fb5',
       name: L('Taj Mahal', 'Taj Mahal', 'Taj Mahal'),
       fact: L(
-        'Aquest monument de marbre blanc de l’Índia sembla rosa quan surt el sol i daurat quan es pon!',
-        '¡Este monumento de mármol blanco de la India parece rosa cuando sale el sol y dorado cuando se pone!',
-        'This white marble monument in India looks pink at sunrise and golden at sunset!'
+        'És un monument de marbre blanc de l’Índia. Sembla rosa quan surt el sol i daurat quan es pon!',
+        'Es un monumento de mármol blanco de la India. ¡Parece rosa al amanecer y dorado al atardecer!',
+        'This monument in India is made of white marble. It looks pink at sunrise and golden at sunset!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -402,9 +402,9 @@
       color: '#9b5de5',
       name: L('Aurora boreal', 'Aurora boreal', 'Northern Lights'),
       fact: L(
-        'Petites partícules del Sol fan brillar l’aire del cel polar, que balla amb cintes de llum verda i lila!',
-        'Pequeñas partículas del Sol hacen brillar el aire del cielo polar, ¡que baila con cintas de luz verde y lila!',
-        'Tiny bits from the Sun make the air in the polar sky glow, dancing with ribbons of green and purple light!'
+        'Petites partícules del Sol fan brillar l’aire del cel polar. Hi ballen cintes de llum verda i lila!',
+        'Pequeñas partículas del Sol hacen brillar el aire del cielo polar. ¡En el cielo bailan cintas de luz verde y lila!',
+        'Tiny particles from the Sun make the air glow near the poles. Ribbons of green and purple light dance in the sky!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>

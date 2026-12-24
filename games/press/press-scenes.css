@@ -308,6 +308,77 @@
 .sc-gorilla.on4 .shine { opacity: 1; animation: sc-pulse .9s infinite; }
 .sc-gorilla.on4 .chick { animation: sc-bob .5s infinite; }
 
+/* 13 · the frog */
+.sc-frog .frog { transform: translate(212px, 184px); }
+.sc-frog .leap, .sc-frog .crown { transform-origin: 50% 100%; }
+.sc-frog .hic, .sc-frog .hic2, .sc-frog .s-open { opacity: 0; }
+@keyframes sc-hic { 0%, 55%, 100% { translate: 0 0; scale: 1; } 62% { translate: 0 0; scale: 1.14 .8; } 74% { translate: 0 -20px; scale: .92 1.12; } 88% { translate: 0 0; scale: 1.1 .88; } }
+@keyframes sc-hicline { 0%, 60%, 100% { opacity: 0; } 66%, 88% { opacity: 1; } }
+.sc-frog .leap { animation: sc-hic 1.3s infinite; }
+.sc-frog .hic { animation: sc-hicline 1.3s infinite; }
+.sc-frog.on2 .frog { transform: translate(74px, 98px) rotate(-5deg) scale(.86); }
+.sc-frog[data-act="2"] .crown { animation: sc-hop 1.3s infinite; }
+.sc-frog[data-act="2"] .a-calm, .sc-frog[data-act="3"] .a-calm, .sc-frog.on4 .a-calm, .sc-frog.on4 .s-calm { display: none; }
+.sc-frog[data-act="2"] .a-open, .sc-frog[data-act="3"] .a-open { display: block; }
+.sc-frog.on3 .frog { transform: translate(176px, 102px) scale(.9); }
+.sc-frog[data-act="3"] .puffy { animation: sc-hic 1.3s .1s infinite; }
+.sc-frog.on4 .a-glad { display: block; }
+.sc-frog.on4 .hic { animation: none; }
+.sc-frog.on4 .leap { animation: sc-sway .5s infinite; }
+.sc-frog.on4 .s-open { opacity: 1; }
+.sc-frog.on4 .sunny { animation: sc-hic .9s infinite; transform-origin: 50% 100%; }
+.sc-frog.on4 .hic2 { opacity: 1; animation: sc-hicline .9s infinite; }
+
+/* 14 · the cat */
+.sc-cat .boat { transform: translate(132px, 142px); }
+.sc-cat .rock { animation: sc-sway 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.sc-cat .sea, .sc-cat .sea2 { animation: sc-tide 3s ease-in-out infinite; }
+.sc-cat .sea2 { animation-delay: -1.5s; }
+@keyframes sc-tide { 0%, 100% { translate: -9px 0; } 50% { translate: 9px 2px; } }
+.sc-cat .boot, .sc-cat .bent, .sc-cat .jet, .sc-cat .tugs { opacity: 0; }
+.sc-cat .boot { transform: translateY(70px); }
+.sc-cat .whale { transform: translate(6px, 96px); }
+.sc-cat .jet { transform: translateY(70px) scaleY(.1); transform-origin: 50% 100%; }
+.sc-cat.on2 .boot { opacity: 1; transform: none; }
+.sc-cat.on2 .line { transform: scaleY(.5); transform-origin: 50% 0; }
+.sc-cat[data-act="2"] .boot { animation: sc-swing 1s infinite; transform-origin: 50% 0; }
+.sc-cat[data-act="2"] .a-calm, .sc-cat[data-act="3"] .a-calm, .sc-cat.on4 .a-calm { display: none; }
+.sc-cat[data-act="2"] .a-open, .sc-cat[data-act="3"] .a-open { display: block; }
+.sc-cat.on3 .boot, .sc-cat.on3 .rod, .sc-cat.on3 .line { opacity: 0; }
+.sc-cat.on3 .bent, .sc-cat[data-act="3"] .tugs { opacity: 1; }
+.sc-cat[data-act="3"] .tugs { animation: sc-pulse .3s infinite; }
+.sc-cat[data-act="3"] .boat { transform: translate(136px, 148px) rotate(13deg); }
+.sc-cat[data-act="3"] .rock { animation: sc-shake .16s infinite; }
+.sc-cat.on3 .whale { transform: translate(20px, 62px); }
+.sc-cat.on4 .bent { opacity: 0; }
+.sc-cat.on4 .rod { opacity: 1; }
+.sc-cat.on4 .whale { transform: translateY(-13px); animation: sc-bob 1.6s infinite; }
+.sc-cat.on4 .jet { opacity: 1; transform: translateY(-9px); animation: sc-chewing .4s infinite; }
+.sc-cat.on4 .boat { transform: translate(148px, 90px) scale(.7); animation: sc-bob .8s infinite; }
+.sc-cat.on4 .a-glad { display: block; }
+.sc-cat.on4 .rock { animation: sc-swing 1.2s ease-in-out infinite; }
+
+/* 15 · the king */
+.sc-king .flag { transform-origin: 0 50%; animation: sc-chewing .8s infinite; }
+.sc-king .gust, .sc-king .trou2, .sc-king .hearts { opacity: 0; }
+.sc-king .pub { transform: translateY(56px); transition-delay: calc(var(--i) * .1s); }
+.sc-king .sheep { transform: translateX(96px); }
+.sc-king .kihead { animation: sc-sway 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.sc-king .paw-a { transform-origin: 90% 0; } .sc-king .paw-b { transform-origin: 10% 0; }
+.sc-king[data-act="1"] .king { animation: sc-hop 1s infinite; transform-origin: 50% 100%; }
+.sc-king.on2 .trou { opacity: 0; transform: translate(130px, -120px) rotate(200deg); transition: transform 1.3s ease-in, opacity .3s 1.1s; }
+.sc-king[data-act="2"] .gust { opacity: 1; animation: sc-streak .5s linear infinite; }
+.sc-king[data-act="2"] .kicrown { transform: translateY(-9px); animation: sc-shake .2s infinite; }
+.sc-king[data-act="2"] .a-calm, .sc-king[data-act="3"] .a-calm, .sc-king.on4 .a-calm { display: none; }
+.sc-king[data-act="2"] .a-open, .sc-king[data-act="3"] .a-open { display: block; }
+.sc-king.on3 .sheep { transform: none; animation: sc-hop .6s infinite; transform-origin: 50% 100%; }
+.sc-king.on3 .trou2 { opacity: 1; }
+.sc-king.on4 .pub { transform: none; animation: sc-bob .5s calc(var(--i) * -.13s) infinite; }
+.sc-king.on4 .a-glad { display: block; }
+.sc-king.on4 .king { animation: sc-sway .5s ease-in-out infinite; transform-origin: 50% 100%; }
+.sc-king.on4 .paw-a { rotate: 125deg; } .sc-king.on4 .paw-b { rotate: -125deg; }
+.sc-king.on4 .hearts { opacity: 1; animation: sc-rise 1.5s infinite; }
+
 /* The gatecrashers */
 .gbob { animation: sc-bob 1.1s ease-in-out infinite; }
 .guest .flap { animation: sc-swing .3s infinite; }

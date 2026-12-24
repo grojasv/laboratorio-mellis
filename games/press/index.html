@@ -39,7 +39,8 @@
   <main id="setup" class="screen">
     <div class="levels3" id="levels"></div>
     <div class="setup-row stick-bottom">
-      <button class="go-btn" id="resume" aria-label="continue" hidden>▶️ 📄</button>
+      <button class="go-btn" id="resume" hidden></button>
+      <div class="for-prize" id="for-prize"></div>
       <button class="shelf-btn" id="open-shelf">📚 <b id="shelf-count"></b></button>
     </div>
   </main>
@@ -83,6 +84,7 @@
         <div class="pic-in sketch" id="sketch"></div>
         <div class="pic-in colour" id="colour"></div>
         <div class="stamp" id="stamp" hidden></div>
+        <button class="replay later" id="replay" aria-label="replay">▶️</button>
       </div>
       <div class="side">
         <div class="tale" id="tale"></div>
@@ -91,10 +93,8 @@
           <p class="prize-text" id="prize-text"></p>
         </div>
         <div class="win-buttons" id="living-buttons">
-          <button class="big-btn" id="replay" aria-label="replay" style="background:var(--blue)">▶️</button>
-          <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
-          <button class="big-btn" id="to-shelf" style="background:#3fb36b">📚</button>
-          <a class="big-btn" id="go-home" href="../../index.html" style="background:var(--orange)">🏠</a>
+          <div id="gift"></div>
+          <button class="big-btn small-again" id="again"></button>
         </div>
       </div>
     </div>
@@ -123,9 +123,12 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/press.js"></script>
   <script src="press-data.js"></script>
   <script src="press-core.js"></script>
   <script src="press-art.js"></script>
+  <script src="press-cast.js"></script>
   <script src="press-life.js"></script>
   <script src="press.js"></script>
 </body>

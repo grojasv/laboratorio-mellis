@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.70.1';
+const CACHE = 'laboratorio-mellis-1.71.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -39,6 +39,13 @@ const PRECACHE = [
   './games/cheetah/cheetah.js',
   './games/cheetah/index.html',
   './games/crafts/crafts-art.js',
+  './world/corners/press.js',
+  './world/corners/press-scene.js',
+  './world/corners/reading.js',
+  './world/corners/reading-scene.js',
+  './world/corners/cards.js',
+  './world/corners/cards-scene.js',
+  './world/corners/cards-places.js',
   './world/corners/passport.js',
   './world/corners/passport-scene.js',
   './world/corners/body.js',
@@ -257,6 +264,7 @@ const PRECACHE = [
   './games/shop/shop.js',
   './games/press/index.html',
   './games/press/press-art.js',
+  './games/press/press-cast.js',
   './games/press/press-core.js',
   './games/press/press-life.js',
   './games/press/press-data.js',
@@ -285,7 +293,9 @@ const PRECACHE = [
   './games/reading/repair-pop.css',
   './games/reading/repair-pop.js',
   './games/reading/repair.js',
+  './games/reading/props.js',
   './games/reading/repair-art.js',
+  './games/reading/diorama.js',
   './games/reading/repair-data.js',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',

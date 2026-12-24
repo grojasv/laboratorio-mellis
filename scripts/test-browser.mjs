@@ -311,6 +311,7 @@ const WON = {
   'mellis.clock.album': '{"a":2}', 'mellis.cheetah': '{"stars":21,"gold":true}', 'mellis.reading.done': '["a"]', 'mellis.reading.gold': '["a"]',
   'mellis.puppets': '[{"name":"Lola","stickers":2,"units":{"u1":3}}]', 'mellis.passport.books': '[{"emoji":"📗"}]', 'mellis.crafts.board': '[{"img":"x"}]',
   'mellis.animals.cards': '{"a":1}', 'mellis.body.stickers': '{"a":1}', 'mellis.town.learned': '{"places":{"a":1},"jobs":{"b":1}}', 'mellis.friends.stickers': '{"a":1}',
+  'mellis.cards.album': '{"w01":2}',
 };
 const seed = (page, data) => page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, data);
 test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
@@ -321,24 +322,24 @@ test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the
   });
   await page.goto(`${URL_}trophies/index.html`);
   assert.ok(await page.locator('#room-share').isHidden(), 'nothing won yet: no share link in the trophy room');
-  await seed(page, WON);
+  await seed(page, { ...WON, 'mellis.world': JSON.stringify({ c: { cards: { p: { fuji: 3 }, t: null, w: [], s: {} } } }) });
   await page.reload();
   await page.locator('#room-share a').click(); // the trophy room sends the grown-ups to the families page
   await page.waitForURL(/families\/index\.html#trophy-share$/);
-  await page.locator('#trophy-pick').selectOption('reading');
+  await page.locator('#trophy-pick').selectOption('cards/fuji'); // a prize of the island, golden
   await page.locator('#trophy-name').fill('Júlia');
   const before = await page.evaluate(() => Object.keys(localStorage).sort().join());
   await page.locator('#trophy-btn').click();
   await page.locator('.kit-sh-img').waitFor();
   assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
-  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-reading.png');
+  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-cards.png');
   const buf = readFileSync(await dl.path());
   assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^Mira quin trofeu ha guanyat Júlia!\nContes llegits: 1\/6\n\S+ /);
+  assert.match(copied[0], /^Mira quin premi ha guanyat Júlia!\nEn Fuji ⭐⭐⭐\n\S+ /);
   assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
 });
@@ -1337,7 +1338,9 @@ for (const [width, height, text, dark] of [
       return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
     });
     assert.equal(overlap, false, 'start button never covers decks');
-    if (height <= 500) await inViewport(page, ['#start-btn', '#decks'], 'cards setup sideways above fold');
+    await inViewport(page, ['#start-btn', '#decks', '#shadow .w-for'], 'cards setup above fold');
+    assert.deepEqual(await page.evaluate(() => Mellis.world.state().c.cards.p), { serra: 1, comet: 3, rex: 1, rocket: 3 });
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage['mellis.cards.album'])), { w01: 1, s12: 2, d12: 1, i12: 2 });
     assert.equal((await page.locator('#album-badge').innerText()).trim(), '4/48');
     // Open album and inspect all 4 tabs + card modal
     await page.locator('#album-btn').click();
@@ -1354,7 +1357,7 @@ for (const [width, height, text, dark] of [
     await page.locator('#start-btn').click();
     await page.locator('#play:not([hidden])').waitFor();
     await fits(page, ['#target-bar', '#hand-cards', '#play-btn'], 'cards table');
-    if (text === 100) await inViewport(page, ['#target-bar', '#slots', '#hand-cards', '#play-btn'], 'cards table above fold');
+    await inViewport(page, ['#target-bar', '#slots', '#hand-cards', '#play-btn'], 'cards table above fold');
     // Teammates' names are not cut to 1-2 letters
     const mateNames = await page.locator('#teammates .mate-who').allInnerTexts();
     assert.ok(mateNames.some((n) => n.includes('Martina') || n.includes('Olivia')), `full teammate names shown (${mateNames.join(', ')})`);
@@ -1397,6 +1400,7 @@ for (const [width, height, dark] of [[360, 640, false]]) {
     await page.locator('#start-btn').click();
     await page.locator('#play:not([hidden])').waitFor();
     // Test Market swap: tap market card 0 then hand card 0
+    assert.equal(await page.locator('.turn-tab.locked').count(), 0, 'neither child is an adult');
     const m0Before = parseNumCard(await page.locator('#market-cards [data-market="0"]').innerText());
     const h0Before = parseNumCard(await page.locator('#hand-cards [data-hand="0"]').innerText());
     await page.locator('#market-cards [data-market="0"]').click();
@@ -1453,6 +1457,7 @@ for (const [width, height, dark] of [[360, 640, false]]) {
 
     // Foil booster pack arrives with 3 stars!
     await page.locator('#pack:not([hidden])').waitFor({ timeout: 6000 });
+    assert.deepEqual(await page.evaluate(() => Mellis.world.state().c.cards.w), [{ p: 'tri', l: 3, f: 0 }], 'saved before opening the pack');
     await fits(page, ['#rip-btn'], 'cards foil pack');
     await inViewport(page, ['#rip-btn'], 'cards foil pack above fold');
     // 3-tap cooperative countdown rip: 1 -> 2 -> 3 RIP!
@@ -1466,13 +1471,17 @@ for (const [width, height, dark] of [[360, 640, false]]) {
     await page.locator('#pack-fact:not([hidden])').waitFor();
     await page.locator('#pack-actions:not([hidden])').waitFor();
     await fits(page, ['#pack-album-btn', '#pack-again'], 'cards pack flipped');
-    await inViewport(page, ['#pack-cards', '#pack-again', '#pack-album-btn'], 'cards pack flipped above fold');
+    await inViewport(page, ['#pack-cards', '#pack-again', '#pack-album-btn', '#gift .w-gift', '#nest'], 'cards pack flipped above fold');
     // Fly into Album and verify 3 cards saved (including 1 golden foil!)
     await page.locator('#pack-album-btn').click();
     await page.locator('#album:not([hidden])').waitFor();
     const album = await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.cards.album') || '{}'));
     assert.equal(Object.keys(album).length, 3, '3 Wonder Cards saved in mellis.cards.album');
     assert.ok(Object.values(album).includes(2), '3-star pack includes at least 1 Golden Foil card');
+    await page.locator('#album-back').click();
+    await page.locator('#gift .w-gift').waitFor();
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => Mellis.world.state().c.cards.w), [{ p: 'tri', l: 3, f: 0 }], 'new cards cannot be imported again as old prizes');
   });
 }
 
@@ -1520,6 +1529,7 @@ test('cards: Mellis rule 1st miss bounces back, 2nd miss reveals valid combo wit
   await page.locator('#reveal-bar:not([hidden])').waitFor({ timeout: 5000 });
   assert.ok(await page.locator('#slots .slot.bad').count() >= 1, '2nd miss highlights mismatched slot(s)');
   assert.equal((await page.locator('#pouch-count').innerText()).trim(), '0/5', 'missed target is NOT awarded to pack pouch');
+  await page.locator('#next-target').click();
   await page.waitForFunction(() => document.querySelector('#target-sub')?.textContent.includes('2/5'), null, { timeout: 5000 });
   assert.equal(await page.locator('#progress .pip.missed').count(), 1, 'Target 1 pip marked missed (not gold)');
 
@@ -1911,6 +1921,7 @@ const shelfWith = (page, books, { done, gold = [], lang = 'ca' } = {}) => page.a
   localStorage.setItem('mellis.reading.gold', JSON.stringify(gold));
   if (books) localStorage.setItem('mellis.reading.books', JSON.stringify(books));
 }, [books, done || Object.keys(books), gold, lang]);
+const won = (page) => page.evaluate(() => Object.fromEntries(Object.entries(Mellis.world.levels('reading')).filter(([, n]) => n))); // who lives in the village
 const savedBooks = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('mellis.reading.books') || '{}'));
 const stage = (page, s) => page.waitForFunction((s) => document.getElementById('repair').dataset.stage === s && document.getElementById('bind').hidden && !document.getElementById('repair').hidden, s, { timeout: 9000 });
 const stripsNow = (page) => page.locator('.strip').evaluateAll((all) => all.map((e) => +e.dataset.strip));
@@ -1939,7 +1950,7 @@ async function unbroken(page, selector) {
   assert.deepEqual(cut, [], 'no word is broken');
 }
 async function useWords(page, words = [0, 0]) { // the word for each gap, in the page's order (0 = the right one)
-  for (const w of words) { await page.locator(`.word[data-word="${w}"]`).click(); await page.waitForFunction(() => !document.querySelector('.fly, .mellis-fly')); await page.waitForTimeout(420); }
+  for (const w of words) { await page.locator(`#r-foot .word[data-word="${w}"]`).click(); await page.waitForFunction(() => !document.querySelector('.fly, .mellis-fly')); await page.waitForTimeout(420); }
   await stage(page, 'look');
 }
 
@@ -1965,7 +1976,9 @@ test('repair: a whole story read aloud, the offer, the repair by tapping, her ow
   await page.locator('#win:not([hidden])').waitFor();
   assert.deepEqual((await savedBooks(page)).dragon.path, ['start', 'a', 'e1'], 'the branch she read is saved');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.reading.done'))), ['dragon'], 'the book is hers before any repair');
-  await onScreen(page, '#messy, #win .big-btn', 'story finished');
+  assert.deepEqual(await won(page), { drac: 3 }, 'reading brings the first of the story, before any drawing moves');
+  await onScreen(page, '#messy, #gift .w-gift, #win .big-btn', 'story finished');
+  assert.equal(await page.locator('#last .act').count() > 0, true, 'the last page of her story stands up');
   await fits(page, ['#messy', '#win .win-box'], 'story finished');
   await page.locator('#messy').click();
   await page.locator('#bind.gust').waitFor();
@@ -1993,6 +2006,8 @@ test('repair: a whole story read aloud, the offer, the repair by tapping, her ow
   await page.locator('#rwin:not([hidden])').waitFor({ timeout: 40000 }); // her voice turns the pages by itself
   const { fixed } = (await savedBooks(page)).dragon;
   assert.deepEqual(fixed, { path: ['start', 'a', 'e1'], sheet: 'A', stars: 3 });
+  assert.deepEqual(await won(page), { drac: 3, oliba: 3 }, 'and mending it, the second');
+  await onScreen(page, '#rwin-gift .w-gift', 'the parcel of the repair');
   await onScreen(page, '#rwin .big-btn', 'restored');
   await page.locator('#rwin-shelf').click();
   await page.locator('#books .book.restored.r3[data-id="dragon"]').waitFor();
@@ -2019,6 +2034,51 @@ test('repair: a whole story read aloud, the offer, the repair by tapping, her ow
   assert.equal(await page.locator('.sign').innerText(), 'Fi!');
   await page.locator('#bind.snap.r3').waitFor();
   await page.locator('#rwin:not([hidden])').waitFor();
+});
+
+test('reading: a voice that stops halfway keeps what it had read, also in another language', { width: 360, height: 640 }, async (page) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); g.gain.value = .4; o.connect(g).connect(d); o.start(); return d.stream; }; });
+  await page.goto(READING);
+  await page.locator('.book[data-id="sock"]').click();
+  const bar = () => page.evaluate(() => parseFloat(document.getElementById('meter-fill').style.width) || 0);
+  await page.locator('#mic').click();
+  await page.waitForFunction(() => parseFloat(document.getElementById('meter-fill').style.width) > 15);
+  await page.locator('#mic').click();
+  const had = await bar();
+  assert.ok(had > 15 && had < 80 && await page.locator('#meter').isVisible(), 'the bar stays where it was');
+  await page.locator('[data-lang="es"]').click();
+  await page.locator('#mic').click();
+  await page.waitForTimeout(500);
+  assert.ok(await bar() >= had - 1, 'and goes on from there');
+  await page.locator('#mic').click();
+});
+
+// The village: with books she had before the island, her keys untouched
+test('reading corner: her old books bring their people, one of them goes into another book, the stories mix, and the page turns', { width: 360, height: 640 }, async (page) => {
+  const books = { dragon: { path: ['start', 'a', 'e2'], q: 1, sheet: 'A', fixed: { path: ['start', 'a', 'e2'], sheet: 'A', stars: 2 } }, alien: { path: ['start', 'b', 'e1'] } };
+  await shelfWith(page, books, { gold: ['alien'] });
+  await page.goto(READING);
+  assert.deepEqual(await won(page), { drac: 1, oliba: 2, alien: 3 });
+  assert.equal(await page.locator('.book .b-who .w-l0').count(), 7, 'who has not come is a shadow'); // the five short books
+  const keys = () => page.evaluate(() => ['done', 'gold', 'books'].map((k) => localStorage.getItem(`mellis.reading.${k}`)).join('|')), before = await keys();
+  await page.goto(`${URL_}world/index.html?fixture=1&land=double&corner=reading&levels=2222222222222222&at=2026-04-20T12:00#reading`);
+  await page.locator('.reading-lead').waitFor();                          // a finger shows what to do until her first mix
+  const at = () => page.evaluate(() => document.querySelector('.reading').readingTest.here());
+  await page.evaluate(() => document.querySelector('.reading').readingTest.goTo('dragon'));
+  await page.waitForFunction(() => document.querySelector('.reading').readingTest.here() === 'dragon');
+  await page.waitForTimeout(1500);
+  const b = await page.locator('.reading-wait[data-story="alien"] .w-prize').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(180, 330, { steps: 10 }); await page.mouse.up();
+  await page.locator('.reading-show[data-mix="alien+dragon"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => Mellis.world.get('reading', 'mix', {})), { 'alien+dragon': 1 }, 'saved before it moves');
+  await page.waitForFunction(() => !document.querySelector('.reading-show'), null, { timeout: 15000 });
+  assert.equal(await page.locator('.reading-wait[data-story="alien"]').count(), 0, 'the next of the queue has come');
+  assert.equal(await page.locator('.reading-wait').count(), 5);
+  await page.waitForFunction(() => document.querySelectorAll('.reading-house [data-on]').length === 2); // a window opens in each of the two houses
+  await page.locator('.reading-corner').last().click();
+  await page.waitForFunction(() => document.querySelector('.reading').readingTest.here() !== 'dragon');
+  assert.notEqual(await at(), 'dragon');
+  assert.equal(await keys(), before, 'her books are only read');
 });
 
 test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130 }, dragStrips);
@@ -2301,8 +2361,8 @@ for (const [width, height, text, dark, lang] of [
   test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
     const main = (sel, where) => text <= 130 ? onScreen(page, sel, where) : Promise.resolve();
     await press(page, null);
-    await fits(page, [...TOP, '#say', '.lvl', '.lvl-name', '#open-shelf'], 'press: start');
-    await main('.lvl, #open-shelf', 'press: start');
+    await fits(page, [...TOP, '#say', '.lvl', '.lvl-name', '#for-prize .w-for', '#open-shelf'], 'press: start');
+    await main('.lvl, #for-prize .w-for, #open-shelf', 'press: start');
     // the longest page of each kind of task
     for (const book of ['croc', 'giraffe', 'gorilla']) {
       await page.evaluate((b) => window.__press.play(b), book);
@@ -2323,16 +2383,17 @@ for (const [width, height, text, dark, lang] of [
     }
     await page.locator('#lever').click();
     await page.locator('#living-buttons:not(.later)').waitFor();
-    await fits(page, ['#sheet', '.tl', '#living-buttons .big-btn', '#prize-text'], 'press: living page');
-    await main('#living-buttons .big-btn', 'press: living page');
-    await page.evaluate(() => window.__press.unlock());
+    await fits(page, ['#sheet', '.tl', '#gift .w-gift', '#again', '#prize-text'], 'press: living page');
+    await main('#gift .w-gift, #again, #replay', 'press: living page');
+    await page.evaluate(() => { document.getElementById('living').hidden = true; window.__press.unlock(); });
     await page.locator('#open-shelf').click();
     await fits(page, ['.shelf-box', '.book', '#close-shelf'], 'press: shelf');
-    assert.equal(await page.locator('#books .book:not(.shut)').count(), 12, 'twelve books');
+    assert.equal(await page.locator('#books .book:not(.shut)').count(), 15, 'fifteen books');
   });
 }
 test('press: a page by touch: tap the letters, the tiles and the gaps, read the proof, pull the lever; the page comes alive and the book is hers', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page, null);
+  assert.equal(await page.locator('.lvl1 .tap-me').count(), 1, 'the first time, a finger shows where to begin');
   await page.evaluate(() => { window.__press.play('dog'); });
   for (let i = 0; i < 4; i++) {
     await page.waitForFunction((n) => window.__press.state.at === n, i);
@@ -2354,18 +2415,24 @@ test('press: a page by touch: tap the letters, the tiles and the gaps, read the 
   await page.locator('#lever').click();
   await page.locator('#living-buttons:not(.later)').waitFor();
   assert.equal(await page.locator('#beam i.lit').count(), 4, 'a lamp for each printed line');
-  assert.equal(await page.locator('#pic .tap-me').count(), 1, 'a finger asks her to tap the drawing');
-  await page.locator('#pic').click();
-  assert.equal(await page.locator('.tap-me').count(), 0, 'and goes at the first tap');
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.hero, #colour .left').length, document.querySelectorAll('.tap-me').length]), [2, 0], 'the hero is out of the paper, its shape stays in it, and nothing but the parcel asks for a tap');
   assert.equal(await page.locator('#win-stars .stars.gold').count(), 1, 'three stars');
   assert.equal(await page.locator('#colour .sc.on4').count(), 1, 'the drawing has told its four moments');
   assert.ok(await page.locator('#stamp').isHidden(), 'nothing to catch, no stamp');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, g: 1 } });
-  await page.locator('#to-shelf').click();
+  assert.deepEqual(await page.evaluate(() => [Mellis.world.parcels('press').length, localStorage.getItem('mellis.press.old')]), [1, '{}'], 'a parcel waits; nothing had been printed before the island');
+  await page.locator('#replay').click();
+  await page.locator('#replay:not(.later)').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('press').length), 1, 'still one, after reading the page again');
+  await page.reload();
+  await page.locator('#open-shelf').click();
   assert.equal(await page.locator('#books .book:not(.shut)').count(), 1);
   await page.locator('#books .book:not(.shut)').click();
   await page.locator('#living-buttons:not(.later)').waitFor();
   assert.equal(await page.locator('#tale .tl').count(), 4, 'the book opens and reads again');
+  assert.equal(await page.locator('#pic .tap-me').count(), 1, 'a finger asks her to tap the drawing');
+  await page.locator('#pic').click();
+  assert.equal(await page.locator('.tap-me').count(), 0, 'and goes at the first tap');
   await page.locator('#again').click();
   assert.ok(await page.locator('#shelf').isVisible(), 'and back to the shelf');
 });
@@ -2415,9 +2482,9 @@ for (const [width, height] of [[640, 360]]) {
     await still('the start');
     await page.locator('#open-shelf').click();
     const shut = await page.evaluate(() => [...document.querySelectorAll('#books .book.shut .cover')].map((c) => [!!c.querySelector('svg'), c.querySelector('i').textContent, c.querySelector('svg').outerHTML]));
-    assert.equal(shut.length, 12);
+    assert.equal(shut.length, 15);
     assert.ok(shut.every(([svg, mark]) => svg && mark === '?'), 'a shadow and a "?" on each');
-    assert.equal(new Set(shut.map((x) => x[2])).size, 12, 'twelve different shadows');
+    assert.equal(new Set(shut.map((x) => x[2])).size, 15, 'fifteen different shadows');
     await still('the shelf');
     await page.evaluate(() => window.__press.play('snail'));
     await pressPage(page, [1]);
@@ -2537,6 +2604,78 @@ test('press: a reload comes back to the same line, answers, hearts and jam; it n
     await page.locator('#levels .lvl').first().click();
     assert.ok(await page.locator('#bench').isVisible(), odd);
   }
+});
+test("press: Inky's workshop: two at work make one print, a sheet of the rope prints her hero, six new prints and the ink spills over", { width: 360, height: 640 }, async (page) => {
+  const hers = JSON.stringify({ dog: { ca: 2, g: 1 }, cow: { ca: 1 } });
+  await page.goto(`${URL_}world/index.html`);
+  await page.evaluate((b) => localStorage.setItem('mellis.press.books', b), hers);
+  await page.goto(`${URL_}world/index.html?fixture=1&land=double&corner=press&all=2#press`);
+  await page.locator('.press-tinta svg').waitFor();
+  await page.waitForFunction(() => !Mellis.island.room.busy);
+  await onScreen(page, '.press-seat .w-prize, .press-lever', 'the workshop');
+  assert.equal(await page.locator('.press-sheet:not(.shut)').count(), 2, 'the two books she has printed hang on the rope');
+  const at = (id) => page.locator(`.press-seat [data-prize=${id}]`), shop = () => page.evaluate(() => Mellis.world.get('press', 'shop', {}));
+  const idle = () => page.waitForFunction(() => !document.querySelector('.press-run, .press-fx .press-doll, .press-wave, .press-tongue.out'), null, { timeout: 20000 });
+  await at('flip').tap(); await at('glue').tap();                      // the 2nd one is called while the page runs: it is still in time
+  await page.locator('.press-fx .press-doll').first().waitFor();
+  await page.waitForFunction(() => document.querySelector('.press-glass .press-blob'), null, { timeout: 15000 });
+  assert.equal(await page.locator('.w-chip').count(), 0, 'they work: no trip is offered');
+  await idle();
+  let s = await shop();
+  assert.deepEqual([s.on, s.out.map((x) => x.fx), s.ink], [['flip', 'glue'], [['flip', 'glue']], 1], 'the print is kept as it came out, and the ink goes up');
+  const other = s.out[0].id === 'dog' ? 'cow' : 'dog';
+  await page.locator(`[data-sheet=${other}]`).evaluate((e) => e.click());   // the rope never stops: a tap would wait for it
+  await idle();
+  s = await shop();
+  assert.deepEqual([s.out[s.out.length - 1].id, s.ink, await page.locator('[data-hero]').count()], [other, 2, 2], 'the one she asked for, and both are out');
+  await page.locator('[data-sheet=ghost]').evaluate((e) => e.click());
+  assert.deepEqual(await page.evaluate(() => !document.querySelector('.press-run')), true, 'a page she has not printed is not');
+  // hammering: helpers, lever and sheets at once
+  for (let i = 0; i < 3; i++) for (const el of ['[data-prize=pump]', '.press-lever', `[data-sheet=${other}]`, '[data-prize=motor]']) await page.locator(`#stage ${el}`).first().evaluate((e) => e.click());
+  await idle();
+  await page.evaluate(() => Mellis.world.set('press', 'shop', { on: ['stamp'], seen: {}, ink: 5, out: 'x', wall: 0 }));
+  await page.goto(`${URL_}world/index.html?fixture=1&keep=1&land=double&corner=press#press`);
+  await page.reload();
+  await page.locator('.press-tinta svg').waitFor();
+  await page.waitForFunction(() => !Mellis.island.room.busy);
+  await page.locator('.press-lever').tap();
+  await page.locator('.press-wave').waitFor({ timeout: 15000 });
+  await idle();
+  s = await shop();
+  assert.deepEqual([s.ink, s.wall], [0, 1], 'the ink spills over and the workshop is another colour');
+  assert.ok(await page.evaluate(() => {
+    const l = document.querySelector('.press-lever').getBoundingClientRect();
+    document.querySelector('[data-hero]').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: l.left + l.width / 2, clientY: l.top + l.height / 2 }));
+    return !!document.querySelector('.press-run');
+  }), 'a hero walking past the lever does not take the pull from her');
+  await idle();
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.press.books')), hers, 'her books are only read');
+});
+test("press: Inky's workshop: a tap before its drawings are here waits for them; with no helper the lever prints a disaster, and the finger is now on it, now on ▶️", { width: 360, height: 640 }, async (page) => {
+  let come;
+  const here = new Promise((ok) => { come = ok; });
+  await page.route('**/press-cast.js', async (route) => { await here; await route.continue(); });
+  await page.goto(`${URL_}world/index.html?fixture=1&land=double&corner=press&all=2#press`, { waitUntil: 'commit' });
+  await page.locator('.press-seat [data-prize=pump]').waitFor();
+  assert.equal(await page.locator('.press-tinta svg').count(), 0, 'the drawings are still on their way');
+  await page.evaluate(() => { document.querySelector('.press-seat [data-prize=pump]').click(); document.querySelector('.press-lever').click(); });
+  come();
+  await page.locator('.press-fx .press-doll').first().waitFor({ timeout: 15000 });   // and no error on the page: every test checks that
+  const small = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.press-seat .w-prize')].map((e) => e.offsetWidth)));
+  assert.ok(small >= 74, `the helpers are ${small} px`);
+  await page.goto(`${URL_}world/index.html?fixture=1&land=double&corner=press&all=0&books=0#press`);
+  await page.reload();
+  await page.locator('.press-tinta svg').waitFor();
+  const fingers = () => page.evaluate(() => [!!document.querySelector('.press-hand'), [...document.querySelectorAll('.c-play .w-finger')].some((e) => getComputedStyle(e).visibility === 'visible')].join());
+  assert.equal(await fingers(), 'true,false', 'first the lever');
+  await page.waitForFunction(() => !document.querySelector('.press-hand'), null, { timeout: 9000 });
+  assert.equal(await fingers(), 'false,true', 'then the button to play');
+  await page.locator('.press-lever').tap();
+  await page.waitForFunction(() => document.querySelectorAll('[data-hero=blot]').length === 3, null, { timeout: 20000 });
+  await page.locator('.press-lever').tap();
+  await page.locator('.press-glass .press-mark').first().waitFor({ timeout: 9000 });
+  await page.waitForFunction(() => !document.querySelector('.press-glass .press-mark'), null, { timeout: 15000 });
+  assert.equal(await page.locator('[data-hero=blot]').count(), 3, 'the paper is in again, and three little blots are out');
 });
 test('press: no hearts left is another page, never the same one; a gatecrasher the second time', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await press(page);
@@ -2818,7 +2957,7 @@ test('potions: in the enchanted wood a friend jumps into the cauldron, she takes
   const wood = page.locator('.po'), cloud = () => wood.getAttribute('data-cloud'), levels = () => page.evaluate(() => JSON.stringify(Mellis.world.levels('potions')));
   await page.locator('.po-cloud svg').waitFor();
   const saved = await levels(), box = await page.locator('#stage').boundingBox(), at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
-  const at_ = (where) => page.locator(`.po-t[data-at=${where}] .w-prize:not(.w-lv0)`), one = await at_('home').first().getAttribute('data-prize');
+  const at_ = (where) => page.locator(`.po-t[data-at=${where}] .w-prize:not(.w-lv0)`), one = await at_('home').evaluateAll((all) => all.find((b) => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).dataset.prize); // the homes are dealt by chance: one that no bush covers
   assert.equal(await at_('open').count(), 5, 'eight friends: five out in the open, the others at home');
   await page.locator(`#stage [data-prize="${one}"]`).tap();
   await page.locator(`.po-t[data-at=open] [data-prize="${one}"]`).waitFor();   // a tap on a home and its friend comes out
@@ -2878,6 +3017,149 @@ test('detective: hide and seek in the house: she finds them with the torch, then
   await page.locator('.dh:not(.play)').waitFor();
   assert.equal(await page.evaluate(() => JSON.stringify(Mellis.world.levels('detective'))), saved, 'nothing to win or lose here');
 });
+test('cards: Pica’s pack and exchange previews leave the album and prizes alone', { width:360, height:640, motion:'reduce' }, async page=>{
+  await page.goto(URL_+'games/cards/index.html?fixture=1&show=exchange');
+  await page.locator('#market-cards [data-market]').first().waitFor();
+  await page.locator('[data-hand]').first().tap();
+  const read = () => page.evaluate(()=>[Mellis.store.get('mellis.cards.album',{}),Mellis.world.levels('cards')]);
+  const before=await read();
+  await page.goto(URL_+'games/cards/index.html?fixture=1&show=pack');
+  await page.evaluate(()=>{for(let i=0;i<3;i++) document.getElementById('rip-btn').click();});
+  await page.locator('.flip-wrap').first().waitFor();
+  await page.evaluate(()=>document.querySelectorAll('.flip-wrap').forEach(el=>el.click()));
+  assert.match(await page.locator('#gift a').getAttribute('href'), /fixture=1.*gift=3/);
+  assert.deepEqual(await read(),before);
+});
+
+test('cards: change Pica’s flight and trace a path without earning more prizes', { width:360, height:640, motion:'reduce' }, async page=>{
+  await page.goto(`${URL_}${FIX}&corner=cards&all=3&guests=3#cards`);
+  await page.locator('.cards-fly.with-guests[data-ready]').waitFor();
+  const saved=await page.evaluate(()=>Mellis.world.levels('cards'));
+  for(const id of ['rex','rocket','comet','fuji']) {
+    await page.locator(`.cards-roost [data-prize="${id}"]`).tap();
+    await bigPrizes(page,'cards');
+  }
+  const r=await page.locator('.cards-fly').boundingBox();
+  await page.mouse.move(r.x+r.width*.5,r.y+r.height*.36);
+  await page.mouse.down();
+  await page.mouse.move(r.x+r.width*.84,r.y+80,{steps:6});
+  await page.mouse.up();
+  await page.locator('.cards-repeat').tap();
+  assert.ok(await page.locator('.cards-ink polyline').first().evaluate(el=>el.points.length>2));
+  assert.deepEqual(await page.evaluate(()=>Mellis.world.get('cards','crew')),['rex','rocket','comet','fuji']);
+  assert.deepEqual(await page.evaluate(()=>Mellis.world.levels('cards')),saved);
+  await page.locator('.cards-home').tap();
+  await page.setViewportSize({width:640,height:360});
+  await page.waitForFunction(()=>document.querySelector('.cards-roost').clientWidth>450);
+  await bigPrizes(page,'cards');
+});
+
+test('cards: only her own cards are places, the others wait in the mist, and she draws again after a trip home', { width:360, height:640, motion:'reduce' }, async page=>{
+  await page.goto(URL_+'games/cards/index.html');
+  await page.evaluate(()=>Mellis.store.set('mellis.cards.album',{s05:2}));
+  await page.goto(URL_+'world/index.html#cards');
+  await page.locator('.cards-fly[data-ready]').press('Enter');
+  const mine=page.locator('.cards-place:not(.mist)');
+  assert.equal(await mine.count(),1);
+  assert.equal(await mine.getAttribute('data-card'),'s05');
+  assert.ok(await page.locator('.cards-place.mist').count()>0);
+  assert.deepEqual(await page.evaluate(()=>Mellis.world.get('cards','stop')),{id:'s05'});
+  await page.locator('.cards-home').tap();
+  await page.locator('.cards-roost').waitFor();
+  const r=await page.locator('.cards-fly').boundingBox();
+  await page.mouse.move(r.x+r.width*.5,r.y+r.height*.45);
+  await page.mouse.down();
+  await page.mouse.move(r.x+r.width*.8,r.y+r.height*.4,{steps:6});
+  await page.mouse.up();
+  assert.ok(await page.locator('.cards-home').isVisible());
+  assert.equal(await mine.count(),0,'nothing of hers down here yet');
+  assert.deepEqual(await page.evaluate(()=>Mellis.store.get('mellis.cards.album',{})),{s05:2});
+});
+
+test('cards: all 48 cards are places with one true sentence of the card, said aloud, and no card means only mist', { width:360, height:640, motion:'reduce' }, async page=>{
+  await page.goto(`${URL_}${FIX}&corner=cards&all=3#cards`);
+  await page.locator('.cards-fly[data-ready]').waitFor();
+  const result=await page.evaluate(()=>{
+    const fly=document.querySelector('.cards-fly'), visits=new Set(), heard=[];
+    Mellis.speak=text=>heard.push(text);
+    for(let i=0;i<48;i++){
+      fly.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+      const {id}=Mellis.world.get('cards','stop');
+      const card=window.PICA_WONDERS.find(x=>x.id===id);
+      const line=document.querySelector('.cards-fact').textContent;
+      if(!document.querySelector(`.cards-place[data-card="${id}"]:not(.mist)`))throw new Error('no place for '+id);
+      if(!line || !Mellis.t(card.fact).includes(line.replace(Mellis.t(card.name)+'. ',''))) throw new Error(id+' '+line);
+      if(heard.at(-1)!==Mellis.spoken(line))throw new Error('missing speech for '+id);
+      visits.add(id);
+    }
+    return visits.size;
+  });
+  assert.equal(result,48);
+  await page.goto(`${URL_}${FIX}&corner=cards&levels=0#cards`);
+  await page.locator('.cards-fly[data-ready]').press('Enter');
+  assert.equal(await page.locator('.cards-place:not(.mist)').count(),0);
+  assert.ok(await page.locator('.cards-place.mist').count()>0);
+});
+
+test('cards: a friend dragged aboard, a road longer than the screen, an act, and the nest never ends under a button', { width:360, height:640 }, async page=>{
+  await page.goto(`${URL_}${FIX}&corner=cards&all=3#cards`);
+  await page.locator('.cards-fly[data-ready]').waitFor();
+  const middle=async sel=>{const b=await page.locator(sel).boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
+  await page.locator('.cards-roost [data-prize="stego"]').waitFor();
+  await page.waitForTimeout(400);
+  const from=await middle('.cards-roost [data-prize="stego"]'), nest=await middle('.cards-plane');
+  await page.mouse.move(...from); await page.mouse.down();
+  await page.mouse.move(...nest,{steps:8}); await page.mouse.up();
+  await page.waitForFunction(()=>document.querySelector('.cards-roost [data-prize="stego"]').classList.contains('aboard'));
+  assert.equal(await page.evaluate(()=>Mellis.world.get('cards','crew')[0]),'stego');
+  await page.waitForTimeout(700);
+  const x=()=>page.locator('.cards-world').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).e), start=await x(), r=await page.locator('.cards-fly').boundingBox();
+  await page.mouse.move(...nest); await page.mouse.down();
+  await page.mouse.move(r.x+r.width-30,r.y+r.height*.45,{steps:8});    // and there the finger stays: the world goes on under it
+  await page.locator('.cards-sky.acting').waitFor({timeout:9000});
+  await page.mouse.up();
+  assert.ok(start-await x()>60,'the world has moved');
+  assert.ok(await page.locator('.cards-fact').isVisible());
+  await page.locator('.cards-sky:not(.acting)').waitFor({timeout:12000});
+  await page.waitForTimeout(1200);
+  const under=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),n=box('.cards-plane');return ['.cards-home','.cards-repeat','.cards-fact','#play'].filter(s=>{const b=box(s);return b.width&&b.left<n.right-8&&b.right>n.left+8&&b.top<n.bottom-8&&b.bottom>n.top+8;});});
+  assert.deepEqual(under,[],'the nest rests in the open');
+});
+
+// Its door opens with a zoom: what is measured in that moment is tiny, and once the whole corner was drawn for it
+test('cards: a parcel opened at the door: the nest in view, the tree whole, the new friend climbs aboard and the nest flies a turn', { width:360, height:640 }, async page=>{
+  await page.goto(`${URL_}${FIX}&corner=cards&levels=111111111&gift=3#cards`);
+  await atTheDoor(page,'cards');
+  await page.evaluate(()=>new MutationObserver(()=>{if(document.querySelector('.cards-lift .cards-plane'))window.turned=true;}).observe(document.querySelector('.cards-lift'),{childList:true}));
+  await page.locator('#arrival').click();
+  await page.locator('.arrival.named').waitFor({timeout:9000});
+  await page.locator('.a-thing').first().click();                       // one of the two things for the land, and the friend flies to its seat
+  await page.locator('#arrival').waitFor({state:'hidden',timeout:9000});
+  await bigPrizes(page,'cards');
+  await page.waitForFunction(()=>window.turned&&document.querySelector('.cards-world > .cards-plane'),null,{timeout:20000}); // the turn around the tree, and back
+  await page.waitForTimeout(900);
+  const seen=await page.evaluate(()=>{
+    const box=e=>e.getBoundingClientRect(), n=box(document.querySelector('.cards-plane')), st=box(document.getElementById('stage')), levels=Mellis.world.levels('cards');
+    return {wide:n.width/st.width, inside:n.left>=st.left&&n.right<=st.right&&n.top>=st.top&&n.bottom<=st.bottom, crew:Mellis.world.get('cards','crew'), fresh:Object.keys(levels).find(id=>levels[id]===3), tree:document.querySelector('.cards-wood svg').getAttribute('viewBox').split(' ').slice(2).map(Number), stage:[st.width,st.height]};
+  });
+  assert.ok(seen.wide>.35&&seen.wide<.6&&seen.inside,'the nest is whole and in view: '+JSON.stringify(seen));
+  assert.ok(seen.crew.includes(seen.fresh),'the new friend is aboard: '+JSON.stringify(seen));
+  assert.ok(await page.locator(`.cards-roost [data-prize="${seen.fresh}"].aboard`).count(),'and its seat says so');
+  seen.tree.forEach((v,i)=>assert.ok(Math.abs(v-seen.stage[i])<3,'the tree is drawn for the whole corner'));
+});
+
+test('cards: a short road ends in the open sky, with a place or its shape in the mist in view', { width:360, height:640 }, async page=>{
+  await page.goto(`${URL_}${FIX}&corner=cards&levels=1010011000100010#cards`);
+  await page.locator('.cards-fly[data-ready]').waitFor();
+  await page.waitForTimeout(400);
+  const n=await page.locator('.cards-plane').boundingBox(), x=n.x+n.width/2, y=n.y+n.height/2;
+  await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x-90,y-10,{steps:6}); await page.mouse.up();
+  const at=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),mid=e=>box(e).left+box(e).width/2,plane=document.querySelector('.cards-plane'),n=box(plane),w=innerWidth,tree=document.querySelector('.cards-wood');return {out:!!document.querySelector('.cards-sky.out'),place:[...document.querySelectorAll('.cards-place')].some(e=>mid(e)>20&&mid(e)<w-20),clear:tree.hidden||Math.abs(mid(tree)-mid(plane))>180,whole:n.left>-12&&n.right<w+12};});
+  const rests=async()=>Object.values(await at()).every(Boolean);
+  let twice=0; for(let i=0;i<30&&twice<3;i++){ await page.waitForTimeout(400); twice=await rests()?twice+1:0; }
+  assert.equal(twice,3,'a place in view, away from the trunk, the nest whole: '+JSON.stringify(await at()));
+});
+
 test('pop-pam-pum: bandstand conducts tempo/volume, combos light lanterns, plays family records read-only, runs street parade, migrates old save', { width: 360, height: 640 }, async (page) => {
   const oldRecs = [{ cover: 0, bpm: 72, patterns: [5, 10, 1] }, { cover: 8, bpm: 90, patterns: [9, 6, 5] }];
   await page.addInitScript((recs) => {
@@ -3197,9 +3479,9 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   assert.deepEqual(hers, []);
   // 📷 stays while she plays a wonder, and the fireworks that have just gone out are in the picture
   const lit = await page.evaluate(async () => {
-    const L = Mellis.island.land, T = L.test; await T.play('fireworks'); const me = T.mine.fireworks, d = Toys.get('fireworks'), t0 = T.W.now, cam = getComputedStyle(document.getElementById('snap')).display !== 'none', others = getComputedStyle(document.getElementById('all')).display;
+    const L = Mellis.island.land, T = L.test; await T.play('fireworks'); await new Promise((ok) => setTimeout(ok, 3000)); /* by day the night falls first */ const me = T.mine.fireworks, d = Toys.get('fireworks'), t0 = T.W.now, cam = getComputedStyle(document.getElementById('snap')).display !== 'none', others = getComputedStyle(document.getElementById('all')).display;
     me.fire = []; me.last = []; d.burst(T.W, me, -17.5, 14, 1, 0, d.COLORS[0]); me.last[0].t0 = t0 - 5000; me.fire = [];
-    const light = () => { const p = L.picture(), x = p.getContext('2d').getImageData(0, 0, p.width, p.height / 2).data; let n = 0; for (let i = 0; i < x.length; i += 164) n += x[i]; return n; }, on = light(), back = me.fire.length === 0 && me.last[0].t0 === t0 - 5000; me.last = []; const off = light(); T.leave(); return [cam, others, on > off * 1.02, back];
+    const light = () => { const p = L.picture(), x = p.getContext('2d').getImageData(0, 0, p.width, p.height / 2).data; let n = 0; for (let i = 0; i < x.length; i += 164) n += x[i]; return n; }, up = me.last, on = light(), back = me.fire.length === 0 && me.last[0].t0 === t0 - 5000; me.last = []; const off = light(); me.last = up; const again = light(); T.leave(); return [cam, others, on + again > off * 2.03, back];
   });
   assert.deepEqual(lit, [true, 'none', true, true]);
   // The land gives its picture for a postcard, big and with something on it; and the twins' house opens with one tap on it, and closes at its door

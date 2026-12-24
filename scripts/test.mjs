@@ -297,7 +297,7 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
 
 // ---------- El conte desendreçat: strips and linking words for every branch of every story ----------
 const readCtx = vm.createContext({ window: {} });
-for (const f of ['stories', 'repair-data', 'repair-art']) vm.runInContext(readFileSync(join(root, `games/reading/${f}.js`), 'utf8'), readCtx, { filename: f });
+for (const f of ['stories', 'repair-data', 'props', 'repair-art']) vm.runInContext(readFileSync(join(root, `games/reading/${f}.js`), 'utf8'), readCtx, { filename: f });
 const { MELLIS_STORIES: STORIES, MELLIS_REPAIR: R, MELLIS_REPAIR_ART: ART } = readCtx.window;
 const plain = (x) => JSON.parse(JSON.stringify(x)); // arrays of the other context, for deepEqual
 const everySheet = (fn) => { let n = 0; for (const s of STORIES) for (const p of R.paths(s)) for (const w of R.SHEETS) { fn(s, plain(p), w, R.sheet(s.id, p, w), `${s.id} ${p.join('-')} ${w}`); n++; } return n; };
@@ -313,7 +313,10 @@ test('reading: every branch of every story has its sheets of 4 strips (A, B, and
     assert.ok(at.every((x, i) => x >= 0 && (!i || x >= at[i - 1])), `${w}: a strip from another branch or out of order`);
     assert.equal(at[3], path.length - 1, `${w}: the ending has no strip`);
   });
-  assert.equal(n, 96, 'branches × sheets');
+  assert.equal(n, 128, 'branches × sheets');
+  const icons = STORIES.flatMap((s) => [...Object.values(s.nodes).map((x) => x.choices), ...Object.values(s.choiceSets || {})].filter(Array.isArray).flat().map((c) => c.icon));
+  assert.deepEqual(plain(icons.filter((i) => !ART.icon(i).includes('<svg'))), [], 'a choice with no drawing (props.js)');
+  everySheet((s, path, which, sh, w) => { for (const x of sh.strips) for (const a of ART.actors(x.pic)) assert.ok(a.html.includes('<svg') && (!a.on || a.on.includes('<svg')), `${w}: ${a.id} has no drawing (props.js)`); });
   assert.deepEqual([plain(R.sheetsFor('ca')), plain(R.sheetsFor('es')), plain(R.sheetsFor('en'))], [['A', 'B', 'A2', 'B2'], ['A', 'B'], ['A', 'B']]);
   assert.ok(!R.validPath(STORIES[0], ['start', 'a']) && !R.validPath(STORIES[0], null) && !R.validPath(STORIES[0], ['start', 'zz', 'e1']), 'odd saved paths are refused');
 });
@@ -396,12 +399,10 @@ const pressCtx = vm.createContext({ window: {} });
 for (const f of ['games/press/press-data.js', 'games/press/press-core.js', 'games/press/press-art.js']) vm.runInContext(readFileSync(join(root, f), 'utf8'), pressCtx, { filename: f });
 const { PRESS_BOOKS: PRESS, PRESS_CORE: PC, PressArt: PA } = pressCtx.window;
 
-test('press: 12 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each, the same ids in shared/rewards.js', () => {
-  assert.equal(PRESS.length, 12);
-  for (const n of [1, 2, 3]) assert.equal(PRESS.filter((b) => b.level === n).length, 4, `level ${n}`);
+test('press: 15 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each, the same ids in shared/rewards.js', () => {
+  assert.equal(PRESS.length, 15);
+  for (const n of [1, 2, 3]) assert.equal(PRESS.filter((b) => b.level === n).length, 5, `level ${n}`);
   assert.equal([...PA.ids].sort().join(), [...PRESS.map((b) => b.id)].sort().join(), 'a drawing per book');
-  const reader = /const PRESS = \{([^}]*)\}/.exec(readFileSync(join(root, 'shared/rewards.js'), 'utf8'))[1];
-  assert.equal([...reader.matchAll(/(\w+): '([^']+)'/g)].map((m) => m[1] + m[2]).join(), PRESS.map((b) => b.id + b.e).join(), 'the trophy room knows them, in the same order');
   for (const b of PRESS) for (const l of LANGS) {
     assert.ok(str(b.title[l]), `${b.id}: title.${l}`);
     const pages = PC.pagesOf(b, l);
@@ -500,17 +501,17 @@ test('press: the same marks and capital whatever the order, so only the words ca
   x.ans = x.tiles.map((_, i) => i).reverse();
   assert.ok(/^[¿¡]?\p{Lu}.*[.!?]$/u.test(PC.printed(x)), PC.printed(x));
 });
-test('press: twelve new books first, never the same page twice running, then a gatecrasher in each of the next three printings; gold only with three stars', () => {
+test('press: fifteen new books first, never the same page twice running, then a gatecrasher in each of the next three printings; gold only with three stars', () => {
   let saved = {}, last = null;
-  for (const level of [1, 2, 3]) for (let i = 0; i < 4; i++) {
+  for (const level of [1, 2, 3]) for (let i = 0; i < 5; i++) {
     const b = PC.next(PRESS, level, 'ca', saved, last);
     assert.ok(b.level === level && b.id !== last && !saved[b.id], `a new book of level ${level}`);
     const r = PC.reward(saved, b.id, 'ca', 2, false);
     assert.ok(r.fresh && r.visitor == null && !r.gold);
     saved = r.next; last = b.id;
   }
-  assert.equal(Object.keys(saved).length, 12);
-  for (let i = 0; i < 12; i++) {                         // three more rounds of level 1: a gatecrasher every time
+  assert.equal(Object.keys(saved).length, 15);
+  for (let i = 0; i < 15; i++) {                         // three more rounds of level 1: a gatecrasher every time
     const b = PC.next(PRESS, 1, 'ca', saved, last);
     assert.notEqual(b.id, last);
     const r = PC.reward(saved, b.id, 'ca', 3, i === 0);
@@ -1049,6 +1050,15 @@ function cornersIn(dir) {
     for (const l of LANGS) assert.ok(str(d.name[l]), `${file}: name in ${l}`);
     for (const x of d.words ? [...(d.words.next || []), d.words.play] : []) if (x) for (const l of LANGS) assert.ok(str(x[l]), `${file}: its own words in ${l}`);
     if (g.id === 'crafts') assert.equal(/const IDS = \[([^\]]+)\]/.exec(worldSrc)[1].replace(/[' ]/g, ''), d.prizes.map((p) => p.id).join(), 'the cork board brings the prizes of its corner (BEFORE in shared/world.js)');
+    if (g.id === 'cards') {
+      assert.deepEqual(Object.values(g.packs).flat().sort(), Array.from(WONDERS, (c) => c.id).sort());
+      for (const p of d.prizes) {
+        const theme = g.packs[p.id];
+        const pack = PICA.openBooster(3, {}, WONDERS, theme);
+        assert.equal(pack.drawn[2].card.id, theme[0], 'the friend on the golden card');
+        assert.equal(g.before(() => pack.nextAlbum, {})[p.id], 3);
+      }
+    }
     if (g.id === 'shop') { // 36 things sold, 7 of them golden: the whole stall; with a machine already there, only new ones
       const old = Object.fromEntries(Array.from({ length: 36 }, (_, i) => [i, i < 7 ? 2 : 1])), all = g.before((k, x) => (k === 'mellis.shop.items' ? old : x), {});
       assert.deepEqual([Object.keys(all).join(), Object.values(all).join('')], [d.prizes.map((p) => p.id).join(), '332222222222'], 'what she had sold brings the machines of her stall');
@@ -1060,10 +1070,41 @@ function cornersIn(dir) {
       assert.deepEqual(Object.keys(g.before(read, { light: 1, rain: 1 })).join(), 'drum,trap,painter,wind');
       assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.puppets.old' ? { plays: {}, list: [] } : read(k, x)), {}) }, {}, 'what she has done since then has already brought its own');
     }
+    if (g.id === 'press') { // four books: a golden one, one printed twice, one in two languages, one once; what she printed after the island came does not count
+      const old = { dog: { ca: 1 }, cow: { ca: 1, g: 1 }, ghost: { es: 2, v: 1 }, robot: { ca: 1, en: 1 }, pirate: null, croc: 'x' }, read = (k, x) => (k === 'mellis.press.books' ? old : x);
+      assert.deepEqual({ ...g.before(read, {}) }, { pump: 3, copy: 2, flip: 2, roller: 1 }, 'her books bring the helpers of the workshop');
+      assert.deepEqual(Object.keys(g.before(read, { pump: 1, flip: 1 })).join(), 'copy,roller,motor,mixer');
+      assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.press.old' ? {} : read(k, x)), {}) }, {}, 'what she has printed since then has already brought its own');
+      assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
+      const { ids, tapped, path, code } = d.own, page = { w: 360, h: 470, floor: 464, rows: [464, 285, 216, 147] };
+      assert.deepEqual([tapped([], 'pump'), tapped(['pump'], 'flip'), tapped(['pump', 'flip'], 'glue'), tapped(['pump', 'flip'], 'pump'), tapped(['pump'], 'pump')].map((x) => [...x].join()), ['pump', 'pump,flip', 'flip,glue', 'pump', 'pump'], 'two at work, the newest; one already at work is left alone with the press');
+      assert.equal(code(['flip', 'pump']), code(['pump', 'flip']), 'the same print, whoever came first');
+      const seen = new Set();
+      for (const a of [null, ...ids]) for (const b of [null, ...ids]) { // every number she can make: it stays in sight and never breaks
+        const fx = [...new Set([a, b].filter(Boolean))], where = fx.join(' + ') || 'nobody';
+        seen.add(code(fx));
+        for (let i = 0; i <= 60; i++) {
+          const o = path(i / 60, fx, page, 3);
+          assert.ok([o.x, o.y, o.turn, o.size].every(Number.isFinite), `press corner, ${where}: a number at ${i}`);
+          assert.ok(o.x > -5 && o.x < 365 && o.y > -5 && o.y < 475 && o.size > 60 && o.size < 480, `press corner, ${where}: out of sight at ${i} (${[o.x, o.y, o.size].map(Math.round)})`);
+        }
+      }
+      assert.equal(seen.size, 1 + 12 + 66, 'every one and every pair is a print of its own');
+    }
     if (g.id === 'detective') { // whoever she had caught, golden if one of the cases was; an old sticker; the friend she had met; and nothing strange breaks it
       const was = { cases: { cake: { who: 3, g: 1 }, space: { who: 4, g: 0 }, x: null }, caught: [{ who: 3, g: false }, { s: { animal: '🦊' }, g: true }, 7], friend: { story: 1, stars: [2] } };
       assert.deepEqual({ ...g.before((k, x) => was[k.split('.').pop()] ?? x, {}) }, { bear: 3, panda: 1, fox: 3, bru: 2 }, 'the animals she had caught live in the house');
       assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
+    }
+    if (g.id === 'reading') { // each book she had read brings the first of its story, each one mended the second; both live where the book says
+      const was = { done: ['dragon', 'sock', 'x'], gold: ['sock'], books: { dragon: { path: ['start', 'a', 'e1'], fixed: { path: ['start', 'a', 'e1'], sheet: 'A', stars: 2 } }, alien: { path: ['start', 'b', 'e2'] } } };
+      const all = plain({ ...g.before((k, x) => was[k.split('.').pop()] ?? x, {}) });
+      assert.deepEqual(all, { drac: 1, mixa: 3, oliba: 2 }, 'her books bring who lives in them');
+      assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
+      const full = { done: Object.keys(d.own.HOME), books: Object.fromEntries(Object.keys(d.own.HOME).map((k) => [k, { fixed: { stars: 1 } }])) };
+      assert.deepEqual(Object.keys(g.before((k, x) => full[k.split('.').pop()] ?? x, {})).sort(), Object.values(plain(d.own.HOME)).flat().sort(), 'games.js and the corner agree on who lives where');
+      assert.deepEqual(Object.values(plain(d.own.HOME)).flat().sort(), plain(d.prizes.map((p) => p.id)).sort(), 'everybody has a book');
+      assert.deepEqual(Object.keys(d.own.HOME).sort(), plain(STORIES.map((s) => s.id)).sort(), 'every story has its place in the village');
     }
     if (g.id === 'hat') { // hats won before the island (mellis.hat.hats: { 0..11: 1 | 2 }) come over with the right levels
       assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.hat.hats' ? { 0: 1, 7: 2, 11: 2, 99: 1 } : x), {}) }, { tophat: 1, witch: 3, crown: 3 }, 'old hats come over to the hat shop');

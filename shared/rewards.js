@@ -11,15 +11,6 @@
   const keys = (o) => Object.keys(o || {});
   const repeat = (e, n, golden) => Array.from({ length: n }, (_, i) => ({ e, g: i < golden }));
 
-  // La baralla de la Pica: 48 Wonder Cards (same ids/emojis as games/cards/*-data.js)
-  const WONDERS = {
-    w01: '🫒', w02: '⛪', w03: '🐠', w04: '🐪', w05: '🦙', w06: '🧱', w07: '🌈', w08: '🏛️', w09: '🗻', w10: '🕌', w11: '🦜', w12: '🌌',
-    s01: '☀️', s02: '🌕', s03: '🔴', s04: '🟠', s05: '🪐', s06: '☄️', s07: '🧑‍🚀', s08: '🛰️', s09: '🔵', s10: '🌀', s11: '🌑', s12: '✨',
-    d01: '🦏', d02: '🦔', d03: '🦕', d04: '🛡️', d05: '🪶', d06: '🎺', d07: '📏', d08: '⛵', d09: '🪽', d10: '🌊', d11: '🐦', d12: '🦖',
-    i01: '🛞', i02: '🧭', i03: '📜', i04: '🚲', i05: '💡', i06: '🔭', i07: '📖', i08: '🎈', i09: '🔬', i10: '✈️', i11: '👆', i12: '🚀',
-  };
-  // La impremta boja: the twelve books (same ids as games/press/press-data.js)
-  const PRESS = { dog: '🐶', cow: '🐮', ghost: '👻', penguin: '🐧', snail: '🐌', dragon: '🐲', robot: '🤖', mouse: '🐭', giraffe: '🦒', pirate: '🏴‍☠️', croc: '🐊', gorilla: '🦍' };
 
   const READERS = {
     potions() {
@@ -37,7 +28,7 @@
       // a book she has restored (El conte desendreçat) stands open; golden from the story's question or from the repair
       const gold = S.get('mellis.reading.gold', []), books = S.get('mellis.reading.books', {}) || {};
       const fixed = (id) => (books[id] && books[id].fixed && books[id].fixed.stars) || 0;
-      return { name: L('Contes llegits', 'Cuentos leídos', 'Stories read'), total: 6, items: S.get('mellis.reading.done', []).map((id) => ({ e: fixed(id) ? '📖' : '📕', g: gold.includes(id) || fixed(id) === 3 })) };
+      return { name: L('Contes llegits', 'Cuentos leídos', 'Stories read'), total: 8, items: S.get('mellis.reading.done', []).map((id) => ({ e: fixed(id) ? '📖' : '📕', g: gold.includes(id) || fixed(id) === 3 })) };
     },
     hat() {
       // Capell's hats, one per round (same order as HATS in games/hat/hat.js)
@@ -57,16 +48,6 @@
     },
     radio() {
       return { name: L('Les nostres estrenes', 'Nuestros estrenos', 'Our premieres'), total: 0, items: repeat('🎙️', S.get('mellis.radio.premieres', 0), 0) };
-    },
-    cards() {
-      const a = S.get('mellis.cards.album', {});
-      const items = keys(a).filter((id) => WONDERS[id]).map((id) => ({ e: WONDERS[id], g: a[id] === 2 }));
-      return { name: L("L'àlbum de la Pica", 'El álbum de Pica', "Pip's Wonder Album"), total: 48, items };
-    },
-    press() {
-      const a = S.get('mellis.press.books', {});
-      const items = keys(PRESS).filter((id) => a[id]).map((id) => ({ e: PRESS[id], g: !!a[id].g }));
-      return { name: L('Els llibres de na Tinta', 'Los libros de Tinta', "Inky's books"), total: 12, items };
     },
     town() {
       const st = S.get('mellis.town.learned', {});

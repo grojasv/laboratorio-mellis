@@ -1,4 +1,4 @@
-// La impremta boja: the drawings. Tinta (an octopus made of ink), the press, the 12 scenes (one per book, four moments each)
+// La impremta boja: the drawings. Tinta (an octopus made of ink), the press, the 15 scenes (one per book, four moments each)
 // and the gatecrashers. Plain SVG strings, no ids inside, so a drawing can be on the page many times (the shelf).
 //   PressArt.scene(id, { act, still, guests, rest }) → <svg class="sc" …>: the moment is the classes on1 … on4 (they add up) and
 //   data-act; press-scenes.css moves the parts (.m) from one moment to the next and keeps the last one alive.
@@ -275,7 +275,57 @@
       + `<g class="chick">${At(128, 16, C(0, 0, 9, '#ffd23f', 2.5) + P('M8 -1 l8 3 l-8 3 z', '#ff9f1c', 2) + C(3, -2, 1.8, I, 0))}</g>`)
     + `<g class="shine">${spark(60, 60, 9) + spark(276, 150, 9) + spark(48, 120, 7) + spark(290, 40, 8)}</g>`;
 
-  const SCENES = { dog, cow, ghost, penguin: penguinScene, snail: snailScene, dragon, robot: robotScene, mouse: mouseScene, giraffe, pirate, croc, gorilla };
+  // ---------- 13 · the frog with hiccups ----------
+  const frogScene = () => sky('#bfe9ff') + cloud(40, 30, 0.7) + cloud(118, 22, 0.5)
+    + hill('M-5 215 V150 q70 -26 150 -6 q90 -22 190 4 V215 Z', '#a8e08a')
+    + M('sunny', line('M268 8 v-8 M298 20 l7 -7 M308 48 h9 M297 76 l7 7 M239 20 l-7 -7 M228 48 h-9 M239 76 l-7 7', 5, '#ff9f1c') + C(268, 48, 28, '#ffd23f') + eyes(258, 279, 43, 6) + blush(248, 289, 54, 5)
+      + `<g class="s-calm">${line('M260 57 q8 7 16 0')}</g><g class="s-open">${E(268, 61, 7, 8, '#7a2340', 2.5)}</g>`)
+    + P('M60 196 q7 -26 -2 -54 h28 q-8 28 2 54 z', '#a86b3c') + M('crown', P('M22 138 q-20 -22 8 -34 q2 -26 32 -22 q20 -16 38 4 q28 0 22 26 q16 22 -14 30 q-14 14 -32 4 q-16 12 -30 0 q-16 4 -24 -8', '#4cc274') + C(44, 120, 5, '#ff4d6d', 2.5) + C(94, 112, 5, '#ff4d6d', 2.5) + C(76, 132, 5, '#ff4d6d', 2.5))
+    + E(216, 192, 96, 20, '#5fb8ea') + line('M150 196 q8 -5 16 0 M262 190 q8 -5 16 0 M190 204 q8 -5 16 0', 2.5, '#cdefff') + M('lily', E(212, 186, 44, 9, '#2f9e5b') + P('M246 180 q-2 -12 8 -14 q10 2 8 14 q-8 5 -16 0', '#ff8fc4', 2.5))
+    + M('puffy', cloud(180, 112, 1.7))
+    + M('frog', `<g class="leap">${line('M-26 -10 q-22 2 -18 10 h14 M26 -10 q22 2 18 10 h-14', 8) + line('M-26 -10 q-22 2 -18 10 h14 M26 -10 q22 2 18 10 h-14', 3.5, '#5cc85a')
+      + P('M-34 -6 q-6 -40 34 -42 q40 2 34 42 q-34 10 -68 0', '#5cc85a') + E(0, -16, 20, 14, '#ecffd2', 2.5) + line('M-13 -14 v12 h-6 M13 -14 v12 h6', 4)
+      + M('froghead', C(-20, -70, 13, '#5cc85a') + C(20, -70, 13, '#5cc85a') + P('M-38 -48 q0 -24 38 -24 q38 0 38 24 q0 20 -38 20 q-38 0 -38 -20', '#6fdc6a') + eyes(-20, 20, -71, 8) + blush(-28, 28, -46, 5) + C(-5, -56, 1.6, I, 0) + C(5, -56, 1.6, I, 0)
+        + `<g class="a-calm">${line('M-20 -44 q20 12 40 0')}</g><g class="a-open">${E(0, -39, 9, 8, '#7a2340', 2.5)}</g><g class="a-glad">${P('M-22 -47 q22 28 44 0 z', '#7a2340', 2.5) + E(0, -36, 9, 4, '#ff8fbd', 0)}</g>`)}</g>`
+      + `<g class="hic">${line('M-50 -66 l-12 -8 M-52 -48 h-14 M50 -66 l12 -8 M52 -48 h14', 4, '#ff6fb5')}</g>`)
+    + `<g class="hic2">${line('M222 24 l-10 -8 M218 66 l-10 6 M312 24 l6 -6 M312 70 l6 6', 5, '#ff6fb5')}</g>`;
+
+  // ---------- 14 · the cat that went fishing ----------
+  const wave = (y, c) => N(`M-20 ${y} ${Array.from({ length: 9 }, () => 'q10 -9 20 0 t20 0').join(' ')} V230 H-20 z`, c);
+  const boot = P('M-10 -20 h18 v18 q18 2 17 14 h-35 z', '#8a5a34') + line('M-10 -12 h18', 4, '#e8c79a') + line('M-10 14 h36', 4);
+  const catScene = () => sky('#ffe6c4') + C(52, 44, 20, '#ff9f5a') + cloud(120, 34, 0.8, '#fff6e6') + cloud(270, 28, 0.9, '#fff6e6') + line('M196 40 q7 -8 12 0 q6 -8 12 0', 3)
+    + M('sea', wave(136, '#7cc4ee'))
+    + M('jet', P('M146 176 q-4 -44 -18 -62 q-14 -14 -26 -2 q4 -26 32 -20 q10 2 16 10 q6 -8 16 -10 q28 -6 32 20 q-12 -12 -26 2 q-14 18 -18 62 z', '#dff4ff'))
+    + M('whale', P('M70 190 q-6 -44 60 -48 q74 -4 104 30 q14 2 20 -22 q-20 -2 -20 -16 q16 -4 26 6 q8 -12 24 -8 q0 16 -18 18 q0 46 -40 56 h-140 q-16 -2 -16 -16', '#5b7fd6') + P('M70 188 q44 14 92 2 q20 14 6 30 h-84 q-14 -8 -14 -32', '#eaf2ff', 2.5) + line('M92 200 v14 M110 202 v14 M128 201 v14', 2.5, '#a9bde6') + eyes(100, 128, 170, 7) + blush(88, 142, 182, 6) + line('M104 184 q10 8 20 0'))
+    + M('boat', `<g class="rock">` + M('catty',
+        line('M-24 -14 q-26 -2 -20 -30', 12) + line('M-24 -14 q-26 -2 -20 -30', 6, '#ff9f3a') + E(-10, 14, 10, 6, '#ff9f3a') + E(12, 14, 10, 6, '#ff9f3a') + P('M-24 12 q-8 -46 24 -48 q32 2 24 48 q-24 8 -48 0', '#ff9f3a') + E(0, -6, 14, 17, '#fff1dc', 2.5) + line('M-23 -12 h9 M-24 -2 h9 M23 -2 h-9', 3.5, '#d9731c') + line('M-20 -22 q-8 10 4 16 M20 -22 q10 8 0 16', 11) + line('M-20 -22 q-8 10 4 16 M20 -22 q10 8 0 16', 5.5, '#ff9f3a')
+        + M('cathead', P('M-28 -58 l-4 -26 l20 12 M28 -58 l4 -26 l-20 12', '#ff9f3a') + P('M-32 -52 q0 -26 32 -26 q32 0 32 26 q0 24 -32 24 q-32 0 -32 -24', '#ffb052') + line('M-8 -76 v9 M0 -78 v11 M8 -76 v9', 3.5, '#d9731c') + eyes(-13, 13, -54, 7.5) + P('M-4 -46 h8 l-4 5 z', '#ff6fb5', 2) + line('M-22 -44 h-18 M-22 -39 l-16 5 M22 -44 h18 M22 -39 l16 5', 2.2)
+          + `<g class="a-calm">${line('M-8 -39 q4 5 8 0 q4 5 8 0', 2.5)}</g><g class="a-open">${E(0, -37, 7, 6, '#7a2340', 2.5)}</g><g class="a-glad">${P('M-11 -40 q11 17 22 0 z', '#7a2340', 2.5)}</g>`
+          + P('M-19 -76 q0 -15 19 -15 q19 0 19 15 q-19 -6 -38 0', '#fff') + P('M-22 -74 q22 -9 44 0 v5 q-22 -9 -44 0 z', '#3a86ff', 2.5)))
+      + P('M-62 4 h124 q-6 32 -28 32 h-68 q-22 0 -28 -32', '#e5533b') + line('M-58 14 H58', 4, '#fff') + line('M-62 4 h124', 7) + line('M-60 4 h120', 2.6, '#ffd23f')
+      + M('rod', line('M18 -10 Q50 -30 82 -54', 6) + line('M18 -10 Q50 -30 82 -54', 2.6, '#c98b4b')) + M('bent', line('M18 -10 Q58 -44 84 -8', 6) + line('M18 -10 Q58 -44 84 -8', 2.6, '#c98b4b') + line('M84 -8 V44', 2)) + M('line', line('M82 -54 V34', 2) + C(82, 14, 5, '#e5383b', 2.5)) + M('boot', At(82, 0, boot)) + '</g>')
+    + M('sea2', wave(176, '#4aa3dd')) + `<g class="tugs">${line('M196 166 l-8 -14 M212 160 v-16 M228 166 l8 -14', 4, '#fff')}</g>`;
+
+  // ---------- 15 · the king with no trousers ----------
+  const folk2 = (x, y, c, hat, i) => `<g class="m pub" style="--i:${i}">${At(x, y, P('M-16 26 q-2 -22 16 -22 q18 0 16 22 z', hat, 2.5) + C(0, -6, 14, c, 2.5) + P('M-14 -9 q0 -13 14 -13 q14 0 14 13 q-14 -7 -28 0', hat, 2.5) + happy(-5, 6, -6, 3) + P('M-6 0 q6 9 12 0 z', '#7a2340', 2))}</g>`;
+  const trousers = (s) => P('M-29 0 h58 l4 44 h-25 l-8 -24 l-8 24 h-25 z', '#3a86ff') + line('M-28 5 h56', 5, '#22315e') + R(-6, 1, 12, 8, 2, '#ffd23f', 2.5) + (s ? line('M-20 14 v22 M20 14 v22', 3, '#8fbaff') : '');
+  const king = () => sky('#cfe9ff') + cloud(206, 30, 0.8) + cloud(282, 44, 0.6)
+    + P('M14 150 V62 h14 v-10 h12 v10 h12 v-10 h12 v10 h14 V150 z', '#d8cdf0') + P('M8 62 l38 -44 l38 44 z', '#9b5de5') + line('M46 18 V4', 3) + M('flag', P('M46 4 h22 l-6 6 l6 6 h-22 z', '#ff6fb5', 2.5)) + P('M36 150 v-22 q10 -12 20 0 v22 z', '#6a4c93', 2.5) + R(38, 80, 16, 18, 8, '#ffe08a', 2.5)
+    + folk2(96, 128, '#ffd9b8', '#2ec4b6', 0) + folk2(222, 128, '#c98b5e', '#ff9f1c', 1) + folk2(262, 122, '#ffe0c4', '#ff6fb5', 2) + folk2(300, 130, '#a86b48', '#3a86ff', 3)
+    + hill('M-5 215 V150 q80 -14 165 -4 q90 -12 170 6 V215 Z', '#a5dc86') + line('M-5 150 q80 -14 165 -4 q90 -12 170 6', 3) + P('M96 215 q20 -40 44 -56 h30 q24 20 44 56 z', '#f3dcb2', 0)
+    + M('sheep', shade(256, 194, 30) + line('M242 176 v16 M254 178 v14 M268 176 v16', 7) + M('trou2', At(256, 168, trousers(), 0.62)) + P('M228 166 q-10 -12 4 -20 q2 -14 18 -10 q12 -10 22 2 q16 0 12 14 q10 12 -6 18 q-12 10 -24 4 q-18 8 -26 -8', '#fff') + E(230, 148, 13, 15, '#4a4a68') + eyes(225, 236, 145, 4) + line('M226 155 q5 4 9 0', 2.5, '#fff') + C(231, 134, 6, '#fff', 2.5))
+    + M('king', shade(150, 197, 40) + P('M122 104 q-20 44 -22 82 q50 12 100 0 q-2 -38 -22 -82 z', '#c0392b') + line('M101 184 q50 13 98 0', 7, '#fff')
+      + R(130, 164, 14, 28, 5, '#ffd9b8') + R(156, 164, 14, 28, 5, '#ffd9b8') + E(134, 194, 14, 6.5, '#6a4a2c') + E(166, 194, 14, 6.5, '#6a4a2c')
+      + P('M121 138 h58 l5 30 h-28 l-6 -10 l-6 10 h-28 z', '#fff') + heart(132, 155, 0.62) + heart(150, 148, 0.55) + heart(168, 155, 0.62)
+      + M('trou', At(150, 141, trousers(1)))
+      + P('M120 106 q30 -14 60 0 l3 38 q-33 8 -66 0 z', '#ffd23f') + line('M150 108 v36', 2.5) + C(150, 120, 2.6, '#e5383b', 0) + C(150, 132, 2.6, '#e5383b', 0)
+      + `<g class="paw-a">${line('M124 112 q-20 10 -18 30', 13) + line('M124 112 q-20 10 -18 30', 7, '#ffd23f') + C(106, 144, 6.5, '#ffd9b8', 2.5)}</g><g class="paw-b">${line('M176 112 q20 10 18 30', 13) + line('M176 112 q20 10 18 30', 7, '#ffd23f') + C(194, 144, 6.5, '#ffd9b8', 2.5)}</g>`
+      + M('kihead', C(150, 82, 27, '#ffd9b8') + P('M122 82 q-2 34 28 42 q30 -8 28 -42 q-12 12 -28 9 q-16 3 -28 -9', '#fff') + eyes(140, 161, 76, 6.5) + E(150.5, 85, 5, 4, '#ff9f8a', 2.5) + blush(129, 172, 87, 4.5)
+        + `<g class="a-calm">${line('M143 100 q7 5 15 0')}</g><g class="a-open">${E(150, 102, 7, 8, '#7a2340', 2.5)}</g><g class="a-glad">${P('M139 98 q11 17 22 0 z', '#7a2340', 2.5)}</g>`
+        + M('kicrown', P('M124 62 l-5 -28 l16 12 l15 -19 l15 19 l16 -12 l-5 28 q-26 -8 -52 0', '#ffc93c') + C(150, 48, 3.6, '#e5383b', 2) + C(133, 53, 2.8, '#2ec4b6', 2) + C(167, 53, 2.8, '#2ec4b6', 2))))
+    + `<g class="gust">${line('M8 112 q24 -12 44 0 t44 0 M2 170 q20 -10 40 0 t40 0 M196 96 q16 -10 32 0 t32 0', 5, '#fff')}</g><g class="hearts">${heart(98, 96, 1) + heart(204, 80, 1.2) + heart(222, 104, 0.8) + heart(84, 70, 0.7)}</g>`;
+
+  const SCENES = { dog, cow, ghost, penguin: penguinScene, snail: snailScene, dragon, robot: robotScene, mouse: mouseScene, giraffe, pirate, croc, gorilla, frog: frogScene, cat: catScene, king };
 
   // ---------- The gatecrashers: they sneak into a finished drawing ----------
   const legs = `<g class="run">${line('M-7 16 l-3 14 h-6 M7 16 l3 14 h6', 3.5)}</g>`;
@@ -298,7 +348,7 @@
     P('M-18 -10 q-26 4 -26 22 q14 2 26 -4', '#e5383b') + E(0, 4, 24, 18, '#ffb3c7') + C(16, -6, 14, '#ffb3c7') + P('M8 -18 l-2 -11 l10 6 M22 -18 l6 -9 l3 11', '#ff8fae', 2.5) + E(26, -3, 7, 6, '#ff8fae', 2.5) + C(24, -3, 1.4, I, 0) + C(28, -3, 1.4, I, 0) + P('M6 -14 q10 -6 20 0 v5 q-10 5 -20 0 z', I, 0) + C(12, -10, 2.4, '#fff', 0) + C(20, -10, 2.4, '#fff', 0) + R(-14, 18, 8, 9, 3, '#ffb3c7') + R(6, 18, 8, 9, 3, '#ffb3c7'),
   ];
   // Books where those places would hide the joke
-  const MOVED = { croc: { 1: [170, 46], 2: [196, 180] }, giraffe: { 1: [180, 48], 2: [56, 112] }, dragon: { 1: [172, 44], 2: [146, 180] } };
+  const MOVED = { croc: { 1: [170, 46], 2: [196, 180] }, giraffe: { 1: [180, 48], 2: [56, 112] }, dragon: { 1: [172, 44], 2: [146, 180] }, frog: { 1: [40, 40] }, cat: { 0: [28, 186], 2: [298, 186] }, king: { 2: [298, 184] } };
   // Where each one ends up, how it comes in, and which ones a book gets (never the same twice in one book)
   const PLACES = [[34, 178], [277, 58], [290, 180]], AIR = [2, 4, 7];
   const ORDER = Object.keys(SCENES);
@@ -320,9 +370,9 @@
   // [the part of the drawing, its moment, the frame round it]
   const WHO = { dog: ['.dog', 4, '88 40 128 164'], cow: ['.cow', 1, '20 66 128 142'], ghost: ['.ghost', 1, '0 80 120 128'], penguin: ['.peng', 1, '20 84 108 116'], snail: ['.snail', 2, '-6 76 208 128'],
     dragon: ['.dragon', 1, '-14 22 178 184'], robot: ['.robot', 1, '2 16 156 190'], mouse: ['.jumper', 1, '2 54 112 100'], giraffe: ['.giraffe', 4, '10 -6 158 210'], pirate: ['.pirate', 1, '0 36 160 172'],
-    croc: ['.croc', 3, '-12 10 232 196'], gorilla: ['.gor', 1, '78 28 164 182'] };
+    croc: ['.croc', 3, '-12 10 232 196'], gorilla: ['.gor', 1, '78 28 164 182'], frog: ['.frog', 1, '156 86 112 104'], cat: ['.catty', 1, '-52 -98 100 122'], king: ['.king', 1, '92 24 116 180'] };
   // Who jumps in the finished drawing to be tapped
-  const STAR = { dog: '.doghead', cow: '.cow', ghost: '.pink', penguin: '.b3', snail: '.snailin', dragon: '.drhead', robot: '.rohead', mouse: '.lander', giraffe: '.granny', pirate: '.cheesebob', croc: '.henbob', gorilla: '.fluff' };
+  const STAR = { dog: '.doghead', cow: '.cow', ghost: '.pink', penguin: '.b3', snail: '.snailin', dragon: '.drhead', robot: '.rohead', mouse: '.lander', giraffe: '.granny', pirate: '.cheesebob', croc: '.henbob', gorilla: '.fluff', frog: '.frog', cat: '.whale', king: '.king' };
   const shadows = {};
   function shadow(id) {
     if (shadows[id]) return shadows[id];

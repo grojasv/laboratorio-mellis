@@ -12,7 +12,7 @@ export const NOW = {
   'mellis.potions.creatures': ['🐸', '🦄', '🐙', '🦋', '🐢', '🦉', '🐝', '🐳', '🦎'], 'mellis.potions.gold': ['🦄', '🐝'],
   'mellis.potions.bottles': [{ color: '#ff5fa8', trick: 'dash', trick2: 'light', sound: 1, name: [0, 1, 2] }, { color: '#2ec4d6', trick: 'moon', sound: 5, name: [5, 5, 5] }, { color: '#5fd068', trick: 'snow', trick2: 'rain', sound: 3, name: [3, 0, 4] }],
   'mellis.press.books': Object.fromEntries(['dog', 'cow', 'ghost', 'penguin', 'snail', 'dragon', 'robot', 'mouse', 'giraffe', 'pirate', 'croc', 'gorilla'].map((id, i) => [id, { ca: 1 + (i % 4), ...(i % 2 ? { en: 1, g: 1 } : {}), v: i % 4, c: 1 }])),
-  'mellis.reading.done': ['dragon', 'sock', 'alien', 'umbrella'], 'mellis.reading.gold': ['sock'], 'mellis.reading.books': { dragon: { path: ['start'], q: 1, sheet: 'A', fixed: { path: ['start'], sheet: 'A', stars: 3 } } },
+  'mellis.reading.done': ['dragon', 'sock', 'siurell', 'geganta'], 'mellis.reading.gold': ['sock'], 'mellis.reading.books': { dragon: { path: ['start'], q: 1, sheet: 'A', fixed: { path: ['start'], sheet: 'A', stars: 3 } }, siurell: { path: ['start', 'b', 'e2'], q: 0 } },
   'mellis.passport.books': COLOURS.map((c, i) => ({ id: i + 1, date: '2026-12-01', title: `Llibre ${i + 1}`, cover: i % 2 ? photo(c) : null, emoji: '📘', color: '#2ec4b6', lang: 'ca', readers: { m1: i % 5, m2: 4 }, tags: [] })),
   'mellis.detective.cases': { cake: { who: 3, look: 9, g: 1 }, letter: { who: 0, look: 4, g: 0 }, flour: { who: 7, look: 31, g: 1 }, bread: { who: 12, look: 16, g: 0 }, jam: { who: 5, look: 2, g: 0 }, cookies: { who: 19, look: 8, g: 1 }, butterflies: { who: 15, look: 1, g: 0 }, crown: { who: 9, look: 5, g: 1 }, space: { who: 16, look: 21, g: 0 }, gem: { who: 13, look: 10, g: 1 }, nothing: { who: 1, look: 1, g: 0 } },
   'mellis.detective.caught': [{ id: 'cookies', who: 19, look: 8, g: true, trail: 1 }, { id: 'cake', who: 3, look: 9, g: false, trail: 0 }],
@@ -33,5 +33,5 @@ export const OLD = {
   'mellis.detective.solved': '4', 'mellis.detective.caught': [{ s: { animal: '🦊', hat: '🎩' }, item: '🎂', g: true }, { s: { animal: '🐸' }, item: '🥖' }],
   'mellis.puppets': [{ id: 5, puppet: { colour: 'yellow', eyes: 'round', hair: 'tuft', extra: 'hat' }, me: { age: 7 }, stickers: 2 }, { color: 'red' }],
   'mellis.puppets.plays': { turnip: { stars: 2, played: 1 } },
-  'mellis.hat.hats': { 2: 1 }, 'mellis.cards.album': { w01: 1 },
+  'mellis.hat.hats': { 2: 1 }, 'mellis.cards.album': { w01: 1 }, 'mellis.town.learned': { places: { bakery: 1 }, jobs: {} }, // a jar for each game that is not on the island yet
 };

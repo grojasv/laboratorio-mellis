@@ -36,12 +36,12 @@
       <button class="tab" data-level="long" id="tab-long"></button>
     </div>
     <div class="books" id="books"></div>
+    <a class="village" id="village"></a>
   </main>
 
   <!-- Reading -->
   <main id="read" class="screen read" hidden>
-    <div class="chapter" id="chapter"></div>
-    <div class="scene" id="scene"></div>
+    <div class="dio" id="scene"><div id="scene-pic" aria-hidden="true"></div><div class="chapter" id="chapter"></div></div>
     <article class="page"><p id="text"></p></article>
 
     <div class="mic-panel" id="mic-panel">
@@ -60,9 +60,7 @@
 
   <!-- Question -->
   <main id="quiz" class="screen quiz" hidden>
-    <div class="scene">🕵️‍♀️❓</div>
-    <p class="q-head" id="q-head"></p>
-    <p class="q" id="q"></p>
+    <div class="q-ask"><div class="q-fil" id="q-fil" data-host></div><div class="q-says kit-bubble" data-tail="left"><p class="q-head" id="q-head"></p><p class="q" id="q"></p></div></div>
     <div id="hearts"></div>
     <div class="answers" id="answers"></div>
   </main>
@@ -85,7 +83,8 @@
       <p class="win-text" id="rwin-text"></p>
       <div id="rwin-stars"></div>
       <div class="new-book" id="rwin-book"></div>
-      <div class="win-buttons">
+      <div id="rwin-gift"></div>
+      <div class="win-buttons small">
         <button class="big-btn" id="rwin-again" style="background:var(--blue)">🌬️</button>
         <button class="big-btn" id="rwin-pop" style="background:var(--purple)">📖</button>
         <button class="big-btn" id="rwin-shelf" style="background:var(--yellow)">📚</button>
@@ -95,13 +94,14 @@
 
   <!-- Finished -->
   <div id="win" class="win" hidden>
-    <div class="win-box">
+    <div class="win-box last-box">
+      <div class="theatre last" id="last"></div>
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
-      <div class="new-book" id="new-book"></div>
-      <button class="listen" id="listen-all">▶️ <span id="listen-all-label"></span></button>
+      <div id="gift"></div>
       <button class="messy" id="messy"><span class="messy-wind" aria-hidden="true">🌬️</span><span id="messy-label"></span><span class="messy-pages" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <div class="win-buttons">
+      <div class="win-buttons small">
+        <button class="big-btn" id="listen-all" style="background:var(--surface)">▶️</button>
         <button class="big-btn" id="again" style="background:var(--pink)">🔁</button>
         <button class="big-btn" id="to-shelf" style="background:var(--blue)">📚</button>
         <a class="big-btn" href="../../index.html" style="background:var(--yellow)">🏠</a>
@@ -121,9 +121,15 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../games.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/reading.js"></script>
+  <script src="../../world/corners/reading-scene.js"></script>
   <script src="stories.js"></script>
   <script src="repair-data.js"></script>
+  <script src="props.js"></script>
   <script src="repair-art.js"></script>
+  <script src="diorama.js"></script>
   <script src="repair-pop.js"></script>
   <script src="repair.js"></script>
   <script src="reading.js"></script>

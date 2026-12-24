@@ -58,9 +58,9 @@ ${eye(124, 63)}${cheek(116, 73)}
       color: '#2ec4b6',
       name: L('Estegosaure', 'Estegosaurio', 'Stegosaurus'),
       fact: L(
-        'L’Estegosaure tenia plaques d’os a l’esquena i quatre punxes a la punta de la cua.',
-        'El Estegosaurio tenía placas de hueso en la espalda y cuatro pinchos en la punta de la cola.',
-        'Stegosaurus had bony plates along its back and four sharp spikes at the tip of its tail.'
+        'L’Estegosaure tenia plaques d’os a l’esquena. A la punta de la cua hi duia quatre punxes!',
+        'El Estegosaurio tenía placas de hueso en la espalda. ¡En la punta de la cola tenía cuatro pinchos!',
+        'Stegosaurus had bony plates along its back. It had four sharp spikes at the tip of its tail!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#fff1d6"/>
 <ellipse cx="128" cy="22" rx="16" ry="7" fill="#fff" ${S} stroke-width="2.5"/>
@@ -94,9 +94,9 @@ ${eye(126, 76, 4.5)}${cheek(119, 85)}
       color: '#3a86ff',
       name: L('Braquiosaure', 'Braquiosaurio', 'Brachiosaurus'),
       fact: L(
-        'El Braquiosaure tenia les potes del davant més llargues i un coll altíssim per menjar fulles dels arbres.',
-        'El Braquiosaurio tenía las patas delanteras más largas y un cuello altísimo para comer hojas de los árboles.',
-        'Brachiosaurus had longer front legs and a super-tall neck to munch leaves from the treetops.'
+        'El Braquiosaure tenia les potes del davant més llargues. Amb el coll tan alt arribava a les fulles dels arbres!',
+        'El Braquiosaurio tenía las patas delanteras más largas. ¡Con su cuello tan alto alcanzaba las hojas de los árboles!',
+        'Brachiosaurus had longer front legs. Its tall neck helped it reach leaves high in the trees!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#d7ecff"/>
 ${ground('#a7dc8f')}
@@ -127,9 +127,9 @@ ${eye(112, 21, 4)}${cheek(108, 28)}
       color: '#c58b4b',
       name: L('Anquilosaure', 'Anquilosaurio', 'Ankylosaurus'),
       fact: L(
-        'L’Anquilosaure anava cobert d’una armadura d’os i tenia una maça pesada a la punta de la cua.',
-        'El Anquilosaurio estaba cubierto de una armadura de hueso y tenía una maza pesada en la punta de la cola.',
-        'Ankylosaurus was covered in bony armour and had a heavy club at the end of its tail.'
+        'L’Anquilosaure anava cobert d’una armadura d’os. A la punta de la cua hi tenia una maça ben feixuga!',
+        'El Anquilosaurio llevaba una armadura de hueso. ¡Tenía una maza muy pesada en la punta de la cola!',
+        'Ankylosaurus wore bony armour. It had a heavy club at the end of its tail!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#ffe8cc"/>
 <circle cx="132" cy="22" r="11" fill="#ff9f1c" ${S} stroke-width="3"/>
@@ -169,9 +169,9 @@ ${eye(136, 75, 4.5)}${cheek(130, 84)}
       color: '#9b5de5',
       name: L('Velociraptor', 'Velociraptor', 'Velociraptor'),
       fact: L(
-        'El Velociraptor era ràpid i llest, gran com un gall dindi, i anava cobert de plomes!',
-        '¡El Velociraptor era rápido y listo, del tamaño de un pavo, y estaba cubierto de plumas!',
-        'Velociraptor was fast and clever, about the size of a turkey, and covered in feathers!'
+        'El Velociraptor era ràpid i llest. Era gros com un indiot i anava cobert de plomes!',
+        'El Velociraptor era rápido y listo. ¡Era del tamaño de un pavo y tenía plumas!',
+        'Velociraptor was fast and clever. It was about the size of a turkey and covered in feathers!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#e9f7ef"/>
 ${ground('#b7e4a7')}
@@ -201,9 +201,9 @@ ${eye(112, 37, 4.5)}${cheek(108, 44)}
       color: '#ffd23f',
       name: L('Parasaurolophus', 'Parasaurolophus', 'Parasaurolophus'),
       fact: L(
-        'El Parasaurolophus tenia una cresta llarga i buida al cap que potser podia sonar com una trompeta.',
-        'El Parasaurolophus tenía una cresta larga y hueca en la cabeza que quizá podía sonar como una trompeta.',
-        'Parasaurolophus had a long hollow crest on its head that may have made sounds like a trumpet.'
+        'El Parasaurolophus tenia una cresta llarga i buida al cap. Potser la cresta sonava com una trompeta!',
+        'El Parasaurolophus tenía una cresta larga y hueca en la cabeza. ¡Quizá su cresta sonaba como una trompeta!',
+        'Parasaurolophus had a long hollow crest on its head. Its crest may have sounded like a trumpet!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#fde2e4"/>
 ${ground('#a7dc8f')}
@@ -233,9 +233,9 @@ ${eye(115, 43, 4.5)}${cheek(110, 51)}
       color: '#2ec4b6',
       name: L('Diplodocus', 'Diplodocus', 'Diplodocus'),
       fact: L(
-        'El Diplodocus era més llarg que una pista de tennis i tenia una cua llarguíssima com un fuet.',
-        'El Diplodocus era más largo que una pista de tenis y tenía una cola larguísima como un látigo.',
-        'Diplodocus was longer than a tennis court and had a super-long tail like a whip.'
+        'El Diplodocus era més llarg que una pista de tennis! Tenia una cua llarguíssima com un fuet.',
+        '¡El Diplodocus era más largo que una pista de tenis! Tenía una cola larguísima como un látigo.',
+        'Diplodocus was longer than a tennis court! It had a very long tail like a whip.'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#d9f2f7"/>
 <path d="M0 80Q30 56 60 76Q92 58 124 78Q144 66 160 74V96H0Z" fill="#b9e3c6"/>
@@ -322,9 +322,9 @@ ${eye(96, 45, 3.8)}${cheek(92, 51)}`),
       color: '#3a86ff',
       name: L('Plesiosaure', 'Plesiosaurio', 'Plesiosaurus'),
       fact: L(
-        'El Plesiosaure tampoc no era un dinosaure! Era un rèptil de la mar, de coll llarg, que nedava amb quatre aletes.',
-        '¡El Plesiosaurio tampoco era un dinosaurio! Era un reptil del mar, de cuello largo, que nadaba con cuatro aletas.',
-        'Plesiosaurus wasn’t a dinosaur either! It was a long-necked sea reptile that swam with four big flippers.'
+        'El Plesiosaure no era un dinosaure! Era un rèptil de la mar, de coll llarg, que nedava amb quatre aletes.',
+        '¡El Plesiosaurio no era un dinosaurio! Era un reptil del mar, de cuello largo, que nadaba con cuatro aletas.',
+        'Plesiosaurus wasn’t a dinosaur! It was a long-necked sea reptile that swam with four big flippers.'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#bde0fe"/>
 <path d="M30 0H46L20 90H8Z" fill="#fff" opacity="0.3"/>
@@ -386,9 +386,9 @@ ${eye(110, 44, 4.5)}${cheek(105, 50)}`),
       color: '#ffd23f',
       name: L('Tiranosaure rex', 'Tiranosaurio rex', 'Tyrannosaurus rex'),
       fact: L(
-        'El Tiranosaure rex tenia dents grans com plàtans, una mossegada fortíssima i uns bracets amb només dos dits!',
-        '¡El Tiranosaurio rex tenía dientes grandes como plátanos, un mordisco fortísimo y unos bracitos con solo dos dedos!',
-        'Tyrannosaurus rex had teeth as big as bananas, a super-strong bite and tiny arms with just two fingers!'
+        'El Tiranosaure rex tenia dents grosses com plàtans! Mossegava amb molta força i només tenia dos dits a cada mà.',
+        '¡El Tiranosaurio rex tenía dientes grandes como plátanos! Mordía con mucha fuerza y solo tenía dos dedos en cada mano.',
+        'Tyrannosaurus rex had teeth as big as bananas! It had a powerful bite and just two fingers on each tiny hand.'
       ),
       svg: SVG(`<defs><radialGradient id="d12-glow" cx="0.6" cy="0.4" r="0.7"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd98a"/></radialGradient></defs>
 <rect x="0" y="0" width="160" height="120" rx="12" fill="url(#d12-glow)"/>

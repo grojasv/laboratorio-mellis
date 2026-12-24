@@ -24,12 +24,13 @@ window.House = (() => {
 
   // ---------- The games' own files, each brought once ----------
   const got = {};
-  const one = (src) => (got[src] = got[src] || new Promise((ok, no) => {
+  const corner = (src) => (/^world\/corners\/([a-z-]+)\.js$/.exec(src) || [])[1];   // the island brings these itself: read twice, a corner would lose its scene
+  const one = (src) => (got[src] = got[src] || (corner(src) ? W.load(corner(src)).catch((e) => { delete got[src]; throw e; }) : new Promise((ok, no) => {
     const css = /\.css$/.test(src), el = document.createElement(css ? 'link' : 'script');
     if (css) { el.rel = 'stylesheet'; el.href = W.BASE + src; } else el.src = W.BASE + src;
     el.onload = ok; el.onerror = () => { delete got[src]; no(new Error(src)); };
     document.head.append(el);
-  }));
+  })));
   const bring = (files) => (files || []).reduce((q, src) => q.then(() => one(src)), Promise.resolve());
 
   // ---------- What an entry gets ----------

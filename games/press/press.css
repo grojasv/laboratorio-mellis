@@ -52,7 +52,13 @@
 @keyframes ready { 50% { box-shadow: 0 6px 0 var(--ink), 0 0 0 6px rgba(255, 210, 63, .85); } }
 .shelf-btn { background: #3fb36b; color: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); padding: 7px 26px; font-size: 1.35rem; font-weight: 700; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .setup-row { display: flex; justify-content: center; gap: 12px; width: 100%; }
-.setup-row .go-btn { min-width: 0; padding: 7px 24px; background: var(--blue); }
+.for-prize { flex: 0 1 auto; min-width: 0; display: flex; } #resume:not([hidden]) ~ .for-prize { display: none; }
+.for-prize .w-for { padding: 2px 12px 2px 4px; gap: 8px; font-size: min(1rem, 4.8vw); }
+.for-prize .w-seat { width: 48px; height: 48px; } .for-prize .w-pic { width: 42px; }
+.setup-row .shelf-btn { flex: none; padding: 7px 16px; font-size: min(1.35rem, 5.8vw); }
+.lvl { position: relative; }
+.tap-me.here { left: 24%; bottom: -8px; margin: 0; font-size: 2.6rem; }
+.setup-row .go-btn { min-width: 0; padding: 7px 20px; font-size: min(1.35rem, 5.4vw); white-space: nowrap; background: var(--blue); }
 .bump { animation: bump .4s cubic-bezier(.3, 1.6, .6, 1); }
 @keyframes bump { 30% { scale: 1.08 .9; } 60% { scale: .95 1.07; } }
 
@@ -62,7 +68,7 @@
 .lvl:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .lvl1 { --c: #17a398; } .lvl2 { --c: #f08a00; } .lvl3 { --c: #e0509c; }
 .lvl-name { font-size: 1.35rem; line-height: 1.2; font-weight: 700; text-align: left; text-shadow: 0 2px 0 rgba(0, 0, 0, .28); }
-.lvl-books { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.lvl-books { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .cover { position: relative; display: block; aspect-ratio: 4 / 3.3; border: 3px solid var(--ink); border-left-width: 8px; border-radius: 5px 10px 10px 5px; background: var(--c); overflow: hidden; }
 .cover .sc { pointer-events: none; }
 .cover.closed { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .1) 0 8px, transparent 8px 16px), color-mix(in srgb, var(--c) 45%, #4a4a70); display: grid; place-items: center; }
@@ -217,7 +223,7 @@
 .panel.blocked .gears, .panel.blocked .slot { zoom: .6; }
 
 /* ---------- The page comes alive ---------- */
-.living { padding: 8px 10px; }
+.living { padding: 8px 10px; overflow-x: hidden; overflow-x: clip; }
 .outlet { position: fixed; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(#5a3fc0, #2f1f78); border-bottom: 4px solid var(--ink); z-index: 2; animation: outlet 2s both; pointer-events: none; }
 @keyframes outlet { 0% { translate: 0 -30px; } 12%, 80% { translate: 0 0; } 100% { translate: 0 -30px; } }
 .from-shelf .outlet { display: none; }
@@ -262,9 +268,18 @@
 .prize.asks .prize-text { font-size: min(1.1rem, 4.6vw); text-wrap: balance; animation: bump .4s; }
 .prize.asks .prize-who { animation: hello .5s 3 ease-in-out; }
 @keyframes hello { 30% { rotate: -10deg; translate: 0 -4px; } 70% { rotate: 10deg; } }
-.living .win-buttons { margin-top: 6px; }
-.living .win-buttons { gap: 10px; }
-.living .big-btn { width: 66px; height: 62px; font-size: 2rem; border-radius: 20px; }
+.living .win-buttons { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 10px; min-height: 64px; margin-top: 6px; }
+#gift { min-width: 0; } #gift:empty { display: none; }
+#gift .w-gift { min-height: 62px; padding: 3px 16px 3px 10px; gap: 8px; font-size: min(1.3rem, 5.8vw); }
+#gift .w-gift i { font-size: min(2.3rem, 11vw); }
+.living .small-again { flex: none; width: 54px; height: 54px; padding: 0; margin: 0; font-size: 1.6rem; line-height: 1; border-radius: 18px; background: #ffe3f1; }
+.from-shelf .small-again { width: 66px; height: 60px; font-size: 2rem; }
+.replay { position: absolute; right: 6px; bottom: 6px; z-index: 4; width: 50px; height: 50px; padding: 0; font-size: 1.5rem; line-height: 1; background: rgba(255, 253, 245, .94); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); }
+/* the hero out of the paper, and what it leaves in it */
+.left { position: absolute; z-index: 1; pointer-events: none; }
+.peeled { visibility: hidden; }
+.peeled * { visibility: hidden !important; }
+.hero { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; transform-origin: 50% 96.5%; will-change: transform; }
 
 /* ---------- The shelf ---------- */
 .shelf-box { width: min(560px, 100%); padding: 12px 14px 18px; }
@@ -285,6 +300,9 @@
   .tinta { width: 78px; }
   .screen { gap: 8px; padding-bottom: 10px; }
   .lvl { padding: 5px 10px 9px; }
+  .shelf-box { padding: 8px 14px 10px; }
+  .book { padding: 2px 6px 4px; border-bottom-width: 7px; margin-bottom: 7px; }
+  .book::after { bottom: -11px; }
   .levels3 { gap: 11px; }
   .panel { height: 98px; margin-top: 8px; }
   .panel.blocked { height: 54px; }
@@ -338,7 +356,7 @@
   .screen { width: min(840px, 100%); padding-bottom: 8px; }
   .levels3 { flex-direction: row; }
   .lvl { padding: 6px 8px 10px; }
-  .lvl-books { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .lvl-books { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .lvl .cover { aspect-ratio: auto; height: clamp(40px, calc((100dvh - 272px) / 2), 96px); }
   .strip { min-height: 0; }
   #play { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -392,11 +410,14 @@
   .side { display: contents; }
   .tale { grid-area: 1 / 2 / 3 / 3; }
   .prize { grid-area: 3 / 1; }
+  .prize .stars { font-size: min(1.9rem, 28px); gap: 1px; } .prize-text { font-size: min(1.15rem, 3vw); } .prize.asks .prize-text { font-size: min(1.1rem, 2.6vw); }
   .living .win-buttons { grid-area: 3 / 2; align-self: center; }
   .tale { margin: 0; }
-  .living .big-btn { height: 50px; font-size: 1.6rem; }
-  .living .win-buttons { margin-top: 4px; }
-  .books { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .living .win-buttons { margin-top: 4px; min-height: 52px; }
+  #gift .w-gift { min-height: 50px; font-size: min(1.2rem, 3.2vw); padding: 0 14px 2px 8px; } #gift .w-gift i { font-size: 1.8rem; }
+  .living .small-again { width: 50px; height: 48px; font-size: 1.4rem; }
+  .books { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .book { padding: 3px 4px 5px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {

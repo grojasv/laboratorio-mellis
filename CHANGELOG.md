@@ -4,6 +4,26 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.71.0] — 2026-12-24
+### Added
+- **El taller de na Tinta**, the corner of La impremta boja: twelve helpers, a printed page that rides the belts, a hero with a feast for every pair of helpers, and a lever that makes a different disaster when the page is empty.
+- **La impremta boja**: three new books (a frog with hiccups, a cat that fishes a whale, a king with no trousers), 15 books and 60 pages in all.
+- **El poble dels contes**, the corner of Contes en veu alta: a pop-up village with sixteen characters she throws into the book, eight pages and 28 mixed stories.
+- **Contes en veu alta**: two new stories (the clay whistle that told secrets, the giantess who was afraid of heights), and a drawn scene for every part; the covers show the ending she chose.
+- **El niu volador de la Pica**, the corner of La baralla de la Pica: sixteen friends in one tree, and a nest that flies the roads she draws in the sky.
+- Service worker cache `laboratorio-mellis-1.71.0`.
+
+### Changed
+- **La baralla de la Pica**: the pack trembles, glows and is pulled open by the Pica herself; several card facts rewritten.
+- **La impremta boja**: the hero lands on the parcel, a tap goes to the next line, and a finger shows a new player what to do.
+- The house on the island shows her stories with the same drawings as the game.
+- The prizes won before in these three games come over to the island once; their collections leave the trophy room.
+
+### Fixed
+- Contes en veu alta: the grass hid the characters on low screens.
+- La baralla de la Pica: the card grids shrink on Android instead of pushing the page wide.
+- The test of the island's painted land failed after nightfall by the real clock.
+
 ## [1.70.1] — 2026-12-24
 ### Fixed
 - Passaport lector: sideways with bigger text, on an Android phone, the drawings for the cover pushed the page wider than the screen.

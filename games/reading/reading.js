@@ -14,15 +14,16 @@
     short: { ca: '📗 Contes curts', es: '📗 Cuentos cortos', en: '📗 Short stories' },
     long: { ca: '📘 Contes llargs', es: '📘 Cuentos largos', en: '📘 Long stories' },
     mic: { ca: 'Llegeix en veu alta!', es: '¡Lee en voz alta!', en: 'Read it out loud!' },
+    go: { ca: 'Continua llegint!', es: '¡Sigue leyendo!', en: 'Keep reading!' },
     listening: { ca: "T'escolt... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },
-    more: { ca: 'Llegeix-ho tot en veu alta!', es: '¡Léelo todo en voz alta!', en: 'Read it all out loud!' },
+    more: { ca: 'Encara en queda un tros. Toca i continua!', es: 'Aún queda un trozo. ¡Toca y sigue!', en: 'There is a bit left. Tap and go on!' },
     noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I read it out loud!' },
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },
     great: { ca: 'Molt bé! 🎉', es: '¡Muy bien! 🎉', en: 'Great reading! 🎉' },
     listen: { ca: "Escolta't", es: 'Escúchate', en: 'Listen to yourself' },
     whatNow: { ca: 'Què passa ara?', es: '¿Qué pasa ahora?', en: 'What happens next?' },
     qHead: { ca: '🔎 Pregunta de detectiva', es: '🔎 Pregunta de detective', en: '🔎 Detective question' },
-    win: { ca: 'Conte acabat! Un llibre nou!', es: '¡Cuento terminado! ¡Un libro nuevo!', en: 'Story finished! A new book!' },
+    win: { ca: 'Conte acabat!', es: '¡Cuento terminado!', en: 'Story finished!' },
     listenAll: { ca: 'Escolta tot el conte', es: 'Escucha todo el cuento', en: 'Listen to your whole story' },
     another: { ca: '🔎 Una altra pregunta!', es: '🔎 ¡Otra pregunta!', en: '🔎 Another question!' },
     messy: { ca: 'Oh! El conte desendreçat', es: '¡Oh! El cuento desordenado', en: 'Oh! The pages fell out' },
@@ -59,24 +60,48 @@
   }
   function saveBook(id, more) { const all = allBooks(); all[id] = { ...book(id), ...more }; M.store.set(BOOKS_KEY, all); }
 
+  // ---------- The village on the island ----------
+  // Each book has two of its people: reading it brings the first and mending it the second. The one these stars make better comes
+  // (the first of the two, the other one if not); when both are as good as that, whoever the island gives. If she has chosen one on the
+  // island and it can still come, that one comes.
+  const ISLAND = M.world, HOME = ISLAND.def('reading').own.HOME;
+  function award(id, stars, order) {
+    const levels = ISLAND.levels('reading'), want = (ISLAND.state().c.reading || {}).t, better = (p) => (levels[p] || 0) < stars, mine = want && better(want) ? want : order.map((i) => HOME[id][i]).find(better);
+    if (mine) ISLAND.choose('reading', mine);
+    const got = ISLAND.win('reading', stars);
+    if (want && got && got.prize !== want) ISLAND.choose('reading', want);
+    return got;
+  }
+
+  // Which ending she has read last: her book's cover shows it, as its place in the village does
+  const endOf = (id) => { const b = book(id), at = (b.fixed && b.fixed.path) || b.path; return Array.isArray(at) ? (at.includes('e2') ? 2 : at.includes('e1') ? 1 : 0) : 0; };
+  // Who lives in the village for her: whoever waits in a parcel she has not opened is still a surprise
+  function lived() {
+    const levels = { ...ISLAND.levels('reading') };
+    ((ISLAND.state().c.reading || {}).w || []).slice().reverse().forEach((x) => { levels[x.p] = x.f; });
+    return levels;
+  }
+
   // ---------- State ----------
   let level = 'short';
   let story = null, nodeId = null, path = [], recordings = {}, recMs = {}, quizOrder = [];
-  let screen = 'shelf';
+  let screen = 'shelf', ending = null;
 
   function show(name) {
     screen = name;
     ['shelf', 'read', 'quiz', 'repair'].forEach((s) => { $(s).hidden = s !== name; });
     $('win').hidden = true;
+    if (ending) { ending.stop(); ending = null; }
     if (name === 'shelf') releaseMic();
   }
 
   // ---------- Shelf ----------
   // A restored book wears its new binding: a stitched spine, corners and a clasp (golden with ⭐⭐⭐)
   function bookHTML(s, done, gold) {
-    const { fixed } = book(s.id);
+    const { fixed } = book(s.id), levels = lived();
     return `<button class="book${gold ? ' golden' : ''}${fixed ? ' restored r' + fixed.stars : ''}" data-id="${s.id}" style="background:${s.color}">
-      <span class="b-icon">${s.icon}</span><span class="b-title">${M.t(s.title)}</span>
+      <span class="b-icon">${window.MELLIS_REPAIR_ART.cover(s.id, endOf(s.id))}</span><span class="b-title">${M.t(s.title)}</span>
+      <span class="b-who">${HOME[s.id].map((p) => `<i>${ISLAND.pic('reading', p, levels[p] || 0)}</i>`).join('')}</span>
       ${done ? `<span class="b-done">${gold ? '🌟' : '⭐'}</span>` : ''}</button>`;
   }
   function renderShelf() {
@@ -87,6 +112,9 @@
     $('books').innerHTML = STORIES.filter((s) => s.level === level)
       .map((s) => `<div class="on-shelf">${bookHTML(s, done.includes(s.id), gold.includes(s.id))}${done.includes(s.id)
         ? `<button class="fix" data-fix="${s.id}">${book(s.id).fixed ? '<span>📖</span> ' + M.t(TEXT.openPop) : '<span>🧵</span> ' + M.t(TEXT.fix)}</button>` : ''}</div>`).join('');
+    const r = ISLAND.read('reading'), d = ISLAND.def('reading');
+    $('village').href = ISLAND.url('reading');
+    $('village').innerHTML = `<span class="v-art" aria-hidden="true">${d.landmark(r)}</span><b>${M.t(d.name)}</b><small>${r.have}/${r.total}</small>`;
   }
   document.querySelector('.tabs').addEventListener('click', (e) => {
     const t = e.target.closest('.tab');
@@ -113,6 +141,8 @@
     story = s;
     Object.values(s.nodes).forEach((n) => { delete n.read; });
     path = [];
+    held = null;
+    hushPlayer();
     Object.values(recordings).forEach((u) => URL.revokeObjectURL(u));
     recordings = {};
     recMs = {};
@@ -122,6 +152,7 @@
   function goTo(id) {
     nodeId = id;
     path.push(id);
+    drop();
     show('read');
     renderNode();
     window.scrollTo(0, 0);
@@ -137,22 +168,25 @@
     const total = PATH_LEN[story.level];
     $('chapter').innerHTML = Array.from({ length: total }, (_, i) =>
       `<span class="${i < path.length - 1 ? 'done' : i === path.length - 1 ? 'now' : ''}"></span>`).join('');
-    $('scene').textContent = node.scene;
+    const picture = `${story.id}/${path.join()}`;
+    if ($('scene').dataset.of !== picture) { $('scene').dataset.of = picture; $('scene-pic').innerHTML = window.MellisDiorama.picture(story, nodeId, path); }
     $('text').textContent = M.t(node.text);
-    $('mic-label').textContent = M.t(live ? TEXT.listening : micMode === 'none' ? TEXT.noMic : TEXT.mic);
-    $('mic-note').textContent = M.t(TEXT.noMicNote);
+    $('mic-label').textContent = M.t(live ? TEXT.listening : micMode === 'none' ? TEXT.noMic : held ? TEXT.go : TEXT.mic);
+    $('mic-note').textContent = M.t(held ? TEXT.more : TEXT.noMicNote);
     $('great').textContent = M.t(TEXT.great);
     $('listen-label').textContent = M.t(TEXT.listen);
+    $('listen').setAttribute('aria-label', M.t(TEXT.listen));
     $('what-now').textContent = M.t(TEXT.whatNow);
     const read = node.read;
     $('mic-panel').hidden = !!read;
     $('after').hidden = !read;
+    $('read').classList.toggle('done', !!read);
     if (!read && !live) resetMeter();
     $('listen').hidden = !recordings[nodeId];
     const choices = choicesFor(node);
     $('what-now').hidden = !choices;
     $('choices').innerHTML = choices
-      ? choices.map((c) => `<button class="choice" data-to="${c.to}"><span class="c-icon">${c.icon}</span>${M.t(c.label)}</button>`).join('')
+      ? choices.map((c) => `<button class="choice" data-to="${c.to}"><span class="c-icon">${window.MELLIS_REPAIR_ART.icon(c.icon)}</span>${M.t(c.label)}</button>`).join('')
       : `<button class="choice single" data-to="${node.end ? '#quiz' : node.next}">➡️</button>`;
   }
 
@@ -162,6 +196,7 @@
     M.sounds.match();
     renderNode();
     $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!M.calm) document.querySelectorAll('#scene .act').forEach((a, i) => a.animate([{ transform: 'none' }, { transform: 'scale(1.12, .84)', offset: 0.15 }, { transform: 'translateY(-34%) rotate(8deg)', offset: 0.5 }, { transform: 'scale(1.08, .9)', offset: 0.85 }, { transform: 'none' }], { duration: 640, delay: i * 130, iterations: 2 }));
   }
 
   $('choices').addEventListener('click', (e) => {
@@ -176,6 +211,9 @@
   let micMode = 'unknown';  // 'ok' | 'none'
   let stream = null, actx = null, analyser = null, recorder = null, chunks = [];
   let live = false, raf = 0;
+  // She stopped before the end: what she had read counts, and the recording waits to go on from there. { id, voiced, rec, from, gone }
+  let held = null;
+  function drop() { if (held && held.rec && held.rec.state !== 'inactive') held.rec.stop(); held = null; }
 
   async function ensureMic() {
     if (stream) return true;
@@ -196,16 +234,17 @@
 
   function releaseMic() {
     stopListening(false);
+    drop();
     if (stream) stream.getTracks().forEach((t) => t.stop());
     if (actx) actx.close();
     stream = actx = analyser = null;
   }
 
   function resetMeter() {
-    $('meter').hidden = true;
-    $('meter-fill').style.width = '0%';
+    $('meter').hidden = !held;
+    if (!held) $('meter-fill').style.width = '0%';
     $('mic').classList.remove('live');
-    $('mic-note').hidden = micMode !== 'none';
+    $('mic-note').hidden = micMode !== 'none' && !held;
   }
 
   function wordCount(text) { return text.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length; }
@@ -223,15 +262,18 @@
     const id = nodeId;
     const needed = Math.max(4000, wordCount(M.t(story.nodes[id].text)) * MS_PER_WORD);
 
-    chunks = [];
-    if (window.MediaRecorder) {
+    const kept = held && held.id === id ? held : null;
+    held = null;
+    if (kept && kept.rec && kept.rec.state === 'paused') { recorder = kept.rec; recorder.gone += Date.now() - kept.at; recorder.resume(); } else if (window.MediaRecorder) {
+      chunks = [];
       try {
         const rec = recorder = new MediaRecorder(stream);
         const parts = chunks, from = Date.now();
+        rec.gone = 0;
         rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
         rec.onstop = () => {
           if (!parts.length) return;
-          recMs[id] = Date.now() - from;
+          recMs[id] = Date.now() - from - rec.gone;
           if (recordings[id]) URL.revokeObjectURL(recordings[id]);
           recordings[id] = URL.createObjectURL(new Blob(parts, { type: rec.mimeType || parts[0].type || 'audio/webm' }));
           if (nodeId === id) $('listen').hidden = false;
@@ -248,7 +290,7 @@
     const buf = new Float32Array(analyser.fftSize);
     const t0 = performance.now();
     let last = t0, floor = Infinity, threshold = 0.02;
-    let voiced = 0, lastVoice = 0, fullAt = 0;
+    let voiced = kept ? kept.voiced : 0, lastVoice = 0, fullAt = 0, loud = 0;
 
     (function tick(now) {
       if (!live) return;
@@ -266,6 +308,8 @@
       }
       if (rms > threshold) lastVoice = now;
       if (now - lastVoice < 200) voiced += dt; // short gaps between syllables still count
+      loud += (Math.min(1, Math.max(0, (rms - threshold) / (threshold * 4))) - loud) * 0.3;
+      if (!M.calm) $('scene').style.setProperty('--loud', loud.toFixed(2)); // whoever is in the picture moves with her voice
       const progress = Math.min(1, voiced / needed);
       $('meter-fill').style.width = (progress * 100).toFixed(1) + '%';
       if (progress >= 1 && !fullAt) fullAt = now;
@@ -276,17 +320,23 @@
     })(t0);
 
     meterProgress = () => voiced / needed;
+    voicedSoFar = () => voiced;
   }
-  let meterProgress = () => 0;
+  let meterProgress = () => 0, voicedSoFar = () => 0;
 
-  function stopListening(done) {
+  function stopListening(done, wait) {
     if (!live) return;
     live = false;
     cancelAnimationFrame(raf);
-    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    $('scene').style.removeProperty('--loud');
+    if (wait) { // it stays where it is, for her to go on
+      let rec = recorder;
+      try { if (rec) rec.pause(); } catch (e) { rec = null; }
+      held = { id: nodeId, voiced: voicedSoFar(), rec, at: Date.now() };
+    } else if (recorder && recorder.state !== 'inactive') recorder.stop();
     recorder = null;
     $('mic').classList.remove('live');
-    $('mic-label').textContent = M.t(TEXT.mic);
+    $('mic-label').textContent = M.t(held ? TEXT.go : TEXT.mic);
     if (done) paragraphRead();
   }
 
@@ -295,11 +345,10 @@
     if (!live) { M.sounds.pop(); startListening(); return; }
     // tapped "done": accept if she read most of it, otherwise encourage
     if (meterProgress() >= 0.8) { stopListening(true); return; }
-    stopListening(false);
-    M.sounds.miss();
+    stopListening(false, true);
+    M.sounds.tick();
     $('mic-note').textContent = M.t(TEXT.more);
     $('mic-note').hidden = false;
-    $('meter-fill').style.width = '0%';
   });
 
   // ---------- Playback ----------
@@ -312,8 +361,16 @@
       const url = queue.shift();
       if (!url) return;
       player = new Audio(url);
-      player.onended = next;
-      player.play().catch(() => {});
+      const p = player;
+      p.onended = next;
+      p.play().catch(() => {});
+      if (M.calm) return;
+      const el = $('win').hidden ? $('scene') : $('last');      // whoever is on the screen moves with her voice
+      (function tick() {
+        const on = player === p && !p.paused && !p.ended, t = p.currentTime;
+        el.style.setProperty('--loud', on ? Math.max(0, 0.45 + 0.3 * Math.sin(t * 9) + 0.2 * Math.sin(t * 23)).toFixed(2) : 0);
+        if (player === p && !p.ended) requestAnimationFrame(tick); else el.style.removeProperty('--loud');
+      })();
     })();
   }
   $('listen').addEventListener('click', () => { M.sounds.pop(); play([recordings[nodeId]]); });
@@ -371,15 +428,20 @@
     saveBook(story.id, { path: path.slice() });
     const stars = round.stars();
     if (stars === 3) markGold(story.id);
+    award(story.id, stars, [0, 1]);
     $('win-stars').innerHTML = M.starsHTML(stars);
     $('win-text').textContent = M.t(TEXT.win);
-    $('new-book').innerHTML = bookHTML(story, true, stars === 3);
-    $('listen-all-label').textContent = M.t(TEXT.listenAll);
+    $('listen-all').setAttribute('aria-label', M.t(TEXT.listenAll));
+    ISLAND.gift($('gift'), 'reading');
     $('listen-all').hidden = !path.some((id) => recordings[id]);
     $('messy-label').textContent = M.t(TEXT.messy);
     $('win').hidden = false;
+    if (ending) ending.stop();
+    ending = window.MellisDiorama.last($('last'), story, path);
     M.sounds.win();
     M.confetti();
+    const rec = recordings[path[path.length - 1]], at = ending;     // and her own voice tells the last page
+    if (rec && !M.isMuted()) setTimeout(() => { if (ending === at && !player) play([rec]); }, 1500);
   }
 
   // ---------- El conte desendreçat (repair.js) ----------
@@ -389,8 +451,9 @@
     return Object.fromEntries(path.filter((n) => recordings[n]).map((n) => [n, { url: recordings[n], ms: recMs[n] || 4000 }]));
   }
   function hushPlayer() { if (player) { player.pause(); player = null; } }
+  window.addEventListener('mellis-mute', () => { if (M.isMuted()) hushPlayer(); });
   const repair = window.MellisRepair({
-    STORIES, show, book, saveBook, voice: voiceOf, hush: hushPlayer,
+    STORIES, show, book, saveBook, voice: voiceOf, hush: hushPlayer, award: (id, stars) => award(id, stars, [1, 0]),
     isDone: (id) => doneList().includes(id),
     bookHTML: (s) => bookHTML(s, true, goldList().includes(s.id)),
     read: startStory,
@@ -409,7 +472,7 @@
   $('messy').addEventListener('click', () => { M.sounds.pop(); repair.open(story.id); });
 
   $('again').addEventListener('click', () => { M.sounds.pop(); startStory(story); });
-  $('to-shelf').addEventListener('click', () => { M.sounds.pop(); show('shelf'); renderShelf(); });
+  $('to-shelf').addEventListener('click', () => { M.sounds.pop(); hushPlayer(); show('shelf'); renderShelf(); });
 
   // ---------- Language & setup ----------
   function renderText() {
@@ -421,13 +484,14 @@
     if (screen === 'repair') repair.render();
     if (!$('win').hidden) {
       $('win-text').textContent = M.t(TEXT.win);
-      $('new-book').innerHTML = bookHTML(story, true, goldList().includes(story.id));
-      $('listen-all-label').textContent = M.t(TEXT.listenAll);
+      $('listen-all').setAttribute('aria-label', M.t(TEXT.listenAll));
+      if (ending) ending.render();
       $('messy-label').textContent = M.t(TEXT.messy);
     }
   }
   M.mountControls($('controls'));
   $('twins').innerHTML = M.mascotsSVG('wave');
+  $('q-fil').innerHTML = window.MELLIS_REPAIR_ART.FIL;
   M.onLang(renderText);
   show('shelf');
   renderText();

@@ -153,9 +153,9 @@
       color: '#3a86ff',
       name: L('El telescopi', 'El telescopio', 'The Telescope'),
       fact: L(
-        'Amb les lents i els miralls del telescopi veim molt lluny: els cràters de la Lluna i els anells de Saturn!',
-        '¡Con las lentes y los espejos del telescopio vemos muy lejos: los cráteres de la Luna y los anillos de Saturno!',
-        'A telescope’s lenses and mirrors let us see far away: craters on the Moon and rings around Saturn!'
+        'Amb les lents i els miralls del telescopi veim molt lluny. Hi podem veure els cràters de la Lluna i els anells de Saturn!',
+        'Con las lentes y los espejos del telescopio vemos muy lejos. ¡Podemos ver los cráteres de la Luna y los anillos de Saturno!',
+        'A telescope uses lenses and mirrors to see far away. You can see craters on the Moon and the rings of Saturn!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#2b2f6e"/>
@@ -284,9 +284,9 @@
       color: '#3a86ff',
       name: L('L’avió', 'El avión', 'The Airplane'),
       fact: L(
-        'El 1903, el primer avió amb motor va volar 12 segons i només 36 metres: menys que la llargada d’un avió gegant!',
+        'El 1903, el primer avió amb motor va volar 12 segons i només 36 metres. Menys del que fa de llarg un avió gegant!',
         'En 1903, el primer avión con motor voló 12 segundos y solo 36 metros. ¡Menos de lo que mide un avión gigante!',
-        'In 1903, the first powered airplane flew 12 seconds and just 36 metres: shorter than a jumbo jet is long!'
+        'In 1903, the first powered airplane flew just 36 metres in 12 seconds. That is shorter than a jumbo jet!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#cfe8ff"/>

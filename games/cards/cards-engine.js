@@ -536,7 +536,7 @@
       allPred('w-school', '🎒', L("Tot coses de l'escola!", '¡Todas del cole!', 'All school things!'), (c) => c.cat === 'school'),
       allPred('w-weather', '🌈', L('Tot coses del temps!', '¡Todas del tiempo!', 'All weather words!'), (c) => c.cat === 'weather'),
       allPred('w-clothes', '🧢', L('Tot roba!', '¡Toda ropa!', 'All clothes!'), (c) => c.cat === 'clothes'),
-      allPred('w-food', '🍕', L('Tot menjar!', '¡Toda comida!', 'All food!'), (c) => c.cat === 'food'),
+      allPred('w-food', '🍕', L('Tot menjar!', '¡Toda comida!', 'All food!'), (c) => c.cat === 'food' || c.cat === 'fruit'),
       allPred('w-vowel', '🔤', L('Vocal inicial en anglès!', '¡Empiezan por vocal (EN)!', 'All start with a vowel!'), (c) => c.vowel),
     ];
 
@@ -550,7 +550,7 @@
         roleTarget('w-mix-2', '☀️', L('Escola, temps i menjar!', '¡1 cole + 1 tiempo + 1 comida!', '1 school + 1 weather + 1 food!'), [
           (c) => c.cat === 'school',
           (c) => c.cat === 'weather',
-          (c) => c.cat === 'food',
+          (c) => c.cat === 'food' || c.cat === 'fruit',
         ])
       );
     } else {
@@ -725,30 +725,16 @@
   // ---------- Booster Pack & Album Fusion ----------
   // album: { [cardId]: 1 | 2 } (1 = owned, 2 = golden foil)
   // stars: 1 | 2 | 3 -> pack has `stars` cards; for 3 stars the last card is guaranteed Golden Foil!
-  function openBooster(stars, album, wonders) {
+  function openBooster(stars, album, wonders, theme = []) {
     const count = Math.max(1, Math.min(3, stars || 1));
     const owned = { ...(album || {}) };
     const cards = (wonders || []).slice();
     if (!cards.length) return { drawn: [], nextAlbum: owned };
 
-    const weights = { common: 65, rare: 27, legendary: 8 };
-    const pickWeighted = (pool) => {
-      const scored = pool.map((c) => {
-        let w = weights[c.rarity] || 20;
-        const lv = owned[c.id] || 0;
-        if (lv === 0) w *= 2.2;      // gently favour unowned cards
-        else if (lv === 1) w *= 1.0; // duplicates fuse into gold!
-        else w *= 0.25;              // already golden: much less likely unless album is nearly all gold
-        return { c, w };
-      });
-      const total = scored.reduce((s, x) => s + x.w, 0);
-      let r = Math.random() * total;
-      for (const x of scored) {
-        r -= x.w;
-        if (r <= 0) return x.c;
-      }
-      return scored[scored.length - 1].c;
-    };
+    // Fill gaps first. Prefer this friend's cards, saving its own picture for the golden flip.
+    const order = theme.slice(1, count).concat(theme[0], theme.slice(count));
+    const rank = (c) => order.includes(c.id) ? order.indexOf(c.id) : 3 + c.num;
+    cards.sort((a, b) => rank(a) - rank(b));
 
     const drawn = [];
     const pickedIds = new Set();
@@ -756,17 +742,12 @@
       const isGuaranteedGold = count === 3 && i === count - 1;
       let pool = cards.filter((c) => !pickedIds.has(c.id));
       if (!pool.length) pool = cards;
-      // For guaranteed golden foil, prefer cards not already golden
-      if (isGuaranteedGold) {
-        const nonGold = pool.filter((c) => (owned[c.id] || 0) < 2);
-        if (nonGold.length) pool = nonGold;
-      }
-      const card = pickWeighted(pool);
+      const card = pool.find((c) => !owned[c.id]) || pool.find((c) => owned[c.id] === 1) || pool[0];
       pickedIds.add(card.id);
       const prev = owned[card.id] || 0;
       let nextLevel = prev;
       let status = 'new'; // 'new' | 'fused' | 'gold' | 'extra'
-      if (isGuaranteedGold) {
+      if (isGuaranteedGold && prev !== 2) {
         nextLevel = 2;
         status = prev === 1 ? 'fused' : 'gold';
       } else if (prev === 0) {
