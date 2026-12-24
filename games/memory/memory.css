@@ -423,21 +423,12 @@ body.warm .title { color: #fff; text-shadow: 0 2px 0 #3a3a5c, 0 0 6px #3a3a5c; }
 
 @media (prefers-reduced-motion: reduce) { .hill { display: none; } .cheers .cup, .plays .tool, .plays::after { opacity: 1; } #trail i { opacity: .8; } }
 
-/* ---------- Win prize + pantry ---------- */
+/* ---------- Win ---------- */
 .win-stars { margin: -8px 0 12px; } .win-nou { width: 100px; margin: 0 auto; }
-.prize p { margin: 0 0 8px; font-weight: 700; line-height: 1.2; } .prize-jar { display: flex; justify-content: center; margin-bottom: 14px; padding-top: 6px; }
-.jar { position: relative; display: grid; place-items: center; width: 46px; height: 48px; padding: 6px 0 0; border: 3px solid var(--ink); border-radius: 10px 10px 14px 14px; background: #f3fbff; font-size: 1.4rem; line-height: 1; }
-.jar::before { content: ""; position: absolute; top: -7px; left: 14%; right: 14%; height: 8px; background: #c8733a; border: 3px solid var(--ink); border-radius: 5px; }
-.jar.gold { background: radial-gradient(circle, #fff6c9, #ffd23f); box-shadow: 0 0 10px #ffd23f; } .jar.gold::before { background: var(--yellow); }
-.jar.empty { background: rgba(255, 255, 255, .45); border-style: dashed; }
-.jar.big { width: 76px; height: 86px; font-size: 2.6rem; animation: pop-in-c .5s cubic-bezier(.3, 1.6, .6, 1); } .jar.big::before { height: 11px; top: -10px; }
-.jar.wiggle { animation: jar-wiggle .5s; } @keyframes jar-wiggle { 30%, 70% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-.pantry-count { margin: -10px 0 10px; font-weight: 700; color: #8d5a2b; }
-.shelves { display: flex; flex-direction: column; gap: 4px; }
-.shelf { display: flex; align-items: flex-end; justify-content: space-evenly; gap: 4px; padding: 10px 6px 4px; border-bottom: 6px solid #a8693a; border-radius: 0 0 6px 6px; }
-.pantry-ok { margin: 12px auto 0; }
+.gift-row { display: flex; align-items: center; justify-content: center; gap: 12px; } .gift-row .w-gift { min-height: 64px; font-size: min(1.4rem, 5.4vw); padding: 6px 16px 6px 10px; }
+.gift-row .small-again { flex: none; width: 54px; height: 54px; padding: 0; margin: 0; font-size: 1.5rem; line-height: 1; background: var(--surface); }
+.for-prize { display: flex; justify-content: center; max-width: 100%; } .for-prize .w-for { padding: 2px 14px 2px 4px; font-size: min(1.02rem, 5vw); } .for-prize .w-seat { width: 46px; height: 46px; } .for-prize .w-pic { width: 40px; }
 @media (prefers-color-scheme: dark) {
-  .jar { background: #2c3a52; } .jar.gold { color: var(--on-light); } .jar.empty { background: rgba(255, 255, 255, .07); } .pantry-count { color: #f0c493; }
   .place { background: linear-gradient(180deg, #2f5a55, #2a6a4f); } .place[data-place="path"] { background: linear-gradient(180deg, #2a6a4f 22%, #2f7fb5 22% 92%, #2a6a4f 92%); } .place[data-place="sounds"] { background: linear-gradient(180deg, #24405a, #1f4a48); }
   .cloth, .cloth-long { background: linear-gradient(rgba(150, 30, 60, .6) 50%, transparent 50%) 0 0 / 56px 56px, linear-gradient(90deg, rgba(150, 30, 60, .6) 50%, transparent 50%) 0 0 / 56px 56px, #cfc4e2; }
   #scenery .beams i { background: linear-gradient(180deg, rgba(200, 215, 255, .2), rgba(200, 215, 255, 0) 88%); } #scenery .golden .beams i { background: linear-gradient(180deg, rgba(255, 200, 130, .28), rgba(255, 200, 130, 0) 88%); } #scenery .day .shine { opacity: .2; } #scenery .golden .shine { opacity: .3; }
@@ -455,16 +446,13 @@ body.warm .title { color: #fff; text-shadow: 0 2px 0 #3a3a5c, 0 0 6px #3a3a5c; }
   .option { width: 70px; height: 66px; } .pica { width: 70px; } .big-go { min-height: 56px; } .tray { min-height: 68px; } .slot { width: 62px; height: 62px; }
   .plate, .token { width: 64px; height: 64px; } .token-in { transform: scale(.88); }
   .win-nou { width: 72px; } .win .win-text { font-size: 1.4rem; margin: 4px 0 8px; }
-  .pantry-box { padding: 12px; } .pantry-box .big-btn { width: 60px; height: 60px; font-size: 1.7rem; } .pantry-box .win-text { margin: 0 0 4px; } .pantry-count { margin: 0 0 4px; }
-  .jar:not(.big) { width: 40px; height: 34px; font-size: 1.05rem; padding-top: 3px; border-radius: 8px 8px 11px 11px; } .jar:not(.big)::before { height: 6px; top: -6px; }
-  .shelves { gap: 0; } .shelf { padding: 8px 6px 2px; border-bottom-width: 5px; } .pantry-ok { margin-top: 8px; }
 }
 
 /* ---------- Sideways (640 × 360) ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
   body.wood { --hz: 120px; } body.wood[data-at="play"] { --hz: 104px; } body.wood[data-at="feast"] { --hz: 50vh; }
   .screen { gap: 6px; padding: 0 12px 8px; }
-  #home { display: grid; grid-template: "host team" auto "places places" 1fr / 1fr auto; align-items: center; }
+  #home { display: grid; grid-template: "host team" auto "places places" 1fr / 1fr auto; align-items: center; } .for-prize { grid-column: 1 / -1; }
   .host-row { grid-area: host; max-width: none; } .host-row .nou { width: 48px; } .tools { flex-direction: row; } .host-row .say { font-size: .95rem; --kit-bubble-pad-y: 6px; --kit-bubble-pad-x: 10px; } .players { grid-area: team; } .players .seg-word { display: none; }
   .places { grid-area: places; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; max-width: none; align-self: stretch; } .sign-post { font-size: 1.02rem; padding: 5px 4px 6px; }
   .decks { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(60px, 1fr); max-width: none; gap: 8px; } .deck { padding: 2px 4px; } .deck-icon { font-size: 1.4rem; } .deck-name { font-size: .92rem; } .deck[data-deck="mix"] { grid-column: span 3; } .deck .best { bottom: auto; top: -7px; right: -4px; } .glade-head { max-width: none; }
@@ -478,5 +466,5 @@ body.warm .title { color: #fff; text-shadow: 0 2px 0 #3a3a5c, 0 0 6px #3a3a5c; }
   .look-again { left: 10px; right: auto; bottom: 8px; }
   .feast { padding-top: 34px; } .feast-title { font-size: 1.15rem; padding: 3px 14px; } .guests { flex-wrap: nowrap; margin-bottom: -10px; } .guest { width: auto; flex: 1; max-width: 104px; } .cloth-long { padding: 8px 86px 10px 78px; } .cake { left: 8px; bottom: 10px; width: 66px; margin: 0; } .plate, .token { width: 54px; height: 54px; } .token-in { transform: scale(.76); } .feast .plates[data-n] { max-width: none; gap: 2px; flex-wrap: nowrap; } .feast .plates[data-n] .plate { width: min(66px, calc((100vw - 166px) / var(--n) - 2px)); height: min(66px, calc((100vw - 166px) / var(--n) - 2px)); } .feast .plates[data-n] .token-in { transform: scale(.8); } .feast .plates[data-n="10"] .token-in { transform: scale(.62); } .lanterns i { width: 20px; }
   .show-box { padding: 10px 18px; gap: 6px; } .eq { font-size: 1.7rem; }
-  .win-nou { width: 54px; } .prize-jar { margin-bottom: 8px; } .jar.big { width: 58px; height: 62px; font-size: 1.9rem; } .win-stars { margin: -4px 0 4px; } .prize p { margin: 0 0 4px; }
+  .win-nou { width: 54px; } .win-stars { margin: -4px 0 4px; }
 }

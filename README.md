@@ -19,7 +19,7 @@
 - **17 games and 13 lessons.** Numbers, words and stories, English and the world, on shelves by school subject.
 - **Guessing never pays.** Three hearts per round, the second miss shows the answer, and hearts left become stars.
 - **Catalan, Spanish and English.** Every screen in all three, read aloud: in Spanish and Catalan the twins speak with their own recorded voices (made by a computer; credits on the families page), the rest is read by the phone's voice.
-- **One island for the prizes.** Every finished round brings a parcel by balloon to L'illa de les Mellis, a land she travels with a finger, where the prizes live, play and visit each other. Six games live there so far; a trophy room keeps the collections of the others.
+- **One island for the prizes.** Every finished round brings a parcel by balloon to L'illa de les Mellis, a land she travels with a finger, where the prizes live, play and visit each other. Nine games live there so far; a trophy room keeps the collections of the others.
 - **Works offline** as an app on the phone, with a short guide for families and a backup of everything she has saved.
 - **The twins dress up** for Christmas, Halloween, Sant Jordi and more, and they keep a secret or two.
 

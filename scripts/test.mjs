@@ -813,7 +813,7 @@ test('island: parcels of the same prize join, visitors take turns, odd saved dat
   const s = rules.clean({ c: { a: { p: { x: 2, z: 1 }, w: [{ p: 'z', l: 1, f: 0 }] } } });
   assert.ok(!rules.bring(s, 'a', {}) && !s.b, 'an empty album: it can still come from a backup');
   assert.ok(rules.bring(s, 'a', { x: 1, y: 3, z: 3, bad: 7 }));
-  assert.deepEqual(rules.clean(s), { f: 2, c: { a: { p: { x: 2, y: 3, z: 3 }, t: null, w: [], s: {} } }, v: [], l: { c: 'a', p: 'y' }, b: { a: ['x', 'y', 'z'] } });
+  assert.deepEqual(rules.clean(s), { f: 2, c: { a: { p: { x: 2, y: 3, z: 3 }, t: null, w: [{ p: 'z', l: 3, f: 0 }], s: {} } }, v: [], l: { c: 'a', p: 'y' }, b: { a: ['x', 'y'] } }, 'the parcel she has just won still waits, now golden');
   assert.ok(!rules.bring({ ...s, b: { a: [] } }, 'a', { k: 3 }), 'only once');
   for (const odd of [null, 7, 'x', [], { c: 3, v: 'no' }, { c: { a: null, b: [] }, v: [null, {}] }]) assert.deepEqual([rules.clean(odd).v.length, Object.keys(rules.clean(odd).c).length], [0, 0]);
   const c = rules.clean(JSON.parse('{"c":{"a":{"p":{"x":3,"y":9,"__proto__":1,"z":1},"w":[{"p":"x","l":3,"f":7},{"p":"no","l":1}],"t":{}}},"v":[{"c":"a","p":"x","to":"b"},{"c":"a","p":"z","to":"b"}]}'));
@@ -861,7 +861,8 @@ function cornersIn(dir) {
     const d = got[0];
     assert.ok(got.length === 1 && d.id === g.id, `${file}: adds '${g.id}' once`);
     assert.ok(sw.includes(`'./${file}'`), `${file}: in PRECACHE`);
-    if (d.mount === 'scene') { // its scene, in a file of its own: it only needs what this one hands over
+    if (d.mount === 'scene') { // its scene, in a file of its own: it only needs what this one hands over and the land's drawings
+      vm.runInContext(readFileSync(join(root, 'world/land/pieces.js'), 'utf8'), w);
       const scene = `world/corners/${g.id}-scene.js`;
       let fn = null;
       Object.assign(w.Mellis.world, { def: () => d, mount: (id, f) => { fn = id === g.id && f; } });
@@ -877,6 +878,12 @@ function cornersIn(dir) {
       const old = Object.fromEntries(Array.from({ length: 36 }, (_, i) => [i, i < 7 ? 2 : 1])), all = g.before((k, x) => (k === 'mellis.shop.items' ? old : x), {});
       assert.deepEqual([Object.keys(all).join(), Object.values(all).join('')], [d.prizes.map((p) => p.id).join(), '332222222222'], 'what she had sold brings the machines of her stall');
       assert.deepEqual(Object.keys(g.before((k, x) => (k === 'mellis.shop.old' ? { a: 1 } : x), { gum: 1 })), ['scale']);
+    }
+    if (g.id === 'puppets') { // two plays (three stars and one) and two costumes: four of the company, the golden one first; what she has is not brought again
+      const old = { 'mellis.puppets.plays': { 'turnip::1': { stars: 1 }, 'pigs::1': { stars: 3 }, 'pigs::2': { stars: 2 } }, 'mellis.puppets': [{ units: { u1: 3, u2: 2 } }, { units: { u1: 5, mix: 3 } }] }, read = (k, x) => old[k] ?? x;
+      assert.deepEqual({ ...g.before(read, {}) }, { light: 3, drum: 1, rain: 2, trap: 2 }, 'her plays and her costumes bring the first of the company');
+      assert.deepEqual(Object.keys(g.before(read, { light: 1, rain: 1 })).join(), 'drum,trap,painter,wind');
+      assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.puppets.old' ? { plays: {}, list: [] } : read(k, x)), {}) }, {}, 'what she has done since then has already brought its own');
     }
     if (g.id === 'detective') { // whoever she had caught, golden if one of the cases was; an old sticker; the friend she had met; and nothing strange breaks it
       const was = { cases: { cake: { who: 3, g: 1 }, space: { who: 4, g: 0 }, x: null }, caught: [{ who: 3, g: false }, { s: { animal: '🦊' }, g: true }, 7], friend: { story: 1, stars: [2] } };
@@ -1192,7 +1199,6 @@ test('calendar: ?today edge dates (Dec 31, Jan 1, Feb 28 leap & non-leap, Feb 29
 test('calendar: all data texts, 12 villages, and every mission across all 5 levels & 12 months have 1 clear right answer and never start solved', () => {
   // Check CAL_DATA completeness & Catalan rules
   assert.equal(CALD.VILLAGE_MONTHS.length, 12);
-  assert.equal(CALD.STICKERS.length, 12);
   for (let m = 0; m < 12; m++) {
     const vm = CALD.VILLAGE_MONTHS[m];
     for (const l of LANGS) {
@@ -1438,6 +1444,49 @@ test('monsters: the old ones still describe themselves, and the school keeps 300
   for (let i = 0; i < 300; i++) album = School.add(album, { id: String(i) });
   assert.equal(album.length, 300);
   assert.equal(School.add(album, { id: 'x' }), null, 'full: it waits at the door');
+});
+
+// ---------- La casa de l'arbre (world/corners/memory-scene.js) ----------
+test('tree house: whatever the order, everything that goes down the way gets to Nou; the party is within reach, and the pantry of before brings its friends once', () => {
+  const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['memory', 'memory-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const { rules: R, WAYS } = box.def.own, ids = box.def.prizes.map((p) => p.id);
+  assert.deepEqual([...R.FIRST].sort(), [...ids].sort(), 'each one has its place');
+  assert.deepEqual(same(R.order(['fox', 'fox', 'x', 7, 'owl'], ids)).slice(0, 2), ['fox', 'owl']);
+  assert.equal(new Set(R.order(['fox', 'fox', 'x', 7, 'owl'], ids)).size, 12);
+  for (const w of Object.values(WAYS)) assert.deepEqual([...w.way.map((q) => q[2]).filter((x) => typeof x === 'number')], [...ids.keys()], 'twelve places, one after another');
+  const go = (order, level, way) => {                               // one walnut, the longest it can take: how many lanterns it lights
+    let made = 1, steps = 0;
+    const lit = new Set();
+    const all = [{ once: [], next: 0 }];
+    while (all.length) {
+      const it = all.pop();
+      while (it.next < R.PLACES) {
+        const i = it.next, id = order[i], d = R.deed(id, level, it, i, way, R.MOST - made);
+        Object.assign(it, d.gift);
+        if (it.light) R.lights(i).forEach((k) => lit.add(k));
+        assert.ok(++steps < 3000 && d.to >= 0 && d.to <= R.PLACES, `${order} at ${level}: it never ends`);
+        if (R.ONCE.includes(id)) it.once = [...it.once, id];
+        for (let k = 0; k < (d.n || 0); k++) all.push({ ...it, next: i + 1 });
+        if (d.extra) all.push({ ...it, next: d.to });
+        made += (d.n || 0) + (d.extra ? 1 : 0);
+        it.next = d.to;
+      }
+    }
+    assert.ok(made <= R.MOST, 'never more than fit');
+    return lit.size;
+  };
+  for (const way of Object.values(WAYS)) for (const level of [1, 2, 3]) {
+    const first = Array.from({ length: 20 }, () => go(R.FIRST, level, way)), all = Array.from({ length: 1500 }, () => go(shuffle(ids), level, way)).filter((n) => n === R.PLACES).length / 15;
+    assert.ok(Math.min(...first) > 6 && Math.max(...first) < R.PLACES, `the first order lights ${first}: many, and never all`);
+    assert.ok(all > 8 && all < 35, `${all} % of the orders light the whole tree at once`);
+  }
+  const games = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), games);
+  const g = games.window.MELLIS_GAMES.find((x) => x.id === 'memory'), jars = (n, gold) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`x-${i}`, i < gold ? 2 : 1])), was = (keys, mine = {}) => Object.entries(g.before((k, x) => keys[k] || x, mine)).join(' ');
+  assert.deepEqual([was({ 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.old': {}, 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.pantry': jars(1, 0) }, { frog: 1 })], ['frog,3 firefly,2 rabbit,1', '', 'firefly,1']);
+  assert.deepEqual(Object.keys(g.before((k, x) => (k.endsWith('pantry') ? jars(40, 40) : x), {})), [...ids]);
 });
 
 // ---------- El bosc de la Nou (games/memory/memory-data.js) ----------

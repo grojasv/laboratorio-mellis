@@ -6,7 +6,6 @@
   const ROUND = 6;
   const WEAK_KEY = 'mellis.calendar.weak';
   const TORN_KEY = 'mellis.calendar.torn';
-  const ALBUM_KEY = 'mellis.memory.calendar';
 
   const pick = (a) => (M.pick ? M.pick(a) : a[Math.floor(Math.random() * a.length)]);
   const shuffle = (a) => {
@@ -1055,7 +1054,7 @@
   }
 
   window.CAL_CORE = {
-    ROUND, WEAK_KEY, TORN_KEY, ALBUM_KEY,
+    ROUND, WEAK_KEY, TORN_KEY,
     parseToday, toISO, yesterdayOf, daysBetween,
     daysIn, firstDow, dowOf, tail,
     eventsOf, eventsIn, nextFeast,

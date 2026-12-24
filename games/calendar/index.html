@@ -73,7 +73,6 @@
   <main id="levels" class="picker" hidden>
     <div class="picker-col-a">
       <div class="picker-top">
-        <button type="button" class="round-btn" id="album-btn" aria-label="album">📒</button>
         <button type="button" class="today-pill" id="today-pill"></button>
         <button type="button" class="round-btn" id="music-levels"></button>
       </div>
@@ -94,6 +93,7 @@
       </div>
     </div>
     <div class="picker-col-b">
+      <div class="world-shadow" id="world-shadow"></div>
       <div class="level-buttons">
         <button type="button" class="level" data-level="1" style="background:var(--teal)">
           <span class="level-icons">🚂</span><span class="level-name" id="l1-name"></span><span class="level-sub" id="l1-sub"></span>
@@ -199,7 +199,7 @@
     </div>
   </section>
 
-  <!-- Round finished: stars + stickers (mellis.memory.calendar) -->
+  <!-- Round finished: stars + the parcel for the island -->
   <div id="win" class="win" hidden>
     <div class="win-box win-feast-box">
       <div class="win-village-wrap">
@@ -209,22 +209,11 @@
       <p class="win-text" id="win-text"></p>
       <p class="win-feast-line" id="win-feast-line"></p>
       <div id="win-stars" class="win-stars"></div>
-      <div class="prize" id="prize"></div>
-      <div class="win-buttons">
-        <button type="button" class="big-btn" id="again" style="background:var(--pink)" aria-label="again">🔁</button>
-        <button type="button" class="big-btn" id="other" style="background:var(--teal)" aria-label="levels">🎡</button>
-        <a class="big-btn" href="../../index.html" style="background:var(--yellow)" aria-label="home">🏠</a>
+      <div class="world-gift" id="world-gift"></div>
+      <div class="win-mini-btns">
+        <button type="button" class="mini-win-btn" id="again" aria-label="again">🔁</button>
+        <button type="button" class="mini-win-btn" id="other" aria-label="levels">🎡</button>
       </div>
-    </div>
-  </div>
-
-  <!-- El meu calendari: sticker album, 12 months × 3 (mellis.memory.calendar) -->
-  <div id="album" class="win" hidden>
-    <div class="win-box album-box">
-      <p class="win-text" id="album-title"></p>
-      <p class="album-count" id="album-count"></p>
-      <div class="cal-grid" id="cal-grid"></div>
-      <button type="button" class="big-btn album-ok stick-bottom" id="album-close" style="background:var(--yellow)">👍</button>
     </div>
   </div>
 
@@ -240,6 +229,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/calendar.js"></script>
   <script src="calendar-data.js"></script>
   <script src="calendar-core.js"></script>
   <script src="calendar-art.js"></script>

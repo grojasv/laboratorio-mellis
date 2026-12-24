@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.68.0] — 2026-12-24
+### Added
+- **La casa de l'arbre**, the corner of El bosc de la Nou on the island: twelve animals in a tree where things roll down. She pulls the rope, and each animal changes what passes. She arranges the chain by dragging them, or sends them down in the basket. When a light passes all twelve lanterns, the whole tree dances.
+- **El nostre teatre**, the corner of Teatre de titelles: a string stage where her own puppets act in any costume she has won, and twelve members of the company each do a job in the show. Each evening leaves a poster at the door, next to those of her four plays. Plays performed and costumes won before bring their prizes over.
+- **El món de l'any**, the corner of La roda de l'any: the year as a small round world she turns with a finger, twelve months of one Mallorcan landscape. One friend for each month, 12 acts between neighbours, 11 reactions when a friend visits another season, and a night feast for everybody.
+- Service worker cache `laboratorio-mellis-1.68.0`.
+
+### Changed
+- **El bosc de la Nou**: a round now ends with a parcel for the island. The pantry screen is gone; its foods are kept and roll down the tree, and every three bring an animal over.
+- **Teatre de titelles**: each round, and each new performance of a play, ends with a gift for the island. The puppets' shelf leaves the trophy room.
+- **La roda de l'any**: the month stickers come over to the island as prizes, and the sticker album leaves the game. Sideways, the box at the end of a round has two columns, so the parcel button is always in sight.
+
+### Fixed
+- **The island**: the first parcel of a new player could disappear when the same prize also came over from the game's last album. A parcel that waits is never taken away now.
+
 ## [1.67.0] — 2026-12-23
 ### Changed
 - **Laboratori de pocions, renewed.** Sixteen drawn customers come to Xiruca's shop, and each potion ends in its own little story, with a moment for her finger and another ending on ⭐⭐⭐. The cauldron takes the screen and answers every ingredient; short gestures between the doses (stir, bellows, stardust, a bottle to shake). One big button starts the level that suits her, and a recipe book holds all twelve: numbers up to 999, halves and doubles, litres in a jug, and mixtures in a real glass (guess, drop, stir, choose the tool that separates them). The bench mixes two spells at once, and a shelf keeps every story and every invented bottle. A last shelf shown after two misses now brings its prize. Everything saved is kept.

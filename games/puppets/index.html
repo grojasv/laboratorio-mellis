@@ -39,6 +39,7 @@
       <button class="round-btn" id="units-back" aria-label="back">↩️</button>
       <div class="mini-puppet" id="units-puppet"></div>
       <p class="lead lobby-lead" id="unit-label"></p>
+      <div class="for-prize" id="for-prize"></div>
     </div>
     <div class="lobby-tabs" role="tablist">
       <button class="ltab on" id="tab-plays" data-tab="plays" role="tab"></button>
@@ -259,10 +260,10 @@
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
       <div class="win-puppet" id="win-puppet"></div>
-      <p class="sticker" id="sticker" hidden></p>
       <div class="win-stamps" id="win-stamps"></div>
       <p class="costume-won" id="costume-won" hidden></p>
-      <div class="win-buttons">
+      <div class="gift" id="gift"></div>
+      <div class="win-buttons small-ones">
         <button class="big-btn" id="replay-show" style="background:var(--pink)">▶️</button>
         <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
         <button class="big-btn" id="to-wardrobe" style="background:var(--purple)">🎭</button>
@@ -279,7 +280,8 @@
           <p class="win-text" id="poster-win-title"></p>
           <div id="poster-win-stars"></div>
           <p class="poster-note" id="poster-win-note"></p>
-          <div class="win-buttons">
+          <div class="gift" id="poster-gift"></div>
+          <div class="win-buttons small-ones">
             <button class="big-btn" id="poster-rewatch" style="background:var(--pink)" aria-label="listen">▶️</button>
             <button class="big-btn" id="poster-again" style="background:var(--orange)" aria-label="again">🔁</button>
             <button class="big-btn" id="poster-lobby" style="background:var(--purple)" aria-label="wardrobe">🎭</button>
@@ -301,6 +303,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/puppets.js"></script>
   <script src="art.js"></script>
   <script src="marionette.js"></script>
   <script src="plays-art.js"></script>

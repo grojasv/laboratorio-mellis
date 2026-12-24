@@ -234,6 +234,7 @@ One hour, one season and one feast for the whole island: a corner has the ones o
 |---|---|
 | `sky` | Left out, the sky of the land. With it, the corner's own two colours, and the rest of the light stays |
 | `orb: false` | No sun nor moon: the scene draws its own |
+| `data-turns` on an element of the scene | She turns the place itself with her finger (the world of the year), so it needs no arrows for the prizes out of sight. While it moves its value is `now`: the test of the sizes waits for it to stop |
 | `lamps` | Where the street lamps stand, `[[x, y], …]` in % of the stage (their feet), or `{ up, side }`; `[]` for none. The yard has two; a scene has none until it says so |
 | `light: false` | Nothing at all: the corner has its own hours (the clock tower, where she moves the sun) |
 
@@ -322,12 +323,15 @@ A corner adds no idle movement to its prizes: the island does it, the same for a
 
 ## What came over from before the island
 
-Some games already had something of hers that is a prize here, so it is not taken back. The first page she opens brings it **once**, with no parcels, and nothing already on the island goes down:
+Some games already had something of hers that is a prize here, so it is not taken back. The first page she opens brings it **once**, with no parcels, and nothing already on the island goes down (a parcel that is waiting is never taken away: the same prize still comes out of it):
 
 - **The clock**: the cuckoos of its last album had the same ids (won → level 1, golden → golden).
 - **The Taller**: each craft on the cork board brings a paper friend, the oldest craft first, at the level she had reached with it. The pin remembers which one (`prize`), so trying or changing that craft another day raises the same friend.
 - **The market**: every three things she had sold before it joined (`mellis.shop.items`, which stays as the 🧺 of her stall) bring a machine she does not have yet, as many golden as there are three golden things. The game's page does not load `games.js`, so before its first new sale it keeps what was there in `mellis.shop.old`: what she sells from then on brings its own prizes.
+- **The theatre**: each folk-tale play she had performed (as golden as its best poster) and each different costume won with three stamps bring one of the company she does not have yet. The posters, stamps, costumes, stickers and films stay in the game's keys, and the corner reads them there. As with the market, the game's page keeps what there was, the first time it opens, in `mellis.puppets.old`.
 - **The detectives**: each different animal in her casebook (`mellis.detective.cases`, `mellis.detective.caught`, the old stickers too) lives in the house, golden if one of its cases was; and the secret friends she had met, with their stars. The casebook and the office stay in the game: they show more than the house does.
+- **The wood**: every three foods of Nou's pantry (`mellis.memory.pantry`, which stays and rolls down the tree house) bring one of its animals, as many golden as there are three golden foods; one or two left over bring one more at its first level. As in the market, the game's page keeps what was there in `mellis.memory.old` before its first new round.
+- **La roda de l'any**: the stickers of each month (`mellis.memory.calendar`, no longer written) bring the friend of that month: one → level 1, two or three → level 2, a golden one → golden.
 
 The hub says «NOU!», and the first time the island opens they all appear in one moment, "Look who is already here!" (`WorldLife.already`).
 
@@ -338,11 +342,11 @@ The hub says «NOU!», and the first time the island opens they all appear in on
 before: (read, mine) => ({ dimoni: 3, drac: 1 }),
 ```
 
-It may be there before the game joins (the calendar's is): nothing happens until `corner` is. It only reads. It runs on the pages that load `games.js` (the hub, the island, the families page, the trophy room); what she wins in the game before that is kept, and the higher level stays. The first two are in `BEFORE` (`shared/world.js`), because the Taller also has to write on its pins: `{ got: { prizeId: level }, then }`, and `then` runs only once it is saved. The circuit had nothing saved but its clothes, which it keeps by itself. Older albums, with other prizes, do not come over.
+It may be there before the game joins: nothing happens until `corner` is. It only reads. It runs on the pages that load `games.js` (the hub, the island, the families page, the trophy room); what she wins in the game before that is kept, and the higher level stays. The first two are in `BEFORE` (`shared/world.js`), because the Taller also has to write on its pins: `{ got: { prizeId: level }, then }`, and `then` runs only once it is saved. The circuit had nothing saved but its clothes, which it keeps by itself. Older albums, with other prizes, do not come over.
 
 ## Weight
 
-The island's own files (the land, the island, the first files of its six corners) are about 515 KB on disk, about 180 KB as they travel (compressed). While a corner is open the land paints nothing.
+The island's own files (the land, the island, the first files of its nine corners) are about 615 KB on disk, about 200 KB as they travel (compressed). While a corner is open the land paints nothing.
 
 A corner's file comes only when it is needed: the hub loads one (the last prize she opened), the land each corner's light file, after it is drawn, a corner its scene, a trip the corners she can go to. So a corner must not count on another one's file, and whatever else it needs from its game it loads by itself in `mount`.
 

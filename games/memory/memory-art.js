@@ -15,74 +15,15 @@
   const cheeks = (l, r, y) => `<circle cx="${l}" cy="${y}" r="4.6" fill="#ff8fb4" opacity=".65"/><circle cx="${r}" cy="${y}" r="4.6" fill="#ff8fb4" opacity=".65"/>`;
   const smile = (x, y, w = 6) => `<path d="M${x - w} ${y} q${w} ${w * .9} ${w * 2} 0" ${fine}/>`;
 
-  // ---------- Nou, the squirrel who forgets ----------
-  const nou = () => svg('0 0 120 110', `
-    <g class="tail"><path d="M70 96 C104 98 120 70 108 44 C98 22 72 22 70 42 C68 56 88 54 90 66 C92 80 76 84 70 96 Z" fill="#c8733a" ${st}/>
-      <path d="M96 40 C104 50 104 64 96 72" fill="none" stroke="#e9a46a" stroke-width="5" stroke-linecap="round"/></g>
-    <ellipse cx="52" cy="80" rx="22" ry="24" fill="#d9864a" ${st}/><ellipse cx="52" cy="86" rx="12" ry="15" fill="#fbe3c8"/>
-    <path d="M32 32 l-4 -16 l12 9 z M64 30 l6 -15 l4 15 z" fill="#d9864a" ${st}/>
-    <circle cx="50" cy="44" r="22" fill="#d9864a" ${st}/><ellipse cx="50" cy="52" rx="12" ry="9" fill="#fbe3c8"/>
-    ${eyes(42, 58, 42)}<ellipse cx="50" cy="50" rx="3.5" ry="2.5" fill="${INK}"/>
-    <path d="M45 55 q5 4 10 0" ${fine}/><rect x="47" y="56" width="6" height="5" rx="1" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
-    ${cheeks(36, 64, 51)}
-    <g class="acorn"><ellipse cx="52" cy="78" rx="8" ry="10" fill="#b5651d" ${thin}/><path d="M43 72 q9 -9 18 0 z" fill="#6b3f2a" ${thin}/><path d="M52 63 v-4" ${fine}/></g>
-    <path d="M38 74 q6 6 14 4 M66 74 q-6 6 -14 4" ${line}/>`);
-
-  // ---------- The friends of the wood ----------
-  const spikes = (cx, cy, r1, r2, n) => Array.from({ length: n * 2 }, (_, i) => {
-    const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1;
-    return `${i ? 'L' : 'M'}${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-  }).join(' ') + ' Z';
-  const FRIENDS = {
-    hedgehog: `<path d="${spikes(50, 50, 47, 38, 17)}" fill="#8a5a3c" ${st}/><path d="${spikes(50, 50, 38, 32, 14)}" fill="#a9714c"/>
-      <ellipse cx="38" cy="95" rx="9" ry="4.5" fill="#e9b98a" ${thin}/><ellipse cx="62" cy="95" rx="9" ry="4.5" fill="#e9b98a" ${thin}/>
-      <path d="M24 50 Q24 28 50 28 Q76 28 76 50 Q80 92 50 92 Q20 92 24 50 Z" fill="#fbe0bf" ${st}/>
-      ${eyes(40, 60, 46)}<ellipse cx="50" cy="55" rx="5" ry="4" fill="${INK}"/>${smile(50, 62)}${cheeks(32, 68, 56)}<path d="M34 74 q8 6 14 2 M66 74 q-8 6 -14 2" ${fine}/>`,
-    mouse: `<path d="M70 88 Q96 92 92 70" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M70 88 Q96 92 92 70" fill="none" stroke="#f2a7bd" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="24" cy="24" r="17" fill="#a9b2c9" ${st}/><circle cx="76" cy="24" r="17" fill="#a9b2c9" ${st}/><circle cx="24" cy="25" r="9.5" fill="#f7b9cb"/><circle cx="76" cy="25" r="9.5" fill="#f7b9cb"/>
-      <path d="M30 96 Q24 62 50 62 Q76 62 70 96 Z" fill="#a9b2c9" ${st}/><ellipse cx="50" cy="84" rx="12" ry="12" fill="#eef1f8"/>
-      <ellipse cx="50" cy="44" rx="27" ry="23" fill="#b9c1d6" ${st}/>${eyes(40, 60, 41)}<ellipse cx="50" cy="52" rx="4.5" ry="3.6" fill="#ef6f97" ${thin}/>${smile(50, 58, 5)}
-      <path d="M26 52 l-12 -3 M26 56 l-11 3 M74 52 l12 -3 M74 56 l11 3" ${fine}/><path d="M36 76 q7 5 13 1 M64 76 q-7 5 -13 1" ${fine}/>`,
-    rabbit: `<path d="M34 36 Q20 4 34 3 Q46 6 46 34 Z" fill="#f4efe6" ${st}/><path d="M66 36 Q80 4 66 3 Q54 6 54 34 Z" fill="#f4efe6" ${st}/><path d="M36 30 Q30 12 35 11 Q41 14 41 30 Z M64 30 Q70 12 65 11 Q59 14 59 30 Z" fill="#f7b9cb"/>
-      <ellipse cx="50" cy="82" rx="23" ry="15.5" fill="#f4efe6" ${st}/><ellipse cx="36" cy="95" rx="11" ry="4.5" fill="#f4efe6" ${thin}/><ellipse cx="64" cy="95" rx="11" ry="4.5" fill="#f4efe6" ${thin}/>
-      <ellipse cx="50" cy="50" rx="27" ry="22" fill="#fffaf1" ${st}/>${eyes(39, 61, 47)}<path d="M46 54 h8 l-4 4.5 z" fill="#ef6f97" ${thin}/><path d="M50 59 q-5 5 -9 1 M50 59 q5 5 9 1" ${fine}/>
-      <path d="M47 62 h6 v6 h-6 z M50 62 v6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>${cheeks(30, 70, 56)}`,
-    owl: `<path d="M22 22 L20 6 L38 14 Q50 10 62 14 L80 6 L78 22 Q88 40 84 66 Q80 94 50 94 Q20 94 16 66 Q12 40 22 22 Z" fill="#9a6b43" ${st}/>
-      <path d="M50 52 Q74 56 70 78 Q64 90 50 90 Q36 90 30 78 Q26 56 50 52 Z" fill="#f0d3a4"/><path d="M40 66 q3 4 6 0 M54 66 q3 4 6 0 M47 76 q3 4 6 0" ${fine}/>
-      <circle cx="36" cy="36" r="15" fill="#fff6df" ${st}/><circle cx="64" cy="36" r="15" fill="#fff6df" ${st}/>${eyes(37, 63, 36, 6.4)}
-      <path d="M44 44 h12 l-6 11 z" fill="#ffb02e" ${thin}/><path d="M18 50 Q10 70 24 82 Q30 66 26 50 Z M82 50 Q90 70 76 82 Q70 66 74 50 Z" fill="#7f5533" ${thin}/>
-      <path d="M38 93 v5 M43 93 v5 M57 93 v5 M62 93 v5" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>`,
-    frog: `<ellipse cx="50" cy="78" rx="24" ry="18" fill="#58b85c" ${st}/><ellipse cx="50" cy="82" rx="14" ry="12" fill="#d8f3b4"/>
-      <path d="M26 78 Q6 78 10 95 H34 M74 78 Q94 78 90 95 H66" fill="#58b85c" ${st}/>
-      <circle cx="29" cy="25" r="13" fill="#6fce6f" ${st}/><circle cx="71" cy="25" r="13" fill="#6fce6f" ${st}/>
-      <path d="M14 46 Q14 26 50 26 Q86 26 86 46 Q86 68 50 68 Q14 68 14 46 Z" fill="#6fce6f" ${st}/><circle cx="29" cy="25" r="8.5" fill="#fff"/><circle cx="71" cy="25" r="8.5" fill="#fff"/>${eyes(30, 70, 26, 5)}
-      <path d="M26 49 Q50 66 74 49" ${line}/>${cheeks(23, 77, 45)}<circle cx="46" cy="40" r="1.6" fill="${INK}"/><circle cx="54" cy="40" r="1.6" fill="${INK}"/>`,
-    mole: `<path d="M18 96 Q12 18 50 18 Q88 18 82 96 Z" fill="#5c6284" ${st}/><path d="M34 94 Q30 66 50 66 Q70 66 66 94 Z" fill="#858bb0"/>
-      <circle cx="38" cy="40" r="11" fill="#e8f6ff" ${st}/><circle cx="62" cy="40" r="11" fill="#e8f6ff" ${st}/><path d="M49 40 h2" ${line}/>${eyes(39, 61, 40, 4)}
-      <ellipse cx="50" cy="54" rx="9" ry="7" fill="#f49ab4" ${st}/>${smile(50, 64, 5)}<path d="M12 78 l10 -8 q8 0 8 10 l-8 8 q-10 0 -10 -10 z M88 78 l-10 -8 q-8 0 -8 10 l8 8 q10 0 10 -10 z" fill="#f7b9cb" ${thin}/>
-      <path d="M33 21 Q50 4 67 21 Z" fill="#ffd23f" ${st}/><circle cx="50" cy="15" r="4.5" fill="#fff" ${thin}/>`,
-    ladybird: `<path d="M40 22 Q34 6 24 8 M60 22 Q66 6 76 8" ${line}/><circle cx="24" cy="8" r="4" fill="${INK}"/><circle cx="76" cy="8" r="4" fill="${INK}"/>
-      <path d="M22 76 l-10 6 M20 64 l-12 0 M78 76 l10 6 M80 64 l12 0 M34 92 v5 M66 92 v5" ${line}/>
-      <ellipse cx="50" cy="68" rx="33" ry="27" fill="#ef4444" ${st}/><path d="M50 46 V95" ${line}/><g fill="${INK}"><circle cx="34" cy="66" r="5.6"/><circle cx="66" cy="66" r="5.6"/><circle cx="37" cy="83" r="4.6"/><circle cx="63" cy="83" r="4.6"/></g>
-      <ellipse cx="50" cy="37" rx="25" ry="20" fill="#50507a" ${st}/><ellipse cx="50" cy="41" rx="18" ry="13" fill="#ffe3c4"/>${eyes(42, 58, 38, 4.4)}${smile(50, 46, 5)}${cheeks(36, 64, 45)}`,
-    fox: `<path d="M68 92 Q100 94 95 62 Q92 48 82 58 Q86 76 64 82 Z" fill="#f08436" ${st}/><path d="M95 62 Q92 48 82 58 Q83 63 82 67 Q90 72 95 62 Z" fill="#fff" ${thin}/>
-      <path d="M30 96 Q26 62 50 62 Q74 62 70 96 Z" fill="#f08436" ${st}/><path d="M41 95 Q40 74 50 72 Q60 74 59 95 Z" fill="#fff6ea"/>
-      <path d="M20 40 L18 6 L42 22 Z M80 40 L82 6 L58 22 Z" fill="#f08436" ${st}/><path d="M22 20 L20 10 L29 16 Z M78 20 L80 10 L71 16 Z" fill="${INK}"/>
-      <path d="M16 38 Q24 18 50 18 Q76 18 84 38 Q74 60 50 66 Q26 60 16 38 Z" fill="#f08436" ${st}/><path d="M19 42 Q34 40 44 54 L50 65 Q28 60 19 42 Z M81 42 Q66 40 56 54 L50 65 Q72 60 81 42 Z" fill="#fff6ea"/>
-      ${eyes(38, 62, 39)}<ellipse cx="50" cy="60" rx="5" ry="4" fill="${INK}"/><path d="M34 70 Q50 78 66 70 L66 77 Q50 85 34 77 Z" fill="#2ec4b6" ${thin}/>`,
-  };
+  // ---------- Nou, the friends of the wood and Pica: they live in the tree house on the island (world/corners/memory.js) ----------
+  const { NOU, PICA, FRIENDS, spikes } = window.Mellis.world.def('memory').own;
+  const nou = () => svg('0 0 120 110', NOU);
   const friend = (id) => svg('0 0 100 100', FRIENDS[id]);
   const PEEK = { hedgehog: '4 6 92 52', mouse: '4 4 92 52', rabbit: '4 2 92 56', owl: '4 2 92 54', frog: '4 8 92 48', mole: '6 2 88 54', ladybird: '6 2 88 54', fox: '6 2 88 54' };
   const peek = (id) => svg(PEEK[id], FRIENDS[id], 'peek');
 
   // ---------- Pica, the magpie who takes shiny and tasty things ----------
-  const pica = () => svg('0 0 120 110', `
-    <path d="M34 72 L4 100 L20 102 L48 84 Z" fill="#23407a" ${st}/><path d="M16 96 L34 80" stroke="#2ec4b6" stroke-width="4" stroke-linecap="round"/>
-    <path d="M52 94 v11 M52 105 h-7 M52 105 h7 M70 94 v11 M70 105 h-7 M70 105 h7" stroke="#ff9f1c" stroke-width="3.6" stroke-linecap="round" fill="none"/>
-    <path d="M32 68 Q34 44 62 44 Q92 46 88 74 Q84 98 58 97 Q34 95 32 68 Z" fill="#2b2f4e" ${st}/><path d="M56 62 Q86 58 84 78 Q78 94 60 93 Q50 78 56 62 Z" fill="#fff"/>
-    <circle cx="74" cy="34" r="23" fill="#2b2f4e" ${st}/><path d="M92 32 L114 40 L92 46 Q88 39 92 32 Z" fill="#ffc02e" ${st}/><path d="M93 40 L112 40" ${fine}/>
-    <circle cx="80" cy="30" r="8.5" fill="#fff"/><g class="eyes"><circle cx="82" cy="30" r="4.6" fill="${INK}"/><circle cx="83.6" cy="28.4" r="1.7" fill="#fff"/></g><circle cx="73" cy="44" r="4.4" fill="#ff8fb4" opacity=".7"/>
-    <g class="flap"><path d="M36 58 Q18 74 34 90 Q58 90 64 66 Q54 52 36 58 Z" fill="#2ec4b6" ${st}/><path d="M34 76 q12 2 20 -8 M38 84 q12 0 18 -8" ${fine}/></g>`);
+  const pica = () => svg('0 0 120 110', PICA);
   // Her wing, big enough for a whole blanket
   const wing = () => svg('0 0 400 300', `<path d="M-10 40 Q120 -30 300 20 Q400 50 408 90 Q420 120 392 128 Q410 160 376 172 Q388 206 348 210 Q352 246 306 242 Q300 276 256 264 Q240 294 200 274 Q180 300 142 276 Q120 296 92 270 Q60 286 40 256 Q6 262 -10 232 Z" fill="#2b2f4e" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M-10 60 Q130 0 290 50 Q340 70 330 100 Q350 130 306 140 Q310 172 262 170 Q254 200 210 188 Q190 214 150 192 Q124 212 96 186 Q60 200 40 172 Q10 180 -10 160 Z" fill="#2ec4b6"/>

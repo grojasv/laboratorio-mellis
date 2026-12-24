@@ -7,6 +7,9 @@
 // - Rich theatrical choreography: pull, tumble, huff, wolf-red, lie, ride-fox, snap, leap, dance, shiver
 // - Motion recording in ALL modes (mic, no-mic, puppet voice, and 60s Free Stage shows)
 // - First-visit animated finger demo on Free Stage
+// - For the theatre of the island (world/corners/puppets-scene.js): options.tick(dt, now, actors) before each physics step,
+//   options.fit(size) → how wide a puppet is, and on an actor `reach` (how high her finger lifts it, 0.22) and `unhooked` (no
+//   strings: it is falling through the trapdoor)
 (function () {
   const M = window.Mellis;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -55,6 +58,10 @@
       const r = container.getBoundingClientRect();
       const w = Math.max(200, r.width || 360), h = Math.max(160, r.height || 240);
       return { w, h, width: w, height: h, left: r.left, top: r.top };
+    }
+    // Its own size, whatever the camera does to it (the theatre of the island is drawn smaller from afar)
+    function ownSize() {
+      return { w: Math.max(200, container.offsetWidth || 360), h: Math.max(160, container.offsetHeight || 240) };
     }
 
     function addActor({ id, svg, x = 0.5, y = 0.88, tx, scale = 1, facing = 1, label = '' }) {
@@ -309,7 +316,7 @@
         triggerJump(a.id, clamp(-p.vySmooth / 2.2, 0.85, 1.35));
       }
       a.tx = nx;
-      a.ty = clamp(Math.max(a.baseY - 0.22, ny + 0.15), 0.54, a.baseY);
+      a.ty = clamp(Math.max(a.baseY - (a.reach || 0.22), ny + 0.15), 0.54, a.baseY);
       p.lastX = nx; p.lastY = ny; p.lastT = now;
     }
 
@@ -400,6 +407,7 @@
         }
       }
 
+      if (options.tick) options.tick(dt, now, actors);
       const toRemove = [];
       for (const a of actors.values()) {
         let overrideTilt = null;
@@ -528,6 +536,7 @@
 
     // Item 1: Scale puppets dynamically with stage height (~54% of stage height for 1-3 puppets, ~44% for 5-6!)
     function computeActorWidth(r) {
+      if (options.fit) return options.fit(r);
       let active = 0;
       for (const a of actors.values()) if (!a.exiting) active++;
       const frac = active <= 3 ? 0.55 : active === 4 ? 0.49 : 0.43;
@@ -537,7 +546,7 @@
     }
 
     function applyActorVisual(a) {
-      const r = stageRect();
+      const r = ownSize();
       const baseW = computeActorWidth(r);
       const baseH = baseW * (352 / 200);
       a.el.style.width = baseW.toFixed(1) + 'px';
@@ -568,13 +577,13 @@
     }
 
     function drawStrings() {
-      const r = stageRect();
+      const r = ownSize();
       const W = Math.round(r.w), H = Math.round(r.h);
       stringsSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       let html = '';
 
       for (const a of actors.values()) {
-        if (a.choreo && (a.choreo.kind === 'lie' || a.choreo.kind === 'tumble')) continue;
+        if (a.unhooked || (a.choreo && (a.choreo.kind === 'lie' || a.choreo.kind === 'tumble'))) continue;
         const cx = a.x * W;
         const footY = (a.y + a.jumpY) * H;
         const actorW = computeActorWidth(r) * a.scale;

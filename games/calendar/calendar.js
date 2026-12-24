@@ -3,7 +3,7 @@
 // - Big Wheel of the Year with physics inertia + wooden click per month + costumed Full + live village
 // - 5 tactile levels: 7-carriage week train, real month page, lily-pad frog with splash, clothesline dates with wind, wheel & seasons
 // - Village stays alive throughout play and builds piece-by-piece across the 6 right answers
-// - Full-screen interactive Feast Finale (tappable bursts & festive sounds) before the stars & stickers box
+// - Full-screen interactive Feast Finale (tappable bursts & festive sounds) before the stars box, and the parcel for the island (world/corners/calendar.js)
 (function () {
   const M = window.Mellis;
   const D = window.CAL_DATA;
@@ -36,9 +36,6 @@
     finaleTap: L('Toca la festa!', '¡Toca la fiesta!', 'Tap the feast!'),
     finaleGo: L('Veure les estrelles!', '¡Ver las estrellas!', 'See the stars!'),
     win: L('Missions fetes!', '¡Misiones hechas!', 'Missions done!'),
-    album: L('El meu calendari', 'Mi calendario', 'My calendar'),
-    prize: L('Adhesiu nou per al calendari!', '¡Pegatina nueva para el calendario!', 'A new sticker for the calendar!'),
-    prizeGold: L('Adhesius daurats per al calendari!', '¡Pegatinas doradas para el calendario!', 'Golden stickers for the calendar!'),
     reveal: L('Era aquest!', '¡Era este!', 'It was this one!'),
     check: L('Comprova!', '¡Comprueba!', 'Check!'),
   };
@@ -196,45 +193,6 @@
       if (el) el.innerHTML = A.fullSVG(pageAbbr, { month: pageM });
     });
   }
-
-  // ---------- Sticker Album (mellis.memory.calendar, kept intact for Phase A) ----------
-  const album = () => M.store.get(C.ALBUM_KEY, {});
-  function award(m, gold) {
-    const a = album(), got = [];
-    const slots = D.STICKERS[m].map((_, s) => `${m}-${s}`);
-    for (let n = 0; n < (gold ? 2 : 1); n++) {
-      const missing = slots.filter((k) => !a[k]);
-      const notGold = slots.filter((k) => a[k] !== 2 && !got.includes(k));
-      const k = missing.length ? pick(missing) : gold && notGold.length ? pick(notGold) : null;
-      if (!k) break;
-      a[k] = Math.max(a[k] || 0, gold ? 2 : 1);
-      got.push(k);
-    }
-    M.store.set(C.ALBUM_KEY, a);
-    return got;
-  }
-  function openAlbum() {
-    const a = album();
-    $('album-count').textContent = `${Object.keys(a).length} / 36`;
-    $('cal-grid').innerHTML = D.STICKERS.map((list, m) => `
-      <div class="cal-month ${D.MONTH_SEASON[m]}">
-        <span class="cal-name">${C.cap(C.monthName(m, M.lang))}</span>
-        <span class="cal-stickers">${list.map((st, s) => {
-          const v = a[`${m}-${s}`];
-          return v ? `<button type="button" class="sticker${v === 2 ? ' gold' : ''}" data-m="${m}">${st}</button>` : '<span class="sticker empty">·</span>';
-        }).join('')}</span>
-      </div>`).join('');
-    $('album').hidden = false;
-  }
-  $('cal-grid').addEventListener('click', (e) => {
-    const b = e.target.closest('.sticker[data-m]');
-    if (!b) return;
-    b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
-    M.sounds.pop();
-    M.speak(C.cap(C.monthName(+b.dataset.m, M.lang)), M.lang);
-  });
-  $('album-btn').addEventListener('click', () => { M.sounds.pop(); openAlbum(); });
-  $('album-close').addEventListener('click', () => { M.sounds.pop(); $('album').hidden = true; });
 
   // ---------- Daily Tear-Off Screen ----------
   let tornDone = false;
@@ -530,12 +488,10 @@
   }
 
   // ---------- Picker (Village + Big Wheel of the Year) ----------
+  // A star on the months whose friend lives on the island already
   function doneMonthsSet() {
-    const a = album(), s = new Set();
-    for (let m = 0; m < 12; m++) {
-      if (D.STICKERS[m].every((_, i) => a[`${m}-${i}`])) s.add(m);
-    }
-    return s;
+    const lv = M.world ? M.world.levels('calendar') : {};
+    return new Set(M.world ? M.world.def('calendar').own.MONTHS.filter((x) => lv[x.id]).map((x) => x.month) : []);
   }
 
   function updateVillageAndTheme(m) {
@@ -1072,12 +1028,12 @@
     finished = true;
     clearTimers();
     stopWheels();
-    // Award & save stickers ONCE right at round completion (never double-paid!)
+    // Award & save island parcel ONCE right at round completion, before any animation!
     const stars = round.stars();
     const isGold = stars === 3;
-    const got = winAwarded ? (savedWin ? savedWin.got : []) : award(pageM, isGold);
+    if (!winAwarded && M.world) M.world.win('calendar', stars);
     winAwarded = true;
-    savedWin = { stars, isGold, got };
+    savedWin = { stars, isGold };
 
     const vm = D.VILLAGE_MONTHS[pageM];
     $('tear').hidden = true;
@@ -1158,21 +1114,15 @@
 
   function showWinBox() {
     if (finaleAutoId) { clearTimeout(finaleAutoId); finaleAutoId = 0; }
-    const { stars, isGold, got } = savedWin || { stars: round.stars(), isGold: round.stars() === 3, got: [] };
+    const { stars, isGold } = savedWin || { stars: round.stars(), isGold: round.stars() === 3 };
     const vm = D.VILLAGE_MONTHS[pageM];
     $('finale').hidden = true;
     $('win-village').innerHTML = A.villageSVG(pageM, { stage: 6, feast: true, gold: isGold });
     $('win-feast-line').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
     $('win-stars').innerHTML = M.starsHTML(stars);
-    const a = album();
-    $('prize').innerHTML = got.length
-      ? `<p>${M.t(isGold ? TEXT.prizeGold : TEXT.prize)}</p><div class="prize-stickers">${got.map((k) => {
-          const s = +k.split('-')[1];
-          return `<span class="prize-one"><span class="sticker big${a[k] === 2 ? ' gold' : ''}">${D.STICKERS[pageM][s]}</span>${C.cap(C.monthName(pageM, M.lang))}</span>`;
-        }).join('')}</div>`
-      : '';
+    if (M.world) M.world.gift($('world-gift'), 'calendar');
     $('win').hidden = false;
-    M.confetti(['📅', vm.icon, ...got.map((k) => D.STICKERS[pageM][+k.split('-')[1]])]);
+    M.confetti(['📅', vm.icon, '🎁', '⭐']);
     M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
 
@@ -1187,6 +1137,7 @@
     $('finale').hidden = true;
     $('win').hidden = true;
     $('levels').hidden = false;
+    if (M.world) M.world.shadow($('world-shadow'), 'calendar');
     renderTodayPill();
     updateVillageAndTheme(pageM);
     pickerWheel.redraw();
@@ -1208,7 +1159,6 @@
       $(`l${i}-sub`).textContent = M.t(TEXT[`l${i}s`]);
     });
     $('win-text').textContent = M.t(TEXT.win);
-    $('album-title').textContent = M.t(TEXT.album);
     drawFull();
     renderTearTexts();
     renderTodayPill();
@@ -1229,7 +1179,6 @@
       const vm = D.VILLAGE_MONTHS[pageM];
       $('win-feast-line').textContent = `${vm.icon} ${M.t(vm.celebrate)}`;
     }
-    if (!$('album').hidden) openAlbum();
   }
 
   M.mountControls($('controls'));

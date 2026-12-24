@@ -289,13 +289,6 @@
     ['swim', 'bake', 'swim', 'bike', null, 'beach', null],
   ];
 
-  // ---------- Stickers (12 months × 3, matching shared/rewards.js & mellis.memory.calendar) ----------
-  const STICKERS = [
-    ['👑', '⛄', '🎿'], ['🎭', '🥞', '💌'], ['🌱', '🪁', '🐣'], ['🌹', '📚', '☔'],
-    ['🌼', '🐝', '🍓'], ['🔥', '🎆', '🍒'], ['🏖️', '🍦', '🏊'], ['🍉', '⛱️', '🌻'],
-    ['🎒', '🍇', '✏️'], ['🎃', '🍄', '🦇'], ['🌰', '🍠', '🍂'], ['🎄', '🎁', '⭐'],
-  ];
-
   // Movable & season-start event names (kept in *-data.js so speech/phrases.mjs stays lean)
   const EXTRA_EVENT_NAMES = {
     'spring-start': L('el primer dia de primavera', 'el primer día de primavera', 'the first day of spring'),
@@ -366,7 +359,7 @@
     DAYS, DAYS_PL, DOW, MONTHS, MONTHS_SHORT, ORD, ORD_SHORT,
     SEASONS, SEASON_NAME, SEASON_ICON, MONTH_SEASON, PURE_SEASON_MONTHS,
     FIXED_FEASTS, EXTRA_EVENT_NAMES, SEASON_STARTS, seasonDaysOf, easterSunday, carnivalSunday,
-    VILLAGE_MONTHS, PLANNER_ACTIVITIES, PLANNER_WEEKS, STICKERS,
+    VILLAGE_MONTHS, PLANNER_ACTIVITIES, PLANNER_WEEKS,
     EVE_PREPS, DAILY_MOMENTS,
   };
 })();

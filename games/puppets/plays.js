@@ -1085,6 +1085,7 @@
       let info = getPlayInfo(play.id, p && p.id) || { stars: playStars, starName: p && p.me && p.me.name };
       if (!isReplay) {
         info = savePlayProgress(play.id, p, playStars, hasRec);
+        M.world.win('puppets', playStars);         // the prize of the island is saved before anything moves
         if (playStars === 3 && p) {
           p.stickers = (p.stickers || 0) + 1;
           api.onSaveProfile(p);
@@ -1096,6 +1097,8 @@
       $('poster-win-stars').innerHTML = M.starsHTML(isReplay ? (info.stars || 3) : playStars);
       $('poster-win-frame').innerHTML = PA.posterHTML(play, info, leadProf, coProf);
       $('poster-win-note').textContent = '🚪 ' + M.t(PTEXT.posterSaved);
+      $('poster-gift').hidden = isReplay;          // watching the film again brings nothing new
+      if (!isReplay) M.world.gift($('poster-gift'), 'puppets');
       $('poster-win').hidden = false;
     }
 

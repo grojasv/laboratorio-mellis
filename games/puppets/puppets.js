@@ -74,7 +74,6 @@
     newCostume: { ca: 'Vestit nou!', es: '¡Disfraz nuevo!', en: 'New costume!' },
     stampsLeft: { ca: 'espectacles per al vestit', es: 'espectáculos para el disfraz', en: 'shows to the costume' },
     unit: { ca: 'Què feim avui?', es: '¿Qué hacemos hoy?', en: 'What shall we play?' },
-    sticker: { ca: 'Un adhesiu daurat per al teu titella!', es: '¡Una pegatina dorada para tu títere!', en: 'A golden sticker for your puppet!' },
     freeCta: { ca: 'Juga amb els titelles de fil!', es: '¡Juega con los títeres de hilos!', en: 'Play with string puppets!' },
     tabPlays: { ca: '🎬 Obres', es: '🎬 Obras', en: '🎬 Plays' },
     tabUnits: { ca: '🎒 Unitats', es: '🎒 Unidades', en: '🎒 Units' },
@@ -127,6 +126,11 @@
   const save = (list) => { M.store.set(STORE, list); };
   let profiles = load();
   let current = profiles[0] || null;
+  // What there was before the theatre was on the island: before() in games.js counts this, so that the plays from now on bring their own prizes only
+  if (!M.store.get(STORE + '.old', null)) {
+    const plays = M.store.get(STORE + '.plays', {}) || {};
+    M.store.set(STORE + '.old', { plays: Object.fromEntries(Object.keys(plays).map((k) => [k, { stars: (plays[k] && plays[k].stars) || 0 }])), list: profiles.map((p) => ({ units: p.units })) });
+  }
 
   // ---------- Screens ----------
   const ALL_SCREENS = ['wardrobe', 'units', 'freestage', 'play-cast', 'play-rehearse', 'play-perform', 'opening-night', 'build', 'about', 'stage', 'finale'];
@@ -1336,6 +1340,7 @@
     let won = null;
     if (!scored) {
       scored = true;
+      M.world.win('puppets', lastStars);           // the prize of the island is saved before anything moves
       const before = (current.units || {})[unit.id] || 0;
       current.units = { ...(current.units || {}), [unit.id]: before + 1 };
       won = before + 1 === STAMPS ? unit.costume : null;
@@ -1349,9 +1354,8 @@
     $('win-text').textContent = 'Bravo! 👏';
     $('win-stars').innerHTML = M.starsHTML(lastStars);
     $('win-puppet').innerHTML = A.puppetSVG({ ...current.puppet, extra: lastStars === 3 && (current.puppet.costume || 'none') === 'none' ? 'crown' : current.puppet.extra }, 'happy');
-    $('sticker').hidden = lastStars !== 3;
-    $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker);
     renderWinStamps();
+    M.world.gift($('gift'), 'puppets');
     if (won) M.confetti();
     $('win').hidden = false;
   }
@@ -1377,12 +1381,14 @@
     if (screen === 'about') renderAbout();
     if (screen === 'finale') renderLine();
     if (playsCtrl) playsCtrl.refreshLang();
-    if (!$('win').hidden) { $('sticker').textContent = '⭐ ' + M.t(TEXT.sticker); renderWinStamps(); }
+    if (!$('win').hidden) renderWinStamps();
   }
   M.mountControls($('controls'));
   M.onLang(renderText);
+  M.world.shadow($('for-prize'), 'puppets');
 
-  // Quick URL deep-links for testing (?screen=freestage | ?play=turnip | ?tab=units)
+  // Quick URL deep-links: ?screen=freestage | ?play=turnip | ?tab=units (tests), ?watch=turnip&who=<puppet id> (the poster at the door
+  // of the island's theatre: straight to the film of her show)
   const qs = new URLSearchParams(location.search);
   if (qs.get('screen') === 'freestage') {
     if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
@@ -1390,6 +1396,9 @@
   } else if (qs.get('play')) {
     if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
     playsCtrl.startPlay(qs.get('play'), { skipCast: qs.get('cast') === '0' });
+  } else if (qs.get('watch') && current) {
+    current = profiles.find((x) => String(x.id) === qs.get('who')) || current;
+    playsCtrl.rewatchPlay(qs.get('watch'), current.id);
   } else if (qs.get('tab') === 'units') {
     if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
     lobbyTab = 'units';

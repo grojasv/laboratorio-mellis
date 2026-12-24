@@ -118,9 +118,11 @@
       if (!got.length || (s.b && own(s.b, id))) return false;
       const c = (s.c[id] = s.c[id] || { p: {}, t: null, w: [], s: {} });
       got.forEach((p) => { c.p[p] = Math.max(levelOf(c.p, p), won[p]); });
-      c.w = c.w.filter((x) => !got.includes(x.p));
-      s.b = { ...s.b, [id]: got };
-      s.l = s.l || { c: id, p: got.find((p) => won[p] === 3) || got[got.length - 1] };
+      // a parcel that waits is never taken away: the same prize comes out of it, as good as the old one was
+      c.w = c.w.map((x) => (got.includes(x.p) ? { ...x, l: Math.max(x.l, won[x.p]) } : x));
+      const come = got.filter((p) => !c.w.some((x) => x.p === p));
+      s.b = { ...s.b, [id]: come };
+      if (come.length) s.l = s.l || { c: id, p: come.find((p) => won[p] === 3) || come[come.length - 1] };
       return true;
     }
     return { wonders, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };

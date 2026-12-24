@@ -11,18 +11,6 @@
   const keys = (o) => Object.keys(o || {});
   const repeat = (e, n, golden) => Array.from({ length: n }, (_, i) => ({ e, g: i < golden }));
 
-  // Memory: Nou's pantry, 8 shelves × 5 jars (same order as SHELVES in games/memory/memory.js)
-  const PANTRY = {
-    classic: ['🌰', '🥜', '🍄', '🫐', '🍯'], sums: ['🍎', '🍐', '🍊', '🍋', '🍇'], friends: ['🍓', '🍒', '🍑', '🥝', '🍌'],
-    doubles: ['🥕', '🌽', '🥦', '🎃', '🫛'], clock: ['🧀', '🥖', '🥐', '🥨', '🧇'], money: ['🍪', '🍩', '🧁', '🍫', '🍬'],
-    english: ['🥞', '🍰', '🥧', '🍮', '🍭'], mix: ['🍉', '🍍', '🥥', '🥭', '🍈'],
-  };
-  // El calendari d'en Full: the calendar stickers, 12 months × 3 (same list as games/calendar/calendar.js)
-  const MONTH_STICKERS = [
-    ['👑', '⛄', '🎿'], ['🎭', '🥞', '💌'], ['🌱', '🪁', '🐣'], ['🌹', '📚', '☔'],
-    ['🌼', '🐝', '🍓'], ['🔥', '🎆', '🍒'], ['🏖️', '🍦', '🏊'], ['🍉', '⛱️', '🌻'],
-    ['🎒', '🍇', '✏️'], ['🎃', '🍄', '🦇'], ['🌰', '🍠', '🍂'], ['🎄', '🎁', '⭐'],
-  ];
   // La baralla de la Pica: 48 Wonder Cards (same ids/emojis as games/cards/*-data.js)
   const WONDERS = {
     w01: '🫒', w02: '⛪', w03: '🐠', w04: '🐪', w05: '🦙', w06: '🧱', w07: '🌈', w08: '🏛️', w09: '🗻', w10: '🕌', w11: '🦜', w12: '🌌',
@@ -34,16 +22,6 @@
   const PRESS = { dog: '🐶', cow: '🐮', ghost: '👻', penguin: '🐧', snail: '🐌', dragon: '🐲', robot: '🤖', mouse: '🐭', giraffe: '🦒', pirate: '🏴‍☠️', croc: '🐊', gorilla: '🦍' };
 
   const READERS = {
-    memory() {
-      const a = S.get('mellis.memory.pantry', {});
-      const items = keys(a).map((k) => { const [d, i] = k.split('-'); return { e: (PANTRY[d] || [])[i], g: a[k] === 2 }; }).filter((i) => i.e);
-      return { name: L('El rebost de la Nou', 'La despensa de Nou', "Nou's pantry"), total: 40, items };
-    },
-    calendar() {
-      const a = S.get('mellis.memory.calendar', {});   // the album started in the old Memory keeps its key
-      const items = keys(a).map((k) => { const [m, s] = k.split('-'); return { e: (MONTH_STICKERS[m] || [])[s], g: a[k] === 2 }; }).filter((i) => i.e);
-      return { name: L('El meu calendari', 'Mi calendario', 'My calendar'), total: 36, items };
-    },
     potions() {
       const gold = S.get('mellis.potions.gold', []);
       const items = S.get('mellis.potions.creatures', []).map((e) => ({ e, g: gold.includes(e) }));
@@ -60,24 +38,6 @@
       const gold = S.get('mellis.reading.gold', []), books = S.get('mellis.reading.books', {}) || {};
       const fixed = (id) => (books[id] && books[id].fixed && books[id].fixed.stars) || 0;
       return { name: L('Contes llegits', 'Cuentos leídos', 'Stories read'), total: 6, items: S.get('mellis.reading.done', []).map((id) => ({ e: fixed(id) ? '📖' : '📕', g: gold.includes(id) || fixed(id) === 3 })) };
-    },
-    puppets() {
-      const list = S.get('mellis.puppets', []);
-      const stars = list.reduce((n, p) => n + (p.stickers || 0), 0);
-      // costumes won with 3 show stamps in a unit (profile.units[id]); same order as the unit files
-      const COSTUMES = [['u1', '🎒'], ['u2', '⚽'], ['mix', '🎩'], ['house', '🌙'], ['farm', '👒'], ['body', '🦸'], ['toys', '🎪']];
-      const costumes = list.flatMap((p) => COSTUMES.filter(([u]) => ((p.units || {})[u] || 0) >= 3).map(([, e]) => ({ e, g: true })));
-      const plays = S.get('mellis.puppets.plays', {});
-      const PLAY_ICONS = { turnip: '🟣', pigs: '🐷', goldilocks: '🐻', gingerbread: '🍪' };
-      const bestByPlay = {};
-      for (const k of keys(plays)) {
-        const pid = k.includes('::') ? k.split('::')[0] : k;
-        if (!PLAY_ICONS[pid]) continue;
-        const st = (plays[k] && plays[k].stars) || 0;
-        bestByPlay[pid] = Math.max(bestByPlay[pid] || 0, st);
-      }
-      const posters = keys(bestByPlay).map((id) => ({ e: PLAY_ICONS[id], g: bestByPlay[id] === 3 }));
-      return { name: L('Adhesius dels titelles', 'Pegatinas de los títeres', 'Puppet stickers'), total: 0, items: repeat('🎭', list.length, 0).concat(posters, costumes, repeat('⭐', stars, stars)) };
     },
     hat() {
       // Capell's hats, one per round (same order as HATS in games/hat/hat.js)

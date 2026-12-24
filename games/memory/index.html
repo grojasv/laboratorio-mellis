@@ -35,10 +35,10 @@
       <div class="nou" id="nou-home" data-host></div>
       <p class="say kit-bubble" id="home-say"></p>
       <div class="tools">
-        <button class="round-btn" id="pantry-btn" aria-label="pantry">🫙</button>
         <button class="round-btn" id="music-home"></button>
       </div>
     </div>
+    <div class="for-prize" id="for-prize"></div>
     <div class="places" id="places"></div>
     <div class="seg players" id="players-seg" role="group">
       <button data-players="1" aria-label="one player"><span class="faces">👧</span><span class="seg-word"></span></button>
@@ -90,11 +90,9 @@
       <div class="nou win-nou" id="nou-win" data-host></div>
       <p class="win-text" id="win-text"></p>
       <div id="win-stars" class="win-stars"></div>
-      <div class="prize" id="prize"></div>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" aria-label="again" style="background:var(--pink)">🔁</button>
-        <button class="big-btn" id="other" aria-label="levels" style="background:var(--teal)">🌳</button>
-        <a class="big-btn" href="../../index.html" aria-label="home" style="background:var(--yellow)">🏠</a>
+      <div class="gift-row">
+        <div id="gift"></div>
+        <button class="big-btn small-again" id="again" aria-label="again">🔁</button>
       </div>
     </div>
   </div>
@@ -104,16 +102,6 @@
     <div class="win-box bows-box">
       <p class="win-text" id="bows-text"></p>
       <div class="bows"><button class="twin t0" data-who="0" aria-label="🎀"></button><button class="twin t1" data-who="1" aria-label="🎀"></button></div>
-    </div>
-  </div>
-
-  <!-- El rebost de la Nou: eight shelves of 5 jars -->
-  <div id="pantry" class="win" hidden>
-    <div class="win-box pantry-box">
-      <p class="win-text" id="pantry-title"></p>
-      <p class="pantry-count" id="pantry-count"></p>
-      <div class="shelves" id="shelves"></div>
-      <button class="big-btn pantry-ok stick-bottom" id="pantry-close" style="background:var(--yellow)">👍</button>
     </div>
   </div>
 
@@ -129,6 +117,8 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/memory.js"></script>
   <script src="memory-data.js"></script>
   <script src="memory-art.js"></script>
   <script src="memory-sounds.js"></script>

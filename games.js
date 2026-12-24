@@ -10,6 +10,7 @@ window.MELLIS_GAMES = [
     id: 'memory',
     shelf: 'maths',
     plot: 6,
+    corner: 12,
     path: 'games/memory/index.html',
     icon: '🐿️',
     color: '#c8733a',
@@ -20,11 +21,20 @@ window.MELLIS_GAMES = [
       es: "Cuatro juegos de memoria: parejas (cálculo, contrarios, rimas, horas, dinero…), qué falta, un camino que canta y puertas que suenan. Sola o en equipo.",
       en: "Four memory games: pairs (sums, opposites, rhymes, times, money…), what's missing, a singing path and noisy doors. Alone or as a team.",
     },
+    // every three jars of the pantry she had before the tree house: one of its friends, golden for every three golden ones
+    before(read, mine) {
+      const jars = Object.values(read('mellis.memory.old', null) || read('mellis.memory.pantry', null) || {}).filter((x) => x === 1 || x === 2), got = {};
+      const golden = Math.floor(jars.filter((x) => x === 2).length / 3), full = Math.floor(jars.length / 3);
+      ['frog', 'firefly', 'rabbit', 'mouse', 'woodpecker', 'owl', 'ladybird', 'hedgehog', 'mole', 'cricket', 'pica', 'fox']
+        .filter((id) => !mine[id]).slice(0, Math.ceil(jars.length / 3)).forEach((id, i) => { got[id] = i < golden ? 3 : i < full ? 2 : 1; });
+      return got;
+    },
   },
   {
     id: 'calendar',
     shelf: 'maths',
     plot: 3,
+    corner: 12,
     path: 'games/calendar/index.html',
     icon: '📅',
     color: '#e5383b',
@@ -210,6 +220,17 @@ window.MELLIS_GAMES = [
     id: 'puppets',
     shelf: 'english',
     plot: 5,
+    corner: 12,
+    // before the theatre was on the island: each play she had performed brings one of its company (as golden as its poster), and so does
+    // each different costume won. The posters, the stamps, the costumes and the films stay in the game: the theatre reads them there
+    before(read, mine) {
+      const old = read('mellis.puppets.old', null) || {}, plays = old.plays || read('mellis.puppets.plays', null) || {}, list = old.list || read('mellis.puppets', null), best = {}, costumes = new Set(), got = {};
+      for (const k of Object.keys(plays)) { const id = k.split('::')[0]; if (['turnip', 'pigs', 'goldilocks', 'gingerbread'].includes(id)) best[id] = Math.max(best[id] || 1, Math.min(3, (plays[k] && plays[k].stars) || 1)); }
+      for (const x of Array.isArray(list) ? list : []) for (const [unit, n] of Object.entries((x && x.units) || {})) if (n >= 3) costumes.add(unit);
+      const won = [...Object.values(best).sort((a, b) => b - a), ...[...costumes].map(() => 2)];
+      ['light', 'drum', 'rain', 'trap', 'painter', 'wind', 'tailor', 'music', 'thunder', 'fly', 'prompter', 'usher'].filter((id) => !mine[id]).slice(0, won.length).forEach((id, i) => { got[id] = won[i]; });
+      return got;
+    },
     path: 'games/puppets/index.html',
     icon: '🎭',
     color: '#c0392b',

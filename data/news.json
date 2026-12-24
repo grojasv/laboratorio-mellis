@@ -1,5 +1,53 @@
 [
   {
+    "id": 77,
+    "version": "1.68.0",
+    "date": "2026-12-24",
+    "emoji": "🌍",
+    "title": {
+      "ca": "El món de l'any!",
+      "es": "¡El mundo del año!",
+      "en": "The world of the year!"
+    },
+    "text": {
+      "ca": "Girau el món amb el dit i jugau amb els amics de cada mes!",
+      "es": "¡Girad el mundo con el dedo y jugad con los amigos de cada mes!",
+      "en": "Turn the world with your finger and play with each month's friends!"
+    }
+  },
+  {
+    "id": 76,
+    "version": "1.68.0",
+    "date": "2026-12-24",
+    "emoji": "🎭",
+    "title": {
+      "ca": "El nostre teatre!",
+      "es": "¡Nuestro teatro!",
+      "en": "Our theatre!"
+    },
+    "text": {
+      "ca": "Obre el teló de l'illa i fes una funció amb tota la companyia!",
+      "es": "¡Abre el telón de la isla y haz una función con toda la compañía!",
+      "en": "Open the curtain on the island and put on a show with the whole company!"
+    }
+  },
+  {
+    "id": 75,
+    "version": "1.68.0",
+    "date": "2026-12-24",
+    "emoji": "🌳",
+    "title": {
+      "ca": "La casa de l'arbre!",
+      "es": "¡La casa del árbol!",
+      "en": "The tree house!"
+    },
+    "text": {
+      "ca": "Estira la corda i mira què fan els animals del bosc!",
+      "es": "¡Tira de la cuerda y mira qué hacen los animales del bosque!",
+      "en": "Pull the rope and see what the wood animals do!"
+    }
+  },
+  {
     "id": 74,
     "version": "1.67.0",
     "date": "2026-12-23",

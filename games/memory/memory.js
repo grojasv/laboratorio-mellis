@@ -1,15 +1,15 @@
 // El bosc de la Nou: the wood itself. Its four places (memory-pairs.js, memory-blanket.js, memory-path.js), what they share, the
-// win box and the pantry; the feast at the end of every round is in memory-feast.js, the glade
+// win box and what is saved; the feast at the end of every round is in memory-feast.js, the glade
 // and the time that passes in memory-scene.js. What is hidden is in memory-data.js, the drawings in memory-art.js.
-// Saved: mellis.memory.pantry { 'deck-i': 1 | 2 (golden) }, 8 shelves × 5 jars, mellis.memory.opts { size, players },
+// Saved: mellis.memory.pantry { 'deck-i': 1 | 2 (golden) }, 8 shelves × 5 jars: they roll down
+//   the tree house on the island), mellis.memory.old (the pantry before the island, games.js), mellis.memory.opts { size, players },
 //   mellis.memory.best { place or deck: stars } and mellis.memory.grow { blanket, path, sounds }: how hard the next round is.
 (function () {
   const M = window.Mellis, D = window.NouData, A = window.NouArt, S = window.NouSounds, Scene = window.NouScene;
   const { pick } = M;
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
-  const PANTRY_KEY = 'mellis.memory.pantry', OPTS_KEY = 'mellis.memory.opts', BEST_KEY = 'mellis.memory.best', GROW_KEY = 'mellis.memory.grow';
-  const JARS = 5;
+  const PANTRY_KEY = 'mellis.memory.pantry', OPTS_KEY = 'mellis.memory.opts', BEST_KEY = 'mellis.memory.best', GROW_KEY = 'mellis.memory.grow', OLD_KEY = 'mellis.memory.old';
   const book = (key) => { const v = M.store.get(key, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
 
   const TEXT = {
@@ -21,11 +21,6 @@
     mute: L('Activa el so per sentir les portes!', '¡Pon el sonido para oír las puertas!', 'Turn the sound on to hear the doors!'),
     win: L('Quina memòria!', '¡Qué memoria!', 'What a memory!'),
     thanks: L('Gràcies! Ara tenc el rebost ple per a tot l’hivern!', '¡Gracias! ¡Ahora tengo la despensa llena para todo el invierno!', 'Thank you! Now my pantry is full for the whole winter!'),
-    pantry: L('El rebost de la Nou', 'La despensa de Nou', "Nou's pantry"),
-    prize: L('Menjar nou per al rebost!', '¡Comida nueva para la despensa!', 'New food for the pantry!'),
-    prizeGold: L('Un pot daurat per al rebost!', '¡Un bote dorado para la despensa!', 'A golden jar for the pantry!'),
-    prizeFull: L('El rebost ja és ple! Amb tres estrelles, els pots es tornen daurats.', '¡La despensa ya está llena! Con tres estrellas, los botes se vuelven dorados.', 'The pantry is full! Three stars turn the jars golden.'),
-    prizeAllGold: L('Tot el rebost és daurat!', '¡Toda la despensa es dorada!', 'The whole pantry is golden!'),
   };
   const PLACES = [
     { id: 'pairs', color: '#b5541c', name: L('Davall les fulles', 'Bajo las hojas', 'Under the leaves') },
@@ -88,7 +83,8 @@
       const best = book(BEST_KEY);
       best[r.mode] = Math.max(best[r.mode] || 0, r.stars);
       M.store.set(BEST_KEY, best);
-      result = { ...r, got: award(r.mode, r.stars === 3) };
+      M.world.win('memory', r.stars);
+      result = { ...r, food: award(r.mode, r.stars === 3) };
       show('feast');
       feast.start(result);
     },
@@ -185,64 +181,43 @@
   // ---------- Win ----------
   let wonAt = 0;
   function win() {
-    const { stars, got } = result;
+    const { stars, food } = result;
     run++;
     wonAt = Date.now();
     $('win-stars').innerHTML = M.starsHTML(stars);
-    prize();
+    M.world.gift($('gift'), 'memory');
     $('win').hidden = false;
     M.sounds.win();
-    M.confetti(['🌰', '🍂', ...(got.key ? [foodOf(got.key)] : [])]);
+    M.confetti(['🌰', '🍂', ...(food ? [food] : [])]);
     M.speak(M.t(TEXT.thanks), M.lang);
-  }
-  function prize() {
-    const { got } = result;
-    $('prize').innerHTML = `<p>${M.t(got.text)}</p>` + (got.key ? `<div class="prize-jar">${jarHTML(foodOf(got.key), pantry()[got.key], 'big')}</div>` : '');
   }
   const settled = () => Date.now() - wonAt > 500;                 // a finger still tapping the feast chooses nothing here
   $('again').addEventListener('click', () => { if (settled()) { M.sounds.pop(); result.again(); } });
-  $('other').addEventListener('click', () => { if (settled()) { M.sounds.pop(); if (D.deckOf(result.mode)) glade(); else home(); } });
 
-  // ---------- Pantry: the eight shelves she already had; the new places and decks fill the first jars still missing ----------
+  // ---------- Her pantry: a food a round. It has no screen here any more: in the tree house Nou throws them into the basket ----------
   const SHELVES = [
     ['classic', ['🌰', '🥜', '🍄', '🫐', '🍯']], ['sums', ['🍎', '🍐', '🍊', '🍋', '🍇']], ['friends', ['🍓', '🍒', '🍑', '🥝', '🍌']], ['doubles', ['🥕', '🌽', '🥦', '🎃', '🫛']],
     ['clock', ['🧀', '🥖', '🥐', '🥨', '🧇']], ['money', ['🍪', '🍩', '🧁', '🍫', '🍬']], ['english', ['🥞', '🍰', '🥧', '🍮', '🍭']], ['mix', ['🍉', '🍍', '🥥', '🥭', '🍈']],
   ].map(([id, foods]) => ({ id, foods, slots: foods.map((_, i) => `${id}-${i}`) }));
-  const pantry = () => book(PANTRY_KEY);
-  const foodOf = (key) => { const [id, i] = key.split('-'); return SHELVES.find((s) => s.id === id).foods[i]; };
-  // One jar a round, golden on ⭐⭐⭐; with nothing missing, ⭐⭐⭐ turns one golden → { key, text }
+  // A new one, golden on ⭐⭐⭐; with nothing missing, ⭐⭐⭐ turns one golden → the food, or null
   function award(id, gold) {
-    const p = pantry(), own = SHELVES.find((s) => s.id === id);
-    const missing = (list) => list.flatMap((s) => s.slots).filter((k) => !p[k]), plain = (list) => list.flatMap((s) => s.slots).filter((k) => p[k] !== 2);
-    const list = own ? [own, ...SHELVES] : SHELVES;
-    let from = own ? missing([own]) : [];
-    if (!from.length) { const s = list.find((x) => missing([x]).length); from = s ? missing([s]) : []; }
-    if (!from.length && gold) { const s = list.find((x) => plain([x]).length); from = s ? plain([s]) : []; }
-    if (!from.length) return { key: null, text: plain(SHELVES).length ? TEXT.prizeFull : TEXT.prizeAllGold };
-    const key = pick(from);
+    const p = book(PANTRY_KEY), own = SHELVES.filter((s) => s.id === id), slots = (list, ok) => list.flatMap((s) => s.slots).filter(ok), missing = (k) => !p[k], plain = (k) => p[k] !== 2;
+    if (!M.store.get(OLD_KEY, null)) M.store.set(OLD_KEY, { ...p });   // from before the island: `before` in games.js
+    let from = slots(own, missing);
+    for (const s of SHELVES) if (!from.length) from = slots([s], missing);
+    if (!from.length && gold) from = slots(own, plain).length ? slots(own, plain) : slots(SHELVES, plain);
+    if (!from.length) return null;
+    const key = pick(from), [shelf, i] = key.split('-');
     p[key] = gold ? 2 : 1;
     M.store.set(PANTRY_KEY, p);
-    return { key, text: gold ? TEXT.prizeGold : TEXT.prize };
+    return SHELVES.find((s) => s.id === shelf).foods[i];
   }
-  const jarHTML = (food, v, cls) => (v ? `<button class="jar${v === 2 ? ' gold' : ''} ${cls || ''}">${food}</button>` : '<span class="jar empty"></span>');
-  function openPantry() {
-    const p = pantry();
-    $('pantry-count').textContent = `${SHELVES.flatMap((s) => s.slots).filter((k) => p[k]).length} / ${SHELVES.length * JARS}`;
-    $('shelves').innerHTML = SHELVES.map((s) => `<div class="shelf">${s.slots.map((k, i) => jarHTML(s.foods[i], p[k])).join('')}</div>`).join('');
-    $('pantry').hidden = false;
-  }
-  const wiggle = (e) => { const b = e.target.closest('button.jar'); if (b) { replay(b, 'wiggle'); M.sounds.pop(); } };
-  $('shelves').addEventListener('click', wiggle);
-  $('prize').addEventListener('click', wiggle);
-  $('pantry-btn').addEventListener('click', () => { M.sounds.pop(); openPantry(); });
-  $('pantry-close').addEventListener('click', () => { M.sounds.pop(); $('pantry').hidden = true; });
 
   // ---------- Text & language ----------
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     $('win-text').textContent = M.t(TEXT.win);
-    $('pantry-title').textContent = M.t(TEXT.pantry);
     $('bows-text').textContent = M.t(TEXT.bows);
     feast.text();
     $(sayIn).textContent = M.t(line);
@@ -250,11 +225,11 @@
     places();
     decks();
     if (mode) { mode.text(); mode.layout(); }
-    if (result && !$('win').hidden) prize();
   }
   ['nou-home', 'nou', 'nou-win'].forEach((id) => { $(id).innerHTML = A.nou(); });
   M.mountControls($('controls'));
   M.onLang(renderText);
+  M.world.shadow($('for-prize'), 'memory');
   M.music.button($('music-home'));
   addEventListener('mellis-mute', places);
   addEventListener('resize', () => { if (mode) { mode.layout(); fitSay(); } });
