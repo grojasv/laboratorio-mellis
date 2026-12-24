@@ -1832,11 +1832,14 @@ test('animals: in the refuge the land goes up with her finger and the vulture fi
   await page.goto(`${door}#animals`);
   await page.locator('.animals-w').waitFor();
   await page.waitForTimeout(1200);                                     // the corner has opened
-  const first = await look(), box = await page.locator('.animals-w').boundingBox();
+  const first = await look();
   assert.ok(!first.home.includes('voltor'));
   const pull = async (i, up, done) => {                               // where the land is free: who stands on it would be carried
-    const [x, y] = await page.evaluate(([c, b]) => { const { land, g } = Mellis.world.def('animals').own.look(), px = b.x + c * g.dx; let py = b.y + g.sea - land[c] * g.up + 12; while (document.elementFromPoint(px, py).closest('button')) py += 6; return [px, py]; }, [i, box]);
-    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, up(y), { steps: 10 }); await page.waitForFunction(done, null, { timeout: 15000 });
+    for (let left = 4; ; left--) {                                      // on a slow computer somebody walks under the finger first: let go, and again
+      const [x, y] = await page.evaluate((c) => { const { land, g } = Mellis.world.def('animals').own.look(), b = document.querySelector('.animals-w').getBoundingClientRect(), px = b.x + c * g.dx; let py = b.y + g.sea - land[c] * g.up + 12; while (document.elementFromPoint(px, py).closest('button')) py += 6; return [px, py]; }, i);
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, up(y), { steps: 10 });
+      try { return await page.waitForFunction(done, null, { timeout: left > 1 ? 6000 : 15000 }); } catch (e) { if (left <= 1) throw e; await page.mouse.up(); await page.waitForTimeout(600); }
+    }
   };
   await pull(13, (y) => y - 50, () => Mellis.world.def('animals').own.look().home.includes('voltor'));
   await page.mouse.up();
