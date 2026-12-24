@@ -2,7 +2,6 @@
 // The ground and the sea are real (heights, light, foam); everything that stands on them is a flat drawing that always faces her,
 // with its shadow lying on the ground. A few calls draw it all: land, rails, sea, sky, shadows, drawings.
 //
-// What does not change from one picture to the next is painted once and kept (the ground, the noises of the sea): each picture has to be cheap.
 // opt.level: 3 all of it · 2 a smaller album · 1 for the slowest phone: an album of half the size and rougher edges. album and art belong to who calls (map.js): with them the same island can be painted again
 // on a new canvas, when the phone has taken the old one away.
 // opt.care: for a card that breaks when it copies (the Pixel 10's): every drawing goes up from the phone's own memory (docs/WORLD.md).
@@ -28,8 +27,7 @@ window.Painter = (canvas, opt = {}) => {
   vec3 mist(vec3 c, float d) { return mix(c, uFog, far(d)); }
   `;
   // ---------- The land ----------
-  // Its painting is heavy sums (EARTH_F), so they are done once, seen from straight above, in one texture for each tile of the net; each picture
-  // only reads it and puts the light of the hour on it (LAND_F). The ink round the hills is the same net once more, a little fatter and behind.
+  // Its heavy sums (EARTH_F) are done once for each tile; each picture only reads them (LAND_F). The ink round the hills is the net again, fatter and behind
   const LAND_V = `layout(location=0) in vec3 p; uniform vec4 uTile; out highp vec4 vT; out highp vec2 vN; out float vF;
   void main() { vT = vec4((p.xz - uTile.xy) * uTile.z + .5, (p.xz - uTile.xy) * uTile.w + .5); vN = p.xz; vec3 P = p; P.y -= roll(P.z); gl_Position = proj(P); vF = far(gl_Position.w); }`;
   const LAND_F = `in highp vec4 vT; in highp vec2 vN; in float vF; out vec4 o; uniform sampler2D uT0, uT1, uN, uZ1; uniform float uMix;
@@ -300,9 +298,7 @@ window.Painter = (canvas, opt = {}) => {
   function tint(t) { ver++; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tintTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NZ, gl.RGBA, gl.UNSIGNED_BYTE, t); }
 
   // ---------- The ground, painted once ----------
-  // Every tile of the net has a texture of the ground from above (the colour, and in alpha how much sun it gets): a small one always (base), and
-  // while she is near a finer one (fine), as fine as it is seen. They are painted in pieces, a few in each picture, and come in softly. When the season
-  // or the sun change they are painted again in the same way. What is not seen for longest gives its place to the others (ROOM bytes).
+  // A small leaf always (base) and a finer one while she is near (fine), for each tile: docs/WORLD.md, "The ground is painted once". ROOM: bytes
   const SIDE = TILE * STEP, BASE = 128, EDGE = 4, SIZES = [BASE, 256, 512, 1024], SEE = { 128: [0, 0, 0.8], 256: [0.4, 0, 0.9], 512: [0.75, 0.3, 1.2], 1024: [1, 1, 2.4] }, ROOM = (opt.level === 3 ? 80 : 46) * 1e6, PIECE = 256, spare = {}, fb = gl.createFramebuffer();
   let tiles = [], turn = 0, held = 0, job = null, ver = 0, wasTone = '', sunAt = [0, 0, 0];
   const bytes = (n) => n * n * 5.4, onto = (t) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); };

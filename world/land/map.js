@@ -30,9 +30,7 @@
     function artId(t) { const p = P[t.piece] || {}; if (t.art) return t.art; if (t.pose) return `${t.piece}:b`; if (feast && feast.lights && t.near && p.near && p.near[t.s]) return p.near[t.s]; return (p.seasons && p.seasons[t.s]) || t.piece; }
 
     // ---------- How much the phone can do ----------
-    // What costs is how many dots there are, so each phone has a budget of them. Three kinds, told by the chip and the memory from the first picture:
-    // 3: all of it · 2: fewer dots, fewer trees, a smaller album · 1: the oldest. When the pictures come late for a good while there are a few dots
-    // fewer (ease), and at the very end a steady 30 pictures a second rather than a jerky 60. It is remembered for a month
+    // Each phone has a budget of dots, told by its chip and its memory (docs/WORLD.md, "One picture for every phone"); ease: a few less
     const STEPS = { 1: { dots: 0.7e6, share: 0.5 }, 2: { dots: 1.5e6, share: 0.78 }, 3: { dots: 3e6, share: 1 } }, KEY = 'island-dots';
     let level = 3, ease = 1, steady = false, fallen = 0; const fixed = +Q.get('paint') || 0;
     (() => { let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* only a convenience */ } const few = navigator.deviceMemory || 8, old = /Mali-(4|T[67])|Adreno \(TM\) [34]|PowerVR (SGX|Rogue G)|SwiftShader|llvmpipe|softpipe|Software/i.test(chip), small = few <= 3 || (navigator.hardwareConcurrency || 8) <= 3 || /Mali-(T|G[35])|Adreno \(TM\) (5|61)|PowerVR/.test(chip); level = STEPS[fixed] ? fixed : old || few < 1 ? 1 : small ? 2 : 3; if (!fixed && was && Date.now() - was.t < 2.6e9) { ease = was.ease; steady = was.steady; fallen = was.fallen || 0; } })();
@@ -602,7 +600,7 @@
       today(true); await nap(); relight(); settleAt(place0); await nap(); wake(); await (early === paint ? sheets : firstSheets()); if (document.fonts) await document.fonts.ready.catch(() => 0); ask(); await nap();
       ready = true; born = clock(); W.now = born; if (calm()) crowd.still(); crowd.dusk(); if (W.balloon) [W.balloon.x, W.balloon.y, W.balloon.z] = W.balloonAt(); dress(); dirty = true; can();
       if (list.some((h) => !h.joined)) { add(sleepers(list)); dress(); }
-      // all that would stop the phone later is done now: the wonders and the marks, what the island gets ready (its files, the corners she is over)
+      // all that would stop the phone later is done now
       const long = new Promise((ok) => setTimeout(ok, 5000)); callNear(); await Promise.race([Promise.all([rest(), beforeP, nearP]).catch((e) => console.warn(e)), long]); await nap(); await Promise.race([queue, long]); await nap(); await Promise.race([queue, long]);
       stood = true; dirty = true; if (!awake) lift1();
     }
