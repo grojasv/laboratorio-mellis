@@ -334,5 +334,5 @@ window.Painter = (canvas, built, opt = {}) => {
     gl.bindVertexArray(sprVao); use(P.spr, L); gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, n);
     gl.depthMask(true); gl.bindVertexArray(null); T.spr = n;
   }
-  return { gl, low, add, drop, art, album, tint, cam, aim, toScreen, toLand, begin, put, sky, draw, GLOW, BEAM, BOW, T };
+  return { gl, low, add, drop, art, album, tint, cam, aim, eye: () => C, toScreen, toLand, begin, put, sky, draw, GLOW, BEAM, BOW, T };
 };

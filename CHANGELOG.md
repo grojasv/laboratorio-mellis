@@ -4,6 +4,19 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.73.0] — 2026-12-24
+### Added
+- **The island says what it is**: every house carries its game's icon from any height, ringed in the colour of its shelf, the signs of a region name its games, and the circle (play, the balloon brings the prize, it lives in the house) is told once to who already has prizes. The 🗺️ list has a ▶️ straight into each game.
+- **The first visit**: the first look goes down to one house where a shadow peeks out, and the next wonder shows who it needs.
+- **Somebody comes to visit**: from three prizes on, one visitor each day she opens the island, with a wish one of her prizes can answer, ten big scenes, and a tile for the wall by the beach. No luck, no streaks, nothing lost on a missed day.
+- **The dragon of La Dragonera**: asleep, with a scale for each game. When all of them are whole it wakes up and flies with a friend of each.
+- Service worker cache `laboratorio-mellis-1.73.0`.
+
+### Changed
+- **A cooler phone**: the land and the corners paint fewer pictures a second when nobody touches them, and wake at the first touch.
+- The island's start is back under 200 KB with the twenty-one houses in it.
+- New Catalan recordings for the lessons and corners of the last releases.
+
 ## [1.72.0] — 2026-12-24
 ### Added
 - **El meu poble, new from top to bottom**: she is inside the town, takes neighbours by the hand, reads the signs, lights the party, sorts the bins in her own square and turns a crank that takes the square back to Granny's days.

@@ -69,6 +69,10 @@ body.w-body { background: var(--sky2); min-height: 100dvh; }
 .dests.all { overflow-y: auto; padding: 4px 4px max(16px, env(safe-area-inset-bottom)); margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 122px), 1fr)); }
 .dest { position: relative; color: var(--text); text-decoration: none; text-align: center; } .dest small { display: block; font-size: .95rem; font-weight: 700; } .dest .w-got { right: -4px; top: -8px; }
 
+/* every corner in the list: its house goes there, ▶️ goes straight into its game */
+.d-one { position: relative; display: grid; min-width: 0; } .dest b i { font-style: normal; } .d-one .w-got { right: auto; left: -4px; }
+.d-play { position: absolute; right: -4px; top: -6px; width: 50px; height: 50px; display: grid; place-items: center; box-sizing: border-box; font-size: 1.5rem; line-height: 1; text-decoration: none; background: var(--orange); border: 4px solid var(--ink); border-radius: 50%; box-shadow: 0 4px 0 var(--ink); } .d-play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
 /* ---------- A corner ---------- */
 #corner { display: flex; flex-direction: column; overflow: hidden; overflow: clip; }
 #corner[hidden] { display: none; }

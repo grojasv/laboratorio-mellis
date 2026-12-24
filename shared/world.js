@@ -63,12 +63,21 @@
     // 10, and the last of the list near LAST, within what the corners that have joined give (the test counts them): nobody ever waits for a corner that is not there. So a longer list only comes closer
     // together, and one that is open never closes. wonderAt(i, n): the prizes that open the i-th (from 1) of n
     // → the ones that are open and the next one, with its building site at stage 0…3 (3: it can open)
-    const STAGES = 3, LAST = 120;
+    const STAGES = 3, LAST = 120, SEATS = 6;
     const wonderAt = (i, n) => (i < 1 ? 0 : Math.round(6 * i - 2 + (n > 2 ? Math.max(0, Math.min(4, (LAST - 6 * n + 2) / ((n - 1) * (n - 2)))) : 0) * (i - 1) * (i - 2)));
-    function wonders(list, have, opened) {
-      const isOpen = (id) => Array.isArray(opened) && opened.includes(id), next = list.findIndex((x) => !isOpen(x.id)), a = wonderAt(next, list.length), b = wonderAt(next + 1, list.length);
-      return list.filter((x, i) => isOpen(x.id) || i === next)
-        .map((x) => ({ id: x.id, name: x.name, of: STAGES, open: isOpen(x.id), stage: isOpen(x.id) ? STAGES : Math.max(0, Math.min(STAGES, Math.floor(STAGES * (have - a) / (b - a)))) }));
+    // seats: how many places its sign has, sat: how many are taken (the faces of her prizes)
+    function wonders(list, have, opened, games) {
+      const isOpen = (id) => Array.isArray(opened) && opened.includes(id), line = list.filter((x) => !x.team), next = line.findIndex((x) => !isOpen(x.id)), a = wonderAt(next, line.length), b = wonderAt(next + 1, line.length);
+      const seats = Math.min(SEATS, b - a), part = (n) => Math.max(0, Math.min(n, Math.floor(n * (have - a) / (b - a))));
+      return list.filter((x) => x.team || isOpen(x.id) || line.indexOf(x) === next)
+        .map((x) => (x.team ? { id: x.id, name: x.name, team: true, open: isOpen(x.id), ...team(games) } : { id: x.id, name: x.name, of: STAGES, open: isOpen(x.id), stage: isOpen(x.id) ? STAGES : part(STAGES), ...(isOpen(x.id) ? {} : { seats, sat: part(seats) }) }));
+    }
+    // The last one of all needs every game of the lab, also those that have no corner yet: the dragon has a scale for each. games:
+    // [{ id, have }] in their order for ever. A scale is stone (0), has its colour with the first prize (1), and is whole with NEED (2)
+    const NEED = 3;
+    function team(games) {
+      const scales = (games || []).map((g) => ({ id: g.id, k: g.have >= NEED ? 2 : g.have > 0 ? 1 : 0, have: g.have }));
+      return { of: Math.max(1, scales.length), stage: scales.filter((x) => x.k === 2).length, scales };
     }
     // Whatever was saved (or came in a backup) in the only shape the rest of the code sees:
     // { f: the format's number,
@@ -76,7 +85,9 @@
     //   l: { c, p } the last prize that came out of its parcel, only when there is one,
     //   b: { <corner>: [prizes] } what came over from a game's last album (once), and she has not been shown yet,
     //   o: [wonders] the ones already open, only when there is one,
-    //   h: her own hand, the things she puts on the land (hand, below) }
+    //   g: who has come to visit and been helped (guest, below), only when there is one,
+    //   h: her own hand, the things she puts on the land (hand, below),
+    //   y: { <what>: 1 } what has been told once (once, below) }
     // What it does not know stays as it is (a newer version, or another tab, wrote it): what is saved only ever grows.
     // f only goes up, and only when an old shape means something else: a new field needs no new number.
     const FORMAT = 2;                                               // 1 = up to round 3 of the island, with no number
@@ -163,7 +174,17 @@
       if (at) { x.x = r(at[0]); x.z = r(at[1]); if (flip) x.f = 1; }
       return true;
     }
-    return { hand, give, offer, due, pick, start, put, isAt, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
+    // ---------- Who comes to visit the island, one each day she opens it ----------
+    // g: { n: how many she has helped (each one left a tile of the wall by the beach), d: the day of the last, 'YYYY-MM-DD' }. The one who
+    // has not been helped waits, whatever the days that pass: nothing is ever lost, and nothing is counted but the tiles.
+    // → { i: its number, n: the tiles she has, done: it has been helped today }, or nothing until she has three prizes
+    const VISITS = 3;
+    function guest(g, day, have) {
+      const n = isObj(g) ? whole(g.n) : 0, done = n > 0 && g.d === day;
+      return have < VISITS && !n ? null : { i: done ? n - 1 : n, n, done };
+    }
+    const helped = (g, day) => { const was = isObj(g) ? g : {}; return was.d === day && whole(was.n) ? was : { ...was, n: whole(was.n) + 1, d: day }; };
+    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
   })();
   // rules:end
 
@@ -300,8 +321,17 @@
   }
   // Every prize she has seen on the island, in all the corners: what the wonders are built with. Not the ones still in a parcel, nor
   // the ones that came over from before the island and that nobody has shown her yet
-  const wonders = (list) => rules.wonders(list, joined().reduce((n, g) => n + read(g.id).have - parcels(g.id).filter((x) => !x.from).length, 0) - already().reduce((n, x) => n + x.ids.length, 0), state().o);
+  // every game with a house of its own on the land, the first shelf first: the dragon's scales, from its neck to its tail
+  const team = () => (window.MELLIS_SHELVES || []).flatMap((s) => games().filter((g) => g.shelf === s.id && g.plot).sort((a, b) => a.plot - b.plot));
+  const teamNow = () => team().map((g) => ({ id: g.id, have: on(g.id) ? read(g.id).have - parcels(g.id).filter((x) => !x.from).length : 0 }));
+  const wonders = (list) => rules.wonders(list, joined().reduce((n, g) => n + read(g.id).have - parcels(g.id).filter((x) => !x.from).length, 0) - already().reduce((n, x) => n + x.ids.length, 0), state().o, teamNow());
   function wonder(id) { const s = state(), o = Array.isArray(s.o) ? s.o : []; s.o = o.includes(id) ? o : [...o, id]; return save(s); } // it is open now, for ever
+  // Who comes to visit today. day: 'YYYY-MM-DD'
+  // What is told only once, ever: once('circle') is true the first time, and saved before anything moves · knows('circle')
+  const knows = (key) => { const y = state().y; return !!(y && y[key]); };
+  function once(key) { if (knows(key)) return false; const s = state(); s.y = { ...s.y, [key]: 1 }; return save(s); }
+  const total = () => joined().reduce((n, g) => n + read(g.id).have, 0), guest = (day) => rules.guest(state().g, day, total());
+  function helped(day) { const s = state(); s.g = rules.helped(s.g, day); return save(s); }
   // Her own hand (world/things.js has the list). at: [x, z] of the land; none: it is in the bag
   const hand = () => rules.hand(state().h);
   function change(f) { const s = state(), h = rules.hand(s.h), r = f(h); s.h = h; return save(s) && r; }
@@ -502,8 +532,8 @@
 
   M.world = {
     add, target, shadow, win, gift, read, set, get, make,                              // the games and the corners
-    on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
-    css, held, already, greeted, parcels, waiting, opened, wonders, wonder, things, last, visit, visiting, away, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
+    guest, helped, on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
+    css, held, already, greeted, parcels, waiting, opened, wonders, wonder, knows, once, things, last, visit, visiting, away, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
   };
   bring();
 })();

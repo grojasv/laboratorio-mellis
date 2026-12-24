@@ -3458,6 +3458,62 @@ test('island: a thing out of her bag stands where she puts it, moves, turns roun
   await page.locator('#all').waitFor();
   assert.deepEqual((await saved())[0], ['lamp', false, false]);
 });
+// Nothing won yet: one hand and one house. Then somebody at the cove with a wish, and the dragon with a scale for each game
+test('island: on the painted land, the first visit goes down to one house; a visitor is helped with a tap and is not lost; the dragon has a scale for each game', { width: 360, height: 640 }, async (page) => {
+  await page.goto(`${URL_}world/index.html`);
+  const still = (sel) => page.waitForFunction((s) => { const all = [...document.querySelectorAll(s)], r = all[0] && all[0].getBoundingClientRect(), now = r && [r.x + r.width / 2, r.y + r.height / 2], was = window.was; window.was = now; return all.length === 1 && was && Math.hypot(now[0] - was[0], now[1] - was[1]) < 0.3 && now; }, sel, { timeout: 25000, polling: 200 }).then((h) => h.jsonValue());
+  await page.waitForFunction(() => Mellis.island && Mellis.island.land.test.at[2] < 22, null, { timeout: 25000 });
+  const hand = await still('.i-do.on');
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.i-plate.on, .i-found.on').length, !!window.Drac]), [0, true], 'only the house that calls');
+  await page.touchscreen.tap(...hand);
+  await page.waitForURL(/#\w+$/);
+
+  await page.evaluate(() => { const c = {}; for (const [id, n] of [['clock', 3], ['shop', 4], ['monsters', 3], ['crafts', 1]]) c[id] = n; localStorage.setItem('test.c', JSON.stringify(c)); });
+  await page.goto(`${URL_}world/index.html#clock`);
+  await page.evaluate(async () => { const c = {}; for (const [id, n] of Object.entries(JSON.parse(localStorage.getItem('test.c')))) { const d = await Mellis.world.load(id); c[id] = { p: Object.fromEntries(d.prizes.slice(0, n).map((x) => [x.id, 1])) }; } localStorage.setItem('mellis.world', JSON.stringify({ c, o: ['lighthouse', 'train'] })); });
+  await page.goto(`${URL_}world/index.html?2`);
+  // who has prizes already is told once what the island is for, and her finger ends it; from high up every house shows the drawing of its game, with no sign over it
+  await page.locator('.i-note.on').waitFor({ timeout: 25000 });
+  assert.deepEqual(await page.evaluate(() => Mellis.world.state().y), { circle: 1 });
+  await page.waitForFunction(() => Mellis.island.land.test.at[2] > 100, null, { timeout: 25000 });
+  await page.touchscreen.tap(20, 560);
+  await page.waitForFunction(() => !document.querySelector('.i-note') && Mellis.island.land.test.doors().length === 21, null, { timeout: 25000 });
+  await still('.i-found.guest.on');
+  const under = await page.evaluate(() => { const r = document.getElementById('land').getBoundingClientRect(), signs = [...document.querySelectorAll('.i-hud .on')].flatMap((e) => [...e.children]).map((e) => e.getBoundingClientRect()); return Mellis.island.land.test.doors().filter(([, x, y]) => signs.some((s) => r.x + x > s.left && r.x + x < s.right && r.y + y > s.top && r.y + y < s.bottom)).map(([id]) => id); });
+  assert.deepEqual(under, [], 'every game can be seen');
+  await page.locator('#all').click();                                    // the list: each game, and ▶️ straight into it
+  const plays = await page.evaluate(() => [...document.querySelectorAll('.d-play')].map((a) => [new URL(a.href).pathname.replace(/index\.html$/, ''), a.getBoundingClientRect().width >= 44]));
+  assert.deepEqual(plays.map(([p]) => p).sort(), await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].filter((g) => g.plot).map((g) => new URL('../' + g.path, location.href).pathname.replace(/index\.html$/, '')).sort()));
+  assert.ok(plays.every(([, big]) => big));
+  await page.goto(`${URL_}world/index.html?3`);
+  await page.waitForFunction(() => window.Mellis && Mellis.island && Mellis.island.land.test.doors().length === 21, null, { timeout: 25000 });
+  assert.equal(await page.locator('.i-note').count(), 0, 'told once');
+  assert.equal(await page.locator('.i-found.guest em').count(), 1, 'its sign says what it asks for');
+  await page.touchscreen.tap(...await still('.i-found.guest.on'));
+  await page.waitForFunction(() => { const m = Mellis.island.land.test.mine.visit; return m && m.wish && m.friends.length > 1 && Mellis.island.land.test.toy === 'visit'; }, null, { timeout: 25000 });
+  await page.waitForTimeout(3200);                                       // they have come, and the land is still
+  const sizes = await page.evaluate(() => { const T = Mellis.island.land.test, m = T.mine.visit, d = Toys.get('visit'); return m.friends.map((f, i) => { const [x, z] = d.spot(m, i), s = T.W.screen(x, T.W.ground(x, z), z); return [Math.round(s.x), Math.round(4 * s.s)]; }); });
+  assert.ok(sizes.every(([x, w]) => x > 40 && x < 320 && w >= 84) && sizes.every(([x], i) => !i || x - sizes[i - 1][0] >= 70), `big and apart: ${JSON.stringify(sizes)}`);
+  const friend = (can) => page.evaluate((can) => { const T = Mellis.island.land.test, m = T.mine.visit, i = m.friends.findIndex((f) => f.can === can), [x, z] = Toys.get('visit').spot(m, i), s = T.W.screen(x, T.W.ground(x, z) + 2, z), r = document.getElementById('land').getBoundingClientRect(); return [r.x + s.x, r.y + s.y]; }, can);
+  const guest = () => page.evaluate(() => [Mellis.world.state().g, Mellis.island.land.test.mine.visit.day.done]);
+  await page.touchscreen.tap(...await friend(false)); await page.waitForTimeout(300);
+  assert.deepEqual(await guest(), [undefined, false], 'another one does its trick, and nothing is lost');
+  await page.touchscreen.tap(...await friend(true)); await page.waitForTimeout(300);
+  const [saved, done] = await guest(); assert.ok(saved.n === 1 && /^\d{4}-\d\d-\d\d$/.test(saved.d) && done, 'saved before anything moves');
+  await page.waitForFunction(() => Mellis.island.land.test.mine.visit.won.over, null, { timeout: 25000 });
+  await page.locator('#back').click();
+  await page.waitForFunction(() => !Mellis.island.land.test.toy && !document.querySelector('.i-found.guest'));
+
+  const scales = await page.evaluate(() => Mellis.island.land.test.shown().filter((t) => t.part === 'scale').map((t) => [t.q.id, t.q.k]));
+  assert.deepEqual([scales.length, Object.fromEntries(scales.filter((q) => q[1]))], [await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].filter((g) => g.plot).length), { clock: 2, shop: 2, monsters: 2, crafts: 1 }]);
+  // awake (the day all of them are whole): it takes off with her finger, greets the houses it goes over, and what she had is as it was
+  await page.evaluate(() => { const M = Mellis.world, was = M.wonders; M.wonders = (l) => was(l).map((w) => (w.team ? { ...w, open: true, scales: w.scales.map((q) => ({ ...q, k: 2 })) } : w)); return Mellis.island.land.change(); });
+  assert.ok(await page.evaluate(() => Mellis.island.land.test.play('drac')));
+  const met = await page.evaluate(async () => { const T = Mellis.island.land.test, m = T.mine.drac, r = document.getElementById('land'), end = performance.now() + 20000, h = T.homes.get('monsters'); while (!m.met.size && performance.now() < end) { const s = T.W.screen(h.x, h.y + 3, h.z); m.finger = [Math.max(20, Math.min(r.clientWidth - 20, s.x)), Math.max(80, Math.min(r.clientHeight - 60, s.y))]; await new Promise((ok) => setTimeout(ok, 60)); } m.finger = null; return [m.met.size > 0, m.y > 6, Object.keys(m.crew).length > 0]; });
+  assert.deepEqual(met, [true, true, true]);
+  await page.locator('#back').click();
+  assert.deepEqual(await page.evaluate(() => [Mellis.world.state().g.n, Object.keys(Mellis.world.state().c.clock.p).length]), [1, 3]);
+});
 test('island: on the painted land, the balloon brings the parcel and she opens it; the four corners open in two taps and close at their door, with what was saved before', { width: 360, height: 640 }, async (page) => {
   // What 1.59 left on a phone: no format number, no wonders
   const saved = { c: { clock: { p: { classic: 3, king: 1 }, t: 'king' }, cheetah: { p: { whale: 1, mill: 2 }, w: [{ p: 'mill', l: 2, f: 0 }] }, monsters: { p: { bell: 2 } }, crafts: { p: { boat: 2 } } }, l: { c: 'clock', p: 'king' }, o: ['lighthouse', 'train'] };
@@ -3486,7 +3542,7 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   for (const id of ['clock', 'cheetah', 'monsters', 'crafts']) {
     await page.waitForFunction(() => Mellis.island.land.where.whole && !location.hash);
     assert.equal((await back()).trim(), '🏠', 'from the whole island, back to the games');
-    const [shelf, place, name] = await page.evaluate((x) => { const g = MELLIS_GAMES.concat(MELLIS_LEARN).find((y) => y.id === x), r = Mellis.island.land.regions.find((y) => y.shelf === g.shelf); return [r.id, Mellis.t(r.name), Mellis.t(WorldHouses.name(x))]; }, id);
+    const [shelf, place, name] = await page.evaluate((x) => { const g = MELLIS_GAMES.concat(MELLIS_LEARN).find((y) => y.id === x), r = Mellis.island.land.regions.find((y) => y.shelf === g.shelf); return [r.id, Mellis.t(r.name), Mellis.t(g.name)]; }, id);
     await tap(place);
     // every house of the region says who it is, with its name or (no room) the game's own drawing, and no plate lies on another one
     await page.waitForFunction((n) => { const on = [...document.querySelectorAll('.i-plate.on')], k = on.map((e) => e.style.transform).join(); const still = window.plates === k; window.plates = k; return still && on.some((e) => e.querySelector('b').textContent === n); }, name, { timeout: 15000, polling: 300 });

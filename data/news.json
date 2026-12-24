@@ -1,5 +1,53 @@
 [
   {
+    "id": 98,
+    "version": "1.73.0",
+    "date": "2026-12-24",
+    "emoji": "🏠",
+    "title": {
+      "ca": "Cada casa és un joc",
+      "es": "Cada casa es un juego",
+      "en": "Each house is a game"
+    },
+    "text": {
+      "ca": "Mirau el dibuix de cada casa i entrau a jugar!",
+      "es": "¡Mirad el dibujo de cada casa y entrad a jugar!",
+      "en": "Look at the picture on each house and go in to play!"
+    }
+  },
+  {
+    "id": 97,
+    "version": "1.73.0",
+    "date": "2026-12-24",
+    "emoji": "🦀",
+    "title": {
+      "ca": "Visites a la cala",
+      "es": "Visitas en la cala",
+      "en": "Visitors at the cove"
+    },
+    "text": {
+      "ca": "Ajudau qui ve en barca i mirau quina festa!",
+      "es": "¡Ayudad a quien viene en barca y mirad qué fiesta!",
+      "en": "Help whoever comes by boat and watch the big party!"
+    }
+  },
+  {
+    "id": 96,
+    "version": "1.73.0",
+    "date": "2026-12-24",
+    "emoji": "🐉",
+    "title": {
+      "ca": "Un drac adormit",
+      "es": "Un dragón dormido",
+      "en": "A sleeping dragon"
+    },
+    "text": {
+      "ca": "Cada joc li regala una escata. Què passarà quan les tengui totes?",
+      "es": "Cada juego le regala una escama. ¿Qué pasará cuando las tenga todas?",
+      "en": "Each game gives it a scale. What will happen when it has them all?"
+    }
+  },
+  {
     "id": 95,
     "version": "1.72.0",
     "date": "2026-12-24",

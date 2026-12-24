@@ -11,6 +11,7 @@ The island is the one rewards world of the lab. Every game has a **corner** in o
 | `world/things.js` | The things she puts on the land with her own hand, one entry each (see "Her own hand") |
 | `world/world-art.js`, `world/arrival.js` | The drawings, and the balloon with its parcel |
 | `world/light.js` | One hour for the whole island: the sky, the lamps, the season and the feast of the land inside every corner (see "The light") |
+| `world/cool.js` | Fewer pictures a second in a corner nobody touches, the same for every one |
 | `world/life.js` | What every corner gets for free: the prizes' own life, the greeting, visits, the moments at 6, 12 and all |
 | `world/corners/<id>.js`, `<id>-scene.js` | Two files per joined game: its prizes and its building, and its scene. Each comes when needed (see "Two files") |
 | `world/houses.js` | The building and the name of every corner, for the land's first picture. Made by `npm run houses` (see "Weight") |
@@ -54,7 +55,11 @@ Both sides name a place in the same way: `{ corner: 'clock' }`, `{ region: 'pla'
 | | |
 |---|---|
 | `corners()` | Every game, joined or not, in the order of `games.js`: see below |
-| `wonders()` | `[{ id, name, stage, of, open }]`: `stage` goes from 0 to `of` while it is being built; `open`: it is a toy now |
+| `wonders()` | `[{ id, name, stage, of, open, seats, sat }]`: `stage` goes from 0 to `of` while it is being built; `open`: it is a toy now; `seats` and `sat`: the places of the sign of the next one, and how many are taken. The dragon's has `team: true` and `scales: [{ id, k, have }]`: one for each game, stone (`k: 0`), with its colour (1) or whole (2) |
+| `next(id)` | The drawing of the prize she plays for in that corner: its shadow peeks out from behind the house. `''` while the corner's file has not come |
+| `faces(n)` | The drawings of `n` of her prizes, for the places of the next wonder |
+| `newest()` | The corner of the last prize she won, or `''`: the first look starts there |
+| `guest()` | Who has come to visit today: `{ i, n, done }` (their number, the tiles on the wall, already helped), or `null` with fewer than three prizes |
 | `things()` | What she has placed: `[{ key, id, at: [x, z], flip }]` (see "Her own hand") |
 | `date()` | The moment to show (hours, season, surprise of the day). Never `new Date()`: the test address can change it |
 | `house` | Optional, `true`: the twins' own house can be entered, and a tap on it flies there and calls `enter('casa')`. Without it the house only answers the finger |
@@ -89,6 +94,9 @@ One of `corners()`:
 | `gift(id)` | She tapped the parcel at that door: the corner opens and the parcel with it |
 
 | `put(key, [x, z], flip)`, `home(key)`, `thing(key)`, `lift(key)` | Her own hand (below) |
+| `calling(id)` | The first visit: the camera is in front of the only house that calls |
+| `helped()` | Her prize has helped today's visitor. Saved at once, before anything moves |
+| `says(what, id)` | The twins say a line of the visitors (`world/guests.js`), or one of the wonder `id` (`world/wonders.js`) |
 | `playing(id)` | A wonder is in her hands (she steers it): ◀ 🗺️ 🎒 ▶ go, and ⬅️ and the phone's back call `stop()`. `''`: it is over |
 
 ### What the island asks of the land
@@ -102,6 +110,8 @@ One of `corners()`:
 | `flyTo(place)` | → a Promise: `true` when it gets there, `false` when she takes the map in her hands on the way. It never tells `enter` |
 | `step(1)`, `step(-1)` | ▶ ◀: the next region, the one before |
 | `bring(id)` | → a Promise: the twins' balloon carries the parcel to that corner's door and the camera goes with it. If she takes the map in her hands it lets her, and a big 🎁 stays, at the edge of the screen when the door is out of sight |
+| `tell(id, text)` | → a Promise: what the island is for, told at that house. `text` is two sentences: the first from high up, the second with the balloon |
+| `note(text)` | A line under the bar for five seconds, for who cannot hear it |
 | `unveil(id)` | → a Promise: it goes to that wonder and it opens before her eyes. The island has already saved it, and `wonders()` says `open: true` |
 | `hold(thing)`, `drop(to)` | Her own hand (below) |
 | `stop()` | She leaves the wonder she is driving. The land answers `playing('')` |
@@ -152,17 +162,32 @@ A thing is `{ key, id, at, flip }`: `key` is its number for ever, `id` its entry
 
 What a prize does when she drags it next to another one is the land's alone: it goes back to its life afterwards and nothing is saved.
 
+### The first look, and who calls her
+
+The first visit has one thing to touch (`opening0` in `map.js`), and one line, said and written under the bar for a few seconds («Cada casa és un joc…»): with no prizes, the whole island for a moment and down to the house she is sent to (`hint`), where somebody peeks out (`land/calls.js`): the shadow of the prize she can win there, with bright eyes, looking for her. The only hand of the screen is on it, the other houses sleep (zzz), and the next wonder stirs. A tap on the shadow makes it giggle, and is a tap on the house. With prizes, the camera starts at the house of the newest one and goes up; two shadows at most peek out, always from houses where there is still something to win.
+
+**The next wonder says who it needs** with no words: a row of places over its building site (`.i-seats`), with the faces of her prizes in the ones that are taken.
+
 ### When she arrives
 
 Only one thing asks for her each time she arrives on the land, the first there is of these (`arrive` in `world/world.js`):
 
 1. **A parcel that waits.** The balloon brings it to its door and one tap opens it; it never opens by itself. It is brought once a visit, and stays at the door as long as she does not open it. From a game's 🎁 it is the same: the land first, at that door. With parcels in other corners, the corner she is in shows 🎁🎈 beside ▶️, which goes to the next one.
-2. **A wonder** that is ready opens before her eyes, one a visit.
-3. **Who is already here**: what came over from before the island, once for ever.
-4. **New things in her bag**: 🎒 hops and the twins say so, once a visit; then only its number stays, until she opens it.
-5. **The surprise of the day**, which is the land's own.
+2. **What the island is for**, once for ever (`tell` in `map.js`, `y.circle` in what is saved), for who has prizes already: from high up the drawings of all the games jump, the balloon brings a parcel to the house of her newest prize while ▶️ ⭐ 🎁 come up one by one, the prize hops, and the camera goes back up. About twelve seconds, and any touch ends it. Who starts with nothing lives it for real with her first prize (`Life.first`), and is never told.
+3. **A wonder** that is ready opens before her eyes, one a visit.
+4. **Who is already here**: what came over from before the island, once for ever.
+5. **New things in her bag**: 🎒 hops and the twins say so, once a visit; then only its number stays, until she opens it.
+6. **Who has come to visit** (below), or, when they have been helped, **the surprise of the day**, which is the land's own.
 
 Coming with ✋ from a corner, the thing she has just chosen is in her hand and nothing else asks; what was waiting comes when she lets go of it.
+
+### Somebody comes to visit
+
+A reason to come back every day, with nothing to lose when she does not (`land/visits.js`, `rules.guest` and `rules.helped`). From three prizes on, somebody waits in a boat at the cove with a wish, which is a trait of the prizes (somebody who sings, who flies, who is strong…); its sign shows the wish from high up. Four of her prizes come to the beach and show what they can do; she touches the one who can help, and the whole beach does it: a scene of 4 to 6 seconds, another one for each wish, with the friends, the visitor, the houses behind and the sea (`land/visits-scenes.js`). Another one does its own trick, very big, ends on its head, and they laugh: there are no hearts, and nobody fails. The visitor leaves a tile for the wall by the beach; twelve make a picture, and the finished ones are there for ever (a tap on the wall).
+
+- **One each day she opens the island, in their order.** Who is not helped waits: a day she does not come is not counted, there are no streaks and no luck (the same visitor asks for the same thing, `Visits.choose`), and there is always somebody who can do it.
+- **What is saved** is `g: { n, d }`: how many have been helped, and the day of the last one. It is saved when she touches the right friend.
+- **To add**: a visitor (`WHO` in `land/visits-art.js`), a picture of the wall (`PICTURES`, there), a wish (`ACTS` in `land/visits.js`, its scene in `visits-scenes.js`, whose header says how, its drawing in `visits-art.js` and its words in `world/guests.js`). It is played like a wonder (`Toys.more`), and is not one of them.
 
 ### How the land is made
 
@@ -175,6 +200,10 @@ Coming with ✋ from a corner, the thing she has just chosen is in her hand and 
 | `crowd.js` | Where everybody is and what they do |
 | `meetings.js` | What her prizes do when they meet, by what they are like: one entry in `KINDS` |
 | `toys.js`, `toys-art.js` | The wonders as toys: one entry each, and their drawings |
+| `doors.js` | The sign of each house with its game's drawing, and the line and drawings of what the island is for |
+| `calls.js` | Who calls her: the shadows that peek out, the houses that sleep, the wonder that stirs |
+| `visits.js`, `visits-scenes.js`, `visits-art.js` | Who comes to visit each day, the scene of each wish, and the wall of tiles |
+| `dragon.js` | The last wonder, asleep and awake |
 | `hand.js` | What she puts with her own hand: the free ground, the thing in her finger, who answers and who uses it |
 | `shape.js`, `painter.js`, `map.js` | The sums, the painter, and the camera, the finger and the signs. A new region or drawing changes nothing here |
 
@@ -182,8 +211,9 @@ The head of each file says how to add to it. What holds for all of it:
 
 - **A plot is for ever.** Its number is in `games.js` and its place in `regions.js`. New plots go at the end of their region's list, laid like bricks (rows 11 apart, houses 16.5 apart in a row), so that the house, its prizes and its name have room when every game has moved in. A region is seen from where all the houses that have moved in fit, and shows as many of their names as have room.
 - **Everything answers a finger**: a new drawing needs its `tap`.
-- **Every house says who it is**: its name, or the round plate with the game's `icon` on its roof when there is no room for the name. In a region with five houses or more the names are smaller, the ones without room choose first and the rest move (`settle` in `map.js`, once for each place she looks from); no plate lies on another one, at 360×640, sideways and with 130 % text.
+- **Each house is a game**, and says so from any height. Close to it, a plate with the game's own name and `icon`, the ones of its card in the hub; with no room for the name, the round plate with the `icon`. Everywhere else, from the whole island too, a round sign with the `icon` at its foot (`land/doors.js`), a tap on which is a tap on the house. The ring round it has the colour of the game's shelf in the hub, and so has the drawing on the sign of its region: which games live where can be seen at once. No sign covers another from high up (`npm test` looks at 360×640). In a region with five houses or more the names are smaller, the ones without room choose first and the rest move (`settle` in `map.js`, once for each place she looks from); no plate lies on another one, at 360×640, sideways and with 130 % text.
 - **Nothing covers what she looks at**: from very close what stands in front turns to glass, and the signs look for the place where they cover the least (a parcel first, then the names, the faces of her prizes, the houses). The parcel is over everything.
+- **The phone stays cool.** Five seconds after her last touch the island paints 30 pictures a second, after 20 s 15, after a minute 8 and after three 2, and everybody walks slower too; a touch wakes it at once. With "reduce motion" it paints only when something changes. A corner does the same, with the same steps, and has nothing to do for it (`world/cool.js`): what its scene asks with `requestAnimationFrame` waits for the next picture, and its endless movements (CSS or WAAPI) are taken forward by hand, in their place. So a scene moves by the time that has passed, never by counting pictures.
 - **One picture for every phone.** The land starts with the quality it expects of the phone's chip, goes down by itself when the pictures come late, and remembers it for six days (`STEPS` in `map.js`): 3 all of it; 2 the same with fewer dots; 1 no shadows, plain grass and sea, 30 pictures a second. `&paint=1` (2, 3) forces one.
 
 ### To add a meeting, a thing or a wonder
@@ -206,7 +236,7 @@ One entry in `world/things.js` is a thing: its name, where it may stand, how man
 
 - **Which comes next** has no luck: she is offered two, the ones she has fewest of (a tree counts for less: `many: 3`), in the list's order (`rules.offer`). So the one she leaves is always one of the two next time.
 - **In the parcel** (`world/arrival.js`): they peep out behind the prize while it performs and stand beside it when it has said its name; a tap on one counts from the first moment, and then the arrival goes on by itself. If she does nothing the twins say "Choose one!" and a few seconds later everything goes home. When there is nothing new to win (`again`) they are the news: big, in front, from the beginning.
-- **After choosing**, ✋ in the corner's bar takes it to the land in her hand; if not, it waits in 🎒 (📒 is the album of the corner's prizes, 🗺️ the list of corners).
+- **After choosing**, ✋ in the corner's bar takes it to the land in her hand; if not, it waits in 🎒 (📒 is the album of the corner's prizes, 🗺️ the list of corners: the drawing and the name of each game, and beside it ▶️, straight into the game).
 - **Her bag** shows each kind once, with how many she has, the new ones first; 🎒 is there only when there is something in it.
 - **Somebody who already had prizes** when the things came finds three to five in her bag, once (`rules.start`).
 - **What is saved**, in `mellis.world`: `h: { l: [{ i: 7, t: 'lamp', x: 12.4, z: -3, f: 1 }], d: 1, n: 6 }`. `i` is its number, `x` and `z` are missing in the bag, `f` is turned round, `d` is how many she still has to choose and `n` the last one that was there when she looked in her bag. 300 placed things are about 13 KB (44 characters each) in `mellis.world` and in the families' backup; a phone gives the lab about 5 MB. Nothing leaves `l`, and a thing this version does not know stays in it.
@@ -218,6 +248,12 @@ One entry in `world/things.js` is a thing: its name, where it may stand, how man
 What all the prizes of all the corners build together, never one twin against the other. They come one after the other, each a little farther than the last (4 prizes, 10, and from there spread up to 120: the ten corners of today have 147 prizes, so all of them can be reached and none waits for a corner that is not there yet; `npm test` checks it), counting the prizes she has seen: not those in a closed parcel, nor those that came over and have not been shown yet; the next one is seen from the beginning as a building site that grows in three stages. When there are enough prizes it opens before her eyes, **one each time she comes**, and is a toy for ever, also if there were fewer prizes one day.
 
 A new one: an entry at the end of `world/wonders.js` (id, name, what the twins say), another in `world/land/toys.js` (its place, its drawing and its toy), and its ground in `Toys.ROOMS` (`world/land/regions.js`). The numbers come out of the length of the list (`rules.wonderAt`): with one more, the ones that are not open yet come a little closer together, and the workshop shows them all.
+
+### The dragon, the last one
+
+The islet is a dragon asleep, and since the first day there is a scale on its back for each game with a `plot` in `games.js`, from high up too: of stone, of the game's colour with the first prize, whole and bright with three (`rules.team`, `NEED`). A tap says whose it is and how many are missing; when one grows, a light flies to it from its house. It is `team: true` in `world/wonders.js`: it does not take a turn from the others, and it does not count prizes but games. **When all of them are whole it wakes up**: a game that has not joined yet keeps its scale of stone, so it cannot happen before the last one is here, and a new game brings a new scale without putting it back to sleep.
+
+Awake, it goes up from the islet one part after the other, with a prize of each game on its back, and flies where her finger is. A tap: petals, bubbles or confetti out of its mouth, never fire. The houses it flies over light up; when it has greeted all of them there is a party in the sky.
 
 ## The house
 
@@ -456,12 +492,12 @@ It may be there before the game joins: nothing happens until `corner` is. It onl
 
 ## Weight
 
-**What a phone needs before it sees the island is about 180 KB compressed (about 610 KB on disk) with twelve corners, and stays under 200 KB with eighteen** (`npm test` counts it): what `world/index.html` loads from `world/`, and `shared/world.js`. No corner's file is in it. The rest comes by itself, a little at a time:
+**What a phone needs before it sees the island is about 190 KB compressed with sixteen corners, and stays under 200 KB with all twenty-one** (`npm test` counts it): what `world/index.html` loads from `world/`, and `shared/world.js`. No corner's file is in it. The rest comes by itself, a little at a time:
 
 | When | What |
 |---|---|
 | The start | The land, the island, and `world/houses.js`: the building of every corner at each of its sizes, and its name (about 2 KB per corner, compressed). So every house is there, as it is today, in the first picture, and nothing changes when its corner's file comes |
-| The first picture is up | The wonders (`toys.js`, `toys-art.js`), what her prizes do together (`meetings.js`), `life.js`, `arrival.js`, and the corners of a waiting parcel and of the newest prize |
+| The first picture is up | What she puts with her own hand (`things.js`), the wonders (`toys.js`, `toys-art.js`, `dragon.js`), what her prizes do together (`meetings.js`), the signs of the games (`doors.js`), who calls her and who comes to visit (`calls.js`, `visits.js`, `visits-scenes.js`, `visits-art.js`, `world/guests.js`), `life.js`, `arrival.js`, `cool.js`, and the corners of a waiting parcel and of the newest prize |
 | She comes near a corner, or flies to it (`near`) | The corner's own file: its prizes come out of doors, little by little, while the camera is still on its way |
 | She lets the island be for five seconds | The other corners where somebody lives, the nearest first and one at a time: from high up the island is full of its people. Never on a phone that saves data (`navigator.connection.saveData`) |
 | She goes in | The corner's scene. A trip: the corners she can go to |
@@ -487,6 +523,8 @@ One key, `mellis.world`, included in the families' backup like every `mellis.` k
   l: { c: 'clock', p: 'owl' },                    // the last prize she opened (only once there is one)
   h: { l: [{ i: 1, t: 'lamp', x: 12.4, z: -3 }], d: 0, n: 1 },   // her own hand: the things (see "The things")
   o: ['lighthouse'],                              // the wonders already open
+  g: { n: 5, d: '2026-06-10' },                   // the visitors she has helped, and the day of the last one
+  y: { circle: 1 },                               // what has been told once and is never told again (W.once, W.knows)
   b: { clock: ['owl'] } }                         // what came over from before the island and is still to be shown; [] = shown
 ```
 

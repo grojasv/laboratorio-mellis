@@ -928,10 +928,60 @@ const WORLD_1 = '{"c":{"clock":{"p":{"classic":3,"king":1,"pizza":2},"t":"cool",
 test('island: what was saved opens without loss, and what this version does not know stays', () => {
   const was = JSON.parse(WORLD_1);
   assert.deepEqual(rules.clean(JSON.parse(WORLD_1)), { ...was, f: rules.FORMAT }, 'the saved world of today, whole');
-  const later = { ...was, f: 9, o: ['lighthouse'], land: { tree1: [3, 4] }, v: [{ ...was.v[0], since: 5 }], l: { ...was.l, at: 7 } };
+  const later = { ...was, f: 9, o: ['lighthouse'], y: { circle: 1 }, land: { tree1: [3, 4] }, v: [{ ...was.v[0], since: 5 }], l: { ...was.l, at: 7 } };
   later.c = { ...was.c, clock: { ...was.c.clock, w: [{ ...was.c.clock.w[0], gold: 1 }], hat: 'red' }, tomorrow: { p: { x: 1 }, t: null, w: [], s: {}, z: [1] } };
   assert.deepEqual(rules.clean(JSON.parse(JSON.stringify(later))), later, 'a newer one goes through this version and comes out the same');
   assert.ok(!Object.keys(rules.clean(JSON.parse('{"__proto__":{"x":1},"a b":2}'))).some((k) => !'fcv'.includes(k)));
+});
+test('island: who comes to visit, one each day she opens it, and nothing is lost if she does not come', () => {
+  assert.equal(rules.guest(null, '2026-06-10', 2), null, 'not before the third prize');
+  let g; const come = (day, have = 9) => rules.guest(g, day, have);
+  assert.deepEqual(come('2026-06-10'), { i: 0, n: 0, done: false });
+  g = rules.helped(g, '2026-06-10');
+  assert.deepEqual([come('2026-06-10'), come('2026-06-11'), come('2026-09-30')], [{ i: 0, n: 1, done: true }, { i: 1, n: 1, done: false }, { i: 1, n: 1, done: false }], 'the same one waits, however long');
+  g = rules.helped(rules.helped(g, '2026-06-11'), '2026-06-11');
+  assert.deepEqual(g, { n: 2, d: '2026-06-11' }, 'one tile a day');
+  assert.deepEqual(rules.helped({ n: 'x', d: 3, more: 1 }, 'a'), { n: 1, d: 'a', more: 1 });
+  assert.deepEqual(rules.clean({ g: { n: 5, d: 'a' } }).g, { n: 5, d: 'a' });
+});
+test('island: a corner nobody touches paints less and less, keeps its place, and wakes up at the first touch', () => {
+  let now = 0, timers = [], frames = [], heard = {}, open = true; const w = vm.createContext({ performance: { now: () => now }, setTimeout: (fn, ms) => { timers.push({ fn, at: now + (ms || 0) }); return timers.at(-1); }, clearTimeout: (x) => { timers = timers.filter((y) => y !== x); }, addEventListener: (e, fn) => { heard[e] = fn; } }); w.window = w;
+  w.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; }; w.cancelAnimationFrame = () => {};
+  const move = (iterations) => ({ playState: 'running', playbackRate: 1, currentTime: 100, effect: { getTiming: () => ({ iterations }), getKeyframes: () => [{ offset: 0, transform: 'none' }] } }), blink = move(Infinity), hop = move(1); w.document = { hidden: false, getAnimations: () => [blink, hop] };
+  const pass = (ms) => { for (const end = now + ms; now < end;) { now += 5; const due = timers.filter((x) => x.at <= now); timers = timers.filter((x) => x.at > now); due.forEach((x) => x.fn()); if (now % 15 === 0) { const f = frames; frames = []; f.forEach((fn) => fn(now)); } } };
+  let drawn = 0; const scene = () => { drawn++; w.requestAnimationFrame(scene); }, count = (ms) => { const was = drawn; pass(ms); return (drawn - was) / (ms / 1000); };
+  vm.runInContext(readFileSync(join(root, 'world/cool.js'), 'utf8'), w); w.WorldCool.start(() => open); scene();
+  assert.ok(count(4000) > 55, 'full while she plays'); pass(2000);
+  assert.ok(count(3000) < 34 && w.WorldCool.every === 33); assert.deepEqual([blink.playbackRate, hop.playbackRate], [0, 1], 'only what never ends is taken by hand');
+  const at = blink.currentTime; pass(2000); assert.ok(Math.abs(blink.currentTime - at - 2000) < 150, 'and it keeps its pace');
+  pass(12000); assert.ok(count(3000) < 17); pass(45000); assert.ok(count(4000) < 10); pass(120000); assert.ok(count(6000) <= 3);
+  heard.pointerdown(); assert.equal(blink.playbackRate, 1); assert.ok(count(2000) > 55, 'the first touch brings it all back');
+  open = false; pass(30000); assert.ok(count(2000) > 55 && w.WorldCool.every === 0, 'never in the middle of a parcel');
+});
+test('island: a visitor always asks for something that one of the friends who come can do', () => {
+  const w = vm.createContext({}); w.window = w;
+  for (const f of ['guests', 'land/regions', 'land/pieces', 'land/shape', 'land/meetings', 'land/visits-art', 'land/visits-scenes', 'land/visits']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
+  const { Visits, VisitScenes, Murals, WorldGuests, Meetings, Pieces, Land, Toys } = w, own = [...Object.keys(Visits.ACTS)], str2 = (x) => typeof x === 'string' && x.length > 3;
+  assert.deepEqual([...own].sort(), [...Visits.WISH].sort());
+  assert.deepEqual(Object.keys(VisitScenes).sort(), [...own].sort(), 'a scene for each wish');
+  for (const [k, sc] of Object.entries(VisitScenes)) {
+    assert.ok(sc.s >= 4 && sc.s <= 6 && sc.on.every(([at]) => at >= 0 && at < sc.s), `${k}: 4 to 6 seconds`);
+    for (let s = 0; s <= sc.s; s += 0.1) for (const i of [-1, 0, 3]) { const o = {}, me = { splashed: [1, 1, 1, 1] }; if (i < 0) sc.guest(o, s); else sc.friend(o, s, { i, n: 4, one: i === 0, x: -20, z: 48, gx: -18.8, gz: 56, me }); assert.ok(Object.values(o).flat().every((v) => typeof v === 'boolean' || Number.isFinite(v)), `${k} at ${s.toFixed(1)}`); }
+  }
+  for (const k of own) for (const l of ['ca', 'es', 'en']) assert.ok(str2(WorldGuests.wish[k][l]) && Pieces.svg(`wish-${k}`), `${k} in ${l}`);
+  for (const id of Array.from({ length: 40 }, (_, i) => `p${i}`)) assert.ok(Meetings.natureOf(id, ['walks']).some((x) => own.includes(x)), 'anybody can do something');
+  for (let i = 0; i < 60; i++) for (const n of [1, 2, 3, 5, 9, 20]) {
+    const all = Array.from({ length: n }, (_, k) => ({ traits: ['walks', own[(k * 7 + i) % own.length]] })), q = Visits.choose(i, all);
+    assert.ok(q.can.includes(true) && q.who.length <= 4 && new Set(q.who).size === q.who.length && q.who.length >= Math.min(n, 2), `visitor ${i} with ${n} prizes`);
+    assert.deepEqual(JSON.stringify(Visits.choose(i, all)), JSON.stringify(q), 'no luck');
+  }
+  const some = [{ traits: ['sings'] }, { traits: ['flies'] }, { traits: ['strong'] }]; for (const k of ['sings', 'flies', 'strong']) assert.equal(Visits.choose(1, some, k).wish, k, 'the wish its sign has already shown');
+  assert.equal(Visits.choose(3, []), null);
+  assert.ok(Murals.WHO >= 12 && Murals.PICTURES >= 6 && new Set(Array.from({ length: 12 }, (_, i) => Murals.cell(i).join())).size === 12);
+  assert.deepEqual([0, 1, 12, 13, 24, 73].map((n) => Object.values(Murals.of(n)).join()), ['0,0', '0,1', '0,12', '1,1', '1,12', '0,1']);
+  for (let i = 0; i < Murals.WHO; i++) assert.ok(/<path/.test(Pieces.svg(`guest${i}`)));
+  assert.deepEqual([...Toys.ROOMS.visit], [...Toys.more.visit.at, Toys.more.visit.room]);
+  assert.ok(Land.REGIONS.some((g) => g.id === Toys.more.visit.region));
 });
 test('island: the wonders come one after the other, and an open one never closes', () => {
   const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }], see = (have, open) => rules.wonders(list, have, open).map((w) => `${w.id}${w.open ? '!' : w.stage}`).join(' ');
@@ -943,10 +993,15 @@ test('island: the wonders come one after the other, and an open one never closes
     assert.deepEqual(at.slice(0, 2), [4, 10].slice(0, n));
     assert.ok(at.every((x, i) => !i || x - at[i - 1] >= 6) && at[n - 1] <= 120 && (n < 8 || at[n - 1] === 120), `${n}: ${at}`);
   }
+  // Its sign: as many places as prizes it needs, six at most; and the last of all, which has a scale for every game
+  assert.deepEqual([0, 3, 4].map((n) => rules.wonders(list, n, []).map((w) => `${w.sat}/${w.seats}`)[0]), ['0/4', '3/4', '4/4']);
+  const all = (n) => [{ id: 'x', have: n }, { id: 'y', have: 9 }, { id: 'z', have: 0 }], last1 = (n) => rules.wonders([...list, { id: 'd', team: true }], 5, ['a'], all(n)).find((w) => w.id === 'd');
+  assert.deepEqual([last1(0).scales.map((s) => s.k), last1(1).scales.map((s) => s.k), last1(3).stage, last1(3).of], [[0, 2, 0], [1, 2, 0], 2, 3]);
+  assert.equal(rules.wonders([{ id: 'd', team: true }, ...list], 5, ['a'], all(1)).map((w) => w.id).join(), 'd,a,b', 'it does not take a turn from the others');
   // Everybody can reach all of them: the corners that have joined give prizes enough, with no corner that is still to come
   const box = { window: {} };
   for (const f of ['games.js', 'world/wonders.js']) vm.runInNewContext(readFileSync(join(root, f), 'utf8'), box);
-  const prizes = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN].reduce((n, g) => n + (g.corner || 0), 0), last = rules.wonderAt(box.window.WorldWonders.length, box.window.WorldWonders.length);
+  const prizes = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN].reduce((n, g) => n + (g.corner || 0), 0), last = (() => { const n = box.window.WorldWonders.filter((w) => !w.team).length; return rules.wonderAt(n, n); })();
   assert.ok(prizes >= last, `${prizes} prizes to win, and the last wonder asks for ${last}`);
 });
 test("the twins' house: every game brings what it keeps today, nothing from an empty phone, and odd data never breaks it", () => {
@@ -1014,7 +1069,7 @@ test('island: her own hand: two to choose from with no luck, nothing is lost, an
 // What is added to the land is one entry of data (docs/WORLD.md, "To add"): this walks over all of them, also those that will come
 test('island: every meeting, every wonder and every thing is whole, and nothing she puts is ever in the way', () => {
   const w = vm.createContext({}); w.window = w;
-  for (const f of ['wonders', 'land/regions', 'land/pieces', 'land/folk', 'things', 'land/shape', 'land/life', 'land/year', 'land/toys-art', 'land/toys', 'land/meetings', 'land/hand']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
+  for (const f of ['wonders', 'land/regions', 'land/pieces', 'land/folk', 'things', 'land/shape', 'land/life', 'land/year', 'land/toys-art', 'land/toys', 'land/dragon', 'land/meetings', 'land/hand']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
   const { Land, Pieces, Toys, Meetings, Hand, WorldThings, WorldWonders, Life } = w, box = Pieces.box, fine = (v) => v.every((x) => x == null || typeof x === 'boolean' || Number.isFinite(x));
   const drawn = (id) => /<(path|circle|ellipse|rect|text|g)/.test(Pieces.svg(id));
   const plots = Land.REGIONS.flatMap((g) => g.plots), built = Land.build(plots.map(([x, z]) => ({ plot: { x, z }, joined: true }))), wet = ([x, z]) => built.height(x, z) < 0.2;
@@ -1040,8 +1095,21 @@ test('island: every meeting, every wonder and every thing is whole, and nothing 
   for (const { id, name, says } of WorldWonders) {
     const d = Toys.get(id); for (const l of LANGS) assert.ok(str(name[l]) && str(says[l]), `${id}: its words in ${l}`);
     assert.ok(Land.REGIONS.some((g) => g.id === d.region) && d.room > 0 && (d.start || d.down || d.own) && fine(d.view(true)) && fine(d.view(false)), id);
-    for (const q of [...d.put({ ground: built.height, calm: false }, {}), ...(d.site ? [0, 1, 2].flatMap((n) => d.site({ ground: built.height }, n)) : [])]) assert.ok(box[q.piece] && drawn(q.piece) && fine([q.x, q.z]), `${id}: ${q.piece}`);
+    const W = { ground: built.height, calm: false, byPiece: () => [], pieces() {} }, me = { w: { scales: [{ id: 'clock', k: 0 }, { id: 'shop', k: 2 }] } };
+    for (const q of [...d.put(W, me), ...(d.site ? [0, 1, 2].flatMap((n) => d.site(W, n, me)) : [])]) assert.ok(box[q.piece] && drawn(q.piece) && fine([q.x, q.z]), `${id}: ${q.piece}`);
     for (const [x, z] of plots) assert.ok(!(Math.abs(d.at[0] - x) < 5 && d.at[1] > z - 3 && d.at[1] < z + 7), `${id} is on the plot at ${x}, ${z}`);
+  }
+
+  // The dragon: a scale for each game, whole or not; it goes up part after part, greets every house she takes it to, and lies down again
+  {
+    const said = [], homes = new Map(plots.map(([x, z], i) => [`g${i}`, { corner: `g${i}`, x, y: built.height(x, z), z }])), scales = [...homes.keys()].map((id) => ({ id, k: 2 })), D = Toys.get('drac'), nothing = () => {};
+    const W = { now: 1000, calm: false, live: [], art: {}, homes, ground: built.height, byPiece: () => [], pieces: nothing, voice: nothing, bit: nothing, burst: nothing, move: nothing, sprout: nothing, after: nothing, screen: (x, y, z) => ({ x, y: z, s: 1 }), point: (x, z) => ({ x, z }), island: { near: nothing, says: (...a) => said.push(a.join()) } }, me = { w: { scales } };
+    assert.equal(D.site(W, 0, me).filter((q) => q.part === 'scale').length, plots.length); D.put(W, me); D.start(W, me);
+    const go = (s, on) => { for (let i = 0; i < s * 30; i++) { W.now += 33; D.move(W, me, 0.033, on); } };
+    for (const t of homes.values()) { me.finger = [t.x, t.z]; go(16, true); assert.ok(me.met.has(t.corner) && me.y > 5, t.corner); }
+    assert.deepEqual(said, ['full,drac']); assert.equal(me.chain.length, plots.length + 1);
+    me.chain.forEach((q, i) => i && assert.ok(Math.hypot(q.x - me.chain[i - 1].x, q.y - me.chain[i - 1].y, q.z - me.chain[i - 1].z) < 3, `part ${i} stays with the others`));
+    D.stop(W, me); go(40, false); assert.ok(!me.up && Math.hypot(me.x - 3.6, me.z - 79.4) < 1, 'back on its islet');
   }
 
   // Her things: each has a drawing, an answer, and a place of its own wherever she lets it go
@@ -1221,12 +1289,12 @@ test('island: every game and lesson has joined: its prizes have no other place',
   assert.deepEqual([...w.window.MELLIS_GAMES, ...w.window.MELLIS_LEARN].filter((g) => !g.corner).map((g) => g.id), []);
 });
 // What a phone needs before it sees the island: no corner's file, and room for everybody who is still to come
-test('island: the land starts with no corner, under 205 KB with all twenty-one houses in it, and every house is the one its corner draws', () => {
+test('island: the land starts with no corner, under 200 KB for all twenty-one, and every house is the one its corner draws', () => {
   const page = readFileSync(join(root, 'world/index.html'), 'utf8'), own = [...page.matchAll(/(?:src|href)="([^":]+\.(?:js|css))"/g)].map((m) => join('world', m[1])).filter((f) => f.startsWith('world/') || f === 'shared/world.js');
   assert.ok(own.includes('world/houses.js') && !own.some((f) => /corners|toys|meetings|house\//.test(f)), own.join());
   const size = (f) => gzipSync(readFileSync(join(root, f)), { level: 9 }).length, houses = size('world/houses.js'), defs = cornerDefs(root), n = Object.keys(defs).length;
   const all = own.reduce((sum, f) => sum + size(f), 0), full = all + (houses / n) * Math.max(0, 21 - n);
-  assert.ok(full < 205e3, `${Math.round(all / 1000)} KB now, ${Math.round(full / 1000)} KB with twenty-one corners`);
+  assert.ok(full < 200e3, `${Math.round(all / 1000)} KB now, ${Math.round(full / 1000)} KB with twenty-one corners`);
   assert.equal(readFileSync(join(root, 'world/houses.js'), 'utf8'), housesFile(root), 'npm run houses');
   const w = vm.createContext({ window: {} }); vm.runInContext(readFileSync(join(root, 'world/houses.js'), 'utf8'), w);
   for (const [id, d] of Object.entries(defs)) for (let have = 0; have <= d.prizes.length; have++) for (let gold = 0; gold <= have; gold++) assert.ok(w.window.WorldHouses.art(id, { have, gold }) === d.landmark({ have, total: d.prizes.length, gold }), `${id}: ${have} prizes, ${gold} golden`);

@@ -29,6 +29,8 @@
     leave: L('Ja està!', '¡Listo!', 'Done!'),
     bag: L('A la motxilla!', '¡A la mochila!', 'Back in the bag!'),
     casa: L('La casa de les Mellis', 'La casa de las Mellis', "The Mellis' house"),
+    who: L("Cada casa és un joc. Qui s'amaga darrere aquesta? Tocau-la!", 'Cada casa es un juego. ¿Quién se esconde detrás de esta? ¡Tocadla!', 'Each house is a game. Who is hiding behind this one? Touch it!'),
+    circle: L('Cada casa és un joc. Jugau, i els premis vendran a viure aquí!', 'Cada casa es un juego. ¡Jugad, y los premios vendrán a vivir aquí!', 'Each house is a game. Play, and the prizes will come to live here!'),
     snap: L('Fes una postal', 'Haz una postal', 'Take a postcard'),
     lost: L('Aquest racó encara dorm. Tornau-hi després!', 'Este rincón aún duerme. ¡Volved luego!', 'This corner is still asleep. Come back later!'),
   };
@@ -46,6 +48,7 @@
   // ---------- One screen at a time, with the phone's back button working too ----------
   let where = { view: '', id: '' }, land = null, landing = false; // landing: she is being taken to a door, and the address already says it
   const at = W.FIXTURE && /[?&]at=([^&]+)/.exec(location.search), now = () => (at ? new Date(decodeURIComponent(at[1])) : new Date());
+  const today = () => { const d = now(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
   const nap = (ms) => new Promise((r) => setTimeout(r, ms));
   const region = (id) => (land && land.regions.find((x) => x.id === id || x.shelf === id)) || null;
   const home = (id) => { const r = region((gameOf(id) || {}).shelf); return r ? r.id : ''; };   // the region where a corner lives
@@ -182,13 +185,16 @@
     const gifts = W.waiting();
     return all().map((g) => {
       const joined = W.on(g.id), d = joined && W.def(g.id), r = joined ? W.read(g.id) : { have: 0, total: 0, gold: 0 };
-      return { id: g.id, shelf: g.shelf, plot: g.plot, name: (d || { name: Houses.name(g.id) || g.name }).name, icon: g.icon, color: g.color, joined, ...r, svg: (d ? plain(landmark(g.id, r)) : joined && plain(Houses.art(g.id, r))) || null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
+      return { id: g.id, shelf: g.shelf, plot: g.plot, name: (d || { name: Houses.name(g.id) || g.name }).name, game: g.name, icon: g.icon, color: g.color, joined, ...r, svg: (d ? plain(landmark(g.id, r)) : joined && plain(Houses.art(g.id, r))) || null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
     });
   }
   // The prizes of a corner are out of doors once its file is here: the land asks for the ones she comes near to
   const near = (ids) => Promise.all(ids.map((id) => W.load(id).catch(() => {}))).then(() => { if (!island.hidden) land.change(); });
   let more1 = null;
-  const extras = () => (more1 = more1 || Promise.all(['life.js', 'arrival.js'].map(script)).then(() => { Life = window.WorldLife; }).catch((e) => { more1 = null; throw e; }));
+  // what she puts with her own hand (things.js) comes right behind the first picture: a new island has none yet
+  let bag1 = null;
+  const things = () => (bag1 = bag1 || (window.WorldThings ? Promise.resolve() : script('things.js')).then(() => { if (!window.Fixture) W.things.start(window.WorldThings.list); hands(); land.change(); }).catch((e) => { bag1 = null; throw e; }));
+  const extras = () => (more1 = more1 || Promise.all([...['life.js', 'arrival.js', 'cool.js'].map(script), things()]).then(() => { Life = window.WorldLife; window.WorldCool.start(() => where.view !== 'island' && !(room && room.busy)); }).catch((e) => { more1 = null; throw e; }));
   let pointed = '';                                                 // the corner a finger points at
   function openLand() {
     island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button data-step="-1" id="prev" aria-label="⬅️">◀</button><button id="all" aria-label="${esc(M.t(T.all))}">🗺️</button><button id="bag" aria-label="${esc(M.t(T.mine))}" hidden>🎒</button><button data-step="1" id="next" aria-label="➡️">▶</button><button id="snap" aria-label="${esc(M.t(T.snap))}">📷</button></nav>`);
@@ -196,6 +202,10 @@
       corners, date: now,
       wonders: () => W.wonders(window.WorldWonders),
       hint: () => pointed || (fresh() ? byShelf()[0].id : ''),
+      next(id) { const t = W.def(id) && W.target(id); return t ? plain(W.svgOf(id, t.id, 1)) : ''; }, // who she plays for there: the land shows only the shadow
+      faces: (n) => corners().flatMap((c) => c.out).sort((a, b) => b.newest - a.newest).slice(0, n).map((q) => q.svg),   // who sits at the wonder that is being built
+      newest: () => (W.last() || {}).corner || '',
+      calling() { if (where.view === 'island') { say(T.who); if (land.note) land.note(M.t(T.who)); } },          // with nothing won yet: she is before the first house
       going(id) { W.enter(id).catch(() => {}); },
       house: true, enter: go, near,
       gift: go,                                                     // she tapped the parcel at the door
@@ -209,6 +219,8 @@
         title();
       },
       prize() {}, wonder() {},
+      guest: () => W.guest(today()), helped: () => W.helped(today()), // who comes to visit today, and she has helped them (saved before anything moves)
+      says(what, id) { const g = window.WorldGuests, line = id ? window.WorldWonders.find((w) => w.id === id)[what] : g[what] || g.wish[what]; if (what !== 'name') say(line); return line; },
       things: () => W.things.placed(),
       put: (key, at, flip) => { W.things.put(key, at, flip); },       // saved each time her finger lets go
       home: (key) => { W.things.home(key); },
@@ -243,6 +255,7 @@
   }
   function offerLift(key) { lifted = key; hands(); clearTimeout(offerLift.t); offerLift.t = setTimeout(() => { lifted = 0; hands(); }, 6000); }
   async function hold(t) {
+    await things();
     if (held) await letGo();
     held = t; lifted = 0;
     if (!t.at) say(W.things.placed().length ? (window.WorldThings.get(t.id) || {}).name || T.place : T.place); // the first one says what to do
@@ -277,6 +290,8 @@
     if (mine !== arrivals || where.view !== 'island' || landing || !tray.hidden || held || toy) return;
     const gift = W.waiting().find((id) => !brought.has(id));
     if (gift) { bring(gift); return; }
+    // Each house is a game, and what she wins there comes to live in it: who has prizes and never saw it is told once, and never again
+    if (land.tell && !fresh() && W.once('circle')) { say(T.circle); await land.tell((W.last() || {}).corner || W.joined().find((g) => W.read(g.id).have).id, M.t(T.circle)); return; }
     const next = !opened && W.wonders(window.WorldWonders).find((x) => !x.open && x.stage === x.of);
     if (!next) { alreadyHere().catch((e) => console.error(e)).then((moment) => { if (!moment) invite(); }); return; }
     opened = true;
@@ -304,6 +319,7 @@
   // 🎒: what she has for the land. First the two to choose from, when a parcel closed without her choosing. The same thing several times is
   // one, with its number, so there is room for hundreds; the new ones come first. One tap and it is in her hand
   function openBag() {
+    if (!window.WorldThings) return things().then(openBag);
     const news = W.things.news(), get = window.WorldThings.get, kinds = [];
     for (const t of W.things.bag().reverse()) { if (!get(t.id)) continue; const k = kinds.find((x) => x.id === t.id), n = news.includes(t.key); if (k) { k.n++; k.fresh = k.fresh || n; k.key = t.key; } else kinds.push({ id: t.id, n: 1, fresh: n, key: t.key }); }
     kinds.sort((a, b) => b.fresh - a.fresh);
@@ -319,7 +335,7 @@
   function openAll() {
     const list = byShelf(), gifts = W.waiting();
     tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(T.all))}</h2><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
-      <div class="dests all"><button class="dest casa" data-go="casa"><span class="n-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><b>${esc(M.t(T.casa))}</b></button>${list.map((g) => { const x = W.read(g.id), d = W.def(g.id); return `<button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b>${esc(M.t((d || g).name))}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button>`; }).join('')}</div></div>`;
+      <div class="dests all"><button class="dest casa" data-go="casa"><span class="n-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><b>${esc(M.t(T.casa))}</b></button>${list.map((g) => { const x = W.read(g.id), name = esc(M.t(g.name)); return `<div class="d-one"><button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b><i aria-hidden="true">${g.icon}</i> ${name}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button><a class="d-play" href="${W.BASE}${g.path}" aria-label="${esc(M.t(T.play))} ${name}">▶️</a></div>`; }).join('')}</div></div>`;
     tray.hidden = false;
     M.sounds.flip();
   }
@@ -398,6 +414,7 @@
 
     const parcels = W.parcels(id), levels = W.levels(id);
     parcels.forEach((x) => { levels[x.prize] = x.from; });         // what is still in a parcel has not arrived yet
+    window.WorldCool.touch();
     const r = (room = { id, def, levels, timers: [], stage: $('stage'), dead: false, landmark: (read) => landmark(id, read) });
     r.api = makeApi(r);
     try { r.inst = (def.mount || yard)(r.stage, r.api) || {}; } catch (e) { console.error(e); r.stage.innerHTML = ''; r.inst = yard(r.stage, r.api); }
@@ -410,7 +427,7 @@
     await new Promise((ok) => setTimeout(ok, M.calm ? 0 : 350));
     if (r.dead) return;
     if (!parcels.length && fresh()) { // the very first corner
-      if (!told) { told = true; await Life.first(r, $('play-for')); }
+      if (!told) { told = true; await Life.first(r, $('play-for')); W.once('circle'); }
       if (r.dead) return;
       if (!relang) $('play').insertAdjacentHTML('beforeend', finger);
     }
@@ -794,11 +811,12 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted) show(); });   // back from a game with the phone's back button
   function script(src) { return new Promise((ok, no) => { const css = /\.css$/.test(src), s = document.createElement(css ? 'link' : 'script'); if (css) { s.rel = 'stylesheet'; s.href = src; } else s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   (async () => {
-    if (W.FIXTURE) await script('fixture.js');
+    if (W.FIXTURE) { await script('things.js'); await script('fixture.js'); }
     if (!window.IslandLand || /[?&]land=double/.test(location.search)) await script('land-double.js');
     openLand();
-    if (window.Fixture) await window.Fixture.ready; else W.things.start(window.WorldThings.list);
+    if (window.Fixture) await window.Fixture.ready;
     show();
+    things().catch(() => {});
   })();
   M.island = { show, go, get room() { return room; }, get land() { return land; }, brought };                      // for the tests
 })();

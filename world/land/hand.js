@@ -45,7 +45,7 @@ window.Hand = (() => {
   Pieces.add('spot', [110, 44], () => '<ellipse cx="55" cy="22" rx="49" ry="17" fill="#fff" opacity=".42"/><ellipse cx="55" cy="22" rx="49" ry="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="17 10" stroke-linecap="round"/>', { hand: true, flat: true, mid: true });
 
   function on(W, G) {
-    const all = new Map(), Things = window.WorldThings || { get: () => null }, P = Pieces.box, { live, island } = W, U = 30, S = Math.sin, CELL = 4; let land = null, cells = {}, hand = null, next = 0;
+    const all = new Map(), Things = { get: (id) => (window.WorldThings ? window.WorldThings.get(id) : null) }, P = Pieces.box, { live, island } = W, U = 30, S = Math.sin, CELL = 4; let land = null, cells = {}, hand = null, next = 0;
     const g = () => (land = land || ground(W.built)), roomOf = (d) => d.solid || (P[d.piece] || {}).solid || 0.8, key = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
     const about = (x, z, f) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of cells[key(x + a * CELL, z + b * CELL)] || []) if (f(t)) return t; return null; };
     const alone = (d, slack = 1) => (x, z) => !about(x, z, (t) => Math.hypot(t.at[0] - x, (t.at[1] - z) * 1.25) < (roomOf(d) + roomOf(t.def)) * 0.95 * slack);

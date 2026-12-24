@@ -11,12 +11,28 @@
   "say": "Mòmia de rotllo.",
   "seed": 7
  },
+ "002g71nkk4w": {
+  "say": "Què berenaves els diumenges al matí?",
+  "seed": 7
+ },
+ "002sqx0ho29": {
+  "say": "Que venen els gegants ballant amb les xeremies!",
+  "seed": 7
+ },
  "002u1y0uvnh": {
   "say": "Un animal de mar i un que vola!",
   "seed": 7
  },
+ "002wwhvm5d5": {
+  "say": "Vull enviar una carta a la padrina.",
+  "seed": 7
+ },
  "0038d54hb2q": {
   "say": "Sembla un núvol amb potes!",
+  "seed": 7
+ },
+ "0039jdbpgay": {
+  "say": "Ara us enteneu!",
   "seed": 7
  },
  "005b2csyogo": {
@@ -31,6 +47,14 @@
   "say": "Qui ha deixat la carta?",
   "seed": 7
  },
+ "005nh5jpelt": {
+  "say": "Toca el cor, toca la sang i mantén el dit damunt un pulmó.",
+  "seed": 7
+ },
+ "005sdhpwmwq": {
+  "say": "La llum de les pantalles desperta el cervell.",
+  "seed": 7
+ },
  "006jvgflfgi": {
   "say": "Trec una foto vella.",
   "seed": 7
@@ -43,6 +67,10 @@
   "say": "La casa de na Xiruca!",
   "seed": 7
  },
+ "00bapkt300m": {
+  "say": "Què li demana el cos?",
+  "seed": 7
+ },
  "00bmpaz4oqj": {
   "say": "Na Margalida ha assajat una cançó nova.",
   "seed": 7
@@ -53,8 +81,16 @@
   "doubt": "words",
   "heard": "viv"
  },
+ "00cu039gehw": {
+  "say": "No pot aturar de botar i de riure!",
+  "seed": 7
+ },
  "00d65mrdt4x": {
   "say": "Quina festa!",
+  "seed": 7
+ },
+ "00e5g7pm9tu": {
+  "say": "Posa cada menjar a la part del plat que li toca!",
   "seed": 7
  },
  "00gaqykejeg": {
@@ -93,6 +129,22 @@
   "say": "Triau qui juga i amb quines cartes.",
   "seed": 7
  },
+ "00ph4hrj79z": {
+  "say": "Pots dir que no.",
+  "seed": 7
+ },
+ "00r4sdosqjg": {
+  "say": "Sona el timbre.",
+  "seed": 7
+ },
+ "00t08zh8g5d": {
+  "say": "Na Martina no hi pot pujar!",
+  "seed": 7
+ },
+ "00t8xl6c00i": {
+  "say": "Té molta gana!",
+  "seed": 7
+ },
  "00v7yrs56ri": {
   "say": "Un telèfon, farà de flama.",
   "seed": 7
@@ -125,8 +177,16 @@
   "say": "Una capsa de cereals buida, oberta i plana.",
   "seed": 7
  },
+ "00znf7ld4fg": {
+  "say": "Fes-la amb el dit!",
+  "seed": 7
+ },
  "012qzzgqlmw": {
   "say": "Un plàtan.",
+  "seed": 7
+ },
+ "012r47xwt5n": {
+  "say": "En Plec.",
   "seed": 7
  },
  "012rpwe6u7f": {
@@ -135,6 +195,10 @@
  },
  "012s7rwniac": {
   "say": "Primer servia per fer olles de fang i després per moure carros!",
+  "seed": 7
+ },
+ "01329atfh8w": {
+  "say": "Compartesc un poc del meu.",
   "seed": 7
  },
  "013z98aqvtu": {
@@ -179,6 +243,30 @@
   "say": "Júpiter.",
   "seed": 42
  },
+ "019ki93jld1": {
+  "say": "És una cosa dura.",
+  "seed": 7
+ },
+ "01akltp3kdv": {
+  "say": "Aquí hi ha l'esquelet de na Bruna.",
+  "seed": 7
+ },
+ "01b5u42mfpp": {
+  "say": "Na Tonina, la geganta.",
+  "seed": 7
+ },
+ "01bf8wntim9": {
+  "say": "El batle.",
+  "seed": 7
+ },
+ "01bm174y36c": {
+  "say": "Té un nus a la gola.",
+  "seed": 7
+ },
+ "01bte399knq": {
+  "say": "El caragol.",
+  "seed": 7
+ },
  "01bwyy9m9px": {
   "say": "Una nebulosa és un núvol gegant de gas i pols d'estrelles de mil colors.",
   "seed": 7
@@ -207,8 +295,16 @@
   "say": "Girau el món amb el dit i jugau amb els amics de cada mes!",
   "seed": 7
  },
+ "01fo2pwoi4y": {
+  "say": "L'aigua començava a arribar a les cases.",
+  "seed": 7
+ },
  "01g2j4oq83k": {
   "say": "Uuu-uuu!",
+  "seed": 7
+ },
+ "01gzd5jejd9": {
+  "say": "Quan heu de creuar?",
   "seed": 7
  },
  "01iadmwbzkd": {
@@ -275,6 +371,10 @@
   "say": "La casa dels detectius!",
   "seed": 7
  },
+ "01uq16hh6u1": {
+  "say": "En Toni se'n va.",
+  "seed": 7
+ },
  "01vghl7oci9": {
   "say": "Una rata pinyada fa tombarelles!",
   "seed": 7
@@ -301,6 +401,10 @@
  },
  "01zuyq1i1a9": {
   "say": "Foca Pilota.",
+  "seed": 7
+ },
+ "01zyu0kpvcy": {
+  "say": "Recorda el viatge del pa amb oli, sempre va cap avall, d'un lloc al següent.",
   "seed": 7
  },
  "02034ekd7lb": {
@@ -375,6 +479,10 @@
   "say": "Quina traça!",
   "seed": 7
  },
+ "02gc7xpb4fl": {
+  "say": "En Bip.",
+  "seed": 7
+ },
  "02h03j544ns": {
   "say": "Avui.",
   "seed": 7
@@ -387,6 +495,10 @@
   "say": "Arena.",
   "seed": 7
  },
+ "02k6zcubilq": {
+  "say": "L'ànec cerca menjar dins el fang.",
+  "seed": 7
+ },
  "02l5px2hmb3": {
   "say": "Ordena el dia de na Neus, la mestra!",
   "seed": 7
@@ -395,8 +507,16 @@
   "say": "Dirigesc!",
   "seed": 7
  },
+ "02l9dtqgtfr": {
+  "say": "El templet de la plaça.",
+  "seed": 7
+ },
  "02lpjf21zvm": {
   "say": "Toca la festa!",
+  "seed": 7
+ },
+ "02mgde6n800": {
+  "say": "La meva plaça.",
   "seed": 7
  },
  "02mjhr1nz4o": {
@@ -405,6 +525,10 @@
  },
  "02n3c9evbd2": {
   "say": "La Via Làctia és la nostra galàxia en espiral.",
+  "seed": 7
+ },
+ "02nfsgqmeg2": {
+  "say": "Un secret bo fa il·lusió i dura poc.",
   "seed": 7
  },
  "02ngmviy3pf": {
@@ -443,6 +567,10 @@
   "say": "El titella fa el pallasso!",
   "seed": 7
  },
+ "02v978njdbc": {
+  "say": "Jugaven amb baldufes i nines de pedaç.",
+  "seed": 7
+ },
  "02vuw8kh8j4": {
   "say": "Ja ho he provat!",
   "seed": 7
@@ -459,8 +587,16 @@
   "say": "Qui ha picat tots els bitllets?",
   "seed": 7
  },
+ "02z6h0rdppl": {
+  "say": "Un mitjó en terra i algú que hi passa corrent.",
+  "seed": 7
+ },
  "02zt3dvpo4y": {
   "say": "He gravat el meu moix per al xiulet nou!",
+  "seed": 7
+ },
+ "0314f9wloqb": {
+  "say": "Respira amb ella, mantén el dit perquè agafi aire, i amolla.",
   "seed": 7
  },
  "031s2spdwrp": {
@@ -491,6 +627,10 @@
   "say": "La casa de les Mellis.",
   "seed": 7
  },
+ "0368c1p6rsd": {
+  "say": "N'Aleta.",
+  "seed": 7
+ },
  "037amauj0hi": {
   "say": "Artèmies.",
   "seed": 7
@@ -499,12 +639,24 @@
   "say": "Barca.",
   "seed": 7
  },
+ "038b150aqam": {
+  "say": "Na Nur és nova a classe.",
+  "seed": 7
+ },
+ "0397tdygc59": {
+  "say": "La goril·la.",
+  "seed": 7
+ },
  "039d5hl0pw8": {
   "say": "Volem aquest!",
   "seed": 7
  },
  "03a7mrfg8tu": {
   "say": "Velociraptor.",
+  "seed": 7
+ },
+ "03dbqknkulh": {
+  "say": "Es pot gastar menys?",
   "seed": 7
  },
  "03dvpan2mir": {
@@ -543,6 +695,10 @@
   "say": "Una porta cada una!",
   "seed": 7
  },
+ "03n18tg7uqq": {
+  "say": "Algú canta darrere la porta.",
+  "seed": 7
+ },
  "03nmpi9v7mv": {
   "say": "Unicorn Purpurina.",
   "seed": 7
@@ -563,6 +719,18 @@
   "say": "Quina hora marca el rellotge aquesta nit?",
   "seed": 7
  },
+ "03rps75s20o": {
+  "say": "Correus.",
+  "seed": 7
+ },
+ "03s418rfnpy": {
+  "say": "En Luka hi sent molt bé!",
+  "seed": 7
+ },
+ "03svtp2kcfm": {
+  "say": "Quina dolçor!",
+  "seed": 42
+ },
  "03te79uz7oy": {
   "say": "L'espantaocells.",
   "seed": 7
@@ -575,6 +743,14 @@
   "say": "Pteranodon.",
   "seed": 1007
  },
+ "03xl55v060y": {
+  "say": "Treu l'aire a poc a poc.",
+  "seed": 7
+ },
+ "03xol68c8s8": {
+  "say": "Què caça una llengua llarga?",
+  "seed": 7
+ },
  "03xuly4zb1s": {
   "say": "Quina hora és?",
   "seed": 7
@@ -582,6 +758,14 @@
  "03ykje3kjqn": {
   "say": "Plovia molt.",
   "seed": 42
+ },
+ "03z12wmwt8n": {
+  "say": "Quina beguda és per a cada dia?",
+  "seed": 7
+ },
+ "03z9ft3ih2r": {
+  "say": "I na Martina va com el vent.",
+  "seed": 7
  },
  "041zj7gty8i": {
   "say": "Toca una peça!",
@@ -599,6 +783,18 @@
   "say": "El megàfon.",
   "seed": 7
  },
+ "043spqkg149": {
+  "say": "Una casa.",
+  "seed": 7
+ },
+ "04438zuvkx7": {
+  "say": "Una sopa pica?",
+  "seed": 7
+ },
+ "044s8dyp3tu": {
+  "say": "Quina cançó et cantaven per dormir?",
+  "seed": 7
+ },
  "0460q2np70v": {
   "say": "Braquiosaure.",
   "seed": 7
@@ -606,6 +802,10 @@
  "0465il1ka7g": {
   "say": "La marieta pintora.",
   "seed": 7
+ },
+ "047nditbwts": {
+  "say": "Na Conga.",
+  "seed": 42
  },
  "048oqt4clbz": {
   "say": "Quina llevam?",
@@ -619,12 +819,24 @@
   "say": "Té una taca de mel.",
   "seed": 7
  },
+ "04d4irg3fsm": {
+  "say": "Com se sent en Luka?",
+  "seed": 7
+ },
  "04fo2ahog2i": {
   "say": "Abans s'escrivia sobre fang, pedra o seda!",
   "seed": 7
  },
  "04gdeag12u7": {
   "say": "Un altre dia.",
+  "seed": 7
+ },
+ "04gq42ty7p4": {
+  "say": "La gallina d'òpera.",
+  "seed": 7
+ },
+ "04gzr0u4sco": {
+  "say": "S'ha fet un tallet al genoll.",
   "seed": 7
  },
  "04hsg1mf3ug": {
@@ -634,6 +846,10 @@
  "04k0jit9f6x": {
   "say": "Surten de l'ou.",
   "seed": 42
+ },
+ "04lbxfcuii8": {
+  "say": "Li tir aigua damunt el seu dibuix.",
+  "seed": 11
  },
  "04n7d589vab": {
   "say": "O prem el micròfon i parla tu!",
@@ -655,8 +871,16 @@
   "say": "Com recuperam la sal dissolta?",
   "seed": 7
  },
+ "04ozdp9sgir": {
+  "say": "En Pol n'agafa quatre, i tu dues.",
+  "seed": 7
+ },
  "04qx3usl017": {
   "say": "Primer segell.",
+  "seed": 7
+ },
+ "04sbeke8itb": {
+  "say": "Hi bot, encara que tengui por.",
   "seed": 7
  },
  "04x37pd821w": {
@@ -685,6 +909,10 @@
  },
  "053x2taaftf": {
   "say": "Soc un capell ple de cartes!",
+  "seed": 7
+ },
+ "054co64kiz7": {
+  "say": "El gelat és dolç o salat?",
   "seed": 7
  },
  "054hvw4g20f": {
@@ -743,8 +971,20 @@
   "say": "Amb tres estrelles serà d'or!",
   "seed": 7
  },
+ "05ef3mgdmgf": {
+  "say": "El que és fluix, tebi i tranquil fa venir son.",
+  "seed": 7
+ },
  "05fau014tmt": {
   "say": "Al forn de pa hi compram pa, coques i ensaïmades.",
+  "seed": 7
+ },
+ "05fg3dntlfb": {
+  "say": "Mira!",
+  "seed": 7
+ },
+ "05iskypz9p8": {
+  "say": "Una capsa plena d'ossos!",
   "seed": 7
  },
  "05ji67njw13": {
@@ -775,6 +1015,10 @@
   "say": "Quan l'aigua s'evapora, queda el sucre.",
   "seed": 7
  },
+ "05p49qi7ngy": {
+  "say": "Dic, No, això no ho vull fer.",
+  "seed": 7
+ },
  "05qdhsenmxu": {
   "say": "Uns auriculars.",
   "seed": 7
@@ -787,8 +1031,24 @@
   "say": "El lloc.",
   "seed": 7
  },
+ "05swekv09r1": {
+  "say": "Tremola i té la pell de gallina.",
+  "seed": 7
+ },
+ "05tdetxl900": {
+  "say": "Avui pos jo la veu!",
+  "seed": 7
+ },
+ "05uqr4woesd": {
+  "say": "L'extraterrestre.",
+  "seed": 7
+ },
  "05us0ffe535": {
   "say": "Ara la fosca em té por a mi!",
+  "seed": 7
+ },
+ "05ut1adorb0": {
+  "say": "L'alegria ens omple d'energia i ens fa riure.",
   "seed": 7
  },
  "05vxar1g7xk": {
@@ -839,6 +1099,10 @@
   "say": "Un conill ple de regals!",
   "seed": 7
  },
+ "06686i5sggl": {
+  "say": "Li dic, Ets una gelosa!",
+  "seed": 7
+ },
  "0668ich1m95": {
   "say": "Soc en Capell, el capell més elegant del món!",
   "seed": 7
@@ -851,8 +1115,16 @@
   "say": "Redoblament!",
   "seed": 7
  },
+ "06afnu9l2ic": {
+  "say": "Ara torna a estar sola.",
+  "seed": 7
+ },
  "06cz9p7wn3c": {
   "say": "Torna el canvi.",
+  "seed": 7
+ },
+ "06dnewbtrmi": {
+  "say": "Focs artificials i vals a la plaça del poble!",
   "seed": 7
  },
  "06drf1magnb": {
@@ -871,12 +1143,20 @@
   "say": "Feis teatre de ràdio amb veus boges.",
   "seed": 7
  },
+ "06ixiku2tik": {
+  "say": "Com ha d'estar el llum?",
+  "seed": 7
+ },
  "06j67ykhzlq": {
   "say": "Fum de colors!",
   "seed": 1007
  },
  "06m1v1drgqq": {
   "say": "Pocions noves amb na Xiruca!",
+  "seed": 7
+ },
+ "06m7owcyptx": {
+  "say": "En Marc diu, Em sap molt de greu!",
   "seed": 7
  },
  "06mmet2wl4s": {
@@ -923,6 +1203,10 @@
   "say": "La seva Gran Taca Vermella és una tempesta més gran que la Terra!",
   "seed": 7
  },
+ "06uwpmvg6zm": {
+  "say": "Jugam al parc, i a vegades amb una pantalla.",
+  "seed": 7
+ },
  "06vii85frmh": {
   "say": "Flamenc.",
   "seed": 7
@@ -939,8 +1223,20 @@
   "say": "Ja sé ballar!",
   "seed": 7
  },
+ "0718u4f4nsl": {
+  "say": "Quin vols fer?",
+  "seed": 7
+ },
+ "0728pjv9n5x": {
+  "say": "Toca-les!",
+  "seed": 7
+ },
  "072m0vqz3pz": {
   "say": "Tots els pingüins ballen!",
+  "seed": 7
+ },
+ "073hnmztscj": {
+  "say": "Hi ha una botella de lleixiu en terra, i és verí.",
   "seed": 7
  },
  "074rqtedbyg": {
@@ -967,6 +1263,10 @@
   "say": "Aquí hi anirà el pròxim llibre!",
   "seed": 7
  },
+ "07apv37vhm8": {
+  "say": "Na Bel vol jugar a pilota.",
+  "seed": 7
+ },
  "07b8h0d08bt": {
   "say": "Abracadacucut!",
   "seed": 7
@@ -983,8 +1283,28 @@
   "say": "Una escala que puja fins a la teulada!",
   "seed": 7
  },
+ "07cz89y4g4e": {
+  "say": "El poble dels contes.",
+  "seed": 7
+ },
  "07e3o9jv0k7": {
   "say": "En Bernat ha enfornat ensaïmades.",
+  "seed": 7
+ },
+ "07fyyo7blls": {
+  "say": "Els pulmons agafen l'oxigen de l'aire.",
+  "seed": 7
+ },
+ "07g4vio29nv": {
+  "say": "El drac.",
+  "seed": 7
+ },
+ "07gl0c5ih8o": {
+  "say": "La llimonada és massa àcida?",
+  "seed": 7
+ },
+ "07gmc5flkt4": {
+  "say": "Pensa on aniran els microbis, cap a algú altre, o cap a l'aigüera?",
   "seed": 7
  },
  "07gzukev5n6": {
@@ -1023,6 +1343,14 @@
   "say": "Cerca algú banyat!",
   "seed": 42
  },
+ "07omavq9zwh": {
+  "say": "Com se sent en Toni?",
+  "seed": 7
+ },
+ "07pzy0wkdy3": {
+  "say": "No te'n recordes?",
+  "seed": 7
+ },
  "07qar1zumwy": {
   "say": "Llapis.",
   "seed": 7
@@ -1031,8 +1359,20 @@
   "say": "Nou!",
   "seed": 7
  },
+ "07ruw2zt5jb": {
+  "say": "Na Cua.",
+  "seed": 7
+ },
+ "07saa8jrrkn": {
+  "say": "Els cosins han vengut per sorpresa.",
+  "seed": 7
+ },
  "07ss2lmwf7u": {
   "say": "Gegant.",
+  "seed": 7
+ },
+ "07vz0ahf1to": {
+  "say": "Aquesta padrina vol creuar.",
   "seed": 7
  },
  "07wsxcguxif": {
@@ -1067,6 +1407,10 @@
   "say": "Bon any nou!",
   "seed": 7
  },
+ "080mm6usmzq": {
+  "say": "Hi pots tornar sempre que vulguis.",
+  "seed": 7
+ },
  "080ys9u5cla": {
   "say": "La brúixola té una agulla imantada que sempre assenyala el nord.",
   "seed": 101
@@ -1081,6 +1425,10 @@
  },
  "0838qbo30hk": {
   "say": "Cucut drac.",
+  "seed": 42
+ },
+ "083kgcvhzwu": {
+  "say": "Se sent trista.",
   "seed": 42
  },
  "0870nba78ea": {
@@ -1115,6 +1463,10 @@
   "say": "Ja tenc ganes de mel!",
   "seed": 7
  },
+ "08bi3lbcg08": {
+  "say": "El cos ha descansat i té ganes de jugar.",
+  "seed": 7
+ },
  "08bm6o6z7to": {
   "say": "Mirau què passa si l'apag!",
   "seed": 7
@@ -1127,6 +1479,10 @@
   "say": "S'atura en l'aire i es deixa caure.",
   "seed": 7
  },
+ "08f0hy4ur1g": {
+  "say": "El quiosc.",
+  "seed": 7
+ },
  "08g3lgqle9m": {
   "say": "Glu glu!",
   "seed": 7
@@ -1135,12 +1491,24 @@
   "say": "Cerca algú eixut!",
   "seed": 7
  },
+ "08gp850lnmx": {
+  "say": "N'Abecé.",
+  "seed": 42
+ },
  "08h25mglj7n": {
   "say": "Crau, crau!",
   "seed": 7
  },
  "08havn79mcb": {
   "say": "Dues centenes, una desena i cinc unitats.",
+  "seed": 7
+ },
+ "08hf7worp4y": {
+  "say": "Cerca el perill de la bugaderia!",
+  "seed": 7
+ },
+ "08hksqqtp0r": {
+  "say": "Les cases de la costa.",
   "seed": 7
  },
  "08jsgrviqxg": {
@@ -1175,12 +1543,20 @@
   "say": "N'Abella.",
   "seed": 7
  },
+ "08ui9kyn7r4": {
+  "say": "En Segell.",
+  "seed": 7
+ },
  "08vddwr31tn": {
   "say": "Neptú és un gegant de gel blau, el planeta més llunyà del Sol.",
   "seed": 7
  },
  "08vgplftlnk": {
   "say": "A veure…",
+  "seed": 7
+ },
+ "08vitzf3zeo": {
+  "say": "La venedora!",
   "seed": 7
  },
  "08xzh16i16o": {
@@ -1197,6 +1573,18 @@
  },
  "090l732szyc": {
   "say": "El cactus florit.",
+  "seed": 7
+ },
+ "090n3e3fn09": {
+  "say": "Té nervis per la funció.",
+  "seed": 7
+ },
+ "090z01t4595": {
+  "say": "A tocar!",
+  "seed": 7
+ },
+ "091g2ek49p2": {
+  "say": "Ja no hi cap res més!",
   "seed": 7
  },
  "091u1kizwvh": {
@@ -1223,6 +1611,10 @@
   "say": "Un caramel.",
   "seed": 7
  },
+ "0958kffrhw9": {
+  "say": "La crid, Vine, hi cabem totes tres!",
+  "seed": 7
+ },
  "096o607qwdg": {
   "say": "Perfecte!",
   "seed": 7
@@ -1235,6 +1627,10 @@
   "say": "Toca cada cromo per girar-lo!",
   "seed": 7
  },
+ "09a6olwbd38": {
+  "say": "Vol aixecar tota la cama, però no puja.",
+  "seed": 7
+ },
  "09beiz63pzd": {
   "say": "Tothom a la foto!",
   "seed": 7
@@ -1243,8 +1639,16 @@
   "say": "Em dibuixaré un bigoti!",
   "seed": 7
  },
+ "09datese7ei": {
+  "say": "Molts nins i nines no anaven a escola, feien feina.",
+  "seed": 7
+ },
  "09deb72q852": {
   "say": "Quina funció!",
+  "seed": 7
+ },
+ "09eapmyfps2": {
+  "say": "Et diu una cosa, però no l'entens.",
   "seed": 7
  },
  "09efmbpinag": {
@@ -1265,6 +1669,10 @@
  },
  "09hjny030lo": {
   "say": "La padrina no s'atura mai.",
+  "seed": 7
+ },
+ "09hmi27tfgg": {
+  "say": "Mentre dorms, el cervell endreça tot el que has après.",
   "seed": 7
  },
  "09ikw5rsmnh": {
@@ -1307,6 +1715,10 @@
   "say": "Hem perdut la lupa…",
   "seed": 7
  },
+ "09q9xfr4ciy": {
+  "say": "En Fuji.",
+  "seed": 42
+ },
  "09sifk0knrt": {
   "say": "Cavall, gall.",
   "seed": 7
@@ -1323,6 +1735,10 @@
   "say": "La posidònia seca ha aturat l'ona.",
   "seed": 7
  },
+ "09x1vys5tfq": {
+  "say": "Què l'ajuda?",
+  "seed": 7
+ },
  "09x74wod09y": {
   "say": "Enrotlla les tires, un poc tortes.",
   "seed": 7
@@ -1331,12 +1747,20 @@
   "say": "No duia estrella.",
   "seed": 7
  },
+ "09yg4oqdcz0": {
+  "say": "El disc ratllat.",
+  "seed": 7
+ },
  "09ym1mxwt28": {
   "say": "Toca el cel i nevaran flocs com el teu!",
   "seed": 7
  },
  "09yzb2uojdl": {
   "say": "Saturn és un planeta daurat envoltat d'anells brillants.",
+  "seed": 7
+ },
+ "09z12yfecc5": {
+  "say": "Quantes estrelles hi ha al cel?",
   "seed": 7
  },
  "09zm2rt01f5": {
@@ -1355,6 +1779,10 @@
   "say": "Mira els rastres i tria cada part.",
   "seed": 7
  },
+ "0a1qqiufsci": {
+  "say": "Llegiu-ne un entre dues i serà daurat!",
+  "seed": 7
+ },
  "0a2s2jeshgu": {
   "say": "Castell de la lluna.",
   "seed": 7
@@ -1363,12 +1791,20 @@
   "say": "Retolador negre.",
   "seed": 7
  },
+ "0a3lvmp5yyy": {
+  "say": "El viatge del menjar.",
+  "seed": 7
+ },
  "0a3zbnjpt0b": {
   "say": "Atxim!",
   "seed": 7
  },
  "0a46pgal315": {
   "say": "Museu dels somnis.",
+  "seed": 7
+ },
+ "0a51nix9dkb": {
+  "say": "Arrossega-l'hi!",
   "seed": 7
  },
  "0a5m1umhplt": {
@@ -1403,6 +1839,14 @@
   "say": "Chita daurada!",
   "seed": 23
  },
+ "0abnn4ur0xd": {
+  "say": "El pot de vidre.",
+  "seed": 7
+ },
+ "0abqevim1n3": {
+  "say": "Centre de salut.",
+  "seed": 7
+ },
  "0abtsybspdf": {
   "say": "Ring!",
   "seed": 3007
@@ -1431,6 +1875,10 @@
   "say": "Llibre sense títol.",
   "seed": 42
  },
+ "0ag4babycwm": {
+  "say": "Surts de l'habitació.",
+  "seed": 7
+ },
  "0agt6t4yxh3": {
   "say": "La roda.",
   "seed": 7
@@ -1447,12 +1895,20 @@
   "say": "El flamenc camina dins l'aigua.",
   "seed": 7
  },
+ "0alcn6jf4kt": {
+  "say": "Feis i dirigiu una cançó plegats, i serà d'or!",
+  "seed": 7
+ },
  "0am7hj72woj": {
   "say": "Per on anam a la mar?",
   "seed": 7
  },
  "0am83kx7jha": {
   "say": "A l'hivern dorm enterrada.",
+  "seed": 7
+ },
+ "0anxytwko5s": {
+  "say": "Un grill.",
   "seed": 7
  },
  "0ap31eenf8g": {
@@ -1487,12 +1943,20 @@
   "say": "Bup, bup!",
   "seed": 11
  },
+ "0aw17mgst7m": {
+  "say": "Vidre.",
+  "seed": 7
+ },
  "0ayyhjconjj": {
   "say": "El fruit.",
   "seed": 7
  },
  "0az1e0tc4np": {
   "say": "Un entrepà.",
+  "seed": 7
+ },
+ "0azeeor2kq6": {
+  "say": "Duu-la on toca!",
   "seed": 7
  },
  "0b0h871v8uz": {
@@ -1503,6 +1967,10 @@
   "say": "Ensenya els teus trofeus!",
   "seed": 7
  },
+ "0b2nlv0f4a2": {
+  "say": "Envasos.",
+  "seed": 7
+ },
  "0b38teto1jt": {
   "say": "Quina rotllana més bona!",
   "seed": 7
@@ -1510,6 +1978,10 @@
  "0b3fixsfjkd": {
   "say": "Aferra una moneda amb cinta a baix de tot del mig cercle, i empeny el teu camell.",
   "seed": 42
+ },
+ "0b544m30j4i": {
+  "say": "Cap al niu!",
+  "seed": 7
  },
  "0b5y5c5koe2": {
   "say": "Té les aletes punxegudes!",
@@ -1529,6 +2001,10 @@
  },
  "0b89hx2p1r5": {
   "say": "Toca la foto que vulguis treure.",
+  "seed": 7
+ },
+ "0b9tibxpzbm": {
+  "say": "Na Bruna menja pasta.",
   "seed": 7
  },
  "0baw84rzv30": {
@@ -1603,6 +2079,10 @@
   "say": "Sabata.",
   "seed": 7
  },
+ "0brza43cihi": {
+  "say": "Na Bruna fa la sesta.",
+  "seed": 7
+ },
  "0bsamjh8ft3": {
   "say": "Encara no n'has inventat cap!",
   "seed": 7
@@ -1613,6 +2093,14 @@
  },
  "0bsusn3m9ml": {
   "say": "Té volcans gegants i robots exploradors que el recorren!",
+  "seed": 7
+ },
+ "0bszdgjrzf9": {
+  "say": "Dic perdó corrents i me'n vaig.",
+  "seed": 7
+ },
+ "0btbs60kddc": {
+  "say": "Ha anat a l'escola amb sabatilles!",
   "seed": 7
  },
  "0btsp4vo1av": {
@@ -1647,8 +2135,16 @@
   "say": "Dues jugadores.",
   "seed": 7
  },
+ "0c1g6s22k3d": {
+  "say": "Reciclar és fer una cosa nova amb una de vella.",
+  "seed": 7
+ },
  "0c1io6ot9l1": {
   "say": "Obre cada solapa i, darrere de cada número, escriu o dibuixa un desig ben curt.",
+  "seed": 7
+ },
+ "0c33gl45k6j": {
+  "say": "Mira la forma i el lloc del forat, i cerca un os que hi càpiga.",
   "seed": 7
  },
  "0c3dbh2cp11": {
@@ -1665,6 +2161,14 @@
  },
  "0c42a17cgi6": {
   "say": "Pausa.",
+  "seed": 7
+ },
+ "0c4tx0ncoyj": {
+  "say": "El far de la ràdio.",
+  "seed": 7
+ },
+ "0c5ce9b50qg": {
+  "say": "Ve un cotxe!",
   "seed": 7
  },
  "0c5kv55d8f8": {
@@ -1691,6 +2195,10 @@
   "say": "La sargantana de l'illot.",
   "seed": 7
  },
+ "0cbiweyii47": {
+  "say": "Li dic mamà tot el pati.",
+  "seed": 7
+ },
  "0cbvkjf0405": {
   "say": "Cada cas resolt en dona un.",
   "seed": 7
@@ -1715,6 +2223,18 @@
   "say": "Qui menja qui?",
   "seed": 7
  },
+ "0ceptrgupf0": {
+  "say": "Faig veure que no he estat jo.",
+  "seed": 7
+ },
+ "0cev8afo70l": {
+  "say": "Duu cada persona a la seva feina!",
+  "seed": 7
+ },
+ "0cgpkaeymlo": {
+  "say": "On miola el moix?",
+  "seed": 7
+ },
  "0cgrfmr04q3": {
   "say": "Com se sent na Nur?",
   "seed": 1042
@@ -1731,6 +2251,10 @@
   "say": "Oh, oh!",
   "seed": 6042
  },
+ "0cibyz2v4n4": {
+  "say": "Dins el cos hi ha tres màquines.",
+  "seed": 7
+ },
  "0cm2ojvpngs": {
   "say": "Cucut pizzer.",
   "seed": 7
@@ -1741,6 +2265,14 @@
  },
  "0cml8v0fp2l": {
   "say": "El caragol té molta pressa.",
+  "seed": 7
+ },
+ "0cmltulgy75": {
+  "say": "Toca un músic de la plaça i pujarà al templet!",
+  "seed": 7
+ },
+ "0cpjn2umcob": {
+  "say": "En Toni es posa ben vermell.",
   "seed": 7
  },
  "0cvanrl5fzm": {
@@ -1757,6 +2289,10 @@
  },
  "0cwljlpwqno": {
   "say": "Toca dos trossos per canviar-los de lloc.",
+  "seed": 7
+ },
+ "0cyabmhztsb": {
+  "say": "Vull anar a la ciutat amb tren.",
   "seed": 7
  },
  "0czg0o0rt6n": {
@@ -1785,6 +2321,10 @@
  },
  "0d2rumdvcrt": {
   "say": "Uaaa!",
+  "seed": 7
+ },
+ "0d2zt7kios1": {
+  "say": "L'eriçó que respira.",
   "seed": 7
  },
  "0d33kpmku9j": {
@@ -1831,6 +2371,10 @@
   "say": "Els guàrdies del palau ballen la conga!",
   "seed": 7
  },
+ "0dbmz2z4p1a": {
+  "say": "En Queixal.",
+  "seed": 7
+ },
  "0dc8zcs54ph": {
   "say": "Carn.",
   "seed": 7
@@ -1863,6 +2407,14 @@
  },
  "0df48aqa0sd": {
   "say": "El pi blanc.",
+  "seed": 7
+ },
+ "0df93fb2idj": {
+  "say": "Renta la màquina, i a casa hi ajudam tots.",
+  "seed": 7
+ },
+ "0dfuzkzl6wk": {
+  "say": "La botella de vidre.",
   "seed": 7
  },
  "0dfwadeig3c": {
@@ -1901,12 +2453,24 @@
   "say": "A l'iPhone o l'iPad, tocau Comparteix i després Afegeix a la pantalla d'inici.",
   "seed": 7
  },
+ "0doioc0ufsr": {
+  "say": "Els sentits avisen, el cervell decideix i els músculs es mouen.",
+  "seed": 7
+ },
  "0dqtwb5flpf": {
   "say": "Escolta bé!",
   "seed": 7
  },
  "0drue97wmdp": {
   "say": "Duia ulleres.",
+  "seed": 7
+ },
+ "0drw72mo72s": {
+  "say": "Hi vaig jo tota sola a renyir-lo.",
+  "seed": 7
+ },
+ "0dtdthjc2d2": {
+  "say": "El micròfon.",
   "seed": 7
  },
  "0dvwpprvb4f": {
@@ -1929,12 +2493,20 @@
   "say": "Estiraré el formatge fins a ca meva!",
   "seed": 7
  },
+ "0dzglx37ufw": {
+  "say": "La bibliotecària.",
+  "seed": 7
+ },
  "0e0qeujug4v": {
   "say": "El carter reparteix les cartes!",
   "seed": 7
  },
  "0e0zr2j9nnc": {
   "say": "Treia fum pel nas.",
+  "seed": 7
+ },
+ "0e3rasrrtiv": {
+  "say": "Parc.",
   "seed": 7
  },
  "0e4ng4pyxn2": {
@@ -1953,6 +2525,18 @@
   "say": "Això es mereix una pizza!",
   "seed": 7
  },
+ "0e8l23r6qiu": {
+  "say": "Un secret que fa mal es conta a un adult.",
+  "seed": 7
+ },
+ "0e8qe7s3fg5": {
+  "say": "La pell del plàtan.",
+  "seed": 7
+ },
+ "0e9sjwsutpg": {
+  "say": "Se'n va ben trista.",
+  "seed": 7
+ },
  "0ea0wsju44i": {
   "say": "Quin color més bonic!",
   "seed": 7
@@ -1969,12 +2553,28 @@
   "say": "Quin personatge és el més valent?",
   "seed": 7
  },
+ "0edkyjwihxf": {
+  "say": "Na Neus somriu.",
+  "seed": 7
+ },
  "0ee3f24eeq7": {
   "say": "El sofà.",
   "seed": 7
  },
+ "0eglu8ay6vc": {
+  "say": "El coixí és blan o dur?",
+  "seed": 7
+ },
  "0ehqmh48h66": {
   "say": "La Reserva dels animals!",
+  "seed": 7
+ },
+ "0ehsx8t5xoz": {
+  "say": "Troba-les!",
+  "seed": 7
+ },
+ "0eiz9ti5oby": {
+  "say": "Si no feim el que jo vull, no jug.",
   "seed": 7
  },
  "0ejck5ef5ye": {
@@ -1987,6 +2587,14 @@
  },
  "0elte8k0ysa": {
   "say": "És hora de dinar.",
+  "seed": 7
+ },
+ "0empod04qhs": {
+  "say": "Tots dos us ho passau bé!",
+  "seed": 7
+ },
+ "0eng40i9cby": {
+  "say": "He d'explicar els volcans a tota la classe.",
   "seed": 7
  },
  "0enzeomi3ju": {
@@ -2017,6 +2625,14 @@
   "say": "Gira amb un mitjó vermell.",
   "seed": 7
  },
+ "0eusqnoqa7o": {
+  "say": "A la cuina, mai al bosc.",
+  "seed": 7
+ },
+ "0ew8jd580jx": {
+  "say": "Gira la manovella i viatja en el temps!",
+  "seed": 7
+ },
  "0ewcszywc6i": {
   "say": "Toca les Mellis!",
   "seed": 7
@@ -2033,8 +2649,16 @@
   "say": "A la gelera!",
   "seed": 7
  },
+ "0ey1z3qf0c1": {
+  "say": "Na Nur somriu.",
+  "seed": 42
+ },
  "0f00y6sczfh": {
   "say": "Encara fa sol allà fora?",
+  "seed": 7
+ },
+ "0f0w1ll86ij": {
+  "say": "Respir fondo i li dic com em sent.",
   "seed": 7
  },
  "0f1bnea9kk6": {
@@ -2067,6 +2691,10 @@
  },
  "0f694sgzuw6": {
   "say": "Una pilota banyada.",
+  "seed": 7
+ },
+ "0f6eemssper": {
+  "say": "En Marc s'espanta i plora.",
   "seed": 7
  },
  "0f6wbbfde7x": {
@@ -2121,12 +2749,20 @@
   "say": "Instal·la el laboratori.",
   "seed": 7
  },
+ "0fi2l6i94v5": {
+  "say": "En quina sona?",
+  "seed": 7
+ },
  "0figuxeye75": {
   "say": "Quina pàgina més boja!",
   "seed": 7
  },
  "0fjeqokj0u6": {
   "say": "Rastre.",
+  "seed": 7
+ },
+ "0fjny2v9bhv": {
+  "say": "Na Martina no hi pot pujar!",
   "seed": 7
  },
  "0fketfuk2aw": {
@@ -2153,6 +2789,10 @@
   "say": "Una tortuga dins una xarxa!",
   "seed": 7
  },
+ "0fnz5jqprrf": {
+  "say": "Jugar plegats la fa petita.",
+  "seed": 7
+ },
  "0fo6kgwka00": {
   "say": "Avui.",
   "seed": 7
@@ -2176,6 +2816,10 @@
  "0fssdz30rx0": {
   "say": "Toca la clau per obrir el passadís.",
   "seed": 7
+ },
+ "0fsvhkoyvjj": {
+  "say": "S'ha mocat.",
+  "seed": 42
  },
  "0ft6r8oh0c5": {
   "say": "Una flor!",
@@ -2201,12 +2845,28 @@
   "say": "Tots els premis junts, i cada joc ensenya quants en tens.",
   "seed": 7
  },
+ "0fy0uam2yps": {
+  "say": "Ho has dit clar i sense cridar.",
+  "seed": 7
+ },
  "0fyozy1wu9z": {
   "say": "El carretó dels gelats.",
   "seed": 7
  },
  "0fz5ztyplyj": {
   "say": "La banda assaja a la plaça!",
+  "seed": 7
+ },
+ "0g12242eeyu": {
+  "say": "M'han pres la bicicleta!",
+  "seed": 7
+ },
+ "0g1sqpxyih9": {
+  "say": "Avui tenc matemàtiques i no vull fer tard!",
+  "seed": 7
+ },
+ "0g20juos4p5": {
+  "say": "El fantasma.",
   "seed": 7
  },
  "0g28bp1pdk4": {
@@ -2261,6 +2921,10 @@
   "say": "No tallis les mans!",
   "seed": 7
  },
+ "0gkroi2gteo": {
+  "say": "Ell et diu, No ho contis!",
+  "seed": 7
+ },
  "0gl5l8dked8": {
   "say": "L'òliba.",
   "seed": 7
@@ -2273,8 +2937,16 @@
   "say": "El llop cantant.",
   "seed": 7
  },
+ "0gp6fe8o439": {
+  "say": "I tu, com estàs?",
+  "seed": 7
+ },
  "0gp8ore2nx6": {
   "say": "Dues coses.",
+  "seed": 7
+ },
+ "0gr1rvse8w0": {
+  "say": "Un ocellet ha caigut del niu!",
   "seed": 7
  },
  "0gr5yyiprm1": {
@@ -2289,8 +2961,16 @@
   "say": "On posam la música?",
   "seed": 7
  },
+ "0grvb2aafit": {
+  "say": "Un somriure s'entén a tot el món!",
+  "seed": 7
+ },
  "0gsxwy6f8z6": {
   "say": "Joc nou, Què tenc al cap?",
+  "seed": 7
+ },
+ "0gus4shk3am": {
+  "say": "També ajudarà l'al·lot gran.",
   "seed": 7
  },
  "0gvt2w0kt3e": {
@@ -2305,9 +2985,21 @@
   "say": "Hi voldries viure?",
   "seed": 7
  },
+ "0gxd5n6i8iz": {
+  "say": "En Marc, sense voler, t'ha banyat el dibuix.",
+  "seed": 7
+ },
  "0gxurhjaqcq": {
   "say": "Parl tres idiomes i un poc de moix!",
   "seed": 7
+ },
+ "0gznznqd0qo": {
+  "say": "Les costelles protegeixen el cor i els pulmons.",
+  "seed": 7
+ },
+ "0gzvhwhq8tz": {
+  "say": "Creuar.",
+  "seed": 42
  },
  "0h0nrqzu6p1": {
   "say": "La lluna també en vol!",
@@ -2315,6 +3007,18 @@
  },
  "0h15egivwlv": {
   "say": "Quina pudor fa la vaca!",
+  "seed": 7
+ },
+ "0h1psiosgvd": {
+  "say": "Els dos mitjons semblen iguals.",
+  "seed": 7
+ },
+ "0h2fyhusxv0": {
+  "say": "Menys fum, menys renou i més lloc per jugar.",
+  "seed": 7
+ },
+ "0h2kdkhtxcy": {
+  "say": "Tothom fa la seva feina i el poble funciona!",
   "seed": 7
  },
  "0h2lgbf8xqg": {
@@ -2325,12 +3029,24 @@
   "say": "Un conte per fer dormir el llop!",
   "seed": 42
  },
+ "0h3omfuw65p": {
+  "say": "Totes dins un sol bus!",
+  "seed": 7
+ },
  "0h3si3hjuaj": {
   "say": "Saps fer bombolles quadrades?",
   "seed": 7
  },
  "0h5acv9piaj": {
   "say": "Obre el full a poc a poc.",
+  "seed": 7
+ },
+ "0h7a6lqpeju": {
+  "say": "Tria peces i arrossega-les.",
+  "seed": 7
+ },
+ "0h7qj9xscl1": {
+  "say": "Hi ha molts cotxes, i alguns són elèctrics.",
   "seed": 7
  },
  "0h8bapuemu3": {
@@ -2341,8 +3057,20 @@
   "say": "El llagost.",
   "seed": 7
  },
+ "0h9uv4j19os": {
+  "say": "S'omplen d'aire i es buiden.",
+  "seed": 7
+ },
+ "0hab1qkwpgq": {
+  "say": "Toca els cinc sentits i desperta-los!",
+  "seed": 7
+ },
  "0haxbexrhw8": {
   "say": "Inventa!",
+  "seed": 7
+ },
+ "0hbbw4mp59x": {
+  "say": "El canet dormilega.",
   "seed": 7
  },
  "0hbondudmkl": {
@@ -2351,6 +3079,10 @@
  },
  "0hc4qmuza9y": {
   "say": "Difícil.",
+  "seed": 7
+ },
+ "0hd84s4eaff": {
+  "say": "Els cinc sentits.",
   "seed": 7
  },
  "0hdtvyquogx": {
@@ -2365,6 +3097,10 @@
   "say": "Què en penses.",
   "seed": 7
  },
+ "0he6cighi6j": {
+  "say": "Ja no hi ha sorpresa.",
+  "seed": 7
+ },
  "0heieiy065h": {
   "say": "Ordena el dia d'en Toni, el pescador!",
   "seed": 7
@@ -2375,6 +3111,10 @@
  },
  "0hg0lj5ylq7": {
   "say": "No record on ho vaig enterrar tot.",
+  "seed": 7
+ },
+ "0hg7urydf57": {
+  "say": "Na Bruna bota i bota sense aturar-se.",
   "seed": 7
  },
  "0hgnir9o9yt": {
@@ -2393,12 +3133,20 @@
   "say": "Tres lliçons noves d'animals!",
   "seed": 7
  },
+ "0hn27ujtfxr": {
+  "say": "Cerca el perill de la cuina!",
+  "seed": 7
+ },
  "0hnq0mg32n1": {
   "say": "Hi cabria un cavall!",
   "seed": 7
  },
  "0hodb4jg40w": {
   "say": "Ara vol repetir!",
+  "seed": 7
+ },
+ "0hoqt7s8e66": {
+  "say": "Posa-li dins el pit el que sent!",
   "seed": 7
  },
  "0hphbuby9fu": {
@@ -2415,6 +3163,18 @@
  },
  "0hu1lf4yeu3": {
   "say": "Fan.",
+  "seed": 7
+ },
+ "0hvet2gpwo4": {
+  "say": "Però a en Jan sí que li fa mal.",
+  "seed": 7
+ },
+ "0hvhaj4gy1i": {
+  "say": "La catifa.",
+  "seed": 7
+ },
+ "0hxj758u27k": {
+  "say": "El pa, la pasta, l'arròs i les patates tenen hidrats de carboni, ens donen energia.",
   "seed": 7
  },
  "0hy4c2nu88s": {
@@ -2461,6 +3221,10 @@
   "say": "Amb el nas notam les olors, bones…",
   "seed": 7
  },
+ "0i8jqhlvvxv": {
+  "say": "Mans netes!",
+  "seed": 7
+ },
  "0iaaacfqkl6": {
   "say": "Comparteix.",
   "seed": 7
@@ -2481,8 +3245,16 @@
   "say": "Per olorar empram l'olfacte.",
   "seed": 7
  },
+ "0igc3nwl0mx": {
+  "say": "Li dic que miri com jugam.",
+  "seed": 7
+ },
  "0iimepvt6xt": {
   "say": "Passeja el fanalet pel carrer, qui hi ha a les fosques?",
+  "seed": 7
+ },
+ "0iiusrl7846": {
+  "say": "Fa pudor.",
   "seed": 7
  },
  "0il1wzopkd1": {
@@ -2495,6 +3267,14 @@
  },
  "0im9yblwgwc": {
   "say": "I funciona sense internet.",
+  "seed": 7
+ },
+ "0imagg534m1": {
+  "say": "El peix és fora de l'aigua.",
+  "seed": 7
+ },
+ "0impjh5f174": {
+  "say": "La metgessa.",
   "seed": 7
  },
  "0injs1fvltd": {
@@ -2513,8 +3293,20 @@
   "say": "Què creus que passa després de la darrera pàgina?",
   "seed": 7
  },
+ "0ipq07hogns": {
+  "say": "La seva amiga se'n va a viure lluny.",
+  "seed": 7
+ },
  "0iptou5tulb": {
   "say": "En Coet.",
+  "seed": 7
+ },
+ "0iq38hntvsh": {
+  "say": "El siurell.",
+  "seed": 7
+ },
+ "0iq80kw5gg5": {
+  "say": "Acabau rient tots dos!",
   "seed": 7
  },
  "0iqgga5gis9": {
@@ -2525,12 +3317,32 @@
   "say": "Doblega'l per la meitat, a la llarga.",
   "seed": 7
  },
+ "0isth02qi7d": {
+  "say": "Com se sent na Neus?",
+  "seed": 7
+ },
+ "0itk4ikhath": {
+  "say": "L'aigua surt de l'aixeta a cada casa.",
+  "seed": 7
+ },
+ "0itpwnsrebt": {
+  "say": "En Samir està trist.",
+  "seed": 7
+ },
  "0iuaip0p14r": {
   "say": "Escriu un número a cada triangle, de l'u al vuit.",
   "seed": 7
  },
  "0ivuyteer4e": {
   "say": "En Draquet.",
+  "seed": 7
+ },
+ "0ixzigkmsp7": {
+  "say": "Mans netes i casa segura, quin escut!",
+  "seed": 7
+ },
+ "0iypld7g3wf": {
+  "say": "Sent una cançó i pica de mans.",
   "seed": 7
  },
  "0iz1f98mzrk": {
@@ -2577,6 +3389,10 @@
   "say": "Petit.",
   "seed": 7
  },
+ "0j84cus6b68": {
+  "say": "La capsa de joguines.",
+  "seed": 7
+ },
  "0jaqlj4molb": {
   "say": "El Sol és la nostra estrella brillant.",
   "seed": 7
@@ -2613,6 +3429,14 @@
   "say": "Ajuda la platja!",
   "seed": 7
  },
+ "0jiukhbh4ey": {
+  "say": "Això és un plànol, el poble vist des de dalt.",
+  "seed": 7
+ },
+ "0jky31o9ryi": {
+  "say": "Dic, L'he vist jo primer!",
+  "seed": 7
+ },
  "0jl3x2yi927": {
   "say": "Un plat petit, que càpiga damunt la capsa.",
   "seed": 7
@@ -2629,8 +3453,16 @@
   "say": "Passa el mòbil.",
   "seed": 7
  },
+ "0jm3ew61815": {
+  "say": "El cor de gavines.",
+  "seed": 7
+ },
  "0jmi9wec3q5": {
   "say": "Llana blava per fer un capell enorme!",
+  "seed": 7
+ },
+ "0jn933b4c56": {
+  "say": "Les màquines del cos.",
   "seed": 7
  },
  "0jnb7rzd2t2": {
@@ -2649,8 +3481,20 @@
   "say": "Bravo, ajudanta!",
   "seed": 7
  },
+ "0ju0hv9qiv6": {
+  "say": "Ja és fosc!",
+  "seed": 7
+ },
+ "0jv0lw1478x": {
+  "say": "Des de l'intestí prim, el que és bo per al cos passa a la sang.",
+  "seed": 7
+ },
  "0jvkkw9usw7": {
   "say": "El ca vol berenar.",
+  "seed": 7
+ },
+ "0jvqk0dcdbf": {
+  "say": "En Xeremier.",
   "seed": 7
  },
  "0jw1z97iv9i": {
@@ -2701,12 +3545,24 @@
   "say": "Baldufa.",
   "seed": 7
  },
+ "0kcnwlc7v4g": {
+  "say": "N'Arena.",
+  "seed": 7
+ },
+ "0kft0l1d7sf": {
+  "say": "La ràdio.",
+  "seed": 7
+ },
  "0kgkinikr33": {
   "say": "La tortuga de terra.",
   "seed": 7
  },
  "0khcsikaig3": {
   "say": "El sard.",
+  "seed": 7
+ },
+ "0khygv5q16a": {
+  "say": "No ve ningú.",
   "seed": 7
  },
  "0kj0z5sudjg": {
@@ -2733,6 +3589,10 @@
   "say": "Memory nou de trinca!",
   "seed": 7
  },
+ "0kpxq4vqlxe": {
+  "say": "El raspall de dents vell.",
+  "seed": 7
+ },
  "0kqgz46lrzj": {
   "say": "Un suc.",
   "seed": 7
@@ -2745,12 +3605,28 @@
   "say": "Un patinet.",
   "seed": 7
  },
+ "0ktv4bkh63d": {
+  "say": "La vaca.",
+  "seed": 7
+ },
+ "0kua6fdtiqq": {
+  "say": "Tota la classe riu.",
+  "seed": 7
+ },
  "0kvjy4v5afq": {
   "say": "Es ferma un coet.",
   "seed": 7
  },
+ "0kvtrpyzl26": {
+  "say": "En Tomeu no t'ha sentit.",
+  "seed": 7
+ },
  "0kwkqua0ce5": {
   "say": "La seva habitació no arriba al número cinc-cents.",
+  "seed": 7
+ },
+ "0kxcq6vjdfq": {
+  "say": "La capsa de cartó.",
   "seed": 7
  },
  "0ky1r7h6f1y": {
@@ -2793,12 +3669,20 @@
   "say": "Descarta.",
   "seed": 7
  },
+ "0l5tlljewfq": {
+  "say": "El plànol.",
+  "seed": 7
+ },
  "0l5uzcfl20m": {
   "say": "Na Rodona.",
   "seed": 7
  },
  "0l62tzpm11y": {
   "say": "Per tastar empram el gust.",
+  "seed": 7
+ },
+ "0l6qfd7ujwi": {
+  "say": "És un bon consell.",
   "seed": 7
  },
  "0l6xlk7xcfe": {
@@ -2811,6 +3695,10 @@
  },
  "0lf0w83qfhb": {
   "say": "En Cresta.",
+  "seed": 7
+ },
+ "0lgmhus19tk": {
+  "say": "La pelvis uneix la columna amb les cames.",
   "seed": 7
  },
  "0lh0cbquru8": {
@@ -2833,6 +3721,10 @@
   "say": "Dofí.",
   "seed": 7
  },
+ "0lk7qw9km9t": {
+  "say": "Canviau el ritme o dirigiu i farà un truc!",
+  "seed": 7
+ },
  "0lklhpgoxa2": {
   "say": "Hi ha bombolles pertot!",
   "seed": 7
@@ -2841,9 +3733,17 @@
   "say": "Uneix les monedes amb el preu!",
   "seed": 7
  },
+ "0lmc02ceo7m": {
+  "say": "És de nit i na Bruna dorm.",
+  "seed": 7
+ },
  "0lndbbsadmh": {
   "say": "El calaix de les altres.",
   "seed": 7
+ },
+ "0lpogf9w8nz": {
+  "say": "Na Flauta.",
+  "seed": 42
  },
  "0lpxu1oq3do": {
   "say": "I pudents!",
@@ -2897,16 +3797,40 @@
   "say": "Tot coses de l'escola!",
   "seed": 7
  },
+ "0m61rfq9fe7": {
+  "say": "Bona nit, Bruna.",
+  "seed": 7
+ },
+ "0m67zr4nu9r": {
+  "say": "Paper i cartó.",
+  "seed": 7
+ },
  "0m7eqy88286": {
   "say": "On viu cada animal?",
+  "seed": 7
+ },
+ "0m7gk51t25p": {
+  "say": "Quin vent!",
   "seed": 7
  },
  "0m7vj94tit4": {
   "say": "Arrenca!",
   "seed": 7
  },
+ "0m831nq03tf": {
+  "say": "Avui em vull tirar pel tobogan més alt!",
+  "seed": 7
+ },
+ "0m9mxiwb8gu": {
+  "say": "Forn de pa.",
+  "seed": 42
+ },
  "0malwwyvv6l": {
   "say": "Què hi deu haver, davall la mar?",
+  "seed": 7
+ },
+ "0mbmptlbzor": {
+  "say": "El cos es doblega per les articulacions!",
   "seed": 7
  },
  "0mbz8acx29y": {
@@ -2937,6 +3861,10 @@
   "say": "Una bombolla que mai no esclata!",
   "seed": 7
  },
+ "0mhoygb65bj": {
+  "say": "Feis una cançó i vendrà a tocar!",
+  "seed": 7
+ },
  "0mhrory26at": {
   "say": "Aquest full no era!",
   "seed": 7
@@ -2953,12 +3881,24 @@
   "say": "Salta!",
   "seed": 7
  },
+ "0misq1sz8sy": {
+  "say": "Passa pel carrer.",
+  "seed": 7
+ },
  "0mjnuko38w6": {
   "say": "Pren camamilla.",
   "seed": 7
  },
  "0mkfk0lnuig": {
   "say": "Ara els cerca la teva germana!",
+  "seed": 7
+ },
+ "0ml4c4ts8a5": {
+  "say": "Toca un núvol!",
+  "seed": 7
+ },
+ "0ml7fqz792q": {
+  "say": "I la caca, al vàter!",
   "seed": 7
  },
  "0mlp49pjsqj": {
@@ -2985,12 +3925,20 @@
   "say": "Neu.",
   "seed": 7
  },
+ "0mtroyp7wn6": {
+  "say": "En Plats.",
+  "seed": 7
+ },
  "0mtwdyyajfl": {
   "say": "Repeteix.",
   "seed": 42
  },
  "0mu4wi2moxr": {
   "say": "Riuràs tot un dia.",
+  "seed": 7
+ },
+ "0muopdwv6u0": {
+  "say": "El ratolí.",
   "seed": 7
  },
  "0mvmccbetza": {
@@ -3003,6 +3951,14 @@
  },
  "0mwm0cchwjv": {
   "say": "A la pàgina.",
+  "seed": 7
+ },
+ "0mwwps6qwo9": {
+  "say": "La tinta ha vessat!",
+  "seed": 7
+ },
+ "0mydfbu63dw": {
+  "say": "En Bip ja ha repartit tots els paquets.",
   "seed": 7
  },
  "0mzofudvp8w": {
@@ -3019,6 +3975,14 @@
  },
  "0n15x3dlui5": {
   "say": "Faig dos passos a la dreta i arrib a la pilota.",
+  "seed": 7
+ },
+ "0n27btb1baq": {
+  "say": "Aquest full només està escrit d'una cara.",
+  "seed": 7
+ },
+ "0n2k1mibhv9": {
+  "say": "La bombera.",
   "seed": 7
  },
  "0n2lkbe655v": {
@@ -3045,6 +4009,10 @@
   "say": "Ara hi ha música!",
   "seed": 7
  },
+ "0n7bxlm90yi": {
+  "say": "Guia-la pel camí que fa dins el cos!",
+  "seed": 7
+ },
  "0n7id9mrgxk": {
   "say": "Era un rèptil de la mar, de coll llarg, que nedava amb quatre aletes.",
   "seed": 7
@@ -3055,6 +4023,10 @@
  },
  "0n84ehsd03h": {
   "say": "L'avió de paper.",
+  "seed": 7
+ },
+ "0n8r6l1cj6c": {
+  "say": "Eixuga-la!",
   "seed": 7
  },
  "0n97xouvwsm": {
@@ -3075,6 +4047,10 @@
  },
  "0nf5e9juh2k": {
   "say": "Posa el número al pany.",
+  "seed": 7
+ },
+ "0nhg8stssh5": {
+  "say": "Vol menjar, però el braç no es doblega pel mig.",
   "seed": 7
  },
  "0nhhy3rk54u": {
@@ -3109,8 +4085,16 @@
   "say": "Ratapinyada Xiulet.",
   "seed": 7
  },
+ "0npembyzl4t": {
+  "say": "La maquinista!",
+  "seed": 7
+ },
  "0npp4lahudy": {
   "say": "Qui ha enterrat la gla?",
+  "seed": 7
+ },
+ "0npur9hm6o6": {
+  "say": "El que sobra es torna caca!",
   "seed": 7
  },
  "0nqi5r2zacj": {
@@ -3137,6 +4121,10 @@
   "say": "Aquest bec no pot!",
   "seed": 7
  },
+ "0nv7fhtanez": {
+  "say": "Vinga, música a la plaça!",
+  "seed": 7
+ },
  "0nvp8covi4a": {
   "say": "Llegeix la pàgina en veu alta.",
   "seed": 7
@@ -3153,8 +4141,20 @@
   "say": "El color rosa ve del menjar!",
   "seed": 7
  },
+ "0nzcum419ma": {
+  "say": "I dos amics tristos.",
+  "seed": 7
+ },
+ "0o0x410mvlg": {
+  "say": "Què hi ha dins la capsa?",
+  "seed": 7
+ },
  "0o1gmvdslt6": {
   "say": "El camaleó pintor.",
+  "seed": 7
+ },
+ "0o30rhzm0wu": {
+  "say": "Aquestes llaunes buides estan ben aixafades.",
   "seed": 7
  },
  "0o38a5q6qhc": {
@@ -3201,8 +4201,16 @@
   "say": "Cuc-rac!",
   "seed": 1007
  },
+ "0ob9i76onkc": {
+  "say": "La batlessa.",
+  "seed": 7
+ },
  "0obn5m4rv96": {
   "say": "Ara tenc vint parells de patins!",
+  "seed": 7
+ },
+ "0obn8lu42cb": {
+  "say": "Posa a cada una el menjar que la fa anar.",
   "seed": 7
  },
  "0obrntxlwir": {
@@ -3213,9 +4221,29 @@
   "say": "Mira com anaven ordenades!",
   "seed": 7
  },
+ "0ocwdtxjgyk": {
+  "say": "Discutim fins que una guanyi.",
+  "seed": 7
+ },
  "0ocz8jhcoup": {
   "say": "Soc en Ferreret!",
   "seed": 42
+ },
+ "0odpjmgorit": {
+  "say": "Avui faig anys i vull una ensaïmada ben grossa!",
+  "seed": 7
+ },
+ "0oiakpb6c65": {
+  "say": "La pizza voladora.",
+  "seed": 7
+ },
+ "0oj2uch8kwk": {
+  "say": "L'extraterrestre elèctric.",
+  "seed": 7
+ },
+ "0oj42kwvndc": {
+  "say": "La ploma i la tinta.",
+  "seed": 7
  },
  "0ojmk6l1nbw": {
   "say": "Dorm a la quarta planta.",
@@ -3233,6 +4261,14 @@
   "say": "Hi ha un tren, una balena i un far.",
   "seed": 7
  },
+ "0omvlcg9lps": {
+  "say": "Com creix la papallona?",
+  "seed": 7
+ },
+ "0onptxbkjon": {
+  "say": "El teu plànol queda desat.",
+  "seed": 7
+ },
  "0onsy3rrtcr": {
   "say": "El vaixell dels llibres!",
   "seed": 7
@@ -3243,6 +4279,10 @@
  },
  "0oppjweiywk": {
   "say": "I ara, qui em desfà les trenes?",
+  "seed": 7
+ },
+ "0oq9wup1vd4": {
+  "say": "El llit.",
   "seed": 7
  },
  "0os2dotgezd": {
@@ -3265,6 +4305,10 @@
   "say": "Mitja hora.",
   "seed": 7
  },
+ "0ou8q682ltq": {
+  "say": "Ara hi fa ganes de jugar.",
+  "seed": 7
+ },
  "0ovu6iru4zv": {
   "say": "Al nostre teatre.",
   "seed": 7
@@ -3275,6 +4319,10 @@
  },
  "0oytc4ih1gr": {
   "say": "Fa olives petites.",
+  "seed": 7
+ },
+ "0oyvlzc58e1": {
+  "say": "Na Bruna du els ulls tapats.",
   "seed": 7
  },
  "0ozcm8ltppd": {
@@ -3292,6 +4340,10 @@
  "0p0xb8o3yw6": {
   "say": "A Mallorca, la gent va fer murs de pedra seca per crear terrasses amb oliveres.",
   "seed": 42
+ },
+ "0p2jj50x86z": {
+  "say": "Primer en Biel, després tu.",
+  "seed": 7
  },
  "0p2ps7vf2yj": {
   "say": "Mesclau dos capells i mirau quin món surt!",
@@ -3327,6 +4379,10 @@
  },
  "0p91nfutmhz": {
   "say": "El peix de les bombolles.",
+  "seed": 7
+ },
+ "0p92zy2smto": {
+  "say": "Reparar és adobar el que està espatllat.",
   "seed": 7
  },
  "0p9pv9iauyo": {
@@ -3365,12 +4421,24 @@
   "say": "L'apòstrof no es talla mai.",
   "seed": 7
  },
+ "0pgm943ssvy": {
+  "say": "Continua, Va, va, va!",
+  "seed": 7
+ },
  "0pgq28by18z": {
   "say": "L'ànec gegant.",
   "seed": 7
  },
+ "0pitqshzl3k": {
+  "say": "Na Tisora.",
+  "seed": 7
+ },
  "0pm2garlz36": {
   "say": "Totes les emocions.",
+  "seed": 7
+ },
+ "0pmhm70t2zl": {
+  "say": "Què no és del bosc?",
   "seed": 7
  },
  "0pms4tjg369": {
@@ -3383,6 +4451,10 @@
  },
  "0prpi74jiet": {
   "say": "Hola, mòmia!",
+  "seed": 7
+ },
+ "0prrvij2xcp": {
+  "say": "Na Bruna corr darrere l'autobús!",
   "seed": 7
  },
  "0prsz3tw2df": {
@@ -3409,6 +4481,10 @@
   "say": "Ferro i arena.",
   "seed": 42
  },
+ "0pzd9egqhl2": {
+  "say": "Ha mirat la tauleta molta estona i li couen els ulls.",
+  "seed": 7
+ },
  "0pzk1iron0h": {
   "say": "El món de l'any.",
   "seed": 7
@@ -3427,6 +4503,18 @@
  },
  "0q3kkp06qcz": {
   "say": "Vola dins una bombolla.",
+  "seed": 7
+ },
+ "0q3twspshwh": {
+  "say": "Pa amb oli!",
+  "seed": 7
+ },
+ "0q6tqk1e4oy": {
+  "say": "La gent anava a peu o amb carro.",
+  "seed": 7
+ },
+ "0q6x4fq9owf": {
+  "say": "Amb un amic, passa més aviat.",
   "seed": 7
  },
  "0q74xj05nsl": {
@@ -3485,6 +4573,10 @@
   "say": "Talla un full per la meitat, pel costat llarg.",
   "seed": 7
  },
+ "0qikur4udqg": {
+  "say": "La columna ens aguanta l'esquena dreta.",
+  "seed": 7
+ },
  "0qjhsyxrdu1": {
   "say": "Volia jugar amb vosaltres!",
   "seed": 7
@@ -3499,6 +4591,14 @@
  },
  "0qmkskv9zvc": {
   "say": "Una petjada més grossa que una banyera!",
+  "seed": 7
+ },
+ "0qp3cp4iry8": {
+  "say": "Una broma que es repeteix ja no fa gràcia.",
+  "seed": 7
+ },
+ "0qp46nmpque": {
+  "say": "Com ho pot saber?",
   "seed": 7
  },
  "0qqdvspx4s4": {
@@ -3527,6 +4627,10 @@
  },
  "0qwth0v2edx": {
   "say": "El mitjó destenyeix.",
+  "seed": 7
+ },
+ "0qx803c0hby": {
+  "say": "El farmacèutic.",
   "seed": 7
  },
  "0qxkcpemi70": {
@@ -3561,12 +4665,20 @@
   "say": "Dibuixa mitja cara de dimoni, amb una banya i una orella.",
   "seed": 7
  },
+ "0r2xkal0xt1": {
+  "say": "La cuina d'inducció.",
+  "seed": 7
+ },
  "0r2zwpnchac": {
   "say": "La gallina hi fica el cap.",
   "seed": 7
  },
  "0r34w9go66n": {
   "say": "Taronja.",
+  "seed": 7
+ },
+ "0r3emmc7dni": {
+  "say": "Idò falta bròquil!",
   "seed": 7
  },
  "0r3gcmnh69y": {
@@ -3579,6 +4691,10 @@
  },
  "0r5t5bwb04t": {
   "say": "Es dissol.",
+  "seed": 7
+ },
+ "0r78lr6ka27": {
+  "say": "Na Bruna puja l'escala, xino-xano.",
   "seed": 7
  },
  "0r9tydnue18": {
@@ -3601,6 +4717,10 @@
   "say": "Qui ha despertat el drac?",
   "seed": 7
  },
+ "0rg8j8u50dj": {
+  "say": "Mira, l'eriçó ja no punxa!",
+  "seed": 7
+ },
  "0rh5oztdcj0": {
   "say": "Toca els cercles per fer el teu ritme.",
   "seed": 7
@@ -3611,6 +4731,14 @@
  },
  "0ri38l98xmn": {
   "say": "Era una carta per berenar.",
+  "seed": 7
+ },
+ "0rikrvpjb1l": {
+  "say": "En Motoret.",
+  "seed": 7
+ },
+ "0rjk7ch4k8d": {
+  "say": "En Pol es queda sol, amb el joc a mitges.",
   "seed": 7
  },
  "0rk26p379w8": {
@@ -3625,12 +4753,24 @@
   "say": "Hem fet explotar una altra poció!",
   "seed": 7
  },
+ "0rlurtu3jo4": {
+  "say": "L'aixeta raja mentre em rent les dents.",
+  "seed": 7
+ },
  "0rm0iqr4ace": {
   "say": "El moc bufador.",
   "seed": 7
  },
  "0rm2somrb2r": {
   "say": "El paó del vent.",
+  "seed": 7
+ },
+ "0rmr8nqowk6": {
+  "say": "No fa olor.",
+  "seed": 7
+ },
+ "0rmyvq99mtx": {
+  "say": "La cadira.",
   "seed": 7
  },
  "0rp9boeekqp": {
@@ -3649,6 +4789,10 @@
   "say": "Tots fora!",
   "seed": 7
  },
+ "0rpt0dawot8": {
+  "say": "En Toni respira tranquil.",
+  "seed": 7
+ },
  "0rq2w6uq863": {
   "say": "Una poma.",
   "seed": 7
@@ -3659,6 +4803,10 @@
  },
  "0rqvjq9opqd": {
   "say": "Algú ha dibuixat un cor amb llum!",
+  "seed": 7
+ },
+ "0rqwbsizaie": {
+  "say": "El món de na Bruna és gris i callat.",
   "seed": 7
  },
  "0rr9f3l82eu": {
@@ -3673,8 +4821,28 @@
   "say": "El meu ninot de neu necessitava un nas!",
   "seed": 7
  },
+ "0rrsej5bk36": {
+  "say": "Feim torns, una estona cadascú.",
+  "seed": 7
+ },
+ "0rt00s6sjzu": {
+  "say": "La sargantana del revés.",
+  "seed": 7
+ },
+ "0rt71c46ywl": {
+  "say": "Qui és més ràpid, en menja més.",
+  "seed": 7
+ },
  "0rt7tcv02ec": {
   "say": "El sucre es dissol.",
+  "seed": 7
+ },
+ "0rtg9qbqef1": {
+  "say": "En Xilòfon.",
+  "seed": 7
+ },
+ "0ru8nhxiibw": {
+  "say": "Quan la sacseja, no sona.",
   "seed": 7
  },
  "0rwegfvwwgf": {
@@ -3699,6 +4867,10 @@
  },
  "0s18rbjiiyi": {
   "say": "Uf, quin formatge més fort!",
+  "seed": 7
+ },
+ "0s263p2mpw7": {
+  "say": "Un bon amic t'escolta.",
   "seed": 7
  },
  "0s3rbrf9th8": {
@@ -3765,6 +4937,10 @@
   "say": "La treim del suro?",
   "seed": 7
  },
+ "0sf1wxzh3md": {
+  "say": "Els oficis.",
+  "seed": 7
+ },
  "0sfgwroa7dv": {
   "say": "És el millor de la classe!",
   "seed": 7
@@ -3779,6 +4955,14 @@
  },
  "0sgyu9lij1v": {
   "say": "Ho has vist tu!",
+  "seed": 7
+ },
+ "0shcz5vmhhp": {
+  "say": "En Tomeu també s'ha espantat!",
+  "seed": 7
+ },
+ "0shv1lmt0sh": {
+  "say": "On treballa?",
   "seed": 7
  },
  "0si9p6pmlg6": {
@@ -3797,6 +4981,10 @@
   "say": "Neda, però dona llet, és un mamífer.",
   "seed": 7
  },
+ "0slo2m3d6y1": {
+  "say": "Li deman perdó i l'ajud a refer-lo.",
+  "seed": 7
+ },
  "0sm3tlrj1k5": {
   "say": "Qui ha posat mitjons a l'estàtua?",
   "seed": 7
@@ -3804,6 +4992,14 @@
  "0sn9awn8mt6": {
   "say": "Molt bé!",
   "seed": 1042
+ },
+ "0snbuva0k2k": {
+  "say": "Avui guanya en Pol.",
+  "seed": 7
+ },
+ "0snt0cafpad": {
+  "say": "Na Maraca.",
+  "seed": 7
  },
  "0snumj4eyr3": {
   "say": "Abella, ovella.",
@@ -3821,8 +5017,16 @@
   "say": "Avui ballaré sense aixecar els peus!",
   "seed": 7
  },
+ "0sri5muum0z": {
+  "say": "Gira'l cap a dins!",
+  "seed": 42
+ },
  "0ss1s0r66c9": {
   "say": "Quin moment és?",
+  "seed": 7
+ },
+ "0ssvzjzvpih": {
+  "say": "El cor empeny la sang per tot el cos, de dia i de nit.",
   "seed": 7
  },
  "0st84bknmhe": {
@@ -3835,6 +5039,10 @@
  },
  "0svl7p1f2cf": {
   "say": "Quina calor que fa!",
+  "seed": 7
+ },
+ "0sw2uyfg6fi": {
+  "say": "T'has equivocat de número!",
   "seed": 7
  },
  "0sy9t9j93tj": {
@@ -3857,12 +5065,32 @@
   "say": "Falta la tortuga!",
   "seed": 7
  },
+ "0t0ngvuztar": {
+  "say": "Moltes gràcies!",
+  "seed": 7
+ },
  "0t1dt32ahyt": {
   "say": "Els flamencs són rosa pel que mengen!",
   "seed": 7
  },
+ "0t3uhy9m3my": {
+  "say": "Tot el cos de na Bruna funciona gràcies a tu!",
+  "seed": 7
+ },
  "0t4fuaaliow": {
   "say": "Quin jardí tan buit!",
+  "seed": 7
+ },
+ "0t6mbuja986": {
+  "say": "Però avui na Laia continua tenint gana.",
+  "seed": 7
+ },
+ "0t9qvw63gju": {
+  "say": "L'òliba sàvia.",
+  "seed": 7
+ },
+ "0tbv4ior5kx": {
+  "say": "És una cosa que punxa.",
   "seed": 7
  },
  "0tekiyhr3xo": {
@@ -3889,12 +5117,28 @@
   "say": "Una galeta per a cada dent!",
   "seed": 7
  },
+ "0tjvaqnkyb9": {
+  "say": "Aquest jersei pica?",
+  "seed": 7
+ },
  "0tk5uzdhoxp": {
   "say": "Tiranosaure rex.",
   "seed": 42
  },
+ "0tl2oe5yqvv": {
+  "say": "Quin color té el globus?",
+  "seed": 7
+ },
  "0tnh2j24cdn": {
   "say": "Toca la mòmia, té pressa per anar al bany!",
+  "seed": 7
+ },
+ "0to7mcs5u2m": {
+  "say": "La planta.",
+  "seed": 7
+ },
+ "0tog8t5z4qm": {
+  "say": "L'aigua del bany és freda o calenta?",
   "seed": 7
  },
  "0tq8s83tnmb": {
@@ -3909,6 +5153,14 @@
   "say": "Obriu el menú del navegador, i triau Instal·la l'aplicació o Afegeix a la pantalla d'inici.",
   "seed": 7
  },
+ "0tsttrf4s26": {
+  "say": "I avui és festa, també hi ha pastís!",
+  "seed": 7
+ },
+ "0tsv314xnwg": {
+  "say": "N'Acordió.",
+  "seed": 7
+ },
  "0ttmeg8c9t9": {
   "say": "Una fruita i un animal!",
   "seed": 7
@@ -3920,6 +5172,10 @@
  "0tvknm7rw8y": {
   "say": "Un capell com jo no es veu cada dia.",
   "seed": 7
+ },
+ "0twui2gny6a": {
+  "say": "Puja al globus!",
+  "seed": 101
  },
  "0ty49pnabnv": {
   "say": "Com se sentia el protagonista al final?",
@@ -3941,12 +5197,24 @@
   "say": "Vinga, a fer el primer disc!",
   "seed": 7
  },
+ "0u40rjkipl7": {
+  "say": "L'esòfag l'empeny cap avall.",
+  "seed": 7
+ },
  "0u4q39xbkn8": {
   "say": "Aprens coses.",
   "seed": 7
  },
  "0u5hnvjo9ii": {
   "say": "En tenim més de dos-cents!",
+  "seed": 7
+ },
+ "0u5n4ftos95": {
+  "say": "Na Neus està gelosa.",
+  "seed": 7
+ },
+ "0u6y7169pi7": {
+  "say": "El cor i els pulmons fan feina junts.",
   "seed": 7
  },
  "0u7u0u2zdfd": {
@@ -3997,6 +5265,10 @@
   "say": "Compartir fa feliços els altres…",
   "seed": 7
  },
+ "0uegaid7wii": {
+  "say": "Tu vols saltar a corda.",
+  "seed": 7
+ },
  "0ufuwpx9o3j": {
   "say": "El pop ballarí.",
   "seed": 7
@@ -4033,6 +5305,10 @@
   "say": "El paper.",
   "seed": 7
  },
+ "0upke85l997": {
+  "say": "Molt millor.",
+  "seed": 7
+ },
  "0uqi7o6npn7": {
   "say": "El pop abraçador.",
   "seed": 7
@@ -4049,8 +5325,16 @@
   "say": "Carta.",
   "seed": 7
  },
+ "0uuouuahmk6": {
+  "say": "Els microbis són tan petits que no es veuen.",
+  "seed": 7
+ },
  "0uxw6li1tz8": {
   "say": "El ratolí de bosc.",
+  "seed": 7
+ },
+ "0uxzd290zq8": {
+  "say": "Quins somnis!",
   "seed": 7
  },
  "0uy2k74mzcq": {
@@ -4059,6 +5343,14 @@
  },
  "0uyup8bh9tz": {
   "say": "La sal es dissol.",
+  "seed": 7
+ },
+ "0uz3fikr5xd": {
+  "say": "Estira el poble cap avall amb el dit.",
+  "seed": 7
+ },
+ "0v08v50rt0i": {
+  "say": "La botella de vidre s'ha romput en mil trossos.",
   "seed": 7
  },
  "0v121vd8fyw": {
@@ -4077,8 +5369,16 @@
   "say": "Circ dels estels.",
   "seed": 42
  },
+ "0v5rgqqvr9o": {
+  "say": "El globus d'heli.",
+  "seed": 7
+ },
  "0v5uis8ciy7": {
   "say": "Qui ha canviat la bandera?",
+  "seed": 7
+ },
+ "0v5zhm1tl2a": {
+  "say": "La carta.",
   "seed": 7
  },
  "0v76o1vfzdq": {
@@ -4125,6 +5425,10 @@
   "say": "El moix passa per la porta oberta.",
   "seed": 7
  },
+ "0vg02le3b10": {
+  "say": "Cerc un insecte.",
+  "seed": 42
+ },
  "0vg0f0af00j": {
   "say": "La més llarga és la primera.",
   "seed": 7
@@ -4153,6 +5457,14 @@
   "say": "La nostra parada.",
   "seed": 7
  },
+ "0vp4t4e3wav": {
+  "say": "Qui ho pot arreglar?",
+  "seed": 7
+ },
+ "0vprm2tftb9": {
+  "say": "No hi ha aranyes.",
+  "seed": 7
+ },
  "0vqmnz4anv7": {
   "say": "Endavant.",
   "seed": 7
@@ -4169,6 +5481,14 @@
  },
  "0vqtzshbfnb": {
   "say": "Què ha pres la Pica?",
+  "seed": 7
+ },
+ "0vr61y8qnaa": {
+  "say": "El meu moix ha pujat a un arbre i no sap davallar!",
+  "seed": 7
+ },
+ "0vrfba7zd7k": {
+  "say": "Totes les emocions venen, ens diuen alguna cosa i se'n van.",
   "seed": 7
  },
  "0vsjh4kcaby": {
@@ -4219,6 +5539,14 @@
   "say": "Faig de guia a les arnes que van d'excursió!",
   "seed": 7
  },
+ "0w5n2p3nuzd": {
+  "say": "La maquinista.",
+  "seed": 7
+ },
+ "0w6te24waip": {
+  "say": "La ràbia ens encalenteix la cara i ens fa estrènyer els punys.",
+  "seed": 7
+ },
  "0w6v8trbxnn": {
   "say": "Feim una titella?",
   "seed": 7
@@ -4231,12 +5559,20 @@
   "say": "Dorm penjada.",
   "seed": 7
  },
+ "0wabvjoh8qr": {
+  "say": "El taller de na Tinta.",
+  "seed": 7
+ },
  "0wb3yfu18gn": {
   "say": "Mesos i estacions.",
   "seed": 7
  },
  "0wbqzxndkkx": {
   "say": "És llum rosa!",
+  "seed": 7
+ },
+ "0wclzbgtfvw": {
+  "say": "Hem arribat a la plaça de la mar!",
   "seed": 7
  },
  "0wdjo6zs8kq": {
@@ -4247,12 +5583,24 @@
   "say": "És el meu llençol.",
   "seed": 7
  },
+ "0weasr2wiph": {
+  "say": "Omplien les gerres a la font del poble.",
+  "seed": 7
+ },
  "0wfrnmz4y1d": {
   "say": "Vull córrer més que el vent!",
   "seed": 7
  },
  "0wgc8yx1i2p": {
   "say": "L'altre pulmó.",
+  "seed": 7
+ },
+ "0wgnkvvyuyv": {
+  "say": "Són ossos i fan de gàbia per protegir-nos el pit.",
+  "seed": 7
+ },
+ "0whgobc4pys": {
+  "say": "És hora de sopar.",
   "seed": 7
  },
  "0whji180jbc": {
@@ -4263,6 +5611,18 @@
   "say": "Toca els ulls que t'espien!",
   "seed": 7
  },
+ "0wimokt6tkj": {
+  "say": "Dotze persones en dotze cotxes, quin embús!",
+  "seed": 7
+ },
+ "0wkjyn4zo0m": {
+  "say": "El ca.",
+  "seed": 7
+ },
+ "0wlmt4h5nf6": {
+  "say": "Na Nur no s'atreveix a demanar-ho.",
+  "seed": 7
+ },
  "0wm5dzy43ut": {
   "say": "Només els animals.",
   "seed": 7
@@ -4271,12 +5631,24 @@
   "say": "Gel, mel.",
   "seed": 7
  },
+ "0wnbh4tzm5c": {
+  "say": "Rebuig.",
+  "seed": 7
+ },
  "0wo5hye2gav": {
   "say": "La venedora ven fruita i verdura.",
   "seed": 7
  },
+ "0wo9dt3wxmn": {
+  "say": "Ja teniu una amiga nova!",
+  "seed": 7
+ },
  "0wq4otd8xm3": {
   "say": "Empeny el camell i que comenci la cavalcada!",
+  "seed": 7
+ },
+ "0wqnq05bqz8": {
+  "say": "Ja he acabat aquest llibre i l'he de tornar.",
   "seed": 7
  },
  "0wsp042fyr9": {
@@ -4339,8 +5711,16 @@
   "say": "Memory nou amb la Nou!",
   "seed": 7
  },
+ "0x3e0ofyvu2": {
+  "say": "El mòbil.",
+  "seed": 7
+ },
  "0x3eqqwc7i3": {
   "say": "Vola un estel.",
+  "seed": 7
+ },
+ "0x4v4szbtry": {
+  "say": "Són les paraules, que no entén.",
   "seed": 7
  },
  "0x59f037vj4": {
@@ -4371,6 +5751,10 @@
   "say": "Pinta cada quadrat d'un color.",
   "seed": 7
  },
+ "0xbe912dx1b": {
+  "say": "La girafa.",
+  "seed": 7
+ },
  "0xcpaabxayh": {
   "say": "Al maig, el camp és ple de flors!",
   "seed": 7
@@ -4391,8 +5775,16 @@
   "say": "Cabra.",
   "seed": 7
  },
+ "0xgwz61od11": {
+  "say": "En aquell temps encara no n'hi havia!",
+  "seed": 7
+ },
  "0xmbjjihx0m": {
   "say": "Encaixa-les creuades… i ja s'aguanta dreta!",
+  "seed": 7
+ },
+ "0xmko6bd25t": {
+  "say": "Dins l'aigua pot respirar.",
   "seed": 7
  },
  "0xmm07f3mfy": {
@@ -4405,6 +5797,18 @@
  },
  "0xnrgsvymkg": {
   "say": "Un llapis.",
+  "seed": 7
+ },
+ "0xo15j54ibp": {
+  "say": "La cabra.",
+  "seed": 7
+ },
+ "0xoa2d7bcvn": {
+  "say": "En Tro et dona les gràcies.",
+  "seed": 42
+ },
+ "0xojj4upw6t": {
+  "say": "El robot.",
   "seed": 7
  },
  "0xp3okohx2z": {
@@ -4423,6 +5827,14 @@
   "say": "Sacseja l'ampolla!",
   "seed": 42
  },
+ "0xsflp2fvbp": {
+  "say": "El telèfon de disc.",
+  "seed": 7
+ },
+ "0xv526tnsc8": {
+  "say": "Pensa bé, què és millor fer?",
+  "seed": 7
+ },
  "0xvtxwvl29n": {
   "say": "Qui s'ha endut el pastís?",
   "seed": 7
@@ -4431,12 +5843,24 @@
   "say": "Cobra vida!",
   "seed": 7
  },
+ "0xxqvfn0sik": {
+  "say": "Mig plat de fruita i verdura, un quart de pa, pasta o arròs, i un quart de peix, ous, carn o llegums.",
+  "seed": 7
+ },
  "0xy5qlav5h9": {
   "say": "El Sol.",
   "seed": 7
  },
+ "0xy8emhfr5d": {
+  "say": "Demà canta davant tota l'escola i nota papallones a la panxa.",
+  "seed": 7
+ },
  "0xzgmpxix6t": {
   "say": "És la selva tropical més gran del món.",
+  "seed": 7
+ },
+ "0y04vqp2xkw": {
+  "say": "Quina bufada!",
   "seed": 7
  },
  "0y0d3ol56pv": {
@@ -4479,6 +5903,16 @@
   "say": "Cerc un rèptil.",
   "seed": 42
  },
+ "0ydmuo47y2j": {
+  "say": "Seguim-lo amb la Bombolla fins al final del camí.",
+  "seed": 7
+ },
+ "0ye2y3w8bjn": {
+  "say": "Primer, l'aigua!",
+  "seed": 7,
+  "doubt": "extra",
+  "heard": "a primer l'aigua"
+ },
  "0yeknzyotgc": {
   "say": "Rècord nou!",
   "seed": 7
@@ -4511,6 +5945,18 @@
   "say": "El caragol corredor.",
   "seed": 7
  },
+ "0yk8owqbssp": {
+  "say": "Farmàcia.",
+  "seed": 7
+ },
+ "0yl8c39w2fo": {
+  "say": "La finestra.",
+  "seed": 7
+ },
+ "0ylqx4zuayf": {
+  "say": "Els ciurons tenen moltes proteïnes, van a la grua!",
+  "seed": 7
+ },
  "0ymotymot5k": {
   "say": "Duen capell de Nadal i amaguen un secret.",
   "seed": 7
@@ -4523,6 +5969,10 @@
   "say": "El tronc.",
   "seed": 7
  },
+ "0yo6l25kzae": {
+  "say": "El carter.",
+  "seed": 7
+ },
  "0yox89cu81r": {
   "say": "Una hora i mitja.",
   "seed": 7
@@ -4533,6 +5983,14 @@
  },
  "0yrvvymf4ap": {
   "say": "Això no ho separa!",
+  "seed": 7
+ },
+ "0ysqlx6n0fk": {
+  "say": "Ens avisa dels perills.",
+  "seed": 7
+ },
+ "0yuw1ru5p9m": {
+  "say": "Cerca on acaba el camí.",
   "seed": 7
  },
  "0yv5xkw7gta": {
@@ -4563,12 +6021,24 @@
   "say": "Inventades.",
   "seed": 7
  },
+ "0z0ooo95a8s": {
+  "say": "El capgròs.",
+  "seed": 7
+ },
  "0z1rep9smdy": {
   "say": "Fantasmes, mòmies, flocs de neu i estrelles de paper.",
   "seed": 7
  },
+ "0z2xfva0s7o": {
+  "say": "Com se sent en Nil?",
+  "seed": 7
+ },
  "0z3aggh975z": {
   "say": "Quina alegria que du!",
+  "seed": 7
+ },
+ "0z3hsgq0rd5": {
+  "say": "Cerca el perill de l'escala!",
   "seed": 7
  },
  "0z5ojg9unse": {
@@ -4585,6 +6055,10 @@
  },
  "0z8ayxoe0wg": {
   "say": "Sagrada Família.",
+  "seed": 7
+ },
+ "0z8nga6k7xl": {
+  "say": "Allunya-la!",
   "seed": 7
  },
  "0z8vqptcolc": {
@@ -4635,9 +6109,21 @@
   "say": "Quines dues coses han canviat de lloc?",
   "seed": 7
  },
+ "0zhnlw64c9g": {
+  "say": "El primer dia costa molt!",
+  "seed": 7
+ },
  "0zhxzcdakrm": {
   "say": "Pop Gargot.",
   "seed": 23
+ },
+ "0zjai7tnxv7": {
+  "say": "Tenc febre i em fa mal la panxa.",
+  "seed": 7
+ },
+ "0zjk177u07c": {
+  "say": "I t'ensenya a dir hola en la seva llengua.",
+  "seed": 7
  },
  "0zm48nwdfvn": {
   "say": "Llaç.",
@@ -4651,6 +6137,14 @@
   "say": "El farmacèutic ens dona els medicaments.",
   "seed": 7
  },
+ "0zo3zq8oi6e": {
+  "say": "Dic que no molt fluixet.",
+  "seed": 7
+ },
+ "0zo8t5wuytq": {
+  "say": "Un altre teatre i aprèn el seu truc!",
+  "seed": 7
+ },
  "0zp0cdyseaf": {
   "say": "L'herba.",
   "seed": 7
@@ -4661,6 +6155,10 @@
  },
  "0zrddi38e9i": {
   "say": "Globus.",
+  "seed": 7
+ },
+ "0zrdissldws": {
+  "say": "Un altre paquet!",
   "seed": 7
  },
  "0zrgtasv982": {
@@ -4707,6 +6205,10 @@
   "say": "Tria què pot fer i què no pot fer!",
   "seed": 7
  },
+ "0zxl5mcvj64": {
+  "say": "Toca què passa dins el seu cap!",
+  "seed": 7
+ },
  "0zxt4mtk8rn": {
   "say": "Per a qualsevol dia.",
   "seed": 7
@@ -4751,16 +6253,32 @@
   "say": "El moix de paper.",
   "seed": 7
  },
+ "104ey0mm63d": {
+  "say": "Recorda'l!",
+  "seed": 7
+ },
  "104qkplyq6k": {
   "say": "Neix gris, i el menjar el torna rosa.",
+  "seed": 7
+ },
+ "104r9eqouub": {
+  "say": "Li ho repetesc cridant més fort.",
   "seed": 7
  },
  "104tc6k14ap": {
   "say": "Puc fer la migdiada dempeus!",
   "seed": 7
  },
+ "105roosjgyu": {
+  "say": "Fes voltes amb el dit!",
+  "seed": 7
+ },
  "106m77dsp6v": {
   "say": "Els caragols poden dormir molt i molt de temps.",
+  "seed": 7
+ },
+ "106yoc0k74s": {
+  "say": "I l'endemà…",
   "seed": 7
  },
  "107gp7f3a8g": {
@@ -4791,8 +6309,24 @@
   "say": "Els pingüins bessons.",
   "seed": 7
  },
+ "10emydzk24m": {
+  "say": "El templet s'enlaira com un carrusel de festa!",
+  "seed": 7
+ },
+ "10et6p0wn81": {
+  "say": "Aquesta rosa té perfum?",
+  "seed": 7
+ },
+ "10ezghsegak": {
+  "say": "Esper que m'ho demani ella.",
+  "seed": 7
+ },
  "10fksg6ibqr": {
   "say": "Viu a la mar, però respira aire, és un rèptil.",
+  "seed": 7
+ },
+ "10hnbeihfi0": {
+  "say": "Cerca el perill de l'habitació!",
   "seed": 7
  },
  "10i2u79csrv": {
@@ -4809,6 +6343,10 @@
  },
  "10kswkz0bhx": {
   "say": "El suro és ple!",
+  "seed": 7
+ },
+ "10l1wqovsqw": {
+  "say": "Ara posa totes les ordres en fila.",
   "seed": 7
  },
  "10lemzlzup8": {
@@ -4839,6 +6377,14 @@
   "say": "Una pedra cada una!",
   "seed": 7
  },
+ "10qn6p0g3lv": {
+  "say": "Comissaria.",
+  "seed": 7
+ },
+ "10r4ra5c9fp": {
+  "say": "Qui necessita una amiga?",
+  "seed": 7
+ },
  "10st65u4nqw": {
   "say": "El fanal.",
   "seed": 7
@@ -4847,8 +6393,16 @@
   "say": "Què vol dir?",
   "seed": 23
  },
+ "10tqd87iycm": {
+  "say": "En Nil encara té més por.",
+  "seed": 7
+ },
  "10un8bfkx0g": {
   "say": "Les cuques de llum hi fan de candeles!",
+  "seed": 7
+ },
+ "10v7wuk360i": {
+  "say": "L'al·lot gran no et fa cas.",
   "seed": 7
  },
  "10vxjq035r7": {
@@ -4907,8 +6461,16 @@
   "say": "Demà cant a l'òpera!",
   "seed": 7
  },
+ "1173on6jjka": {
+  "say": "Duu cada cosa al seu contenidor.",
+  "seed": 7
+ },
  "1174fg5cae1": {
   "say": "Premis.",
+  "seed": 7
+ },
+ "11752ls0mzo": {
+  "say": "Poques cases tenien telèfon.",
   "seed": 7
  },
  "117iqvbld6m": {
@@ -4943,6 +6505,14 @@
   "say": "El conill invisible.",
   "seed": 7
  },
+ "11dzcokdzct": {
+  "say": "El ratolí del telèfon.",
+  "seed": 7
+ },
+ "11e6hq07gq1": {
+  "say": "Sent música i mou els peus.",
+  "seed": 7
+ },
  "11e88ocdwde": {
   "say": "Hi cap una croqueta sencera.",
   "seed": 7
@@ -4963,8 +6533,20 @@
   "say": "Ben trobat!",
   "seed": 7
  },
+ "11j9henv74t": {
+  "say": "Baixa amb el globus i mira les façanes.",
+  "seed": 7
+ },
+ "11jmtncoc3a": {
+  "say": "Nines i nins aprenen junts.",
+  "seed": 7
+ },
  "11kh86w7ogq": {
   "say": "Plou!",
+  "seed": 7
+ },
+ "11mr0h4etyf": {
+  "say": "Ossos, articulacions i músculs, a ballar!",
   "seed": 7
  },
  "11n86rlc97l": {
@@ -4995,6 +6577,10 @@
   "say": "Ho heu clavat!",
   "seed": 7
  },
+ "11tdk0gegup": {
+  "say": "La cuina de butà.",
+  "seed": 7
+ },
  "11v7tp7cykl": {
   "say": "Un sol ou, dalt d'un pi.",
   "seed": 7
@@ -5002,6 +6588,10 @@
  "11xob7fxk38": {
   "say": "Cucut reial!",
   "seed": 42
+ },
+ "11yhkk7foaa": {
+  "say": "En Biel i tu el voleu alhora.",
+  "seed": 7
  },
  "121j5hpnxrn": {
   "say": "Es tanquen com un ganxo.",
@@ -5025,6 +6615,10 @@
  },
  "1277jxxjzso": {
   "say": "Eren iguals!",
+  "seed": 7
+ },
+ "127n26g9j5x": {
+  "say": "El peix de la peixera.",
   "seed": 7
  },
  "128ao42gx1b": {
@@ -5059,6 +6653,10 @@
   "say": "Hi pujam?",
   "seed": 7
  },
+ "12cq9l4d3f9": {
+  "say": "La llauna.",
+  "seed": 7
+ },
  "12d0zeiomfk": {
   "say": "Ara lleva la posidònia.",
   "seed": 7
@@ -5071,6 +6669,10 @@
   "say": "La guineu ha pres una parella i l'ha tornada a amagar!",
   "seed": 7
  },
+ "12ga1vhjoiu": {
+  "say": "En Luka està nerviós.",
+  "seed": 7
+ },
  "12ifoo4q33g": {
   "say": "En Raïmet i en Bunyolet ballen en rodona!",
   "seed": 7
@@ -5079,12 +6681,20 @@
   "say": "La Lluna.",
   "seed": 7
  },
+ "12kabkz369r": {
+  "say": "Un plànol es dibuixa com si ho miràssim des de dalt.",
+  "seed": 7
+ },
  "12kjsafa2ke": {
   "say": "Les Mellis tenen veu!",
   "seed": 7
  },
  "12lgpbyvhk7": {
   "say": "Agafa el mòbil.",
+  "seed": 7
+ },
+ "12lo1sdpgg4": {
+  "say": "El jersei m'ha quedat petit, però està com a nou.",
   "seed": 7
  },
  "12mksme56fy": {
@@ -5165,8 +6775,16 @@
   "say": "Gira'l i doblega'l per la meitat, el dibuix de la capsa queda a dins.",
   "seed": 7
  },
+ "136pb4j2qfi": {
+  "say": "Empeny la sang per tot el cos.",
+  "seed": 7
+ },
  "137ec6ljj3p": {
   "say": "Al juny, foc i mar la nit de Sant Joan!",
+  "seed": 7
+ },
+ "138oym78ye9": {
+  "say": "I amolla!",
   "seed": 7
  },
  "13915dn8tqe": {
@@ -5175,6 +6793,10 @@
  },
  "1397b4ttenm": {
   "say": "Cas resolt!",
+  "seed": 7
+ },
+ "13ahjqa84mk": {
+  "say": "Vol mirar cap al cel, però el cap no es mou.",
   "seed": 7
  },
  "13ao5zuxgx7": {
@@ -5201,6 +6823,14 @@
   "say": "Vull tocar un núvol amb la trompa!",
   "seed": 7
  },
+ "13dgo8ttc5q": {
+  "say": "Toca el cor al ritme que necessita!",
+  "seed": 7
+ },
+ "13dgtpyv11p": {
+  "say": "En Luka ve d'un altre país.",
+  "seed": 7
+ },
  "13euqamkoyy": {
   "say": "Ara, només amb les orelles!",
   "seed": 7
@@ -5213,6 +6843,10 @@
   "say": "Rescata un moix.",
   "seed": 7
  },
+ "13fjxu8hsiy": {
+  "say": "La sopa ja té prou sal?",
+  "seed": 7
+ },
  "13gff3xxl6e": {
   "say": "Tanca.",
   "seed": 7
@@ -5221,12 +6855,20 @@
   "say": "Remena amb el dit!",
   "seed": 7
  },
+ "13h3aujymi2": {
+  "say": "A baix, cerca el mateix lloc.",
+  "seed": 7
+ },
  "13h430t5q17": {
   "say": "Foc, joc.",
   "seed": 7
  },
  "13jdquxen50": {
   "say": "Segur?",
+  "seed": 7
+ },
+ "13jfwdzs9k6": {
+  "say": "Avui el poble el dus tu.",
   "seed": 7
  },
  "13ktd7e1qts": {
@@ -5245,6 +6887,14 @@
   "say": "Com treim el ferro de l'arena?",
   "seed": 7
  },
+ "13ntocvgr1i": {
+  "say": "No heu jugat a res!",
+  "seed": 7
+ },
+ "13p8wmpc6ij": {
+  "say": "La mestra.",
+  "seed": 7
+ },
  "13qihpyuv8t": {
   "say": "Els llibres de na Tinta.",
   "seed": 7
@@ -5255,6 +6905,10 @@
  },
  "13rnlrf3hhc": {
   "say": "Tot em serveix de tambor!",
+  "seed": 7
+ },
+ "13sgbywpveq": {
+  "say": "Una cosa més, i dormirà!",
   "seed": 7
  },
  "13taxyc10ts": {
@@ -5277,8 +6931,16 @@
   "say": "En anglès, tres o quatre lletres!",
   "seed": 7
  },
+ "13uuqm7sh42": {
+  "say": "L'endemà torna a passar.",
+  "seed": 7
+ },
  "13wxa3bzca9": {
   "say": "Llegim la fila d'esquerra a dreta!",
+  "seed": 7
+ },
+ "13y27fbig4b": {
+  "say": "Quin dia!",
   "seed": 7
  },
  "13yv1k949tw": {
@@ -5305,6 +6967,10 @@
   "say": "Sorprenent.",
   "seed": 7
  },
+ "140z9ch9fuv": {
+  "say": "La padrina Rosa.",
+  "seed": 7
+ },
  "1418tokmmbg": {
   "say": "Has trobat el botó secret del laboratori!",
   "seed": 42
@@ -5315,6 +6981,14 @@
  },
  "142fdjk5frd": {
   "say": "Qui ha aturat el rellotge?",
+  "seed": 7
+ },
+ "143bybwpx8x": {
+  "say": "Na Martina no volia mirar.",
+  "seed": 7
+ },
+ "143f07jjhor": {
+  "say": "Li peg un crit ben fort.",
   "seed": 7
  },
  "147sl0cyfq2": {
@@ -5357,6 +7031,10 @@
   "say": "A la cistella!",
   "seed": 7
  },
+ "14f9le1p0ci": {
+  "say": "Ara hi ha dos dibuixos espatllats.",
+  "seed": 7
+ },
  "14fla6ed6v8": {
   "say": "Qui ha fet callar el tambor?",
   "seed": 7
@@ -5381,6 +7059,10 @@
   "say": "Cerc un peix.",
   "seed": 42
  },
+ "14iokrhtlah": {
+  "say": "En Jan diu, Gràcies!",
+  "seed": 7
+ },
  "14j2y1x9uk1": {
   "say": "Què pot fer?",
   "seed": 7
@@ -5401,6 +7083,10 @@
   "say": "Surt el poll, tot de plomissol.",
   "seed": 7
  },
+ "14npccscscs": {
+  "say": "No la toquis, avisa un adult!",
+  "seed": 7
+ },
  "14oipiyw12n": {
   "say": "Tomba la teva mòmia damunt la taula i bufa.",
   "seed": 7
@@ -5409,8 +7095,16 @@
   "say": "Uf!",
   "seed": 7
  },
+ "14qf26m7txw": {
+  "say": "Na Neus ja s'ho passava malament.",
+  "seed": 7
+ },
  "14qn1ih8j9q": {
   "say": "Com es gronxa ara?",
+  "seed": 7
+ },
+ "14qp3hcfkgt": {
+  "say": "M'he quedat sense tiretes i sense crema per al sol.",
   "seed": 7
  },
  "14refo53y2n": {
@@ -5457,6 +7151,10 @@
   "say": "Cinc en cinc, vint-i-una.",
   "seed": 7
  },
+ "1524lg30roh": {
+  "say": "La tele plana.",
+  "seed": 7
+ },
  "152x06ucs8a": {
   "say": "Quina cançó més bonica!",
   "seed": 7
@@ -5469,12 +7167,28 @@
   "say": "Com neix?",
   "seed": 7
  },
+ "1549hpxpp0w": {
+  "say": "Fes tornar el temps enrere i prova una altra cosa!",
+  "seed": 7
+ },
  "155ln5bu333": {
   "say": "La guineu maga.",
   "seed": 7
  },
  "155xgk0uvsj": {
   "say": "Na Neus ha pintat un mural a classe.",
+  "seed": 7
+ },
+ "1564lbl7hs6": {
+  "say": "El meu ca té ganes de córrer entre els arbres.",
+  "seed": 7
+ },
+ "1578f2r1zat": {
+  "say": "Ordena-ho, primer el més antic i al final el d'ara.",
+  "seed": 7
+ },
+ "157tquqc2sz": {
+  "say": "La vergonya ens posa les galtes vermelles.",
   "seed": 7
  },
  "159b5bqz4ot": {
@@ -5485,8 +7199,20 @@
   "say": "Ha, ha, ha!",
   "seed": 7
  },
+ "15bpw9yl21h": {
+  "say": "Suau, sona i no fa olor, és un ninot amb un cascavell!",
+  "seed": 7
+ },
+ "15e6pzjtmmw": {
+  "say": "I vol tornar a jugar amb tu!",
+  "seed": 7
+ },
  "15gjwvdbb72": {
   "say": "Un llibre d'or!",
+  "seed": 7
+ },
+ "15hi9m2se04": {
+  "say": "Canons de confeti des de totes les teulades!",
   "seed": 7
  },
  "15hqn35itfq": {
@@ -5497,6 +7223,14 @@
   "say": "Nou, el meu poble!",
   "seed": 7
  },
+ "15j1oeixin6": {
+  "say": "Té molta ràbia.",
+  "seed": 7
+ },
+ "15k4bzcx9mu": {
+  "say": "Fes un teatre a la ràdio i vendrà!",
+  "seed": 7
+ },
  "15m81zz49ng": {
   "say": "Bé.",
   "seed": 7
@@ -5505,12 +7239,20 @@
   "say": "Seguim!",
   "seed": 7
  },
+ "15me4byk2ey": {
+  "say": "Ara na Bruna et necessita!",
+  "seed": 7
+ },
  "15o7dp2o0ta": {
   "say": "Si ho endevines, tocau el verd.",
   "seed": 7
  },
  "15odjn4x0sd": {
   "say": "Els ocells escampen les llavors.",
+  "seed": 7
+ },
+ "15poae81j8v": {
+  "say": "La granota.",
   "seed": 7
  },
  "15pw7mmifwj": {
@@ -5561,6 +7303,10 @@
   "say": "El cranc pirata.",
   "seed": 7
  },
+ "15u2ew6opz3": {
+  "say": "L'ajud a aixecar-se i avís la mestra.",
+  "seed": 7
+ },
  "15v057nwzl0": {
   "say": "El pare duu els ous a les potes.",
   "seed": 7
@@ -5571,6 +7317,18 @@
  },
  "15vzikihqpx": {
   "say": "Aboca-ho!",
+  "seed": 7
+ },
+ "15xo2e9t1yl": {
+  "say": "Toca'ls i puja-les al bus.",
+  "seed": 7
+ },
+ "15xr33w4dwz": {
+  "say": "Pot anar de visita a tocar!",
+  "seed": 7
+ },
+ "15xtp9jfqsz": {
+  "say": "Qui té ulls?",
   "seed": 7
  },
  "15z5wqw0f7k": {
@@ -5589,12 +7347,28 @@
   "say": "Nebulosa.",
   "seed": 7
  },
+ "162u64gtufv": {
+  "say": "Ja respira tranquil·la.",
+  "seed": 7
+ },
+ "1639vjz2kxo": {
+  "say": "En Nil està alleujat.",
+  "seed": 7
+ },
  "163a5jzlwj2": {
   "say": "Té arrels i flors, és una planta.",
   "seed": 7
  },
  "164ny26mxwy": {
   "say": "Tria el carril correcte abans que arribi la porta.",
+  "seed": 7
+ },
+ "165dde4phuf": {
+  "say": "Tenia moltes ganes de jugar!",
+  "seed": 7
+ },
+ "165jdgd0vjr": {
+  "say": "Esquerra.",
   "seed": 7
  },
  "166ndannggi": {
@@ -5621,12 +7395,20 @@
   "say": "La tortuga marina mare.",
   "seed": 7
  },
+ "16f1gqltaav": {
+  "say": "El carter!",
+  "seed": 7
+ },
  "16isnsuc1y8": {
   "say": "Aquí hi penjarem el que faceu amb les mans!",
   "seed": 7
  },
  "16iz9avpop6": {
   "say": "Cucutet!",
+  "seed": 7
+ },
+ "16j79q7lwjp": {
+  "say": "Quan en Bip gira, la seva dreta també gira amb ell.",
   "seed": 7
  },
  "16mjf9jupmi": {
@@ -5637,6 +7419,10 @@
   "say": "Era un rèptil volador amb ales més amples que un cotxe.",
   "seed": 7
  },
+ "16pjzpvzztx": {
+  "say": "A tu et fa por!",
+  "seed": 7
+ },
  "16pxk26w07f": {
   "say": "En Bru, el gegant.",
   "seed": 7
@@ -5645,8 +7431,32 @@
   "say": "Té una taca de pintura blava.",
   "seed": 7
  },
+ "16q949l78bd": {
+  "say": "Na Ploma.",
+  "seed": 7
+ },
+ "16qfcxwo2fw": {
+  "say": "Podria caure?",
+  "seed": 42
+ },
  "16qfgermoud": {
   "say": "De visita!",
+  "seed": 7
+ },
+ "16r03kqfx07": {
+  "say": "Tenir una amiga nova no en lleva cap!",
+  "seed": 7
+ },
+ "16rzmprc0dg": {
+  "say": "Les dents tallen i trituren el menjar.",
+  "seed": 7
+ },
+ "16sgq092n4i": {
+  "say": "Li dic hola i me'n vaig a jugar.",
+  "seed": 7
+ },
+ "16sutx1sbgw": {
+  "say": "El camell camina damunt l'arena.",
   "seed": 7
  },
  "16u12z3v258": {
@@ -5656,6 +7466,10 @@
  "170ez6c5k2i": {
   "say": "Demanar perdó i ajudar a arreglar-ho ho fa tot més fàcil.",
   "seed": 101
+ },
+ "170il6rcdn0": {
+  "say": "La gran emissió.",
+  "seed": 7
  },
  "1720kv8gub8": {
   "say": "Cirera.",
@@ -5673,12 +7487,28 @@
   "say": "Puf!",
   "seed": 7
  },
+ "178rsd7knzl": {
+  "say": "Li tremolen les cames!",
+  "seed": 7
+ },
  "179u0wjiljs": {
   "say": "El globus aerostàtic.",
   "seed": 7
  },
+ "17ap3k9lte8": {
+  "say": "Entra a tres llocs.",
+  "seed": 7
+ },
  "17avupmu920": {
   "say": "La impremta boja.",
+  "seed": 7
+ },
+ "17bh4vl7jt6": {
+  "say": "Ho sap amb la llengua, perquè la tasta.",
+  "seed": 7
+ },
+ "17dkayqaenp": {
+  "say": "Qui el duu per tot el cos?",
   "seed": 7
  },
  "17dubc0jnci": {
@@ -5697,8 +7527,24 @@
   "say": "Mira el camí una altra vegada.",
   "seed": 7
  },
+ "17hq2mx6bcs": {
+  "say": "Un bec pla com una cullera.",
+  "seed": 7
+ },
+ "17i96n67v9y": {
+  "say": "No t'he sentit.",
+  "seed": 7
+ },
+ "17i9bafk165": {
+  "say": "Sense voler, has trepitjat el castell d'en Samir.",
+  "seed": 7
+ },
  "17kzpfbafie": {
   "say": "Quant fan dos i dos?",
+  "seed": 7
+ },
+ "17maupayyet": {
+  "say": "Ossos i músculs.",
   "seed": 7
  },
  "17nrs3hqagb": {
@@ -5719,6 +7565,10 @@
  },
  "17p24kxx26o": {
   "say": "La casa de l'arbre.",
+  "seed": 7
+ },
+ "17p9ljzi8p2": {
+  "say": "Quina feina es fa aquí?",
   "seed": 7
  },
  "17qgjomzhh1": {
@@ -5749,6 +7599,14 @@
   "say": "Tot ocells!",
   "seed": 1007
  },
+ "17t7q885die": {
+  "say": "Marca el número d'emergències!",
+  "seed": 7
+ },
+ "17tfl68y1kn": {
+  "say": "Passeja amb el dit i toca una cosa que brilli.",
+  "seed": 7
+ },
  "17tpeorgnvu": {
   "say": "Conill.",
   "seed": 7
@@ -5759,6 +7617,10 @@
  },
  "17ulrk1ktbt": {
   "say": "Perquè té massa problemes!",
+  "seed": 7
+ },
+ "17v0tlpmifw": {
+  "say": "Toca les coses i mira com han canviat.",
   "seed": 7
  },
  "17vbkx04b6p": {
@@ -5781,8 +7643,16 @@
   "say": "Una d'escola i una de roba!",
   "seed": 7
  },
+ "180yxykowip": {
+  "say": "Cercavila pels carrers del poble fins a la mar!",
+  "seed": 7
+ },
  "181888nxj6x": {
   "say": "Encén la llum.",
+  "seed": 7
+ },
+ "182k6wg1imo": {
+  "say": "Quina feina volies fer de gran?",
   "seed": 7
  },
  "183169wv2jo": {
@@ -5793,12 +7663,20 @@
   "say": "Que se m'escapa el ball!",
   "seed": 7
  },
+ "183qmtxslu1": {
+  "say": "Algú s'ha fet molt de mal i no hi ha cap adult.",
+  "seed": 7
+ },
  "183w7gyb088": {
   "say": "Fins i tot el sol s'ha posat bufanda!",
   "seed": 7
  },
  "184066sghtg": {
   "say": "Migdia i horabaixa.",
+  "seed": 7
+ },
+ "184lx67ridf": {
+  "say": "En Tamborí.",
   "seed": 7
  },
  "184q0ubbic4": {
@@ -5821,12 +7699,20 @@
   "say": "No passis la línia!",
   "seed": 7
  },
+ "187qqdf8fn4": {
+  "say": "Si tens set, et demana aigua.",
+  "seed": 7
+ },
  "188tri7c6mr": {
   "say": "Si la tauleta està en mode fosc, el laboratori també.",
   "seed": 7
  },
  "1891t11csm5": {
   "say": "Té el pèl taronja.",
+  "seed": 7
+ },
+ "18a2ptigeew": {
+  "say": "Compara'l amb la teva habitació de veritat!",
   "seed": 7
  },
  "18ave0zqy2f": {
@@ -5849,6 +7735,10 @@
   "say": "Com neixen?",
   "seed": 7
  },
+ "18gwy7mhn8f": {
+  "say": "Li han esbucat la torre a posta.",
+  "seed": 7
+ },
  "18ic261sab0": {
   "say": "Cucut esternudador.",
   "seed": 7
@@ -5859,6 +7749,10 @@
  },
  "18if7nx0s8o": {
   "say": "Mig litre.",
+  "seed": 7
+ },
+ "18jq8fyhedc": {
+  "say": "Festa al poble!",
   "seed": 7
  },
  "18k7wpd1ux0": {
@@ -5872,6 +7766,10 @@
  "18mh4bj7ygb": {
   "say": "Na Sira.",
   "seed": 42
+ },
+ "18n1g8nl621": {
+  "say": "És hora d'anar a dormir.",
+  "seed": 7
  },
  "18o4s8hhu23": {
   "say": "S'ha mudat.",
@@ -5929,6 +7827,10 @@
   "say": "La crispetera botadora.",
   "seed": 7
  },
+ "18ym49ipdvi": {
+  "say": "On va el mocador de paper?",
+  "seed": 7
+ },
  "18zmc4raw2j": {
   "say": "S'ha encès el far!",
   "seed": 42
@@ -5969,12 +7871,36 @@
   "say": "Següent!",
   "seed": 7
  },
+ "1960vx7eizz": {
+  "say": "En Cercles.",
+  "seed": 7
+ },
+ "196vz83r8wy": {
+  "say": "És daurat!",
+  "seed": 7
+ },
+ "1981wlpv40z": {
+  "say": "Reduir és gastar menys.",
+  "seed": 7
+ },
+ "19929udja41": {
+  "say": "El renou i les pantalles la fan fugir.",
+  "seed": 7
+ },
  "1993871twit": {
   "say": "Pluja.",
   "seed": 7
  },
  "199yxveilmj": {
   "say": "Sol.",
+  "seed": 7
+ },
+ "19a4w7t7xt9": {
+  "say": "Fes aquesta pregunta a una persona gran de casa.",
+  "seed": 7
+ },
+ "19a5w9pkbax": {
+  "say": "Na Laia et mira amb gana.",
   "seed": 7
  },
  "19alcc90ncp": {
@@ -5989,12 +7915,28 @@
   "say": "Júpiter és el planeta més gran del Sistema Solar.",
   "seed": 7
  },
+ "19crhyfd27v": {
+  "say": "Hi ha massa pugons.",
+  "seed": 7
+ },
+ "19d5g1kvdr9": {
+  "say": "El camí només es veu des del globus.",
+  "seed": 7
+ },
  "19fccyq39dq": {
   "say": "Feis una manualitat i vendrà!",
   "seed": 7
  },
  "19hl80isygw": {
   "say": "Rosa.",
+  "seed": 7
+ },
+ "19hm5f6whav": {
+  "say": "Em donen una bossa de plàstic per a una sola poma.",
+  "seed": 7
+ },
+ "19iedq4qkpy": {
+  "say": "Dona-li!",
   "seed": 7
  },
  "19jf9f7qzxh": {
@@ -6017,6 +7959,10 @@
   "say": "En Jan.",
   "seed": 7
  },
+ "19maw9uv05c": {
+  "say": "L'ajuntament escolta la gent.",
+  "seed": 7
+ },
  "19oewcfkkc0": {
   "say": "Tot el que heu venut.",
   "seed": 7
@@ -6033,8 +7979,20 @@
   "say": "La campana.",
   "seed": 7
  },
+ "19pxt2uq72q": {
+  "say": "Na Bruna dorm.",
+  "seed": 7
+ },
+ "19scf50vyg5": {
+  "say": "Ara teniu por tots dos.",
+  "seed": 7
+ },
  "19tgfb1lbqr": {
   "say": "Tots amics!",
+  "seed": 7
+ },
+ "19wkjvrzzt9": {
+  "say": "El telèfon és dins una de les bosses.",
   "seed": 7
  },
  "19wlztw6rdk": {
@@ -6044,6 +8002,10 @@
  "19y5zydyymi": {
   "say": "Peresós Mandrós.",
   "seed": 42
+ },
+ "19yb18vjl2m": {
+  "say": "L'ordinador portàtil.",
+  "seed": 7
  },
  "1a008x81abp": {
   "say": "Laboratori de monstres.",
@@ -6081,6 +8043,10 @@
   "say": "Feim-ne un!",
   "seed": 7
  },
+ "1aar4c3kdqg": {
+  "say": "El meu plànol.",
+  "seed": 7
+ },
  "1ac0c17ygar": {
   "say": "El pingüí té calor.",
   "seed": 7
@@ -6099,6 +8065,10 @@
  },
  "1aebg2cmuql": {
   "say": "Passejau un núvol màgic pel bosc encantat.",
+  "seed": 7
+ },
+ "1aes4hn32k9": {
+  "say": "Li parl amb gests i dibuixos.",
   "seed": 7
  },
  "1ah80jzvqds": {
@@ -6133,6 +8103,18 @@
   "say": "Quina part puja l'aigua a les fulles?",
   "seed": 7
  },
+ "1albdglzduw": {
+  "say": "Quatre per a mi i una per a cada amic.",
+  "seed": 7
+ },
+ "1alfbgb0j61": {
+  "say": "A quina bandera arribarà en Bip?",
+  "seed": 7
+ },
+ "1aosvehkx20": {
+  "say": "Els gronxadors.",
+  "seed": 7
+ },
  "1ap9jqw902f": {
   "say": "Contat!",
   "seed": 7
@@ -6151,6 +8133,14 @@
  },
  "1aqj92wkq05": {
   "say": "Mira la foto i toca'l.",
+  "seed": 7
+ },
+ "1arup417psk": {
+  "say": "La casa fa festa!",
+  "seed": 7
+ },
+ "1ash13rl2ax": {
+  "say": "Faig trampa quan no mira.",
   "seed": 7
  },
  "1atpts0swqg": {
@@ -6197,8 +8187,20 @@
   "say": "Tot nombres parells!",
   "seed": 7
  },
+ "1b2k7dubuq4": {
+  "say": "Tot el taller és nou!",
+  "seed": 7
+ },
+ "1b3pca2zj2p": {
+  "say": "En Samir diu, D'acord!",
+  "seed": 7
+ },
  "1b3ssre67tm": {
   "say": "Ales.",
+  "seed": 7
+ },
+ "1b4lps7trez": {
+  "say": "Un teatre vostre.",
   "seed": 7
  },
  "1b5iwd8o21n": {
@@ -6265,6 +8267,10 @@
   "say": "Hi cabrà tota la platja?",
   "seed": 7
  },
+ "1bipwsnqcpt": {
+  "say": "Ell et diu, No ho contis!",
+  "seed": 7
+ },
  "1biq6q9sni1": {
   "say": "Lletres.",
   "seed": 7
@@ -6279,6 +8285,10 @@
  },
  "1bkabf0z86j": {
   "say": "Despatx.",
+  "seed": 7
+ },
+ "1bke00hwncy": {
+  "say": "Jugaven a corda, a la xarranca i a bolles.",
   "seed": 7
  },
  "1blj8axqprl": {
@@ -6305,6 +8315,10 @@
   "say": "Genial!",
   "seed": 7
  },
+ "1bpgqn4z5lj": {
+  "say": "El forner.",
+  "seed": 7
+ },
  "1bpwpi13r36": {
   "say": "No fa fum, és un dels invents més nets!",
   "seed": 7
@@ -6325,6 +8339,10 @@
   "say": "Avió.",
   "seed": 7
  },
+ "1brojlhebr6": {
+  "say": "Els ossos dels peus ens aguanten drets.",
+  "seed": 7
+ },
  "1bs2dqmgvs0": {
   "say": "Renta el camió.",
   "seed": 7
@@ -6341,12 +8359,24 @@
   "say": "La menjadora d'ocells.",
   "seed": 7
  },
+ "1bvz0n6cjbv": {
+  "say": "Ja no vol tornar a xerrar.",
+  "seed": 7
+ },
+ "1bwhl1y0pld": {
+  "say": "Aquí hi ha semàfor.",
+  "seed": 7
+ },
  "1bxj2zxkzwt": {
   "say": "On anam de visita?",
   "seed": 7
  },
  "1by9zq4sj6y": {
   "say": "La guineu ha vengut i no ha trobat res!",
+  "seed": 7
+ },
+ "1c0yed5fs1x": {
+  "say": "La cercavila.",
   "seed": 7
  },
  "1c33b6jznu3": {
@@ -6365,12 +8395,24 @@
   "say": "No duia llacet.",
   "seed": 7
  },
+ "1c6han5hy45": {
+  "say": "Abans de moure algú, l'hi has de demanar!",
+  "seed": 7
+ },
  "1c6xybieomn": {
   "say": "L'aire empeny la punta com si fos una porta.",
   "seed": 7
  },
+ "1c78vkgxgvt": {
+  "say": "Ara ve gent que necessita ajuda!",
+  "seed": 7
+ },
  "1c81icht13t": {
   "say": "El calder ja bull!",
+  "seed": 7
+ },
+ "1c9ae1lob9h": {
+  "say": "Vull demanar més bancs per a la plaça.",
   "seed": 7
  },
  "1c9ldw31h6y": {
@@ -6385,6 +8427,10 @@
   "say": "La caseta del ca.",
   "seed": 7
  },
+ "1cbv52vr7lh": {
+  "say": "Nines i nins anaven a classes separades.",
+  "seed": 7
+ },
  "1cbz3rolh09": {
   "say": "O si punxa!",
   "seed": 7
@@ -6396,6 +8442,14 @@
  "1cdbhzbwcow": {
   "say": "Li he tocat els peus i els tenia gelats!",
   "seed": 7
+ },
+ "1cddezuzjv9": {
+  "say": "El caragol calmós.",
+  "seed": 7
+ },
+ "1cdfhe1lqvy": {
+  "say": "Na Tuba.",
+  "seed": 42
  },
  "1cdk74x93jq": {
   "say": "Li fa la volta unes setze vegades cada dia!",
@@ -6425,6 +8479,10 @@
   "say": "Cèntims.",
   "seed": 42
  },
+ "1cj1biz3djs": {
+  "say": "La nit.",
+  "seed": 7
+ },
  "1cjrdacxt93": {
   "say": "Torna-ho a veure!",
   "seed": 7
@@ -6433,8 +8491,16 @@
   "say": "Qui ha omplert el fossat d'escuma?",
   "seed": 7
  },
+ "1cl2cpv9lhi": {
+  "say": "L'estany.",
+  "seed": 7
+ },
  "1cmxrqwu5h9": {
   "say": "Entre totes dues, cas resolt!",
+  "seed": 7
+ },
+ "1coceuhmels": {
+  "say": "I no es gronxa ningú!",
   "seed": 7
  },
  "1cpvekz8dro": {
@@ -6473,13 +8539,25 @@
   "say": "Llibre nou.",
   "seed": 42
  },
+ "1cwsvpe2j7f": {
+  "say": "Prova una altra cosa.",
+  "seed": 7
+ },
  "1cyv9y0pogk": {
   "say": "Qui necessita aigua?",
+  "seed": 7
+ },
+ "1cyvl5ab3bu": {
+  "say": "Olora pa calent i camina cap al forn.",
   "seed": 7
  },
  "1cz5i1t576p": {
   "say": "Cucut elegant.",
   "seed": 42
+ },
+ "1d16m73cpwq": {
+  "say": "La panxa li fa renou, grrr!",
+  "seed": 7
  },
  "1d1j02pmzac": {
   "say": "En Biel.",
@@ -6505,6 +8583,10 @@
   "say": "El niu volador de la Pica Guanya cromos, omple l'arbre d'amics i dibuixa camins pel cel!",
   "seed": 7
  },
+ "1d63zipumu2": {
+  "say": "Hi havia pocs cotxes i eren petits.",
+  "seed": 7
+ },
  "1d6arqwukss": {
   "say": "Piràmides de Gizeh.",
   "seed": 7
@@ -6525,8 +8607,16 @@
   "say": "Afegeix un personatge nou a la història.",
   "seed": 7
  },
+ "1d9trw5wt8c": {
+  "say": "Pujau a la Bombolla i veniu a veure com funcion per dins!",
+  "seed": 11
+ },
  "1da4doxicav": {
   "say": "Ho duu tot!",
+  "seed": 7
+ },
+ "1da9dkbrjjc": {
+  "say": "Toca la mà, l'orella i el nas, et donaran pistes.",
   "seed": 7
  },
  "1db6mv9rrm0": {
@@ -6535,6 +8625,10 @@
  },
  "1dc4ikg871u": {
   "say": "Qui ha de tornar?",
+  "seed": 7
+ },
+ "1ddktv3p2t8": {
+  "say": "Algú ha perdut això!",
   "seed": 7
  },
  "1defzjkyng7": {
@@ -6565,6 +8659,10 @@
   "say": "Na Nur.",
   "seed": 42
  },
+ "1dm7wucnbon": {
+  "say": "El cor i els pulmons.",
+  "seed": 7
+ },
  "1dn171dwg05": {
   "say": "Tres dits davant i un darrere.",
   "seed": 7
@@ -6577,12 +8675,20 @@
   "say": "El carter reparteix les cartes per les cases.",
   "seed": 7
  },
+ "1dobc94pgam": {
+  "say": "Has ajudat els teus amics!",
+  "seed": 7
+ },
  "1dos6v8acqm": {
   "say": "Algú vol jugar!",
   "seed": 7
  },
  "1dr9gu3ik1r": {
   "say": "Qui ha agranat les fulles?",
+  "seed": 7
+ },
+ "1drlg4rw7ir": {
+  "say": "En vermell, esperam a la voravia.",
   "seed": 7
  },
  "1drycxmqg0z": {
@@ -6601,9 +8707,33 @@
   "say": "A dins hi ha les llavors.",
   "seed": 7
  },
+ "1dtunvnkefi": {
+  "say": "Tothom la mira i té les galtes vermelles.",
+  "seed": 7
+ },
+ "1du6g548hmb": {
+  "say": "En terra hi ha aigua i es pot patinar.",
+  "seed": 7
+ },
  "1dxbncpleck": {
   "say": "Cuc-rac!",
   "seed": 1007
+ },
+ "1dy0kqtr2v9": {
+  "say": "La posidònia seca protegeix l'arena.",
+  "seed": 7
+ },
+ "1dz0oaezgwd": {
+  "say": "Mirau la font de la plaça, balla amb la música!",
+  "seed": 7
+ },
+ "1dz3tf5uq44": {
+  "say": "Reutilitzar és tornar a fer servir una cosa.",
+  "seed": 7
+ },
+ "1e1490fyqrt": {
+  "say": "En Repetit.",
+  "seed": 7
  },
  "1e16czky8w2": {
   "say": "Entesos!",
@@ -6653,12 +8783,24 @@
   "say": "Pica de mans.",
   "seed": 42
  },
+ "1eb27yagqsq": {
+  "say": "Dreta.",
+  "seed": 7
+ },
  "1ebfol0yxwm": {
   "say": "Així no trepitjam les plantes.",
   "seed": 7
  },
  "1edl4jg5ykh": {
   "say": "Quina calor, amb tant de pèl!",
+  "seed": 7
+ },
+ "1eei661xggp": {
+  "say": "Tornaven les botelles buides a la botiga.",
+  "seed": 7
+ },
+ "1eeqywtexny": {
+  "say": "La rentadora automàtica.",
   "seed": 7
  },
  "1egu5bu9jgc": {
@@ -6673,8 +8815,16 @@
   "say": "Botiga, ajuda i oci, un de cada!",
   "seed": 7
  },
+ "1ehve30re9n": {
+  "say": "Sent un acudit, el cervell l'entén i la boca riu.",
+  "seed": 7
+ },
  "1ejql19361i": {
   "say": "Enforna ensaïmades.",
+  "seed": 7
+ },
+ "1eka07znc0c": {
+  "say": "Totes dues contentes!",
   "seed": 7
  },
  "1ekp5n82jgy": {
@@ -6689,8 +8839,20 @@
   "say": "Òliba Ulleres.",
   "seed": 7
  },
+ "1eq67bj0vfj": {
+  "say": "Tornam a la música del templet!",
+  "seed": 7
+ },
+ "1erf81z5x13": {
+  "say": "Escola.",
+  "seed": 7
+ },
  "1erk3gkyvj2": {
   "say": "El trencapinyons vol pinyons.",
+  "seed": 7
+ },
+ "1esyuqnxj5q": {
+  "say": "El cor de la poma.",
   "seed": 7
  },
  "1etjw8g586y": {
@@ -6709,6 +8871,14 @@
   "say": "Les portes amb pany no s'obren.",
   "seed": 7
  },
+ "1ev6791tcyv": {
+  "say": "La mateixa plaça!",
+  "seed": 7
+ },
+ "1ewo84uftky": {
+  "say": "Bon profit!",
+  "seed": 7
+ },
  "1expl6fzad9": {
   "say": "Formiga.",
   "seed": 7
@@ -6723,6 +8893,10 @@
  },
  "1ezmzga2i2o": {
   "say": "Reparteix cartes.",
+  "seed": 7
+ },
+ "1f07if8arqy": {
+  "say": "Ajuntament.",
   "seed": 7
  },
  "1f1d3019pvo": {
@@ -6769,6 +8943,10 @@
   "say": "El pirata mira el mapa.",
   "seed": 7
  },
+ "1f9ujymdts0": {
+  "say": "El cor li corr i les cames li tremolen.",
+  "seed": 7
+ },
  "1famyzv01bv": {
   "say": "Quina sabata tan bona!",
   "seed": 7
@@ -6776,6 +8954,10 @@
  "1faxj7bpyqo": {
   "say": "Full arrencat!",
   "seed": 1007
+ },
+ "1fb0thupjsv": {
+  "say": "Li tremolen les cames!",
+  "seed": 7
  },
  "1fblbzzjmu3": {
   "say": "Amb el sol, torna a ser verda.",
@@ -6803,12 +8985,20 @@
   "say": "Un cop de vent porta un capell!",
   "seed": 7
  },
+ "1fg4qrwemlv": {
+  "say": "Compartit, encara és més bo!",
+  "seed": 7
+ },
  "1fgflycg5fx": {
   "say": "Tuuut!",
   "seed": 7
  },
  "1fgtpy1t6gh": {
   "say": "Ens ajuda a entendre que els ocells venen dels dinosaures.",
+  "seed": 7
+ },
+ "1fi86yfqs7q": {
+  "say": "La batlessa!",
   "seed": 7
  },
  "1fi99z55pq9": {
@@ -6823,12 +9013,24 @@
   "say": "Fins a cent.",
   "seed": 7
  },
+ "1flh4gu9j72": {
+  "say": "Na Bruna menja una poma.",
+  "seed": 7
+ },
  "1fm0nksbtjg": {
   "say": "La puput.",
   "seed": 7
  },
+ "1fm71ldkl3v": {
+  "say": "Frega molt bé per tot, també entre els dits!",
+  "seed": 7
+ },
  "1fn7ek2lx5w": {
   "say": "Qui pot tenir fills?",
+  "seed": 7
+ },
+ "1fo2jiso71h": {
+  "say": "El llum de peu.",
   "seed": 7
  },
  "1fpakj1o12j": {
@@ -6839,8 +9041,16 @@
   "say": "Cerc un ocell.",
   "seed": 7
  },
+ "1fqlhk71qac": {
+  "say": "Pensa i ho controla tot.",
+  "seed": 7
+ },
  "1fqvre7jnas": {
   "say": "La sínia.",
+  "seed": 7
+ },
+ "1fqz9ahaw2t": {
+  "say": "L'armari.",
   "seed": 7
  },
  "1fqzgw3nebp": {
@@ -6855,6 +9065,10 @@
  },
  "1fs20drspjk": {
   "say": "Els meus casos.",
+  "seed": 7
+ },
+ "1fsd0x3s684": {
+  "say": "Tothom té gelosia a vegades.",
   "seed": 7
  },
  "1fsesvtmnwq": {
@@ -6879,6 +9093,14 @@
  },
  "1fweibxns27": {
   "say": "El castell d'arena.",
+  "seed": 7
+ },
+ "1fyssnmcn8q": {
+  "say": "El poble és de tots.",
+  "seed": 7
+ },
+ "1g5g1qo5u4e": {
+  "say": "El número d'emergències és l'u, u, dos.",
   "seed": 7
  },
  "1g6cmw865qq": {
@@ -6933,6 +9155,22 @@
   "say": "Entrau a ca les Mellis, hi ha tot el que heu fet!",
   "seed": 7
  },
+ "1gm7llyex3t": {
+  "say": "La mestra!",
+  "seed": 7
+ },
+ "1gnl6pcbvl7": {
+  "say": "El bolquer brut.",
+  "seed": 7
+ },
+ "1gooxvxswwe": {
+  "say": "En Nil està espantat.",
+  "seed": 7
+ },
+ "1gpe69ipe5t": {
+  "say": "Compraven a pes i duien la senalla de casa.",
+  "seed": 7
+ },
  "1gpwa4wsyq9": {
   "say": "Una pastanaga.",
   "seed": 7
@@ -6941,12 +9179,24 @@
   "say": "Un altre.",
   "seed": 7
  },
+ "1gr01n0qcmy": {
+  "say": "En Tomeu ho entén!",
+  "seed": 7
+ },
+ "1graz15ic99": {
+  "say": "La marieta menja pugons.",
+  "seed": 7
+ },
  "1gtly5ni9os": {
   "say": "L'escola dels monstres.",
   "seed": 7
  },
  "1gurjp8sa3r": {
   "say": "La torre del rellotge.",
+  "seed": 7
+ },
+ "1gv1qb7b3kg": {
+  "say": "Na Bel se'n va a jugar amb en Jan.",
   "seed": 7
  },
  "1gvag0d7y7v": {
@@ -6965,13 +9215,25 @@
   "say": "Tot menjar!",
   "seed": 7
  },
+ "1gyy8pmnfvl": {
+  "say": "No és acusar, és ajudar!",
+  "seed": 7
+ },
  "1gz31dmuxwi": {
   "say": "On és la goril·la?",
+  "seed": 7
+ },
+ "1gzbdpiat03": {
+  "say": "Jugam una estona a cada cosa.",
   "seed": 7
  },
  "1gzluwf7cr2": {
   "say": "Posa cola per tot el rotllo.",
   "seed": 42
+ },
+ "1h0mkz3ferk": {
+  "say": "Na Cola.",
+  "seed": 101
  },
  "1h0v0gojh24": {
   "say": "El sedàs reté les pedres i deixa passar l'arena.",
@@ -6993,8 +9255,16 @@
   "say": "Tenia una gran vela a l'esquena i un musell de cocodril per pescar peixos.",
   "seed": 42
  },
+ "1h63j06c4i7": {
+  "say": "Aquest és en Bip.",
+  "seed": 7
+ },
  "1h73wjkdhrn": {
   "say": "A veure si tots els salts són iguals!",
+  "seed": 7
+ },
+ "1h7e0ksruwj": {
+  "say": "Veu una amiga i la saluda amb la mà.",
   "seed": 7
  },
  "1h91ghjy79y": {
@@ -7005,8 +9275,16 @@
   "say": "El dofí saltador.",
   "seed": 7
  },
+ "1h9m2ceenqq": {
+  "say": "Vol aixecar tot el braç, però el braç no se separa del cos.",
+  "seed": 7
+ },
  "1h9phql4wci": {
   "say": "El pes de baix el torna a posar dret.",
+  "seed": 7
+ },
+ "1h9vo4k5n0l": {
+  "say": "Hi puj primer i no en baix.",
   "seed": 7
  },
  "1ha9aw1yi8h": {
@@ -7043,6 +9321,14 @@
  },
  "1hf3ads0pcj": {
   "say": "Aferra les potes al mig cercle.",
+  "seed": 7
+ },
+ "1hf5dpvgbd9": {
+  "say": "Tots dos estirau el gronxador.",
+  "seed": 7
+ },
+ "1hfa3pje06y": {
+  "say": "He caigut i no puc moure el braç.",
   "seed": 7
  },
  "1hfahfcclr3": {
@@ -7117,6 +9403,10 @@
   "say": "Bitllets.",
   "seed": 42
  },
+ "1hv8q9iwza6": {
+  "say": "Jug net, encara que perdi.",
+  "seed": 7
+ },
  "1hvsicd6ue0": {
   "say": "La piscina.",
   "seed": 7
@@ -7131,12 +9421,20 @@
   "doubt": "fast",
   "heard": "ca"
  },
+ "1hz1q2rqv4u": {
+  "say": "El jardiner!",
+  "seed": 7
+ },
  "1i04yvlyogp": {
   "say": "Arregla el llibre i mira com s'obre.",
   "seed": 7
  },
  "1i147d9cdjt": {
   "say": "A l'octubre, bunyols ben calents!",
+  "seed": 7
+ },
+ "1i31yuiqa3z": {
+  "say": "Apaga-les abans d'anar al llit!",
   "seed": 7
  },
  "1i4fdkpmjr6": {
@@ -7211,8 +9509,16 @@
   "say": "Una gorra perquè no em fugin les idees!",
   "seed": 7
  },
+ "1ijpempnhxr": {
+  "say": "Una porta gira per la frontissa.",
+  "seed": 7
+ },
  "1ijr9hosu7o": {
   "say": "Una escata verda i brillant!",
+  "seed": 7
+ },
+ "1ilk2wsjs29": {
+  "say": "El nostre poble.",
   "seed": 7
  },
  "1ilrdfsx2kc": {
@@ -7227,9 +9533,17 @@
   "say": "El lloro xerrador.",
   "seed": 7
  },
+ "1iobuj65vgb": {
+  "say": "Abans i ara.",
+  "seed": 7
+ },
  "1ippmhy7vhd": {
   "say": "Na Tramuntana.",
   "seed": 42
+ },
+ "1iqi8qbgp3g": {
+  "say": "La metgessa m'ha receptat un xarop per a la tos.",
+  "seed": 7
  },
  "1ir08hys90i": {
   "say": "Flamenc Rosa.",
@@ -7247,8 +9561,20 @@
   "say": "Neix, i puja a respirar.",
   "seed": 7
  },
+ "1ivv90b41nu": {
+  "say": "Les dones no podien votar ni ser batlesses.",
+  "seed": 7
+ },
  "1iw2jj89rtl": {
   "say": "Buuu!",
+  "seed": 7
+ },
+ "1iyifqdh7ke": {
+  "say": "L'intestí gros recull l'aigua.",
+  "seed": 7
+ },
+ "1izi3bo7q9d": {
+  "say": "Mentre dorms, el cos creix i es repara.",
   "seed": 7
  },
  "1j0b1479m8z": {
@@ -7283,6 +9609,10 @@
   "say": "Estegosaure.",
   "seed": 7
  },
+ "1j7g8063z3j": {
+  "say": "La carn, el peix, els ous i els llegums tenen proteïnes, ens ajuden a créixer i a fer músculs.",
+  "seed": 7
+ },
  "1j7l0ai6vrv": {
   "say": "Segueix la llum!",
   "seed": 7
@@ -7293,6 +9623,10 @@
  },
  "1j7quq1ose1": {
   "say": "Espinosaure.",
+  "seed": 7
+ },
+ "1j9juy6h5rk": {
+  "say": "En Pol va guanyant.",
   "seed": 7
  },
  "1j9onaokx6k": {
@@ -7329,6 +9663,10 @@
  },
  "1jfh6lyrhpo": {
   "say": "Obre'l i doblega'l per l'altra diagonal.",
+  "seed": 7
+ },
+ "1jfkr04hy6z": {
+  "say": "Toca-ho!",
   "seed": 7
  },
  "1jfmug0ojdi": {
@@ -7371,12 +9709,24 @@
   "say": "Esborra.",
   "seed": 7
  },
+ "1jl5bmy0zjo": {
+  "say": "A cada mà hi ha vint-i-set ossos petits.",
+  "seed": 7
+ },
  "1jlo0li29k3": {
   "say": "Es menja la sabata.",
   "seed": 7
  },
+ "1jlpsmurwwo": {
+  "say": "El teu plànol s'ha aixecat.",
+  "seed": 7
+ },
  "1jnver47cdx": {
   "say": "Hi ha massa artèmies.",
+  "seed": 7
+ },
+ "1jom7iv1016": {
+  "say": "Prepara les ordres.",
   "seed": 7
  },
  "1jowkxm72ar": {
@@ -7397,6 +9747,18 @@
  },
  "1jquby6c0t9": {
   "say": "Ja tens tots els rastres!",
+  "seed": 7
+ },
+ "1jrh73hfsee": {
+  "say": "Aquí s'han colat coses d'ara.",
+  "seed": 7
+ },
+ "1jriqflldqs": {
+  "say": "Mira bé les cares i el cos!",
+  "seed": 7
+ },
+ "1jrjt9987hl": {
+  "say": "Li dic, Demà no te'l deixis!",
   "seed": 7
  },
  "1jry41dcyat": {
@@ -7467,6 +9829,10 @@
   "say": "Una poció de rialles per a tu!",
   "seed": 7
  },
+ "1k6h603q5gl": {
+  "say": "Molta gent du el telèfon a la butxaca.",
+  "seed": 7
+ },
  "1k77lhoraen": {
   "say": "Abracadabra!",
   "seed": 7
@@ -7481,6 +9847,10 @@
  },
  "1kcqxpdztlu": {
   "say": "El trencapinyons s'agafa a les branques.",
+  "seed": 7
+ },
+ "1kee8n0v4nq": {
+  "say": "El cocodril.",
   "seed": 7
  },
  "1kgro97nfim": {
@@ -7503,6 +9873,10 @@
   "say": "Quan algú es fa mal, l'ajudam i cercam un adult.",
   "seed": 7
  },
+ "1kkdk7n6nj0": {
+  "say": "Ric, quina caiguda més graciosa!",
+  "seed": 7
+ },
  "1kkopfg4mo1": {
   "say": "Em feia vergonya dir hola!",
   "seed": 7
@@ -7517,6 +9891,10 @@
  },
  "1km7f7jxhbe": {
   "say": "La gorra.",
+  "seed": 7
+ },
+ "1kmqkxul086": {
+  "say": "Els fanals eren de gas i els encenien un per un.",
   "seed": 7
  },
  "1knv66ck6lc": {
@@ -7543,6 +9921,10 @@
   "say": "Fes un quadrat, doblega una punta fins a l'altra vora i talla la tira que sobra.",
   "seed": 7
  },
+ "1kq1xl9aowx": {
+  "say": "Tothom ha trobat ajuda, i ara feim festa.",
+  "seed": 7
+ },
  "1kr6ortmmme": {
   "say": "Bip-bup!",
   "seed": 42
@@ -7561,6 +9943,14 @@
  },
  "1kvbze0ah1v": {
   "say": "Les dotze!",
+  "seed": 7
+ },
+ "1kw4nq1hpx2": {
+  "say": "Socors!",
+  "seed": 7
+ },
+ "1kwpr9kn92p": {
+  "say": "Qui són?",
   "seed": 7
  },
  "1ky15zucjqg": {
@@ -7583,16 +9973,56 @@
   "say": "Som-hi, ajudanta!",
   "seed": 7
  },
+ "1l0sjtc3zv5": {
+  "say": "Ara sona el vostre disc amb tota la banda!",
+  "seed": 7
+ },
  "1l121ds24rk": {
   "say": "Que bé que em duis!",
+  "seed": 7
+ },
+ "1l1hjsvzs04": {
+  "say": "Hi ha un patinet a un escaló.",
+  "seed": 7
+ },
+ "1l31pa4egqk": {
+  "say": "La morsa de veu fonda.",
+  "seed": 7
+ },
+ "1l3hkn73sqt": {
+  "say": "M'he perdut i no trob els meus pares.",
   "seed": 7
  },
  "1l5663r7h3r": {
   "say": "Al vaixell.",
   "seed": 7
  },
+ "1l56t248ed4": {
+  "say": "A tu et fa por!",
+  "seed": 7
+ },
+ "1l5q40jyeii": {
+  "say": "Les vostres cançons.",
+  "seed": 7
+ },
+ "1l6nzt757pj": {
+  "say": "La rentadora de corrons.",
+  "seed": 7
+ },
  "1l7i926yc2o": {
   "say": "Adeu, senyor batle!",
+  "seed": 7
+ },
+ "1l7xxxipcon": {
+  "say": "Té por de la fosca.",
+  "seed": 7
+ },
+ "1l82tbf1c3h": {
+  "say": "Posa oli a l'articulació encallada!",
+  "seed": 7
+ },
+ "1l8r71u4mnr": {
+  "say": "Dic, No és cosa teva!",
   "seed": 7
  },
  "1la2ehexehh": {
@@ -7615,6 +10045,10 @@
   "say": "Torna a volar!",
   "seed": 7
  },
+ "1lda2ntbxlp": {
+  "say": "Vull dos quilos de pomes i una lletuga.",
+  "seed": 7
+ },
  "1ldyfdwoy3r": {
   "say": "El conill saltador.",
   "seed": 7
@@ -7625,6 +10059,10 @@
  },
  "1lerm8nv9m1": {
   "say": "Toca aquí per fer-los lloc!",
+  "seed": 7
+ },
+ "1lf8q3hi7yx": {
+  "say": "Na Neus us mira de lluny.",
   "seed": 7
  },
  "1lfa0bdyzrd": {
@@ -7655,12 +10093,24 @@
   "say": "Cérvol Branca.",
   "seed": 7
  },
+ "1ljkxtmil2h": {
+  "say": "La bombera!",
+  "seed": 7
+ },
  "1lksts8m6wl": {
   "say": "Telefonam al cent dotze.",
   "seed": 7
  },
+ "1lkwsq2k4v2": {
+  "say": "Acosta't i parla fort!",
+  "seed": 7
+ },
  "1lmxkzp7wft": {
   "say": "Na Margalida ha tocat a la festa.",
+  "seed": 7
+ },
+ "1lozyycpxf0": {
+  "say": "Empeny la cadira sense dir-li res.",
   "seed": 7
  },
  "1lpa633je9b": {
@@ -7669,6 +10119,18 @@
  },
  "1lps4p7audr": {
   "say": "A prop del Sol, li creix una cua brillant!",
+  "seed": 7
+ },
+ "1lqnqhnitzp": {
+  "say": "Na Bruna menja síndria.",
+  "seed": 7
+ },
+ "1lqumykgepa": {
+  "say": "Els fanals ja eren elèctrics.",
+  "seed": 7
+ },
+ "1lr0tzw0w17": {
+  "say": "Surt fum d'una finestra!",
   "seed": 7
  },
  "1lrdwyn1ftn": {
@@ -7683,6 +10145,18 @@
  },
  "1lsggvpbbld": {
   "say": "En parlam?",
+  "seed": 7
+ },
+ "1lsts1d6bp7": {
+  "say": "Biblioteca.",
+  "seed": 7
+ },
+ "1lutwgvsxzd": {
+  "say": "Na Neus es pensa que ja no la vols.",
+  "seed": 7
+ },
+ "1luvkyldjsz": {
+  "say": "També compram per internet.",
   "seed": 7
  },
  "1lwcb52ybmu": {
@@ -7709,12 +10183,24 @@
   "say": "Cerc un ocell que caça de nit.",
   "seed": 7
  },
+ "1lztjn8xcu2": {
+  "say": "Els nervis fan papallones a la panxa.",
+  "seed": 7
+ },
  "1m03lhu0wui": {
   "say": "És calent!",
   "seed": 7
  },
  "1m1buqceldi": {
   "say": "Arqueòpterix.",
+  "seed": 7
+ },
+ "1m1unnfejj7": {
+  "say": "Diem què ha passat i on som.",
+  "seed": 7
+ },
+ "1m5tn8otusd": {
+  "say": "En verd, miram i creuam.",
   "seed": 7
  },
  "1m6cso8wubv": {
@@ -7737,6 +10223,18 @@
   "say": "Remenau!",
   "seed": 7
  },
+ "1m950hhxclg": {
+  "say": "Estació.",
+  "seed": 7
+ },
+ "1m971a6kcd3": {
+  "say": "Les espines.",
+  "seed": 7
+ },
+ "1m9dy3gmpk0": {
+  "say": "Has dit perdó, però el castell continua romput.",
+  "seed": 7
+ },
  "1m9xsgsbtnd": {
   "say": "Una jugadora.",
   "seed": 7
@@ -7757,6 +10255,10 @@
   "say": "Els animals.",
   "seed": 7
  },
+ "1mblu068cyw": {
+  "say": "La tele en blanc i negre.",
+  "seed": 7
+ },
  "1mcfpuz75lc": {
   "say": "No tenguis por de mi, que jo només vull dormir!",
   "seed": 7
@@ -7771,6 +10273,10 @@
  },
  "1me140s2c5e": {
   "say": "Cucut pirata.",
+  "seed": 7
+ },
+ "1mevt1qwen9": {
+  "say": "Ara se sent pitjor.",
   "seed": 7
  },
  "1mewjf6yrcb": {
@@ -7793,8 +10299,20 @@
   "say": "L'eriçó menja posidònia.",
   "seed": 7
  },
+ "1mi8bxpx5f8": {
+  "say": "Respira i prova-ho!",
+  "seed": 7
+ },
  "1mimt8u1z6w": {
   "say": "Què es dissol dins l'aigua?",
+  "seed": 7
+ },
+ "1mj7jpw83ck": {
+  "say": "Què hi havia abans on ara hi ha cases?",
+  "seed": 7
+ },
+ "1mjc4738u06": {
+  "say": "Teniu sis galetes per a tres, n'Aina, en Pol i tu.",
   "seed": 7
  },
  "1mjjkk6p1d6": {
@@ -7857,12 +10375,20 @@
   "say": "Pop, pam, pum!",
   "seed": 7
  },
+ "1msgzi154ja": {
+  "say": "És un tub i l'aire hi passa per anar als pulmons.",
+  "seed": 7
+ },
  "1mud9noe32g": {
   "say": "Aquests ocells tenen gana.",
   "seed": 7
  },
  "1mujsl2pa8w": {
   "say": "Corre, Chita!",
+  "seed": 7
+ },
+ "1mvr255hbpm": {
+  "say": "Guarda'l al seu lloc!",
   "seed": 7
  },
  "1myx8augmft": {
@@ -7917,6 +10443,10 @@
   "say": "Volien provar el trapezi sense xarxa!",
   "seed": 7
  },
+ "1nd9cb8jc0p": {
+  "say": "Menj davant ella sense dir res.",
+  "seed": 7
+ },
  "1ndsyakbprr": {
   "say": "Paquet a la padrina.",
   "seed": 7
@@ -7928,6 +10458,14 @@
  "1ng8t8v2m6v": {
   "say": "Què hi tiram?",
   "seed": 42
+ },
+ "1nge0rb7cq2": {
+  "say": "Els nervis venen quan una cosa t'importa.",
+  "seed": 7
+ },
+ "1nhebh0usuk": {
+  "say": "El jardiner.",
+  "seed": 7
  },
  "1nhk2z9xjbq": {
   "say": "En Dimoniet i n'Ametlleret torren ametlles!",
@@ -7953,6 +10491,10 @@
   "say": "Posa el plat damunt la cara llisa del cartó i ressegueix-lo.",
   "seed": 42
  },
+ "1nlniz4fdd2": {
+  "say": "El policia.",
+  "seed": 7
+ },
  "1nn31vxnp9j": {
   "say": "Pastanaga.",
   "seed": 7
@@ -7967,6 +10509,10 @@
  },
  "1notz880t7m": {
   "say": "Al febrer, floreixen els ametllers!",
+  "seed": 7
+ },
+ "1np5ycj8033": {
+  "say": "Som dins el pit!",
   "seed": 7
  },
  "1nqk6lv1vwn": {
@@ -8037,6 +10583,18 @@
   "say": "Girafa Estel.",
   "seed": 7
  },
+ "1o3z5wrazw9": {
+  "say": "Hi ha arròs i peix, però res de fruita ni verdura.",
+  "seed": 7
+ },
+ "1o4nlh18a70": {
+  "say": "En Paco.",
+  "seed": 7
+ },
+ "1o4vxn265v6": {
+  "say": "Visca la banda!",
+  "seed": 7
+ },
  "1o6cx7n54hi": {
   "say": "Cucut rocker.",
   "seed": 42
@@ -8077,6 +10635,10 @@
   "say": "Patinar tot sol és avorrit!",
   "seed": 7
  },
+ "1oj3kioz40d": {
+  "say": "Na Lin està contentíssima.",
+  "seed": 7
+ },
  "1ol2mm9mo2n": {
   "say": "Un mussol canta a la teulada!",
   "seed": 7
@@ -8095,6 +10657,10 @@
  },
  "1oq02uciiyf": {
   "say": "És el grup d'esculls de corall més gran del món, a Austràlia.",
+  "seed": 7
+ },
+ "1orcllw5qaa": {
+  "say": "Li ve tos!",
   "seed": 7
  },
  "1otgc7xs38a": {
@@ -8173,13 +10739,29 @@
   "say": "Amb un raig petit ja basta.",
   "seed": 7
  },
+ "1p6bucbuwzt": {
+  "say": "Toca cada nigul i mira què canvia!",
+  "seed": 7
+ },
  "1p7pduch4vm": {
   "say": "La taula.",
+  "seed": 7
+ },
+ "1pa5dqgmjy7": {
+  "say": "Es pot adobar?",
   "seed": 7
  },
  "1pasbcflxd4": {
   "say": "Una gorra.",
   "seed": 7
+ },
+ "1pb4rr1odaj": {
+  "say": "Vol córrer, però la cama no es doblega pel mig.",
+  "seed": 7
+ },
+ "1pbc9j3th80": {
+  "say": "Tothom riu.",
+  "seed": 42
  },
  "1pbcgtj1ux3": {
   "say": "He guanyat!",
@@ -8241,12 +10823,24 @@
   "say": "El cos.",
   "seed": 7
  },
+ "1pnez06iwjm": {
+  "say": "En Bolt.",
+  "seed": 7
+ },
  "1po3wmiv6f2": {
   "say": "M'ajudes?",
   "seed": 7
  },
  "1po88sow2db": {
   "say": "La sopa vessa pertot!",
+  "seed": 7
+ },
+ "1pobovnlc9x": {
+  "say": "En Jan té mal i, a més, està empegueït.",
+  "seed": 7
+ },
+ "1pou4u1ogvj": {
+  "say": "Feis una cançó a Pop, pam, pum i la tocarem aquí!",
   "seed": 7
  },
  "1ppbtkxzb27": {
@@ -8271,6 +10865,10 @@
   "say": "Troba les paraules que rimen!",
   "seed": 7
  },
+ "1pwkf1d5s5p": {
+  "say": "Li dic, No ha estat res!",
+  "seed": 7
+ },
  "1pwr794qa2c": {
   "say": "Posau-ho allà on vulgueu!",
   "seed": 7
@@ -8281,6 +10879,14 @@
  },
  "1py0usy9vts": {
   "say": "Hi ha massa eriçons.",
+  "seed": 7
+ },
+ "1pyuqmjgktl": {
+  "say": "El cartó de llet.",
+  "seed": 7
+ },
+ "1pz8wfupb1f": {
+  "say": "Jo també ric amb els altres.",
   "seed": 7
  },
  "1pzxdxmtvbu": {
@@ -8315,12 +10921,28 @@
   "say": "Tot!",
   "seed": 7
  },
+ "1q5smqccqk0": {
+  "say": "Només hi ha un gronxador.",
+  "seed": 7
+ },
  "1q5vypsvxkf": {
   "say": "El carret dels globus.",
   "seed": 7
  },
  "1q68udwc6c7": {
   "say": "Tots dos, són éssers vius.",
+  "seed": 7
+ },
+ "1q6q5wbp2u3": {
+  "say": "El forner!",
+  "seed": 7
+ },
+ "1q6zg2prxea": {
+  "say": "Fa molta estona que seu i té les cames adormides.",
+  "seed": 7
+ },
+ "1q7sl3pln1s": {
+  "say": "En Toni crida la mestra, i li surt, Mamà!",
   "seed": 7
  },
  "1q98o83rvjq": {
@@ -8330,6 +10952,10 @@
  "1q9lcpiu3f0": {
   "say": "Torre de capells!",
   "seed": 42
+ },
+ "1qanb5m917b": {
+  "say": "Aquesta pàgina encara no està impresa.",
+  "seed": 7
  },
  "1qaqymv7ouy": {
   "say": "Conte de gegants.",
@@ -8345,6 +10971,14 @@
  },
  "1qb5my4y4q6": {
   "say": "Memory dels mesos.",
+  "seed": 7
+ },
+ "1qbas4f45nm": {
+  "say": "El niu volador de la Pica.",
+  "seed": 7
+ },
+ "1qbazw4tytk": {
+  "say": "Vull un pa acabat de sortir del forn.",
   "seed": 7
  },
  "1qcoxbtslm7": {
@@ -8375,6 +11009,10 @@
   "say": "És un peix, pon els ous dins l'aigua.",
   "seed": 7
  },
+ "1qhseyr8ins": {
+  "say": "Ara llegeix tu les ordres.",
+  "seed": 7
+ },
  "1qkeihg4az1": {
   "say": "Sense caçador, n'hi ha més.",
   "seed": 7
@@ -8385,6 +11023,10 @@
  },
  "1qkmkg1j737": {
   "say": "Prova.",
+  "seed": 7
+ },
+ "1qn85xv8cgp": {
+  "say": "Els auriculars.",
   "seed": 7
  },
  "1qo8i4ht6bu": {
@@ -8411,6 +11053,14 @@
   "say": "Mira, era així.",
   "seed": 7
  },
+ "1qqhsntyt5t": {
+  "say": "Posa dins el sac el que no és de la platja.",
+  "seed": 7
+ },
+ "1qs3w4sb0v8": {
+  "say": "Pensa si ja existia quan la padrina era petita.",
+  "seed": 7
+ },
  "1qsvp623na3": {
   "say": "Cull taronges.",
   "seed": 7
@@ -8423,6 +11073,10 @@
   "say": "Doblega la punta de dalt cap enrere fins al plec, i la de baix cap a l'altre costat, fa una ziga-zaga.",
   "seed": 7
  },
+ "1qvzmwuproz": {
+  "say": "En Drac.",
+  "seed": 7
+ },
  "1qwjgw0f19x": {
   "say": "Dina macarrons.",
   "seed": 7
@@ -8433,6 +11087,10 @@
  },
  "1qwsu7uj7id": {
   "say": "Quina conversa més bona!",
+  "seed": 7
+ },
+ "1qwsx1a6zll": {
+  "say": "L'estómac ho remena tot amb els seus sucs.",
   "seed": 7
  },
  "1qx8unbtn02": {
@@ -8457,6 +11115,10 @@
   "say": "El jardí màgic.",
   "seed": 7
  },
+ "1r5en5csgmg": {
+  "say": "Fa bona olor.",
+  "seed": 7
+ },
  "1r6zs54em9v": {
   "say": "Què fas?",
   "seed": 7
@@ -8477,12 +11139,20 @@
   "say": "Quines bombolles!",
   "seed": 42
  },
+ "1r86jo0ihvm": {
+  "say": "Na Manxa.",
+  "seed": 42
+ },
  "1r9ctm2kk6t": {
   "say": "Àlbum.",
   "seed": 7
  },
  "1r9h83hpgkg": {
   "say": "Aquesta muralla antiga serpenteja per les muntanyes durant milers de quilòmetres.",
+  "seed": 7
+ },
+ "1r9rcufqt01": {
+  "say": "En Bip ha d'arribar al paquet!",
   "seed": 7
  },
  "1raarm4m3ja": {
@@ -8497,6 +11167,14 @@
   "say": "He de despertar tot el poble!",
   "seed": 7
  },
+ "1rbztfpmwe5": {
+  "say": "Ja no li fa tant de mal.",
+  "seed": 7
+ },
+ "1rdhkjdo1hq": {
+  "say": "Els cotxes ens han de veure bé, i nosaltres a ells.",
+  "seed": 7
+ },
  "1rdhup1xkzm": {
   "say": "Un, dos, tres…",
   "seed": 42
@@ -8507,6 +11185,10 @@
  },
  "1rghiabiwtt": {
   "say": "El formatge és massa amunt!",
+  "seed": 7
+ },
+ "1rgsiwtm88e": {
+  "say": "I quin ball!",
   "seed": 7
  },
  "1rh814433hh": {
@@ -8543,6 +11225,10 @@
   "say": "Què queda al fons de l'aigua?",
   "seed": 7
  },
+ "1rjqa3c04eh": {
+  "say": "Aquí no tenc micròfon.",
+  "seed": 7
+ },
  "1rkpnmi3nh2": {
   "say": "Toca l'hora que marca el rellotge.",
   "seed": 7
@@ -8563,6 +11249,10 @@
   "say": "Com és la boca ara?",
   "seed": 7
  },
+ "1rmpeojpbad": {
+  "say": "El policia!",
+  "seed": 7
+ },
  "1roafr17gly": {
   "say": "És ple de formatge pudent!",
   "seed": 7
@@ -8577,6 +11267,10 @@
  },
  "1rqai9yw84f": {
   "say": "Anquilosaure.",
+  "seed": 7
+ },
+ "1rqhu1o6o52": {
+  "say": "No ho havia fet a posta!",
   "seed": 7
  },
  "1rqyfpddn01": {
@@ -8619,12 +11313,20 @@
   "say": "Un botó en forma d'estrella!",
   "seed": 7
  },
+ "1s3njhloa7x": {
+  "say": "N'Aina i tu preparau una festa per a na Lin.",
+  "seed": 7
+ },
  "1s564gtfl94": {
   "say": "Quines potes té?",
   "seed": 7
  },
  "1s5o0ng3s76": {
   "say": "Fes-li una foto des de damunt i cobrarà vida!",
+  "seed": 7
+ },
+ "1s6410tas5b": {
+  "say": "El cos sempre avisa.",
   "seed": 7
  },
  "1s6qyqcwgmy": {
@@ -8643,12 +11345,20 @@
   "say": "Vull sortir a córrer!",
   "seed": 7
  },
+ "1sa0fup348y": {
+  "say": "Cura'l tu, pas a pas!",
+  "seed": 42
+ },
  "1salnfgu7zt": {
   "say": "Tres casos nous de la detectiva Lupa!",
   "seed": 7
  },
  "1sb399k81gi": {
   "say": "Què li falta?",
+  "seed": 7
+ },
+ "1sbrkti1onx": {
+  "say": "Avisam una persona gran.",
   "seed": 7
  },
  "1sc9pfc35nn": {
@@ -8711,12 +11421,20 @@
   "say": "Quina cua més bonica!",
   "seed": 7
  },
+ "1t1y79w2j68": {
+  "say": "Ajuda'l amb el dit!",
+  "seed": 7
+ },
  "1t28874yuy5": {
   "say": "Bruixa.",
   "seed": 42
  },
  "1t3jme5exvn": {
   "say": "Posa nom a la poció!",
+  "seed": 7
+ },
+ "1t49yeza3ng": {
+  "say": "Si un joc no és per a tothom, canviam el joc!",
   "seed": 7
  },
  "1t4gfjy2uup": {
@@ -8763,8 +11481,16 @@
   "say": "I si el dolent fos bo?",
   "seed": 7
  },
+ "1tayj3g0d9g": {
+  "say": "Ara, el sabó!",
+  "seed": 7
+ },
  "1tb6z7vwwrm": {
   "say": "Un ascensor per a la meva puça!",
+  "seed": 7
+ },
+ "1tb7w8h7y66": {
+  "say": "Quin fa pudor?",
   "seed": 7
  },
  "1tb93j25fvt": {
@@ -8777,6 +11503,10 @@
  },
  "1tcqenaaac1": {
   "say": "Troba una pista i recorda-la!",
+  "seed": 7
+ },
+ "1teo1b3hm7d": {
+  "say": "Passa-hi el dit, lloc per lloc!",
   "seed": 7
  },
  "1teshqeg8tj": {
@@ -8807,6 +11537,10 @@
   "say": "Cerc un ocell que busseja.",
   "seed": 7
  },
+ "1tk091dga7j": {
+  "say": "Hi ha coses perdudes pel carrer!",
+  "seed": 7
+ },
  "1tkagm8onte": {
   "say": "Li cau el rellotge a dins.",
   "seed": 7
@@ -8817,6 +11551,10 @@
  },
  "1tmxf34zhl5": {
   "say": "Quin cistell puc comprar?",
+  "seed": 7
+ },
+ "1tn2h94v6tm": {
+  "say": "La mestra robot.",
   "seed": 7
  },
  "1tp405msfm9": {
@@ -8831,8 +11569,16 @@
   "say": "Tot nombres senars!",
   "seed": 7
  },
+ "1tt1oe8xtfp": {
+  "say": "El farmacèutic!",
+  "seed": 7
+ },
  "1ttvja8bfba": {
   "say": "Activa el so per sentir les portes!",
+  "seed": 7
+ },
+ "1tv4ep8f1dg": {
+  "say": "L'acompany a contar-ho a la mestra.",
   "seed": 7
  },
  "1tvffezcyy1": {
@@ -8915,6 +11661,14 @@
   "say": "L'estómac.",
   "seed": 7
  },
+ "1ucxnd4b9pl": {
+  "say": "La petxina de l'eco.",
+  "seed": 7
+ },
+ "1uefftqd54j": {
+  "say": "El foc de llenya.",
+  "seed": 7
+ },
  "1uek1nkpkf6": {
   "say": "Lleó, avió.",
   "seed": 7
@@ -8929,6 +11683,10 @@
  },
  "1uf298ijfsz": {
   "say": "Quin fantasma tan brut!",
+  "seed": 7
+ },
+ "1uh5ip4fc96": {
+  "say": "El menjam de tant en tant, ben a gust.",
   "seed": 7
  },
  "1uho9s0i7dw": {
@@ -8983,6 +11741,10 @@
   "say": "En Toni ha navegat amb el llaüt.",
   "seed": 7
  },
+ "1uozjhyemv2": {
+  "say": "La venedora.",
+  "seed": 7
+ },
  "1up9axde01a": {
   "say": "Seguiu les bombolles.",
   "seed": 7
@@ -8990,6 +11752,10 @@
  "1upcuqri692": {
   "say": "Canvia el final!",
   "seed": 7
+ },
+ "1upyawoqec4": {
+  "say": "Na Mescla.",
+  "seed": 11
  },
  "1uqhsth1ui0": {
   "say": "Retalla l'estrella per la vora, amb el paper doblegat, en surten dues d'iguals!",
@@ -9035,6 +11801,10 @@
   "say": "El jardinet.",
   "seed": 7
  },
+ "1uzoswbf772": {
+  "say": "Vol posar-se de puntetes, però el peu no es mou.",
+  "seed": 7
+ },
  "1v1ituqhsls": {
   "say": "A jugar!",
   "seed": 7
@@ -9063,8 +11833,16 @@
   "say": "Louis Braille va inventar, amb només quinze anys, un codi de puntets en relleu.",
   "seed": 7
  },
+ "1v6dzt3miuf": {
+  "say": "Esbandeix-les!",
+  "seed": 7
+ },
  "1v8446499x7": {
   "say": "La meva capa vola tota sola!",
+  "seed": 7
+ },
+ "1va2y6kptsc": {
+  "say": "Quina part punxa, a la rosa?",
   "seed": 7
  },
  "1vasjuq58nl": {
@@ -9083,8 +11861,16 @@
   "say": "Tirau un personatge dins el llibre i mesclau dos contes.",
   "seed": 7
  },
+ "1vgaxrrwk3w": {
+  "say": "Canviam la casa de lloc.",
+  "seed": 7
+ },
  "1vgn3fvkz2r": {
   "say": "És d'or!",
+  "seed": 7
+ },
+ "1vina0y2vx9": {
+  "say": "Li dic, A mi també m'ha passat!",
   "seed": 7
  },
  "1vkbf7p56a4": {
@@ -9094,6 +11880,10 @@
  "1vkhc77ywrq": {
   "say": "El preu.",
   "seed": 7
+ },
+ "1vkjjqavd0y": {
+  "say": "El moix.",
+  "seed": 42
  },
  "1vl4nbch0k0": {
   "say": "Tenim un submarí!",
@@ -9135,6 +11925,10 @@
   "say": "Tres quarts d'hora.",
   "seed": 7
  },
+ "1vq8jwwz890": {
+  "say": "Mou el dit pel templet per dirigir la banda!",
+  "seed": 7
+ },
  "1vqmpe6ce9e": {
   "say": "Na Lin.",
   "seed": 42
@@ -9159,8 +11953,20 @@
   "say": "L'illa de les Mellis!",
   "seed": 7
  },
+ "1vu1vekyqp1": {
+  "say": "Idò és un perill!",
+  "seed": 7
+ },
+ "1vuf793nds2": {
+  "say": "En Samir t'ha vist.",
+  "seed": 7
+ },
  "1vv3eaxsbcl": {
   "say": "Joc nou!",
+  "seed": 7
+ },
+ "1vvagtpyixv": {
+  "say": "Avui jugues molt amb na Nur.",
   "seed": 7
  },
  "1vvrtrabgfj": {
@@ -9191,6 +11997,10 @@
   "say": "Aquesta arbocera l'has fet créixer tu!",
   "seed": 7
  },
+ "1vzd75kqni5": {
+  "say": "Amples, i així no s'enfonsa.",
+  "seed": 7
+ },
  "1vzsp5y3m8s": {
   "say": "El ninot de neu ha perdut el nas!",
   "seed": 7
@@ -9211,12 +12021,24 @@
   "say": "Que no surtin per baix!",
   "seed": 7
  },
+ "1w51an0g468": {
+  "say": "El fèmur, dins la cuixa, és l'os més llarg del cos.",
+  "seed": 7
+ },
+ "1w54535gpdz": {
+  "say": "A la ràdio!",
+  "seed": 7
+ },
  "1w6ksmj90ol": {
   "say": "Preparades, llestes…",
   "seed": 7
  },
  "1w7t7a5n209": {
   "say": "T'expliquen la carta sense dir la paraula.",
+  "seed": 7
+ },
+ "1wahkt3jart": {
+  "say": "En Toni està empegueït.",
   "seed": 7
  },
  "1wal1d6la83": {
@@ -9227,8 +12049,20 @@
   "say": "Xuuu-xuuu!",
   "seed": 11
  },
+ "1wc78h9wov3": {
+  "say": "N'Aina, que ho preparava, es queda ben trista.",
+  "seed": 7
+ },
+ "1wdhfb9wo27": {
+  "say": "La bibliotecària!",
+  "seed": 7
+ },
  "1we0ihx7ff7": {
   "say": "Viu tancat dins la nevera.",
+  "seed": 7
+ },
+ "1we3cwbt9qp": {
+  "say": "Som na Bruna.",
   "seed": 7
  },
  "1wegigjfib8": {
@@ -9247,6 +12081,10 @@
   "say": "Avui trec el vent a passejar!",
   "seed": 7
  },
+ "1wfyhw7qnnb": {
+  "say": "La padrina també va ser petita, en aquesta mateixa plaça.",
+  "seed": 7
+ },
  "1wibye54fvy": {
   "say": "Ja tenim pa torrat!",
   "seed": 7
@@ -9261,6 +12099,14 @@
  },
  "1wluy84ywp7": {
   "say": "Aquí hi sonaran els vostres discos!",
+  "seed": 7
+ },
+ "1wnqreji6i9": {
+  "say": "La meva tia arriba amb el tren de les cinc.",
+  "seed": 7
+ },
+ "1wrgyyo6syq": {
+  "say": "És una cosa suau.",
   "seed": 7
  },
  "1wrjwgcimul": {
@@ -9283,6 +12129,14 @@
   "say": "Si diu No, ho has de llevar!",
   "seed": 7
  },
+ "1wuiqrk4sks": {
+  "say": "Veu venir una pilota i l'atrapa amb les mans.",
+  "seed": 7
+ },
+ "1wurezel2qh": {
+  "say": "A què jugaves quan eres petita?",
+  "seed": 7
+ },
  "1ww9viclerv": {
   "say": "Alerta, que el titella s'equivoca!",
   "seed": 7
@@ -9295,8 +12149,20 @@
   "say": "Hola!",
   "seed": 3007
  },
+ "1wyh83x8ouc": {
+  "say": "Mira-la bé, què li passa al cos?",
+  "seed": 7
+ },
+ "1wzlv4pi131": {
+  "say": "Passa el dit per les cases i encén els llums.",
+  "seed": 7
+ },
  "1x0asyfr3ky": {
   "say": "El pirata cerca un tresor.",
+  "seed": 7
+ },
+ "1x0idxfjo7e": {
+  "say": "Com sap que la veïnada fa un pastís?",
   "seed": 7
  },
  "1x1196gwn33": {
@@ -9309,6 +12175,10 @@
  },
  "1x4rjqlymyt": {
   "say": "Continua.",
+  "seed": 7
+ },
+ "1x8lm242ojt": {
+  "say": "Com més feina fan els músculs, més de pressa batega el cor.",
   "seed": 7
  },
  "1x9bxhdwng0": {
@@ -9331,12 +12201,28 @@
   "say": "Les aglans.",
   "seed": 7
  },
+ "1xg0cj42a13": {
+  "say": "El diari.",
+  "seed": 7
+ },
+ "1xgwx10fg3s": {
+  "say": "Ha suat molt i té la boca seca.",
+  "seed": 7
+ },
  "1xhkv9s2fwf": {
   "say": "L'arbre.",
   "seed": 7
  },
+ "1xic7arkbq3": {
+  "say": "Què diu la carta?",
+  "seed": 7
+ },
  "1xj8mhd9tp3": {
   "say": "Quanta aigua hi ha?",
+  "seed": 7
+ },
+ "1xjduidg00r": {
+  "say": "Na Martina s'enfada.",
   "seed": 7
  },
  "1xjwgv1uuvk": {
@@ -9435,6 +12321,10 @@
   "say": "Guanya capells jugant per obrir els mons!",
   "seed": 7
  },
+ "1y2z5qn9j1l": {
+  "say": "S'enfada encara més!",
+  "seed": 7
+ },
  "1y419livv1u": {
   "say": "L'he canviada de quadre perquè conegués el sol!",
   "seed": 7
@@ -9451,6 +12341,10 @@
   "say": "El trobaràs?",
   "seed": 7
  },
+ "1y89ejf0vl2": {
+  "say": "El fanal del meu carrer no s'encén.",
+  "seed": 7
+ },
  "1y8n0hdwsgm": {
   "say": "Toca una carpeta tancada per investigar-la.",
   "seed": 7
@@ -9463,8 +12357,20 @@
   "say": "Em pensava que tenia fred!",
   "seed": 7
  },
+ "1ygk5n0yod8": {
+  "say": "Les emocions es noten dins el cos.",
+  "seed": 7
+ },
  "1yhab4i1aq3": {
   "say": "Olor de sopa bona per tot el poble!",
+  "seed": 7
+ },
+ "1yijn65pb7g": {
+  "say": "Tria tu, què posam a la plaça?",
+  "seed": 7
+ },
+ "1yiliaosr1a": {
+  "say": "La plaça és de tots, i mira com està!",
   "seed": 7
  },
  "1yjsej4s2mt": {
@@ -9495,9 +12401,25 @@
   "say": "Ah no, quatre!",
   "seed": 7
  },
+ "1yre3mmzhkq": {
+  "say": "Han volat quatre dibuixos.",
+  "seed": 7
+ },
+ "1yrw4ow1tji": {
+  "say": "Quan la sacseja, sona.",
+  "seed": 7
+ },
  "1yupew2ri7n": {
   "say": "Les formigues no trobaven la festa!",
   "seed": 7
+ },
+ "1yvp8pftb0f": {
+  "say": "La taca.",
+  "seed": 7
+ },
+ "1yvyecm700p": {
+  "say": "L'escut.",
+  "seed": 42
  },
  "1yxz1kjdo4g": {
   "say": "Uhu!",
@@ -9522,6 +12444,10 @@
  "1z1ons2w4le": {
   "say": "Oh, oh!",
   "seed": 6042
+ },
+ "1z1vi4xbfvg": {
+  "say": "En Corró.",
+  "seed": 7
  },
  "1z4scvv8dbj": {
   "say": "Tothom a ballar la conga!",
@@ -9575,6 +12501,14 @@
   "say": "Nou, Taller Mellis!",
   "seed": 7
  },
+ "1zd93wm7g39": {
+  "say": "En Luka es queda sol.",
+  "seed": 7
+ },
+ "1zdg63jqy1c": {
+  "say": "La bicicleta té una roda punxada.",
+  "seed": 7
+ },
  "1zfqtrclx1b": {
   "say": "Abella Zum.",
   "seed": 7
@@ -9583,12 +12517,20 @@
   "say": "Dina al pati.",
   "seed": 7
  },
+ "1zgs16j796e": {
+  "say": "Aquí no hi ha semàfor.",
+  "seed": 7
+ },
  "1zjnby2flje": {
   "say": "Aurora boreal.",
   "seed": 7
  },
  "1zk3b7pwuuz": {
   "say": "Gran Barrera de Corall.",
+  "seed": 7
+ },
+ "1zkrn5347y9": {
+  "say": "La por fa córrer el cor i tremolar les cames.",
   "seed": 7
  },
  "1zl4g2l61iz": {
@@ -9603,6 +12545,10 @@
   "say": "Cucut pintor.",
   "seed": 42
  },
+ "1zm6kwmhnig": {
+  "say": "El cotxe elèctric.",
+  "seed": 7
+ },
  "1zovo3qaets": {
   "say": "Toc de tres quarts!",
   "seed": 7
@@ -9615,8 +12561,20 @@
   "say": "La Lluna és plena de formatge!",
   "seed": 7
  },
+ "1zr9hb7q7b1": {
+  "say": "Bombers.",
+  "seed": 7
+ },
  "1zrlrvg1fbi": {
   "say": "Frena dins una lletuga!",
+  "seed": 7
+ },
+ "1zs64ckm9jp": {
+  "say": "A l'osset se li ha descosit un braç.",
+  "seed": 7
+ },
+ "1ztfnwfb54w": {
+  "say": "Dones i homes voten i poden governar.",
   "seed": 7
  },
  "1zub8279372": {
@@ -9625,6 +12583,10 @@
  },
  "1zujid7thg7": {
   "say": "La neurona espurnejant.",
+  "seed": 7
+ },
+ "1zukz9dp7g3": {
+  "say": "La cabra que bela.",
   "seed": 7
  },
  "1zwpcmsh0iw": {
@@ -9639,8 +12601,16 @@
   "say": "Era aquesta ampolla!",
   "seed": 7
  },
+ "1zxrf1g7xbz": {
+  "say": "Cada dia un al·lot gran pren el berenar a en Nil.",
+  "seed": 42
+ },
  "1zyy5b4wy9r": {
   "say": "Torna-les a lloc, gira el paper i doblega-les també per aquesta cara.",
+  "seed": 7
+ },
+ "2012j8fwk93": {
+  "say": "Orgànica.",
   "seed": 7
  },
  "202luh6opmu": {
@@ -9653,6 +12623,10 @@
  },
  "2043ef0ynyv": {
   "say": "El copalta.",
+  "seed": 7
+ },
+ "204dwe9i92y": {
+  "say": "Arrossega cada un al seu lloc.",
   "seed": 7
  },
  "204xxgnr7z3": {
@@ -9691,12 +12665,20 @@
   "say": "Qui ha doblegat les cartes?",
   "seed": 7
  },
+ "20arzahhaz0": {
+  "say": "Per donar notícies, escrivien cartes.",
+  "seed": 7
+ },
  "20bg8zjgw3i": {
   "say": "Res.",
   "seed": 7
  },
  "20c2xa4mrk7": {
   "say": "Que endevinin qui és!",
+  "seed": 7
+ },
+ "20cmg8m6vp2": {
+  "say": "El gramòfon.",
   "seed": 7
  },
  "20crrqenoiu": {
@@ -9709,6 +12691,10 @@
  },
  "20f44eebtsw": {
   "say": "Quan no estam d'acord, cercam una solució per a tots dos.",
+  "seed": 7
+ },
+ "20f6t38ts75": {
+  "say": "Ou, eruga i papallona.",
   "seed": 7
  },
  "20i43rqfnsg": {
@@ -9731,12 +12717,24 @@
   "say": "Setmana i tren.",
   "seed": 42
  },
+ "20lgd0tjf8e": {
+  "say": "Si en toques una, gira!",
+  "seed": 7
+ },
  "20n0221e5y9": {
   "say": "Poma, ploma.",
   "seed": 7
  },
+ "20oein5rlpn": {
+  "say": "T'has fet mal.",
+  "seed": 7
+ },
  "20pmseefd94": {
   "say": "Llargues.",
+  "seed": 7
+ },
+ "20qd0ltuijx": {
+  "say": "Tira un personatge dins el llibre!",
   "seed": 7
  },
  "20qu0cduqpr": {
@@ -9763,6 +12761,10 @@
   "say": "El circuit de na Chita!",
   "seed": 7
  },
+ "20ui5rt6fg9": {
+  "say": "Dues per a cadascú.",
+  "seed": 7
+ },
  "20v2pgqyg6y": {
   "say": "Som en Bru, el gegant!",
   "seed": 7
@@ -9775,8 +12777,16 @@
   "say": "Síndria.",
   "seed": 7
  },
+ "20wqsl3fxpm": {
+  "say": "Qui rentava la roba a ca teva?",
+  "seed": 7
+ },
  "20zn8oxcfiy": {
   "say": "El Pteranodon volava, però no era un dinosaure!",
+  "seed": 7
+ },
+ "20zrucozyc8": {
+  "say": "Necessit tomàtigues i peix fresc per dinar.",
   "seed": 7
  },
  "210in85r6we": {
@@ -9799,6 +12809,10 @@
   "say": "El sofà galopa!",
   "seed": 7
  },
+ "214ihsbjm00": {
+  "say": "Com se sent en Samir?",
+  "seed": 7
+ },
  "214z88lxgdp": {
   "say": "Estrella u, talla des de la punta de dalt fins al mig.",
   "seed": 7
@@ -9811,8 +12825,16 @@
   "say": "Repartir a parts iguals és ser just.",
   "seed": 7
  },
+ "21ay4b6bmw3": {
+  "say": "Les emocions.",
+  "seed": 7
+ },
  "21bco7wlcbu": {
   "say": "Ring, ring!",
+  "seed": 7
+ },
+ "21c8gyp1axr": {
+  "say": "És fosc i no es veu res.",
   "seed": 7
  },
  "21d4zy10sz1": {
@@ -9827,6 +12849,10 @@
   "say": "Uneix cada rellotge amb la seva hora!",
   "seed": 7
  },
+ "21hyzlb72t7": {
+  "say": "Encara és prest i tot està tancat.",
+  "seed": 7
+ },
  "21k6qj9sw55": {
   "say": "Portes que sonen.",
   "seed": 7
@@ -9839,8 +12865,24 @@
   "say": "Un passadís secret!",
   "seed": 7
  },
+ "21lwclg4hbe": {
+  "say": "Fora microbis!",
+  "seed": 7
+ },
+ "21lznzkcgni": {
+  "say": "El teu poble!",
+  "seed": 7
+ },
+ "21mf4sdivkp": {
+  "say": "Falten ossos!",
+  "seed": 7
+ },
  "21o4pq0wt5r": {
   "say": "Els heu trobat tots!",
+  "seed": 7
+ },
+ "21oxvvly8lj": {
+  "say": "Té la cara calenta i els punys estrets.",
   "seed": 7
  },
  "21p3zjx2f6m": {
@@ -9861,6 +12903,10 @@
  },
  "21skouh8uqb": {
   "say": "Toca'ns i farem cares divertides!",
+  "seed": 7
+ },
+ "21sz3uau62z": {
+  "say": "Que neta!",
   "seed": 7
  },
  "21tbjq2549d": {
@@ -9951,8 +12997,16 @@
   "say": "La lluna dormilega.",
   "seed": 7
  },
+ "22f90ah6vxc": {
+  "say": "Es pensa que ningú no el creu.",
+  "seed": 7
+ },
  "22g50j1t7au": {
   "say": "Ja és aquí!",
+  "seed": 7
+ },
+ "22h2e2kspug": {
+  "say": "Tots han passat per aquest conte!",
   "seed": 7
  },
  "22id733uflg": {
@@ -9961,6 +13015,10 @@
  },
  "22jeibo8cv7": {
   "say": "L'Espinosaure era enorme!",
+  "seed": 7
+ },
+ "22jhs919ijz": {
+  "say": "Tot el poble ha sortit al carrer!",
   "seed": 7
  },
  "22kolx3wrtw": {
@@ -9993,6 +13051,10 @@
  },
  "22qb80lt93o": {
   "say": "Estrelles.",
+  "seed": 7
+ },
+ "22uwi16lbzh": {
+  "say": "Mou-li el braç perquè els microbis no volin.",
   "seed": 7
  },
  "22wwrdsflyf": {
@@ -10031,6 +13093,10 @@
   "say": "Una espasa de pa per al pirata!",
   "seed": 7
  },
+ "237bkmptjwo": {
+  "say": "Fa badalls i es frega els ulls.",
+  "seed": 7
+ },
  "237kgtaavtc": {
   "say": "De petit viu dins l'aigua, és un amfibi.",
   "seed": 7
@@ -10045,6 +13111,10 @@
  },
  "23atwr23xog": {
   "say": "Els músculs estiren els ossos i ens fan moure.",
+  "seed": 7
+ },
+ "23cgqg6a9vn": {
+  "say": "Fet!",
   "seed": 7
  },
  "23d4pgwa2zq": {
@@ -10065,6 +13135,10 @@
  },
  "23ej7gd66zo": {
   "say": "El cavallet de mar.",
+  "seed": 7
+ },
+ "23fbzphr172": {
+  "say": "El pingüí.",
   "seed": 7
  },
  "23gqhe9yhkv": {
@@ -10099,6 +13173,14 @@
   "say": "El glòbul blanc valent.",
   "seed": 7
  },
+ "23l3ldevcnp": {
+  "say": "Amb menjar de tota casta, totes les màquines fan feina!",
+  "seed": 7
+ },
+ "23ltrkalef6": {
+  "say": "Na Sira ha de dir un poema davant tothom.",
+  "seed": 7
+ },
  "23ly5kahd0t": {
   "say": "Té sis potes, és un insecte.",
   "seed": 7
@@ -10107,8 +13189,16 @@
   "say": "Una pilota.",
   "seed": 7
  },
+ "23pxovzsyx5": {
+  "say": "Mira el plànol!",
+  "seed": 7
+ },
  "23q154v79ge": {
   "say": "Aquesta peça és del meu berenar?",
+  "seed": 7
+ },
+ "23qn8ibsu59": {
+  "say": "El safareig.",
   "seed": 7
  },
  "23r6l68uuqr": {
@@ -10131,12 +13221,20 @@
   "say": "Juga sola o per torns i omple el rebost de la Nou.",
   "seed": 7
  },
+ "23wo51kofz3": {
+  "say": "Ara en Tro ensuma un altre camí.",
+  "seed": 7
+ },
  "23xs6twb906": {
   "say": "Llegiu un llibre i afegiu-lo!",
   "seed": 7
  },
  "23yhn6vfmoj": {
   "say": "Seràs invisible una hora.",
+  "seed": 7
+ },
+ "23ykyrovo3v": {
+  "say": "Sent la campana i corr cap a la fila.",
   "seed": 7
  },
  "23ytxzig4r4": {
@@ -10187,6 +13285,10 @@
   "say": "Ordena el dia d'en Pere, el ca bomber!",
   "seed": 7
  },
+ "249y1xi4bv1": {
+  "say": "Arribaven les primeres rentadores.",
+  "seed": 7
+ },
  "24a6ia00rno": {
   "say": "Clinc, clinc, bum!",
   "seed": 7
@@ -10207,12 +13309,28 @@
   "say": "Tots tenen casa!",
   "seed": 7
  },
+ "24eqkggzck1": {
+  "say": "Mira'l bé, baixa i duu en Tro fins a la creu.",
+  "seed": 7
+ },
  "24fdbptei55": {
   "say": "Sense cap error.",
   "seed": 7
  },
  "24fmzn65ze6": {
   "say": "Cerc un mamífer que vola.",
+  "seed": 7
+ },
+ "24hs5urexaw": {
+  "say": "Na Bruna menja formatge.",
+  "seed": 7
+ },
+ "24i8nmtoi7p": {
+  "say": "I les mosques?",
+  "seed": 7
+ },
+ "24iil806arf": {
+  "say": "Mantén el dit damunt l'eriçó i respira amb ell.",
   "seed": 7
  },
  "24ir5q6iyol": {
@@ -10229,6 +13347,10 @@
  },
  "24klsqyw0mn": {
   "say": "Remena!",
+  "seed": 7
+ },
+ "24ldm04e0yy": {
+  "say": "Tothom s'equivoca.",
   "seed": 7
  },
  "24lsnag5civ": {
@@ -10249,6 +13371,10 @@
  },
  "24oyjsc7k0q": {
   "say": "És un altre.",
+  "seed": 7
+ },
+ "24pa7z9sn7c": {
+  "say": "Les flors.",
   "seed": 7
  },
  "24qdd6o1irv": {
@@ -10283,8 +13409,16 @@
   "say": "Miau-màgic!",
   "seed": 7
  },
+ "24xf7lwga15": {
+  "say": "La sang duu l'oxigen i l'aliment a cada racó.",
+  "seed": 7
+ },
  "24xshdxxiic": {
   "say": "Mossegava amb molta força i només tenia dos dits a cada mà.",
+  "seed": 7
+ },
+ "24xspfsoigb": {
+  "say": "Baixar.",
   "seed": 7
  },
  "24xtwgmrpng": {
@@ -10299,6 +13433,10 @@
   "say": "Podries moure la fitxa quan no mira…",
   "seed": 7
  },
+ "24ynsj0znke": {
+  "say": "N'Aina es queda sense!",
+  "seed": 7
+ },
  "25045qc60wr": {
   "say": "No miris mai el Sol sense ulleres d'eclipsi!",
   "seed": 7
@@ -10311,12 +13449,24 @@
   "say": "Que bé que s'està al sol!",
   "seed": 7
  },
+ "252fu7ejjvt": {
+  "say": "Tot el poble fa una becada musical!",
+  "seed": 7
+ },
  "2533jfdzc2a": {
   "say": "He confós les crispetes amb el confeti!",
   "seed": 7
  },
+ "253953oql07": {
+  "say": "Un ca molt gros lladra de cop.",
+  "seed": 7
+ },
  "253by0lihaf": {
   "say": "Com se sent?",
+  "seed": 7
+ },
+ "253jt200ldw": {
+  "say": "El cotxe petit.",
   "seed": 7
  },
  "25439l4vd8q": {
@@ -10331,6 +13481,10 @@
   "say": "El telescopi.",
   "seed": 7
  },
+ "259909axsvo": {
+  "say": "Un poble és millor quan tothom el cuida.",
+  "seed": 7
+ },
  "25cgmh69iy2": {
   "say": "Sense menjar, se'n van.",
   "seed": 7
@@ -10341,6 +13495,10 @@
  },
  "25dsqk1nxxr": {
   "say": "La ratapinyada.",
+  "seed": 7
+ },
+ "25dvelm4om4": {
+  "say": "Al safareig, les dones rentaven a mà.",
   "seed": 7
  },
  "25dvv15w6eo": {
@@ -10359,8 +13517,16 @@
   "say": "Li fa una mossegada!",
   "seed": 7
  },
+ "25fw2vrj33d": {
+  "say": "Na Bruna passeja.",
+  "seed": 7
+ },
  "25gklwgbbkr": {
   "say": "El cavallet de les bombolles.",
+  "seed": 7
+ },
+ "25hactfjq6h": {
+  "say": "La paperera.",
   "seed": 7
  },
  "25j6xqpm1jo": {
@@ -10419,6 +13585,10 @@
   "say": "Ara.",
   "seed": 7
  },
+ "25taffzur00": {
+  "say": "Cerca el perill del bany!",
+  "seed": 7
+ },
  "25wk3p7ohmm": {
   "say": "Camina amb peülles.",
   "seed": 7
@@ -10439,6 +13609,10 @@
   "say": "Hi bufen els vents més forts del Sistema Solar!",
   "seed": 7
  },
+ "260rybvf1en": {
+  "say": "Per un moment s'ha animat.",
+  "seed": 7
+ },
  "2629m8jo294": {
   "say": "La grua.",
   "seed": 42
@@ -10449,6 +13623,10 @@
  },
  "264ws35aspq": {
   "say": "Feia molt de sol.",
+  "seed": 7
+ },
+ "265q0x5jnur": {
+  "say": "La plaça.",
   "seed": 7
  },
  "266c7302ujf": {
@@ -10511,8 +13689,16 @@
   "say": "Mira la pel·lícula.",
   "seed": 7
  },
+ "26jjcmom8o7": {
+  "say": "Els cinc sentits alhora, així coneixem el món!",
+  "seed": 7
+ },
  "26knnn1brab": {
   "say": "Tenc tanta por del dentista!",
+  "seed": 7
+ },
+ "26kuwc0i6x3": {
+  "say": "Continuam jugant i no li dic res.",
   "seed": 7
  },
  "26lxwdjscub": {
@@ -10529,6 +13715,10 @@
  },
  "26mhq5fmovl": {
   "say": "Balena.",
+  "seed": 7
+ },
+ "26n01orb73p": {
+  "say": "Té molta gana!",
   "seed": 7
  },
  "26omr7fgqk2": {
@@ -10571,12 +13761,20 @@
   "say": "Bona feina, família!",
   "seed": 7
  },
+ "26xjd7t3h4y": {
+  "say": "La màquina d'escriure.",
+  "seed": 7
+ },
  "26xrzjpq3d3": {
   "say": "Els nostres discos.",
   "seed": 7
  },
  "26xtr5dt7z5": {
   "say": "Els meus bigotis!",
+  "seed": 7
+ },
+ "26yjve9bvr3": {
+  "say": "Per on va el missatge?",
   "seed": 7
  },
  "26zfuffjns5": {
@@ -10599,12 +13797,20 @@
   "say": "Soc un dimoni pelut que menja sopa amb embut!",
   "seed": 7
  },
+ "277hvcmz18o": {
+  "say": "Na Lin es pensa que no la voleu.",
+  "seed": 7
+ },
  "277j8tqlv7x": {
   "say": "Tu dirigeixes!",
   "seed": 7
  },
  "279m4y2sltv": {
   "say": "Ha passat una tempesta.",
+  "seed": 7
+ },
+ "27aow6am5ot": {
+  "say": "Umple els pulmons d'aire, mantén el dit…",
   "seed": 7
  },
  "27bjkyefdw3": {
@@ -10625,6 +13831,14 @@
  },
  "27dlyilbh7k": {
   "say": "Amb tres camells, ja tens la cavalcada.",
+  "seed": 7
+ },
+ "27dmfai4d3t": {
+  "say": "No l'entenc, i me'n vaig a jugar.",
+  "seed": 7
+ },
+ "27e4lgzm3qh": {
+  "say": "A quina porta ho duim?",
   "seed": 7
  },
  "27egdjban6b": {
@@ -10651,6 +13865,10 @@
   "say": "Amb urpes.",
   "seed": 7
  },
+ "27jdivoqb5u": {
+  "say": "Si no, reciclam.",
+  "seed": 42
+ },
  "27lfxtpti5e": {
   "say": "Quin núvol de bombolles!",
   "seed": 7
@@ -10669,6 +13887,14 @@
  },
  "27smv44b0oh": {
   "say": "Les bessones detectives!",
+  "seed": 7
+ },
+ "27v6pukotok": {
+  "say": "En Tomeu vol que botis des de dalt de tot.",
+  "seed": 7
+ },
+ "27v8gnhr8y6": {
+  "say": "N'Arpa.",
   "seed": 7
  },
  "27vx18qtju1": {
@@ -10711,8 +13937,16 @@
   "say": "Té escates i la pell seca, és un rèptil.",
   "seed": 7
  },
+ "283lgw8in1a": {
+  "say": "Dona-li el que l'ajuda a agafar son!",
+  "seed": 7
+ },
  "283mm3gzhwo": {
   "say": "Repetesc aquest ordre.",
+  "seed": 7
+ },
+ "284cx3lqf9p": {
+  "say": "El pirata.",
   "seed": 7
  },
  "284di9km0z1": {
@@ -10729,6 +13963,10 @@
  },
  "2871q4m4s8i": {
   "say": "Canta-li, i et contestarà!",
+  "seed": 7
+ },
+ "287tt2tfio5": {
+  "say": "Escolta què necessita i duu-la fins a la porta on l'ajudaran.",
   "seed": 7
  },
  "289qhnvbaox": {
@@ -10749,6 +13987,10 @@
  },
  "28b3fjspvno": {
   "say": "I tu?",
+  "seed": 7
+ },
+ "28bibex24sb": {
+  "say": "En Capgirell.",
   "seed": 7
  },
  "28d0msd3zs7": {
@@ -10775,12 +14017,20 @@
   "say": "Un poc de tot.",
   "seed": 7
  },
+ "28hifksgc8l": {
+  "say": "Pujar.",
+  "seed": 7
+ },
  "28hq82x8wdk": {
   "say": "Una tortuga ve a pondre ous!",
   "seed": 7
  },
  "28htbmu3lre": {
   "say": "La mar és plena de vida!",
+  "seed": 7
+ },
+ "28ijt6i7ahx": {
+  "say": "En Jan corre, cau i es fa mal al genoll.",
   "seed": 7
  },
  "28jhhox3yol": {
@@ -10791,6 +14041,10 @@
   "say": "He de sortir prest per arribar!",
   "seed": 7
  },
+ "28k312h94b9": {
+  "say": "La meva habitació.",
+  "seed": 7
+ },
  "28me91cbnwy": {
   "say": "La metgessa cura la gent malalta.",
   "seed": 7
@@ -10798,6 +14052,10 @@
  "28mlsau1f6l": {
   "say": "El ratolí surt disparat!",
   "seed": 7
+ },
+ "28mvor6lpnp": {
+  "say": "Na Mixa.",
+  "seed": 23
  },
  "28ncyl323xb": {
   "say": "Bzz!",
@@ -10819,6 +14077,14 @@
  },
  "28q2b9jpce3": {
   "say": "Tortuga.",
+  "seed": 7
+ },
+ "28qdno1c74z": {
+  "say": "Vol dir adeu, però la mà no gira.",
+  "seed": 7
+ },
+ "28qidghij5v": {
+  "say": "Ella us demana, De què xerrau?",
   "seed": 7
  },
  "28ttw7mcfu1": {
@@ -10857,6 +14123,10 @@
   "say": "A veure com han quedat les ampolles!",
   "seed": 7
  },
+ "28xk79xli2m": {
+  "say": "Pensa de què està fet.",
+  "seed": 7
+ },
  "28xqq8bovxz": {
   "say": "Ja me l'he menjada!",
   "seed": 7
@@ -10865,12 +14135,20 @@
   "say": "Ratolí.",
   "seed": 7
  },
+ "2914qpvxc9b": {
+  "say": "La tristesa ens fa un nus a la gola i ganes de plorar.",
+  "seed": 7
+ },
  "292q6d3mhvh": {
   "say": "Pols de color rosa que fa llum!",
   "seed": 7
  },
  "292v0xsbmrt": {
   "say": "Com separam les pedres de l'arena?",
+  "seed": 7
+ },
+ "292zz3xqsmf": {
+  "say": "Na Laia s'ha deixat el berenar a casa.",
   "seed": 7
  },
  "293aunkhtxl": {
@@ -10885,6 +14163,10 @@
   "say": "El peu.",
   "seed": 7
  },
+ "295awcmgqri": {
+  "say": "El que és bo ja corr per la sang.",
+  "seed": 7
+ },
  "296u3le03oe": {
   "say": "Mirau-ho bé!",
   "seed": 7
@@ -10897,12 +14179,28 @@
   "say": "Digues una frase amb la veu d'un personatge.",
   "seed": 7
  },
+ "29airzy2uc1": {
+  "say": "Hi ha una cadira davall la finestra oberta.",
+  "seed": 7
+ },
  "29asiac8r2m": {
   "say": "En Biel ha repartit cartes pel poble.",
   "seed": 7
  },
+ "29bim8wer80": {
+  "say": "Li ho cont tot.",
+  "seed": 7
+ },
+ "29cqafi6usd": {
+  "say": "Els pulmons han agafat oxigen.",
+  "seed": 7
+ },
  "29ctabfxxvh": {
   "say": "Casa.",
+  "seed": 7
+ },
+ "29d2tg7jvrb": {
+  "say": "Agafa aire.",
   "seed": 7
  },
  "29d7jzag4y3": {
@@ -10927,6 +14225,10 @@
  },
  "29fvukvzdks": {
   "say": "Un collar amb una petxina!",
+  "seed": 7
+ },
+ "29grhtkpvm0": {
+  "say": "Duu l'oxigen de viatge per tot el cos.",
   "seed": 7
  },
  "29hj7zz1rg1": {
@@ -10957,6 +14259,10 @@
   "say": "Avui farem una poció nova!",
   "seed": 7
  },
+ "29nhx5lidft": {
+  "say": "Quin pati més feliç!",
+  "seed": 7
+ },
  "29q6stt2zc6": {
   "say": "La porta estava oberta.",
   "seed": 7
@@ -10971,12 +14277,20 @@
   "doubt": "words",
   "heard": "boage"
  },
+ "29tr5yqwcm3": {
+  "say": "La convid a jugar amb nosaltres.",
+  "seed": 7
+ },
  "29tzk377ekc": {
   "say": "Rebost.",
   "seed": 7
  },
  "29w1nip9gij": {
   "say": "La casa de les abelles.",
+  "seed": 7
+ },
+ "29xxemr2gs1": {
+  "say": "On feim el foc?",
   "seed": 7
  },
  "29y1k9kp6uy": {
@@ -10989,6 +14303,14 @@
  },
  "29z7bo7z8vl": {
   "say": "Sura damunt l'aigua.",
+  "seed": 7
+ },
+ "2a0mtxme2du": {
+  "say": "La mestra us escolta i ho arregla.",
+  "seed": 7
+ },
+ "2a0vurte7qf": {
+  "say": "Mercat.",
   "seed": 7
  },
  "2a2rqd9j0h5": {
@@ -11039,12 +14361,24 @@
   "say": "Ara ja pot riure a gust.",
   "seed": 7
  },
+ "2aaxqesxdub": {
+  "say": "La botella de plàstic.",
+  "seed": 7
+ },
  "2ac1e6a0yax": {
   "say": "A la porta del teatre.",
   "seed": 7
  },
  "2ad4cdccb94": {
   "say": "Ha caigut damunt la lluna.",
+  "seed": 7
+ },
+ "2adfe1knemc": {
+  "say": "El megàfon cridaner.",
+  "seed": 7
+ },
+ "2adyexagf09": {
+  "say": "Gairebé tots els batles eren homes.",
   "seed": 7
  },
  "2af1c3bbsp9": {
@@ -11089,6 +14423,10 @@
  },
  "2as25xzzui1": {
   "say": "Oli.",
+  "seed": 7
+ },
+ "2at08uhqukq": {
+  "say": "Heu mesclat tots els contes!",
   "seed": 7
  },
  "2atlju4098d": {
@@ -11143,6 +14481,10 @@
   "say": "Els ulls!",
   "seed": 7
  },
+ "2b1vvnp6pee": {
+  "say": "Està trista.",
+  "seed": 7
+ },
  "2b2svvc27bc": {
   "say": "Totes del mateix color!",
   "seed": 7
@@ -11171,12 +14513,24 @@
   "say": "Un osset.",
   "seed": 7
  },
+ "2b8c4g4dl51": {
+  "say": "Els microbis ja són de viatge.",
+  "seed": 7
+ },
  "2b98fd2s7tt": {
   "say": "Cap foto no es perd, tu tries.",
   "seed": 7
  },
  "2baa1kl5ux5": {
   "say": "Cada carta d'un color!",
+  "seed": 7
+ },
+ "2bah7xfbys2": {
+  "say": "En Corall.",
+  "seed": 7
+ },
+ "2bbdi27j08i": {
+  "say": "Mira a banda i banda abans de creuar.",
   "seed": 7
  },
  "2bblu4ktey8": {
@@ -11251,6 +14605,10 @@
   "say": "Repte cent.",
   "seed": 7
  },
+ "2brl3h72w9p": {
+  "say": "Vull un llibre de dracs per llegir a casa.",
+  "seed": 7
+ },
  "2bte204kgc7": {
   "say": "Quan beu, les fulles pugen.",
   "seed": 7
@@ -11267,9 +14625,17 @@
   "say": "El prestatge.",
   "seed": 7
  },
+ "2bwk3j3i6qe": {
+  "say": "Ara tothom hi arriba!",
+  "seed": 7
+ },
  "2bwxgdkav7c": {
   "say": "El calder vessa!",
   "seed": 7
+ },
+ "2bxkcj50rl3": {
+  "say": "El tocadiscs.",
+  "seed": 42
  },
  "2bycu7tot8f": {
   "say": "La gavina riallera.",
@@ -11315,9 +14681,21 @@
   "say": "El vaixell dels llibres.",
   "seed": 7
  },
+ "2c4wskh4x2u": {
+  "say": "Torna cada un al seu lloc!",
+  "seed": 7
+ },
+ "2c5wb1qxd03": {
+  "say": "Aquest paquet ha d'arribar fins a Menorca.",
+  "seed": 7
+ },
  "2c6gmpgahkp": {
   "say": "Quina olor de pinya!",
   "seed": 7
+ },
+ "2c6pbawu3wo": {
+  "say": "Na Trompeta.",
+  "seed": 42
  },
  "2c8ql5anecc": {
   "say": "Llengua.",
@@ -11331,8 +14709,20 @@
   "say": "Feis-lo esternudar!",
   "seed": 7
  },
+ "2cajtqlcfkt": {
+  "say": "I eixuga-les!",
+  "seed": 7
+ },
  "2camkfvvynu": {
   "say": "A la farmàcia hi compram els medicaments que ens recepta la metgessa.",
+  "seed": 7
+ },
+ "2cb1rbcfamo": {
+  "say": "Jugau a agafar, i la casa és damunt l'escaló.",
+  "seed": 7
+ },
+ "2cdz4p69e6n": {
+  "say": "Na Guitarra.",
   "seed": 7
  },
  "2ce5kc6at10": {
@@ -11347,6 +14737,10 @@
   "say": "Té plomes i bec, és un ocell.",
   "seed": 7
  },
+ "2chea4aa8l3": {
+  "say": "El rei.",
+  "seed": 7
+ },
  "2cmp62mnblr": {
   "say": "N'Ametlleret.",
   "seed": 7
@@ -11357,6 +14751,10 @@
  },
  "2cotktmixv1": {
   "say": "En Bunyolet rodola i na Castanya fa un bot!",
+  "seed": 7
+ },
+ "2cotut5v3su": {
+  "say": "El crani protegeix el cervell.",
   "seed": 7
  },
  "2cpdzo9kw01": {
@@ -11387,12 +14785,24 @@
   "say": "Na Tres Banyes.",
   "seed": 42
  },
+ "2d0bxyxy76r": {
+  "say": "Anaven a la cabina.",
+  "seed": 7
+ },
  "2d2gtgee2py": {
   "say": "Lloro Xerraire.",
   "seed": 42
  },
  "2d2jq8ugrjt": {
   "say": "S'encén la bombeta!",
+  "seed": 7
+ },
+ "2d2vvtpo31k": {
+  "say": "Apagat.",
+  "seed": 7
+ },
+ "2d3pa2d81mg": {
+  "say": "Torna a la plaça.",
   "seed": 7
  },
  "2d5y04k3wk1": {
@@ -11429,6 +14839,10 @@
  },
  "2dcgx5omom3": {
   "say": "Ensaïmada calenta!",
+  "seed": 7
+ },
+ "2ddvlhtiwme": {
+  "say": "Dic, És una sorpresa, demà ho sabràs!",
   "seed": 7
  },
  "2decf655x4p": {
@@ -11495,9 +14909,17 @@
   "say": "Escolta i tria!",
   "seed": 7
  },
+ "2ds0ib1xh6t": {
+  "say": "Les màquines s'han aturat!",
+  "seed": 7
+ },
  "2dubxlp4n8g": {
   "say": "Sucre.",
   "seed": 7
+ },
+ "2durs7rpsyn": {
+  "say": "Se sent ben trista.",
+  "seed": 42
  },
  "2dutoeo6wkk": {
   "say": "Cucut, festa!",
@@ -11509,6 +14931,14 @@
  },
  "2dvr4l4lfku": {
   "say": "Comprovam els salts de la fila!",
+  "seed": 7
+ },
+ "2dwm6vhypk6": {
+  "say": "Es pot tornar a usar?",
+  "seed": 7
+ },
+ "2dww5d21oi8": {
+  "say": "Sense això no puc fer feina.",
   "seed": 7
  },
  "2dxe1vjjuna": {
@@ -11527,8 +14957,20 @@
   "say": "Quantes gotes hi falten?",
   "seed": 7
  },
+ "2e25xg6mvs6": {
+  "say": "A l'hora del pati està tota sola.",
+  "seed": 7
+ },
  "2e2x7fx2aa6": {
   "say": "Surt la lluna damunt la mar!",
+  "seed": 7
+ },
+ "2e3m0ygp9m5": {
+  "say": "La metgessa!",
+  "seed": 7
+ },
+ "2e3q2dv76ds": {
+  "say": "El cor ja ho sap fer tot sol!",
   "seed": 7
  },
  "2e3qpbr5n0p": {
@@ -11547,6 +14989,10 @@
   "say": "Cerc un mamífer amb pues.",
   "seed": 7
  },
+ "2e91m6drltx": {
+  "say": "Passeja les gegantes pels carrers del poble!",
+  "seed": 7
+ },
  "2e9ahsj7nz3": {
   "say": "Alerta, que les pocions fan bombolles!",
   "seed": 7
@@ -11561,6 +15007,10 @@
  },
  "2ecpb56frnq": {
   "say": "Peix Globus.",
+  "seed": 7
+ },
+ "2ecxbhv6evv": {
+  "say": "Volia jugar!",
   "seed": 7
  },
  "2egqcqtqxf5": {
@@ -11623,12 +15073,28 @@
   "say": "Granota, pilota.",
   "seed": 7
  },
+ "2eq2rtgyedn": {
+  "say": "T'enfades molt!",
+  "seed": 7
+ },
+ "2eqm0gl9yyb": {
+  "say": "El mànec de la paella surt cap a fora.",
+  "seed": 7
+ },
  "2erfa0bubgt": {
   "say": "El piano.",
   "seed": 7
  },
  "2ese9lrtjmi": {
   "say": "Bota enfora amb les potes de darrere.",
+  "seed": 7
+ },
+ "2et7rxl61kc": {
+  "say": "Sorpresa!",
+  "seed": 7
+ },
+ "2etp0ly3r25": {
+  "say": "Els fanals són de Led i gasten molt poc.",
   "seed": 7
  },
  "2evq7owf654": {
@@ -11671,6 +15137,10 @@
   "say": "Cucut vampir.",
   "seed": 42
  },
+ "2f5lazlnqek": {
+  "say": "Li promet que no ho diré.",
+  "seed": 7
+ },
  "2f62wsns16b": {
   "say": "Una postal.",
   "seed": 7
@@ -11681,6 +15151,14 @@
  },
  "2f9m88t9zmc": {
   "say": "Com és la coberta?",
+  "seed": 7
+ },
+ "2fa42n5rywn": {
+  "say": "Guia'l pel camí que fa dins el cos!",
+  "seed": 7
+ },
+ "2fa7pxrnsx4": {
+  "say": "Duu'l fins a l'estrella amb els botons!",
   "seed": 7
  },
  "2feu11j6ces": {
@@ -11835,6 +15313,10 @@
   "say": "El plec és el mig de la cara.",
   "seed": 7
  },
+ "2g8negkar3j": {
+  "say": "Dona menjar a na Bruna i mira quina es posa en marxa!",
+  "seed": 7
+ },
  "2g8x2l43xbb": {
   "say": "Calcetí.",
   "seed": 7
@@ -11847,12 +15329,24 @@
   "say": "Feim un euro.",
   "seed": 7
  },
+ "2ga4hs0yvz0": {
+  "say": "Toca els ossos i estira-li les mans i els peus!",
+  "seed": 7
+ },
  "2gal4w93lpn": {
   "say": "La roda i l'any.",
   "seed": 7
  },
+ "2gbqqc36vj2": {
+  "say": "Per on és segur?",
+  "seed": 7
+ },
  "2gbskh4n673": {
   "say": "Aquí hi aniran els contes que llegiu!",
+  "seed": 7
+ },
+ "2gc1r0y6xik": {
+  "say": "Avui la Bombolla els fa grossos.",
   "seed": 7
  },
  "2gcts6dqojq": {
@@ -11866,6 +15360,14 @@
  "2geteefurd6": {
   "say": "L'Estació Espacial és un laboratori que sura al voltant de la Terra.",
   "seed": 11
+ },
+ "2gf1j9pdwvk": {
+  "say": "Dic que ja no vull jugar.",
+  "seed": 7
+ },
+ "2gg4z9e1o6x": {
+  "say": "El carro.",
+  "seed": 7
  },
  "2ggasan5ucv": {
   "say": "Feis una cançó i vendrà un músic.",
@@ -11899,6 +15401,10 @@
   "say": "Quina màgia hi posam?",
   "seed": 7
  },
+ "2gllhl3y7p5": {
+  "say": "En Revés.",
+  "seed": 7
+ },
  "2gm9mncz9zt": {
   "say": "Som na Guspira, una estrella!",
   "seed": 7
@@ -11909,6 +15415,14 @@
  },
  "2gnoly7e0de": {
   "say": "Canvia la història.",
+  "seed": 7
+ },
+ "2gnsduuygzj": {
+  "say": "Ara, a més, està enfadada.",
+  "seed": 7
+ },
+ "2gods9w7hlv": {
+  "say": "Toca una cara i fes-la tu també!",
   "seed": 7
  },
  "2gomc0qzexd": {

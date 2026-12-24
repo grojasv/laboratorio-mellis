@@ -12,5 +12,7 @@ window.WorldWonders = (() => {
     { id: 'submarine', name: L('El submarí', 'El submarino', 'The submarine'), says: L('Tenim un submarí! Què hi deu haver, davall la mar?', '¡Tenemos un submarino! ¿Qué habrá debajo del mar?', 'We have a submarine! What is there under the sea?') },
     { id: 'whale', name: L('La balena', 'La ballena', 'The whale'), says: L('Ha vengut una balena! Canta-li, i et contestarà!', '¡Ha venido una ballena! ¡Cántale y te contestará!', 'A whale has come! Sing to her, and she will answer!') },
     { id: 'cable', name: L('El telefèric', 'El teleférico', 'The cable car'), says: L('El telefèric ja puja a la Serra! I després, cap avall!', '¡El teleférico ya sube a la Sierra! ¡Y luego, cuesta abajo!', 'The cable car goes up the mountain! And then, down we go!') },
+    // the last one, whatever comes before it: it needs prizes of every game of the lab (team)
+    { id: 'drac', team: true, name: L('El drac de la Dragonera', 'El dragón de la Dragonera', 'The dragon of La Dragonera'), says: L("S'ha despertat el drac! Vol volar amb tothom!", '¡Se ha despertado el dragón! ¡Quiere volar con todos!', 'The dragon is awake! It wants to fly with everybody!'), full: L("Heu saludat tota l'illa! Visca el drac!", '¡Habéis saludado a toda la isla! ¡Viva el dragón!', 'You have said hello to the whole island! Hooray for the dragon!') },
   ];
 })();

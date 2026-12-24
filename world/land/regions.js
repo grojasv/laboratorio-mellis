@@ -81,9 +81,9 @@ window.Land = (() => {
       land: [[-25, 36, 17], [-37, 31, 13], [-8, 43, 17], [-35, 50, 9], [3, 50, 12], [7, 38, 9], [-43, 37, 10]], bays: [[-22, 61, 11.5], [-16, 68, 11]],
       plots: [[-35.4, 25.2], [-27, 36.6], [6.2, 36], [-2, 47.2], [-10.4, 36], [-43, 36]],
       tint: { base: '#a3d877', summer: '#cbd27a', autumn: '#b2cf74' },
-      things: [['pier', -27, 54.6, { up: 0.5 }], ['escar', -33.4, 51], ['escar', -30.4, 49.8], ['escar', -10.4, 50.6], ['llaut', -22, 58.4, { sea: true }], ['llaut2', -16, 55.4, { sea: true, flip: true }], ['sail', -30, 65, { sea: true }], ['umbrella', -19.4, 49.6], ['towel', -17.8, 50.1], ['palm', -25.6, 48], ['palm', -12.6, 48], ['buoy', -8, 67, { sea: true }], ['garland', -20.6, 47], ['garland', -29, 47.6], ['bonfire', -13.4, 52]],
+      things: [['pier', -27, 54.6, { up: 0.5 }], ['escar', -33.4, 51], ['escar', -30.4, 49.8], ['escar', -10.4, 50.6], ['llaut', -27.4, 61, { sea: true }], ['llaut2', -9.6, 58.4, { sea: true, flip: true }], ['sail', -30, 65, { sea: true }], ['umbrella', -35.4, 54], ['towel', -33.8, 54.5], ['palm', -25.6, 48], ['palm', -12.6, 48], ['buoy', -8, 67, { sea: true }], ['garland', -20.6, 47], ['garland', -29, 47.6], ['bonfire', -38.4, 51.6]],
       grow: [{ piece: 'palm', n: 8, gap: 4 }, { piece: 'pine', n: 9, gap: 2.6, at: [6, 48, 5] }, { piece: 'bush', n: 5, gap: 3 }, { piece: 'cactus', n: 4, gap: 4 }, { piece: 'daisies', n: 20, gap: 1.2, at: [-18.6, 38, 3.4] }, { piece: 'tuft', n: 30, gap: 1 }], animals: [],
-      folk: [{ who: 'fisher', at: [-24, 46.4] }, { who: 'rope', at: [-16, 45.6] }] },
+      folk: [{ who: 'fisher', at: [-29.4, 51.6] }, { who: 'rope', at: [-36.4, 47.8] }] },
 
     { id: 'salines', name: L('Les salines', 'Las salinas', 'The salt lake'), at: [28, 36], view: 44, road: 'poble',
       land: [[27, 35, 19], [18, 48, 12], [35, 24, 13]], lakes: [[27, 38, 8.4], [33.4, 34, 5]],
@@ -114,5 +114,7 @@ window.Land = (() => {
 
 // The wonders' ground, [x, z, how much of it]: nothing grows there and nothing is put there, also before they come. The wonders themselves
 // (toys.js, toys-art.js) are brought by map.js once the first picture is up, and fill list
-window.Toys = { list: {}, get: (id) => Toys.list[id] || null, ROOMS: {
-  lighthouse: [35, -67.4, 3.4], train: [1.4, 20.8, 4.4], wheel: [29, 50, 6.4], fireworks: [-17.5, 63, 4.6], balloon: [16, -50, 4], submarine: [-3, 72, 5], whale: [-53, -3, 5], cable: [6.5, -51.4, 4.4] } };
+// (more: what is played like a wonder and is not one of them: who comes to visit, visits.js)
+window.Toys = { list: {}, more: {}, get: (id) => Toys.list[id] || Toys.more[id] || null, ROOMS: {
+  visit: [-18.8, 48, 6.2],
+  lighthouse: [35, -67.4, 3.4], train: [1.4, 20.8, 4.4], wheel: [29, 50, 6.4], fireworks: [-17.5, 63, 4.6], balloon: [16, -50, 4], submarine: [-3, 72, 5], whale: [-53, -3, 5], cable: [6.5, -51.4, 4.4], drac: [12.4, 75.4, 2] } };
