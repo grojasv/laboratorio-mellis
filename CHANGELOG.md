@@ -4,6 +4,27 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.70.0] — 2026-12-24
+### Added
+- **La casa de les Mellis**, on the island: five rooms with everything the girls have made (paper crafts, monsters, songs, radio plays, puppets, printed books, cases), each one alive when touched.
+- **Postcards**: 📷 takes a picture of the island as she sees it, also in the middle of a wonder, to send or to keep on the fridge of the house. The fireworks are hers to draw with a finger.
+- **El cos humà, new from top to bottom**: a journey inside na Bruna in the twins' glass Bubble. Eight places that work under her finger, eight missions and their finales, following the 2nd-year curriculum.
+- **El gegant Atxim**, the corner of El cos humà: a see-through giant, twelve inhabitants who play to his heartbeat, twelve sneezes replayed from a line of handkerchiefs, and teeth for the places she has finished.
+- **Els animals, new from top to bottom**: La Reserva, the island cut from the mountain to the sea floor, with real species of the Balearics and six missions (photo safari, beaks and legs, seeds, births, caring for the beach, food chains).
+- **El refugi**, the corner of Els animals: a land she shapes with her finger, always the same sand, where twelve Balearic animals find their place, have babies and each change everything when tapped; a mountain pulled up to the sky bursts.
+- **Bons amics, new from top to bottom**: 18 stories acted out on a stage, feelings in full screen, a film she winds back to try something else, a mirror for making faces and a hedgehog that breathes with her.
+- **L'ametler dels amics**, the corner of Bons amics: eighteen friends in an almond tree, tied with ribbons. The longer the chain of friends, the bigger its end; with all eighteen the tree dances.
+- **El templet de la plaça**, the corner of Pop, pam, pum!: twelve animal musicians on one beat, conducted with a finger, six events set off by who plays together, a street parade down to the sea, and the family's saved songs played with the band (read only).
+- Service worker cache `laboratorio-mellis-1.70.0`.
+
+### Changed
+- **The island opens sooner**: about 180 KB before the first picture, with every house in it; the prizes of the far corners come out quietly while she looks.
+- **Pop, pam, pum!**: a finished song wins a parcel. Tapping an instrument or Pum previews its sound, 🎲 suggests a rhythm, and dots show the earlier players' beats.
+- The prizes won before in these four games come over to the island once; their collections leave the trophy room.
+
+### Fixed
+- El cos humà: two Catalan lines (the cough and the shoulder), and the map fits 360×640 without scrolling.
+
 ## [1.69.0] — 2026-12-24
 ### Added
 - **L'illa de les Mellis grows**: eight wonders that many prizes wake up together (the lighthouse, the little train, the big wheel, the firework harbour, the orange balloon, the submarine, the whale and the cable car), each with something to do with the finger; 15 kinds of meeting between friends of different games; 28 things to place on the land, two to choose from in every parcel, and a bag that keeps them.

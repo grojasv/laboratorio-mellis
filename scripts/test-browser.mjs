@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
+import { NOW, OLD } from './house-saves.mjs';
 
 let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
@@ -133,9 +134,9 @@ async function everyScreen(page, oneScreen) {
   await fits(page, [...TOP, '#pick-label', '#cards'], 'puppets: wardrobe');
 
   await page.goto(`${URL_}learn/animals/index.html`);
-  await page.locator('#lessons .lesson').first().waitFor();
-  await fits(page, [...TOP, '#unit-title', '#lessons .lesson', '#album-btn'], 'animals: unit');
-  if (oneScreen) await onScreen(page, '#album-btn', 'animals: the album button');
+  await page.locator('#map .lesson').first().waitFor();
+  await fits(page, [...TOP, '.host-row', '#for-prize a', '#map .lesson', '#book-btn'], 'animals: the reserve');
+  if (oneScreen) await onScreen(page, '#map .lesson, #book-btn', 'animals: every mission');
 
   await page.goto(`${URL_}families/index.html`);
   await fits(page, [...TOP, '.guide .btn', '.panel', '#install-btn'], 'families');
@@ -1277,7 +1278,7 @@ test('service worker: cache named after the version, no reload on first install,
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('#brew').waitFor();
   await page.goto(`${URL_}learn/animals/index.html`);
-  await page.locator('#lessons .lesson').first().waitFor();
+  await page.locator('#map .lesson').first().waitFor();
   await ctx.setOffline(false);
 });
 test('service worker: an update never reloads a game mid-play, even in the first session; home gets the new version', { sw: true }, async (page) => {
@@ -1674,6 +1675,138 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 10
     await one(['.stone', '.say', '#look-again'], 'memory: the river');
     await page.evaluate(() => window.__memory.feast(3, Array(10).fill('🍎')));
     await one(['#feast-title', '.guest', '.plate', '#cake', '#feast-go'], 'memory: the feast');
+  });
+}
+
+// ---------- La Reserva de les Mellis (learn/animals/) ----------
+const RESERVE = `${URL_}learn/animals/index.html`;
+const quicker = (page) => page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms / 6, ...a); }); // what is said takes its time
+test('animals: a mission of beaks (a miss gives no hint, the 2nd shows it, 0 hearts deals other questions with 🔁 in reach; a clean round, the grey flamingos fed, five golden birds kept)', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await quicker(page);
+  await page.goto(RESERVE);
+  await page.evaluate(() => { window.Mellis.setMuted(true); window.__reserve.play('beak', 'mission'); });
+  const now = () => page.evaluate(() => { const q = window.__reserve.q(); return q && { id: q.id, ok: q.ok, hearts: window.__reserve.round().hearts }; });
+  const answer = async (right) => {
+    await page.locator('.opt').first().waitFor();
+    await page.waitForTimeout(400);                            // a finger still hammering the last screen does not count
+    const q = await now();
+    await page.locator(right ? `.opt[data-opt="${q.ok}"]` : `.opt:not([data-opt="${q.ok}"])`).first().click();
+    await page.locator('#done').click();
+    return q;
+  };
+  const hearts = (n) => page.waitForFunction((k) => window.__reserve.round().hearts === k, n);
+  const lost = new Set();
+  const first = await answer(false); lost.add(first.id);
+  await hearts(2);
+  assert.equal(await page.locator('#go').count(), 0, 'nothing is given away');
+  assert.equal((await answer(false)).id, first.id, 'the same question again');
+  await hearts(1);
+  await page.locator('#go').click({ delay: 0, timeout: 15000 }).catch(() => {});
+  await page.waitForFunction((id) => window.__reserve.q().id !== id || document.querySelector('#go'), first.id);
+  if (await page.locator('#go').count()) { await page.waitForTimeout(400); await page.locator('#go').click(); }
+  await page.waitForFunction((id) => window.__reserve.q().id !== id, first.id);
+  lost.add((await answer(false)).id);
+  await hearts(0);
+  await page.locator('#mellis-rule .out-btn').click();
+  await hearts(3);
+  for (let i = 0; i < 6; i++) {
+    const q = await answer(true);
+    assert.ok(!lost.has(q.id), 'a question of the lost round comes back');
+    await page.locator('#go').waitFor();
+    await page.waitForTimeout(400);
+    await page.locator('#go').click();
+  }
+  await page.waitForFunction(() => document.getElementById('play').dataset.step === 'finale');
+  assert.equal(await page.evaluate(() => window.__reserve.state().kept.stars.beak), 3, 'kept before the party');
+  while (await page.locator('.sp[data-id=shoal]:not(.going)').count()) { await page.locator('.sp[data-id=shoal]:not(.going)').first().click({ force: true }); await page.waitForTimeout(150); }
+  await page.locator('#win').waitFor();
+  await onScreen(page, '#gift a, #again, #other', 'animals: the end');
+  assert.deepEqual(await page.evaluate(() => Mellis.world.parcels('animals')), [{ prize: 'tortuga', level: 3, from: 0 }], 'and one parcel for the refuge');
+  const won = await page.evaluate(() => window.__reserve.state().kept.won);
+  assert.ok(Object.keys(won).length >= 4 && Object.values(won).every((v) => v === 2), JSON.stringify(won));
+  await page.locator('#other').click();
+  assert.equal(await page.locator('.lives.gold').count(), Object.keys(won).length, 'they live in the reserve');
+});
+// The refuge: the land is hers (its rules: scripts/test.mjs). Only a browser sees that a finger moves it, who comes home, and the burst.
+test('animals: in the refuge the land goes up with her finger and the vulture finds its top, a mountain up to the sky bursts and throws everybody, and her land stays', { width: 360, height: 640 }, async (page) => {
+  const door = `${URL_}world/index.html?fixture=1&corner=animals&all=1&land=double`, look = () => page.evaluate(() => { const { land, g, x, ...l } = Mellis.world.def('animals').own.look(); return { ...l, land, g }; });
+  await page.goto(`${door}#animals`);
+  await page.locator('.animals-w').waitFor();
+  await page.waitForTimeout(1200);                                     // the corner has opened
+  const first = await look(), box = await page.locator('.animals-w').boundingBox();
+  assert.ok(!first.home.includes('voltor'));
+  const pull = async (i, up, done) => {                               // where the land is free: who stands on it would be carried
+    const [x, y] = await page.evaluate(([c, b]) => { const { land, g } = Mellis.world.def('animals').own.look(), px = b.x + c * g.dx; let py = b.y + g.sea - land[c] * g.up + 12; while (document.elementFromPoint(px, py).closest('button')) py += 6; return [px, py]; }, [i, box]);
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, up(y), { steps: 10 }); await page.waitForFunction(done, null, { timeout: 15000 });
+  };
+  await pull(13, (y) => y - 50, () => Mellis.world.def('animals').own.look().home.includes('voltor'));
+  await page.mouse.up();
+  const mine = await look();
+  assert.ok(mine.land[13] > 0.76 && Math.abs(mine.sand - first.sand) < 1e-3, 'the same sand, a higher mountain: the vulture is at home');
+  await page.goto('about:blank');
+  await page.goto(`${door}&keep=1#animals`);
+  await page.locator('.animals-w').waitFor();
+  await page.waitForTimeout(1200);
+  const kept = await look();
+  assert.ok(kept.home.includes('voltor'), 'her land is as she left it');
+  // who has no place shows its land, large and over nobody; and from whoever stands on the top, a slow pull down moves the land
+  await page.locator('.animals-at[data-home=no] .animals-p').first().click();
+  await page.locator('.animals-wish.on').waitFor();
+  assert.ok((await page.locator('.animals-wish').boundingBox()).width > kept.g.S * 1.3, 'the wish, large');
+  const top = kept.land.indexOf(Math.max(...kept.land)), who = await page.evaluate((x) => { const { rules, look: see } = Mellis.world.def('animals').own, l = see(); return rules.IDS.filter((id) => l.x(id)[2] === 'ground').sort((a, b) => Math.abs(l.x(a)[0] - x) - Math.abs(l.x(b)[0] - x))[0]; }, top * kept.g.dx);
+  const b = await page.locator(`.animals-p[data-prize=${who}]`).boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
+  for (let i = 1; i < 6; i++) { await page.waitForTimeout(40); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 6); }
+  await page.waitForFunction((h) => Math.max(...Mellis.world.def('animals').own.look().land) < h - 0.05, kept.land[top]);
+  assert.equal(await page.locator('.animals-at.held').count(), 0, 'nobody is carried');
+  await page.mouse.up();
+  await pull(13, (y) => y - 120, () => Mellis.world.def('animals').own.look().burst);
+  await page.waitForFunction(() => document.querySelectorAll('.animals-at.air').length > 6);
+  await page.mouse.up();
+  await page.waitForFunction(() => !Mellis.world.def('animals').own.look().burst && !document.querySelector('.animals-at.air'), null, { timeout: 30000 });
+  assert.ok(Math.abs((await look()).sand - first.sand) < 0.05, 'the sand has all come down again');
+  assert.ok(await page.locator('.pc-box').isHidden(), 'pulling is not a tap');
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('animals: every kind of question, the workshop, the seed, the example and the notebook fit without scrolling', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await quicker(page);
+    await page.goto(RESERVE);
+    await page.evaluate(() => window.Mellis.setMuted(true));
+    const one = async (sel, where) => { await fits(page, [...TOP, ...sel], where); await onScreen(page, sel.join(', '), where); };
+    // the first question of a kind, put first in the round
+    const ask = (lesson, kind) => page.evaluate(([l, k]) => {
+      const D = window.RESERVE_DATA, deal = window.__deal || (window.__deal = { ...D.DEAL });
+      D.DEAL[l] = (...a) => { const r = deal[l](...a); if (l === 'chain') return r.map((d) => ({ ...d, questions: [...d.questions].sort((x, y) => (y.kind === k) - (x.kind === k)) })); return [...r].sort((x, y) => (y.kind === k) - (x.kind === k)); };
+      window.__reserve.play(l, 'mission');
+    }, [lesson, kind]);
+    // what is under her hands before she answers: she lifts the kind out into the basket, and only then the question comes
+    for (const [lesson, kind, sel] of [['care', 'sort', '#sack'], ['care', 'help', '.opt'], ['care', 'place', '#done'], ['care', 'tap', '.opt'], ['safari', 'photo', '#shot'], ['chain', 'if', '.opt'], ['chain', 'sick', '.opt'], ['beak', 'beak', '.opt'], ['beak', 'meal', '.opt'], ['beak', 'feet', '.opt'], ['birth', 'order', '.mcard'], ['birth', 'born', '.opt'], ['seed', 'part', '#done'], ['seed', 'sick', '.opt'], ['seed', 'life', '.opt']]) {
+      await ask(lesson, kind);
+      if (kind === 'if') {
+        await page.waitForFunction(() => window.__reserve.state().lifting);
+        await one(['#basket', '#say'], 'animals: the basket');
+        await page.evaluate(() => { const q = window.__reserve.q(); document.querySelector(`.sp[data-id=${q.chain.who[q.gone]}]`).click(); });
+      }
+      await page.locator(sel).first().waitFor();
+      assert.equal(await page.evaluate(() => window.__reserve.q().kind), kind);
+      await one([...new Set([sel, lesson === 'safari' ? '#shot' : '#done']), '#back', '#say', '#example-btn'], `animals: ${lesson}, ${kind}`);
+    }
+    await page.locator('#example-btn').click();
+    await one(['.ex-o', '#ex-ok'], 'animals: the solved example');
+    await page.locator('#ex-ok').click();
+    for (const [lesson, sel] of [['care', '.hold'], ['beak', '.link'], ['seed', '.sp[data-id=llavor]'], ['chain', '.link'], ['birth', '.stop']]) {
+      await page.evaluate((l) => { window.__reserve.play(l); }, lesson);
+      await page.locator(sel).first().waitFor();
+      await one([sel, '#say'], `animals: ${lesson}, exploring`);
+    }
+    await page.evaluate(() => { window.__reserve.lessons.chain.finale = async () => {}; window.__reserve.lessons.chain.wins = () => window.RESERVE_DATA.SAFARI.slice(0, 8); window.__reserve.play('chain', 'finale'); });   // the most that can come at once
+    await page.locator('#win').waitFor();
+    await page.waitForTimeout(600);
+    await one(['#win .new', '#gift a', '#again', '#other'], 'animals: the end');
+    await page.locator('#other').click();
+    await page.locator('#book-btn').click();
+    await fits(page, ['.card'], 'animals: the notebook');
+    await onScreen(page, '#book-ok', 'animals: the notebook');
   });
 }
 
@@ -2745,6 +2878,44 @@ test('detective: hide and seek in the house: she finds them with the torch, then
   await page.locator('.dh:not(.play)').waitFor();
   assert.equal(await page.evaluate(() => JSON.stringify(Mellis.world.levels('detective'))), saved, 'nothing to win or lose here');
 });
+test('pop-pam-pum: bandstand conducts tempo/volume, combos light lanterns, plays family records read-only, runs street parade, migrates old save', { width: 360, height: 640 }, async (page) => {
+  const oldRecs = [{ cover: 0, bpm: 72, patterns: [5, 10, 1] }, { cover: 8, bpm: 90, patterns: [9, 6, 5] }];
+  await page.addInitScript((recs) => {
+    localStorage.setItem('mellis.muted', '1');
+    if (!localStorage.getItem('mellis.pop-pam-pum.records')) localStorage.setItem('mellis.pop-pam-pum.records', JSON.stringify(recs));
+  }, oldRecs);
+  await hub(page);
+  assert.deepEqual(await page.evaluate(() => Mellis.world.state().c['pop-pam-pum'].p), { drum: 1, bagpipe: 1 }, 'old records bring their musicians');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.pop-pam-pum.records'))), oldRecs, 'old family records stay untouched');
+  await page.goto(`${URL_}${FIX}&corner=pop-pam-pum&all=2#pop-pam-pum`);
+  await page.locator('#stage [data-prize=bagpipe]').waitFor();
+  const look = () => page.evaluate(() => Mellis.world.def('pop-pam-pum').own.look());
+  await page.locator('#stage [data-prize=bagpipe]').click();
+  assert.ok((await look()).onStage.includes('bagpipe'), 'musician hops onto the bandstand');
+  await page.waitForFunction(() => Mellis.world.def('pop-pam-pum').own.look().concerts.length >= 1); // up there, the band sets off its event and lights its lantern
+  // A finger that starts on a musician conducts, it does not tap (a touch: the browser gives the finger to the musician first)
+  const seat = await page.locator('#stage [data-prize=bagpipe]').boundingBox(), cdp = await page.context().newCDPSession(page), from = { x: seat.x + seat.width / 2, y: seat.y + seat.height / 2 };
+  const finger = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await finger('touchStart', from);
+  for (let i = 1; i <= 6; i++) await finger('touchMove', { x: from.x + (30 - from.x) * i / 6, y: from.y });
+  await finger('touchEnd');
+  const slow = await look();
+  assert.ok(slow.tempo < 75 && slow.soloId === null, 'a drag from a musician conducts to the end');
+  const pad = await page.locator('.ppm-conduct-pad').boundingBox();
+  await page.mouse.move(pad.x + pad.width * 0.9, pad.y + pad.height * 0.15);
+  await page.mouse.down();
+  await page.mouse.move(pad.x + pad.width * 0.92, pad.y + pad.height * 0.12, { steps: 3 });
+  await page.mouse.up();
+  const afterCond = await look();
+  assert.ok(afterCond.tempo > 110 && afterCond.volume > 0.85, 'finger conducting shifts tempo and volume');
+  await page.locator('.ppm-ctrl.vinyl').click();
+  assert.equal((await look()).recIndex, 0, 'family record plays on the bandstand');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.pop-pam-pum.records'))), oldRecs, 'corner only reads saved songs');
+  await page.locator('.ppm-ctrl.parade').click();
+  assert.equal((await look()).paradeOn, true, 'street parade opens');
+  await page.locator('.ppm-p-close').click();
+  assert.equal((await look()).paradeOn, false, 'street parade closes');
+});
 // Every prize on the screen is big enough (docs/WORLD.md: 56 px), inside it and over the bar with ▶️; a yard may have more meadows aside.
 async function bigPrizes(page, id) {
   await page.waitForFunction(() => !document.querySelector('#stage [data-turns=now]')); // a place she turns has stopped
@@ -2928,6 +3099,7 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   // What 1.59 left on a phone: no format number, no wonders
   const saved = { c: { clock: { p: { classic: 3, king: 1 }, t: 'king' }, cheetah: { p: { whale: 1, mill: 2 }, w: [{ p: 'mill', l: 2, f: 0 }] }, monsters: { p: { bell: 2 } }, crafts: { p: { boat: 2 } } }, l: { c: 'clock', p: 'king' }, o: ['lighthouse', 'train'] };
   await page.addInitScript((d) => { if (!localStorage.getItem('mellis.world')) localStorage.setItem('mellis.world', JSON.stringify(d)); }, saved);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));   // the quiet loading has its own test
   await page.goto(`${URL_}world/index.html`);
   const tap = async (text, sel = '.i-hud .on b') => {                    // the middle of a sign, once it is there and still
     const spot = await page.waitForFunction(([t, s]) => {
@@ -2939,6 +3111,8 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   };
   const back = () => page.locator('#back').innerText();
   await page.waitForFunction(() => window.Mellis && Mellis.island && Mellis.island.brought.has('cheetah'));
+  // All the houses from the first picture; the files of the corners that are far away have not come
+  assert.deepEqual(await page.evaluate(() => [[...Mellis.island.land.test.homes.values()].every((t) => t.svg), !!Mellis.world.def('monsters')]), [true, false]);
   await tap('', '.i-parcel.on:not(.air)');                               // down at the door, one tap
   await page.locator('.arrival.popped').waitFor();
   await page.locator('.a-thing').first().click();
@@ -2949,10 +3123,11 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   for (const id of ['clock', 'cheetah', 'monsters', 'crafts']) {
     await page.waitForFunction(() => Mellis.island.land.where.whole && !location.hash);
     assert.equal((await back()).trim(), '🏠', 'from the whole island, back to the games');
-    const [shelf, place, name] = await page.evaluate((x) => { const g = MELLIS_GAMES.concat(MELLIS_LEARN).find((y) => y.id === x), r = Mellis.island.land.regions.find((y) => y.shelf === g.shelf); return [r.id, Mellis.t(r.name), Mellis.world.def(x) ? Mellis.t(Mellis.world.def(x).name) : '']; }, id);
+    const [shelf, place, name] = await page.evaluate((x) => { const g = MELLIS_GAMES.concat(MELLIS_LEARN).find((y) => y.id === x), r = Mellis.island.land.regions.find((y) => y.shelf === g.shelf); return [r.id, Mellis.t(r.name), Mellis.t(WorldHouses.name(x))]; }, id);
     await tap(place);
     // every house of the region says who it is, with its name or (no room) the game's own drawing, and no plate lies on another one
     await page.waitForFunction((n) => { const on = [...document.querySelectorAll('.i-plate.on')], k = on.map((e) => e.style.transform).join(); const still = window.plates === k; window.plates = k; return still && on.some((e) => e.querySelector('b').textContent === n); }, name, { timeout: 15000, polling: 300 });
+    await page.waitForFunction((x) => Mellis.world.def(x), id);                    // …and they come when she flies to their region
     const plates = await page.evaluate((r) => ({ homes: [...Mellis.island.land.test.homes.values()].filter((t) => t.region === r).length, on: [...document.querySelectorAll('.i-plate.on')].map((e) => { const b = e.getBoundingClientRect(); return [e.querySelector('b').textContent, b.x, b.y, b.right, b.bottom]; }) }), shelf);
     assert.equal(plates.on.length, plates.homes, `${shelf}: every house has its plate`);
     for (const a of plates.on) for (const b of plates.on) if (a !== b) assert.ok(Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) * Math.max(0, Math.min(a[4], b[4]) - Math.max(a[2], b[2])) < 0.1 * Math.min((a[3] - a[1]) * (a[4] - a[2]), (b[3] - b[1]) * (b[4] - b[2])), `${a[0]} lies on ${b[0]}`);
@@ -3020,7 +3195,173 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
     return bad;
   });
   assert.deepEqual(hers, []);
+  // 📷 stays while she plays a wonder, and the fireworks that have just gone out are in the picture
+  const lit = await page.evaluate(async () => {
+    const L = Mellis.island.land, T = L.test; await T.play('fireworks'); const me = T.mine.fireworks, d = Toys.get('fireworks'), t0 = T.W.now, cam = getComputedStyle(document.getElementById('snap')).display !== 'none', others = getComputedStyle(document.getElementById('all')).display;
+    me.fire = []; me.last = []; d.burst(T.W, me, -17.5, 14, 1, 0, d.COLORS[0]); me.last[0].t0 = t0 - 5000; me.fire = [];
+    const light = () => { const p = L.picture(), x = p.getContext('2d').getImageData(0, 0, p.width, p.height / 2).data; let n = 0; for (let i = 0; i < x.length; i += 164) n += x[i]; return n; }, on = light(), back = me.fire.length === 0 && me.last[0].t0 === t0 - 5000; me.last = []; const off = light(); T.leave(); return [cam, others, on > off * 1.02, back];
+  });
+  assert.deepEqual(lit, [true, 'none', true, true]);
+  // The land gives its picture for a postcard, big and with something on it; and the twins' house opens with one tap on it, and closes at its door
+  const seen = await page.evaluate(async () => {
+    const L = Mellis.island.land, T = L.test, c = document.querySelector('#land canvas'), was = `${c.width}x${c.height}`, p = L.picture(), d = p.getContext('2d').getImageData(0, 0, p.width, p.height).data, tones = new Set(); for (let i = 0; i < d.length; i += 4004) tones.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+    const kept = was === `${c.width}x${c.height}`; await L.flyTo({ corner: 'casa' }); const t = T.shown().find((o) => o.piece === 'casa'), s = T.screen(t); T.tap(s.x, s.y - 2 * s.s);
+    return [p.width >= 1000, tones.size > 12, kept];
+  });
+  assert.deepEqual(seen, [true, true, true]);
+  await page.waitForFunction(() => location.hash === '#casa' && window.House && document.querySelector('.h-stage'));
+  await page.locator('#back').click();
+  await page.waitForFunction(() => document.body.dataset.view === 'island' && document.querySelector('#corner').hidden && Math.hypot(Mellis.island.land.test.at[0] + 2, Mellis.island.land.test.at[1] + 1.8) < 9);
 });
+test('island: when she lets it be, the corners that are far away come by themselves, one at a time; never on a phone that saves data', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mellis.world', JSON.stringify({ f: 2, c: { clock: { p: { king: 1 } }, monsters: { p: { bell: 2 } }, puppets: { p: {} } }, l: { c: 'clock', p: 'king' }, o: ['lighthouse'] }));
+    window.net = { saveData: true }; Object.defineProperty(navigator, 'connection', { value: window.net });
+  });
+  await page.goto(`${URL_}world/index.html`);
+  await page.waitForFunction(() => document.querySelector('.full'));
+  await page.waitForTimeout(6500);
+  assert.equal(await page.evaluate(() => !!Mellis.world.def('monsters')), false, 'it saves data: only what she goes to see');
+  await page.evaluate(() => { window.net.saveData = false; });
+  await page.waitForFunction(() => Mellis.world.def('monsters') && Mellis.island.land.test.homes.get('monsters').c.out.length === 1, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => !!Mellis.world.def('puppets')), false, 'nobody lives there yet: nothing to bring');
+});
+// ---------- La casa de les Mellis and the postcards ----------
+const HOME = { // what the games keep on a phone, one or two of each
+  'mellis.crafts.board': Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, craft: 'star', date: '2026-12-01', photo: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"/>', cut: [0, 0, 1, 0], lv: 3, prize: 'cat' })),
+  'mellis.monsters.album': [{ id: 1, s: { color: 'green', eyes: 2, arms: 2, top: 'horns', mouth: 'smile', back: 'none', size: 'big', can: 'dance', likes: 'pizza' }, g: 1 }], 'mellis.press.books': { dog: { ca: 2, g: 1 } },
+  'mellis.pop-pam-pum.records': [{ cover: 0, bpm: 90, patterns: [5, 10, 15] }], 'mellis.puppets': [{ id: 1, puppet: { colour: 'pink', eyes: 'round', hair: 'spiky', extra: 'none' } }],
+};
+const atHome = async (page, data) => {
+  await page.addInitScript((d) => { for (const k in d) if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(d[k])); }, data);
+  await page.goto(`${URL_}${FIX}&at=2026-05-12T11:30`);
+};
+const room = async (page, id) => { await page.locator('.h-stage').waitFor(); await page.evaluate((x) => House.walk(HouseRooms.rooms.findIndex((r) => r.id === x)), id); await page.waitForFunction((x) => House.room === x && House.state.ready, id); };
+test("house: she goes in from the list, she moves a twin and cooks, a photo comes off the wall, a book opens, a record plays, an empty place invites; a postcard goes to the fridge and stays where she moves it, and the thirteenth waits for her", { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await atHome(page, HOME);
+  const before = JSON.stringify(HOME['mellis.crafts.board']);
+  await page.locator('#snap').click();
+  await page.locator('.pt [data-pt="keep"]').click();
+  await page.locator('.pt a.pc-go').click();                             // 🏡: to see it on the fridge
+  await page.waitForFunction(() => location.hash === '#casa' && window.House && House.room === 'kitchen');
+  await page.locator('.h-mag img').waitFor();
+  const drag = async (from, to) => { const [a, b] = [await page.locator(from).boundingBox(), Array.isArray(to) ? { x: to[0], y: to[1], width: 0, height: 0 } : await page.locator(to).boundingBox()]; await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 }); await page.mouse.up(); };
+  await page.locator('.s-fridge').click();                               // its door: what she moves stays there
+  await drag('.fd-card', [200, 420]); await drag('.fd-mag >> nth=0', [90, 300]);
+  assert.ok(await page.evaluate(() => Postcard.list()[0].at.length === 2 && Mellis.store.get('mellis.house', {}).mag[0].length === 2));
+  await page.locator('.h-big .x').click();
+  // two things in the pot, a stir, and somebody eats it
+  await page.locator('[data-tap="stove"]').click();
+  await page.locator('[data-food="0"]').click(); await page.locator('[data-food="2"]').click();
+  await page.locator('.ck-pot').click();
+  await page.locator('.h-dish').waitFor();
+  await drag('.h-dish', '[data-who="t1"]');
+  await page.locator('.h-dish').waitFor({ state: 'detached' });
+  await page.locator('#back').click();
+  await page.locator('#all').click();
+  await page.locator('[data-go="casa"]').click();
+  await room(page, 'living');
+  await drag('[data-who="t0"]', '[data-room="1"] [data-t="lamp"]');       // she carries a twin to the lamp, and the twin turns it off
+  await page.waitForFunction(() => House.folk.twin(0).place.id === 'lamp' && House.state.off);
+  await page.locator('[data-tap="lamp"]').click();
+  await page.locator('.h-frame').first().click();
+  assert.match(await page.locator('.h-big .h-tag').getAttribute('aria-label'), /\S/, 'and a button to its game');
+  await page.locator('.h-big .x').click();
+  assert.ok(await page.locator('.h-big').isHidden() && await page.evaluate(() => location.hash === '#casa'));
+  await page.locator('[data-spot="jukebox"]').click();
+  await page.locator('.h-rack .rk').first().click();
+  await page.waitForFunction(() => House.state.playing);
+  await page.locator('[data-bar="stop"]').click();
+  await room(page, 'library');
+  await page.locator('.s-books .h-book').first().click();
+  await page.locator('.hb-corner.r').click();
+  await page.locator('.h-big .x').click();
+  await page.locator('[data-none="tales"]').first().click();             // nothing there yet: an invitation
+  await page.locator('.h-tagged [data-play="reading"]').waitFor();
+  // Twelve on the fridge: the thirteenth goes up only when she says which one comes down, and none goes by itself
+  await page.evaluate(() => { const [one] = Postcard.list(); localStorage.setItem('mellis.postcards', JSON.stringify(Array.from({ length: 12 }, (_, i) => ({ ...one, id: `c${i}` })))); });
+  const ids = () => page.evaluate(() => Postcard.list().map((c) => c.id));
+  await page.locator('#back').click();
+  await page.locator('#snap').click();
+  await page.locator('.pt [data-pt="keep"]').click();
+  await page.locator('.pt-grid [data-i="4"]').waitFor();
+  assert.equal((await ids()).length, 12);
+  await page.locator('.pt-grid [data-i="4"]').click();
+  await page.locator('.pt [data-pt="off"]').click();
+  assert.ok(await ids().then((l) => l.length === 12 && !l.includes('c4') && l.includes('c11')));
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.crafts.board')), before, 'the house only reads');
+});
+// What each piece holds, with what the games write today and with what their first versions wrote. An error in the page fails any test
+for (const [when, save, holds] of [['as the games keep it today', NOW, { wall: 6, flowers: 7, books: 6, tales: 6, stamps: 6, cabinet: 3, board: 6, herd: 5, trunk: 2, cobwebs: 0 }], ['as it was in the first versions', OLD, { wall: 2, flowers: 2, books: 1, tales: 2, stamps: 1, cabinet: 1, board: 2, herd: 2, trunk: 2, cobwebs: 0 }]]) {
+  test(`house: the five rooms with a full save, ${when}: each thing in its place, and every one of them comes to her and moves`, { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+    await atHome(page, save);
+    // her voice in the first line of a play, where the theatre keeps it
+    const kept = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('mellis-puppets-recordings', 1); r.onupgradeneeded = () => r.result.createObjectStore('shows'); r.onsuccess = () => { const x = r.result.transaction('shows', 'readwrite'); x.objectStore('shows').put({ lines: [{ blob: new Blob(['x'], { type: 'audio/webm' }), motion: [] }] }, 'turnip::1'); x.oncomplete = () => { r.result.close(); ok(1); }; }; }));
+    assert.equal(kept, 1);
+    const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith('mellis.') && !/^mellis\.(house|world)/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+    await page.goto(`${URL_}${FIX}&at=2026-05-12T11:30#casa`);
+    for (const id of ['garden', 'living', 'kitchen', 'library', 'bedroom']) { await room(page, id); await page.waitForFunction((n) => [...document.querySelectorAll(`[data-room="${n}"] [data-spot]:not(.s-fridge)`)].every((e) => e.classList.contains('in')), await page.evaluate(() => House.at)); }
+    const seen = await page.evaluate(() => {
+      const n = (q) => document.querySelectorAll(q).length;
+      return { wall: n('.h-frame:not(.none)') + n('.m-wall'), flowers: n('.h-flower') + n('.m-flowers'), books: n('.s-books .h-book') + n('.m-books'), tales: n('.s-tales .h-book') + n('.m-tales'), stamps: n('.s-stamps .h-book') + n('.m-stamps'), cabinet: n('.h-j:not(.none)'), board: n('.h-pin:not(.none) b svg, .h-pin:not(.none) b .hb-mug:not(:has(svg))'), herd: House.folk.all().filter((a) => a.home).length, trunk: n('.tk-in svg'), cobwebs: n('.s-books .web, .s-tales .web, .s-stamps .web') };
+    });
+    assert.ok(seen.cabinet >= holds.cabinet, 'her potions, and a jar for each game that is not on the island yet');
+    assert.deepEqual({ ...seen, cabinet: holds.cabinet }, holds);
+    // Every single thing there is, big: it is drawn, it turns its pages, and it does something when she touches it
+    const bad = await page.evaluate(async () => {
+      const out = [], nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (const spot of ['wall', 'books', 'tales', 'stamps', 'board', 'cabinet']) {
+        const all = [...new Map(HouseBrings.map((b, i) => [b, (House.state.have[i] || []).length])).entries()].filter(([b]) => b.spot === spot).reduce((n, [, k]) => n + k, 0);
+        House.walk(HouseRooms.rooms.findIndex((r) => (spot === 'wall' ? r.id === 'living' : spot === 'cabinet' ? r.id === 'kitchen' : r.id === 'library')));
+        for (let i = 0; i < (spot === 'board' ? 1 : all); i++) {
+          await House.look(spot, i); await nap(40);
+          const art = document.querySelector('.hb-art'), name = document.querySelector('.hb-now').getAttribute('aria-label'), s = House.state.shown;
+          if (!art || !art.innerHTML.trim() || /undefined|NaN/.test(art.innerHTML)) out.push(`${spot} ${i} is empty`);
+          if (!name || /undefined/.test(name)) out.push(`${spot} ${i}: ${name}`);
+          const [w, h] = [art.offsetWidth, art.offsetHeight]; if (w < 100 || h < 100) out.push(`${spot} ${i}: ${w}×${h}`);
+          for (let n = 1; n < Math.min(s.pages || 1, 12); n++) s.turn(n);
+          if (s.act) s.act(document.querySelector('.hb-cork i') || art);
+          await nap(20);
+        }
+        if (spot === 'board' && !document.querySelector('.hb-cork > p').textContent) out.push('the board says nothing');
+        document.querySelector('.h-big .x').click(); await nap(60);
+      }
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    assert.equal(await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith('mellis.') && !/^mellis\.(house|world)/.test(k)).sort().map((k) => [k, localStorage.getItem(k)]))), before, 'the house only reads');
+  });
+}
+for (const [width, height, text, dark] of [[360, 640, 100, true], [640, 360, 100, false], [360, 640, 130, false]]) {
+  test("house: every room, what she looks at and a postcard fit", { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await atHome(page, HOME);
+    await page.locator('#snap').click();
+    await page.locator('.pt-img').waitFor();
+    await fits(page, ['.pc-box', '.pt .pc-go'], 'a postcard');
+    await onScreen(page, '.pt .pc-go, .pt .x', 'a postcard');
+    await page.locator('.pt .x').click();
+    await page.goto(`${URL_}${FIX}&at=2026-12-24T21:00#casa`);
+    for (const id of ['garden', 'living', 'kitchen', 'library', 'bedroom']) {
+      await room(page, id);
+      await fits(page, [...TOP, '.h-nav button'], id);
+      await onScreen(page, '.h-nav button', id);
+      const bad = await page.evaluate(() => [...document.querySelectorAll(`[data-room="${House.at}"] :is([data-in], [data-none], [data-all], button.h-t)`)].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.right < 24 || r.left > innerWidth - 24 || r.bottom > innerHeight + 1)).map(([c, r]) => `${c} at ${Math.round(r.left)},${Math.round(r.top)}`));
+      assert.deepEqual(bad, [], `${id}: everything can be reached`);
+    }
+    await room(page, 'living');
+    await page.locator('.h-frame').first().click();
+    await fits(page, ['.hb-now', '.hb-now > .h-tag'], 'a photo');
+    await onScreen(page, '.hb-now > .h-tag, .h-big .x', 'a photo');
+    await page.locator('.h-big .x').click();
+    await room(page, 'library');
+    await page.locator('.s-books .h-book').first().click();
+    await onScreen(page, '.hb-corner.r, .hb-ear, .hb-now > .h-tag, .h-big .x', 'a book');
+    await page.locator('.h-big .x').click();
+    await room(page, 'kitchen');
+    await page.locator('[data-tap="stove"]').click();
+    await onScreen(page, '.ck-row button, .ck-pot, .h-big .x', 'the pot');
+  });
+}
 for (const [width, height, text, dark] of [[360, 640, 100, true], [640, 360, 100, false], [360, 640, 130, false]]) {
   test('island: the buttons over the land, a corner, its prizes and one of them fit', { width, height, text, dark }, async (page) => {
     await page.goto(`${URL_}${FIX}&levels=321&guests=2`);
@@ -3183,6 +3524,30 @@ test('passport: every step, the stamp, every question in the three languages and
     await fits(page, ['.pb-medals button', '.pb-covers button', '.pb-log h3'], `${at}: the log`);
   }
 });
+
+test('friends: on the island, the finger shows once how a ribbon is drawn; a chain ends big in the middle; the eighteen in one chain make the tree dance, and everybody goes back to their place', { width: 360, height: 640 }, async (page) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${URL_}${FIX}&corner=friends&all=2#friends`);
+  await page.locator('.friends-hand').waitFor();
+  const at = (id) => page.evaluate((id) => { const r = document.querySelector(`[data-seat="${id}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top - r.width * .35]; }, id);
+  const draw = async (a, b) => { await page.mouse.move(...await at(a)); await page.mouse.down(); await page.mouse.move(...await at(b), { steps: 4 }); await page.mouse.up(); };
+  const order = ['tomeu', 'neus', 'bel', 'sira', 'luka', 'nil', 'lin', 'toni', 'aina', 'pol', 'marc', 'guiem', 'samir', 'laia', 'jan', 'nur', 'biel', 'martina'];
+  await draw('tomeu', 'neus');
+  assert.equal(await page.locator('.friends-hand').count(), 0, 'she has done it: the finger goes');
+  await draw('neus', 'bel');
+  await page.locator('.friends-big').waitFor();
+  assert.ok(await page.locator('.friends-big').evaluate((e) => e.offsetWidth) > 130, 'from three on, it is seen from across the room');
+  for (let i = 2; i + 1 < order.length; i++) await draw(order[i], order[i + 1]);
+  assert.equal(await page.evaluate(() => Mellis.world.get('friends', 'ties').length), 17);
+  await page.locator('.friends-dance .friends-face').waitFor({ timeout: 15000 });
+  await page.locator('.friends-dance').waitFor({ state: 'detached', timeout: 10000 });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.friends-seat')].filter((b) => b.style.transform).length), 0, 'each one in their place');
+  await page.touchscreen.tap(...await at('marc'));                    // both hands taken: a tap shows, it never undoes
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => Mellis.world.get('friends', 'ties').length), 17);
+  assert.deepEqual(errors, []);
+});
+
 
 // ---------- Taller Mellis ----------
 const CRAFTS = `${URL_}games/crafts/index.html?today=2026-12-23`;
@@ -3881,6 +4246,152 @@ test('puppets: marionette stage, plays, and topic packs fit at 360×640, 640×36
   await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
   await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: sideways poster win 3 buttons on screen');
 });
+
+// ---------- Aprenem: El cos humà ----------
+const bodyReady = (page) => page.waitForFunction(() => { const s = window.__body(); return s.won || ((s.waiting || s.gesture) && !s.early) ? s : null; }, null, { timeout: 20000 }).then((h) => h.jsonValue());
+test('body: from the map into the machines; a food dragged to the wrong one twice is shown, and the mission ends in its finale with its star', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}learn/body/index.html`);
+  await page.locator('.door[data-id="5"]').click();
+  for (const m of ['engine', 'crane', 'shield', 'water']) { // she feeds the machines, one food at a time
+    await page.waitForFunction(() => !document.querySelector('#top > *'));
+    await page.locator(`.dish[data-t="${m}"]`).dispatchEvent('pointerdown');
+    await page.locator(`.dish.seen[data-t="${m}"]`).waitFor({ state: 'attached' });
+    await page.waitForFunction(() => document.querySelector('#top > *')).catch(() => {});
+  }
+  await page.locator('#go').click();
+  const drag = async (kind) => { // with a real finger, from where the thing is now to where it goes
+    const at = () => page.evaluate((k) => window.__body.hand()[k], kind), [from] = await at();
+    await page.mouse.move(...from); await page.mouse.down();
+    const to = (await at())[1];
+    await page.mouse.move(...to, { steps: 6 }); await page.mouse.up();
+  };
+  const first = await bodyReady(page);
+  assert.deepEqual([first.place, first.hearts, first.drag], [5, 3, true]);
+  await onScreen(page, '#help', 'body: the first question');
+  await drag('wrong');
+  await page.waitForFunction(() => window.__body().hearts === 2);        // a miss breaks a heart, and shows nothing
+  assert.equal(await page.locator('#world .showing').count(), 0);
+  await bodyReady(page);
+  await drag('wrong');
+  await page.waitForFunction(() => window.__body().hearts === 1);        // the second one is done for her, and the mission goes on
+  await bodyReady(page);
+  await drag('right');
+  for (let n = 0, s; !(s = await bodyReady(page)).won; n++) {
+    assert.ok(n < 20, 'the mission ends');
+    await page.evaluate(() => window.__body.auto());
+  }
+  assert.equal(await page.locator('#world .star-in').count(), 1, 'one heart left: one star has come down into the finale');
+  assert.deepEqual(await page.evaluate(() => [JSON.parse(localStorage['mellis.body.lessons']), Object.keys(JSON.parse(localStorage['mellis.body.stickers'])).length]), [{ 5: 1 }, 2]);
+  await onScreen(page, '#again, #gift .w-gift, #to-map', 'body: the end');
+  assert.deepEqual(await page.evaluate(() => Mellis.world.parcels('body')), [{ prize: 'hiccup', level: 1, from: 0 }], 'and one parcel for the giant');
+  await page.locator('#win.ready #to-map').click();                      // (a finger still tapping the finale chooses nothing)
+  await page.locator('.door.lit[data-id="5"]').waitFor();
+  await page.locator('[data-in="3"]').dispatchEvent('click');            // touching her chest opens the chest
+  await page.waitForFunction(() => window.__body().place === 3);
+});
+test('body: the map, and every question and line of the unit on the desk, fit at every size', { width: 360, height: 640, motion: 'reduce' }, async (page, ctx) => {
+  const size = await ctx.newCDPSession(page);
+  for (const [width, height, text, lang] of [[360, 640, 130, 'ca'], [640, 360, 100, 'es'], [360, 640, 100, 'en']]) {
+    await page.setViewportSize({ width, height });
+    await size.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: 13 } });
+    await page.goto(`${URL_}learn/body/index.html`);
+    await page.evaluate((l) => window.Mellis.setLang(l), lang);
+    await fits(page, [...TOP, '.door', '#for-prize .w-for'], `body: the map ${text} %`);
+    await onScreen(page, '.door, #for-prize .w-for', 'body: the eight doors and the prize');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.door-n')].every((n) => parseFloat(getComputedStyle(n).fontSize) >= 14)), 'body: the names of the doors, 14 px or more');
+    await page.goto(`${URL_}learn/body/index.html?place=6&at=mission`);
+    await bodyReady(page);
+    assert.deepEqual(await page.evaluate(() => {
+      const U = window.BODY_UNIT, S = U.S, L = window.Mellis.lang, out = [], lay = (say, list) => out.push(...window.__body.lay(say, list));
+      const longest = (o, n) => Object.entries(o).map(([id, x]) => ({ id: x.id || id, ...x })).sort((a, b) => b.name[L].length - a.name[L].length).slice(0, n);
+      U.SPOKEN.forEach((t) => lay([t]));
+      U.WONDERS.forEach((w) => lay([w.ask, S[1].how])); lay([S[1].what], U.BOX.slice(0, 4));
+      Object.values(U.JOINTS).forEach((j) => lay([j.stuck, S[2].joint])); U.ORDERS.forEach((o) => lay([o.ask, S[2].path])); U.DOING.forEach((d) => lay([d.ask, S[3].pace]));
+      U.HELPS.forEach((g) => lay([g.ask], g.opts)); U.SIGNS.forEach((q) => lay([q.ask, S[7].needs])); U.MOMENTS.forEach((m) => lay([m.ask, S[8].feel]));
+      return out;
+    }), [], `body: ${width}×${height}, ${text} %, ${lang}`);
+  }
+});
+// The giant: her finger puts them inside him, and he sneezes them out (its rules: scripts/test.mjs)
+test('body: the giant swallows an inhabitant, another one is taken to the organ she wants, his nose makes him sneeze, and the handkerchief stays', { width: 360, height: 640 }, async (page) => {
+  const door = `${URL_}world/index.html?fixture=1&corner=body&levels=211000000000&land=double`, look = () => page.evaluate(() => Mellis.world.def('body').own.look());
+  const until = (f, a) => page.waitForFunction(new Function('a', `const s = Mellis.world.def('body').own.look && Mellis.world.def('body').own.look(); return s && (${f})(s, a);`), a, { timeout: 30000 });
+  await page.goto(`${door}#body`);
+  await page.locator('.body-nose').waitFor();
+  await page.waitForTimeout(1200);                                     // the corner has opened
+  const mid = async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await page.mouse.click(...await mid('[data-prize=hiccup]'));
+  await until('(s) => s.seats.belly === "hiccup" && !s.busy.length');
+  await page.mouse.move(...await mid('[data-prize=microbe]')); await page.mouse.down();
+  await page.mouse.move(...await mid('[data-organ=head]'), { steps: 8 }); await page.mouse.up();
+  await until('(s) => s.seats.head === "microbe" && !s.busy.length');
+  const levels = await page.evaluate(() => JSON.stringify(Mellis.world.read('body')));
+  for (let i = 0; i < 3; i++) { await page.locator('.body-nose').dispatchEvent('pointerdown'); await page.locator('.body-nose').dispatchEvent('click'); }
+  await until('(s) => s.sneezing');
+  await until('(s) => !s.sneezing && !s.busy.length');
+  const end = await look();
+  assert.deepEqual([end.seats, end.hankies, end.last.inside.sort()], [{}, ['microbe'], ['hiccup', 'microbe']], 'the last one in decides the sneeze; everybody is out again');
+  assert.equal(await page.evaluate(() => JSON.stringify(Mellis.world.read('body'))), levels, 'a toy: nothing is won or lost');
+  assert.ok(await page.locator('#trip').isHidden() && await page.locator('.pc-box').isHidden(), 'moving is not a tap');
+  await page.locator('.body-line [data-kind=microbe]').dispatchEvent('click');
+  await until('(s) => s.sneezing && s.last.kind === "microbe"');       // the handkerchief plays it again
+});
+// ---------- Bons amics (learn/friends/): a whole lesson with a wrong answer and time turned back; what every step shows, in one size check ----------
+const FRIENDS_ = `${URL_}learn/friends/index.html`;
+const hurry = (page) => page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > 900 ? ms / 8 : ms, ...a); }); // what is said takes its time
+const kindOf = (page) => page.evaluate(() => (document.getElementById('win').hidden ? document.getElementById('panel').dataset.kind : 'win'));
+// one step of a story or a mission, answered well (bad: the first choice is the wrong one)
+async function friendly(page, { bad, kind } = {}) {
+  kind = kind ?? await kindOf(page);
+  const rest = () => page.waitForTimeout(720), tap = (sel) => page.locator(sel).first().click({ timeout: 1500 }).catch(() => {});
+  if (kind === 'faces') { await rest(); await tap(`.face[data-a="${await page.evaluate(() => window.__friends().asked)}"]:not(:disabled)`); } else if (kind === 'choices') { await rest(); const c = `.choice[data-a="${bad ? 1 : 0}"]`; await tap(c); await rest(); await tap(c); } else if (kind === 'back-tray') { await rest(); await tap('.wind'); } else if (kind === 'after') { await rest(); await tap('.after .go'); } else if (kind === 'look') { await rest(); await tap(`.fs-pick[data-mood="${await page.evaluate(() => window.__friends().asked)}"]`); } else if (await page.locator('.fs-hand:not([hidden])').count()) { const r = await page.locator('.fs-hand:not([hidden])').first().boundingBox().catch(() => null); if (r) await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); } else if (await page.locator('.hog').count()) await page.waitForTimeout(400); else await page.waitForTimeout(100);
+  return kind;
+}
+test('friends: a lesson with a wrong choice (its consequence, time turned back, chosen again), three friends on the tree kept at once, their prizes, the mission and two stars', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await hurry(page);
+  await page.addInitScript(() => { if (!localStorage.getItem('mellis.friends.stickers')) localStorage.setItem('mellis.friends.stickers', '{"1-0":1}'); }); // from the old unit
+  await page.goto(FRIENDS_);
+  assert.equal(await page.locator('.y-corner').count(), 6);
+  await page.waitForTimeout(700);
+  await page.locator('[data-go="swing"]').click();
+  let wrong = 0;
+  const seen = new Set();
+  for (const end = Date.now() + 90000; Date.now() < end;) {
+    const kind = await friendly(page, { bad: !wrong });
+    seen.add(kind);
+    if (kind === 'choices' && !wrong) { wrong = 1; await page.waitForFunction(() => document.getElementById('panel').dataset.kind === 'back-tray'); assert.equal(await page.evaluate(() => window.__friends().round.misses), 1); await page.waitForTimeout(720); await page.locator('.wind').click(); await page.locator('.choice.tried').waitFor(); }
+    if (kind === 'win') break;
+  }
+  assert.equal(await kindOf(page), 'win');
+  await onScreen(page, '#gift .w-gift, #again, #to-yard', 'friends: the end');
+  assert.deepEqual(await page.evaluate(() => ['stickers', 'lessons', 'now'].map((k) => JSON.parse(localStorage.getItem(`mellis.friends.${k}`)))), [{ '1-0': 1, '2-0': 1, '2-1': 1, '2-2': 1 }, { 2: 2 }, {}]);
+  assert.deepEqual(await page.evaluate(() => { const c = Mellis.world.state().c.friends; return [c.p, c.t, c.w.length]; }), [{ biel: 2, aina: 3, pol: 3 }, null, 3], 'each friend she helped is a prize: two stars where she went wrong once');
+  await page.waitForTimeout(700);
+  await page.locator('#to-yard').click();
+  assert.equal(await page.locator('.y-friend').count(), 3, 'four friends helped: one stays happy in the corner of the lesson, the others are on the tree');
+  assert.equal(await page.locator('.next .y-cloud').count(), 1, 'only one cloud glows');
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+  test('friends: the yard, the mirror and the longest story fit at every step, the answers on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await hurry(page);
+    await page.goto(FRIENDS_);
+    await fits(page, [...TOP, '#ask', '.home-tray button'], 'friends: the yard');
+    await onScreen(page, '.y-spot, .y-me, .home-tray button, #for-prize .w-for', 'friends: the yard');
+    await page.goto(`${FRIENDS_}?mirror=1`);
+    await fits(page, ['#ask', '.face', '.face span'], 'friends: the mirror');
+    await onScreen(page, '.face', 'friends: the mirror');
+    await page.goto(`${FRIENDS_}?all=1`);
+    await onScreen(page, '.y-friend, .home-tray button', 'friends: everybody on the tree');
+    await page.goto(`${FRIENDS_}?story=secret`);
+    const seen = new Set();
+    for (const end = Date.now() + 40000; Date.now() < end && !seen.has('after');) {
+      const kind = await kindOf(page);
+      if (['faces', 'choices', 'back-tray', 'after'].includes(kind)) { await fits(page, ['#ask', '#tray button'], `friends: ${kind}`); await onScreen(page, '#tray button', `friends: ${kind}`); seen.add(kind); }
+      if (kind !== 'after') await friendly(page, { kind, bad: !seen.has('back-tray') });
+    }
+    assert.deepEqual([...seen].sort(), ['after', 'back-tray', 'choices', 'faces']);
+  });
+}
 
 await run();
 await browser.close();

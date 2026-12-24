@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#7cc47f" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#16204a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#a9dcf5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a2350" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,80 +17,79 @@
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
-  <link rel="stylesheet" href="animals.css">
+  <link rel="stylesheet" href="reserve.css">
+  <link rel="stylesheet" href="reserve-scenes.css">
 </head>
-<body class="meadow">
+<body class="reserve">
   <header class="topbar">
     <a class="home" href="../../index.html" aria-label="home">🏠</a>
     <h1 class="title" id="title"></h1>
     <div id="controls"></div>
   </header>
 
-  <div class="lesson-bar" id="lesson-bar" hidden>
-    <div id="hearts"></div>
-    <div class="lesson-steps" id="lesson-steps"></div>
+  <!-- The reserve: the island from the top of the mountain to the bottom of the sea; each place is a mission -->
+  <main id="unit" class="unit">
+    <div class="host-row">
+      <div class="host" id="host-home" data-host></div>
+      <p class="say kit-bubble" data-tail="left" id="home-say"></p>
+      <button class="round-btn" id="book-btn" aria-label="notebook">📒<b id="book-count"></b></button>
+    </div>
+    <div class="for-prize" id="for-prize"></div>
+    <div class="map" id="map"></div>
+  </main>
+
+  <!-- Playing: the place, and the dock with the ferreret and what she can do -->
+  <main id="play" class="play" hidden>
+    <div class="status">
+      <button class="round-btn" id="back" aria-label="back">⬅️</button>
+      <div id="hearts"></div>
+      <div class="steps" id="steps"></div>
+      <span class="count" id="count"></span>
+      <button class="round-btn" id="example-btn" aria-label="example" hidden>👀</button>
+    </div>
+    <div class="field" id="field"></div>
+    <div class="dock">
+      <div class="talk">
+        <div class="host" id="host" data-host></div>
+        <p class="say kit-bubble" data-tail="left" id="say"></p>
+        <button class="round-btn" id="again-say" aria-label="🔊">🔊</button>
+      </div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </main>
+
+  <!-- A solved example, when she asks for it: never about what she is being asked -->
+  <div id="example" class="win" hidden>
+    <div class="win-box ex-box">
+      <p class="ex-ask" id="ex-ask"></p>
+      <div class="ex-opts" id="ex-opts"></div>
+      <p class="ex-why" id="ex-why"></p>
+      <button class="go" id="ex-ok">👍</button>
+    </div>
   </div>
 
-  <!-- Unit: the lessons + album -->
-  <main id="unit" class="screen unit">
-    <div class="unit-head"><div id="mascots" class="unit-mascots" data-host></div><h2 id="unit-title"></h2></div>
-    <div class="lessons" id="lessons"></div>
-    <button class="go-btn album-btn stick-bottom" id="album-btn">📒 <span id="album-label"></span> <b id="album-count"></b></button>
-  </main>
-
-  <!-- 1. Explore -->
-  <main id="explore" class="screen" hidden>
-    <div class="say-row"><p class="task" id="explore-intro"></p><button class="round-btn" id="say-explore">🔊</button></div>
-    <p class="fact" id="explore-fact" hidden></p>
-    <div class="groups" id="groups"></div>
-    <button class="go-btn stick-bottom" id="explore-next" hidden>➡️</button>
-  </main>
-
-  <!-- 2. Choose: group / plate / birth / place / move -->
-  <main id="choose" class="screen" hidden>
-    <div class="choose-progress" id="choose-progress"></div>
-    <div class="say-row"><p class="task" id="choose-ask"></p><button class="round-btn" id="say-choose">🔊</button></div>
-    <div class="a-stage">
-      <div class="choose-animal" id="choose-animal"></div>
-      <p class="fact over" id="choose-msg" hidden></p>
+  <!-- The field notebook: the living things that have come to the reserve -->
+  <div id="book" class="win" hidden>
+    <div class="win-box book-box">
+      <p class="win-text" id="book-title"></p>
+      <div class="page" id="page" hidden></div>
+      <div class="species" id="species"></div>
+      <button class="go stick-bottom" id="book-ok">👍</button>
     </div>
-    <div class="options" id="options"></div>
-  </main>
+  </div>
 
-  <!-- 2b. Order: food chains / life cycles -->
-  <main id="order" class="screen" hidden>
-    <div class="say-row"><p class="task" id="order-ask"></p><button class="round-btn" id="say-order">🔊</button></div>
-    <div class="slots" id="slots"></div>
-    <p class="fact" id="order-msg" hidden></p>
-    <div class="pieces" id="pieces"></div>
-  </main>
-
-  <!-- 3. Check: odd one out -->
-  <main id="check" class="screen" hidden>
-    <div class="say-row"><p class="task" id="check-ask"></p><button class="round-btn" id="say-check">🔊</button></div>
-    <div class="odds" id="check-opts"></div>
-    <p class="fact" id="check-msg" hidden></p>
-  </main>
-
-  <!-- Album -->
-  <main id="album" class="screen" hidden>
-    <h2 class="album-title" id="album-title"></h2>
-    <div class="album-grid" id="album-grid"></div>
-    <button class="go-btn stick-bottom" id="album-back">👍</button>
-  </main>
-
-  <!-- Lesson done -->
   <div id="win" class="win" hidden>
     <div class="win-box">
-      <div class="win-twins" id="win-twins"></div>
+      <div class="host win-host" id="host-win" data-host></div>
       <p class="win-text" id="win-text"></p>
-      <div id="win-stars"></div>
-      <p class="win-new" id="win-new"></p>
-      <div class="win-cards" id="win-cards"></div>
+      <div id="win-stars" class="win-stars"></div>
+      <p class="prize-text" id="prize-text"></p>
+      <div class="prize" id="prize"></div>
+      <div class="gift" id="gift"></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="to-album" style="background:var(--teal)">📒</button>
-        <button class="big-btn" id="to-unit" style="background:var(--yellow)">🎒</button>
+        <button class="big-btn" id="again" aria-label="again" style="background:var(--pink)">🔁</button>
+        <button class="big-btn" id="other" aria-label="missions" style="background:var(--teal)">🏝️</button>
+        <a class="big-btn" href="../../index.html" aria-label="home" style="background:var(--yellow)">🏠</a>
       </div>
     </div>
   </div>
@@ -107,7 +106,21 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/animals.js"></script>
   <script src="animals-data.js"></script>
-  <script src="animals.js"></script>
+  <script src="reserve-data.js"></script>
+  <script src="reserve-art.js"></script>
+  <script src="reserve-nature.js"></script>
+  <script src="reserve-scenes.js"></script>
+  <script src="reserve-stage.js"></script>
+  <script src="reserve-gestures.js"></script>
+  <script src="lesson-safari.js"></script>
+  <script src="lesson-chain.js"></script>
+  <script src="lesson-beak.js"></script>
+  <script src="lesson-birth.js"></script>
+  <script src="lesson-seed.js"></script>
+  <script src="lesson-care.js"></script>
+  <script src="reserve.js"></script>
 </body>
 </html>

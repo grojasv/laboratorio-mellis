@@ -27,8 +27,9 @@
   const cues = () => [L('Fluix', 'Suave', 'Soft'), L('Fort', 'Fuerte', 'Loud'), L('Quietes!', '¡Quietos!', 'Freeze!')];
   const symbols = ['🐭', '🦖', '🧊'];
   const starter = [5, 10, 1];
+  const grooves = [[5, 10, 1], [9, 6, 5], [11, 4, 9], [13, 10, 3], [7, 12, 5], [15, 5, 9]];
   let screen = 'home', patterns, bpm = 72, keep = false, turn, cue, paused, beat, page = 0, record;
-  let choices, saving = false, stored = true;
+  let choices, saving = false, stored = true, edited = false, usedCues = new Set(), justWon = false, grooveIdx = 0;
   const player = part => (part + songs.length - (screen === 'replay' ? record + 1 : screen === 'encore' ? 1 : 0)) % 3;
   const music = () => screen === 'replay' ? songs[record] : { patterns, bpm };
   const timed = () => ['edit', 'play', 'conduct', 'finale', 'replay', 'encore', 'bow'].includes(screen);
@@ -86,10 +87,8 @@
     M.hush();
     band.duck(false);
     screen = next;
+    if (next === 'home') justWon = false;
     document.body.style.setProperty('--beat', 60 / music().bpm + 's');
-    ['clap', 'drum', 'bass'].forEach((part, i) => {
-      $('pum').style.setProperty('--' + part, 'var(--player' + player(i) + ')');
-    });
     paused = false;
     beat = -1;
     cue = -1;
@@ -198,10 +197,15 @@
   const btn = (id, text, cls = '') => `<button id="${id}" class="${cls}">${text}</button>`;
   const back = () => '<button id="back" aria-label="back">↩</button>';
   const badge = i => `<b class="person p${i}">${escape(playerName(i))}</b>`;
-  const job = i => `<div class="job">${badge(player(i))}<span>${icons[i]} ${actions()[i]}</span></div>`;
+  const job = i => `<div class="job" data-demo="${i}">${badge(player(i))}<span>${icons[i]} ${actions()[i]}</span></div>`;
   const keepButton = () => `<button id="keep" aria-pressed="${keep}">${keep ? '☑' : '☐'} ${L('En Pum sempre toca', 'Pum siempre toca', 'Keep Pum playing')}</button>`;
   const row = cells => `<div class="row">${cells}</div>`;
   const prompt = () => `<h3 id="prompt">${instruction()}</h3>`;
+  function partnerDots() {
+    if (screen !== 'edit' || turn === 0) return '';
+    return `<div class="edit-others" aria-hidden="true">${roles.slice(0, turn).map(i => `<div class="track mini p${player(i)}"><strong>${icons[i]}</strong>${beats.map(k =>
+      `<span data-step="${k}" class="${patterns[i] & (1 << k) ? 'hit' : ''}"></span>`).join('')}</div>`).join('')}</div>`;
+  }
   function bubbles(edit) {
     return `<div class="beats">${beats.map(i => edit ?
       `<button aria-label="${icons[turn]} ${i+1}" class="beat p${player(turn)}" data-step="${i}" aria-pressed="${!!(patterns[turn] & (1 << i))}">${patterns[turn] & (1 << i) ? icons[turn] : i + 1}</button>` :
@@ -220,11 +224,12 @@
     switch (screen) {
       case 'home':
         return prompt() + `<div class="parts">${roles.map(job).join('')}</div>` +
+          '<div id="shadow-slot"></div>' +
           row(`<button id="speed" aria-pressed="${bpm === 90}">${bpm === 72 ? '🐢' : '🐇'} ${bpm} ⇄</button>` + keepButton()) +
           row(album() + btn('start', '▶ ' + L('Som-hi!', '¡Vamos!', 'Let’s play!'), 'go'));
       case 'edit':
-        return job(turn) + prompt() + bubbles(true) +
-          row(back() + pause() + btn('next', turn === 2 ? L('Toquem!', '¡A tocar!', 'Play!') : L('Passa el mòbil', 'Pasa el móvil', 'Pass it on') + ' ➜', 'go'));
+        return job(turn) + prompt() + bubbles(true) + partnerDots() +
+          row(back() + pause() + btn('dice', '🎲', 'dice') + btn('next', turn === 2 ? L('Toquem!', '¡A tocar!', 'Play!') : L('Passa el mòbil', 'Pasa el móvil', 'Pass it on') + ' ➜', 'go'));
       case 'play':
       case 'finale':
         return prompt() + bubbles(false) + chart() + row(pause() + progress()) + (screen === 'play' ? keepButton() : '');
@@ -245,10 +250,12 @@
           `<button data-cover="${i}" aria-label="${L('Portada', 'Portada', 'Cover')} ${k + 1}">${sleeve(i)}</button>`).join('')}</div>` +
           '<div id="target">💿 ' + covers().size + '/12</div>';
       case 'album':
-        return row(prompt() + '<strong id="total">💿 ' + covers().size + '/12</strong>') + `<div class="records">${songs.slice(page * 6, page * 6 + 6).map((s, k) =>
-          `<button data-song="${page * 6 + k}">${sleeve(s.cover)}<small>▶ ${songs.length - page * 6 - k}</small></button>`).join('')}</div>` +
-          row((page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Cançó nova', 'Otra canción', 'New song'), 'go') +
-          (songs.length > (page + 1) * 6 ? btn('nextPage', '▶') : ''));
+        return row(prompt() + '<strong id="total">💿 ' + covers().size + '/12</strong>') +
+          (justWon ? '<div id="gift-slot"></div>' : '') +
+          `<div class="records${justWon ? ' compact' : ''}">${songs.slice(page * 6, page * 6 + (justWon ? 3 : 6)).map((s, k) =>
+            `<button data-song="${page * 6 + k}">${sleeve(s.cover)}<small>▶ ${songs.length - page * 6 - k}</small></button>`).join('')}</div>` +
+          row((!justWon && page ? btn('prevPage', '◀') : '') + btn('home', '🎵 ' + L('Cançó nova', 'Otra canción', 'New song'), justWon ? 'again' : 'go') +
+          (!justWon && songs.length > (page + 1) * 6 ? btn('nextPage', '▶') : ''));
       case 'replay':
         return row(sleeve(songs[record].cover) + prompt()) + bubbles(false) + chart() + row(back() + pause());
     }
@@ -256,7 +263,12 @@
 
   function render() {
     document.body.dataset.screen = screen;
+    ['clap', 'drum', 'bass'].forEach((part, i) => {
+      $('pum').style.setProperty('--' + part, 'var(--player' + player(i) + ')');
+    });
     $('panel').innerHTML = panel();
+    if (screen === 'home' && M.world && $('shadow-slot')) M.world.shadow($('shadow-slot'), 'pop-pam-pum');
+    if (screen === 'album' && justWon && M.world && $('gift-slot')) M.world.gift($('gift-slot'), 'pop-pam-pum');
     $('deck').hidden = screen !== 'encore';
     if (screen === 'encore') {
       $('label').innerHTML = PumArt.sleeve(songs[0].cover) + roles.map(badge).join('');
@@ -278,11 +290,23 @@
     render();
   }
 
+  function songStars() {
+    const allHaveHits = Array.isArray(patterns) && patterns.every(p => p > 0);
+    if (allHaveHits && ((edited && usedCues.size >= 2) || usedCues.size >= 3)) return 3;
+    if (edited || usedCues.size >= 1) return 2;
+    return 1;
+  }
+
   async function collect(button) {
     saving = true;
     const cover = Number(button.dataset.cover);
+    // Keep pre-island record covers once so games.js before() never double-counts new songs
+    if (M.store.get('mellis.pop-pam-pum.old', null) === null) M.store.set('mellis.pop-pam-pum.old', songs.map(s => s.cover));
     songs.unshift({ cover, patterns: patterns.slice(), bpm });
     stored = M.store.set(key, songs);
+    // Award one island parcel once per finished song, saved before any animation
+    if (M.world) M.world.win('pop-pam-pum', songStars());
+    justWon = true;
     const rect = button.getBoundingClientRect();
     const from = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     page = 0;
@@ -294,11 +318,19 @@
   }
 
   $('panel').addEventListener('click', e => {
+    const demo = e.target.closest('[data-demo]');
+    if (demo && screen === 'home' && !saving) {
+      const i = +demo.dataset.demo;
+      band.tap(i);
+      showHits(roles.map(r => r === i));
+      return;
+    }
     const button = e.target.closest('button');
     if (!button || saving) return;
     const data = button.dataset;
     if ('step' in data) {
       patterns[turn] ^= 1 << data.step;
+      edited = true;
       const on = !!(patterns[turn] & (1 << data.step));
       button.setAttribute('aria-pressed', on);
       button.textContent = on ? icons[turn] : Number(data.step) + 1;
@@ -306,11 +338,20 @@
       showHits(roles.map(i => i === turn));
     } else if ('cue' in data) {
       cue = cue === +data.cue ? -1 : +data.cue;
+      if (cue >= 0) usedCues.add(cue);
       dynamics();
     } else if ('cover' in data) collect(button);
     else if ('song' in data) { record = +data.song; enter('replay'); }
     else switch (button.id) {
-      case 'start': patterns = starter.slice(); turn = 0; enter('edit'); break;
+      case 'start': patterns = starter.slice(); edited = false; usedCues = new Set(); turn = 0; enter('edit'); break;
+      case 'dice':
+        grooveIdx = (grooveIdx + 1) % grooves.length;
+        patterns[turn] = grooves[grooveIdx][turn];
+        edited = true;
+        band.tap(turn);
+        render();
+        showHits(roles.map(i => i === turn));
+        break;
       case 'home': enter('home'); break;
       case 'album': page = 0; enter('album'); break;
       case 'speed': bpm = bpm === 72 ? 90 : 72; render(); break;
@@ -330,6 +371,13 @@
 
   $('title').textContent = 'Pop, pam, pum!';
   $('pum').innerHTML = PumArt.pum();
+  $('crowd').innerHTML = PumArt.crowd();
+  $('pum').addEventListener('click', () => {
+    if (screen !== 'home') return;
+    band.tap(0);
+    setTimeout(() => band.tap(1), 120);
+    setTimeout(() => band.tap(2), 240);
+  });
   $('say').onclick = say;
   M.mountControls($('controls'));
   M.onLang(() => { M.hush(); band.duck(false); render(); });

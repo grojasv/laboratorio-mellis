@@ -21,9 +21,11 @@ window.IslandLand = (root, island) => {
     return Promise.resolve(true);
   }
   function drop(to) { const t = held; held = null; if (t && to) island.home(t.key); draw(); return Promise.resolve(); }
+  const called = new Set();                                         // the corners whose prizes it has asked for
   function draw() {
     if (!awake) return;
-    const all = island.corners(), hint = island.hint(), at = regionOf(hint);
+    const all = island.corners(), hint = island.hint(), at = regionOf(hint), near = all.filter((c) => c.joined && here && regionOf(c.id) === here && !called.has(c.id)).map((c) => c.id);
+    if (near.length && island.near) { near.forEach((id) => called.add(id)); island.near(near); }
     root.innerHTML = here ? `<div class="d-land">${all.filter((c) => regionOf(c.id) === here).sort((a, b) => a.plot - b.plot).map((c) => (c.joined
       ? `<button class="w-plate" data-corner="${c.id}"><span class="d-art">${c.svg || ''}</span>${esc(M.t(c.name))}<small>${c.have}/${c.total}</small><span class="d-out">${c.out.map((p) => `<i data-walk="${p.id}">${p.svg}</i>`).join('')}</span>${c.gift ? gift : ''}${hint === c.id ? hand : ''}</button>`
       : `<button class="w-plate d-site" data-site="${c.id}"><span class="d-art">${c.icon}</span>💤</button>`)).join('')}${hers()}${hand2()}</div>`

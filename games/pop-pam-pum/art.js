@@ -97,5 +97,17 @@
       ${line('M49 66 Q56 75 63 66')}${accessory}`;
   }
   const sleeve = i => `<svg class="sleeve" viewBox="0 0 112 112" aria-hidden="true" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round">${artwork(i)}</svg>`;
-  window.PumArt = { pum, sleeve };
+  // Cheering concert sea-friends for the finale, bow and encore ovation
+  function crowd() {
+    const fan = (x, col, r) => `<g transform="translate(${x} 40)">
+      <path d="M-12 6 L-18 -8 M12 6 L18 -8" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="0" cy="4" r="${r}" fill="${col}" stroke="${ink}" stroke-width="3"/>
+      <circle cx="-4" cy="2" r="2.2" fill="${ink}"/><circle cx="4" cy="2" r="2.2" fill="${ink}"/>
+      <path d="M-4 8 Q0 12 4 8" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+    </g>`;
+    return `<svg viewBox="0 0 320 56" aria-hidden="true">
+      ${fan(36, '#ff88c8', 13)}${fan(96, '#ffd23f', 14)}${fan(160, '#54e3c2', 15)}${fan(224, '#bc9aff', 14)}${fan(284, '#ff9f1c', 13)}
+    </svg>`;
+  }
+  window.PumArt = { pum, sleeve, crowd };
 })();

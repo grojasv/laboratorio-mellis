@@ -18,7 +18,7 @@ window.Hand = (() => {
         if (sea) no = no || !((coast[k] < -1.6 && coast[k] > -10) || lake > 0.72); else no = no || H[k] < 0.5 || H[k] > top || coast[k] < 1.2 || lake > 0.35 || M[k * 4] > 64 || (i && j && Math.abs(H[k] - H[k - 1]) + Math.abs(H[k] - H[k - NX]) > 0.75);
         if (no) D[k] = 0;
       }
-      for (const [x, z, r] of Toys.ROOMS) round(D, x, z, r - 0.4);
+      for (const [x, z, r] of Object.values(Toys.ROOMS)) round(D, x, z, r - 0.4);
       for (const t of built.things) { const p = P[t.piece] || {}; if (sea ? t.sea || t.piece === 'pier' : (p.solid || 0) >= 0.9 || t.piece === 'lamp' || t.piece === 'wall') round(D, t.x, t.z, Math.max(0.5, (t.sea ? 2.2 : (p.solid || 0.5) * 0.8) * (t.size > 1.3 ? t.size : 1))); }
       if (!sea) {
         for (const g of REGIONS) for (const [x, z] of g.plots) { box(D, x - 6.8, x + 6.8, z - 3, z + 4.6); box(D, x - 4.6, x + 4.6, z + 4.6, z + 9.4); }   // the house, and where its prizes play

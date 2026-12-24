@@ -263,9 +263,9 @@ for (const phone of PHONES) {
   test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
-    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#lessons .lesson']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
+    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#map .lesson']], ['learn/animals/index.html?m=beak&at=mission', ['#back', '#done']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
       if (path) await page.goto(URL_ + path); else await hub(page);
-      await page.locator(sels[0]).first().waitFor();
+      await page.locator(sels.at(-1)).first().waitFor();
       await fits(page, [...TOP, ...sels], `sideways: ${path || 'hub'}`);
       await clearOfInsets(page, phone.side, `sideways: ${path || 'hub'}`);
     }

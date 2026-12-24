@@ -41,5 +41,5 @@ window.WorldLight = (() => {
     stage.insertAdjacentHTML('beforeend', `${lamps}${evening}<div class="wl wl-fall">${falling(l)}</div>${l.feast ? `<div class="wl wl-feast">${string(l.feast.lights)}</div>` : ''}`);
     return l;
   }
-  return { on, dress };
+  return { on, dress, string, falling };
 })();

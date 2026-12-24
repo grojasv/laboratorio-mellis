@@ -3,7 +3,8 @@
 // By the address: #maths is a region of the land (or the shelf it holds), #clock is a corner (a game), nothing is the whole island.
 // The rules and what is saved are in shared/world.js, the parcel in arrival.js.
 (function () {
-  const M = window.Mellis, W = M.world, Life = window.WorldLife;
+  const M = window.Mellis, W = M.world, Houses = window.WorldHouses || { art: () => '', name: () => null };
+  let Life = null;                                                  // world/life.js, with the first corner (extras)
   const L = (ca, es, en) => ({ ca, es, en });
   const $ = (id) => document.getElementById(id);
   const island = $('island'), corner = $('corner'), tray = $('tray'), pcard = $('pcard');
@@ -28,6 +29,8 @@
       L("És d'or! Pot anar de visita!", '¡Es de oro! ¡Puede ir de visita!', 'It is golden! It can go visiting!'), L("És d'or!", '¡Es de oro!', 'It is golden!')],
     leave: L('Ja està!', '¡Listo!', 'Done!'),
     bag: L('A la motxilla!', '¡A la mochila!', 'Back in the bag!'),
+    casa: L('La casa de les Mellis', 'La casa de las Mellis', "The Mellis' house"),
+    snap: L('Fes una postal', 'Haz una postal', 'Take a postcard'),
     lost: L('Aquest racó encara dorm. Tornau-hi després!', 'Este rincón aún duerme. ¡Volved luego!', 'This corner is still asleep. Come back later!'),
   };
   const say = (line) => M.speak(M.spoken(M.t(line)), M.lang);
@@ -49,6 +52,7 @@
   const home = (id) => { const r = region((gameOf(id) || {}).shelf); return r ? r.id : ''; };   // the region where a corner lives
   function read() {
     const id = decodeURIComponent(location.hash.slice(1));
+    if (id === 'casa') return { view: 'house', id };                  // the twins' own house: world/house/
     if (W.on(id) && gameOf(id)) return { view: 'corner', id };
     return { view: 'island', id: (region(id) || {}).id || '' };
   }
@@ -60,7 +64,7 @@
   function up() {
     if (toy) { land.stop(); return; }
     if (held) { letGo(); return; }
-    if (where.view === 'corner') {
+    if (where.view !== 'island') {
       if (inside() && !W.on(history.state.from)) { history.back(); return; }
       history.replaceState({}, '', address(home(where.id)));
     } else {
@@ -80,21 +84,21 @@
     shut();
     M.hush();
     clearBubbles();
-    if (was.view === 'corner') leaveCorner();
+    if (was.view === 'corner') leaveCorner(); else if (was.view === 'house' && window.House) window.House.close();
     document.body.dataset.view = where.view;
-    M.busy(where.view === 'corner');     // a new version never reloads the page while a parcel is being opened
-    if (where.view === 'corner') {       // the corner grows out of its door, and the land rests under it
+    M.busy(where.view !== 'island');     // a new version never reloads the page while a parcel is being opened
+    if (where.view !== 'island') {       // the corner grows out of its door, and the land rests under it
       corner.hidden = false;
-      drawCorner();
+      if (where.view === 'house') drawHouse(); else drawCorner();
       held = null; toy = ''; hands();                                 // what was in her hand stays where it was
-      const id = where.id, done = () => { if (where.view === 'corner') { island.hidden = true; land.sleep(); } };
+      const id = where.id, done = () => { if (where.view !== 'island') { island.hidden = true; land.sleep(); } };
       if (was.view === 'island') door(id, true).then(done); else done();
     } else {
       island.hidden = false;
       land.change();
-      if (was.view === 'island') { if (was.id !== where.id) land.flyTo(where.id ? { region: where.id } : {}); } else land.show(was.view === 'corner' ? { corner: was.id } : where.id ? { region: where.id } : {});
+      if (was.view === 'island') { if (was.id !== where.id) land.flyTo(where.id ? { region: where.id } : {}); } else land.show(was.view ? { corner: was.id } : where.id ? { region: where.id } : {});
       hands();
-      if (was.view === 'corner') door(was.id, false).then(() => { if (where.view !== 'corner') { corner.hidden = true; corner.innerHTML = ''; } });
+      if (was.view && was.view !== 'island') door(was.id, false).then(() => { if (where.view === 'island') { corner.hidden = true; corner.innerHTML = ''; } });
     }
     back();
     title();
@@ -130,7 +134,7 @@
   }
   function title() {
     const s = where.view === 'island' && region(where.id), g = where.view === 'corner' && gameOf(where.id), d = g && W.def(g.id);
-    const name = s ? M.t(s.name) : g ? M.t(d ? d.name : g.name) : M.t(T.title);
+    const name = where.view === 'house' ? M.t(T.casa) : s ? M.t(s.name) : g ? M.t(d ? d.name : g.name) : M.t(T.title);
     $('title').textContent = name;
     document.title = `${name} · Laboratorio Mellis`;
   }
@@ -139,6 +143,7 @@
     if (!tray.hidden) { e.preventDefault(); closeTray(); return; }
     if (high()) return;                   // 🏠: the link to the hub
     e.preventDefault();
+    if (where.view === 'house' && window.House && window.House.back()) return;
     up();
   });
 
@@ -178,18 +183,22 @@
     const gifts = W.waiting();
     return all().map((g) => {
       const joined = W.on(g.id), d = joined && W.def(g.id), r = joined ? W.read(g.id) : { have: 0, total: 0, gold: 0 };
-      return { id: g.id, shelf: g.shelf, plot: g.plot, name: (d || g).name, icon: g.icon, color: g.color, joined, ...r, svg: d ? plain(landmark(g.id, r)) : null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
+      return { id: g.id, shelf: g.shelf, plot: g.plot, name: (d || { name: Houses.name(g.id) || g.name }).name, icon: g.icon, color: g.color, joined, ...r, svg: (d ? plain(landmark(g.id, r)) : joined && plain(Houses.art(g.id, r))) || null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
     });
   }
+  // The prizes of a corner are out of doors once its file is here: the land asks for the ones she comes near to
+  const near = (ids) => Promise.all(ids.map((id) => W.load(id).catch(() => {}))).then(() => { if (!island.hidden) land.change(); });
+  let more1 = null;
+  const extras = () => (more1 = more1 || Promise.all(['life.js', 'arrival.js'].map(script)).then(() => { Life = window.WorldLife; }).catch((e) => { more1 = null; throw e; }));
   let pointed = '';                                                 // the corner a finger points at
   function openLand() {
-    island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button data-step="-1" id="prev" aria-label="⬅️">◀</button><button id="all" aria-label="${esc(M.t(T.all))}">🗺️</button><button id="bag" aria-label="${esc(M.t(T.mine))}" hidden>🎒</button><button data-step="1" id="next" aria-label="➡️">▶</button></nav>`);
+    island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button data-step="-1" id="prev" aria-label="⬅️">◀</button><button id="all" aria-label="${esc(M.t(T.all))}">🗺️</button><button id="bag" aria-label="${esc(M.t(T.mine))}" hidden>🎒</button><button data-step="1" id="next" aria-label="➡️">▶</button><button id="snap" aria-label="${esc(M.t(T.snap))}">📷</button></nav>`);
     land = window.IslandLand($('land'), {
       corners, date: now,
       wonders: () => W.wonders(window.WorldWonders),
       hint: () => pointed || (fresh() ? byShelf()[0].id : ''),
       going(id) { W.enter(id).catch(() => {}); },
-      enter: go,
+      house: true, enter: go, near,
       gift: go,                                                     // she tapped the parcel at the door
       at(id) {                                                      // the address follows her, and ⬅️ and the phone's own back with it
         if (where.view === 'island' && !landing && id !== where.id) {
@@ -205,13 +214,21 @@
       put: (key, at, flip) => { W.things.put(key, at, flip); },       // saved each time her finger lets go
       home: (key) => { W.things.home(key); },
       thing: (key) => offerLift(key), lift: (key) => { const t = W.things.all().find((x) => x.key === key); if (t) hold(t); },
-      playing(id) { toy = id || ''; hands(); back(); },
+      playing(id) { toy = id || ''; hands(); back(); if (toy && !window.Postcard) getPostcard().catch(() => 0); }, // 📷 is ready before she needs it: her fireworks do not wait
     });
-    // the buildings and the prizes of all her corners come after the first picture
-    land.ready.then(() => Promise.all(W.joined().map((g) => W.load(g.id).catch(() => {})))).then(() => { if (!island.hidden) land.change(); });
+    // after the first picture: what a corner and a parcel need, and the corners whose prizes are waited for by name (the newest, the parcels)
+    land.ready.then(() => { extras().catch(() => {}); near([...new Set([...W.waiting(), (W.last() || {}).corner])].filter(Boolean)); });
     $('all').onclick = openAll;
     $('bag').onclick = openBag;
+    $('snap').onclick = snap;
     island.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { M.sounds.flip(); land.step(Number(b.dataset.step)); }; });
+  }
+  // ---------- 📷: a postcard of what is on the screen (postcard.js) ----------
+  let cardFiles = null;
+  const getPostcard = () => (cardFiles = cardFiles || Promise.all(['../kit/share.js', 'postcard.css', 'postcard.js'].map(script)).catch((e) => { cardFiles = null; throw e; }));
+  async function snap() {
+    M.sounds.pop();
+    try { await getPostcard(); if (!island.hidden && !held) await window.Postcard.snap(land, now()); } catch (e) { console.error(e); }
   }
   // ---------- Her own hand: a thing she is putting somewhere, and a wonder she is driving ----------
   // While a thing is in her hand ◀ 🗺️ 🎒 ▶ are 🎒 (back in the bag) and ✅ (it stays). The land does the rest: the shadow, the free ground, the finger
@@ -280,6 +297,7 @@
   async function bring(id) {
     brought.add(id);
     W.enter(id).catch(() => {});                                    // its scene comes meanwhile
+    await extras();
     say(window.WorldArrival.PARCEL);
     await (land.bring ? land.bring(id) : land.flyTo({ corner: id }));
   }
@@ -302,15 +320,27 @@
   function openAll() {
     const list = byShelf(), gifts = W.waiting(), olds = all().some((g) => !W.on(g.id));
     tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(T.all))}</h2><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
-      <div class="dests all">${list.map((g) => { const x = W.read(g.id), d = W.def(g.id); return `<button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b>${esc(M.t((d || g).name))}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button>`; }).join('')}
+      <div class="dests all"><button class="dest casa" data-go="casa"><span class="n-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><b>${esc(M.t(T.casa))}</b></button>${list.map((g) => { const x = W.read(g.id), d = W.def(g.id); return `<button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b>${esc(M.t((d || g).name))}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button>`; }).join('')}
       ${olds ? `<a class="dest old" id="old" href="../trophies/index.html"><span class="n-art"><em>🏆</em></span><b>${M.t(T.old)}</b></a>` : ''}</div></div>`;
     tray.hidden = false;
     M.sounds.flip();
   }
   function landmark(id, read) {
     const d = W.def(id), g = gameOf(id);
-    try { if (d && d.landmark) return d.landmark(read || W.read(id)); } catch (e) { console.error(e); }
+    try { const own = d && d.landmark ? d.landmark(read || W.read(id)) : Houses.art(id, read || W.read(id)); if (own) return own; } catch (e) { console.error(e); }
     return `<em>${g.icon}</em>`;
+  }
+
+  // ---------- The twins' own house ----------
+  // Its files come the first time (they are not part of the land's first load). house.js draws it, and says what ⬅️ closes first
+  let houseFiles = null;
+  const getHouse = () => (houseFiles = houseFiles || ['house.css', 'rooms.js', 'brings.js', 'folk.js', 'big.js', 'kitchen.js', 'house.js'].reduce((q, f) => q.then(() => script(`house/${f}`)), getPostcard()).catch((e) => { houseFiles = null; throw e; }));
+  async function drawHouse() {
+    const draw = ++draws;
+    if (!corner.querySelector('.h-stage')) corner.innerHTML = '<div class="c-back"></div><div class="c-stage"></div>';
+    try { await getHouse(); } catch (e) { console.error(e); corner.querySelector('.c-stage').innerHTML = `<p class="c-lost">${M.t(T.lost)}</p>`; return; }
+    if (draw !== draws || where.view !== 'house') return;
+    await window.House.open(corner, { now, tone, go(id) { const g = gameOf(id); if (g) location.href = `${W.BASE}${g.path}`; } });
   }
 
   // ---------- A corner ----------
@@ -362,7 +392,7 @@
     $('play').onclick = () => { location.href = `${W.BASE}${g.path}`; };
     $('tray-btn').onclick = openTray;
     let def;
-    try { def = await W.enter(id); } catch (e) { console.error(e); if (where.id === id) $('stage').innerHTML = `<p class="c-lost">${M.t(T.lost)}</p>`; return; }
+    try { [def] = await Promise.all([W.enter(id), extras()]); } catch (e) { console.error(e); if (where.id === id) $('stage').innerHTML = `<p class="c-lost">${M.t(T.lost)}</p>`; return; }
     if (draw !== draws || where.id !== id || where.view !== 'corner') return;
     title();
     $('play').querySelector('span').innerHTML = M.t(words(def).play || T.play).split(' ').map((x) => `<em>${x}</em>`).join(' ');
@@ -595,7 +625,7 @@
     const tile = e.target.closest('.tile'), to = e.target.closest('[data-go]'), take = e.target.closest('[data-take]'), one = e.target.closest('[data-pick]');
     if (one) { W.things.pick(one.dataset.pick); say(window.WorldThings.get(one.dataset.pick).name); M.sounds.match(); openBag(); return; }
     if (take) { closeTray(); const t = W.things.all().find((x) => x.key === +take.dataset.take); if (t) hold(t); return; }
-    if (to) { closeTray(); W.note(440, 0, 0.3, 'triangle', 0.14, 880); W.enter(to.dataset.go).catch(() => {}); visit(to.dataset.go); } else if (tile) openCard(tile.dataset.tile);
+    if (to) { closeTray(); W.note(440, 0, 0.3, 'triangle', 0.14, 880); if (to.dataset.go === 'casa') getHouse().catch(() => {}); else W.enter(to.dataset.go).catch(() => {}); visit(to.dataset.go); } else if (tile) openCard(tile.dataset.tile);
     else if (!e.target.closest('.tray-box') || e.target.closest('.x')) closeTray();
   });
   function openCard(id) {
@@ -747,6 +777,7 @@
     if (!all.length) return false;
     const list = (await Promise.all(all.map((x) => W.load(x.corner).then((d) => x.ids.filter((p) => W.prize(d.id, p)).map((p) => ({ corner: d.id, id: p, level: W.levels(d.id)[p] })), () => [])))).flat();
     if (!list.length) return false;
+    await extras();
     W.greeted();                                                   // they are hers already: this is only the moment
     await Life.already(list, (id) => land.door(land.where.whole ? { region: home(id) } : { corner: id }));
     pointed = list[0].corner;
@@ -763,7 +794,7 @@
   if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
   M.onLang(() => { if (where.view === 'corner' && room && room.busy) { relang = true; return; } show(); }); // never in the middle of an arrival: right after it
   window.addEventListener('pageshow', (e) => { if (e.persisted) show(); });   // back from a game with the phone's back button
-  const script = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  function script(src) { return new Promise((ok, no) => { const css = /\.css$/.test(src), s = document.createElement(css ? 'link' : 'script'); if (css) { s.rel = 'stylesheet'; s.href = src; } else s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   (async () => {
     if (W.FIXTURE) await script('fixture.js');
     if (!window.IslandLand || /[?&]land=double/.test(location.search)) await script('land-double.js');

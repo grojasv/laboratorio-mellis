@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { housesFile } from './houses.mjs';
 
 const root = process.env.LAB_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..'), id = process.argv[2];
 const read = (f) => readFileSync(join(root, f), 'utf8'), stop = (why) => { console.error(`new-corner: ${why}`); process.exit(1); };
@@ -58,10 +59,11 @@ writeFileSync(join(root, file), corner);
 writeFileSync(join(root, 'games.js'), games);
 writeFileSync(join(root, 'sw.js'), sw);
 writeFileSync(join(root, page), joined);
-console.log(`new-corner: ${id} is on the island (${file}, games.js, sw.js, ${page}). Look at it:
+writeFileSync(join(root, 'world/houses.js'), housesFile(root));
+console.log(`new-corner: ${id} is on the island (${file}, world/houses.js, games.js, sw.js, ${page}). Look at it:
   npm start, then /world/index.html?fixture=1&corner=${id}&levels=32100#${id}
 Left to do, in the game (docs/WORLD.md, "How a game joins"):
   M.world.shadow(el, '${id}')     in the level picker
   M.world.win('${id}', stars)     once, when a round ends, before any animation
   M.world.gift(el, '${id}')       the big button of the win box
-and then draw its characters and its building.`);
+and then draw its characters and its building (npm run houses after each change of the building or of its name).`);

@@ -12,7 +12,7 @@ app.json            what the app is (name, colours, languages, prefix, costume a
 kit/                the RV Labs kit, vendored from rvlabs-skeleton (never edit; see below)
 games.js            game catalogue shown on the hub (+ guide texts for families/)
 families/           guide for families
-world/              L'illa de les Mellis, the rewards world: the land she travels, corners, the parcel's arrival; corners/<id>.js and <id>-scene.js, two per joined game (WORLD.md)
+world/              L'illa de les Mellis, the rewards world: the land she travels, corners, the parcel's arrival; corners/<id>.js and <id>-scene.js, two per joined game (WORLD.md); house/ the twins' house, postcard.js the 📷
 shared/world.js     its rules, what it saves and M.world, for the hub, the games and the island
 trophies/           trophy room: the rewards of the games that have not joined the island yet
 shared/rewards.js   reads each game's saved rewards (hub rings + trophy room)

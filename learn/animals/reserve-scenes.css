@@ -1,0 +1,72 @@
+/* La Reserva de les Mellis: the places (reserve-scenes.js). Sheets of land, the plants on them, the light of the hour, the small lives.
+   The colours of the land have a night of their own; over the drawings, .tint brings the night. */
+:root { --fore: #4c9a50; --dune: #ecd093; --reef: #3489b4; --rockh: #dfd3bd; --rock2: #d2d8e2; --fall: #e6f7ff; --pool2: #3f9fd6; --pink2: #f3a9bf; --soil2: #96683f; --soil3: #7b5233; --shallow: #8de3e4; --swift: #3a3550; --lime: #dfe0e6; --ripple: #e6c98a; --pebble: #8a5d3c; --tint: transparent; }
+@media (prefers-color-scheme: dark) { :root { --fore: #1c3f33; --dune: #8c774f; --reef: #1d4f74; --rockh: #6d6880; --rock2: #474a6e; --fall: #7fa9c9; --pool2: #22587f; --pink2: #824f68; --soil2: #523a2b; --soil3: #402d22; --shallow: #337f96; --swift: #0f1330; --lime: #7b7c98; --ripple: #7d6b46; --pebble: #6a4c39; --tint: rgba(16, 20, 58, .34); } }
+.night { --fore: #183a30; --dune: #7d6b4a; --reef: #1a476a; --rockh: #6d6880; --rock2: #474a6e; --fall: #7fa9c9; --pool2: #1f5077; --pink2: #75475f; --shallow: #2d6f86; --swift: #0f1330; --lime: #7b7c98; --ripple: #6f5f42; --pebble: #6a4c39; --tint: rgba(16, 20, 58, .4); }
+@media (prefers-color-scheme: light) {
+  .play[data-place=wood], .play[data-place=soil] { --skyA: #86cdf0; --skyB: #fff2cf; } .play[data-place=shore] { --skyA: #74c4f3; --skyB: #e4f6ff; } .play[data-place=sea] { --skyA: #8ed3f5; --skyB: #e2f6ff; }
+  .play[data-place=islet] { --skyA: #7db8ec; --skyB: #ffdf9f; } .play[data-place=salt] { --skyA: #a996dd; --skyB: #ffcf9d; } .play[data-place=pond] { --skyA: #93cfe6; --skyB: #e6f5ee; }
+  .play[data-place=nest] { --skyA: #a9cde8; --skyB: #f8f6ee; } .play[data-place=beach], .play[data-place=trenc] { --skyA: #62bdf3; --skyB: #d2f2ff; }
+}
+/* the next morning is a morning, on a phone in the dark too */
+.play.day[data-place] { --skyA: #62bdf3; --skyB: #d2f2ff; --far: #a8d28d; --near: #6bb063; --snow: #fff; --water: #63c3ea; --shallow: #8de3e4; --sand: #f3dca6; --dune: #ecd093; --ripple: #e6c98a; --tint: transparent; }
+.play.night[data-place] { --skyA: #141b46; --skyB: #34407f; } .play.dawn[data-place] { --skyA: #7b86cf; --skyB: #ffc58f; }
+
+.play { overflow: hidden; } .field { overflow: visible; }
+.ground { isolation: isolate; z-index: 0; }
+.lay, .tint, .light { position: absolute; inset: 0; pointer-events: none; }
+.tint { inset: -40vh -80vw -70vh; background: var(--tint); }
+.dc { position: absolute; width: calc(var(--s) * var(--u)); translate: -50% -100%; transition: transform .8s ease-in-out; transform-origin: 50% 100%; }
+.dc > .cr { transform-origin: 50% 100%; animation: r-wind 5.5s ease-in-out infinite; animation-delay: var(--d); }
+.dc[data-dc=paret] > .cr, .dc[data-dc=talaia] > .cr, .dc[data-dc=stone] > .cr, .dc[data-dc=muntsal] > .cr, .dc[data-dc=nacra] > .cr, .dc[data-dc=estrella] > .cr, .dc[data-dc=petxina] > .cr { animation: none; }
+.dc[data-dc=llaut] > .cr { animation-name: r-rock; } .dc[data-dc=posidonia] > .cr, .dc[data-dc=gorgonia] > .cr { animation-name: r-sea; }
+.gust .dc { transform: skewX(-7deg); } .gust .dc[data-dc=paret], .gust .dc[data-dc=talaia], .gust .dc[data-dc=stone], .gust .dc[data-dc=muntsal], .gust .dc[data-dc=llaut], .gust .dc[data-dc=nacra] { transform: none; }
+@keyframes r-wind { 50% { transform: skewX(3.4deg); } } @keyframes r-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg) translateY(4%); } } @keyframes r-sea { 0%, 100% { transform: skewX(-7deg); } 50% { transform: skewX(8deg); } }
+/* what is far away has no outline, and the air pales it */
+.soft .cr > g { stroke: none; } .soft .dc { opacity: .72; }
+.soft .dc[data-dc=llaut] { opacity: 1; } .soft .dc[data-dc=llaut] .cr > g { stroke: var(--ink); }
+
+/* the light of the hour */
+.sun-l { inset: -90px -80vw 30% -10vw; background: radial-gradient(circle at 18vw 96px, rgba(255, 246, 200, .95) 0 16px, rgba(255, 240, 170, .45) 40px, transparent 150px); }
+.h-noon .sun-l { background: radial-gradient(circle at 78vw 110px, #fffbe0 0 18px, rgba(255, 250, 205, .5) 44px, transparent 150px); } .h-under .sun-l, .h-shade .sun-l { opacity: .5; }
+.h-golden .sun-l { background: radial-gradient(circle at 88vw 200px, #fff3c4 0 20px, rgba(255, 205, 105, .65) 52px, transparent 230px); }
+.h-sunset .sun-l { bottom: 0; background: radial-gradient(circle at 88vw calc(90px + 36%), #fff0b8 0 25px, #ffb765 26px 28px, rgba(255, 170, 100, .5) 60px, transparent 230px); }
+.h-mist .sun-l { background: radial-gradient(circle at 60vw 120px, rgba(255, 255, 255, .9) 0 22px, rgba(255, 255, 255, .5) 60px, transparent 200px); }
+.night .sun-l { background: radial-gradient(1.4px 1.4px at 20% 30%, #fff, transparent), radial-gradient(1.6px 1.6px at 44% 18%, #fff, transparent), radial-gradient(1.4px 1.4px at 66% 42%, #fff, transparent), radial-gradient(1.8px 1.8px at 82% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 32% 54%, #fff, transparent), radial-gradient(1.6px 1.6px at 56% 60%, #fff, transparent); background-size: 190px 170px; }
+.air { inset: -90px -80vw -60vh -10vw; animation: r-air 7s ease-in-out infinite alternate; } @keyframes r-air { from { opacity: .55; } }
+.h-morning .air { background: linear-gradient(114deg, transparent 6%, rgba(255, 250, 200, .34) 10% 15%, transparent 20% 25%, rgba(255, 250, 200, .26) 30% 36%, transparent 43%); }
+.h-shade .air { background: linear-gradient(108deg, transparent 20%, rgba(240, 255, 235, .3) 27% 34%, transparent 42%); }
+.h-golden .air { background: linear-gradient(260deg, transparent 38%, rgba(255, 200, 90, .32) 62%, rgba(255, 176, 70, .1)); } .h-sunset .air { background: linear-gradient(rgba(255, 140, 120, .16), rgba(255, 176, 90, .2) 45%, rgba(190, 90, 160, .16)); }
+.night .air { display: none; }
+@media (prefers-color-scheme: dark) { .air { opacity: .3; animation: none; } .sun-l { opacity: .55; } }
+.shafts i { position: absolute; top: 24%; height: 80%; width: 16%; left: 12%; background: linear-gradient(rgba(255, 255, 255, .34), transparent); transform-origin: 50% 0; transform: skewX(-14deg); animation: r-shaft 6s ease-in-out infinite alternate; } .shafts i:nth-child(2) { left: 42%; width: 10%; animation-delay: -2s; } .shafts i:nth-child(3) { left: 70%; width: 20%; animation-delay: -4s; } @keyframes r-shaft { to { transform: skewX(-4deg); opacity: .35; } }
+.mist { position: absolute; inset: 40% -20% 0; } .mist i { position: absolute; left: 0; width: 70%; height: 24%; top: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .8), transparent); animation: r-mist 26s ease-in-out infinite alternate; } .mist i + i { left: 50%; top: 40%; animation-duration: 34s; animation-direction: alternate-reverse; } @keyframes r-mist { to { transform: translateX(46%); } }
+.glints { position: absolute; inset: 0; } .glints i { position: absolute; width: calc(var(--u) * 5); height: 2.5px; border-radius: 9px; background: #fff; opacity: 0; animation: r-glints 3.4s ease-in-out infinite; animation-delay: var(--d); } @keyframes r-glints { 50% { opacity: .85; transform: scaleX(1.5); } }
+
+/* the small lives */
+.lf { position: absolute; width: calc(var(--s) * var(--u)); translate: -50% -100%; } .lf, .bod { display: block; } .bod { position: relative; }
+.ants .bod, .flock3 .bod, .shoal5 .bod { display: flex; gap: 6%; } .ants i, .flock3 i, .shoal5 i { flex: 1; min-width: 0; } .ants i .cr { animation: r-ant .34s linear infinite alternate; } .ants i:nth-child(even) .cr { animation-delay: -.17s; } @keyframes r-ant { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-6%); } }
+.flock3 i:nth-child(2) { margin-top: -14%; } .flock3 i .cr { animation: r-swift .8s ease-in-out infinite alternate; } .flock3 i:nth-child(2) .cr { animation-delay: -.4s; } @keyframes r-swift { to { transform: scaleY(.72); } }
+.shoal5 { height: calc(var(--u) * 9); } .shoal5 .bod { flex-wrap: wrap; } .shoal5 i { flex: 0 0 27%; } .shoal5 i:nth-child(4) { margin-left: 16%; }
+.wings .wing { animation: r-flap .32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 80% 100%; } .wings .wr { transform-origin: 20% 100%; } .wings.slow .wing { animation-duration: 1.5s; } .lf[class*=wings] .wl + .wr { transform-origin: 0 50%; }
+.lf.wings .wl:first-child { transform-origin: 100% 60%; } .trot .bod { animation: r-trot .16s linear infinite alternate; } @keyframes r-trot { to { translate: 0 -6%; } }
+.lf { transition: opacity .35s; }
+.leaf { position: absolute; left: -6%; width: 13px; height: 8px; border-radius: 0 90% 0 90%; background: #7fae4a; animation: r-leaf 2.4s ease-in both; animation-delay: var(--d); } @keyframes r-leaf { to { transform: translate(120vw, 60px) rotate(760deg); } }
+.mark { position: absolute; } .ring i { position: absolute; left: -26px; top: -9px; width: 52px; height: 18px; border: 2.5px solid #fff; border-radius: 50%; animation: r-ring 1.2s ease-out both; } .ring i + i { animation-delay: .22s; } @keyframes r-ring { from { transform: scale(.15); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.steps2 i { position: absolute; left: -11px; top: -8px; width: 9px; height: 15px; border-radius: 50%; background: rgba(110, 76, 34, .4); animation: r-step 2.5s both; } .steps2 i + i { left: 4px; top: -16px; animation-delay: .12s; } @keyframes r-step { 0% { opacity: 0; } 10%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.beside { position: absolute; pointer-events: none; }
+/* asleep while its place is not on the screen */
+.panel.off *, .play[hidden] * { animation-play-state: paused !important; }
+
+/* ---------- the ferreret and the keys float over the place ---------- */
+.dock { background: none; border: 0; justify-content: flex-end; min-height: 138px; pointer-events: none; z-index: 210; }
+.play.open .dock { min-height: 0; } .dock .choices:empty { display: none; }
+.dock .say, .dock .host, .dock button, .dock .film, .dock .track { pointer-events: auto; }
+.cap, .picked { justify-self: center; background: var(--surface); border: 3px solid var(--ink); border-radius: 99px; padding: 1px 14px; } .cap { flex: 0 1 72%; } .capped { justify-content: center; } .capped .opts { flex: 1 1 62%; } .picked { padding: 8px 14px; }
+.links .arrow { color: #fff; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink), 0 0 5px var(--ink); }
+.track::before { content: ''; position: absolute; inset: 0 0; border-radius: 99px; background: var(--dock); border: 3px solid var(--ink); }
+.lf .cr, .dc .cr { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .dc > .cr, .air, .shafts i, .mist i, .glints i, .ants .cr, .flock3 .cr, .wings .wing, .leaf, .ring i, .steps2 i { animation: none !important; } .glints i { opacity: .6; } .dc { transition: none; } }
+
+.floor { position: absolute; left: -12%; right: -12%; top: 138%; height: 60vh; }

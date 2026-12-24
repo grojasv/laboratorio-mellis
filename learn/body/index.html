@@ -17,93 +17,54 @@
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
-  <link rel="stylesheet" href="../animals/animals.css">
   <link rel="stylesheet" href="body.css">
+  <link rel="stylesheet" href="body-places.css">
 </head>
-<body class="clinic">
-  <header class="topbar">
-    <a class="home" href="../../index.html" aria-label="home">🏠</a>
-    <h1 class="title" id="title"></h1>
-    <div id="controls"></div>
-  </header>
-
-  <div class="lesson-bar" id="lesson-bar" hidden>
-    <div id="hearts"></div>
-    <div class="lesson-steps" id="lesson-steps"></div>
+<body class="body-unit">
+  <div id="bar">
+    <header class="topbar">
+      <a class="home" id="home" href="../../index.html" aria-label="home">🏠</a>
+      <h1 class="title" id="title"></h1>
+      <div id="controls"></div>
+    </header>
+    <div class="status"><div id="hearts"></div><div id="steps" class="steps"></div></div>
   </div>
 
-  <!-- Unit: the lessons + album -->
-  <main id="unit" class="screen unit">
-    <div class="unit-head"><div id="mascots" class="unit-mascots" data-host></div><h2 id="unit-title"></h2></div>
-    <div class="lessons" id="lessons"></div>
-    <button class="go-btn album-btn stick-bottom" id="album-btn">📒 <span id="album-label"></span> <b id="album-count"></b></button>
+  <!-- Na Bruna, whole: every place inside her is a door; what works already shines -->
+  <main id="map">
+    <p class="map-ask" id="map-ask"></p>
+    <div class="map-doors" id="doors"></div>
+    <div class="for-prize" id="for-prize"></div>
   </main>
 
-  <!-- 1. Explore -->
-  <main id="explore" class="screen" hidden>
-    <div class="say-row"><p class="task" id="explore-intro"></p><button class="round-btn" id="say-explore">🔊</button></div>
-    <p class="fact" id="explore-fact" hidden></p>
-    <div class="groups" id="groups"></div>
-    <button class="go-btn stick-bottom" id="explore-next" hidden>➡️</button>
-  </main>
-
-  <!-- 2. Choose: group / plate / birth / place / move -->
-  <main id="choose" class="screen" hidden>
-    <div class="choose-progress" id="choose-progress"></div>
-    <div class="say-row"><p class="task" id="choose-ask"></p><button class="round-btn" id="say-choose">🔊</button></div>
-    <div class="a-stage">
-      <div class="choose-item" id="choose-item"></div>
-      <p class="fact over" id="choose-msg" hidden></p>
-    </div>
-    <div class="options" id="options"></div>
-  </main>
-
-  <!-- 2a. Tap: find it on the face / body -->
-  <main id="tap" class="screen" hidden>
-    <div class="choose-progress" id="tap-progress"></div>
-    <div class="say-row"><p class="task" id="tap-ask"></p><button class="round-btn" id="say-tap">🔊</button></div>
-    <div class="a-stage">
-      <div class="drawing" id="drawing"></div>
-      <p class="fact over" id="tap-msg" hidden></p>
-    </div>
-  </main>
-
-  <!-- 2b. Order: food chains / life cycles -->
-  <main id="order" class="screen" hidden>
-    <div class="say-row"><p class="task" id="order-ask"></p><button class="round-btn" id="say-order">🔊</button></div>
-    <div class="slots" id="slots"></div>
-    <p class="fact" id="order-msg" hidden></p>
-    <div class="pieces" id="pieces"></div>
-  </main>
-
-  <!-- 3. Check: odd one out -->
-  <main id="check" class="screen" hidden>
-    <div class="say-row"><p class="task" id="check-ask"></p><button class="round-btn" id="say-check">🔊</button></div>
-    <div class="odds" id="check-opts"></div>
-    <p class="fact" id="check-msg" hidden></p>
-  </main>
-
-  <!-- Album -->
-  <main id="album" class="screen" hidden>
-    <h2 class="album-title" id="album-title"></h2>
-    <div class="album-grid" id="album-grid"></div>
-    <button class="go-btn stick-bottom" id="album-back">👍</button>
-  </main>
-
-  <!-- Lesson done -->
-  <div id="win" class="win" hidden>
-    <div class="win-box">
-      <div class="win-twins" id="win-twins"></div>
-      <p class="win-text" id="win-text"></p>
-      <div id="win-stars"></div>
-      <p class="win-new" id="win-new"></p>
-      <div class="win-cards" id="win-cards"></div>
-      <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="to-album" style="background:var(--teal)">📒</button>
-        <button class="big-btn" id="to-unit" style="background:var(--yellow)">🎒</button>
+  <!-- Inside: the scene fills the screen, the desk of the Bubble has what the twins say and the answers -->
+  <main id="place" hidden>
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg"><g id="world"></g></svg>
+    <section id="desk">
+      <div class="line">
+        <button id="crew" data-host aria-label="listen"></button>
+        <p id="ask"></p>
+        <button id="help" class="round-btn" aria-label="hint" hidden>?</button>
+        <button id="go" class="go" aria-label="again" hidden>➡️</button>
       </div>
+      <div id="keys" class="keys"></div>
+    </section>
+  </main>
+
+  <!-- A question already solved, when she asks for it -->
+  <div id="example" class="over" hidden>
+    <div class="over-box ex-box">
+      <div class="ex-pics" id="ex-pics"></div>
+      <p class="ex-text" id="ex-text"></p>
+      <button class="go" id="ex-ok">👍</button>
     </div>
+  </div>
+
+  <!-- The finale is the reward: no card over it, only her parcel and what comes next, where the desk was -->
+  <div id="win" role="status" hidden>
+    <button class="big-btn" id="again" style="background:var(--orange)" aria-label="again">🔁</button>
+    <div class="gift" id="gift"></div>
+    <button class="big-btn" id="to-map" style="background:var(--teal)" aria-label="map"></button>
   </div>
 
   <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
@@ -118,7 +79,20 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/body.js"></script>
   <script src="body-data.js"></script>
+  <script src="body-things.js"></script>
+  <script src="body-art.js"></script>
+  <script src="body-stage.js"></script>
+  <script src="place-senses.js"></script>
+  <script src="place-bones.js"></script>
+  <script src="place-chest.js"></script>
+  <script src="place-gut.js"></script>
+  <script src="place-kitchen.js"></script>
+  <script src="place-shield.js"></script>
+  <script src="place-night.js"></script>
+  <script src="place-feels.js"></script>
   <script src="body.js"></script>
 </body>
 </html>

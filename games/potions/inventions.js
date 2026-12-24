@@ -149,4 +149,5 @@
       // one of her bottles, from the shelf
       taste(i) { const b=saved()[i]; if(!b) return; draft={...b,name:[...b.name]}; step=3; pot.fill(1,b.color); nameIt(); M.speak(label(draft),M.lang); }};
   };
+  window.PotionBench.label=label; window.PotionBench.valid=valid;   // the twins' house keeps her bottles in its cabinet (world/house/brings.js)
 })();

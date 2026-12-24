@@ -292,6 +292,18 @@ window.MELLIS_GAMES = [
     id: 'pop-pam-pum',
     shelf: 'make',
     plot: 6,
+    corner: 12,
+    // every unique cover she had collected in mellis.pop-pam-pum.records before the bandstand joined brings its musician
+    before(read, mine) {
+      const old = read('mellis.pop-pam-pum.old', null);
+      const recs = read('mellis.pop-pam-pum.records', null);
+      const list = Array.isArray(old) ? old : (Array.isArray(recs) ? recs.map((s) => s && s.cover) : []);
+      const ids = ['drum', 'trumpet', 'xylophone', 'maracas', 'tuba', 'flute', 'guitar', 'accordion', 'bagpipe', 'harp', 'conga', 'cymbal'];
+      const counts = {}, got = {};
+      for (const c of list) if (Number.isInteger(c) && c >= 0 && c < 12) counts[c] = (counts[c] || 0) + 1;
+      Object.keys(counts).forEach((c) => { const id = ids[c]; if (id && !mine[id]) got[id] = counts[c] >= 2 ? 2 : 1; });
+      return got;
+    },
     path: 'games/pop-pam-pum/index.html',
     icon: '🐙',
     color: '#008d94',
@@ -351,30 +363,46 @@ window.MELLIS_LEARN = [
     id: 'animals',
     shelf: 'world',
     plot: 2,
+    corner: 12,
+    // the twelve that live on the island and had already come to her notebook, as golden as there; the other sixteen are its small neighbours, read from the notebook itself
+    before(read) {
+      const won = (read('mellis.animals.old', null) || read('mellis.animals.reserve', null) || {}).won || {}, got = {};
+      ['tortuga', 'dofi', 'flamenc', 'ferreret', 'trencapinyons', 'careta', 'ratpenat', 'cavallet', 'sargantana', 'virot', 'anfos', 'voltor'].forEach((id) => { if (won[id] === 1 || won[id] === 2) got[id] = won[id] === 2 ? 3 : 1; });
+      return got;
+    },
     path: 'learn/animals/index.html',
     icon: '🐾',
     color: '#3fb36b',
     name: { ca: 'Els animals', es: 'Los animales', en: 'Animals' },
-    tagline: { ca: 'Vertebrats, què mengen, com neixen…', es: 'Vertebrados, qué comen, cómo nacen…', en: 'Groups, food, babies…' },
+    tagline: { ca: 'La reserva natural de les illes', es: 'La reserva natural de las islas', en: 'A nature reserve on the islands' },
     guide: {
-      ca: "Lliçons curtes sobre els animals: grups, què mengen, com neixen i on viuen.",
-      es: "Lecciones cortas sobre los animales: grupos, qué comen, cómo nacen y dónde viven.",
-      en: "Short lessons about animals: groups, what they eat, how they are born and where they live.",
+      ca: "Sis missions a una reserva amb animals i plantes de les Balears: fa fotos, prova becs, fa créixer un arbre, cuida una platja i veu què passa quan falta algú.",
+      es: "Seis misiones en una reserva con animales y plantas de Baleares: hace fotos, prueba picos, hace crecer un árbol, cuida una playa y ve qué pasa cuando falta alguien.",
+      en: "Six missions in a reserve with real animals and plants of the Balearic Islands: she takes photos, tries beaks, grows a tree, looks after a beach and sees what happens when one is missing.",
     },
   },
   {
     id: 'body',
     shelf: 'world',
     plot: 5,
+    corner: 12,
+    // every six stickers of the album she had before the giant was on the island: one of his inhabitants, golden for every place with three stars
+    before(read, mine) {
+      const old = read('mellis.body.old', null) || { stickers: read('mellis.body.stickers', null), lessons: read('mellis.body.lessons', null) }, got = {};
+      const n = Object.values(old.stickers || {}).filter((x) => x === 1).length, best = Object.values(old.lessons || {}).filter((x) => x > 0).sort((a, b) => b - a);
+      ['hiccup', 'bone', 'microbe', 'gas', 'red', 'yawn', 'muscle', 'snot', 'butterfly', 'neuron', 'shiver', 'white']
+        .filter((id) => !mine[id]).slice(0, Math.ceil(n / 6)).forEach((id, i) => { got[id] = Math.min(3, best[i] || 1); });
+      return got;
+    },
     path: 'learn/body/index.html',
     icon: '🫀',
     color: '#ff6fb5',
     name: { ca: 'El cos humà', es: 'El cuerpo humano', en: 'The human body' },
-    tagline: { ca: 'Sentits, esquelet, menjar, hàbits', es: 'Sentidos, esqueleto, comida, hábitos', en: 'Senses, skeleton, food, habits' },
+    tagline: { ca: 'Un viatge per dins na Bruna', es: 'Un viaje por dentro de Bruna', en: 'A journey inside Bruna' },
     guide: {
-      ca: "Lliçons curtes sobre el cos: els sentits, l'esquelet, la digestió i els hàbits saludables.",
-      es: "Lecciones cortas sobre el cuerpo: los sentidos, el esqueleto, la digestión y los hábitos saludables.",
-      en: "Short lessons about the body: the senses, the skeleton, digestion and healthy habits.",
+      ca: "Entra dins el cos de na Bruna i el fa funcionar: sentits, ossos, cor, digestió, plats equilibrats, seguretat a casa, descans i emocions.",
+      es: "Entra en el cuerpo de Bruna y lo hace funcionar: sentidos, huesos, corazón, digestión, platos equilibrados, seguridad en casa, descanso y emociones.",
+      en: "She goes inside Bruna's body and makes it work: senses, bones, heart, digestion, balanced meals, safety at home, rest and feelings.",
     },
   },
   {
@@ -396,15 +424,23 @@ window.MELLIS_LEARN = [
     id: 'friends',
     shelf: 'world',
     plot: 4,
+    corner: 18,
+    // each friend she had helped before the almond tree was on the island, golden if that lesson had its three stars
+    before(read) {
+      const hearts = read('mellis.friends.stickers', null) || {}, best = read('mellis.friends.lessons', null) || {}, got = {};
+      ['nur', 'jan', 'laia', 'biel', 'aina', 'pol', 'marc', 'bel', 'samir', 'tomeu', 'lin', 'nil', 'luka', 'martina', 'toni', 'neus', 'sira', 'guiem']
+        .forEach((id, i) => { const l = Math.floor(i / 3) + 1; if (hearts[`${l}-${i % 3}`]) got[id] = best[l] === 3 ? 3 : 1; });
+      return got;
+    },
     path: 'learn/friends/index.html',
     icon: '💛',
     color: '#c2185b',
     name: { ca: 'Bons amics', es: 'Buenos amigos', en: 'Good friends' },
     tagline: { ca: 'Amistat i emocions', es: 'Amistad y emociones', en: 'Friendship & feelings' },
     guide: {
-      ca: "Històries curtes on ha de triar què faria una bona amiga. Ajuda a parlar d'emocions i de com tractar els altres.",
-      es: "Historias cortas donde elige qué haría una buena amiga. Ayuda a hablar de emociones y de cómo tratar a los demás.",
-      en: "Short stories where she picks what a good friend would do. Helps talk about feelings and how to treat others.",
+      ca: "Divuit històries d'escola: tria què fa, ho fa amb el dit, veu com se sent l'altre i pot tornar enrere. Posa nom a les emocions i aprèn a calmar-se respirant.",
+      es: "Dieciocho historias de colegio: elige qué hace, lo hace con el dedo, ve cómo se siente el otro y puede volver atrás. Pone nombre a las emociones y aprende a calmarse respirando.",
+      en: "Eighteen school stories: she chooses what to do, does it with her finger, sees how the other one feels and can go back. She names feelings and learns to calm down by breathing.",
     },
   },
 ];

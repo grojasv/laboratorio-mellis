@@ -7,6 +7,8 @@ window.Crowd = (W) => {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const sizeOf = (t) => { const a = t.a || art[W.artId(t)]; return [a ? a.w * (t.size || 1) : 2, a ? a.h * (t.size || 1) : 2]; };
 
+  const idle = () => {}, natureOf = (id, traits) => (window.Meetings ? Meetings.natureOf(id, traits) : traits && traits.length ? traits : ['walks']);
+
   // ---------- Little things in the air ----------
   const bit = (piece, x, y, z, o) => { if (bits.length > 260) bits.shift(); const b = { piece, x, y, z, vx: 0, vy: 0, vz: 0, g: 0, rot: 0, vr: 0, size: 1, ms: 1200, t0: W.now, ...o }; bits.push(b); return b; };
   const FLOATS = { heart: 1, note: 1, zzz: 1, spark: 1, smoke: 1 };
@@ -101,7 +103,7 @@ window.Crowd = (W) => {
     const sorted = [...out].sort((a, b) => GO.indexOf(goes(a)) - GO.indexOf(goes(b)) || (b.newest ? 1 : 0) - (a.newest ? 1 : 0)), dry = sorted.filter((q) => goes(q) !== 'swims');
     const team = dry.length > 1 || !sorted.length ? dry.slice(0, 3) : sorted.slice(0, 2), group = { home, x: home.x, z: home.z + 7.2, members: [], play: hash(home.corner) % PLAYS.length, t0: W.now };
     sorted.forEach((q, k) => {
-      const kind = goes(q), id = `prize:${home.corner}:${q.id}`, r = rng(hash(id)), t = { piece: 'prize', art: id, x: home.x, z: home.z + 7, y: home.y, traits: Meetings.natureOf(id, q.traits), level: q.level, gold: q.gold, newest: q.newest, name: q.name, prize: q.id, corner: home.corner, r, met: 0 };
+      const kind = goes(q), id = `prize:${home.corner}:${q.id}`, r = rng(hash(id)), t = { piece: 'prize', art: id, x: home.x, z: home.z + 7, y: home.y, traits: natureOf(id, q.traits), level: q.level, gold: q.gold, newest: q.newest, name: q.name, prize: q.id, corner: home.corner, r, met: 0 };
       if (team.includes(q)) { t.group = group; t.n = group.members.length; group.members.push(t); const [x, z] = place(group, t.n, 0); t.x = x; t.z = z; t.hover = kind === 'flies' ? 1 : 0; }
       else if (kind === 'swims') { const c = cove(home.x, home.z, k); t.sea = true; t.swim = { x: c[0], z: c[1], rx: 3 + r() * 2, rz: 1.6, speed: 0.16 + r() * 0.08, at: r() * 6 }; t.x = c[0]; t.z = c[1]; t.y = 0; }
       else if (kind === 'flies') { t.orbit = { x: home.x, z: home.z + 3, r: 6 + r() * 2, up: 5 + r() * 2, speed: 0.3 + r() * 0.15, at: r() * 6.28 }; t.x = home.x + 5; t.y = home.y + 6; }
@@ -206,6 +208,8 @@ window.Crowd = (W) => {
   // At night the ones who go home are asleep from the start
   const dusk = () => { const late = W.light.night > 0.75; live.forEach((t) => { if (t.folk) t.hidden = late && (t.day || built.warm(...(t.home || [t.x, t.z])) < 0.2) && !t.path; if (t.kiteOf) t.hidden = t.kiteOf.hidden; }); };
 
-  W.bit = bit; const me = { settle, guests, prizes, move, moveBits, still, dusk, lay, board, train, groups, bit, rail, onPath, LEN, TALL }, meet = (me.meet = Meetings.on(W, me));
+  W.bit = bit; const me = { settle, guests, prizes, move, moveBits, still, dusk, lay, board, train, groups, bit, rail, onPath, LEN, TALL }, meet = (me.meet = { going: [], held: null, think: idle, move: idle, before: idle, after: idle, drop: idle, hold: idle, balls: () => [], beside: () => null, use: idle });
+  // meetings.js comes after the first picture: until then nobody meets anybody
+  me.meets = () => { Object.defineProperties(meet, Object.getOwnPropertyDescriptors(Meetings.on(W, me))); live.forEach((t) => { if (t.prize) t.traits = natureOf(t.art, t.traits); }); };
   return me;
 };

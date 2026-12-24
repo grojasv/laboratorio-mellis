@@ -39,7 +39,7 @@ export const FILES = (root) => {
     'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
     'trophies/index.html',
     // L'illa de les Mellis: what the twins say there, and the names of the prizes and of the things (world/fixture.js is only for the tests)
-    'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/things.js',
+    'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/things.js', 'world/postcard.js', ...scripts(root, 'world/house'),
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),
     // the games' instructions, praise and characters (the cards, in *-data.js, are below)
     ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),
@@ -71,7 +71,8 @@ export function cardLines(root, dir, lang) {
   const nothing = new Proxy(function () {}, { // whatever the page asks a browser for: it takes everything and gives nothing
     get: (_, k) => (k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () {} : nothing), set: () => true, apply: () => nothing, construct: () => nothing,
   });
-  const M = new Proxy({ lang, t: (x) => x[lang], pick: (a) => a[0], shuffle: (a) => a, store: { get: (_, d) => d, set() {} }, spoken: (s) => s }, { get: (o, k) => (k in o ? o[k] : nothing) });
+  const defs = {}, world = new Proxy({ add: (d) => (defs[d.id] = d), def: (id) => defs[id] || nothing }, { get: (o, k) => (k in o ? o[k] : nothing) });   // a corner's file hands its drawings to its unit
+  const M = new Proxy({ lang, t: (x) => x[lang], pick: (a) => a[0], shuffle: (a) => a, store: { get: (_, d) => d, set() {} }, spoken: (s) => s, world }, { get: (o, k) => (k in o ? o[k] : nothing) });
   const window = { Mellis: M };
   const quiet = Object.fromEntries(['addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'requestAnimationFrame', 'scrollTo'].map((k) => [k, () => 0]));
   Object.assign(window, quiet, { matchMedia: () => nothing });

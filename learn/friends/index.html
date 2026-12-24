@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ff9ec7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#2c2420" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#7fd0f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d2a4a" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,61 +17,32 @@
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
-  <link rel="stylesheet" href="../animals/animals.css">
-  <link rel="stylesheet" href="../body/body.css">
   <link rel="stylesheet" href="friends.css">
 </head>
 <body class="friends-bg">
   <header class="topbar">
     <a class="home" href="../../index.html" aria-label="home">🏠</a>
+    <button class="home" id="back" aria-label="back" hidden>⬅️</button>
     <h1 class="title" id="title"></h1>
     <div id="controls"></div>
   </header>
 
-  <div class="lesson-bar" id="lesson-bar" hidden>
-    <div class="lesson-steps" id="lesson-steps"></div>
-  </div>
-
-  <main id="unit" class="screen unit">
-    <div class="unit-head"><div id="mascots" class="unit-mascots" data-host></div><h2 id="unit-title"></h2></div>
-    <div class="lessons" id="lessons"></div>
-    <button class="go-btn album-btn stick-bottom" id="album-btn">💛 <span id="album-label"></span> <b id="album-count"></b></button>
-  </main>
-
-  <main id="explore" class="screen" hidden>
-    <div class="say-row"><p class="task" id="explore-intro"></p><button class="round-btn" id="say-explore">🔊</button></div>
-    <p class="fact" id="explore-fact" hidden></p>
-    <div class="groups" id="groups"></div>
-    <button class="go-btn stick-bottom" id="explore-next" hidden>➡️</button>
-  </main>
-
-  <!-- A short story: what would a good friend do? -->
-  <main id="story" class="screen" hidden>
-    <div class="choose-progress" id="story-progress"></div>
-    <div class="story-stage">
-      <div class="scene" id="scene"></div>
-      <div class="say-row"><p class="task story-text" id="story-text"></p><button class="round-btn" id="say-story">🔊</button></div>
-      <p class="fact result over" id="story-msg" hidden></p>
+  <!-- One place all the time: what happens above, what is said and what she can do below (beside it, sideways) -->
+  <main id="app" class="app" data-at="yard">
+    <div class="scene" id="scene">
+      <div class="view" id="view"></div>
+      <div class="dots" id="dots" hidden></div>
+      <button class="skip" id="skip" aria-label="⏭️" hidden>⏭️</button>
+      <button class="hedgehog" id="hedgehog" hidden></button>
     </div>
-    <p class="story-ask" id="story-ask"></p>
-    <div class="choices" id="choices"></div>
-  </main>
-
-  <!-- How do they feel? -->
-  <main id="feel" class="screen" hidden>
-    <div class="story-stage">
-      <div class="scene small"><span class="sc-kid" id="feel-kid"></span></div>
-      <div class="say-row"><p class="task story-text" id="feel-text"></p><button class="round-btn" id="say-feel">🔊</button></div>
-      <p class="fact over" id="feel-msg" hidden></p>
-    </div>
-    <p class="story-ask" id="feel-ask"></p>
-    <div class="feelings" id="feelings"></div>
-  </main>
-
-  <main id="album" class="screen" hidden>
-    <h2 class="album-title" id="album-title"></h2>
-    <div class="album-sections" id="album-grid"></div>
-    <button class="go-btn stick-bottom" id="album-back">👍</button>
+    <section class="panel" id="panel">
+      <div class="ask">
+        <span class="ask-face" id="host" data-host></span>
+        <p class="ask-text" id="ask" aria-live="polite"></p>
+        <button class="round-btn" id="say" aria-label="🔊">🔊</button>
+      </div>
+      <div class="tray" id="tray"></div>
+    </section>
   </main>
 
   <div id="win" class="win" hidden>
@@ -79,12 +50,11 @@
       <div class="win-twins" id="win-twins"></div>
       <p class="win-text" id="win-text"></p>
       <div id="win-stars"></div>
-      <p class="win-new" id="win-new"></p>
       <div class="win-cards" id="win-cards"></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="to-album" style="background:var(--teal)">💛</button>
-        <button class="big-btn" id="to-unit" style="background:var(--yellow)">🎒</button>
+        <div id="gift"></div>
+        <button class="big-btn" id="again" aria-label="🔁" style="background:var(--orange)">🔁</button>
+        <button class="big-btn" id="to-yard" aria-label="▶️" style="background:var(--yellow)">🏫</button>
       </div>
     </div>
   </div>
@@ -101,7 +71,16 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/friends.js"></script>
   <script src="friends-data.js"></script>
+  <script src="people.js"></script>
+  <script src="props.js"></script>
+  <script src="places.js"></script>
+  <script src="stage.js"></script>
+  <script src="plays.js"></script>
+  <script src="calm.js"></script>
+  <script src="yard.js"></script>
   <script src="friends.js"></script>
 </body>
 </html>

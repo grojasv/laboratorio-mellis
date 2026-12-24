@@ -86,7 +86,7 @@ await test('Catalan: a clip that is higher, louder or quicker than the rest stan
 await test('the cards: every page that builds its lines lists them, whole, in both languages', () => {
   assert.deepEqual(CARD_PAGES(ROOT).sort(), ['games/cards', 'games/memory', 'games/press', 'learn/animals', 'learn/body', 'learn/friends', 'learn/town']);
   const has = (dir, lang, line) => assert.ok(cardLines(ROOT, dir, lang).includes(line), `${dir}: ${line}`);
-  has('learn/animals', 'ca', 'La vaca és herbívora: menja plantes.');
+  has('learn/animals', 'ca', 'El sard menja eriçons.');
   has('learn/town', 'es', 'La maestra enseña a leer y a contar. La maestra trabaja en el colegio.');
   has('games/press', 'ca', 'El ca té gana.');
   has('games/memory', 'es', 'gato, pato');

@@ -111,3 +111,8 @@ window.Land = (() => {
 
   return { REGIONS, ROADS, LOOP, RAILS };
 })();
+
+// The wonders' ground, [x, z, how much of it]: nothing grows there and nothing is put there, also before they come. The wonders themselves
+// (toys.js, toys-art.js) are brought by map.js once the first picture is up, and fill list
+window.Toys = { list: {}, get: (id) => Toys.list[id] || null, ROOMS: {
+  lighthouse: [35, -67.4, 3.4], train: [1.4, 20.8, 4.4], wheel: [29, 50, 6.4], fireworks: [-17.5, 63, 4.6], balloon: [16, -50, 4], submarine: [-3, 72, 5], whale: [-53, -3, 5], cable: [6.5, -51.4, 4.4] } };

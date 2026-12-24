@@ -28,7 +28,9 @@ body.w-body { background: var(--sky2); min-height: 100dvh; }
 .w-nav #all, .w-nav #bag { background: var(--surface); font-size: 1.9rem; position: relative; } .w-nav button[hidden] { display: none; } .w-nav button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 
 /* a thing in her hand, or a wonder she drives: the usual three give way */
-[data-hand="yes"] .w-nav [data-step], [data-hand="yes"] .w-nav #all, [data-hand="yes"] .w-nav #bag, [data-hand="toy"] .w-nav { display: none; }
+[data-hand="yes"] .w-nav [data-step], [data-hand="yes"] .w-nav #all, [data-hand="yes"] .w-nav #bag, [data-hand="yes"] .w-nav #snap, [data-hand="toy"] .w-nav > :not(#snap) { display: none; }
+/* 📷 is up by the top bar, away from the thumb that travels */
+.w-nav #snap { position: fixed; top: calc(var(--bar, 80px) + 10px); right: max(10px, env(safe-area-inset-right)); width: 56px; height: 52px; margin: 0; font-size: 1.6rem; background: var(--surface); }
 .w-nav [data-hand="stay"] { background: var(--teal); }
 /* 🎒: what she has for the land */
 .n { position: absolute; right: -9px; top: -11px; min-width: 30px; height: 30px; padding: 0 6px; display: grid; place-items: center; font-size: 1.05rem; font-weight: 700; line-height: 1; color: #fff; background: #d6246e; border: 3px solid var(--ink); border-radius: 999px; }
@@ -99,7 +101,7 @@ body.w-body { background: var(--sky2); min-height: 100dvh; }
 .c-name { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; z-index: 8; width: max-content; max-width: 94%; text-align: center; background: var(--board); color: var(--board-ink); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); padding: 4px 16px; font-weight: 700; font-size: clamp(1.2rem, 5.4vw, 1.7rem); line-height: 1.1; pointer-events: none; animation: cname 1.9s ease-in-out both; } /* over the top bar, not over the scene */
 @keyframes cname { 0% { transform: translateY(-110px); } 14% { transform: translateY(4px); } 20%, 82% { transform: none; } 100% { transform: translateY(-120px); } }
 @media (min-aspect-ratio: 1/1) { .c-name { display: none; } }
-[data-view="corner"][data-tone="dark"] .title { color: #fff; text-shadow: none; } [data-view="corner"][data-tone="light"] .title { color: var(--on-light); text-shadow: none; }
+[data-view="corner"] .title { color: #fff; text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 1.5px 1.5px var(--line), -1.5px 1.5px var(--line), 1.5px -1.5px var(--line), -1.5px -1.5px var(--line), 0 4px var(--line); --line: #2b2550; } /* over any sky, day or night, even over the moon */
 .c-lost { margin: 24vh 24px 0; text-align: center; font-size: 1.4rem; font-weight: 700; }
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) {
   #corner { flex-direction: row; }

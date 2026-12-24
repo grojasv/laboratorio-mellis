@@ -68,18 +68,12 @@
       const items = keys(PRESS).filter((id) => a[id]).map((id) => ({ e: PRESS[id], g: !!a[id].g }));
       return { name: L('Els llibres de na Tinta', 'Los libros de Tinta', "Inky's books"), total: 12, items };
     },
-    animals() {
-      return { name: L("Cartes d'animals", 'Cartas de animales', 'Animal cards'), total: 35, items: repeat('🐾', keys(S.get('mellis.animals.cards', {})).length, 0) };
-    },
-    body() {
-      return { name: L('Adhesius del cos', 'Pegatinas del cuerpo', 'Body stickers'), total: 53, items: repeat('🫀', keys(S.get('mellis.body.stickers', {})).length, 0) };
-    },
     town() {
       const st = S.get('mellis.town.learned', {});
       return { name: L('El poble pintat', 'El pueblo pintado', 'The coloured town'), total: 24, items: repeat('🏠', keys(st.places).length, 0).concat(repeat('👷', keys(st.jobs).length, 0)) };
     },
     friends() {
-      return { name: L("El racó de l'amistat", 'El rincón de la amistad', 'The friendship corner'), total: 9, items: repeat('💛', keys(S.get('mellis.friends.stickers', {})).length, 0) };
+      return { name: L("L'arbre dels amics", 'El árbol de los amigos', 'The friendship tree'), total: 18, items: repeat('💛', keys(S.get('mellis.friends.stickers', {})).length, 0) };
     },
   };
 

@@ -18,7 +18,7 @@
 //   hand       (W, me) → [x, up, z, 'drag' | 'tap']: where the little hand shows her what to do, until she does it
 //   party      what else happens the moment it opens
 // me: its own memory while the page is open. With "reduce motion" (W.calm) nothing moves that her finger has not moved.
-window.Toys = (() => {
+(() => {
   const { ss, mix, hash } = Land, S = Math.sin, C = Math.cos, PI2 = Math.PI * 2, rnd = Math.random, abs = Math.abs, lim = (v, a, b) => Math.max(a, Math.min(b, v));
   const toLand = (W, x, y) => W.point(x, y), TUNE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
   const ding = (W, i, v = 0.07) => W.voice([[TUNE[((i % 8) + 8) % 8], TUNE[((i % 8) + 8) % 8], 0, 0.22, 'triangle', v]]);
@@ -95,18 +95,25 @@ window.Toys = (() => {
         W.after(rise, () => this.burst(W, me, x, y, big, kind, col));
       },
       burst(W, me, x, y, big, kind, col) {
-        const N = Math.round((kind === 0 ? 46 : 38) * (W.few ? 0.6 : 1) * Math.min(1.3, big)), R = 4.6 * big; me.fire.push({ x, y, R, N, t0: W.now, ms: 2300 + big * 500, col, col2: this.COLORS[(this.COLORS.indexOf(col) + 2) % 7], pts: Array.from({ length: N }, (_, i) => this.SHAPES[kind]((i + 0.5) / N, i)) }); if (me.fire.length > (W.few ? 4 : 7)) me.fire.shift();
+        const N = Math.round((kind === 0 ? 46 : 38) * (W.few ? 0.6 : 1) * Math.min(1.3, big)), R = 4.6 * big; me.fire.push({ x, y, R, N, t0: W.now, ms: 2300 + big * 500, col, col2: this.COLORS[(this.COLORS.indexOf(col) + 2) % 7], pts: Array.from({ length: N }, (_, i) => this.SHAPES[kind]((i + 0.5) / N, i)) }); this.keep(me); if (me.fire.length > (W.few ? 4 : 7)) me.fire.shift();
         W.voice([[120, 45, 0, 0.5, 'sine', 0.2 * Math.min(1.3, big)], [900, 300, 0.05, 0.12, 'square', 0.02], [1400, 500, 0.35, 0.1, 'square', 0.012], [1200, 500, 0.5, 0.1, 'square', 0.01]]); W.cheer({ x: -18, z: 50 }, 18, 5);
       },
+      keep(me) { me.last = [...(me.last || []), me.fire[me.fire.length - 1]].slice(-3); },
       down(W, me, x, y) { me.line = [this.sky(W, x, y)]; me.held = W.now; me.finger = [x, y]; },
       drag(W, me, x, y) { const p = this.sky(W, x, y), q = me.line && me.line[me.line.length - 1]; me.finger = [x, y]; if (q && Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.55 && me.line.length < 90) { me.line.push(p); if (me.line.length % 4 === 0) ding(W, Math.round(p[1] / 2.4), 0.05); } },
       up(W, me, x, y, ms, moved) {
         const line = me.line || []; me.line = null; me.finger = null;
         if (!moved || line.length < 5) { const p = this.sky(W, x, y); this.shoot(W, me, p[0], p[1], 0.8 + Math.min(1.1, ms / 900)); return; }
         // what she has drawn stays written in the sky, and then it goes off from one end to the other
-        const col = this.COLORS[me.n++ % 7]; me.fire.push({ draw: line, t0: W.now, ms: 3400, col, col2: [1, 1, 0.9] }); W.voice('glow'); const k = Math.max(4, Math.floor(line.length / 5)); if (!W.calm) for (let i = 0; i < line.length; i += k) W.after(1300 + i * 26, () => this.shoot(W, me, line[i][0], line[i][1], 0.42, 4, true));
+        const col = this.COLORS[me.n++ % 7]; me.fire.push({ draw: line, t0: W.now, ms: 3400, col, col2: [1, 1, 0.9] }); this.keep(me); W.voice('glow'); const k = Math.max(4, Math.floor(line.length / 5)); if (!W.calm) for (let i = 0; i < line.length; i += k) W.after(1300 + i * 26, () => this.shoot(W, me, line[i][0], line[i][1], 0.42, 4, true));
       },
       move(W, me) { if (me.line && me.finger && !W.calm && rnd() < 0.5) { const p = me.line[me.line.length - 1]; W.bit('spark', p[0], p[1], p[2] + 0.1, { vx: rnd() * 3 - 1.5, vy: rnd() * 2, g: 6, size: 1.1, ms: 600 }); } },
+      // 📷: the last three she sent up, wide open, also when they have just gone out; → puts everything back
+      pose(W, me) {
+        const were = me.fire, all = (me.last || []).filter((b) => W.now - b.t0 < 15000), times = all.map((b) => b.t0);
+        all.forEach((b) => { const k = (W.now - b.t0) / b.ms; if (k < 0.2 || k > 0.45) b.t0 = W.now - b.ms * 0.3; }); me.fire = [...(were || []).filter((b) => !all.includes(b)), ...all];
+        return () => { all.forEach((b, i) => { b.t0 = times[i]; }); me.fire = were; };
+      },
       busy: (me) => !!((me.fire && me.fire.length) || (me.rockets && me.rockets.length)),
       over(W, me) { // over everything: the light is added to what there is
         const now = W.now; me.rockets = (me.rockets || []).filter((r) => { const k = (now - r.t0) / r.ms; if (k >= 1) return false; const e = 1 - (1 - k) * (1 - k), x = mix(r.x0, r.x, e), y = mix(3, r.y, e); W.put('rocket', x, y, 60.4, { mid: true, rot: -Math.atan2(r.x - r.x0, r.y) * 0.8 }); W.glow(x, y - 0.8, 60.4, 2.4, [1, 0.7, 0.3], 0.9); if (rnd() < 0.7) W.bit('spark', x, y - 1, 60.3, { vx: rnd() - 0.5, vy: -1, size: 0.9, ms: 600 }); return true; });
@@ -278,7 +285,5 @@ window.Toys = (() => {
       hand(W, me) { const p = this.rope(W, Math.min(1, (me.k || 0) + 0.12)); return [p[0], p[1] - 1.6, p[2], 'drag']; } },
   };
   for (const id of Object.keys(list)) { const d = list[id]; d.id = id; d.see = d.see || d.view; }
-  // where nothing else can be: the ground of every wonder, also of those that will come (her own things keep off it)
-  const ROOMS = Object.values(list).map((d) => [d.at[0], d.at[1], d.room]);
-  return { list, get: (id) => list[id] || null, ROOMS };
+  Object.assign(Toys.list, list);
 })();

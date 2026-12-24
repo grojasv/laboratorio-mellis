@@ -1,5 +1,101 @@
 [
   {
+    "id": 87,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🏠",
+    "title": {
+      "ca": "La casa de les Mellis!",
+      "es": "¡La casa de las Mellis!",
+      "en": "The twins' house!"
+    },
+    "text": {
+      "ca": "Entrau a ca les Mellis: hi ha tot el que heu fet!",
+      "es": "Entrad en casa de las Mellis: ¡está todo lo que habéis hecho!",
+      "en": "Go into the twins' house: everything you made is there!"
+    }
+  },
+  {
+    "id": 86,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🫀",
+    "title": {
+      "ca": "Un viatge dins na Bruna!",
+      "es": "¡Un viaje dentro de Bruna!",
+      "en": "A journey inside Bruna!"
+    },
+    "text": {
+      "ca": "Pujau a la Bombolla i feis funcionar el seu cos amb el dit!",
+      "es": "¡Subid a la Burbuja y haced funcionar su cuerpo con el dedo!",
+      "en": "Hop into the Bubble and make her body work with your finger!"
+    }
+  },
+  {
+    "id": 85,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🤧",
+    "title": {
+      "ca": "El gegant Atxim!",
+      "es": "¡El gigante Achís!",
+      "en": "Achoo the giant!"
+    },
+    "text": {
+      "ca": "Ha arribat a l'illa un gegant que s'ho empassa tot. Feis-lo esternudar!",
+      "es": "Ha llegado a la isla un gigante que se lo traga todo. ¡Hacedlo estornudar!",
+      "en": "A giant who swallows everything has come to the island. Make him sneeze!"
+    }
+  },
+  {
+    "id": 84,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🏝️",
+    "title": {
+      "ca": "La Reserva dels animals!",
+      "es": "¡La Reserva de los animales!",
+      "en": "The animal Reserve!"
+    },
+    "text": {
+      "ca": "Sis missions noves! Tocau els animals i salvau la platja.",
+      "es": "¡Seis misiones nuevas! Tocad los animales y salvad la playa.",
+      "en": "Six new missions! Touch the animals and save the beach."
+    }
+  },
+  {
+    "id": 83,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🌸",
+    "title": {
+      "ca": "L'ametler dels amics!",
+      "es": "¡El almendro de los amigos!",
+      "en": "The friends' almond tree!"
+    },
+    "text": {
+      "ca": "Ajudau els amics i pujaran a l'ametler. Fermau-los amb cintes!",
+      "es": "Ayudad a los amigos y subirán al almendro. ¡Unidlos con cintas!",
+      "en": "Help your friends and they'll climb the almond tree. Tie them with ribbons!"
+    }
+  },
+  {
+    "id": 82,
+    "version": "1.70.0",
+    "date": "2026-12-24",
+    "emoji": "🎺",
+    "title": {
+      "ca": "El templet de la plaça!",
+      "es": "¡El templete de la plaza!",
+      "en": "The village bandstand!"
+    },
+    "text": {
+      "ca": "Feis una cançó i vendrà un músic. Dirigiu la banda amb el dit!",
+      "es": "Haced una canción y vendrá un músico. ¡Dirigid la banda con el dedo!",
+      "en": "Make a song and a musician comes. Conduct the band with your finger!"
+    }
+  },
+  {
     "id": 81,
     "version": "1.69.0",
     "date": "2026-12-24",

@@ -11,14 +11,18 @@
 // - Passaport lector: the questions of the die, and the lands of old and odd books.
 // - El conte desendreçat (Contes en veu alta): both sheets of every branch of every story, their accepted orders, their
 //   linking words in the three languages, and three questions per story.
+// - Bons amics: every story and feeling, and every act, mission and finale played on a stage that only checks.
 // The units use Mellis.shuffle / Mellis.pick from shared/app.js, which needs a page; plain versions stand in for them.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { gzipSync } from 'node:zlib';
+import { corners as cornerDefs, housesFile } from './houses.mjs';
+import { NOW, OLD } from './house-saves.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0, failed = 0;
@@ -150,6 +154,52 @@ test('puppets: folk-tale plays have 7 valid lines, hard decoys, role voices, cas
   assert.equal(lookupWord('fox')?.ca, 'guineu', 'glossary uses guineu');
   assert.equal(lookupWord('sticks')?.ca, 'branques', 'glossary uses branques');
   assert.equal(lookupWord('huff-puff')?.ca, 'bufaré i esbufegaré', 'whole-phrase gloss for huff & puff');
+});
+
+// ---------- La Reserva de les Mellis (Aprenem: els animals) ----------
+const reserveCtx = vm.createContext({ window: {} });
+vm.runInContext(readFileSync(join(root, 'learn/animals/reserve-data.js'), 'utf8'), reserveCtx);
+const RES = reserveCtx.window.RESERVE_DATA;
+test('animals: every question that can be dealt has one right answer among three or more, and none is a repeat', () => {
+  // the class of a photo is the class of the animal, and there is always more to get wrong than right
+  for (const q of RES.PHOTOS) {
+    assert.ok(q.ok.length >= 1 && q.ok.length <= 3 && q.ok.every((id) => RES.SAFARI.includes(id)), q.id);
+    if (!q.hard) assert.deepEqual([...q.ok].sort(), [...RES.SAFARI].filter((id) => RES.SPECIES[id].group === q.id).sort(), q.id);
+  }
+  // when one is gone: nobody above it has food, the one it ate grows, the next one down is eaten too much
+  for (const c of RES.CHAINS) {
+    c.who.forEach((_, gone) => assert.deepEqual([...RES.levels(c, gone)], [...c.who].map((__, i) => (i >= gone ? 0 : gone - i === 1 ? 4 : gone - i === 2 ? 1 : 2)), `${c.id} without ${c.who[gone]}`));
+    for (const k of Object.keys(RES.IF[c.id])) assert.ok(RES.IF[c.id][k].length === 2 && RES.IF[c.id][k].every((x) => x.ca && x.es && x.en), `${c.id} ${k}`), assert.equal(RES.fate(c, +k[0], +k[1]), +k[1] === k[0] - 1 ? 'more' : 'less', `${c.id} ${k}`);
+    // who has to come back eats what there is too much of; no other option hunts it in that place
+    const at = c.who.indexOf(c.sick.who);
+    assert.ok(at > 0 && !c.sick.other.includes(c.sick.who) && c.sick.other.every((id) => RES.SPECIES[id] && c.who.indexOf(id) !== at), c.id);
+  }
+  // how it is born follows from its class (the ferreret and the seahorse, whose fathers carry the eggs, are never asked)
+  for (const [id, [way]] of Object.entries(RES.BORN)) assert.equal(way, { mammal: 'belly', bird: 'land', reptile: 'land', amphibian: 'water', fish: 'water' }[RES.SPECIES[id].group], id);
+  assert.ok(!RES.BORN.ferreret && !RES.BORN.cavallet);
+  for (const id of Object.keys(RES.DEAL)) {
+    const seen = {}, all = new Set();
+    for (let i = 0; i < 200; i++) {
+      const dealt = RES.DEAL[id](Math.random, (k) => seen[k] || 0), qs = [...(id === 'chain' ? dealt.flatMap((d) => [...d.questions]) : dealt)];
+      assert.ok(qs.length >= 5 && qs.length <= 7, `${id}: ${qs.length} questions`);
+      assert.equal(new Set(qs.map((q) => q.key)).size, qs.length, `${id}: the same question twice in a round`);
+      for (const q of qs) {
+        seen[q.id] = (seen[q.id] || 0) + 1; all.add(q.id);
+        if (q.kind === 'order') { assert.deepEqual([...q.deal].sort(), [0, 1, 2, 3]); assert.notDeepEqual([...q.deal], [0, 1, 2, 3], 'dealt already in order'); continue; }
+        if (q.kind === 'photo') continue;
+        // the sack: some things go and some stay, and the answer is the whole set
+        if (q.kind === 'sort') { const go = q.ok.split(','); assert.ok(q.options.length >= 5 && go.length >= 2 && go.length <= q.options.length - 2 && go.every((x) => q.options.includes(x)) && !go.includes('banc'), q.id); continue; }
+        assert.ok(q.options.length >= 3 && new Set(q.options).size === q.options.length && q.options.includes(q.ok), JSON.stringify(q.id));
+      }
+      if (id === 'chain') for (const d of dealt) seen[d.chain.id] = (seen[d.chain.id] || 0) + 1;
+      // out of hearts, wherever it was: the new round asks nothing of the lost one
+      const lost = new Set([...qs.map((q) => q.id), ...(id === 'chain' ? dealt.map((d) => d.chain.id) : [])]);
+      const next = RES.DEAL[id](Math.random, (k) => seen[k] || 0, (k) => lost.has(k)), nqs = [...(id === 'chain' ? next.flatMap((d) => [...d.questions]) : next)];
+      assert.equal(nqs.length, qs.length, `${id}: the new round is shorter`);
+      assert.ok(nqs.every((q) => q && !lost.has(q.id)), `${id}: a question of the lost round comes back`);
+      if (i === 7) assert.ok(all.size >= { safari: 14, chain: 14, beak: 14, birth: 14, seed: 13, care: 9 }[id], `${id}: ${all.size} questions in eight rounds, what she has not seen comes first`);
+    }
+  }
 });
 
 // ---------- La baralla de la Pica: 48 Wonder Cards + constructive dealing + booster pack ----------
@@ -849,6 +899,42 @@ test('island: the wonders come one after the other, and an open one never closes
   const prizes = [...box.window.MELLIS_GAMES, ...box.window.MELLIS_LEARN].reduce((n, g) => n + (g.corner || 0), 0), last = rules.wonderAt(box.window.WorldWonders.length, box.window.WorldWonders.length);
   assert.ok(prizes >= last, `${prizes} prizes to win, and the last wonder asks for ${last}`);
 });
+test("the twins' house: every game brings what it keeps today, nothing from an empty phone, and odd data never breaks it", () => {
+  let saved = {};
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8'), store = { get: (k, d) => (saved[k] == null ? d : JSON.parse(JSON.stringify(saved[k]))) }, photo = 'data:image/jpeg;base64,AA', world = { on: () => false, joined: () => [] };
+  const w = vm.createContext({ console, setTimeout, Blob, window: { Mellis: { store, world } } });
+  vm.runInContext(readFileSync(join(root, 'games.js'), 'utf8'), w);
+  for (const f of ['shared/rewards.js', 'world/house/brings.js', 'world/house/rooms.js']) vm.runInContext(`(function () { const { Mellis, MELLIS_GAMES, MELLIS_LEARN } = window; ${readFileSync(join(root, f), 'utf8')} }).call(window)`, w);
+  const brings = w.window.HouseBrings, spots = ['books', 'tales', 'stamps', ...w.window.HouseRooms.rooms.flatMap((r) => r.things.map((t) => (t[4] || {}).spot))], games = [...w.window.MELLIS_GAMES, ...w.window.MELLIS_LEARN].map((g) => g.id);
+  const look = (data) => { saved = data; const out = {}; for (const b of brings.filter((x) => !x.later)) { const all = b.read(store.get, { W: world }); assert.ok(Array.isArray(all), b.game); assert.equal(new Set(all.map((x) => x.id)).size, all.length, `${b.game}: every thing has its own id`); out[key(b)] = all.length; } return out; }, key = (b) => `${b.game || 'cabinet'} ${b.spot}${b.game === 'detective' && b.who ? ' friends' : ''}`;
+  for (const b of brings) {
+    assert.ok((!b.game || games.includes(b.game)) && spots.includes(b.spot), `${b.game}: a game of the lab, and a place in the house`);
+    for (const l of LANGS) assert.ok(str(b.line[l]), `${b.game}: what the twins say of its empty place, in ${l}`);
+    for (const f of [...(b.files || []), ...(b.first || [])]) assert.ok(existsSync(join(root, f)) && sw.includes(`'./${f}'`), `${b.game}: ${f}`);
+    assert.ok(b.read && b.art && (b.show || b.play || b.spot === 'hats'), `${b.game}: it is read, drawn, and seen or heard (a hat is worn)`);
+  }
+  // As the games write it today, and as their first versions wrote it (house-saves.mjs): both open here
+  const today = NOW;
+  for (const r of w.window.HouseRooms.rooms) {                          // the places where she puts the twins, upright and sideways
+    assert.ok(w.window.HouseRooms.ICONS[r.id] && r.home.length === 2 && String(r.home[0]) !== String(r.home[1]), `${r.id}: its drawing on the bar, and a place for each twin`);
+    for (const p of r.places) assert.ok(r.things.some((t) => t[0] === p.el) && p.up.length === p.side.length && [...p.up, ...p.side].flat().every((v) => v > 0 && v < 100), `${r.id}, ${p.id}`);
+    for (const [id, n] of r.home) assert.ok(r.places.find((p) => p.id === id).up[n], `${r.id}: home, ${id}`);
+  }
+  const have = look(today), before = look(OLD), empty = look({});
+  for (const b of brings.filter((x) => !x.later)) assert.ok(have[key(b)] > 0 && (before[key(b)] > 0 || ['potions cabinet', 'detective board friends'].includes(key(b))), `${key(b)} brings what it keeps`);
+  assert.deepEqual([have['crafts wall'], have['monsters garden'], have['press books'], have['hat hats'], have['puppets tales'], have['potions cabinet']], [7, 7, 12, 5, 2, 3]);
+  // The detectives: her casebook, the newest first; without one, the oldest album; and before that, only a number
+  const board = (data) => { saved = data; return JSON.parse(JSON.stringify(brings.find((b) => b.spot === 'board' && !b.who).read(store.get))); };
+  assert.deepEqual(board(NOW).slice(0, 2), [{ id: 'c-cookies', story: 'cookies', who: 19, look: 8, gold: true }, { id: 'c-cake', story: 'cake', who: 3, look: 9, gold: true }]);
+  assert.deepEqual(board(OLD).map((x) => [x.e, x.gold]), [['🦊', true], ['🐸', false]]);
+  assert.deepEqual(board({ 'mellis.detective.solved': '7', 'mellis.detective.gold': 1, 'mellis.detective.recent': { cast: [1, 4] } }).map((x) => [x.who, x.gold]).slice(0, 3), [[4, true], [1, false], [undefined, false]]);
+  assert.ok(Object.values(empty).every((n) => n === 0), JSON.stringify(empty));
+  const keys = Object.keys(today);
+  for (const odd of [7, 'x', true, [], {}, [null, 7, 'x', [], {}, { s: 3, puppet: 'a', takes: 1 }], { a: null, dog: 5, ca: { ca: 'x' }, 0: 'z' }]) {
+    saved = Object.fromEntries(keys.map((k) => [k, odd]));
+    for (const b of brings.filter((x) => !x.later)) assert.ok(Array.isArray(b.read(store.get, { W: world })), `${b.game} with ${JSON.stringify(odd)}`);
+  }
+});
 test('island: her own hand: two to choose from with no luck, nothing is lost, and what is not known stays', () => {
   const list = [{ id: 'tree', many: 2 }, { id: 'lamp' }, { id: 'duck' }], h = rules.hand(null), came = [];
   assert.equal(rules.pick(h, 'tree'), 0, 'nothing to choose');
@@ -900,6 +986,7 @@ test('island: every meeting, every wonder and every thing is whole, and nothing 
 
   // The wonders: the same ones in both lists, each on ground of its own, with all its drawings
   assert.equal([...WorldWonders].map((x) => x.id).sort().join(), Object.keys(Toys.list).sort().join());
+  for (const [id, d] of Object.entries(Toys.list)) assert.deepEqual([...Toys.ROOMS[id]], [...d.at, d.room], `${id}: its ground, in regions.js`);
   for (const { id, name, says } of WorldWonders) {
     const d = Toys.get(id); for (const l of LANGS) assert.ok(str(name[l]) && str(says[l]), `${id}: its words in ${l}`);
     assert.ok(Land.REGIONS.some((g) => g.id === d.region) && d.room > 0 && (d.start || d.down || d.own) && fine(d.view(true)) && fine(d.view(false)), id);
@@ -920,7 +1007,7 @@ test('island: every meeting, every wonder and every thing is whole, and nothing 
       assert.ok(at && ground.free(...at, r, t.on), where);
       if (t.on !== 'both') assert.equal(wet(at), t.on === 'sea', where);
       for (const [a, b] of plots) assert.ok(t.on === 'sea' || !(Math.abs(at[0] - a) < 4.6 && at[1] > b - 3 && at[1] < b + 9.4), `${where} is on a plot`);
-      for (const [a, b, c] of Toys.ROOMS) assert.ok(Math.hypot(at[0] - a, at[1] - b) > c - 1, `${where} is on a wonder`);
+      for (const [a, b, c] of Object.values(Toys.ROOMS)) assert.ok(Math.hypot(at[0] - a, at[1] - b) > c - 1, `${where} is on a wonder`);
       for (const [a, , b] of built.rails) assert.ok(t.on === 'sea' || Math.hypot(at[0] - a, at[1] - b) > 1, `${where} is on the rails`);
     }
   }
@@ -996,6 +1083,17 @@ function cornersIn(dir) {
       assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
       assert.deepEqual(Object.values(g.before((k, x) => (k === 'mellis.potions.effects' ? d.prizes.map((p) => p.spell) : x), {})).join(''), '3'.repeat(16), 'every spell has its friend');
     }
+    if (g.id === 'friends') { // the hearts of the unit: golden where the lesson had its three stars; anything strange brings nobody
+      const old = { 'mellis.friends.stickers': { '1-0': 1, '1-2': 1, '6-2': 1, '9-9': 1 }, 'mellis.friends.lessons': { 1: 3, 6: 2 } };
+      assert.deepEqual({ ...g.before((k, x) => old[k] ?? x, {}) }, { nur: 3, laia: 3, guiem: 1 }, 'the friends she had helped sit on the tree');
+    }
+    if (g.id === 'pop-pam-pum') { // unique pre-island record covers bring their musicians (level 2 when repeated), never touching saved songs
+      const recs = [{ cover: 0, bpm: 72, patterns: [5, 10, 1] }, { cover: 0, bpm: 90, patterns: [9, 6, 5] }, { cover: 8, bpm: 72, patterns: [5, 10, 1] }, { cover: 99, bpm: 72, patterns: [1, 1, 1] }];
+      assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.pop-pam-pum.records' ? recs : x), {}) }, { drum: 2, bagpipe: 1 }, 'old records bring their musicians');
+      assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.pop-pam-pum.records' ? recs : x), { drum: 3 }) }, { bagpipe: 1 }, 'already-owned musicians are not brought again');
+      assert.deepEqual({ ...g.before((k, x) => (k === 'mellis.pop-pam-pum.old' ? [] : k === 'mellis.pop-pam-pum.records' ? recs : x), {}) }, {}, 'post-island songs do not double-migrate');
+      assert.deepEqual({ ...g.before(() => 'broken', {}) }, {});
+    }
     for (const p of d.prizes) {
       assert.ok(rules.ID.test(p.id), `${file}: prize id ${p.id}`);
       for (const l of LANGS) assert.ok(str(p.name[l]), `${file} ${p.id}: name in ${l}`);
@@ -1028,6 +1126,17 @@ test('passport: six kinds of six questions, all different, in three languages; a
   assert.deepEqual([B.books().length, B.family().length], [0, 4]);
 });
 test('island: every joined game has its corner, as docs/WORLD.md asks', () => cornersIn(root));
+// What a phone needs before it sees the island: no corner's file, and room for everybody who is still to come
+test('island: the land starts with no corner, under 200 KB for eighteen of them, and every house is the one its corner draws', () => {
+  const page = readFileSync(join(root, 'world/index.html'), 'utf8'), own = [...page.matchAll(/(?:src|href)="([^":]+\.(?:js|css))"/g)].map((m) => join('world', m[1])).filter((f) => f.startsWith('world/') || f === 'shared/world.js');
+  assert.ok(own.includes('world/houses.js') && !own.some((f) => /corners|toys|meetings|house\//.test(f)), own.join());
+  const size = (f) => gzipSync(readFileSync(join(root, f)), { level: 9 }).length, houses = size('world/houses.js'), defs = cornerDefs(root), n = Object.keys(defs).length;
+  const all = own.reduce((sum, f) => sum + size(f), 0), full = all + (houses / n) * Math.max(0, 18 - n);
+  assert.ok(full < 200e3, `${Math.round(all / 1000)} KB now, ${Math.round(full / 1000)} KB with eighteen corners`);
+  assert.equal(readFileSync(join(root, 'world/houses.js'), 'utf8'), housesFile(root), 'npm run houses');
+  const w = vm.createContext({ window: {} }); vm.runInContext(readFileSync(join(root, 'world/houses.js'), 'utf8'), w);
+  for (const [id, d] of Object.entries(defs)) for (let have = 0; have <= d.prizes.length; have++) for (let gold = 0; gold <= have; gold++) assert.ok(w.window.WorldHouses.art(id, { have, gold }) === d.landmark({ have, total: d.prizes.length, gold }), `${id}: ${have} prizes, ${gold} golden`);
+});
 test('island: scripts/new-corner.mjs writes a corner that already keeps every rule', () => {
   const lab = mkdtempSync(join(tmpdir(), 'lab-')), box = { window: {} };
   vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), box);
@@ -1570,6 +1679,33 @@ test('monsters: the old ones still describe themselves, and the school keeps 300
   assert.equal(School.add(album, { id: 'x' }), null, 'full: it waits at the door');
 });
 
+// ---------- L'ametler dels amics (world/corners/friends-scene.js) ----------
+test('the friends\' almond tree: two hands each, a third ribbon lets go of the oldest, it reaches everybody tied, and a ring is a ring', () => {
+  const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['friends', 'friends-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const { tie, chain, ring, tier, pace } = box.def.own.ribbons, ids = box.def.prizes.map((p) => p.id);
+  let list = tie([], 'nur', 'jan');
+  assert.equal(tie(list, 'jan', 'nur'), list, 'the same two again: nothing changes');
+  assert.equal(tie(list, 'nur', 'nur'), list, 'nobody is tied to themselves');
+  list = tie(tie(list, 'jan', 'laia'), 'laia', 'nur');
+  assert.deepEqual(same(ring(list, 'jan')).sort(), ['jan', 'laia', 'nur']);
+  assert.deepEqual(same(chain(list, 'nur')).map((x) => `${x.from}>${x.id}${x.step}`), ['nur>jan1', 'nur>laia1']);
+  list = tie(list, 'nur', 'biel');
+  assert.deepEqual(same(list), [['jan', 'laia'], ['laia', 'nur'], ['nur', 'biel']], 'the oldest one is let go');
+  assert.equal(ring(list, 'nur'), null);
+  assert.deepEqual(same(chain(list, 'biel')).map((x) => x.id), ['nur', 'laia', 'jan'], 'from hand to hand, to the end');
+  assert.equal(ring(tie([], 'nur', 'jan'), 'nur'), null, 'two are not a ring');
+  let all = [];
+  ids.forEach((id, i) => { all = tie(all, id, ids[(i + 1) % ids.length]); });
+  assert.equal(ring(all, 'pol').length, 18, 'the eighteen of them can make one ring');
+  assert.deepEqual([2, 3, 5, 6, 9, 10, 17, 18].map(tier), [0, 1, 1, 2, 2, 3, 3, 4], 'the longer the chain, the bigger its end');
+  for (let n = 1; n < 18; n++) assert.ok(pace(n) * n <= 5200 && pace(n) >= 290, 'a long chain runs: nobody waits for it');
+  let seed = 7;                                                    // whatever she ties, nobody has more than two
+  const any = () => ids[(seed = (seed * 48271) % 2147483647) % ids.length];
+  for (let i = 0; i < 4000; i++) { all = tie(all, any(), any()); const n = {}; all.flat().forEach((id) => { n[id] = (n[id] || 0) + 1; }); assert.ok(Object.values(n).every((x) => x <= 2)); assert.ok(chain(all, 'nur').length < 18); ring(all, any()); }
+});
+
 // ---------- La casa de l'arbre (world/corners/memory-scene.js) ----------
 test('tree house: whatever the order, everything that goes down the way gets to Nou; the party is within reach, and the pantry of before brings its friends once', () => {
   const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
@@ -1611,6 +1747,31 @@ test('tree house: whatever the order, everything that goes down the way gets to 
   const g = games.window.MELLIS_GAMES.find((x) => x.id === 'memory'), jars = (n, gold) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`x-${i}`, i < gold ? 2 : 1])), was = (keys, mine = {}) => Object.entries(g.before((k, x) => keys[k] || x, mine)).join(' ');
   assert.deepEqual([was({ 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.old': {}, 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.pantry': jars(1, 0) }, { frog: 1 })], ['frog,3 firefly,2 rabbit,1', '', 'firefly,1']);
   assert.deepEqual(Object.keys(g.before((k, x) => (k.endsWith('pantry') ? jars(40, 40) : x), {})), [...ids]);
+});
+
+// ---------- El refugi (world/corners/animals-scene.js) ----------
+test('refuge: whatever her finger does the sand is never lost and the land stays whole; the first land has a home for eight and two pulls make one for all twelve; the notebook of before brings its animals once', () => {
+  const box = vm.createContext({ console, Mellis: { world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['animals', 'animals-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const R = box.def.own.rules, ids = box.def.prizes.map((p) => p.id), sand = (H) => H.reduce((a, b) => a + b, 0), all = sand(R.START);
+  const go = (H, i, to, times = 60) => { for (let k = 0; k < times; k++) { R.pull(H, i, to); R.settle(H); } return H; };
+  assert.deepEqual([...R.IDS], [...ids], 'the scene and the corner speak of the same animals');
+  assert.deepEqual([...R.homeless(R.START.slice())], ['sargantana', 'virot', 'anfos', 'voltor'], 'eight find their place in the first land');
+  assert.deepEqual([...R.homeless(go(go(R.START.slice(), 24, -0.9), 9, 0.9))], [], 'a deep hole and a high mountain: everybody at home');
+  for (let n = 0; n < 60; n++) {
+    const H = R.START.slice();
+    for (let k = 0; k < 12; k++) go(H, Math.floor(Math.random() * R.N), Math.random() * 2 - 1, 25);
+    assert.ok(Math.abs(sand(H) - all) < 1e-3, `sand ${sand(H)} of ${all}`);
+    assert.ok(H.every((v) => v >= -1.001 && v <= 1.001) && H.some((v) => v > 0) && H.some((v) => v < 0), 'there is always land and sea');
+  }
+  const top = go(R.START.slice(), 12, 1, 80);
+  assert.ok(top[12] > 0.93, 'a mountain can be pulled as high as it bursts');
+  const games = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), games);
+  const before = games.window.MELLIS_LEARN.find((x) => x.id === 'animals').before, was = (keys) => ({ ...before((k, x) => keys[k] || x, {}) });
+  const kept = { won: { tortuga: 2, dofi: 1, puput: 2, x: 7 } };
+  assert.deepEqual([was({ 'mellis.animals.reserve': kept }), was({ 'mellis.animals.reserve': kept, 'mellis.animals.old': { won: {} } }), was({})], [{ tortuga: 3, dofi: 1 }, {}, {}]);
 });
 
 // ---------- El bosc de la Nou (games/memory/memory-data.js) ----------
@@ -1700,6 +1861,157 @@ test('memory, the singing path: a walk that grows, never three stones in a line,
   assert.deepEqual([[0, 3], [2, 3], [1, 2], [1, 1], [0, 1]].map(([g, s]) => Nou.grown(g, s, 2)), [1, 2, 1, 0, 0]);
   for (const n of [4, 6, 8, 10]) assert.ok(Nou.boardStars(Nou.foxSteps(n) - 1, n) === 3 && Nou.boardStars(Nou.foxSteps(n), n) < 3, 'the fox arrives when the third star goes');
   assert.equal(new Set(Nou.dealNoises(6).map((p) => p.a.id)).size, 6);
+});
+
+// ---------- Aprenem: El cos humà (learn/body/body-data.js) ----------
+const BODY = cardsCtx.window.BODY_UNIT;
+test('body: every question of the eight places has one right answer among three or more, whatever comes out', () => {
+  const ids = (l) => l.map((o) => (typeof o === 'string' ? o : o.id));
+  const once = (q, where) => { const o = ids(q.options); assert.ok(o.length >= 3 && new Set(o).size === o.length, `${where}: ${o}`); assert.equal(o.filter((x) => x === q.right).length, 1, `${where}: ${q.right} once in ${o}`); };
+  const clues = BODY.BOX.map((b) => [b.touch, b.hearing, b.smell].join());
+  assert.equal(new Set(clues).size, clues.length, 'no two things in the box give the same three clues');
+  const seen = {}, saw = (k, id) => { (seen[k] = seen[k] || new Set()).add(id); };
+  const different = (l, where) => assert.equal(new Set(l).size, l.length, `${where}: ${l}`);
+  for (let i = 0; i < 1500; i++) {
+    const m = BODY.maker(Math.random);
+    assert.equal(new Set(m.wonders().map((w) => w.v)).size, 4, 'four senses');
+    const b = m.box(); saw('box', b.it.id); once({ right: b.it.id, options: b.options }, 'box');
+    // 2. three gaps and five bones, so there are always three or more to choose from
+    const bones = m.bones(); different(bones.all, 'bones'); assert.ok(bones.gone.length === 3 && bones.all.length === 5 && bones.gone.every((x) => bones.all.includes(x))); bones.gone.forEach((x) => saw('bones', x));
+    different(m.joints(1), 'joints'); different(m.orders().map((o) => o.path[0]), 'orders');
+    // 3. the three paces, one of each
+    assert.equal(new Set(m.doing().map((d) => d.pace)).size, 3, 'three paces');
+    m.jobs(1).forEach((j) => { saw('jobs', j.id); assert.ok(BODY.CHEST[j.id], j.id); });
+    // 5. on the belt, one food for each machine at least, and each food has one machine only; a treat has none
+    const belt = m.belt(); different(ids(belt), 'belt'); assert.equal(belt.length, 5);
+    ['engine', 'crane', 'shield', 'fun'].forEach((g) => assert.ok(belt.some((f) => f.g === g), `belt without ${g}`));
+    // the plate: what is asked for is on the table, with one treat and one food that no longer fits
+    const t = m.table(); different(ids(t.foods), 'table'); const n = (g) => t.foods.filter((f) => f.g === g).length;
+    assert.ok(Object.entries(t.room).every(([g, k]) => n(g) >= k) && n('fun') === 1 && t.foods.length === 6, 'table');
+    once(m.drink(), 'drink'); m.helps(1).forEach((q) => once(q, q.ask.en));
+    different(ids(m.germs(2)), 'germs'); different(ids(m.rooms(2)), 'rooms');
+    // 7. where she can be taken: the right place, and none that would do as well
+    m.signs(3).forEach((q) => { saw('signs', q.id); different(q.spots, q.id); assert.ok(q.spots.length >= 3 && q.spots.includes(q.id)); (q.not || []).forEach((x) => assert.ok(!q.spots.includes(x), `${q.id}: ${x} would be right too`)); });
+    const c = m.calm(); different(ids(c.items), 'calm'); assert.deepEqual([c.right.length, c.items.length, c.items.filter((x) => BODY.AWAKE.some((w) => w.id === x.id)).length], [2, 5, 3]);
+    m.moments(3).forEach((q) => { saw('moments', q.id); once(q, q.id); });
+  }
+  for (let ms = 100; ms < 3000; ms += 20) assert.ok(BODY.maker(Math.random).beats(ms).length < 3, `tapping every ${ms} ms, always the same, never does for the three`);
+  assert.equal(new Set(BODY.GUT.map((g) => g.act)).size, BODY.GUT.length, 'each stop of the gut has its own gesture');
+  for (const [k, n] of [['box', BODY.BOX], ['bones', Object.keys(BODY.BONES)], ['signs', BODY.SIGNS], ['moments', BODY.MOMENTS]]) assert.equal(seen[k].size, n.length, `every one of ${k} comes out`);
+  BODY.ROOMS.forEach((r) => assert.ok(r.things.length === 6 && r.things.includes(r.danger), `${r.id}: its danger is among its six things`));
+  BODY.ORDERS.forEach((o) => assert.ok(o.path.length === 3 && o.path[1] === 'brain' && o.path.every((n) => BODY.NODES[n]), `${o.id}: a sense, the brain, the muscles`));
+});
+test('body: its stickers of before are all still there, and other games still find their cards', () => {
+  const all = Object.values(BODY.ITEMS).flat();
+  assert.deepEqual([new Set(all.map((i) => i.id)).size, all.length], [69, 69], 'no repeated id, none lost');
+  for (const id of ['rainbow', 'cactus', 'head', 'foot', 'broccoli', 'candy', 'wash', 'sofa']) assert.ok(all.some((i) => i.id === id), `${id} is still there`);
+  assert.deepEqual([BODY.PLACES.length, BODY.S.length], [8, 9]);
+  BODY.PLACES.forEach((p) => assert.ok(BODY.ITEMS[p.stickers], `${p.key} gives stickers`));
+  assert.ok(BODY.ITEMS.food.every((f) => f.v) && BODY.ITEMS.part.every((p) => p.the) && Object.keys(BODY.CATS.sense).length === 5 && Object.keys(BODY.EXTRA_PARTS).length === 6);
+});
+test('giant: nobody is ever lost in his organs, he can always sneeze, his teeth are her places, and the album of before brings its friends once', () => {
+  const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['body', 'body-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const { rules: R, SCORE, WON } = box.def.own, ids = box.def.prizes.map((p) => p.id), same = (x) => JSON.parse(JSON.stringify(x));
+  for (const id of ids) assert.ok(R.ORGANS.includes(R.HOME[id]) && SCORE[id].flat().every((n) => n >= 0 && n < 16) && SCORE[id][0].length && SCORE[id][1].length, `${id}: a place it likes and its own rhythm, more with its trick`);
+  assert.deepEqual(same(R.seats({ head: 'yawn', heart: 'yawn', gut: 'x', tail: 'gas', belly: 'gas' }, ['yawn', 'gas'])), { head: 'yawn', belly: 'gas' }, 'whatever was saved');
+  assert.deepEqual([same(R.seats(null, ids)), same(R.put({ head: 'gas', gut: 'red' }, 'gas', 'gut'))], [{}, { seats: { gut: 'gas', head: 'red' }, out: null }], 'two inside change places');
+  assert.deepEqual(same(R.put({ head: 'gas' }, 'red', 'head')), { seats: { head: 'red' }, out: 'gas' });
+  for (let round = 0; round < 60; round++) {                       // any order: swallowed, taken out, moved; and one place, one inhabitant
+    let seats = {}, since = [];
+    for (let n = 0; n < 30; n++) {
+      const id = pick(ids), out = Object.values(seats).includes(id) && n % 3 === 0, r = R.put(seats, id, out ? null : R.free(seats, id, since)), was = Object.values(seats);
+      seats = r.seats; since = since.filter((x) => x !== id && x !== r.out).concat(out ? [] : id);
+      assert.deepEqual([...Object.values(seats)].sort(), [...since].sort());
+      assert.equal(new Set(since).size, since.length);
+      if (r.out) assert.ok(was.length === 6 && !since.includes(r.out), 'somebody only leaves when there is no room');
+    }
+  }
+  const has = (n) => Object.fromEntries(R.ORGANS.slice(0, n).map((o, i) => [o, ids[i]]));
+  assert.deepEqual([[2, 2], [3, 3], [5, 12], [6, 12], [4, 4]].map(([n, have]) => R.full(has(n), have)), [false, true, false, true, true], 'full: the six, or everybody she has from three on');
+  assert.deepEqual([same(R.teeth({ 1: 3, 4: 1, 8: 9, x: 2 })), same(R.teeth('broken'))], [[3, 0, 0, 1, 0, 0, 0, 3], [0, 0, 0, 0, 0, 0, 0, 0]]);
+  const items = Object.values(BODY.ITEMS).flat();
+  for (const [id, e] of WON) assert.equal(items.find((x) => x.id === id)?.e, e, `${id}: what flies out of him is a sticker of the game`);
+  const games = { window: {} };
+  vm.runInContext(readFileSync(join(root, 'games.js'), 'utf8'), vm.createContext(games));
+  const g = games.window.MELLIS_LEARN.find((x) => x.id === 'body'), old = (n) => Object.fromEntries(items.slice(0, n).map((x) => [x.id, 1]));
+  const was = (keys, mine = {}) => Object.entries(g.before((k, x) => keys[k] ?? x, mine)).map((x) => x.join(' ')).join();
+  assert.equal(was({}), '');
+  assert.equal(was({ 'mellis.body.stickers': old(13), 'mellis.body.lessons': { 1: 1, 2: 3, 5: 2 } }), 'hiccup 3,bone 2,microbe 1', 'one for every six stickers, golden for a place with three stars');
+  assert.equal(was({ 'mellis.body.stickers': old(7) }, { hiccup: 1 }), 'bone 1,microbe 1', 'never one she has');
+  assert.equal(was({ 'mellis.body.old': { stickers: old(6) }, 'mellis.body.stickers': old(69) }), 'hiccup 1', 'what she has won since then has brought its own');
+  assert.deepEqual([was({ 'mellis.body.stickers': old(69) }).split(',').length, was({ 'mellis.body.stickers': 'broken', 'mellis.body.lessons': 7 })], [12, '']);
+});
+
+// ---------- Bons amics: every word, and every play acted on a stage that only checks what it is asked for ----------
+test('friends: 18 stories with one answer that mends them, in three languages, and every act, mission and finale asks for people, faces, things, places and noises that exist', () => {
+  let def = null;
+  const M = { t: (x) => x.ca, lang: 'ca', isMuted: () => true, calm: true, world: { add: (d) => { def = d; }, def: () => def } }, window = { Mellis: M };
+  const box = vm.createContext({ window, Mellis: M });
+  for (const f of ['world/corners/friends', ...['friends-data', 'people', 'props', 'places', 'stage', 'plays', 'calm'].map((n) => `learn/friends/${n}`)]) vm.runInContext(readFileSync(join(root, `${f}.js`), 'utf8'), box, { filename: f });
+  const { KIDS, FEELINGS, LESSONS } = window.FRIENDS, { MOODS, KIDS: PEOPLE, pose } = window.FriendsPeople, { T, PLACES, LIFE } = window.FriendsProps, { PLAYS, FINALES, crowd, helped, ALL } = window.FriendsPlays, { NOISE } = window.FriendsStage;
+  const three = (x, where) => ['ca', 'es', 'en'].forEach((l) => assert.ok(typeof x[l] === 'string' && x[l].trim() && !/\s{2}| $/.test(x[l]), `${where}: ${l}`));
+  const mood = (m, where) => assert.ok(MOODS[m] !== undefined, `${where}: no mood ${m}`);
+  // the stage that checks: it knows who and what there is, and gives back times as the real one does
+  let where = '';
+  const real = { range: (n) => Array.from({ length: n }, (_, i) => i) };
+  const thing = (o) => ({ x: 50, y: 80, k: 1, s: 1, r: 0, o: 1, high: 50, wide: 34, ...o, el: { style: {}, querySelector: (q) => { assert.ok(!/undefined/.test(q), where + q); return { style: {} }; } }, hop: { style: {} }, tilt: { style: {} } });
+  const known = (list) => [].concat(list).forEach((n) => assert.ok(T[n], `${where}: no drawing ${n}`));
+  const num = (...a) => a.forEach((n) => assert.ok(n === undefined || Number.isFinite(n), `${where}: a time or a place that is not a number`));
+  const s = new Proxy({
+    ...real, mouth: (m) => pose(m).mouth, put: (n, o = {}) => { known(n); num(o.x, o.y, o.k); return thing(o); }, hold: (t, side, n) => { known(n); return { gone() {} }; },
+    kid: (id, x, o = {}) => { assert.ok(PEOPLE[id], `${where}: nobody called ${id}`); num(x); if (o.mood) mood(o.mood, where); return thing({ id, x, mood: 'happy', ...o }); },
+    feel: (t, m, at = 0, ms = 340) => { assert.ok(t && t.el, where); mood(m, where); num(at); t.mood = m; return at + ms; }, join: (list, m = 'joy', at = 0) => { mood(m, where); return at + 900; },
+    sound: (n, at = 0) => { assert.ok(NOISE[n], `${where}: no noise ${n}`); num(at); return at; }, place: (n, at = 0) => { assert.ok(PLACES[n], `${where}: no place ${n}`); return at + 400; },
+    others: (m, at = 0) => { mood(m, where); return at + 600; }, alone() {}, upright: () => true, rolls: (id) => !!PEOPLE[id].chair, twin: (id, x, o = {}) => s.kid(id, x, o), cam: (v, at = 0, ms = 600) => { num(v.x, v.k, v.tall, at); return at + ms; },
+    light: (k, at = 0, ms = 600) => { assert.ok(['blue', 'gold', 'red', 'dusk', 'soft', 'night', 'day'].includes(k), `${where}: light ${k}`); return at + ms; },
+    say: (t, w, at = 0, ms = 1400) => { assert.ok(t && t.el && w && !/undefined/.test(w), where); if (Array.isArray(w)) known(w); num(at); return thing({ done: at + ms }); },
+    burst: (n, x, y, at = 0) => { known(n); num(x, y, at); return at + 800; }, rain: (n, at = 0, ms = 2400) => { known(n); return at + ms; }, path: (t, p, at = 0, ms = 1000) => { p.forEach((q) => num(...q)); [t.x, t.y] = p[p.length - 1]; return at + ms; },
+    to: (t, o, at = 0, ms = 500) => { assert.ok(t && t.el, where); num(o.x, o.y, o.s, o.r, at); Object.assign(t, o); return at + ms; }, arc: (t, o, at = 0, ms = 500) => { num(o.x, o.y, at); Object.assign(t, o); return at + ms; }, walk: (t, x, at = 0, ms = 600) => { num(x, at); t.x = x; return at + ms; },
+  }, { get: (o, k) => { if (k in o) return o[k]; const at = { show: 1, hide: 1, pop: 1, face: 2, hop: 1, shake: 1, squash: 1, arm: 4, wave: 2, talk: 1, nod: 1, no: 1, sit: 1, stand: 1, run: 2, quake: 0, look: 2, flash: 0, wide: 0 }[k]; assert.notEqual(at, undefined, `${where}: the stage has no ${String(k)}`); return (...a) => { if (at) assert.ok(a[0], `${where}: ${String(k)} of nobody`); if (k !== 'look') num(a[at]); else num(...a); return (a[at] || 0) + 300; }; } });
+
+  const stories = LESSONS.flatMap((l) => l.stories);
+  assert.deepEqual(same(stories.map((q) => q.kid)), same(def.prizes.map((p) => p.id)), 'the friend of each story is a prize of the island, in the same order');
+  Object.entries(LIFE).forEach(([p, list]) => { assert.ok(PLACES[p], p); list.forEach((x) => assert.ok(PEOPLE[x.id], `${p}: ${x.id}`)); });
+  assert.equal(stories.length, 18);
+  assert.equal(new Set(stories.map((q) => q.id)).size, 18);
+  assert.equal(Object.keys(PLAYS).sort().join(), Array.from(stories, (q) => q.id).sort().join());
+  assert.equal(LESSONS.slice(0, 3).flatMap((l) => l.stories.map((q) => q.id)).join(), 'nur,jan,laia,swing,cookies,game,water,ball,castle', 'the hearts of the old unit stay with their stories');
+  Object.entries(FEELINGS).forEach(([k, f]) => { mood(k, k); three(f.who, k); f.me.forEach((m) => three(m, k)); ['ca', 'es', 'en'].forEach((l) => assert.equal(f.adj[l].length, 2)); });
+  for (const q of stories) {
+    [q.name, q.text, q.end].forEach((x) => three(x, q.id));
+    assert.ok(KIDS[q.kid] && PLACES[q.place] && q.e.length === 3 && q.choices.length === 3, q.id);
+    assert.equal(q.choices.map((c) => !!c.ok).join(), 'true,false,false', q.id);
+    q.choices.forEach((c) => { three(c.t, q.id); three(c.res, q.id); });
+    for (const f of [q.feel, q.after]) if (f) { assert.equal(new Set([f.mood, ...f.others]).size, 3, q.id); f.others.forEach((m) => { assert.ok(FEELINGS[m] && !FEELINGS[f.mood].near.includes(m) && !FEELINGS[m].near.includes(f.mood), `${q.id}: ${m} is too close to ${f.mood}`); }); }
+    for (const me of ['rosa', 'lila']) for (const way of [0, 1, 2]) {
+      where = `${q.id}, way ${way}`;
+      const play = PLAYS[q.id](s, me);
+      assert.ok(play.open() > 1000 && play.ways.length === 3, where);
+      const w = play.ways[way];
+      if (way) { assert.ok(w() > 1500, where); continue; }
+      w.a();
+      for (const one of [].concat(typeof w.hand === 'function' ? w.hand() : w.hand)) {
+        const h = typeof one === 'function' ? one() : one;
+        assert.ok(h.breathe || typeof h.each === 'function', where);
+        if (h.each) for (let i = 0; i < (h.n || 1); i++) { if (typeof h.x === 'function') num(...h.x((h.n || 1) - i)); assert.ok(h.each(s, i) > 0, where); }
+      }
+      assert.ok(w.b() > 0, where); if (w.c) assert.ok(w.c() > 0, where);
+    }
+  }
+  for (const l of LESSONS) {
+    three(l.name, l.id);
+    assert.equal(new Set(l.crowd).size, l.crowd.length);
+    assert.equal(l.ask.length, 3);
+    l.ask.forEach((m) => assert.ok(l.crowd.includes(m)));
+    l.crowd.forEach((a) => l.crowd.forEach((b) => assert.ok(!FEELINGS[a].near.includes(b), `mission ${l.id}: ${a} and ${b} side by side`)));
+    where = `mission ${l.id}`;
+    const list = crowd(s, l.crowd.map((m, i) => ({ id: ALL[i], mood: m })));
+    list.forEach((t) => assert.ok(helped(s, 'rosa', t) > 0));
+    where = `finale ${l.id}`;
+    assert.ok(FINALES[l.id](s, 'lila', 'rosa') > 4000, where);
+  }
 });
 
 console.log(`test: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);

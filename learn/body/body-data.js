@@ -1,243 +1,446 @@
-// Human body unit: lessons, items (stickers) and drawings.
+// El cos humà: what the eight places inside na Bruna teach (texts, questions, facts). No drawing here: each place has its own file.
+// Topics: the Balearic curriculum for 1st and 2nd (science CE 4 and its contents: senses, locomotor system, nutrients, daily meals, rest,
+// screens, preventing illness and accidents at home, emotions). Checked with: AASM (9 to 12 hours of sleep at 6-12), AEP (screens before
+// bed), EinaSalut CAIB (el plat saludable), Consells de salut CAIB (accidents at home). A resting heart of 70 to 110 beats a minute at 7.
+// Everything the twins say is in SPOKEN (at the end), so it can be recorded; the rest is only read on the screen.
 (function () {
   const L = (ca, es, en) => ({ ca, es, en });
-  const INK = '#3a3a5c';
-  const SKIN = '#ffd9b8';
 
-  // ---------- Drawings ----------
-  // Big face for the senses: eyes, ears, nose, mouth + a hand (data-p = what she taps)
-  const FACE = `<svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
-    <g data-p="hearing" class="tap"><ellipse cx="30" cy="110" rx="18" ry="28" fill="${SKIN}" stroke="${INK}" stroke-width="4"/><path d="M28 98 q-8 12 2 24" fill="none" stroke="${INK}" stroke-width="3"/>
-      <ellipse cx="170" cy="110" rx="18" ry="28" fill="${SKIN}" stroke="${INK}" stroke-width="4"/><path d="M172 98 q8 12 -2 24" fill="none" stroke="${INK}" stroke-width="3"/></g>
-    <path d="M30 70 Q100 -20 170 70 Q150 30 100 32 Q50 30 30 70 Z" fill="#7b4a2d"/>
-    <circle cx="100" cy="110" r="72" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    <path d="M32 84 Q60 30 100 38 Q140 30 168 84 Q150 52 100 54 Q50 52 32 84 Z" fill="#7b4a2d" stroke="${INK}" stroke-width="3"/>
-    <g data-p="sight" class="tap"><ellipse cx="72" cy="98" rx="17" ry="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="74" cy="100" r="8" fill="#4a7bd0"/><circle cx="74" cy="100" r="4" fill="${INK}"/>
-      <ellipse cx="128" cy="98" rx="17" ry="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="130" cy="100" r="8" fill="#4a7bd0"/><circle cx="130" cy="100" r="4" fill="${INK}"/></g>
-    <g data-p="smell" class="tap"><path d="M100 104 Q90 128 92 136 Q100 142 110 136 Q112 128 100 104 Z" fill="#ffc4a0" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>
-    <g data-p="taste" class="tap"><path d="M70 150 Q100 182 130 150 Z" fill="#7a2a3a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M88 160 Q100 190 112 160 Z" fill="#ff7aa8" stroke="${INK}" stroke-width="3"/></g>
-    <circle cx="58" cy="132" r="9" fill="#ff9ec7" opacity=".6"/><circle cx="142" cy="132" r="9" fill="#ff9ec7" opacity=".6"/>
-    <g data-p="touch" class="tap" transform="translate(178 186) rotate(-15)">
-      <rect x="-22" y="-8" width="44" height="40" rx="16" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-      <g fill="${SKIN}" stroke="${INK}" stroke-width="4"><rect x="-21" y="-34" width="10" height="32" rx="5"/><rect x="-9" y="-40" width="10" height="38" rx="5"/><rect x="3" y="-37" width="10" height="35" rx="5"/><rect x="14" y="-28" width="9" height="28" rx="4.5"/></g>
-      <rect x="-21" y="-8" width="44" height="14" fill="${SKIN}"/></g>
-  </svg>`;
-
-  // A kid standing: head, neck, trunk, arms (elbow, hand), legs (knee, foot)
-  const limb = (d, p) => `<path data-p="${p}" class="tap" d="${d}" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path class="no" d="${d}" fill="none" stroke="${SKIN}" stroke-width="13" stroke-linecap="round" pointer-events="none"/>`;
-  const leg = (d) => `<path data-p="leg" class="tap" d="${d}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3a86ff" stroke-width="15" stroke-linecap="round" pointer-events="none"/>`;
-  const BODY = `<svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
-    ${limb('M68 98 L46 146', 'arm')}${limb('M46 146 L38 192', 'arm')}${limb('M132 98 L154 146', 'arm')}${limb('M154 146 L162 192', 'arm')}
-    <circle data-p="elbow" class="tap" cx="46" cy="146" r="10" fill="#ffc4a0" stroke="${INK}" stroke-width="3.5"/>
-    <circle data-p="elbow" class="tap" cx="154" cy="146" r="10" fill="#ffc4a0" stroke="${INK}" stroke-width="3.5"/>
-    <circle data-p="hand" class="tap" cx="37" cy="204" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    <circle data-p="hand" class="tap" cx="163" cy="204" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    ${leg('M84 182 L80 238')}${leg('M80 238 L80 290')}${leg('M116 182 L120 238')}${leg('M120 238 L120 290')}
-    <circle data-p="knee" class="tap" cx="80" cy="238" r="11" fill="#7fb2ff" stroke="${INK}" stroke-width="3.5"/>
-    <circle data-p="knee" class="tap" cx="120" cy="238" r="11" fill="#7fb2ff" stroke="${INK}" stroke-width="3.5"/>
-    <ellipse data-p="foot" class="tap" cx="72" cy="300" rx="18" ry="10" fill="#ff6fb5" stroke="${INK}" stroke-width="4"/>
-    <ellipse data-p="foot" class="tap" cx="128" cy="300" rx="18" ry="10" fill="#ff6fb5" stroke="${INK}" stroke-width="4"/>
-    <rect data-p="trunk" class="tap" x="62" y="86" width="76" height="102" rx="22" fill="#ffd23f" stroke="${INK}" stroke-width="4"/>
-    <rect data-p="neck" class="tap" x="86" y="68" width="28" height="22" rx="7" fill="${SKIN}" stroke="${INK}" stroke-width="3.5"/>
-    <g data-p="head" class="tap"><circle cx="100" cy="42" r="32" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-      <path d="M70 34 Q100 0 130 34 Q118 18 100 20 Q82 18 70 34 Z" fill="#7b4a2d" stroke="${INK}" stroke-width="3"/>
-      <circle cx="89" cy="44" r="4" fill="${INK}"/><circle cx="111" cy="44" r="4" fill="${INK}"/><path d="M90 56 q10 8 20 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
-  </svg>`;
-
-  const RIBS = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"><path d="M40 6 V74" stroke-width="7"/>${[16, 28, 40, 52].map((y) => `<path d="M40 ${y} Q12 ${y + 2} 14 ${y + 14}"/><path d="M40 ${y} Q68 ${y + 2} 66 ${y + 14}"/>`).join('')}</g></svg>`;
-  const PELVIS = `<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg"><path d="M40 10 Q22 0 8 14 Q4 34 22 44 Q30 52 40 46 Q50 52 58 44 Q76 34 72 14 Q58 0 40 10 Z" fill="#fffaf0" stroke="${INK}" stroke-width="3.5"/><circle cx="26" cy="30" r="7" fill="${INK}" opacity=".25"/><circle cx="54" cy="30" r="7" fill="${INK}" opacity=".25"/></svg>`;
-  const ESOPH = `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><path d="M24 4 V86 M36 4 V86" stroke="${INK}" stroke-width="3.5"/><rect x="24" y="4" width="12" height="82" fill="#ff9ec7"/><path d="M24 4 V86 M36 4 V86" stroke="${INK}" stroke-width="3.5"/><circle cx="30" cy="34" r="5" fill="#c98a4b"/></svg>`;
-  const STOMACH = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M30 6 Q34 22 28 30 Q8 44 18 62 Q32 80 56 70 Q76 60 70 38 Q66 26 52 30 Q44 32 42 22 Q40 12 42 6" fill="#ff8cc6" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
-  const INTEST = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M10 14 H70 V28 H14 V42 H66 V56 H18 V70 H62" fill="none" stroke="${INK}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 14 H70 V28 H14 V42 H66 V56 H18 V70 H62" fill="none" stroke="#ffb3a0" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-
-  // ---------- Categories (explore tiles and answer buttons) ----------
-  const CATS = {
-    sense: {
-      sight: { icon: '👁️', ex: '👀', color: '#3a86ff', name: L('Vista', 'Vista', 'Sight'), the: L('la vista', 'la vista', 'sight'), organ: L('els ulls', 'los ojos', 'the eyes'), verb: L('veure', 'ver', 'see'),
-        fact: L('Amb els ulls veim colors, formes i coses que es mouen.', 'Con los ojos vemos colores, formas y cosas que se mueven.', 'With our eyes we see colours, shapes and things that move.') },
-      hearing: { icon: '👂', ex: '🎵', color: '#9b5de5', name: L('Oïda', 'Oído', 'Hearing'), the: L("l'oïda", 'el oído', 'hearing'), organ: L('les orelles', 'las orejas', 'the ears'), verb: L('sentir', 'oír', 'hear'),
-        fact: L('Amb les orelles sentim sons: música, veus, renous...', 'Con las orejas oímos sonidos: música, voces, ruidos...', 'With our ears we hear sounds: music, voices, noises...') },
-      smell: { icon: '👃', ex: '🌹', color: '#ff6fb5', name: L('Olfacte', 'Olfato', 'Smell'), the: L("l'olfacte", 'el olfato', 'smell'), organ: L('el nas', 'la nariz', 'the nose'), verb: L('olorar', 'oler', 'smell'),
-        fact: L('Amb el nas notam les olors: bones... i pudents!', 'Con la nariz notamos los olores: buenos... ¡y apestosos!', 'With our nose we notice smells: nice ones... and stinky ones!') },
-      taste: { icon: '👅', ex: '🍋', color: '#ff9f1c', name: L('Gust', 'Gusto', 'Taste'), the: L('el gust', 'el gusto', 'taste'), organ: L('la llengua', 'la lengua', 'the tongue'), verb: L('tastar', 'saborear', 'taste'),
-        fact: L('Amb la llengua notam si el menjar és dolç, salat, àcid o amarg.', 'Con la lengua notamos si la comida es dulce, salada, ácida o amarga.', 'With our tongue we taste if food is sweet, salty, sour or bitter.') },
-      touch: { icon: '✋', ex: '🧊', color: '#2ec4b6', name: L('Tacte', 'Tacto', 'Touch'), the: L('el tacte', 'el tacto', 'touch'), organ: L('la pell', 'la piel', 'the skin'), verb: L('tocar', 'tocar', 'touch'),
-        fact: L('Amb la pell notam si una cosa és freda, calenta, suau... o si punxa!', 'Con la piel notamos si algo está frío, caliente, suave... ¡o si pincha!', 'With our skin we feel if something is cold, hot, soft... or prickly!') },
-    },
-    body: {
-      head: { icon: '🙂', ex: '🧠', color: '#ff9f1c', name: L('El cap', 'La cabeza', 'The head'),
-        fact: L('El cap és a dalt de tot. A dins hi ha el cervell, que pensa i ho controla tot.', 'La cabeza está arriba del todo. Dentro está el cerebro, que piensa y lo controla todo.', 'The head is at the very top. Inside is the brain, which thinks and controls everything.') },
-      trunk: { icon: '👕', ex: '🫀', color: '#ffd23f', name: L('El tronc', 'El tronco', 'The trunk'),
-        fact: L("El tronc és la part del mig. A dins hi ha el cor, els pulmons i l'estómac.", 'El tronco es la parte del medio. Dentro están el corazón, los pulmones y el estómago.', 'The trunk is the middle part. Inside are the heart, the lungs and the stomach.') },
-      limbs: { icon: '🦵', ex: '🤸', color: '#3a86ff', name: L('Les extremitats', 'Las extremidades', 'The limbs'),
-        fact: L('Els braços són les extremitats superiors i les cames, les inferiors.', 'Los brazos son las extremidades superiores y las piernas, las inferiores.', 'The arms are the upper limbs and the legs are the lower limbs.') },
-      bones: { icon: '🦴', ex: '💀', color: '#9aa5b1', name: L('Els ossos', 'Los huesos', 'The bones'),
-        fact: L("Els ossos formen l'esquelet: ens aguanten i protegeixen el cos. En tenim més de 200!", 'Los huesos forman el esqueleto: nos sostienen y protegen el cuerpo. ¡Tenemos más de 200!', 'Bones make up the skeleton: they hold us up and protect the body. We have more than 200!') },
-      muscles: { icon: '💪', ex: '🏋️', color: '#e5383b', name: L('Els músculs', 'Los músculos', 'The muscles'),
-        fact: L('Els músculs estiren els ossos i ens fan moure. El cor també és un múscul!', 'Los músculos tiran de los huesos y nos hacen mover. ¡El corazón también es un músculo!', 'Muscles pull the bones and make us move. The heart is a muscle too!') },
-      joints: { icon: '🔩', ex: '🧎', color: '#9b5de5', name: L('Les articulacions', 'Las articulaciones', 'The joints'),
-        fact: L('Les articulacions, com el colze i el genoll, fan que el cos es pugui doblegar.', 'Las articulaciones, como el codo y la rodilla, hacen que el cuerpo se pueda doblar.', 'Joints, like the elbow and the knee, let the body bend.') },
-    },
-    food: {
-      veg: { icon: '🥦', ex: '🍎', color: '#3fb36b', name: L('Fruita i verdura', 'Fruta y verdura', 'Fruit & veg'), why: L('ens dona vitamines', 'nos da vitaminas', 'it gives us vitamins'),
-        fact: L("La fruita i la verdura ens donen vitamines. N'hem de menjar molta cada dia!", 'La fruta y la verdura nos dan vitaminas. ¡Tenemos que comer mucha cada día!', 'Fruit and vegetables give us vitamins. We should eat lots every day!'),
-        q: L("Quin d'aquests NO és fruita o verdura?", '¿Cuál de estos NO es fruta o verdura?', 'Which one is NOT fruit or veg?') },
-      grain: { icon: '🍞', ex: '🍝', color: '#e0a458', name: L('Pa, pasta i arròs', 'Pan, pasta y arroz', 'Bread, pasta & rice'), why: L('ens dona energia', 'nos da energía', 'it gives us energy'),
-        fact: L("El pa, la pasta i l'arròs ens donen energia per jugar i pensar.", 'El pan, la pasta y el arroz nos dan energía para jugar y pensar.', 'Bread, pasta and rice give us energy to play and think.'),
-        q: L("Quin d'aquests NO és pa, pasta o arròs?", '¿Cuál de estos NO es pan, pasta o arroz?', 'Which one is NOT bread, pasta or rice?') },
-      protein: { icon: '🍗', ex: '🥚', color: '#e5383b', name: L('Carn, peix, ous i llegums', 'Carne, pescado, huevos y legumbres', 'Meat, fish, eggs & beans'), why: L('ens ajuda a créixer', 'nos ayuda a crecer', 'it helps us grow'),
-        fact: L('La carn, el peix, els ous i els llegums ens ajuden a créixer i a fer músculs.', 'La carne, el pescado, los huevos y las legumbres nos ayudan a crecer y a hacer músculos.', 'Meat, fish, eggs and beans help us grow and build muscles.'),
-        q: L("Quin d'aquests NO ens ajuda a créixer i fer músculs?", '¿Cuál de estos NO nos ayuda a crecer y hacer músculos?', "Which one does NOT help us grow and build muscles?") },
-      sometimes: { icon: '🍭', ex: '🍩', color: '#ff6fb5', name: L('De tant en tant', 'De vez en cuando', 'Only sometimes'), why: L('només de tant en tant', 'solo de vez en cuando', 'only once in a while'),
-        fact: L('Els dolços, les llepolies i els refrescos, només de tant en tant!', 'Los dulces, las chuches y los refrescos, ¡solo de vez en cuando!', 'Sweets, candy and fizzy drinks: only once in a while!'),
-        q: L("Quin d'aquests SÍ que és saludable per a cada dia?", '¿Cuál de estos SÍ es sano para cada día?', 'Which one IS healthy for every day?') },
-      water: { icon: '💧', ex: '🚰', color: '#5bc0eb', name: L('Aigua', 'Agua', 'Water'),
-        fact: L("Beure aigua és molt important: el nostre cos és ple d'aigua!", 'Beber agua es muy importante: ¡nuestro cuerpo está lleno de agua!', 'Drinking water is very important: our body is full of water!') },
-    },
-    habit: {
-      hygiene: { icon: '🧼', ex: '🛁', color: '#2ec4b6', name: L('Higiene', 'Higiene', 'Hygiene'),
-        fact: L('Rentar-se les mans i dutxar-se treu la brutícia i els microbis.', 'Lavarse las manos y ducharse quita la suciedad y los microbios.', 'Washing your hands and showering gets rid of dirt and germs.') },
-      teeth: { icon: '🪥', ex: '😁', color: '#3a86ff', name: L('Les dents', 'Los dientes', 'Teeth'),
-        fact: L('Ens rentam les dents després de menjar, i sobretot abans de dormir.', 'Nos lavamos los dientes después de comer, y sobre todo antes de dormir.', 'We brush our teeth after eating, and above all before bed.') },
-      sleep: { icon: '😴', ex: '🛏️', color: '#9b5de5', name: L('Dormir', 'Dormir', 'Sleep'),
-        fact: L('Dormir unes 10 hores fa que el cos i el cervell descansin i creixin.', 'Dormir unas 10 horas hace que el cuerpo y el cerebro descansen y crezcan.', 'Sleeping about 10 hours lets the body and brain rest and grow.') },
-      exercise: { icon: '⚽', ex: '🤸', color: '#ff9f1c', name: L('Exercici', 'Ejercicio', 'Exercise'),
-        fact: L('Moure\'s i jugar cada dia fa forts els músculs, els ossos i el cor.', 'Moverse y jugar cada día hace fuertes los músculos, los huesos y el corazón.', 'Moving and playing every day makes muscles, bones and heart strong.') },
-      eat: { icon: '🥗', ex: '💧', color: '#3fb36b', name: L('Menjar bé', 'Comer bien', 'Eating well'),
-        fact: L('Menjar de tot i beure aigua ens dona energia.', 'Comer de todo y beber agua nos da energía.', 'Eating a bit of everything and drinking water gives us energy.') },
-    },
-    good: {
-      yes: { icon: '✅', color: '#3fb36b', name: L('Bon hàbit', 'Buen hábito', 'Good habit'),
-        q: L("Quin d'aquests NO és un bon hàbit?", '¿Cuál de estos NO es un buen hábito?', 'Which one is NOT a good habit?') },
-      no: { icon: '❌', color: '#e5383b', name: L('No és bo', 'No es bueno', 'Not good'),
-        q: L("Quin d'aquests SÍ que és un bon hàbit?", '¿Cuál de estos SÍ es un buen hábito?', 'Which one IS a good habit?') },
-    },
+  // ---------- What is read on the screen and said ----------
+  const V = {
+    hello: L('Hola! Som na Bruna. Pujau a la Bombolla i veniu a veure com funcion per dins!', '¡Hola! Soy Bruna. ¡Subid a la Burbuja y venid a ver cómo funciono por dentro!', "Hello! I'm Bruna. Hop into the Bubble and come and see how I work inside!"),
+    where: L('On anam avui?', '¿Adónde vamos hoy?', 'Where shall we go today?'),
+    mission: L('Ara na Bruna et necessita!', '¡Ahora Bruna te necesita!', 'Now Bruna needs you!'),
+    all: L('Tot el cos de na Bruna funciona gràcies a tu!', '¡Todo el cuerpo de Bruna funciona gracias a ti!', "Bruna's whole body works, thanks to you!"),
   };
 
-  // ---------- Items (each one is a sticker for the album) ----------
-  const I = (id, e, v, ca, es, en) => ({ id, e, v, name: L(ca, es, en) });
+  // Only read on the screen (or by a screen reader), never said
+  const UI = {
+    title: L('Aprenem: el cos humà', 'Aprendemos: el cuerpo humano', "Let's learn: the human body"),
+    next: L('Continua', 'Continuar', 'Next'), again: L('Una altra vegada', 'Otra vez', 'Again'), map: L('Torna a na Bruna', 'Volver a Bruna', 'Back to Bruna'), ok: L("D'acord", 'De acuerdo', 'OK'), example: L('Un exemple', 'Un ejemplo', 'An example'), listen: L('Escolta', 'Escuchar', 'Listen'),
+    hic: L('Hic!', '¡Hip!', 'Hic!'), grr: L('Grrr!', '¡Grrr!', 'Grrr!'),
+  };
+
+  // ---------- 1. The senses ----------
+  const SENSES = {
+    sight: { color: '#3a86ff', name: L('Vista', 'Vista', 'Sight'), organ: L('els ulls', 'los ojos', 'the eyes'),
+      fact: L('Amb els ulls veim colors, formes i coses que es mouen.', 'Con los ojos vemos colores, formas y cosas que se mueven.', 'With our eyes we see colours, shapes and things that move.'),
+      said: L('Els ulls! Per veure empram la vista.', '¡Los ojos! Para ver usamos la vista.', 'The eyes! To see we use our sense of sight.') },
+    hearing: { color: '#9b5de5', name: L('Oïda', 'Oído', 'Hearing'), organ: L("l'orella", 'la oreja', 'the ear'),
+      fact: L('Amb les orelles sentim sons: música, veus, renous...', 'Con las orejas oímos sonidos: música, voces, ruidos...', 'With our ears we hear sounds: music, voices, noises...'),
+      said: L("Les orelles! Per sentir empram l'oïda.", '¡Las orejas! Para oír usamos el oído.', 'The ears! To hear we use our sense of hearing.') },
+    smell: { color: '#ff6fb5', name: L('Olfacte', 'Olfato', 'Smell'), organ: L('el nas', 'la nariz', 'the nose'),
+      fact: L('Amb el nas notam les olors: bones... i pudents!', 'Con la nariz notamos los olores: buenos... ¡y apestosos!', 'With our nose we notice smells: nice ones... and stinky ones!'),
+      said: L("El nas! Per olorar empram l'olfacte.", '¡La nariz! Para oler usamos el olfato.', 'The nose! To smell we use our sense of smell.') },
+    taste: { color: '#ff9f1c', name: L('Gust', 'Gusto', 'Taste'), organ: L('la llengua', 'la lengua', 'the tongue'),
+      fact: L('Amb la llengua notam si el menjar és dolç, salat, àcid o amarg.', 'Con la lengua notamos si la comida es dulce, salada, ácida o amarga.', 'With our tongue we taste if food is sweet, salty, sour or bitter.'),
+      said: L('La llengua! Per tastar empram el gust.', '¡La lengua! Para saborear usamos el gusto.', 'The tongue! To taste we use our sense of taste.') },
+    touch: { color: '#2ec4b6', name: L('Tacte', 'Tacto', 'Touch'), organ: L('la mà', 'la mano', 'the hand'),
+      fact: L('Amb la pell notam si una cosa és freda, calenta, suau... o si punxa!', 'Con la piel notamos si algo está frío, caliente, suave... ¡o si pincha!', 'With our skin we feel if something is cold, hot, soft... or prickly!'),
+      said: L('La pell! Per tocar empram el tacte.', '¡La piel! Para tocar usamos el tacto.', 'The skin! To touch we use our sense of touch.') },
+  };
+  // What na Bruna wants to know, and the one sense that tells her. pic: what stands in front of her (before → after).
+  const Q = (id, v, before, after, ca, es, en) => ({ id, v, before, after, ask: L(ca, es, en) });
+  const WONDERS = [
+    Q('balloon', 'sight', 'grey:🎈', '🎈', 'Quin color té el globus?', '¿De qué color es el globo?', 'What colour is the balloon?'),
+    Q('stars', 'sight', 'night:', '✨', 'Quantes estrelles hi ha al cel?', '¿Cuántas estrellas hay en el cielo?', 'How many stars are there in the sky?'),
+    Q('letter', 'sight', 'blur:✉️', '💌', 'Què diu la carta?', '¿Qué dice la carta?', 'What does the letter say?'),
+    Q('singer', 'hearing', 'door:', '🎤', 'Algú canta darrere la porta. Qui és?', 'Alguien canta detrás de la puerta. ¿Quién es?', 'Someone is singing behind the door. Who is it?'),
+    Q('cat', 'hearing', 'night:', '🐈', "És fosc i no es veu res. On miola el moix?", 'Está oscuro y no se ve nada. ¿Dónde maúlla el gato?', "It's dark and she can't see. Where is the cat miaowing?"),
+    Q('phone', 'hearing', 'bag:', '📱', 'El telèfon és dins una de les bosses. En quina sona?', 'El teléfono está dentro de una de las bolsas. ¿En cuál suena?', 'The phone is inside one of the bags. Which one is ringing?'),
+    Q('cake', 'smell', 'wall:', '🎂', 'Passa pel carrer. Com sap que la veïnada fa un pastís?', 'Pasa por la calle. ¿Cómo sabe que la vecina hace un pastel?', 'She is walking by. How does she know the neighbour is baking a cake?'),
+    Q('sock', 'smell', '🧦', '🧦', 'Els dos mitjons semblen iguals. Quin fa pudor?', 'Los dos calcetines parecen iguales. ¿Cuál huele mal?', 'The two socks look the same. Which one is stinky?'),
+    Q('rose', 'smell', '🌹', '🌹', 'Aquesta rosa té perfum?', '¿Esta rosa tiene perfume?', 'Does this rose have a scent?'),
+    Q('soup', 'taste', '🍲', '🧂', 'La sopa ja té prou sal?', '¿La sopa ya tiene bastante sal?', 'Is there enough salt in the soup?'),
+    Q('lemonade', 'taste', '🍋', '🍯', 'La llimonada és massa àcida?', '¿La limonada está demasiado ácida?', 'Is the lemonade too sour?'),
+    Q('icecream', 'taste', '🍦', '🍦', "El gelat és dolç o salat?", '¿El helado es dulce o salado?', 'Is the ice cream sweet or salty?'),
+    Q('bath', 'touch', '🛁', '🛁', "L'aigua del bany és freda o calenta?", '¿El agua del baño está fría o caliente?', 'Is the bath water cold or hot?'),
+    Q('pillow', 'touch', '🛏️', '🛏️', 'El coixí és blan o dur?', '¿La almohada es blanda o dura?', 'Is the pillow soft or hard?'),
+    Q('jumper', 'touch', '🧶', '🧶', 'Aquest jersei pica?', '¿Este jersey pica?', 'Is this jumper itchy?'),
+  ];
+  // The mystery box: three clues (hand, ear, nose) single out one thing. Every thing has its own three.
+  const CLUES = {
+    touch: { soft: L('És una cosa suau.', 'Es una cosa suave.', 'It feels soft.'), hard: L('És una cosa dura.', 'Es una cosa dura.', 'It feels hard.'), sharp: L('És una cosa que punxa.', 'Es una cosa que pincha.', 'It feels prickly.') },
+    hearing: { loud: L('Quan la sacseja, sona.', 'Cuando la agita, suena.', 'It rings when she shakes it.'), quiet: L('Quan la sacseja, no sona.', 'Cuando la agita, no suena.', 'It is silent when she shakes it.') },
+    smell: { nice: L('Fa bona olor.', 'Huele bien.', 'It smells nice.'), bad: L('Fa pudor.', 'Huele mal.', 'It smells bad.'), none: L('No fa olor.', 'No huele a nada.', 'It has no smell.') },
+  };
+  const CLUE_PIC = { soft: '🪶', hard: '🧱', sharp: '📌', loud: '🔊', quiet: '🔇', nice: '🌸', bad: '🤢', none: '⭕' };
+  const BOX = [
+    { id: 'teddy', e: '🧸', touch: 'soft', hearing: 'quiet', smell: 'none' }, { id: 'bell', e: '🔔', touch: 'hard', hearing: 'loud', smell: 'none' },
+    { id: 'rose', e: '🌹', touch: 'sharp', hearing: 'quiet', smell: 'nice' }, { id: 'cactus', e: '🌵', touch: 'sharp', hearing: 'quiet', smell: 'none' },
+    { id: 'soap', e: '🧼', touch: 'hard', hearing: 'quiet', smell: 'nice' }, { id: 'sock', e: '🧦', touch: 'soft', hearing: 'quiet', smell: 'bad' },
+    { id: 'stone', e: '🪨', touch: 'hard', hearing: 'quiet', smell: 'none' }, { id: 'cheese', e: '🧀', touch: 'hard', hearing: 'quiet', smell: 'bad' },
+    { id: 'bread', e: '🥐', touch: 'soft', hearing: 'quiet', smell: 'nice' },
+  ];
+  const S1 = {
+    explore: L('El món de na Bruna és gris i callat. Toca els cinc sentits i desperta-los!', 'El mundo de Bruna es gris y callado. ¡Toca los cinco sentidos y despiértalos!', "Bruna's world is grey and silent. Tap the five senses and wake them up!"),
+    how: L('Com ho pot saber?', '¿Cómo puede saberlo?', 'How can she find out?'),
+    box: L('Na Bruna du els ulls tapats. Toca la mà, l\'orella i el nas: et donaran pistes.', 'Bruna lleva los ojos tapados. Toca la mano, la oreja y la nariz: te darán pistas.', 'Bruna has a blindfold on. Tap the hand, the ear and the nose: they will give you clues.'),
+    what: L('Què hi ha dins la capsa?', '¿Qué hay dentro de la caja?', 'What is in the box?'),
+    wow: L('Els cinc sentits alhora: així coneixem el món!', 'Los cinco sentidos a la vez: ¡así conocemos el mundo!', 'All five senses at once: that is how we get to know the world!'),
+  };
+
+  // ---------- 2. Bones, muscles and orders ----------
+  const BONES = {
+    skull: { name: L('crani', 'cráneo', 'skull'), fact: L('El crani protegeix el cervell.', 'El cráneo protege el cerebro.', 'The skull protects the brain.') },
+    ribs: { name: L('costelles', 'costillas', 'ribs'), fact: L('Les costelles protegeixen el cor i els pulmons.', 'Las costillas protegen el corazón y los pulmones.', 'The ribs protect the heart and the lungs.') },
+    spine: { name: L('columna', 'columna', 'spine'), fact: L("La columna ens aguanta l'esquena dreta.", 'La columna nos mantiene la espalda recta.', 'The spine holds our back up straight.') },
+    pelvis: { name: L('pelvis', 'pelvis', 'pelvis'), fact: L('La pelvis uneix la columna amb les cames.', 'La pelvis une la columna con las piernas.', 'The pelvis joins the spine to the legs.') },
+    femur: { name: L('fèmur', 'fémur', 'thigh bone'), fact: L("El fèmur, dins la cuixa, és l'os més llarg del cos.", 'El fémur, dentro del muslo, es el hueso más largo del cuerpo.', 'The thigh bone is the longest bone in the body.') },
+    hand: { name: L('ossos de la mà', 'huesos de la mano', 'hand bones'), fact: L('A cada mà hi ha vint-i-set ossos petits.', 'En cada mano hay veintisiete huesos pequeños.', 'There are twenty-seven little bones in each hand.') },
+    foot: { name: L('ossos del peu', 'huesos del pie', 'foot bones'), fact: L('Els ossos dels peus ens aguanten drets.', 'Los huesos de los pies nos sostienen de pie.', 'The bones in our feet hold us up.') },
+  };
+  const TOUCH = { spine: ['ribs', 'pelvis'], femur: ['pelvis', 'spine'] }; // too near one another to be two gaps at once
+  const JOINTS = {
+    neck: { name: L('el coll', 'el cuello', 'the neck'), stuck: L('Vol mirar cap al cel, però el cap no es mou.', 'Quiere mirar al cielo, pero la cabeza no se mueve.', 'She wants to look up at the sky, but her head will not move.') },
+    shoulder: { name: L("l'espatlla", 'el hombro', 'the shoulder'), stuck: L('Vol aixecar tot el braç, però el braç no se separa del cos.', 'Quiere levantar todo el brazo, pero el brazo no se separa del cuerpo.', 'She wants to lift her whole arm, but her arm will not leave her side.') },
+    elbow: { name: L('el colze', 'el codo', 'the elbow'), stuck: L('Vol menjar, però el braç no es doblega pel mig.', 'Quiere comer, pero el brazo no se dobla por la mitad.', 'She wants to eat, but her arm will not bend in the middle.') },
+    wrist: { name: L('el canell', 'la muñeca', 'the wrist'), stuck: L('Vol dir adeu, però la mà no gira.', 'Quiere decir adiós, pero la mano no gira.', 'She wants to wave, but her hand will not turn.') },
+    hip: { name: L('el maluc', 'la cadera', 'the hip'), stuck: L('Vol aixecar tota la cama, però no puja.', 'Quiere levantar toda la pierna, pero no sube.', 'She wants to lift her whole leg, but it will not go up.') },
+    knee: { name: L('el genoll', 'la rodilla', 'the knee'), stuck: L('Vol córrer, però la cama no es doblega pel mig.', 'Quiere correr, pero la pierna no se dobla por la mitad.', 'She wants to run, but her leg will not bend in the middle.') },
+    ankle: { name: L('el turmell', 'el tobillo', 'the ankle'), stuck: L('Vol posar-se de puntetes, però el peu no es mou.', 'Quiere ponerse de puntillas, pero el pie no se mueve.', 'She wants to stand on tiptoe, but her foot will not move.') },
+  };
+  // A message travels: a sense notices, the brain decides, muscles move.
+  const NODES = {
+    eyes: { e: '👀', name: L('ulls', 'ojos', 'eyes') }, ears: { e: '👂', name: L('orelles', 'orejas', 'ears') }, nose: { e: '👃', name: L('nas', 'nariz', 'nose') },
+    brain: { e: '🧠', name: L('cervell', 'cerebro', 'brain') }, arms: { e: '💪', name: L('braços', 'brazos', 'arms') }, legs: { e: '🦵', name: L('cames', 'piernas', 'legs') },
+  };
+  const ORDERS = [
+    { id: 'ball', e: '⚽', path: ['eyes', 'brain', 'arms'], move: 'catch', ask: L('Veu venir una pilota i l\'atrapa amb les mans.', 'Ve venir una pelota y la atrapa con las manos.', 'She sees a ball coming and catches it with her hands.') },
+    { id: 'music', e: '🎵', path: ['ears', 'brain', 'legs'], move: 'dance', ask: L('Sent música i mou els peus.', 'Oye música y mueve los pies.', 'She hears music and moves her feet.') },
+    { id: 'bakery', e: '🥖', path: ['nose', 'brain', 'legs'], move: 'walk', ask: L('Olora pa calent i camina cap al forn.', 'Huele pan caliente y camina hacia la panadería.', 'She smells warm bread and walks to the bakery.') },
+    { id: 'friend', e: '👋', path: ['eyes', 'brain', 'arms'], move: 'wave', ask: L('Veu una amiga i la saluda amb la mà.', 'Ve a una amiga y la saluda con la mano.', 'She sees a friend and waves at her.') },
+    { id: 'bell', e: '🔔', path: ['ears', 'brain', 'legs'], move: 'run', ask: L('Sent la campana i corr cap a la fila.', 'Oye la campana y corre hacia la fila.', 'She hears the bell and runs to line up.') },
+    { id: 'clap', e: '👏', path: ['ears', 'brain', 'arms'], move: 'cheer', ask: L('Sent una cançó i pica de mans.', 'Oye una canción y da palmas.', 'She hears a song and claps her hands.') },
+  ];
+  const S2 = {
+    explore: L("Aquí hi ha l'esquelet de na Bruna. Toca els ossos i estira-li les mans i els peus!", 'Aquí está el esqueleto de Bruna. ¡Toca los huesos y tira de sus manos y sus pies!', "This is Bruna's skeleton. Tap the bones and pull her hands and feet!"),
+    bones: L('Els ossos formen l\'esquelet: ens aguanten i protegeixen el cos. En tenim més de 200!', 'Los huesos forman el esqueleto: nos sostienen y protegen el cuerpo. ¡Tenemos más de 200!', 'Bones make up the skeleton: they hold us up and protect the body. We have more than 200!'),
+    muscles: L('Els músculs estiren els ossos i ens fan moure. El cor també és un múscul!', 'Los músculos tiran de los huesos y nos hacen mover. ¡El corazón también es un músculo!', 'Muscles pull the bones and make us move. The heart is a muscle too!'),
+    missing: L('Falten ossos! Arrossega cada un al seu lloc.', '¡Faltan huesos! Arrastra cada uno a su sitio.', 'Some bones are missing! Drag each one to its place.'),
+    joint: L("Posa oli a l'articulació encallada!", '¡Pon aceite en la articulación atascada!', 'Put oil on the joint that is stuck!'),
+    path: L('Per on va el missatge? Passa-hi el dit, lloc per lloc!', '¿Por dónde va el mensaje? ¡Pasa el dedo, sitio por sitio!', 'Where does the message go? Slide your finger from place to place!'),
+    chain: L('Els sentits avisen, el cervell decideix i els músculs es mouen.', 'Los sentidos avisan, el cerebro decide y los músculos se mueven.', 'The senses notice, the brain decides and the muscles move.'),
+    wow: L('Ossos, articulacions i músculs: a ballar!', 'Huesos, articulaciones y músculos: ¡a bailar!', "Bones, joints and muscles: let's dance!"),
+  };
+
+  // ---------- 3. Heart and lungs ----------
+  // The heart she beats with her finger, in milliseconds from one beat to the next: what is good for each pace (wide on purpose), and how it
+  // goes on by itself once it has learnt it
+  const PACES = { slow: { from: 700, to: 2600, ms: 1100 }, mid: { from: 380, to: 1000, ms: 680 }, fast: { from: 0, to: 500, ms: 380 } };
+  const DOING = [
+    { id: 'sleep', pace: 'slow', move: 'sleep', ask: L('Na Bruna dorm.', 'Bruna duerme.', 'Bruna is asleep.') },
+    { id: 'nap', pace: 'slow', move: 'sleep', ask: L('Na Bruna fa la sesta.', 'Bruna hace la siesta.', 'Bruna is having a nap.') },
+    { id: 'stairs', pace: 'mid', move: 'climb', ask: L('Na Bruna puja l\'escala, xino-xano.', 'Bruna sube la escalera, tranquilamente.', 'Bruna is climbing the stairs, taking her time.') },
+    { id: 'walk', pace: 'mid', move: 'walk', ask: L('Na Bruna passeja.', 'Bruna pasea.', 'Bruna is going for a walk.') },
+    { id: 'bus', pace: 'fast', move: 'run', ask: L("Na Bruna corr darrere l'autobús!", '¡Bruna corre detrás del autobús!', 'Bruna is running after the bus!') },
+    { id: 'rope', pace: 'fast', move: 'jump', ask: L('Na Bruna bota i bota sense aturar-se.', 'Bruna salta y salta sin parar.', 'Bruna is jumping up and down without stopping.') },
+  ];
+  const JOBS = [
+    { id: 'heart', ask: L('Empeny la sang per tot el cos. Qui és?', 'Empuja la sangre por todo el cuerpo. ¿Quién es?', 'It pushes the blood all around the body. Who is it?') },
+    { id: 'lungs', ask: L("S'omplen d'aire i es buiden. Qui són?", 'Se llenan de aire y se vacían. ¿Quiénes son?', 'They fill with air and empty again. Who are they?') },
+    { id: 'blood', ask: L("Duu l'oxigen de viatge per tot el cos. Qui és?", 'Lleva el oxígeno de viaje por todo el cuerpo. ¿Quién es?', 'It carries the oxygen all around the body. Who is it?') },
+    { id: 'windpipe', ask: L("És un tub i l'aire hi passa per anar als pulmons. Qui és?", 'Es un tubo y el aire pasa por él para ir a los pulmones. ¿Quién es?', 'It is a tube, and air goes down it to the lungs. Who is it?') },
+    { id: 'ribs', ask: L('Són ossos i fan de gàbia per protegir-nos el pit. Qui són?', 'Son huesos y hacen de jaula para proteger el pecho. ¿Quiénes son?', 'They are bones, and they make a cage to protect the chest. Who are they?') },
+  ];
+  const CHEST = {
+    heart: { name: L('el cor', 'el corazón', 'the heart'), fact: L('El cor empeny la sang per tot el cos, de dia i de nit.', 'El corazón empuja la sangre por todo el cuerpo, de día y de noche.', 'The heart pushes the blood all around the body, day and night.') },
+    lungs: { name: L('els pulmons', 'los pulmones', 'the lungs'), fact: L("Els pulmons agafen l'oxigen de l'aire.", 'Los pulmones cogen el oxígeno del aire.', 'The lungs take oxygen from the air.') },
+    blood: { name: L('la sang', 'la sangre', 'the blood'), fact: L("La sang duu l'oxigen i l'aliment a cada racó.", 'La sangre lleva el oxígeno y el alimento a cada rincón.', 'Blood takes oxygen and food to every corner.') },
+    windpipe: { name: L('la tràquea', 'la tráquea', 'the windpipe') },
+    ribs: { name: L('les costelles', 'las costillas', 'the ribs') },
+  };
+  const S3 = {
+    explore: L('Som dins el pit! Toca el cor, toca la sang i mantén el dit damunt un pulmó.', '¡Estamos dentro del pecho! Toca el corazón, toca la sangre y mantén el dedo sobre un pulmón.', 'We are inside the chest! Tap the heart, tap the blood and hold your finger on a lung.'),
+    pace: L('Toca el cor al ritme que necessita!', '¡Toca el corazón al ritmo que necesita!', 'Tap the heart at the pace she needs!'),
+    learnt: L('El cor ja ho sap fer tot sol!', '¡El corazón ya sabe hacerlo solo!', 'Now the heart can do it by itself!'),
+    oxygen: L("Els pulmons han agafat oxigen. Qui el duu per tot el cos? Arrossega-l'hi!", 'Los pulmones han cogido oxígeno. ¿Quién lo lleva por todo el cuerpo? ¡Arrástralo hasta allí!', 'The lungs have taken in oxygen. Who carries it all around the body? Drag it there!'),
+    blow: L('Umple els pulmons d\'aire: mantén el dit... i amolla!', 'Llena los pulmones de aire: mantén el dedo... ¡y suelta!', 'Fill the lungs with air: hold your finger down... and let go!'),
+    wow: L("El cor i els pulmons fan feina junts. Quina bufada!", 'El corazón y los pulmones trabajan juntos. ¡Qué soplido!', 'The heart and the lungs work together. What a puff!'),
+  };
+
+  // ---------- 4. The journey of the food ----------
+  const GUT = [
+    { id: 'mouth', name: L('la boca', 'la boca', 'the mouth'), act: 'chew', guide: L('Les dents tallen i trituren el menjar. Toca-les!', 'Los dientes cortan y trituran la comida. ¡Tócalos!', 'The teeth cut and crush the food. Tap them!') },
+    { id: 'pipe', name: L("l'esòfag", 'el esófago', 'the food pipe'), act: 'push', guide: L("L'esòfag l'empeny cap avall. Ajuda'l amb el dit!", 'El esófago la empuja hacia abajo. ¡Ayúdalo con el dedo!', 'The food pipe pushes it down. Help it with your finger!') },
+    { id: 'stomach', name: L("l'estómac", 'el estómago', 'the stomach'), act: 'mix', guide: L("L'estómac ho remena tot amb els seus sucs. Fes voltes amb el dit!", 'El estómago lo remueve todo con sus jugos. ¡Da vueltas con el dedo!', 'The stomach stirs it all with its juices. Go round and round with your finger!') },
+    { id: 'small', name: L("l'intestí prim", 'el intestino delgado', 'the small intestine'), act: 'absorb', guide: L("Des de l'intestí prim, el que és bo per al cos passa a la sang. Toca-ho!", 'Desde el intestino delgado, lo que es bueno para el cuerpo pasa a la sangre. ¡Tócalo!', 'From the small intestine, what is good for the body goes into the blood. Tap it!') },
+    { id: 'large', name: L("l'intestí gros", 'el intestino grueso', 'the large intestine'), act: 'water', guide: L("L'intestí gros recull l'aigua. El que sobra es torna caca!", 'El intestino grueso recoge el agua. ¡Lo que sobra se convierte en caca!', 'The large intestine takes the water. What is left over turns into poo!') },
+  ];
+  const SNACKS = [
+    { id: 'apple', e: '🍎', ask: L('Na Bruna menja una poma. Guia-la pel camí que fa dins el cos!', 'Bruna come una manzana. ¡Guíala por el camino que hace dentro del cuerpo!', 'Bruna is eating an apple. Guide it along its way inside the body!') },
+    { id: 'melon', e: '🍉', ask: L('Na Bruna menja síndria. Guia-la pel camí que fa dins el cos!', 'Bruna come sandía. ¡Guíala por el camino que hace dentro del cuerpo!', 'Bruna is eating watermelon. Guide it along its way inside the body!') },
+    { id: 'pasta', e: '🍝', ask: L('Na Bruna menja pasta. Guia-la pel camí que fa dins el cos!', 'Bruna come pasta. ¡Guíala por el camino que hace dentro del cuerpo!', 'Bruna is eating pasta. Guide it along its way inside the body!') },
+    { id: 'cheese', e: '🧀', ask: L('Na Bruna menja formatge. Guia\'l pel camí que fa dins el cos!', 'Bruna come queso. ¡Guíalo por el camino que hace dentro del cuerpo!', 'Bruna is eating cheese. Guide it along its way inside the body!') },
+  ];
+  // Where food never goes: the slips children make (the lungs, the heart).
+  const NOT_GUT = ['lungs', 'heart'];
+  const S4 = {
+    explore: L('Pa amb oli! Seguim-lo amb la Bombolla fins al final del camí.', '¡Pan con aceite! Lo seguimos con la Burbuja hasta el final del camino.', "Bread with olive oil! Let's follow it in the Bubble to the end of the road."),
+    does: L('Quina feina es fa aquí? Fes-la amb el dit!', '¿Qué trabajo se hace aquí? ¡Hazlo con el dedo!', 'What job is done here? Do it with your finger!'),
+    wow: L("El que és bo ja corr per la sang. I la caca, al vàter!", 'Lo que es bueno ya corre por la sangre. Y la caca, ¡al váter!', 'What is good is already racing through the blood. And the poo goes down the loo!'),
+  };
+
+  // ---------- 5. The kitchen of the body: nutrients and a day's meals ----------
+  const MACHINES = {
+    engine: { name: L('Motor', 'Motor', 'Engine'), color: '#ff9f1c',
+      fact: L("El pa, la pasta, l'arròs i les patates tenen hidrats de carboni: ens donen energia.", 'El pan, la pasta, el arroz y las patatas tienen hidratos de carbono: nos dan energía.', 'Bread, pasta, rice and potatoes have carbohydrates: they give us energy.') },
+    crane: { name: L('Grua', 'Grúa', 'Crane'), color: '#e5383b',
+      fact: L('La carn, el peix, els ous i els llegums tenen proteïnes: ens ajuden a créixer i a fer músculs.', 'La carne, el pescado, los huevos y las legumbres tienen proteínas: nos ayudan a crecer y a hacer músculos.', 'Meat, fish, eggs and beans have protein: they help us grow and build muscles.') },
+    shield: { name: L('Escut', 'Escudo', 'Shield'), color: '#3fb36b',
+      fact: L("La fruita i la verdura ens donen vitamines. N'hem de menjar molta cada dia!", 'La fruta y la verdura nos dan vitaminas. ¡Tenemos que comer mucha cada día!', 'Fruit and vegetables give us vitamins. We should eat lots every day!') },
+    water: { name: L('Aigua', 'Agua', 'Water'), color: '#5bc0eb',
+      fact: L("Beure aigua és molt important: el nostre cos és ple d'aigua!", 'Beber agua es muy importante: ¡nuestro cuerpo está lleno de agua!', 'Drinking water is very important: our body is full of water!') },
+  };
+  // g: engine (cereals and potatoes) · crane (protein) · shield (fruit and vegetables) · water · fun (now and then)
+  const F = (id, e, g, ca, es, en) => ({ id, e, g, name: L(ca, es, en) });
+  const FOODS = [
+    F('loaf', '🍞', 'engine', 'pa', 'pan', 'bread'), F('pasta', '🍝', 'engine', 'pasta', 'pasta', 'pasta'), F('rice', '🍚', 'engine', 'arròs', 'arroz', 'rice'), F('potato', '🥔', 'engine', 'patata', 'patata', 'potato'),
+    F('chicken', '🍗', 'crane', 'pollastre', 'pollo', 'chicken'), F('egg', '🥚', 'crane', 'ou', 'huevo', 'egg'), F('fish', '🐟', 'crane', 'peix', 'pescado', 'fish'),
+    F('broccoli', '🥦', 'shield', 'bròquil', 'brócoli', 'broccoli'), F('carrot', '🥕', 'shield', 'pastanaga', 'zanahoria', 'carrot'), F('tomato', '🍅', 'shield', 'tomàtiga', 'tomate', 'tomato'), F('salad', '🥬', 'shield', 'lletuga', 'lechuga', 'lettuce'),
+    F('apple', '🍎', 'shield', 'poma', 'manzana', 'apple'), F('banana', '🍌', 'shield', 'plàtan', 'plátano', 'banana'), F('orange', '🍊', 'shield', 'taronja', 'naranja', 'orange'),
+    F('water', '💧', 'water', 'aigua', 'agua', 'water'),
+    F('lollipop', '🍭', 'fun', 'piruleta', 'piruleta', 'lollipop'), F('donut', '🍩', 'fun', 'dònut', 'dónut', 'donut'), F('soda', '🥤', 'fun', 'refresc', 'refresco', 'fizzy drink'), F('candy', '🍬', 'fun', 'caramel', 'caramelo', 'sweet'), F('cake', '🎂', 'fun', 'pastís', 'tarta', 'cake'),
+  ];
+  // The plate: half fruit and vegetables, a quarter cereals or potato, a quarter protein, and water.
+  const MEALS = [
+    { id: 'lunch', e: '☀️', ask: L('És hora de dinar.', 'Es hora de comer.', "It's lunch time.") },
+    { id: 'dinner', e: '🌙', ask: L('És hora de sopar.', 'Es hora de cenar.', "It's dinner time.") },
+  ];
+  const S5 = {
+    explore: L('Dins el cos hi ha tres màquines. Dona menjar a na Bruna i mira quina es posa en marxa!', 'Dentro del cuerpo hay tres máquinas. ¡Da de comer a Bruna y mira cuál se pone en marcha!', 'There are three machines inside the body. Feed Bruna and see which one starts up!'),
+    plate: L('Mig plat de fruita i verdura, un quart de pa, pasta o arròs, i un quart de peix, ous, carn o llegums.', 'Medio plato de fruta y verdura, un cuarto de pan, pasta o arroz, y un cuarto de pescado, huevos, carne o legumbres.', 'Half a plate of fruit and vegetables, a quarter of bread, pasta or rice, and a quarter of fish, eggs, meat or beans.'),
+    feed: L("Les màquines s'han aturat! Posa a cada una el menjar que la fa anar.", '¡Las máquinas se han parado! Pon en cada una la comida que la hace funcionar.', 'The machines have stopped! Put into each one the food that makes it go.'),
+    fill: L('Posa cada menjar a la part del plat que li toca!', '¡Pon cada comida en la parte del plato que le toca!', 'Put each food in its own part of the plate!'),
+    drink: L('Quina beguda és per a cada dia? Dona-li!', '¿Qué bebida es para cada día? ¡Dásela!', 'Which drink is for every day? Give it to her!'),
+    enjoy: L('I avui és festa: també hi ha pastís! El menjam de tant en tant, ben a gust. Bon profit!', 'Y hoy es fiesta: ¡también hay tarta! La comemos de vez en cuando, muy a gusto. ¡Buen provecho!', "And today there's a party, so there is cake too! We have it now and then, and we enjoy it. Yum!"),
+    wow: L('Amb menjar de tota casta, totes les màquines fan feina!', 'Con comida de todo tipo, ¡todas las máquinas trabajan!', 'With all kinds of food, all the machines are working!'),
+  };
+
+  // ---------- 6. The shield: germs and a safe home ----------
+  const C = (id, e, ca, es, en) => ({ id, e, name: L(ca, es, en) });
+  const GERMS = [ // three things she does with her own hands
+    { id: 'cough', ask: L('Li ve tos! Mou-li el braç perquè els microbis no volin.', '¡Le viene la tos! Muévele el brazo para que los microbios no vuelen.', 'She is about to cough! Move her arm so the germs do not fly about.') },
+    { id: 'knee', ask: L("S'ha fet un tallet al genoll. Cura'l tu, pas a pas!", 'Se ha hecho un cortecito en la rodilla. ¡Cúralo tú, paso a paso!', 'She has a little cut on her knee. Look after it, step by step!') },
+    { id: 'tissue', ask: L("S'ha mocat. On va el mocador de paper?", 'Se ha sonado. ¿Adónde va el pañuelo de papel?', 'She has blown her nose. Where does the tissue go?') },
+  ];
+  // Each room has one danger among six things; n'Osset, the cloth bear, shows what happens, and she puts it right with her finger.
+  const ROOMS = [
+    { id: 'kitchen', danger: 'pan', things: ['pan', 'fridge', 'fruit', 'plant', 'clock', 'chair'], ask: L('Cerca el perill de la cuina!', '¡Busca el peligro de la cocina!', 'Find the danger in the kitchen!'),
+      fix: L('El mànec de la paella surt cap a fora. Gira\'l cap a dins!', 'El mango de la sartén sale hacia fuera. ¡Gíralo hacia dentro!', 'The pan handle is sticking out. Turn it inwards!'), },
+    { id: 'bath', danger: 'puddle', things: ['puddle', 'bathtub', 'towel', 'mirror', 'duck', 'mat'], ask: L('Cerca el perill del bany!', '¡Busca el peligro del baño!', 'Find the danger in the bathroom!'),
+      fix: L('En terra hi ha aigua i es pot patinar. Eixuga-la!', 'Hay agua en el suelo y se puede resbalar. ¡Sécala!', 'There is water on the floor and someone could slip. Mop it up!'), },
+    { id: 'stairs', danger: 'toys', things: ['toys', 'rail', 'picture', 'lamp', 'window', 'cat'], ask: L("Cerca el perill de l'escala!", '¡Busca el peligro de la escalera!', 'Find the danger on the stairs!'),
+      fix: L('Hi ha un patinet a un escaló. Guarda\'l al seu lloc!', 'Hay un patinete en un escalón. ¡Guárdalo en su sitio!', 'There is a scooter on a step. Put it away in its place!'), },
+    { id: 'laundry', danger: 'bleach', things: ['bleach', 'washer', 'basket', 'shirt', 'broom', 'sun'], ask: L('Cerca el perill de la bugaderia!', '¡Busca el peligro del lavadero!', 'Find the danger in the laundry room!'),
+      fix: L('Hi ha una botella de lleixiu en terra, i és verí. No la toquis: avisa un adult!', 'Hay una botella de lejía en el suelo, y es veneno. No la toques: ¡avisa a un adulto!', "There is a bottle of bleach on the floor, and it is poison. Don't touch it: call a grown-up!"), },
+    { id: 'bedroom', danger: 'stool', things: ['stool', 'bed', 'lamp', 'books', 'teddy', 'rug'], ask: L('Cerca el perill de l\'habitació!', '¡Busca el peligro de la habitación!', 'Find the danger in the bedroom!'),
+      fix: L("Hi ha una cadira davall la finestra oberta. Allunya-la!", 'Hay una silla debajo de la ventana abierta. ¡Aléjala!', 'There is a chair under the open window. Move it away!'), },
+  ];
+  const S6 = {
+    explore: L("Els microbis són tan petits que no es veuen. Avui la Bombolla els fa grossos. Fora microbis!", 'Los microbios son tan pequeños que no se ven. Hoy la Burbuja los hace grandes. ¡Fuera microbios!', "Germs are so tiny that we can't see them. Today the Bubble makes them big. Off with them!"),
+    wash: [
+      L("Primer, l'aigua!", '¡Primero, el agua!', 'First, the water!'), L('Ara, el sabó!', '¡Ahora, el jabón!', 'Now, the soap!'),
+      L('Frega molt bé per tot, també entre els dits!', '¡Frota muy bien por todas partes, también entre los dedos!', 'Scrub well all over, between the fingers too!'),
+      L('Esbandeix-les!', '¡Aclara!', 'Rinse!'), L("I eixuga-les!", '¡Y seca!', 'And dry!'),
+    ],
+    bye: L('Mans netes! Els microbis ja són de viatge.', '¡Manos limpias! Los microbios ya van de viaje.', 'Clean hands! The germs are off on a trip.'),
+    number: L("El número d'emergències és l'u, u, dos. Recorda'l!", 'El número de emergencias es el uno, uno, dos. ¡Recuérdalo!', 'The emergency number is one, one, two. Remember it!'),
+    call: L('Algú s\'ha fet molt de mal i no hi ha cap adult. Marca el número d\'emergències!', 'Alguien se ha hecho mucho daño y no hay ningún adulto. ¡Marca el número de emergencias!', 'Someone is badly hurt and there is no adult around. Dial the emergency number!'),
+    called: L('Molt bé! Diem què ha passat i on som.', '¡Muy bien! Decimos qué ha pasado y dónde estamos.', 'Well done! We say what has happened and where we are.'),
+    wow: L('Mans netes i casa segura: quin escut!', 'Manos limpias y casa segura: ¡qué escudo!', 'Clean hands and a safe home: what a shield!'),
+  };
+
+  // ---------- 7. The night: what the body asks for, rest and screens ----------
+  const NEEDS = ['sleep', 'drink', 'eat', 'move', 'eyes', 'warm']; // six things in her room, one for each need
+  const SIGNS = [
+    { id: 'sleep', not: ['eyes'], ask: L('Fa badalls i es frega els ulls.', 'Bosteza y se frota los ojos.', 'She is yawning and rubbing her eyes.') },
+    { id: 'drink', ask: L('Ha suat molt i té la boca seca.', 'Ha sudado mucho y tiene la boca seca.', 'She has sweated a lot and her mouth is dry.') },
+    { id: 'eat', ask: L('La panxa li fa renou: grrr!', 'La barriga le hace ruido: ¡grrr!', 'Her tummy is rumbling: grrr!') },
+    { id: 'move', ask: L('Fa molta estona que seu i té les cames adormides.', 'Lleva mucho rato sentada y tiene las piernas dormidas.', 'She has been sitting for ages and her legs have pins and needles.') },
+    { id: 'eyes', not: ['sleep'], ask: L('Ha mirat la tauleta molta estona i li couen els ulls.', 'Ha mirado la tableta mucho rato y le pican los ojos.', 'She has looked at the tablet for a long time and her eyes are stinging.') },
+    { id: 'warm', not: ['move'], ask: L('Tremola i té la pell de gallina.', 'Tiembla y tiene la piel de gallina.', 'She is shivering and has goose bumps.') },
+  ];
+  const CALM = [
+    C('bath', '🛁', 'un bany tebi', 'un baño templado', 'a warm bath'), C('story', '📖', 'un conte', 'un cuento', 'a story'), C('teeth', '🪥', 'rentar-se les dents', 'lavarse los dientes', 'brushing her teeth'),
+    C('dim', '🕯️', 'un llumet fluix', 'una lucecita suave', 'a soft little light'), C('lullaby', '🎶', 'música suau', 'música suave', 'soft music'),
+  ];
+  const AWAKE = [
+    C('tablet', '📱', 'la tauleta dins el llit', 'la tableta en la cama', 'the tablet in bed'), C('console', '🎮', 'un videojoc', 'un videojuego', 'a video game'), C('ball', '⚽', 'futbol al passadís', 'fútbol en el pasillo', 'football in the hall'),
+    C('cola', '🥤', 'un refresc de cola', 'un refresco de cola', 'a cola drink'), C('tv', '📺', 'la tele ben forta', 'la tele muy alta', 'the telly on loud'), C('drum', '🥁', 'tocar el tambor', 'tocar el tambor', 'playing the drums'),
+  ];
+  const NIGHT = {
+    brain: L('Mentre dorms, el cervell endreça tot el que has après.', 'Mientras duermes, el cerebro ordena todo lo que has aprendido.', 'While you sleep, your brain tidies up everything you have learnt.'),
+    bones: L('Mentre dorms, el cos creix i es repara.', 'Mientras duermes, el cuerpo crece y se repara.', 'While you sleep, your body grows and mends itself.'),
+    battery: L('Dormir unes 10 hores fa que el cos i el cervell descansin i creixin.', 'Dormir unas 10 horas hace que el cuerpo y el cerebro descansen y crezcan.', 'Sleeping about 10 hours lets the body and brain rest and grow.'),
+    tablet: L('La llum de les pantalles desperta el cervell. Apaga-les abans d\'anar al llit!', 'La luz de las pantallas despierta el cerebro. ¡Apágalas antes de ir a la cama!', 'The light from screens wakes the brain up. Turn them off before bed!'),
+  };
+  const S7 = {
+    explore: L('És de nit i na Bruna dorm. Toca què passa dins el seu cap!', 'Es de noche y Bruna duerme. ¡Toca lo que pasa dentro de su cabeza!', 'It is night and Bruna is asleep. Tap what is going on inside her head!'),
+    needs: L('Què li demana el cos? Duu-la on toca!', '¿Qué le pide el cuerpo? ¡Llévala donde toca!', 'What does her body need? Take her there!'),
+    calm: L("És hora d'anar a dormir. Dona-li el que l'ajuda a agafar son!", 'Es hora de ir a dormir. ¡Dale lo que la ayuda a coger el sueño!', 'It is bedtime. Give her what helps her feel sleepy!'),
+    more: L('Una cosa més, i dormirà!', '¡Una cosa más, y se dormirá!', 'One more thing, and she will sleep!'),
+    wow: L('Bona nit, Bruna. Quins somnis!', 'Buenas noches, Bruna. ¡Qué sueños!', 'Good night, Bruna. What dreams!'),
+    morning: L('Bon dia! El cos ha descansat i té ganes de jugar.', '¡Buenos días! El cuerpo ha descansado y tiene ganas de jugar.', 'Good morning! The body has rested and wants to play.'),
+  };
+
+  // ---------- 8. Feelings in the body ----------
+  const FEELS = {
+    joy: { e: '😄', color: '#ffd23f', name: L('alegria', 'alegría', 'joy'), fact: L("L'alegria ens omple d'energia i ens fa riure.", 'La alegría nos llena de energía y nos hace reír.', 'Joy fills us with energy and makes us laugh.') },
+    fear: { e: '😨', color: '#7b8cff', name: L('por', 'miedo', 'fear'), fact: L('La por fa córrer el cor i tremolar les cames. Ens avisa dels perills.', 'El miedo hace correr el corazón y temblar las piernas. Nos avisa de los peligros.', 'Fear makes our heart race and our legs shake. It warns us of danger.') },
+    anger: { e: '😠', color: '#ff5a4f', name: L('ràbia', 'rabia', 'anger'), fact: L('La ràbia ens encalenteix la cara i ens fa estrènyer els punys.', 'La rabia nos calienta la cara y nos hace apretar los puños.', 'Anger makes our face hot and our fists tight.') },
+    sad: { e: '😢', color: '#5bc0eb', name: L('tristesa', 'tristeza', 'sadness'), fact: L('La tristesa ens fa un nus a la gola i ganes de plorar.', 'La tristeza nos hace un nudo en la garganta y nos da ganas de llorar.', 'Sadness gives us a lump in the throat and makes us want to cry.') },
+    nerves: { e: '😬', color: '#c58bff', name: L('nervis', 'nervios', 'nerves'), fact: L('Els nervis fan papallones a la panxa.', 'Los nervios hacen mariposas en la barriga.', 'Nerves give us butterflies in the tummy.') },
+    shy: { e: '😳', color: '#ff8fbf', name: L('vergonya', 'vergüenza', 'shyness'), fact: L('La vergonya ens posa les galtes vermelles.', 'La vergüenza nos pone las mejillas rojas.', 'Shyness turns our cheeks red.') },
+  };
+  const MOMENTS = [
+    { id: 'show', f: 'nerves', ask: L('Demà canta davant tota l\'escola i nota papallones a la panxa.', 'Mañana canta delante de toda la escuela y nota mariposas en la barriga.', 'Tomorrow she sings in front of the whole school, and she has butterflies in her tummy.') },
+    { id: 'dog', f: 'fear', ask: L('Un ca molt gros lladra de cop. El cor li corr i les cames li tremolen.', 'Un perro muy grande ladra de golpe. El corazón le corre y le tiemblan las piernas.', 'A very big dog suddenly barks. Her heart races and her legs shake.') },
+    { id: 'tower', f: 'anger', ask: L('Li han esbucat la torre a posta. Té la cara calenta i els punys estrets.', 'Le han tirado la torre a propósito. Tiene la cara caliente y los puños apretados.', 'Someone knocked down her tower on purpose. Her face is hot and her fists are tight.') },
+    { id: 'moving', f: 'sad', ask: L("La seva amiga se'n va a viure lluny. Té un nus a la gola.", 'Su amiga se va a vivir lejos. Tiene un nudo en la garganta.', 'Her friend is moving far away. She has a lump in her throat.') },
+    { id: 'party', f: 'joy', ask: L("Els cosins han vengut per sorpresa. No pot aturar de botar i de riure!", 'Los primos han venido por sorpresa. ¡No puede parar de saltar y de reír!', "Her cousins have come as a surprise. She can't stop jumping and laughing!") },
+    { id: 'pyjama', f: 'shy', ask: L("Ha anat a l'escola amb sabatilles! Tothom la mira i té les galtes vermelles.", '¡Ha ido al colegio en zapatillas! Todos la miran y tiene las mejillas rojas.', 'She has gone to school in her slippers! Everyone is looking and her cheeks are red.') },
+  ];
+  const HELPS = [ // the first option helps; the others make her feel worse, and she tries again (rule 7)
+    { id: 'anger', f: 'anger', ask: L('Té molta ràbia. Què l\'ajuda?', 'Tiene mucha rabia. ¿Qué la ayuda?', 'She is very angry. What helps?'), opts: [C('say', '🗣️', 'respirar i dir què li passa', 'respirar y decir qué le pasa', "breathe and say what's wrong"), C('kick', '🦶', 'pegar coces a la porta', 'dar patadas a la puerta', 'kick the door'), C('shout', '📢', 'cridar a la germana', 'gritar a su hermana', 'shout at her sister')] },
+    { id: 'sad', f: 'sad', ask: L('Està trista. Què l\'ajuda?', 'Está triste. ¿Qué la ayuda?', 'She is sad. What helps?'), opts: [C('tell', '🤗', 'contar-ho i rebre una abraçada', 'contarlo y recibir un abrazo', 'tell someone and get a hug'), C('hide', '🤐', 'no dir-ho mai a ningú', 'no decírselo nunca a nadie', 'never tell anyone'), C('laugh', '🎭', 'fer veure que riu', 'hacer como que se ríe', 'pretend to laugh')] },
+    { id: 'fear', f: 'fear', ask: L('Té por de la fosca. Què l\'ajuda?', 'Le da miedo la oscuridad. ¿Qué la ayuda?', 'She is afraid of the dark. What helps?'), opts: [C('light', '🕯️', 'dir-ho i encendre un llumet', 'decirlo y encender una lucecita', 'say so and light a little lamp'), C('film', '👻', 'mirar una pel·lícula de por', 'ver una película de miedo', 'watch a scary film'), C('alone', '🙊', 'tremolar tota sola', 'temblar ella sola', 'shiver all alone')] },
+    { id: 'nerves', f: 'nerves', ask: L("Té nervis per la funció. Què l'ajuda?", 'Tiene nervios por la función. ¿Qué la ayuda?', 'She is nervous about the show. What helps?'), opts: [C('breathe', '🌬️', 'respirar a poc a poc', 'respirar despacio', 'breathe slowly'), C('run', '🏃‍♀️', "amagar-se i no cantar", 'esconderse y no cantar', 'hide and not sing'), C('awake', '🌚', 'no dormir en tota la nit', 'no dormir en toda la noche', 'stay awake all night')] },
+  ];
+  const S8 = {
+    explore: L('Les emocions es noten dins el cos. Toca cada nigul i mira què canvia!', 'Las emociones se notan dentro del cuerpo. ¡Toca cada nube y mira qué cambia!', 'We feel emotions inside the body. Tap each cloud and see what changes!'),
+    feel: L('Posa-li dins el pit el que sent!', '¡Ponle en el pecho lo que siente!', 'Put what she feels inside her chest!'),
+    worse: L('Ui! Ara se sent pitjor. Prova una altra cosa.', '¡Uy! Ahora se siente peor. Prueba otra cosa.', 'Oh! Now she feels worse. Try something else.'),
+    not: L("Mira-la bé: què li passa al cos?", 'Mírala bien: ¿qué le pasa a su cuerpo?', 'Look closely: what is happening in her body?'),
+    better: L('Molt millor. Ja respira tranquil·la.', 'Mucho mejor. Ya respira tranquila.', 'Much better. She is breathing calmly now.'),
+    breathe: L('Respira amb ella: mantén el dit perquè agafi aire, i amolla.', 'Respira con ella: mantén el dedo para que coja aire, y suelta.', 'Breathe with her: hold your finger down to breathe in, and let go.'),
+    wow: L('Totes les emocions venen, ens diuen alguna cosa i se\'n van.', 'Todas las emociones vienen, nos dicen algo y se van.', 'Every feeling comes, tells us something, and goes.'),
+  };
+
+  // ---------- Worked examples, only when she asks (❔): a question that is never in the round, already solved ----------
+  const EXAMPLES = {
+    sense: { pics: ['🌶️', '👅'], text: L('Una sopa pica? Ho sap amb la llengua, perquè la tasta.', '¿Una sopa pica? Lo sabe con la lengua, porque la prueba.', 'Is the soup spicy? She finds out with her tongue, by tasting it.') },
+    box: { pics: ['🪶', '🔊', '⭕', '🧸🔔'], text: L('Suau, sona i no fa olor: és un ninot amb un cascavell!', 'Suave, suena y no huele a nada: ¡es un muñeco con cascabel!', 'Soft, it rings and has no smell: it is a doll with a bell!') },
+    bone: { pics: ['🩻', '➡️', '🦴'], text: L('Mira la forma i el lloc del forat, i cerca un os que hi càpiga.', 'Mira la forma y el lugar del hueco, y busca un hueso que quepa.', 'Look at the shape and place of the gap, and find a bone that fits.') },
+    joint: { pics: ['🚪', '🔩'], text: L('Una porta gira per la frontissa. El cos es doblega per les articulacions!', 'Una puerta gira por la bisagra. ¡El cuerpo se dobla por las articulaciones!', 'A door turns on its hinge. The body bends at the joints!') },
+    path: { pics: ['👂', '🧠', '👄'], text: L('Sent un acudit, el cervell l\'entén i la boca riu.', 'Oye un chiste, el cerebro lo entiende y la boca se ríe.', 'She hears a joke, the brain gets it and the mouth laughs.') },
+    pace: { pics: ['🧗‍♀️', '🐆'], text: L('Com més feina fan els músculs, més de pressa batega el cor.', 'Cuanto más trabajan los músculos, más deprisa late el corazón.', 'The harder the muscles work, the faster the heart beats.') },
+    job: { pics: ['🧠', '💭'], text: L('Pensa i ho controla tot. Qui és? El cervell!', 'Piensa y lo controla todo. ¿Quién es? ¡El cerebro!', 'It thinks and controls everything. Who is it? The brain!') },
+    gut: { pics: ['👄', '⬇️', '🚽'], text: L('Recorda el viatge del pa amb oli: sempre va cap avall, d\'un lloc al següent.', 'Recuerda el viaje del pan con aceite: siempre va hacia abajo, de un sitio al siguiente.', 'Remember the journey of the bread: it always goes down, from one place to the next.') },
+    machine: { pics: ['🫘', '🏗️'], text: L('Els ciurons tenen moltes proteïnes: van a la grua!', 'Los garbanzos tienen muchas proteínas: ¡van a la grúa!', 'Chickpeas have lots of protein: they go to the crane!') },
+    plate: { pics: ['🍚', '🐟', '➡️', '🥦'], text: L('Hi ha arròs i peix, però res de fruita ni verdura. Idò falta bròquil!', 'Hay arroz y pescado, pero nada de fruta ni verdura. ¡Pues falta brócoli!', 'There is rice and fish, but no fruit or vegetables. So broccoli is missing!') },
+    germ: { pics: ['🦠', '🧼'], text: L("Pensa on aniran els microbis: cap a algú altre, o cap a l'aigüera?", 'Piensa adónde irán los microbios: ¿hacia otra persona o hacia el desagüe?', 'Think where the germs will go: to someone else, or down the plughole?') },
+    danger: { pics: ['🧦', '🤕', '🧺'], text: L('Un mitjó en terra i algú que hi passa corrent. Podria caure? Idò és un perill!', 'Un calcetín en el suelo y alguien que pasa corriendo. ¿Podría caerse? ¡Pues es un peligro!', 'A sock on the floor and someone running by. Could they fall? Then it is a danger!') },
+    need: { pics: ['🥵', '💧'], text: L('El cos sempre avisa. Si tens set, et demana aigua.', 'El cuerpo siempre avisa. Si tienes sed, te pide agua.', "The body always tells you. If you're thirsty, it is asking for water.") },
+    calm: { pics: ['🤫', '😴'], text: L('El que és fluix, tebi i tranquil fa venir son. El renou i les pantalles la fan fugir.', 'Lo que es suave, templado y tranquilo da sueño. El ruido y las pantallas lo ahuyentan.', 'Soft, warm and quiet things make us sleepy. Noise and screens chase sleep away.') },
+  };
+
+  // ---------- The eight places ----------
+  const PLACES = [
+    { id: 1, key: 'senses', icon: '👀', color: '#3a86ff', name: L('Els cinc sentits', 'Los cinco sentidos', 'The five senses'), stickers: 'sense' },
+    { id: 2, key: 'bones', icon: '🦴', color: '#9b5de5', name: L('Ossos i músculs', 'Huesos y músculos', 'Bones and muscles'), stickers: 'part' },
+    { id: 3, key: 'chest', icon: '🫀', color: '#e5383b', name: L('El cor i els pulmons', 'El corazón y los pulmones', 'Heart and lungs'), stickers: 'chest' },
+    { id: 4, key: 'gut', icon: '🥪', color: '#ff9f1c', name: L('El viatge del menjar', 'El viaje de la comida', 'The food journey'), stickers: 'food' },
+    { id: 5, key: 'kitchen', icon: '🍽️', color: '#3fb36b', name: L('Les màquines del cos', 'Las máquinas del cuerpo', "The body's machines"), stickers: 'food' },
+    { id: 6, key: 'shield', icon: '🛡️', color: '#2ec4b6', name: L("L'escut", 'El escudo', 'The shield'), stickers: 'habit' },
+    { id: 7, key: 'night', icon: '🌙', color: '#5b6bd6', name: L('La nit', 'La noche', 'The night'), stickers: 'habit' },
+    { id: 8, key: 'feels', icon: '💛', color: '#ff6fb5', name: L('Les emocions', 'Las emociones', 'Feelings'), stickers: 'feel' },
+  ];
+
+  // ---------- The album (mellis.body.stickers): the 53 of always, and those of the new places ----------
+  const I = (id, e, ca, es, en) => ({ id, e, name: L(ca, es, en) });
   const ITEMS = {
-    sense: [
-      I('rainbow', '🌈', 'sight', "mirar l'arc de Sant Martí", 'mirar el arcoíris', 'look at the rainbow'),
-      I('book', '📖', 'sight', 'llegir un conte', 'leer un cuento', 'read a story'),
-      I('stars', '✨', 'sight', 'veure les estrelles', 'ver las estrellas', 'see the stars'),
-      I('bell', '🔔', 'hearing', 'sentir la campana', 'oír la campana', 'hear the bell'),
-      I('music', '🎵', 'hearing', 'escoltar música', 'escuchar música', 'listen to music'),
-      I('bark', '🐕', 'hearing', 'sentir lladrar el ca', 'oír al perro ladrar', 'hear the dog bark'),
-      I('rose', '🌹', 'smell', 'olorar una rosa', 'oler una rosa', 'smell a rose'),
-      I('socks', '🧦', 'smell', 'notar la pudor de mitjons', 'notar la peste de calcetines', 'smell stinky socks'),
-      I('bread', '🥖', 'smell', "notar l'olor del pa acabat de fer", 'notar el olor del pan recién hecho', 'smell fresh bread'),
-      I('lemon', '🍋', 'taste', 'tastar una llimona àcida', 'probar un limón ácido', 'taste a sour lemon'),
-      I('strawberry', '🍓', 'taste', 'tastar una maduixa dolça', 'probar una fresa dulce', 'taste a sweet strawberry'),
-      I('salty', '🥨', 'taste', 'tastar una galeta salada', 'probar una galleta salada', 'taste a salty pretzel'),
-      I('ice', '🧊', 'touch', 'tocar el gel fred', 'tocar el hielo frío', 'touch cold ice'),
-      I('kitten', '🐈', 'touch', 'acariciar un moixet suau', 'acariciar un gatito suave', 'stroke a soft kitten'),
-      I('cactus', '🌵', 'touch', 'tocar un cactus que punxa', 'tocar un cactus que pincha', 'touch a prickly cactus'),
-    ],
-    part: [ // body parts to tap; the = with article for "Toca …!"
-      { id: 'head', e: '🙂', the: L('el cap', 'la cabeza', 'the head'), fact: L('Al cap hi ha el cervell, que pensa!', '¡En la cabeza está el cerebro, que piensa!', 'The brain is in the head. It thinks!') },
-      { id: 'neck', e: '🦒', the: L('el coll', 'el cuello', 'the neck'), fact: L('El coll uneix el cap amb el tronc.', 'El cuello une la cabeza con el tronco.', 'The neck joins the head to the trunk.') },
-      { id: 'trunk', e: '👕', the: L('el tronc', 'el tronco', 'the trunk'), fact: L('Al tronc hi ha el cor, els pulmons i la panxa.', 'En el tronco están el corazón, los pulmones y la barriga.', 'The heart, lungs and tummy are in the trunk.') },
-      { id: 'arm', e: '💪', the: L('un braç', 'un brazo', 'an arm'), fact: L('Els braços són les extremitats superiors.', 'Los brazos son las extremidades superiores.', 'Arms are the upper limbs.') },
-      { id: 'elbow', e: '🦾', the: L('un colze', 'un codo', 'an elbow'), fact: L('El colze és una articulació: fa que el braç es doblegui.', 'El codo es una articulación: hace que el brazo se doble.', 'The elbow is a joint: it lets the arm bend.') },
-      { id: 'hand', e: '✋', the: L('una mà', 'una mano', 'a hand'), fact: L('Amb les mans agafam coses. Tenim cinc dits a cada mà!', 'Con las manos cogemos cosas. ¡Tenemos cinco dedos en cada mano!', 'We hold things with our hands. Five fingers on each hand!') },
-      { id: 'leg', e: '🦵', the: L('una cama', 'una pierna', 'a leg'), fact: L('Les cames són les extremitats inferiors: per caminar, córrer i saltar!', 'Las piernas son las extremidades inferiores: ¡para andar, correr y saltar!', 'Legs are the lower limbs: for walking, running and jumping!') },
-      { id: 'knee', e: '🧎', the: L('un genoll', 'una rodilla', 'a knee'), fact: L('El genoll és una articulació: fa que la cama es doblegui.', 'La rodilla es una articulación: hace que la pierna se doble.', 'The knee is a joint: it lets the leg bend.') },
-      { id: 'foot', e: '🦶', the: L('un peu', 'un pie', 'a foot'), fact: L('Els peus ens aguanten drets.', 'Los pies nos sostienen de pie.', 'Our feet hold us up.') },
-    ],
-    food: [
-      I('broccoli', '🥦', 'veg', 'el bròquil', 'el brócoli', 'broccoli'),
-      I('carrot', '🥕', 'veg', 'la pastanaga', 'la zanahoria', 'the carrot'),
-      I('apple', '🍎', 'veg', 'la poma', 'la manzana', 'the apple'),
-      I('banana', '🍌', 'veg', 'el plàtan', 'el plátano', 'the banana'),
-      I('tomato', '🍅', 'veg', 'la tomàtiga', 'el tomate', 'the tomato'),
-      I('loaf', '🍞', 'grain', 'el pa', 'el pan', 'bread'),
-      I('pasta', '🍝', 'grain', 'la pasta', 'la pasta', 'pasta'),
-      I('rice', '🍚', 'grain', "l'arròs", 'el arroz', 'rice'),
-      I('chicken', '🍗', 'protein', 'el pollastre', 'el pollo', 'chicken'),
-      I('egg', '🥚', 'protein', "l'ou", 'el huevo', 'the egg'),
-      I('fish', '🐟', 'protein', 'el peix', 'el pescado', 'fish'),
-      I('beans', '🫘', 'protein', 'els llegums', 'las legumbres', 'beans'),
-      I('lollipop', '🍭', 'sometimes', 'la piruleta', 'la piruleta', 'the lollipop'),
-      I('donut', '🍩', 'sometimes', 'el dònut', 'el dónut', 'the donut'),
-      I('fries', '🍟', 'sometimes', 'les patates fregides', 'las patatas fritas', 'fries'),
-      I('soda', '🥤', 'sometimes', 'el refresc', 'el refresco', 'fizzy drinks'),
-      I('candy', '🍬', 'sometimes', 'els caramels', 'los caramelos', 'candy'),
-    ],
-    habit: [
-      I('wash', '🧼', 'yes', 'rentar-se les mans abans de menjar', 'lavarse las manos antes de comer', 'washing your hands before eating'),
-      I('brush', '🪥', 'yes', 'rentar-se les dents abans de dormir', 'lavarse los dientes antes de dormir', 'brushing your teeth before bed'),
-      I('outside', '⚽', 'yes', "jugar a l'aire lliure", 'jugar al aire libre', 'playing outside'),
-      I('drink', '💧', 'yes', 'beure aigua', 'beber agua', 'drinking water'),
-      I('early', '😴', 'yes', "anar a dormir prest", 'irse a dormir pronto', 'going to bed early'),
-      I('breakfast', '🥣', 'yes', 'berenar bé', 'desayunar bien', 'eating a good breakfast'),
-      I('cough', '🤧', 'yes', 'tapar-se la boca en tossir', 'taparse la boca al toser', 'covering your mouth when you cough'),
-      I('late', '🌙', 'no', 'anar a dormir molt tard', 'irse a dormir muy tarde', 'going to bed very late'),
-      I('screens', '📱', 'no', 'mirar pantalles tot el dia', 'mirar pantallas todo el día', 'looking at screens all day'),
-      I('dirty', '🚽', 'no', 'no rentar-se les mans després del lavabo', 'no lavarse las manos después del baño', 'not washing your hands after the toilet'),
-      I('sweets', '🍭', 'no', 'menjar llepolies cada dia', 'comer chuches cada día', 'eating sweets every day'),
-      I('sofa', '🛋️', 'no', 'estar tot el dia al sofà', 'estar todo el día en el sofá', 'staying on the sofa all day'),
-    ],
+    sense: [I('rainbow', '🌈', "l'arc de Sant Martí", 'el arcoíris', 'the rainbow'), I('book', '📖', 'un conte', 'un cuento', 'a story'), I('stars', '✨', 'les estrelles', 'las estrellas', 'the stars'), I('bell', '🔔', 'la campana', 'la campana', 'the bell'), I('music', '🎵', 'la música', 'la música', 'music'),
+      I('bark', '🐕', 'un ca que lladra', 'un perro que ladra', 'a barking dog'), I('rose', '🌹', 'una rosa', 'una rosa', 'a rose'), I('socks', '🧦', 'mitjons pudents', 'calcetines apestosos', 'stinky socks'), I('bread', '🥖', 'pa acabat de fer', 'pan recién hecho', 'fresh bread'), I('lemon', '🍋', 'una llimona àcida', 'un limón ácido', 'a sour lemon'),
+      I('strawberry', '🍓', 'una maduixa dolça', 'una fresa dulce', 'a sweet strawberry'), I('salty', '🥨', 'una galeta salada', 'una galleta salada', 'a salty pretzel'), I('ice', '🧊', 'el gel fred', 'el hielo frío', 'cold ice'), I('kitten', '🐈', 'un moixet suau', 'un gatito suave', 'a soft kitten'), I('cactus', '🌵', 'un cactus que punxa', 'un cactus que pincha', 'a prickly cactus')],
+    part: [I('head', '🙂', 'el cap', 'la cabeza', 'the head'), I('neck', '🦒', 'el coll', 'el cuello', 'the neck'), I('trunk', '👕', 'el tronc', 'el tronco', 'the trunk'), I('arm', '💪', 'el braç', 'el brazo', 'the arm'), I('elbow', '🦾', 'el colze', 'el codo', 'the elbow'), I('hand', '✋', 'la mà', 'la mano', 'the hand'), I('leg', '🦵', 'la cama', 'la pierna', 'the leg'), I('knee', '🧎', 'el genoll', 'la rodilla', 'the knee'), I('foot', '🦶', 'el peu', 'el pie', 'the foot')],
+    chest: [I('heart', '🫀', 'el cor', 'el corazón', 'the heart'), I('lungs', '🫁', 'els pulmons', 'los pulmones', 'the lungs'), I('blood', '🩸', 'la sang', 'la sangre', 'the blood'), I('air', '🌬️', "l'aire", 'el aire', 'the air'), I('race', '🏃‍♀️', 'la cursa', 'la carrera', 'the race'), I('nap', '😴', 'el repòs', 'el reposo', 'resting'), I('balloon', '🎈', 'el globus', 'el globo', 'the balloon'), I('stetho', '🩺', "l'estetoscopi", 'el estetoscopio', 'the stethoscope')],
+    food: [I('broccoli', '🥦', 'el bròquil', 'el brócoli', 'broccoli'), I('carrot', '🥕', 'la pastanaga', 'la zanahoria', 'the carrot'), I('apple', '🍎', 'la poma', 'la manzana', 'the apple'), I('banana', '🍌', 'el plàtan', 'el plátano', 'the banana'), I('tomato', '🍅', 'la tomàtiga', 'el tomate', 'the tomato'), I('loaf', '🍞', 'el pa', 'el pan', 'bread'), I('pasta', '🍝', 'la pasta', 'la pasta', 'pasta'), I('rice', '🍚', "l'arròs", 'el arroz', 'rice'), I('chicken', '🍗', 'el pollastre', 'el pollo', 'chicken'), I('egg', '🥚', "l'ou", 'el huevo', 'the egg'), I('fish', '🐟', 'el peix', 'el pescado', 'fish'), I('beans', '🫘', 'els llegums', 'las legumbres', 'beans'), I('lollipop', '🍭', 'la piruleta', 'la piruleta', 'the lollipop'), I('donut', '🍩', 'el dònut', 'el dónut', 'the donut'), I('fries', '🍟', 'les patates fregides', 'las patatas fritas', 'fries'), I('soda', '🥤', 'el refresc', 'el refresco', 'fizzy drinks'), I('candy', '🍬', 'els caramels', 'los caramelos', 'candy')],
+    habit: [I('wash', '🧼', 'mans netes', 'manos limpias', 'clean hands'), I('brush', '🪥', 'dents netes', 'dientes limpios', 'clean teeth'), I('outside', '⚽', "jugar a l'aire lliure", 'jugar al aire libre', 'playing outside'), I('drink', '💧', 'beure aigua', 'beber agua', 'drinking water'), I('early', '😴', 'dormir prest', 'dormir pronto', 'an early night'), I('breakfast', '🥣', 'berenar bé', 'desayunar bien', 'a good breakfast'), I('cough', '🤧', 'tossir dins el colze', 'toser en el codo', 'coughing into your elbow'), I('late', '🌙', 'la lluna', 'la luna', 'the moon'), I('screens', '📱', 'pantalles apagades', 'pantallas apagadas', 'screens off'), I('dirty', '🚽', 'el vàter', 'el váter', 'the toilet'), I('sweets', '🍭', 'de tant en tant', 'de vez en cuando', 'now and then'), I('sofa', '🛋️', 'el sofà', 'el sofá', 'the sofa')],
+    feel: Object.entries(FEELS).map(([id, f]) => ({ id: 'f-' + id, e: f.e, name: f.name })).concat([I('f-calm', '😌', 'la calma', 'la calma', 'calm'), I('f-hug', '🤗', "l'abraçada", 'el abrazo', 'the hug')]),
   };
 
-  // ---------- Ordering puzzles ----------
-  const PUZZLES = {
-    skeleton: [
-      { steps: [['💀', L('crani', 'cráneo', 'skull')], [RIBS, L('costelles', 'costillas', 'ribs')], [PELVIS, L('maluc', 'cadera', 'hip')], ['🦴', L('os de la cama', 'hueso de la pierna', 'leg bone')], ['🦶', L('peu', 'pie', 'foot')]],
-        say: L("De dalt a baix: el crani protegeix el cervell, les costelles protegeixen el cor i els pulmons, i els ossos de les cames i els peus ens aguanten!",
-          '¡De arriba abajo: el cráneo protege el cerebro, las costillas protegen el corazón y los pulmones, y los huesos de las piernas y los pies nos sostienen!',
-          'From top to bottom: the skull protects the brain, the ribs protect the heart and lungs, and the leg and foot bones hold us up!') },
-    ],
-    digestion: [
-      { steps: [['👄', L('boca', 'boca', 'mouth')], [ESOPH, L('esòfag', 'esófago', 'food pipe')], [STOMACH, L('estómac', 'estómago', 'stomach')], [INTEST, L('intestins', 'intestinos', 'intestines')]],
-        say: L("A la boca mastegam amb les dents, l'esòfag ho baixa, l'estómac ho barreja i els intestins agafen el que és bo per al cos!",
-          '¡En la boca masticamos con los dientes, el esófago lo baja, el estómago lo mezcla y los intestinos cogen lo que es bueno para el cuerpo!',
-          'We chew in the mouth, the food pipe takes it down, the stomach mixes it and the intestines take what is good for the body!') },
-    ],
-    routines: [
-      { steps: [['💧', L('mullar-se les mans', 'mojarse las manos', 'wet your hands')], ['🧼', L('posar-hi sabó', 'poner jabón', 'add soap')], ['👐', L('fregar molt bé', 'frotar muy bien', 'scrub well')], ['🚿', L('esbandir', 'aclarar', 'rinse')], ['🧻', L('eixugar-se', 'secarse', 'dry')]],
-        say: L("Per rentar-se les mans: mullar, sabó, fregar molt bé, esbandir i eixugar. Adeu, microbis!", 'Para lavarse las manos: mojar, jabón, frotar muy bien, aclarar y secar. ¡Adiós, microbios!', 'To wash your hands: wet, soap, scrub well, rinse and dry. Bye bye, germs!') },
-      { steps: [['🪥', L('posar pasta', 'poner pasta', 'add toothpaste')], ['😬', L('raspallar totes les dents', 'cepillar todos los dientes', 'brush every tooth')], ['💧', L('esbandir la boca', 'enjuagar la boca', 'rinse your mouth')], ['😁', L('dents netes!', '¡dientes limpios!', 'clean teeth!')]],
-        say: L('Pasta, raspallar totes les dents, esbandir... i un somriure net!', 'Pasta, cepillar todos los dientes, enjuagar... ¡y una sonrisa limpia!', 'Toothpaste, brush every tooth, rinse... and a clean smile!') },
-    ],
+  // What two games take from here (names and pictures): the food, senses and parts of La baralla de la Pica (games/cards/cards-engine.js)
+  // and of Què tenc al cap? (games/hat/hat.js). Food says which group it is of, a part how it is called on a card.
+  const GROUPS = { veg: ['broccoli', 'carrot', 'apple', 'banana', 'tomato'], grain: ['loaf', 'pasta', 'rice'], protein: ['chicken', 'egg', 'fish', 'beans'], sometimes: ['lollipop', 'donut', 'fries', 'soda', 'candy'] };
+  ITEMS.food.forEach((f) => { f.v = Object.keys(GROUPS).find((g) => GROUPS[g].includes(f.id)); });
+  const ONE = { arm: L('un braç', 'un brazo', 'an arm'), elbow: L('un colze', 'un codo', 'an elbow'), hand: L('una mà', 'una mano', 'a hand'), leg: L('una cama', 'una pierna', 'a leg'), knee: L('un genoll', 'una rodilla', 'a knee'), foot: L('un peu', 'un pie', 'a foot') };
+  ITEMS.part.forEach((p) => { p.the = ONE[p.id] || p.name; });
+  const ICON = { sight: '👁️', hearing: '👂', smell: '👃', taste: '👅', touch: '✋' };
+  const CATS = { sense: Object.fromEntries(Object.keys(ICON).map((k) => [k, { icon: ICON[k], color: SENSES[k].color, name: SENSES[k].name }])) };
+  const EXTRA_PARTS = {
+    wrist: { e: '⌚', name: L('el canell', 'la muñeca', 'the wrist') }, ankle: { e: '🧦', name: L('el turmell', 'el tobillo', 'the ankle') }, eyes: { e: '👀', name: L('els ulls', 'los ojos', 'the eyes') },
+    nose: { e: '👃', name: L('el nas', 'la nariz', 'the nose') }, ears: { e: '👂', name: L('les orelles', 'las orejas', 'the ears') }, mouth: { e: '👄', name: L('la boca', 'la boca', 'the mouth') },
   };
 
-  // ---------- Lessons ----------
-  // acts: choose (an item → its category), tap (find it on a drawing), order (a puzzle)
+  // ---------- The rounds (pure: the tests run them over everything). r = random number maker, 0 to 1 ----------
+  const maker = (r) => {
+    const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const some = (a, n) => shuffle(a).slice(0, n);
+    const one = (a) => a[Math.floor(r() * a.length)];
+    const same = (a, b) => ['touch', 'hearing', 'smell'].filter((k) => a[k] === b[k]).length;
+    const opts = (list) => ({ right: list[0].id, options: shuffle(list) });
+    const make = {
+      // four wonders of four different senses
+      wonders: () => some(Object.keys(SENSES), 4).map((v) => one(WONDERS.filter((w) => w.v === v))),
+      // a hidden thing and three others, each sharing at least one clue with it (one clue alone never tells)
+      box() {
+        const it = one(BOX);
+        const near = shuffle(BOX.filter((b) => b !== it)).sort((a, b) => same(b, it) - same(a, it));
+        return { it, options: shuffle([it, ...near.slice(0, 3)]) };
+      },
+      // three gaps that are not on top of one another, and five bones floating: those three and two that belong nowhere
+      bones() {
+        const gone = [];
+        shuffle(Object.keys(BONES)).forEach((b) => { if (gone.length < 3 && !gone.some((g) => (TOUCH[b] || []).includes(g) || (TOUCH[g] || []).includes(b))) gone.push(b); });
+        return { gone, all: shuffle([...gone, ...some(Object.keys(BONES).filter((b) => !gone.includes(b)), 2)]) };
+      },
+      joints: (n) => some(Object.keys(JOINTS), n),
+      orders() { const a = one(ORDERS); return [a, one(ORDERS.filter((o) => o.path[0] !== a.path[0]))]; },
+      doing: () => shuffle(Object.keys(PACES)).map((p) => one(DOING.filter((d) => d.pace === p))),
+      // which paces a beat every ms milliseconds is good for: tapping always the same never does for the three
+      beats: (ms) => Object.keys(PACES).filter((p) => ms >= PACES[p].from && ms <= PACES[p].to),
+      jobs: (n) => some(JOBS.filter((j) => j.id !== 'blood'), n), // the blood has its own question: who carries the oxygen?
+      snack: (not) => one(SNACKS.filter((s) => s.id !== not)),
+      // five foods on the belt: one for each machine, a treat, and one more
+      belt() {
+        const it = ['engine', 'crane', 'shield', 'fun'].map((g) => one(FOODS.filter((f) => f.g === g)));
+        return shuffle([...it, one(FOODS.filter((f) => ['engine', 'crane', 'shield'].includes(f.g) && !it.includes(f)))]);
+      },
+      // an empty plate and six foods: two for the half, one for each quarter, a treat, and one more that does not fit in any more
+      table() {
+        const of = (g, n) => some(FOODS.filter((f) => f.g === g), n), extra = one(['engine', 'crane']);
+        const foods = [...of('shield', 2), ...of('engine', extra === 'engine' ? 2 : 1), ...of('crane', extra === 'crane' ? 2 : 1), ...of('fun', 1)];
+        return { meal: one(MEALS), room: { shield: 2, engine: 1, crane: 1 }, foods: shuffle(foods) };
+      },
+      drink: () => ({ right: 'water', options: shuffle([C('water', '🥛', 'aigua', 'agua', 'water'), FOODS.find((f) => f.id === 'soda'), C('shake', '🧋', 'batut', 'batido', 'milkshake')]) }),
+      germs: (n) => some(GERMS, n),
+      rooms: (n) => some(ROOMS, n),
+      // where she can take her: a thing that would do as well is not in the room
+      signs: (n) => some(SIGNS, n).map((q) => ({ ...q, spots: NEEDS.filter((k) => !(q.not || []).includes(k)) })),
+      // two things that help her sleep and three that wake her up
+      calm() { const right = some(CALM, 2); return { right: right.map((c) => c.id), items: shuffle([...right, ...some(AWAKE, 3)]) }; },
+      moments: (n) => some(MOMENTS, n).map((m) => ({ ...m, right: m.f, options: shuffle([m.f, ...some(Object.keys(FEELS).filter((f) => f !== m.f), 3)]) })),
+      helps: (n) => some(HELPS, n).map((h) => ({ ...h, ...opts(h.opts) })),
+    };
+    return make;
+  };
+
+  // Every line the twins say (all of them fixed sentences), for the recorder and the tests
+  const walk = (v) => (!v || typeof v !== 'object' ? [] : 'ca' in v ? [v] : Object.values(v).flatMap(walk));
+  const SPOKEN = [
+    ...walk([V, S1, S2, S3, S4, S5, S6, S7, S8, NIGHT, CLUES]),
+    ...PLACES.map((p) => p.name),
+    ...Object.values(SENSES).flatMap((s) => [s.fact, s.said]),
+    ...[WONDERS, ORDERS, DOING, JOBS, SNACKS, MEALS, GERMS, ROOMS, SIGNS, MOMENTS, HELPS].flat().map((q) => q.ask),
+    ...[BONES, CHEST, MACHINES, FEELS].flatMap((g) => Object.values(g).map((x) => x.fact)).filter(Boolean),
+    ...Object.values(JOINTS).map((j) => j.stuck), ...GUT.map((g) => g.guide), ...ROOMS.map((r) => r.fix),
+    ...Object.values(EXAMPLES).map((x) => x.text),
+  ];
+
   window.BODY_UNIT = {
-    CATS, ITEMS, PUZZLES, FACE, BODY,
-    LESSONS: [
-      { id: 1, icon: '👀', name: L('Els cinc sentits', 'Los cinco sentidos', 'The five senses'), explore: ['sense'], stickers: 'sense',
-        intro: L('Coneixem el món amb els cinc sentits. Toca cada sentit per descobrir-lo!', 'Conocemos el mundo con los cinco sentidos. ¡Toca cada sentido para descubrirlo!', 'We discover the world with our five senses. Tap each one to find out!'),
-        acts: [{ type: 'choose', items: 'sense', cat: 'sense', n: 7, icon: '🤔' }, { type: 'tap', drawing: 'FACE', cat: 'sense', n: 4, icon: '👆' }],
-        check: { items: 'sense', cat: 'sense', n: 2 } },
-      { id: 2, icon: '🦴', name: L("El cos i l'esquelet", 'El cuerpo y el esqueleto', 'Body & skeleton'), explore: ['body'], stickers: 'part',
-        intro: L("El nostre cos té cap, tronc i extremitats. A dins, l'esquelet ens aguanta. Toca-ho tot!", 'Nuestro cuerpo tiene cabeza, tronco y extremidades. Dentro, el esqueleto nos sostiene. ¡Tócalo todo!', 'Our body has a head, a trunk and limbs. Inside, the skeleton holds us up. Tap everything!'),
-        acts: [{ type: 'tap', drawing: 'BODY', items: 'part', n: 6, icon: '👆' }, { type: 'order', set: 'skeleton', n: 1, icon: '💀' }],
-        check: { parts: true, n: 2 } },
-      { id: 3, icon: '🍎', name: L('Menjar i digestió', 'Comida y digestión', 'Food & digestion'), explore: ['food'], stickers: 'food',
-        intro: L('El menjar ens dona energia per créixer i jugar. Toca cada grup del plat!', 'La comida nos da energía para crecer y jugar. ¡Toca cada grupo del plato!', 'Food gives us energy to grow and play. Tap each group on the plate!'),
-        acts: [{ type: 'choose', items: 'food', cat: 'food', n: 8, icon: '🍽️' }, { type: 'order', set: 'digestion', n: 1, icon: '🥪' }],
-        check: { items: 'food', cat: 'food', n: 2 } },
-      { id: 4, icon: '🪥', name: L('Hàbits saludables', 'Hábitos saludables', 'Healthy habits'), explore: ['habit'], stickers: 'habit',
-        intro: L('Els bons hàbits ens fan créixer forts i sans. Toca cada hàbit!', 'Los buenos hábitos nos hacen crecer fuertes y sanos. ¡Toca cada hábito!', 'Good habits help us grow strong and healthy. Tap each one!'),
-        acts: [{ type: 'choose', items: 'habit', cat: 'good', n: 7, icon: '✅' }, { type: 'order', set: 'routines', n: 2, icon: '🔄' }],
-        check: { items: 'habit', cat: 'good', n: 2 } },
-    ],
-    // odd-one-out for lesson 2: three of a kind + one that isn't
-    PART_CHECKS: [
-      { q: L("Quin d'aquests NO és una articulació?", '¿Cuál de estos NO es una articulación?', 'Which one is NOT a joint?'), same: ['elbow', 'knee', 'wrist', 'ankle'], odd: ['head', 'trunk', 'foot', 'hand'] },
-      { q: L("Quin d'aquests NO és al cap?", '¿Cuál de estos NO está en la cabeza?', 'Which one is NOT on the head?'), same: ['eyes', 'nose', 'ears', 'mouth'], odd: ['knee', 'foot', 'elbow'] },
-      { q: L("Quin d'aquests NO és una extremitat?", '¿Cuál de estos NO es una extremidad?', 'Which one is NOT a limb?'), same: ['arm', 'leg', 'hand', 'foot'], odd: ['trunk', 'head', 'neck'] },
-    ],
-    // extra words used only in the lesson-2 check
-    EXTRA_PARTS: {
-      wrist: { e: '⌚', name: L('el canell', 'la muñeca', 'the wrist') },
-      ankle: { e: '🧦', name: L('el turmell', 'el tobillo', 'the ankle') },
-      eyes: { e: '👀', name: L('els ulls', 'los ojos', 'the eyes') },
-      nose: { e: '👃', name: L('el nas', 'la nariz', 'the nose') },
-      ears: { e: '👂', name: L('les orelles', 'las orejas', 'the ears') },
-      mouth: { e: '👄', name: L('la boca', 'la boca', 'the mouth') },
-    },
+    V, UI, SENSES, WONDERS, CLUES, CLUE_PIC, BOX, BONES, JOINTS, NODES, ORDERS, PACES, DOING, JOBS, CHEST, GUT, SNACKS, NOT_GUT, MACHINES, FOODS, MEALS,
+    GERMS, ROOMS, NEEDS, SIGNS, CALM, AWAKE, NIGHT, FEELS, MOMENTS, HELPS, EXAMPLES, PLACES, ITEMS, CATS, EXTRA_PARTS, SPOKEN,
+    S: [null, S1, S2, S3, S4, S5, S6, S7, S8], maker,
   };
 })();

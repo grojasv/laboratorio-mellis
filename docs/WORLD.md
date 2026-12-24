@@ -13,6 +13,7 @@ The island is the one rewards world of the lab. Every game has a **corner** in o
 | `world/light.js` | One hour for the whole island: the sky, the lamps, the season and the feast of the land inside every corner (see "The light") |
 | `world/life.js` | What every corner gets for free: the prizes' own life, the greeting, visits, the moments at 6, 12 and all |
 | `world/corners/<id>.js`, `<id>-scene.js` | Two files per joined game: its prizes and its building, and its scene. Each comes when needed (see "Two files") |
+| `world/houses.js` | The building and the name of every corner, for the land's first picture. Made by `npm run houses` (see "Weight") |
 | `world/fixture.js` | Test corners (`?fixture=1`), never in the catalogue nor in `PRECACHE` |
 
 ## The rules
@@ -46,7 +47,7 @@ const land = IslandLand(root, island);   // root: an empty box the size of the f
 
 ### A place
 
-Both sides name a place in the same way: `{ corner: 'clock' }`, `{ region: 'pla' }`, `{ wonder: 'train' }`, or `{}`, the whole island. `{ corner: 'casa' }` is the twins' own house in the village, which is not in `corners()`.
+Both sides name a place in the same way: `{ corner: 'clock' }`, `{ region: 'pla' }`, `{ wonder: 'train' }`, or `{}`, the whole island. `{ corner: 'casa' }` is the twins' own house in the village: it is not in `corners()`, and `enter('casa')` opens it.
 
 ### What the land asks (`island`)
 
@@ -66,8 +67,9 @@ One of `corners()`:
   name: { ca, es, en }, icon: '🕰️', color: '#…',
   joined: true,                                  // false: nobody lives there yet
   have: 7, total: 24, gold: 2,
-  svg: '<svg viewBox="…">…</svg>',               // its building as it is today; null until its file has come (then the island calls change())
+  svg: '<svg viewBox="…">…</svg>',               // its building as it is today; from houses.js until its file comes, and it is the same one
   gift: 2,                                       // a parcel waits at its door: its level (1…3), for its colours; false: none
+  // empty until its file has come (near, below), and then the island calls change()
   out: [{ id: 'king', name, level: 1…3, gold: false, traits: ['walks'], newest: true, svg }] }  // who may be seen outside, the newest first and then the golden ones
 ```
 
@@ -83,6 +85,7 @@ One of `corners()`:
 | `enter(id)` | The camera is at the door: open it. The land does not change page nor cover the screen |
 | `at(regionId)` | The camera rests (or a trip begins) over that region; `''` for the whole island |
 | `prize(cornerId, prizeId)`, `wonder(id)` | She tapped it. The land has already answered by itself |
+| `near([ids])` | She is near these corners, or is flying to them: their files are brought, and `change()` when they are here. Asked once for each |
 | `gift(id)` | She tapped the parcel at that door: the corner opens and the parcel with it |
 
 | `put(key, [x, z], flip)`, `home(key)`, `thing(key)`, `lift(key)` | Her own hand (below) |
@@ -105,6 +108,7 @@ One of `corners()`:
 | `door(place)` | `[x, y]` on the page (CSS px): where it is seen now |
 | `regions` | `[{ id, name, shelf }]`, in the order of ◀ ▶ |
 | `where` | `{ region, whole }`: where the camera is now. Where she is going is what `at` told |
+| `picture()` | Optional: the land as it is seen now, for a postcard (see "The postcards") |
 
 `root` is the whole screen, up to the top edge. The top bar, ◀ 🗺️ 🎒 ▶ and ⬅️ are the island's and float over it: the land draws none, and leaves their room free (82 px at the bottom when upright, 66 px at each side when the phone lies down, and at the top what `.topbar` measures).
 
@@ -213,7 +217,25 @@ One entry in `world/things.js` is a thing: its name, where it may stand, how man
 
 What all the prizes of all the corners build together, never one twin against the other. They come one after the other, each a little farther than the last (4 prizes, 10, and from there spread up to 120: the ten corners of today have 147 prizes, so all of them can be reached and none waits for a corner that is not there yet; `npm test` checks it), counting the prizes she has seen: not those in a closed parcel, nor those that came over and have not been shown yet; the next one is seen from the beginning as a building site that grows in three stages. When there are enough prizes it opens before her eyes, **one each time she comes**, and is a toy for ever, also if there were fewer prizes one day.
 
-A new one: an entry at the end of `world/wonders.js` (id, name, what the twins say) and another in `world/land/toys.js` (its place, its drawing and its toy). The numbers come out of the length of the list (`rules.wonderAt`): with one more, the ones that are not open yet come a little closer together, and the workshop shows them all.
+A new one: an entry at the end of `world/wonders.js` (id, name, what the twins say), another in `world/land/toys.js` (its place, its drawing and its toy), and its ground in `Toys.ROOMS` (`world/land/regions.js`). The numbers come out of the length of the list (`rules.wonderAt`): with one more, the ones that are not open yet come a little closer together, and the workshop shows them all.
+
+## The house
+
+`#casa`: the twins' own house, home to both, where what she has **made** lives (the prizes live in the corners). Five rooms side by side (`world/house/`): the garden, the living room, the kitchen, the book corner and the bedroom. `rooms.js` is the furniture, `brings.js` what each game brings, `folk.js` who lives there, `big.js` how a thing comes to her, `kitchen.js` the pot and the fridge, and `house.js` holds them together (what they share is the object `C`, at its end). Its files come the first time she goes in, and each game's own drawings when its room is near.
+
+- **It only reads** what the games keep (`mellis.*`, and in IndexedDB the radio's shows and the voices of the plays): it never copies, changes nor deletes. What the house itself saves is the hat each twin wears and where the magnets are (`mellis.house`), and the postcards with their place on the fridge.
+- **It is a doll's house.** The twins, the cat and her monsters are lifted with a finger and put down anywhere, also in the next room (hold them at the door). A **place** (`places` in `rooms.js`: its piece and its seats, upright and sideways) is where somebody can be put, and `ACTS` in `folk.js` is what they do there; two in one place make something of two (a high five, the seesaw, cheers, a pillow fight). Touching the piece calls the twin who has been still for longer. A new place is one line in `rooms.js` and one function in `ACTS`. Nobody stays still for long, monsters look in at the window and come in by the door, and the cat follows whoever moves. Nothing of this is saved, and nothing belongs to one of the two.
+- **A thing comes to her in the room itself**, with no box: the frame off its nail, a book on the rug between the twins, the cork board, a jar; a monster walks to the front of the grass and the next one waits behind; a creature jumps out of its flower; the puppets hang from her finger. The room behind goes soft and still. The way to its game is a small round button on the thing.
+- **An empty place is a drawing** (`EMPTY` in `rooms.js`: a frame where a spider sleeps, a bookend holding nothing), and the twins say what will live there; never a reproach.
+- **The pot**: two or three things in, a stir, and a dish somebody eats. What it does depends only on what is in it, so she can find it out; there is no luck and nothing to win.
+- **A game brings its things with one entry** in `brings.js`: the game, the place (`spot`), how they are read (`read(get)` → a list with an `id` each, the newest first, and nothing for odd data), how one is drawn (`art`), and how it is seen big (`show`) or heard (`play`). The head of the file says each field. `npm test` walks over all of them with a full save of today and of the first versions (`scripts/house-saves.mjs`), empty and odd, and opens every thing big. **A game that changes what it saves, or the order of its files, changes its entry and `NOW` in that file; `OLD` stays.**
+- **The library**: the press's books, the stories she reads with the plays she has acted (each one a book with her own puppets in it, and her recorded voice), and the Passaport's books. On the board, the friends whose portrait she made and a photo for each mystery of her casebook, nine at a time: touched, they say what they did. The kitchen cabinet has the potions she invents. There are cobwebs only where there is nothing at all.
+- A collection of `shared/rewards.js` whose game has no place of its own and has not joined yet stands in the kitchen cabinet by itself, so nothing the trophy room shows is missing, except what is a prize.
+- Only the room she sees and its neighbours are filled, with what fits; "+12" slides up a shelf with all of them, which draws only what is on the screen.
+
+### The postcards
+
+📷 on the land (`world/postcard.js`, brought by the first tap or the first wonder she plays) takes what is on the screen, also while she plays a wonder (a wonder's `pose` makes it ready for its picture and puts it back: the last three fireworks she sent up are in it wide open, even if they have just gone out): a frame, the island's name, and a stamp with the feast or the season. Nothing else is written on it. She sends it (`Kit.share`; a phone that cannot send a picture keeps it among its files) or hangs it on the kitchen's fridge: `mellis.postcards`, twelve at most and about 35 KB each. The thirteenth asks which one comes down; none goes by itself, and room is always left for the games to save. The land may give its picture with `picture()` (a canvas, or a Promise of one); without it the island looks at the land's own canvas right after it is painted, and a land with nothing painted gets the house on its hill.
 
 ## How a game joins
 
@@ -238,7 +260,7 @@ A new one: an entry at the end of `world/wonders.js` (id, name, what the twins s
 
 2. **`games.js`**: `corner: 12` in the game's entry (exactly how many prizes it has). This is what joins it: the hub's ring, the island and the trophy room follow. Its `plot` is already there: every game has one, joined or not.
 3. **The game's page**: load `../../shared/world.js` and then `../../world/corners/<id>.js`, after `../../shared/app.js`.
-4. **`sw.js`**: `./world/corners/<id>.js` in `PRECACHE`, and its `-scene.js`.
+4. **`sw.js`**: `./world/corners/<id>.js` in `PRECACHE`, and its `-scene.js`. And `npm run houses`, now and each time its building or its name changes.
 5. **In the game**:
 
    ```js
@@ -409,8 +431,11 @@ Some games already had something of hers that is a prize here, so it is not take
 - **The detectives**: each different animal in her casebook (`mellis.detective.cases`, `mellis.detective.caught`, the old stickers too) lives in the house, golden if one of its cases was; and the secret friends she had met, with their stars. The casebook and the office stay in the game: they show more than the house does.
 - **The reading passport**: each book stamped before (`mellis.passport.books`, which nobody but the game writes) brings one of the ship's crew, the oldest book first, already with its trick; from the thirteenth on, the first ones turn golden. What each book brought is the corner's own key `by` (`{ bookId: { p: prize, t: its title in short, d: day, g: 1 once they have talked about it, w: 1 while its parcel waits for another day } }`), so a book pays once even if it is deleted and added again.
 - **The wood**: every three foods of Nou's pantry (`mellis.memory.pantry`, which stays and rolls down the tree house) bring one of its animals, as many golden as there are three golden foods; one or two left over bring one more at its first level. As in the market, the game's page keeps what was there in `mellis.memory.old` before its first new round.
+- **The refuge** (Els animals): the twelve species that are prizes and had already come to her notebook (`mellis.animals.reserve`, `won`), golden if they were golden there. The notebook 📒 stays in the game, as a field guide, and its other sixteen species walk, swim and grow in the refuge as small neighbours. The game's page keeps what there was in `mellis.animals.old` before its first new mission is saved.
 - **La roda de l'any**: the stickers of each month (`mellis.memory.calendar`, no longer written) bring the friend of that month: one → level 1, two or three → level 2, a golden one → golden.
 - **The potions**: each customer she had helped (`mellis.potions.discovered`) lives in the wood, golden if the story had its ⭐⭐⭐ ending (`mellis.potions.effects`). The garden with its 38 creatures, the shelf of stories and her invented bottles stay in the game; the wood only reads the bottles. A customer she wins once the wood is there is left out (`mine`): a new player's first friend would otherwise come over as an old one and lose the parcel.
+- **El cos humà**: every six stickers of its last album (`mellis.body.stickers`) bring an inhabitant of the giant she does not have yet, as golden as her best places (`mellis.body.lessons`, best first). Both stay: the stickers fly out when he sneezes and the places are his teeth. The game's page keeps what there was, the first time it opens, in `mellis.body.old`.
+- **Bons amics**: every friend she had helped (`mellis.friends.stickers`, which stays: the yard of the unit reads it) sits on the almond tree, golden if the lesson of their story had its three stars.
 
 The hub says «NOU!», and the first time the island opens they all appear in one moment, "Look who is already here!" (`WorldLife.already`).
 
@@ -425,9 +450,22 @@ It may be there before the game joins: nothing happens until `corner` is. It onl
 
 ## Weight
 
-The island's own files (the land, the island, the first files of its twelve corners) are about 880 KB on disk, about 305 KB as they travel (compressed). While a corner is open the land paints nothing.
+**What a phone needs before it sees the island is about 180 KB compressed (about 610 KB on disk) with twelve corners, and stays under 200 KB with eighteen** (`npm test` counts it): what `world/index.html` loads from `world/`, and `shared/world.js`. No corner's file is in it. The rest comes by itself, a little at a time:
 
-A corner's file comes only when it is needed: the hub loads one (the last prize she opened), the land each corner's light file, after it is drawn, a corner its scene, a trip the corners she can go to. So a corner must not count on another one's file, and whatever else it needs from its game it loads by itself in `mount`.
+| When | What |
+|---|---|
+| The start | The land, the island, and `world/houses.js`: the building of every corner at each of its sizes, and its name (about 2 KB per corner, compressed). So every house is there, as it is today, in the first picture, and nothing changes when its corner's file comes |
+| The first picture is up | The wonders (`toys.js`, `toys-art.js`), what her prizes do together (`meetings.js`), `life.js`, `arrival.js`, and the corners of a waiting parcel and of the newest prize |
+| She comes near a corner, or flies to it (`near`) | The corner's own file: its prizes come out of doors, little by little, while the camera is still on its way |
+| She lets the island be for five seconds | The other corners where somebody lives, the nearest first and one at a time: from high up the island is full of its people. Never on a phone that saves data (`navigator.connection.saveData`) |
+| She goes in | The corner's scene. A trip: the corners she can go to |
+| She opens them | The twins' house and the postcards (about 66 KB more, compressed) |
+
+The hub loads one corner (the last prize she opened). Everything is in `PRECACHE`, so with no connection it is the same. While a corner is open the land paints nothing.
+
+**`world/houses.js` is never written by hand**: after changing a corner's `landmark` or its name, or when two branches meet, `npm run houses` (`scripts/houses.mjs`) makes it again from the corners, and `npm test` fails until it is done. So `landmark` depends on nothing but `{ have, total, gold }`.
+
+A corner must not count on another one's file, and whatever else it needs from its game it loads by itself in `mount`. The quiet loading asks nothing more of a corner: only that its file does nothing by itself when it is read.
 
 ## What is saved
 
