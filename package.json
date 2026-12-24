@@ -4,7 +4,7 @@
   "description": "Dev tooling only: the app itself has no build step and no dependencies.",
   "scripts": {
     "houses": "node scripts/houses.mjs",
-    "test": "node scripts/run.mjs scripts/validate.mjs kit/tools/check.mjs kit/tools/app-json.mjs 'kit/tools/speech.mjs --check' scripts/test.mjs scripts/test-detective.mjs scripts/test-browser.mjs scripts/test-phone.mjs scripts/test-detective-browser.mjs scripts/test-pum.mjs scripts/test-speech.mjs",
+    "test": "node scripts/run.mjs scripts/validate.mjs kit/tools/check.mjs kit/tools/app-json.mjs 'kit/tools/speech.mjs --check' scripts/test.mjs scripts/test-detective.mjs scripts/test-town.mjs scripts/test-browser.mjs scripts/test-phone.mjs scripts/test-detective-browser.mjs scripts/test-pum.mjs scripts/test-speech.mjs",
     "start": "node scripts/serve.mjs 8769",
     "icons": "node scripts/make-icons.mjs",
     "costumes": "node kit/tools/costumes.mjs --out costumes.png",

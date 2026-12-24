@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.71.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.72.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -1106,7 +1106,7 @@
     }
     return { radio, left: shows.length - radio.length };
   }
-  // Both the preview and the restored trophy room count just the premieres that
+  // Both the preview and the restored data count just the premieres that
   // fit, or keep the current number when an older file leaves IndexedDB alone.
   function radioCount(data, extra) {
     const list = extra && Array.isArray(extra.radio) ? extra.radio : null;
@@ -1141,15 +1141,15 @@
     const shows = radioCount(data, file && file.extra);
     const played = Array.isArray(data.played) ? data.played.length : 0;
     let prizes = 0;
-    const R = window.MELLIS_REWARDS;
-    if (R) {
-      // The trophy-room readers read the device; for a moment they read the file instead.
+    const W = window.Mellis.world;
+    if (W) {
+      // The island reads the device; for a moment it reads the file instead.
       const get = store.get;
       store.get = (key, def) => { const v = data[key.slice(STORE.length + 1)]; return v == null ? def : v; };
-      try { R.ids.forEach((id) => { const r = R.read(id); if (r) prizes += r.items.length; }); } finally { store.get = get; }
+      try { prizes = W.held(); } finally { store.get = get; }
     }
     const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
-    if (R) out.push(t({ ca: `Premis guanyats: ${prizes}`, es: `Premios ganados: ${prizes}`, en: `Prizes won: ${prizes}` }));
+    if (prizes) out.push(t({ ca: `Premis guanyats: ${prizes}`, es: `Premios ganados: ${prizes}`, en: `Prizes won: ${prizes}` }));
     const radio = shows && shows.length;
     if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de la Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
     return out;

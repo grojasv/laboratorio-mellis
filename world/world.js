@@ -10,7 +10,6 @@
   const island = $('island'), corner = $('corner'), tray = $('tray'), pcard = $('pcard');
   const T = {
     title: L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island'),
-    old: L('Trofeus', 'Trofeos', 'Trophies'),
     all: L('Tots els racons', 'Todos los rincones', 'Every corner'),
     mine: L('La motxilla', 'La mochila', 'The bag'),
     news: L('Teniu coses noves a la motxilla!', '¡Tenéis cosas nuevas en la mochila!', 'You have new things in the bag!'),
@@ -316,12 +315,11 @@
     W.things.looked();
     hands();
   }
-  // 🗺️: every corner of the island in one list. One tap more and she is there. The trophies of the games that have no corner yet, at the end
+  // 🗺️: every corner of the island in one list. One tap more and she is there.
   function openAll() {
-    const list = byShelf(), gifts = W.waiting(), olds = all().some((g) => !W.on(g.id));
+    const list = byShelf(), gifts = W.waiting();
     tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(T.all))}</h2><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
-      <div class="dests all"><button class="dest casa" data-go="casa"><span class="n-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><b>${esc(M.t(T.casa))}</b></button>${list.map((g) => { const x = W.read(g.id), d = W.def(g.id); return `<button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b>${esc(M.t((d || g).name))}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button>`; }).join('')}
-      ${olds ? `<a class="dest old" id="old" href="../trophies/index.html"><span class="n-art"><em>🏆</em></span><b>${M.t(T.old)}</b></a>` : ''}</div></div>`;
+      <div class="dests all"><button class="dest casa" data-go="casa"><span class="n-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><b>${esc(M.t(T.casa))}</b></button>${list.map((g) => { const x = W.read(g.id), d = W.def(g.id); return `<button class="dest" data-go="${g.id}" style="--c:${g.color}"><span class="n-art">${landmark(g.id)}</span><b>${esc(M.t((d || g).name))}</b><small>${x.have}/${x.total}</small>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button>`; }).join('')}</div></div>`;
     tray.hidden = false;
     M.sounds.flip();
   }
@@ -478,7 +476,7 @@
       id: r.id, calm: M.calm,
       get levels() { return r.levels; },
       get guests() { return W.guests(r.id); },
-      get away() { return Object.keys(r.levels).filter((p) => W.visiting(r.id, p)); },
+      get away() { return W.away(r.id).filter((p) => p in r.levels); },
       say(line, el) { if (el) bubble(el, line); else say(line); },
       go(gameId) { const g = gameOf(gameId || r.id); if (g) location.href = `${W.BASE}${g.path}`; },
       // A prize ready to stand in the scene: drawn at its level (or as a shadow), it answers to taps by itself

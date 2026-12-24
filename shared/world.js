@@ -1,6 +1,6 @@
 // L'illa de les Mellis: the one rewards world of the lab. The rules, what is saved and the pieces every page shares.
 // The contract, with examples, is in docs/WORLD.md. The island itself (map, corners, the parcel's arrival) is in world/.
-// Loaded after shared/app.js by the hub, the island, the trophy room, the families page and every game that has joined
+// Loaded after shared/app.js by the hub, the island, the families page and every game that has joined
 // (a joined game also loads its own world/corners/<id>.js, for the names and drawings of its prizes).
 // A game has joined when its entry in games.js says how many prizes its corner has: corner: 12.
 (function () {
@@ -172,6 +172,12 @@
     if (!FIXTURE) return rules.clean(M.store.get(KEY, null));
     try { return rules.clean(JSON.parse(sessionStorage.getItem(KEY))); } catch (e) { return rules.clean(null); }
   }
+  // The same, only to look at it (never change what it gives): a corner asks who is away many times in every picture, so it is read again
+  // only when something else has been saved
+  let raw = null, looked = null;
+  function look() {
+    try { const now = (FIXTURE ? sessionStorage : localStorage).getItem(KEY); if (!looked || now !== raw) { looked = state(); raw = now; } return looked; } catch (e) { return state(); }
+  }
   function save(s) {
     if (!FIXTURE) return M.store.set(KEY, s);
     try { sessionStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
@@ -211,7 +217,12 @@
   };
   function bring() {
     if (FIXTURE) return;
-    const s = state(), then = [];
+    const s = state(), then = over(s);
+    if (then.length && save(s)) then.forEach((f) => f && f());
+  }
+  // Puts in s what comes over → what each game still has to do once s is saved
+  function over(s) {
+    const then = [];
     for (const id of new Set([...Object.keys(BEFORE), ...games().filter((g) => g.before).map((g) => g.id)])) {
       const c = seen(s, id);
       if (!on(id) || (s.b && s.b[id]) || (id === 'crafts' && (c.w.length || Object.keys(c.p).length))) continue;
@@ -219,8 +230,10 @@
       try { old = BEFORE[id] ? BEFORE[id]() : { got: game(id).before((k, d) => M.store.get(k, d), c.w.reduce((o, x) => ({ ...o, [x.p]: x.l }), { ...c.p })) || {} }; } catch (e) { console.error(e); continue; } // odd old data never stops a page
       if (rules.bring(s, id, old.got)) then.push(old.then);
     }
-    if (then.length && save(s)) then.forEach((f) => f && f());
+    return then;
   }
+  // How many prizes there are in what is saved, with what would come over: for what a backup file holds. It saves nothing
+  function held() { const s = state(); over(s); return joined().reduce((n, g) => n + Math.min(Object.keys(seen(s, g.id).p).length, g.corner || Infinity), 0); }
   // Who came over and has not been shown yet: [{ corner, ids }]. The island shows them all in one moment, and says so with greeted()
   const already = () => { const b = state().b || {}; return Object.keys(b).filter((id) => on(id) && b[id].length).map((id) => ({ corner: id, ids: b[id] })); };
   function greeted() { const s = state(); if (!s.b) return true; Object.keys(s.b).forEach((id) => { s.b[id] = []; }); return save(s); }
@@ -323,8 +336,9 @@
     return l && on(l.c) ? { corner: l.c, id: l.p, level: rules.levelOf(s.c[l.c].p, l.p) } : null;
   }
   function visit(id, prize, to) { const s = state(); s.v = rules.visit(s.v, id, prize, to); return save(s); }
-  const guests = (id) => state().v.filter((x) => x.to === id).map((x) => ({ corner: x.c, id: x.p }));
-  const visiting = (id, prize) => { const x = state().v.find((y) => y.c === id && y.p === prize); return x ? x.to : null; };
+  const guests = (id) => look().v.filter((x) => x.to === id).map((x) => ({ corner: x.c, id: x.p }));
+  const away = (id) => look().v.filter((x) => x.c === id).map((x) => x.p);   // who of this corner is in another one
+  const visiting = (id, prize) => { const x = look().v.find((y) => y.c === id && y.p === prize); return x ? x.to : null; };
 
   // ---------- Drawing a prize: a shadow, itself, itself with its trick, golden ----------
   const url = (id) => `${BASE}world/index.html${id ? `#${id}` : ''}`;
@@ -489,7 +503,7 @@
   M.world = {
     add, target, shadow, win, gift, read, set, get, make,                              // the games and the corners
     on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
-    css, already, greeted, parcels, waiting, opened, wonders, wonder, things, last, visit, visiting, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
+    css, held, already, greeted, parcels, waiting, opened, wonders, wonder, things, last, visit, visiting, away, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
   };
   bring();
 })();

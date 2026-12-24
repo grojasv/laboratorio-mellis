@@ -3,7 +3,7 @@
 //                                              worker controls the page with this version's cache, the kit is there)
 // As close to a phone as Chrome gets without one: an iPhone (Safari's user agent, 390×844) and an Android phone (Chrome's user
 // agent, the floor 360×640), touch only (taps, never a mouse, hover or keyboard). It covers:
-// - every game, lesson, the trophy room and the families page: opens with no errors and fits; a card and home again by tap;
+// - every game, lesson, and the families page: opens with no errors and fits; a card and home again by tap;
 //   a round of potions and a memory board played by tap
 // - the install help each phone gets on the families page (the iPhone's Share steps; the browser's own prompt on Android)
 // - the notch and the home bar: viewport-fit=cover with simulated safe-area insets, nothing to tap under them
@@ -154,7 +154,7 @@ if (live) {
 
 // ---------- every page by tap ----------
 for (const phone of PHONES) {
-  test('touch: every game and lesson opens and fits, a card and home again, trophies, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
+  test('touch: every game and lesson opens and fits, a card and home again, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
     await insets(cdp, phone.insets);
     await hub(page);
     await fits(page, [...TOP, '#mascots', '#greeting', '.world-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');

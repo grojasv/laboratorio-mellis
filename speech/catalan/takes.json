@@ -77,10 +77,6 @@
   "say": "Detectiva.",
   "seed": 7
  },
- "00ls9cuyzkn": {
-  "say": "La maquinista treballa a l'estació.",
-  "seed": 7
- },
  "00ltathyajq": {
   "say": "Atxim!",
   "seed": 7
@@ -146,6 +142,10 @@
   "seed": 7,
   "doubt": "fast",
   "heard": "què ha passat"
+ },
+ "014av9sv2m5": {
+  "say": "Sis missions noves!",
+  "seed": 7
  },
  "014ozq8dbu9": {
   "say": "Marieta Puntets.",
@@ -691,6 +691,10 @@
   "say": "Ai, que em fonc!",
   "seed": 7
  },
+ "054ji2jaqtr": {
+  "say": "Fermau-los amb cintes!",
+  "seed": 7
+ },
  "0560e0eh4ud": {
   "say": "Ja venim!",
   "seed": 7
@@ -709,10 +713,6 @@
  },
  "058krhez1zo": {
   "say": "Quins salts fan aquests números?",
-  "seed": 7
- },
- "059vwl6e5sy": {
-  "say": "Amb què treballa la maquinista?",
   "seed": 7
  },
  "05ajd8gnrkj": {
@@ -831,10 +831,6 @@
   "say": "En Pum sempre toca.",
   "seed": 7
  },
- "064swuc1buf": {
-  "say": "Ara viuen a l'illa de les Mellis.",
-  "seed": 7
- },
  "0659h83a8cb": {
   "say": "Qui ha posat rodes al tron?",
   "seed": 7
@@ -873,10 +869,6 @@
  },
  "06hj9j6shnp": {
   "say": "Feis teatre de ràdio amb veus boges.",
-  "seed": 7
- },
- "06im3y7fesj": {
-  "say": "La batlessa treballa a l'ajuntament.",
   "seed": 7
  },
  "06j67ykhzlq": {
@@ -959,8 +951,8 @@
   "say": "Una altra mescla!",
   "seed": 7
  },
- "077uvhg9d2o": {
-  "say": "Tens febre i et fa mal la panxa.",
+ "078i9phtkq4": {
+  "say": "El poble dels contes Dos contes nous!",
   "seed": 7
  },
  "079nbdjlmqz": {
@@ -981,6 +973,10 @@
  },
  "07bfsms160r": {
   "say": "El talp de la trapa.",
+  "seed": 7
+ },
+ "07bwpgb95sh": {
+  "say": "Tres llibres nous a la impremta Una granota amb singlot, un moix que pesca una balena i un rei sense calçons.",
   "seed": 7
  },
  "07c9zwgjpib": {
@@ -1039,10 +1035,6 @@
   "say": "Gegant.",
   "seed": 7
  },
- "07w9uhk2v61": {
-  "say": "La metgessa treballa al centre de salut.",
-  "seed": 7
- },
  "07wsxcguxif": {
   "say": "Retalla tires llargues de paper blanc.",
   "seed": 7
@@ -1091,10 +1083,6 @@
   "say": "Cucut drac.",
   "seed": 42
  },
- "086a87tfh0p": {
-  "say": "Toca cada persona per conèixer el seu ofici!",
-  "seed": 7
- },
  "0870nba78ea": {
   "say": "Així les persones cegues poden llegir amb els dits!",
   "seed": 7
@@ -1137,10 +1125,6 @@
  },
  "08eb24pgp5w": {
   "say": "S'atura en l'aire i es deixa caure.",
-  "seed": 7
- },
- "08exdbnk0xk": {
-  "say": "On treballa el carter?",
   "seed": 7
  },
  "08g3lgqle9m": {
@@ -1197,10 +1181,6 @@
  },
  "08vgplftlnk": {
   "say": "A veure…",
-  "seed": 7
- },
- "08w9co79zs3": {
-  "say": "El forner treballa al forn de pa.",
   "seed": 7
  },
  "08xzh16i16o": {
@@ -1359,10 +1339,6 @@
   "say": "Saturn és un planeta daurat envoltat d'anells brillants.",
   "seed": 7
  },
- "09zaxyxaylr": {
-  "say": "La venedora treballa al mercat.",
-  "seed": 7
- },
  "09zm2rt01f5": {
   "say": "Títol del llibre.",
   "seed": 7
@@ -1413,10 +1389,6 @@
  },
  "0a6p0czr5n0": {
   "say": "Patata!",
-  "seed": 7
- },
- "0a8v6vincb5": {
-  "say": "Qui treballa a l'ajuntament?",
   "seed": 7
  },
  "0aap3ke39cf": {
@@ -1559,14 +1531,6 @@
   "say": "Toca la foto que vulguis treure.",
   "seed": 7
  },
- "0b9fef3l3oz": {
-  "say": "Amb què treballa la mestra?",
-  "seed": 7
- },
- "0b9ihaxef4n": {
-  "say": "On treballa el forner?",
-  "seed": 7
- },
  "0baw84rzv30": {
   "say": "El telèfon farà de flama.",
   "seed": 7
@@ -1623,10 +1587,6 @@
   "say": "Pica de mans.",
   "seed": 42
  },
- "0bp9hpv7v1e": {
-  "say": "Al poble hi treballa molta gent.",
-  "seed": 7
- },
  "0bqhl25eqsq": {
   "say": "Ara vosaltres!",
   "seed": 7
@@ -1679,10 +1639,6 @@
   "say": "I tu què fas?",
   "seed": 7
  },
- "0c0huj1katv": {
-  "say": "Vols tirar-te pel tobogan.",
-  "seed": 7
- },
  "0c1bj27gb2s": {
   "say": "Cigne Ploma.",
   "seed": 7
@@ -1713,10 +1669,6 @@
  },
  "0c5kv55d8f8": {
   "say": "Ets una artista!",
-  "seed": 7
- },
- "0c76beclo5x": {
-  "say": "Amb què treballa el jardiner?",
   "seed": 7
  },
  "0c7ddn1f045": {
@@ -1945,10 +1897,6 @@
   "say": "El molinet.",
   "seed": 7
  },
- "0dnydiras7j": {
-  "say": "Qui treballa a l'estació?",
-  "seed": 7
- },
  "0do5s797fq7": {
   "say": "A l'iPhone o l'iPad, tocau Comparteix i després Afegeix a la pantalla d'inici.",
   "seed": 7
@@ -2025,12 +1973,12 @@
   "say": "El sofà.",
   "seed": 7
  },
- "0ejck5ef5ye": {
-  "say": "Calcula.",
+ "0ehqmh48h66": {
+  "say": "La Reserva dels animals!",
   "seed": 7
  },
- "0ejy7o6vph4": {
-  "say": "Vols anar a la platja amb tren.",
+ "0ejck5ef5ye": {
+  "say": "Calcula.",
   "seed": 7
  },
  "0ek9ml0zbc2": {
@@ -2201,10 +2149,6 @@
   "say": "De ganxo, esqueixa la carn.",
   "seed": 7
  },
- "0fnhlmk5vib": {
-  "say": "Per a famílies, compartiu un trofeu.",
-  "seed": 7
- },
  "0fnr9zkpfi4": {
   "say": "Una tortuga dins una xarxa!",
   "seed": 7
@@ -2249,10 +2193,6 @@
   "say": "En Raïmet.",
   "seed": 7
  },
- "0fu5b1x93ph": {
-  "say": "Qui treballa al mercat?",
-  "seed": 7
- },
  "0fwr0hwbmgg": {
   "say": "El meu truc de màgia?",
   "seed": 7
@@ -2279,6 +2219,10 @@
  },
  "0g6bjt5wbbg": {
   "say": "En Toni s'ha menjat un gelat gegant.",
+  "seed": 7
+ },
+ "0g9zm694hmd": {
+  "say": "En Buf.",
   "seed": 7
  },
  "0gahvnfzww1": {
@@ -2347,10 +2291,6 @@
  },
  "0gsxwy6f8z6": {
   "say": "Joc nou, Què tenc al cap?",
-  "seed": 7
- },
- "0gu5f91qrxc": {
-  "say": "El farmacèutic treballa amb els medicaments.",
   "seed": 7
  },
  "0gvt2w0kt3e": {
@@ -2673,10 +2613,6 @@
   "say": "Ajuda la platja!",
   "seed": 7
  },
- "0jjdwdyb85b": {
-  "say": "La mestra treballa amb el llapis i la pissarra.",
-  "seed": 7
- },
  "0jl3x2yi927": {
   "say": "Un plat petit, que càpiga damunt la capsa.",
   "seed": 7
@@ -2781,10 +2717,6 @@
   "say": "Qui no podia arribar al tresor?",
   "seed": 7
  },
- "0kk32321x3e": {
-  "say": "La metgessa treballa amb el fonendoscopi.",
-  "seed": 7
- },
  "0klqxp8j31p": {
   "say": "Tres quarts de litre.",
   "seed": 7
@@ -2803,6 +2735,10 @@
  },
  "0kqgz46lrzj": {
   "say": "Un suc.",
+  "seed": 7
+ },
+ "0kr8mov1kvn": {
+  "say": "La casa de les Mellis!",
   "seed": 7
  },
  "0ksqj5nldhf": {
@@ -2853,12 +2789,12 @@
   "say": "Tots viuen a l'aigua!",
   "seed": 7
  },
- "0l3fx50cvgr": {
-  "say": "Toca el lloc!",
-  "seed": 1007
- },
  "0l4kvdf0b2o": {
   "say": "Descarta.",
+  "seed": 7
+ },
+ "0l5uzcfl20m": {
+  "say": "Na Rodona.",
   "seed": 7
  },
  "0l62tzpm11y": {
@@ -2871,6 +2807,10 @@
  },
  "0lci5lvk3vx": {
   "say": "Qui ha escrit amb melmelada?",
+  "seed": 7
+ },
+ "0lf0w83qfhb": {
+  "say": "En Cresta.",
   "seed": 7
  },
  "0lh0cbquru8": {
@@ -3137,6 +3077,10 @@
   "say": "Posa el número al pany.",
   "seed": 7
  },
+ "0nhhy3rk54u": {
+  "say": "Tocau els animals i salvau la platja.",
+  "seed": 7
+ },
  "0ni06x2a6dm": {
   "say": "Els meus avions de paper fan piruetes!",
   "seed": 7
@@ -3275,6 +3219,10 @@
  },
  "0ojmk6l1nbw": {
   "say": "Dorm a la quarta planta.",
+  "seed": 7
+ },
+ "0ok1smtlwyq": {
+  "say": "Un viatge dins na Bruna!",
   "seed": 7
  },
  "0okd4j707n3": {
@@ -3427,10 +3375,6 @@
  },
  "0pms4tjg369": {
   "say": "Clapat.",
-  "seed": 7
- },
- "0po4h2jfom5": {
-  "say": "Dilluns al matí toca anar a classe.",
   "seed": 7
  },
  "0prm1rvta8f": {
@@ -3637,10 +3581,6 @@
   "say": "Es dissol.",
   "seed": 7
  },
- "0r8rbqae04v": {
-  "say": "La bibliotecària treballa amb els llibres.",
-  "seed": 7
- },
  "0r9tydnue18": {
   "say": "Només les plantes.",
   "seed": 7
@@ -3763,10 +3703,6 @@
  },
  "0s3rbrf9th8": {
   "say": "Dos buits al prestatge!",
-  "seed": 7
- },
- "0s49le3z2b0": {
-  "say": "On treballa el farmacèutic?",
   "seed": 7
  },
  "0s5lk6ztbcy": {
@@ -4101,10 +4037,6 @@
   "say": "El pop abraçador.",
   "seed": 7
  },
- "0uqsxkw12w6": {
-  "say": "Qui treballa al forn de pa?",
-  "seed": 7
- },
  "0urx81z2qtc": {
   "say": "Na Guspira, l'estrella.",
   "seed": 7
@@ -4144,10 +4076,6 @@
  "0v4dktujdfk": {
   "say": "Circ dels estels.",
   "seed": 42
- },
- "0v5onazh6ub": {
-  "say": "El forner treballa amb la farina.",
-  "seed": 7
  },
  "0v5uis8ciy7": {
   "say": "Qui ha canviat la bandera?",
@@ -4391,16 +4319,16 @@
   "say": "Més.",
   "seed": 7
  },
+ "0wxwfx8a740": {
+  "say": "Al niu!",
+  "seed": 7
+ },
  "0wxxegc3hns": {
   "say": "Oh!",
   "seed": 11
  },
  "0wysj6p50p4": {
   "say": "El poble té rellotge!",
-  "seed": 7
- },
- "0x00g0hhvon": {
-  "say": "Amb què treballa la batlessa?",
   "seed": 7
  },
  "0x0aav09429": {
@@ -4443,10 +4371,6 @@
   "say": "Pinta cada quadrat d'un color.",
   "seed": 7
  },
- "0xc8dyoe3w2": {
-  "say": "On treballa la bibliotecària?",
-  "seed": 7
- },
  "0xcpaabxayh": {
   "say": "Al maig, el camp és ple de flors!",
   "seed": 7
@@ -4465,10 +4389,6 @@
  },
  "0xg6r9645mb": {
   "say": "Cabra.",
-  "seed": 7
- },
- "0xhbxeo4vg4": {
-  "say": "Vols demanar que posin més bancs al parc.",
   "seed": 7
  },
  "0xmbjjihx0m": {
@@ -4523,10 +4443,6 @@
   "say": "El rei a tota pastilla!",
   "seed": 7
  },
- "0y0p0x8z4zw": {
-  "say": "Qui treballa a l'escola?",
-  "seed": 7
- },
  "0y0pxrbf9u8": {
   "say": "Paga amb euros i torna el canvi.",
   "seed": 7
@@ -4535,16 +4451,16 @@
   "say": "La posidònia.",
   "seed": 7
  },
- "0y2qaw4cl9x": {
-  "say": "Amb què treballa la metgessa?",
-  "seed": 7
- },
  "0y3g5p271r9": {
   "say": "Cucut!",
   "seed": 7
  },
  "0y455smdja2": {
   "say": "Monedes.",
+  "seed": 7
+ },
+ "0y5ijb1q6v7": {
+  "say": "Pujau a la Bombolla i feis funcionar el seu cos amb el dit!",
   "seed": 7
  },
  "0y8w78th3or": {
@@ -4573,6 +4489,10 @@
  },
  "0yg2md6huo0": {
   "say": "Cucut… nyam!",
+  "seed": 7
+ },
+ "0yhhhgqmm6l": {
+  "say": "El mil nou-cents tres, el primer avió amb motor va volar dotze segons i només trenta-sis metres.",
   "seed": 7
  },
  "0yia07m9ej7": {
@@ -4614,10 +4534,6 @@
  "0yrvvymf4ap": {
   "say": "Això no ho separa!",
   "seed": 7
- },
- "0yuaeueo1q9": {
-  "say": "Sala de trofeus.",
-  "seed": 42
  },
  "0yv5xkw7gta": {
   "say": "Trobaràs un tresor.",
@@ -4677,10 +4593,6 @@
  },
  "0z8zqjk6hd5": {
   "say": "És llarguíssima!",
-  "seed": 7
- },
- "0z9k9m88flb": {
-  "say": "El carter treballa amb les cartes.",
   "seed": 7
  },
  "0z9n19uwfe6": {
@@ -4863,10 +4775,6 @@
   "say": "Pos nom a tots els núvols!",
   "seed": 7
  },
- "10bgzm06yy7": {
-  "say": "On has d'anar?",
-  "seed": 7
- },
  "10bspdwyjgc": {
   "say": "Un bis!",
   "seed": 7
@@ -4893,10 +4801,6 @@
  },
  "10irrmz0p6b": {
   "say": "Amb quin personatge et faries amiga?",
-  "seed": 7
- },
- "10ke3erqqk9": {
-  "say": "Després els hem de tornar!",
   "seed": 7
  },
  "10kghjswgsb": {
@@ -4955,6 +4859,10 @@
   "say": "Cap al rebost!",
   "seed": 7
  },
+ "10w3lw6hscb": {
+  "say": "Na Lluna.",
+  "seed": 42
+ },
  "10x1qamr7tq": {
   "say": "Era això!",
   "seed": 7
@@ -4973,10 +4881,6 @@
  },
  "10ym8rmqmfk": {
   "say": "Passa el mòbil a ta germana!",
-  "seed": 7
- },
- "1108htb97fx": {
-  "say": "Vols enviar una carta a la padrina.",
   "seed": 7
  },
  "110vvezbok5": {
@@ -5043,10 +4947,6 @@
   "say": "Hi cap una croqueta sencera.",
   "seed": 7
  },
- "11fs8u4bsgs": {
-  "say": "Amb què treballa el carter?",
-  "seed": 7
- },
  "11gbg7r4y28": {
   "say": "Tota la classe volia compartir un entrepà!",
   "seed": 7
@@ -5069,10 +4969,6 @@
  },
  "11n86rlc97l": {
   "say": "Aquest encara no ha vengut.",
-  "seed": 7
- },
- "11os9rw68z3": {
-  "say": "Amb què treballa el forner?",
   "seed": 7
  },
  "11pagffko5p": {
@@ -5101,10 +4997,6 @@
  },
  "11v7tp7cykl": {
   "say": "Un sol ou, dalt d'un pi.",
-  "seed": 7
- },
- "11v7yqfalqw": {
-  "say": "Qui treballa al parc?",
   "seed": 7
  },
  "11xob7fxk38": {
@@ -5205,10 +5097,6 @@
  },
  "12rsli9jsn0": {
   "say": "Qui ha amagat la clau?",
-  "seed": 7
- },
- "12rxuzmjbm3": {
-  "say": "Amb què treballa el farmacèutic?",
   "seed": 7
  },
  "12svdvzgahl": {
@@ -5369,6 +5257,10 @@
   "say": "Tot em serveix de tambor!",
   "seed": 7
  },
+ "13taxyc10ts": {
+  "say": "L'ametler dels amics!",
+  "seed": 7
+ },
  "13thf4gqv4i": {
   "say": "El casc.",
   "seed": 7
@@ -5515,10 +5407,6 @@
  },
  "14orx4s34qx": {
   "say": "Uf!",
-  "seed": 7
- },
- "14pgfyyz0gq": {
-  "say": "La batlessa treballa amb els documents.",
   "seed": 7
  },
  "14qn1ih8j9q": {
@@ -5693,10 +5581,6 @@
   "say": "Manualitats per a Reis!",
   "seed": 7
  },
- "15zevha5emg": {
-  "say": "Amb què treballa la bombera?",
-  "seed": 7
- },
  "160cypf93ra": {
   "say": "Ja és rosa de cap a peus!",
   "seed": 7
@@ -5751,10 +5635,6 @@
  },
  "16mvujrb6i7": {
   "say": "Era un rèptil volador amb ales més amples que un cotxe.",
-  "seed": 7
- },
- "16prz34bk89": {
-  "say": "Encara buit.",
   "seed": 7
  },
  "16pxk26w07f": {
@@ -5851,6 +5731,10 @@
  },
  "17qytlyunby": {
   "say": "Pica els genolls.",
+  "seed": 7
+ },
+ "17rj78co30d": {
+  "say": "El gegant Atxim!",
   "seed": 7
  },
  "17rq50j878t": {
@@ -6109,10 +5993,6 @@
   "say": "Feis una manualitat i vendrà!",
   "seed": 7
  },
- "19fetv474jw": {
-  "say": "Mirau tot el que heu guanyat!",
-  "seed": 7
- },
  "19hl80isygw": {
   "say": "Rosa.",
   "seed": 7
@@ -6120,6 +6000,10 @@
  "19jf9f7qzxh": {
   "say": "Molt bé!",
   "seed": 1042
+ },
+ "19joa6qwl0c": {
+  "say": "En Raig.",
+  "seed": 7
  },
  "19jyecwysx4": {
   "say": "Cucut bussejador.",
@@ -6269,10 +6153,6 @@
   "say": "Mira la foto i toca'l.",
   "seed": 7
  },
- "1ar93vehwiw": {
-  "say": "La bombera treballa amb l'extintor i la mànega.",
-  "seed": 7
- },
  "1atpts0swqg": {
   "say": "Paó Plomes.",
   "seed": 7
@@ -6301,6 +6181,10 @@
   "say": "Cèntims.",
   "seed": 42
  },
+ "1b084ghamh0": {
+  "say": "El templet de la plaça!",
+  "seed": 7
+ },
  "1b0xuvz0ccz": {
   "say": "Corona.",
   "seed": 7
@@ -6315,10 +6199,6 @@
  },
  "1b3ssre67tm": {
   "say": "Ales.",
-  "seed": 7
- },
- "1b5ghej3n1z": {
-  "say": "El farmacèutic treballa a la farmàcia.",
   "seed": 7
  },
  "1b5iwd8o21n": {
@@ -6453,10 +6333,6 @@
   "say": "Mou el sol, i la planta el seguirà.",
   "seed": 7
  },
- "1bsi45zfhdy": {
-  "say": "La mestra treballa a l'escola.",
-  "seed": 7
- },
  "1bt2q7qnq8g": {
   "say": "En Pere ha rescatat un moix.",
   "seed": 7
@@ -6511,10 +6387,6 @@
  },
  "1cbz3rolh09": {
   "say": "O si punxa!",
-  "seed": 7
- },
- "1cc9b77rjfo": {
-  "say": "La bibliotecària treballa a la biblioteca.",
   "seed": 7
  },
  "1ccpmk6hvqf": {
@@ -6589,10 +6461,6 @@
   "say": "Du un coet a l'esquena.",
   "seed": 7
  },
- "1cv270ey4nr": {
-  "say": "La bombera treballa al parc de bombers.",
-  "seed": 7
- },
  "1cv2rz0uufq": {
   "say": "Cometa.",
   "seed": 7
@@ -6633,6 +6501,10 @@
   "say": "A mi, més ràpid!",
   "seed": 7
  },
+ "1d4sdnk3syz": {
+  "say": "El niu volador de la Pica Guanya cromos, omple l'arbre d'amics i dibuixa camins pel cel!",
+  "seed": 7
+ },
  "1d6arqwukss": {
   "say": "Piràmides de Gizeh.",
   "seed": 7
@@ -6667,10 +6539,6 @@
  },
  "1defzjkyng7": {
   "say": "Hi havia un paraigua!",
-  "seed": 7
- },
- "1dekm342ukf": {
-  "say": "Amb què treballa el policia?",
   "seed": 7
  },
  "1dewis3g5ij": {
@@ -6715,10 +6583,6 @@
  },
  "1dr9gu3ik1r": {
   "say": "Qui ha agranat les fulles?",
-  "seed": 7
- },
- "1dreg7cizhy": {
-  "say": "El carter treballa a correus.",
   "seed": 7
  },
  "1drycxmqg0z": {
@@ -6771,6 +6635,10 @@
  },
  "1e7i04il1dl": {
   "say": "Portada.",
+  "seed": 7
+ },
+ "1e8xojkqhm2": {
+  "say": "El taller de na Tinta Estira la palanca i mira què en surt!",
   "seed": 7
  },
  "1e9o8mq30bz": {
@@ -6955,20 +6823,12 @@
   "say": "Fins a cent.",
   "seed": 7
  },
- "1fktv2j0lej": {
-  "say": "Quin d'aquests No és per aprendre, jugar o viatjar?",
-  "seed": 7
- },
  "1fm0nksbtjg": {
   "say": "La puput.",
   "seed": 7
  },
  "1fn7ek2lx5w": {
   "say": "Qui pot tenir fills?",
-  "seed": 7
- },
- "1fncazaekc3": {
-  "say": "El jardiner treballa amb les flors i les plantes.",
   "seed": 7
  },
  "1fpakj1o12j": {
@@ -7053,10 +6913,6 @@
   "say": "Rock and roll!",
   "seed": 7
  },
- "1gd6rtep9fb": {
-  "say": "On treballa la maquinista?",
-  "seed": 7
- },
  "1gds1nxkgn9": {
   "say": "L'elefant volador.",
   "seed": 7
@@ -7073,8 +6929,8 @@
   "say": "Bossa.",
   "seed": 7
  },
- "1ggn7yl0p3p": {
-  "say": "El Poble Mellis.",
+ "1gl9nuphnvi": {
+  "say": "Entrau a ca les Mellis, hi ha tot el que heu fet!",
   "seed": 7
  },
  "1gpwa4wsyq9": {
@@ -7237,8 +7093,8 @@
   "say": "He botat fins a les estrelles!",
   "seed": 7
  },
- "1hqbch9cttb": {
-  "say": "Amb què treballa la venedora?",
+ "1hptaajr7jx": {
+  "say": "Amb les lents i els miralls del telescopi veim molt lluny.",
   "seed": 7
  },
  "1hsutjgwtlt": {
@@ -7371,6 +7227,10 @@
   "say": "El lloro xerrador.",
   "seed": 7
  },
+ "1ippmhy7vhd": {
+  "say": "Na Tramuntana.",
+  "seed": 42
+ },
  "1ir08hys90i": {
   "say": "Flamenc Rosa.",
   "seed": 7
@@ -7397,6 +7257,10 @@
  },
  "1j0xoggqe02": {
   "say": "El molinet de vent.",
+  "seed": 7
+ },
+ "1j1kpwztcnh": {
+  "say": "Dibuixa un camí pel cel!",
   "seed": 7
  },
  "1j2tzzryh06": {
@@ -7430,10 +7294,6 @@
  "1j7quq1ose1": {
   "say": "Espinosaure.",
   "seed": 7
- },
- "1j7qzxtpgpr": {
-  "say": "Lliçó acabada!",
-  "seed": 42
  },
  "1j9onaokx6k": {
   "say": "Qui ha tocat la campana?",
@@ -7469,6 +7329,10 @@
  },
  "1jfh6lyrhpo": {
   "say": "Obre'l i doblega'l per l'altra diagonal.",
+  "seed": 7
+ },
+ "1jfmug0ojdi": {
+  "say": "Ha arribat a l'illa un gegant que s'ho empassa tot.",
   "seed": 7
  },
  "1jghzo1xx1v": {
@@ -7747,8 +7611,8 @@
   "say": "Estrella tres de.",
   "seed": 7
  },
- "1ldbg9f42gk": {
-  "say": "Juguem i omplim els prestatges!",
+ "1lcsxdf7upv": {
+  "say": "Torna a volar!",
   "seed": 7
  },
  "1ldyfdwoy3r": {
@@ -7793,10 +7657,6 @@
  },
  "1lksts8m6wl": {
   "say": "Telefonam al cent dotze.",
-  "seed": 7
- },
- "1lmsxizn5ei": {
-  "say": "Toca cada edifici per saber què s'hi fa.",
   "seed": 7
  },
  "1lmxkzp7wft": {
@@ -7851,10 +7711,6 @@
  },
  "1m03lhu0wui": {
   "say": "És calent!",
-  "seed": 7
- },
- "1m0yi9vy7ek": {
-  "say": "La venedora treballa amb la balança.",
   "seed": 7
  },
  "1m1buqceldi": {
@@ -8053,6 +7909,10 @@
   "say": "Ja els teniu tots!",
   "seed": 7
  },
+ "1naxi40aavn": {
+  "say": "Dirigiu la banda amb el dit!",
+  "seed": 7
+ },
  "1ncuz23n9lm": {
   "say": "Volien provar el trapezi sense xarxa!",
   "seed": 7
@@ -8081,6 +7941,10 @@
   "say": "La llengua!",
   "seed": 7
  },
+ "1ni5033brau": {
+  "say": "Menys del que fa de llarg un avió gegant!",
+  "seed": 7
+ },
  "1nj7t0itgwy": {
   "say": "La fulla.",
   "seed": 42
@@ -8088,10 +7952,6 @@
  "1nl5xxc6adp": {
   "say": "Posa el plat damunt la cara llisa del cartó i ressegueix-lo.",
   "seed": 42
- },
- "1nmthy0eaw5": {
-  "say": "Algú s'ha endut la teva bicicleta!",
-  "seed": 7
  },
  "1nn31vxnp9j": {
   "say": "Pastanaga.",
@@ -8317,10 +8177,6 @@
   "say": "La taula.",
   "seed": 7
  },
- "1pa5cmlp6y1": {
-  "say": "Qui treballa a la farmàcia?",
-  "seed": 7
- },
  "1pasbcflxd4": {
   "say": "Una gorra.",
   "seed": 7
@@ -8445,6 +8301,10 @@
  },
  "1q46r69eo6j": {
   "say": "Té la boca davall el cos.",
+  "seed": 7
+ },
+ "1q4mlwa647w": {
+  "say": "Ajudau els amics i pujaran a l'ametler.",
   "seed": 7
  },
  "1q4pk1ldji3": {
@@ -8595,10 +8455,6 @@
  },
  "1r5eke2sl59": {
   "say": "El jardí màgic.",
-  "seed": 7
- },
- "1r6ed8fo3o1": {
-  "say": "On treballa el policia?",
   "seed": 7
  },
  "1r6zs54em9v": {
@@ -8807,10 +8663,6 @@
   "say": "El drac petitó.",
   "seed": 7
  },
- "1shur3643wa": {
-  "say": "On treballa la metgessa?",
-  "seed": 7
- },
  "1skpr7m5hnm": {
   "say": "Guineu Llumí.",
   "seed": 7
@@ -8955,10 +8807,6 @@
   "say": "Cerc un ocell que busseja.",
   "seed": 7
  },
- "1tk84szjeq9": {
-  "say": "Encara no hi ha res.",
-  "seed": 7
- },
  "1tkagm8onte": {
   "say": "Li cau el rellotge a dins.",
   "seed": 7
@@ -9017,10 +8865,6 @@
  },
  "1u37fc903xz": {
   "say": "Ull.",
-  "seed": 7
- },
- "1u3d51rscta": {
-  "say": "Amb què treballa la bibliotecària?",
   "seed": 7
  },
  "1u3n9a29gzj": {
@@ -9191,10 +9035,6 @@
   "say": "El jardinet.",
   "seed": 7
  },
- "1v01kq8w3xu": {
-  "say": "Vols un llibre de dracs per llegir a casa.",
-  "seed": 7
- },
  "1v1ituqhsls": {
   "say": "A jugar!",
   "seed": 7
@@ -9235,12 +9075,12 @@
   "say": "Surt de les petjades, segueix les fletxes i toca on arribes.",
   "seed": 7
  },
- "1vc8n8ipbai": {
-  "say": "Necessites pomes i peix fresc per dinar.",
-  "seed": 7
- },
  "1vdmll4jxpt": {
   "say": "Prova una altra cosa!",
+  "seed": 7
+ },
+ "1vfnby94rsu": {
+  "say": "Tirau un personatge dins el llibre i mesclau dos contes.",
   "seed": 7
  },
  "1vgn3fvkz2r": {
@@ -9447,10 +9287,6 @@
   "say": "Alerta, que el titella s'equivoca!",
   "seed": 7
  },
- "1wwkutvi3z5": {
-  "say": "On treballa la mestra?",
-  "seed": 7
- },
  "1wwy8ow27a8": {
   "say": "Ben aviat!",
   "seed": 7
@@ -9493,10 +9329,6 @@
  },
  "1xc2r7n284s": {
   "say": "Les aglans.",
-  "seed": 7
- },
- "1xgbzm7zkjz": {
-  "say": "Qui treballa a correus?",
   "seed": 7
  },
  "1xhkv9s2fwf": {
@@ -9615,10 +9447,6 @@
   "say": "Tria un color!",
   "seed": 7
  },
- "1y7mlzmgntf": {
-  "say": "Quin d'aquests No ens ajuda en una emergència o a cuidar el poble?",
-  "seed": 7
- },
  "1y82g9bcu4m": {
   "say": "El trobaràs?",
   "seed": 7
@@ -9641,10 +9469,6 @@
  },
  "1yjsej4s2mt": {
   "say": "El canvi.",
-  "seed": 7
- },
- "1ym95ri6938": {
-  "say": "Benvinguda al Poble Mellis!",
   "seed": 7
  },
  "1yni7holvpd": {
@@ -9795,10 +9619,6 @@
   "say": "Frena dins una lletuga!",
   "seed": 7
  },
- "1zt7uovujbf": {
-  "say": "Qui treballa a la biblioteca?",
-  "seed": 7
- },
  "1zub8279372": {
   "say": "Què sura damunt l'aigua?",
   "seed": 7
@@ -9821,10 +9641,6 @@
  },
  "1zyy5b4wy9r": {
   "say": "Torna-les a lloc, gira el paper i doblega-les també per aquesta cara.",
-  "seed": 7
- },
- "2013w2vrvha": {
-  "say": "Qui treballa al centre de salut?",
   "seed": 7
  },
  "202luh6opmu": {
@@ -10082,6 +9898,10 @@
  "222ke6l8dgj": {
   "say": "Granota.",
   "seed": 7
+ },
+ "225rpxmp6vm": {
+  "say": "Hi podem veure els cràters de la Lluna i els anells de Saturn!",
+  "seed": 42
  },
  "226d4nrk7o4": {
   "say": "La tortuga marina.",
@@ -10463,6 +10283,10 @@
   "say": "Miau-màgic!",
   "seed": 7
  },
+ "24xshdxxiic": {
+  "say": "Mossegava amb molta força i només tenia dos dits a cada mà.",
+  "seed": 7
+ },
  "24xtwgmrpng": {
   "say": "Són d'un conill!",
   "seed": 7
@@ -10477,10 +10301,6 @@
  },
  "25045qc60wr": {
   "say": "No miris mai el Sol sense ulleres d'eclipsi!",
-  "seed": 7
- },
- "2507gday2j2": {
-  "say": "Qui treballa a la comissaria?",
   "seed": 7
  },
  "251bki77q0x": {
@@ -10525,10 +10345,6 @@
  },
  "25dvv15w6eo": {
   "say": "Retalla una tira de l'altre full i aferra-la a dalt, és l'ansa.",
-  "seed": 7
- },
- "25e6lekq58e": {
-  "say": "Quin d'aquests No és un lloc per comprar o enviar coses?",
   "seed": 7
  },
  "25edp418r1x": {
@@ -10715,10 +10531,6 @@
   "say": "Balena.",
   "seed": 7
  },
- "26o9pph74tk": {
-  "say": "On treballa la batlessa?",
-  "seed": 7
- },
  "26omr7fgqk2": {
   "say": "Alerta, que mossega!",
   "seed": 7
@@ -10779,20 +10591,8 @@
   "say": "Hi penj un dibuix.",
   "seed": 7
  },
- "272mirgc10a": {
-  "say": "On treballa la bombera?",
-  "seed": 7
- },
- "273u84bjn9e": {
-  "say": "On treballa el jardiner?",
-  "seed": 7
- },
  "274wopfoej5": {
   "say": "Sent un ratolí a les fosques.",
-  "seed": 7
- },
- "27638t1wlpt": {
-  "say": "Trofeus.",
   "seed": 7
  },
  "276lomgmbhk": {
@@ -10921,10 +10721,6 @@
  },
  "284gkdzmnzn": {
   "say": "El capell de festa.",
-  "seed": 7
- },
- "285qe93qhcx": {
-  "say": "Surt fum d'una casa!",
   "seed": 7
  },
  "285wf0vh2gp": {
@@ -11101,16 +10897,8 @@
   "say": "Digues una frase amb la veu d'un personatge.",
   "seed": 7
  },
- "29aij6b7abc": {
-  "say": "El meu poble.",
-  "seed": 7
- },
  "29asiac8r2m": {
   "say": "En Biel ha repartit cartes pel poble.",
-  "seed": 7
- },
- "29c2h0gjrbx": {
-  "say": "Necessites un xarop per a la tos.",
   "seed": 7
  },
  "29ctabfxxvh": {
@@ -11299,10 +11087,6 @@
   "say": "Fàcil.",
   "seed": 7
  },
- "2ary61p3xl0": {
-  "say": "On treballa la venedora?",
-  "seed": 7
- },
  "2as25xzzui1": {
   "say": "Oli.",
   "seed": 7
@@ -11334,10 +11118,6 @@
  "2awg7aw7ivn": {
   "say": "Cucut nadó.",
   "seed": 42
- },
- "2awi71gozql": {
-  "say": "Juga per omplir-lo!",
-  "seed": 7
  },
  "2awn68kiz8x": {
   "say": "El barquet.",
@@ -11547,6 +11327,10 @@
   "say": "L'illa creix!",
   "seed": 7
  },
+ "2c9u2q9hl29": {
+  "say": "Feis-lo esternudar!",
+  "seed": 7
+ },
  "2camkfvvynu": {
   "say": "A la farmàcia hi compram els medicaments que ens recepta la metgessa.",
   "seed": 7
@@ -11561,10 +11345,6 @@
  },
  "2ceqogqgt6t": {
   "say": "Té plomes i bec, és un ocell.",
-  "seed": 7
- },
- "2cipsjwzuls": {
-  "say": "La maquinista treballa amb el tren.",
   "seed": 7
  },
  "2cmp62mnblr": {
@@ -11603,6 +11383,10 @@
   "say": "Fet!",
   "seed": 7
  },
+ "2d08alpu2do": {
+  "say": "Na Tres Banyes.",
+  "seed": 42
+ },
  "2d2gtgee2py": {
   "say": "Lloro Xerraire.",
   "seed": 42
@@ -11619,16 +11403,8 @@
   "say": "Dimoni xerraire.",
   "seed": 7
  },
- "2d748fy3ozh": {
-  "say": "El policia treballa amb el cotxe amb sirena.",
-  "seed": 7
- },
  "2d7jmgfrya3": {
   "say": "Perfecte!",
-  "seed": 7
- },
- "2d9d8x2y10l": {
-  "say": "Vols una barra de pa per berenar.",
   "seed": 7
  },
  "2daekahl8nk": {
@@ -11739,10 +11515,6 @@
   "say": "Cerc el tresor de l'illa!",
   "seed": 7
  },
- "2dxwvvay6s0": {
-  "say": "Qui treballa al parc de bombers?",
-  "seed": 7
- },
  "2dxzlgskblu": {
   "say": "Deu llibres.",
   "seed": 7
@@ -11841,10 +11613,6 @@
  },
  "2enszis2cdu": {
   "say": "Un gira-sol.",
-  "seed": 7
- },
- "2ep0oslfdxq": {
-  "say": "El jardiner treballa al parc.",
   "seed": 7
  },
  "2ep7qae6xng": {
@@ -12075,10 +11843,6 @@
   "say": "Passo jo, la reina!",
   "seed": 7
  },
- "2g9l10mshqd": {
-  "say": "El policia treballa a la comissaria.",
-  "seed": 7
- },
  "2g9w0qd3pg4": {
   "say": "Feim un euro.",
   "seed": 7
@@ -12102,6 +11866,10 @@
  "2geteefurd6": {
   "say": "L'Estació Espacial és un laboratori que sura al voltant de la Terra.",
   "seed": 11
+ },
+ "2ggasan5ucv": {
+  "say": "Feis una cançó i vendrà un músic.",
+  "seed": 7
  },
  "2ghfrgeuflw": {
   "say": "Un globus.",

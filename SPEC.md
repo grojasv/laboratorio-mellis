@@ -8,7 +8,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 1. **Learning games for two 7-year-old twin girls**, played on a phone or tablet: numbers, words and stories, English and
    the world around them, on shelves by school subject. Most of the value is here.
 2. **Guessing never pays** (the Mellis rule): every game teaches, and a wrong tap costs something.
-3. **Families can follow along**: a guide that explains each game, an island where her prizes live, and a trophy room for the games that have not joined it yet.
+3. **Families can follow along**: a guide that explains each game, and an island where her prizes live.
 
 ## Decisions
 
@@ -16,7 +16,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 |---|---|
 | Audience | Two girls of 7, and their family. Public on GitHub Pages; no accounts; everything stays on the device. |
 | Repo | `grojasv/laboratorio-mellis` → `https://mellis.rvlabs.app/`. Pages from `main`, no build step, relative paths only. |
-| Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `world/` (the rewards), `families/` and `trophies/`. Shared code in `shared/`. |
+| Layout | A hub (`index.html`) with one folder per game (`games/<id>/`) and per lesson unit (`learn/<unit>/`), plus `world/` (the rewards) and `families/`. Shared code in `shared/`. |
 | Languages | CA / ES / EN everywhere (`Mellis.t({ ca, es, en })`). The first open follows the phone (kit 1.5, the RV Labs rule): the first of CA, ES and EN in the phone's languages, else **English** (accepted by the owner on 2026-12-07; before 1.46.2 it was Catalan). Catalan stays the source language of the content (`<html lang="ca">` before the script runs). Catalan forms are feminine where they refer to the girls. *Differs from the skeleton, where ES is the source.* |
 | Mascots | Two twin scientists in lab coats and goggles (pink and purple), with no names of their own, so the `<title>` is the app's name alone. Drawn in `shared/app.js` (`Mellis.mascotsSVG(mood)`); each game also has its own host character. *The skeleton keeps the mascot in `mascot.js`; here it stays in the core.* |
 | The Mellis rule | 3 hearts per round; a wrong answer breaks one, says "oh oh" and pauses 2 s, with no hint; the 2nd miss on the same question shows the answer; hearts left = stars, ⭐⭐⭐ = a golden reward; 0 hearts = the round restarts with new questions. Shared as `Mellis.round()`. Exceptions: Memory-style games, social-emotional stories, creative and family activities, and games the family judges (Què tenc al cap?: 3 hearts per timed turn, a pass costs one, stars from the family's total) (see `CLAUDE.md`). |
@@ -40,11 +40,10 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album; El cos humà: a prize of its corner on the island).
 - **Per a famílies** (`families/`): what the lab is, install it as an app, the phone's voice to use (`Kit.speech.section`), a backup of everything saved on this device (save a
-  copy to a file, restore it here or on another phone), share a trophy as an image card (the twins, the trophy, its game; a name only if one is typed for it, never saved), every game with its guide text, tips, share the lab's link.
+  copy to a file, restore it here or on another phone), share a prize as an image card (the twins, the prize, its game; a name only if one is typed for it, never saved), every game with its guide text, tips, share the lab's link.
 - **L'illa de les Mellis** (`world/`): the one rewards world. One land she travels with a finger, with five regions (the hub's shelves) and one corner per game; a finished round
   brings a prize to the door of its corner by balloon, and one tap opens it (⭐ it arrives, ⭐⭐ its trick, ⭐⭐⭐ golden, and a golden one can visit other corners). Games join one by one
   (`corner` in `games.js`); each has its plot from the start, and the ones that have not joined still sleep there. Rules, the land, contract and test addresses: `docs/WORLD.md`.
-- **Sala de trofeus** (`trophies/`): the collections of the games that have not joined the island yet, on shelves, read by `shared/rewards.js`. A quiet link sends the grown-ups to the families page to share a trophy as an image card (`Kit.share`).
 - **What's new**: a pop-up on the hub with the kid news, read aloud.
 
 ## Data
@@ -79,7 +78,7 @@ reads it to show the newest lines in the lab's pane. A JSON array, **newest firs
 ```
 
 ### Game content
-- `learn/<unit>/<unit>-data.js`: each unit's lessons, items and drawings (`window.ANIMALS`, `BODY_UNIT`, `TOWN`, `FRIENDS`).
+- `learn/<unit>/<unit>-data.js`: each unit's lessons, items and drawings (`window.ANIMALS`, `BODY_UNIT`, `TOWN`, `FRIENDS`). El meu poble keeps only its texts and answers there; its deals are in `town-core.js`, its drawings in `town-art.js`, `town-ground.js`, `town-houses.js`, `town-inside.js` and in each mission's file.
 - `games/reading/repair-data.js` (`MELLIS_REPAIR`): the strips and linking words of El conte desendreçat, two sheets (A, B) for every branch of every
   story, and in Catalan two more with other missing words (A2, B2); the format and the writing rules are at the top of the file and `scripts/test.mjs` checks every path. A new story needs its entry here.
 - `games/reading/stories.js` (`MELLIS_STORIES`; three `questions` per story, the right option first), `games/radio/radio-stories.js` (`RADIO_STORIES`), `games/hat/hat-data.js` (`HAT_CARDS`: the cards
@@ -103,9 +102,10 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
 | `mellis.cards.album` | Pica’s 48 illustrated facts, by Wonder Card id (1 collected, 2 golden foil). The flying nest keeps four friend ids in `mellis.world.c.cards.s.crew` and the last place she flew to in `mellis.world.c.cards.s.stop` (`{ id }`, a card id). |
-| `mellis.radio.draft` | One unfinished paper story (authors, reels, step, checks, recording position). Its optional takes and cover stay on this device in a single IndexedDB slot in `mellis-radio-draft`, outside the backup. If absent, resume at the first missing take. Cleared on a successful premiere or replaced when starting another story. |
+| `mellis.radio.draft` | One unfinished paper story (authors, reels, step, checks, recording position). Its optional takes and cover stay on this device in a single IndexedDB slot in `mellis-radio-draft`, outside the backup. If absent, resume at the first missing take. Cleared on a successful premiere or replaced when starting another story. The same database holds, under the id `play`, the one family play left half way (play, readers, parts, the lines already recorded): it goes when that play is saved, or when she starts another. |
 | `mellis.radio.opened` | Ids of the family plays opened on this device (a new play wears NOU! until then) |
-| `mellis.radio.premieres` | Number of saved paper stories for the trophy room (the shows themselves live in IndexedDB) |
+| `mellis.radio.premieres` | Number of saved paper stories (the shows themselves live in IndexedDB) |
+| `mellis.radio.old` | How many premieres there were the first time the game opened with the lighthouse on the island, so that `before` in `games.js` counts only those. The lighthouse's own things (who is on the balconies, the plays done) are in `mellis.world` |
 | `mellis.pop-pam-pum.records`, `mellis.pop-pam-pum.old` | Newest first, each song has a cover index (0–11), bpm (72 or 90) and three four-bit patterns in clap, knees, bass order (low bit = beat one); read-only by the island corner. `.old` snapshots cover indices from before joining L'illa de les Mellis so `before` in `games.js` migrates them once. |
 | `mellis.reading.books` | Contes en veu alta, by story id: `{ path, q, sheet, fixed }`. `path` = the node ids of her last reading (missing in books from before it was saved: the game asks her what happened), `q` = the index of the question asked last, `sheet` = the repair sheet given last (`A`, `B`, and in Catalan `A2`, `B2`: the same strips with other missing words), `fixed` = the restored book, `{ path, sheet, stars }` (its stars never go down). `mellis.reading.done` and `.gold` stay as they were. The village on the island only reads them; its own things (`mix`: the pairs of stories she has mixed, `page`: where the book is open) are in `mellis.world` |
 | `mellis.press.books`, `mellis.press.setup` | the printed books, `{ <book>: { ca, es, en: times printed, v: gatecrashers (0–3), g: 1 golden, c: 1 she caught a mistake herself } }`; the last level and page |
@@ -130,6 +130,9 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.detective.friend` | the secret friends: `{ story: how many she has met (0–3), traces: of the next one (0–6), stars: [per friend met] }` |
 | `mellis.detective.made` | the cases one twin made for the other, newest first (up to 40): `{ story, who, look, kinds: the traces, at: [[x, y] in percent of the painting], level, by: 1 or 2, done }`. The other suspects and the tasks are dealt again each time (`DCases.from`) |
 | `mellis.detective.weak`, `mellis.detective.recent` | the kinds of clue she missed (come back until read right); what the last cases used, so they do not repeat |
+| `mellis.town.learned`, `mellis.town.lessons` | El meu poble: the places she has been into and the workers she knows, `{ places: { id: 1 }, jobs: { id: 1 } }` (24 in all, as before the renewal); the best stars by mission (1–7) |
+| `mellis.town.old` | `mellis.town.learned` as it was before the first mission finished with her village on the island, so what she had then can still come over (`before` in `games.js`) |
+| `mellis.town.weak`, `mellis.town.plans`, `mellis.town.wish` | the places she missed (up to 6, back on another day until right); her plans, `{ room, square: [[piece, x, y, quarter turns]] }`; what she chose for the square (`trees`, `swings`, `bikes`, `books`) |
 | `mellis.friends.stickers` | Bons amics: `{ "lesson-story": 1 }` (lesson 1–6, story 0–2), a friend helped, who sits on the tree of the yard; the nine of the old unit keep their places, and all of them came over to the island (`before` in `games.js`) |
 | `mellis.friends.lessons` | `{ lesson: best stars 1–3 }` |
 | `mellis.friends.me` | which twin she plays: `rosa` or `lila` |
@@ -146,7 +149,7 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 | `mellis.puppets.plays` | Teatre de titelles: finished folk-tale play posters keyed by `playId::profileId` (reading legacy `playId` too): `{ 'turnip::1700000001': { playId, profileId, stars, played, starName, hasRec, castMap }, … }`. Recorded audio & marionette motion tracks stay on the device in IndexedDB `mellis-puppets-recordings`, never leaving the phone |
 | `mellis.puppets.shows`, `mellis.puppets.demoSeen` | Teatre de titelles: metadata for her last 6 *El meu espectacle* Free Stage recordings (motion + optional audio in IndexedDB `mellis-puppets-recordings`), and whether the first-visit finger demo has played |
 | `mellis.puppets.old` | Teatre de titelles: the stars of the plays and the stamps of the units as they were the first time the game opened with the theatre on the island, so that `before` in `games.js` counts only those. Her theatre's own things (who acts, the set, the evenings: who, which set, which jobs) are in `mellis.world` |
-| `mellis.<game>.*`, `mellis.puppets` | each game's progress and collection (JSON), named at the top of its script; `shared/rewards.js` reads them |
+| `mellis.<game>.*`, `mellis.puppets` | each game's progress and collection (JSON), named at the top of its script |
 | `mellis.backupAt` | when the last backup file was saved (the kit's note; never in a backup itself) |
 | `mellis.voice.<lang>` | the phone's voice picked on the families page (JSON string, its voiceURI; none = the best one) |
 | `laboratorio-mellis.intro` (sessionStorage) | the intro has played in this app open |

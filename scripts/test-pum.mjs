@@ -150,8 +150,6 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), [{cover, patterns: [4,14,5], bpm}]);
   if (locale === 'es') assert.deepEqual(await page.evaluate(() => unrecorded), [], 'Spanish prompts have clips');
   await page.reload();
-  await page.addScriptTag({ url: server.url + 'shared/rewards.js' });
-  assert.equal(await page.evaluate(() => MELLIS_REWARDS.read('pop-pam-pum').have), 1);
   assert.equal(await page.locator('.person').first().getAttribute('class'), 'person p1');
   await tap('#album');
   await tap('[data-song]');

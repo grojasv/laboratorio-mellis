@@ -399,7 +399,7 @@ const pressCtx = vm.createContext({ window: {} });
 for (const f of ['games/press/press-data.js', 'games/press/press-core.js', 'games/press/press-art.js']) vm.runInContext(readFileSync(join(root, f), 'utf8'), pressCtx, { filename: f });
 const { PRESS_BOOKS: PRESS, PRESS_CORE: PC, PressArt: PA } = pressCtx.window;
 
-test('press: 15 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each, the same ids in shared/rewards.js', () => {
+test('press: 15 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each', () => {
   assert.equal(PRESS.length, 15);
   for (const n of [1, 2, 3]) assert.equal(PRESS.filter((b) => b.level === n).length, 5, `level ${n}`);
   assert.equal([...PA.ids].sort().join(), [...PRESS.map((b) => b.id)].sort().join(), 'a drawing per book');
@@ -758,7 +758,7 @@ test('potions level 8 (La sèrie trencada): 1,500 rounds — unique answer verif
   assert.deepEqual([...dirsSeen].sort((a, b) => a - b), [-1, 1]);
 });
 
-test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden tricks), >=8 lines per shelf level, rewards total 38', () => {
+test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden tricks), >=8 lines per shelf level', () => {
   const src = readFileSync(join(root, 'games/potions/potions.js'), 'utf8');
   assert.ok(!src.includes('Sóc'), 'old spelling "Sóc" removed from games/potions/potions.js');
   assert.ok(src.includes('Soc na Xiruca'), 'updated spelling "Soc" present');
@@ -773,8 +773,57 @@ test('potions: spelling fix "Soc", 38 unique creatures (8 with distinct garden t
   const l8Lines = (src.match(/l8Start:\s*\[([\s\S]*?)\],/)?.[1] || '').match(/\bca:\s*['"]/g) || [];
   assert.ok(l7Lines.length >= 8, `l7Start has ${l7Lines.length} lines (need >=8)`);
   assert.ok(l8Lines.length >= 8, `l8Start has ${l8Lines.length} lines (need >=8)`);
-  const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
-  assert.match(rewardsSrc, /potions\(\)\s*\{[\s\S]*?total:\s*38\b/, 'shared/rewards.js potions total is 38');
+});
+
+test('radio lighthouse: every singer changes a voice in its own way, a tune is sung on its notes with her syllables, and nobody is lost on the balconies', () => {
+  const box = { Mellis: { world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } };
+  for (const f of ['radio', 'radio-scene']) new Function('window', readFileSync(join(root, `world/corners/${f}.js`), 'utf8'))(box);
+  const { dsp, rules, TUNES, PLAYS } = box.def.own, ids = box.def.prizes.map((x) => x.id), voice = dsp.babble(), secs = (x) => x.length / dsp.SR, near = (a, b, by) => Math.abs(a / b - 1) < by;
+  const key = dsp.key(voice);
+  assert.ok(key > 200 && key < 340, `the lighthouse's own voice: ${key}`);
+  assert.deepEqual(Object.keys(dsp.FX).sort(), [...ids].sort(), 'one change for each singer');
+  const same = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.02);
+  const said = ids.flatMap((id) => [1, 2].map((lv) => [`${id} ${lv}`, dsp.say(voice, [[id, lv]])]));
+  said.forEach(([who, x], i) => {
+    assert.ok(x.every(Number.isFinite) && dsp.peak(x) > 0.5 && dsp.peak(x) < 1 && secs(x) <= 12, who);
+    assert.ok(!same(x, dsp.say(voice, [])), `${who} is heard`);
+    said.slice(0, i).forEach(([other, y]) => assert.ok(!same(x, y), `${who} is not ${other}`));
+  });
+  assert.ok(near(dsp.key(dsp.FX.walrus(voice, 1)), key * 0.6, 0.08), 'low');
+  assert.ok(near(secs(dsp.FX.snail(voice, 1)), secs(voice) * 1.8 / 0.86, 0.03), 'slow');
+  assert.deepEqual([...dsp.FX.lizard(voice, 1)], [...voice].reverse(), 'backwards');
+  assert.ok(secs(dsp.say(dsp.stretch(voice, 5), [['snail', 3], ['hen', 3], ['shell', 3]])) <= 12, 'however much they add up, it ends');
+  assert.equal(dsp.trim(new Float32Array(dsp.SR)).length, 0, 'silence is nobody\'s voice');
+  assert.equal(dsp.trim(new Float32Array(dsp.SR).map((_, i) => (i % 97 === 0 ? 0.004 : 0))).length, 0, 'nor is a quiet room');
+  const room = (g, v) => new Float32Array(dsp.SR * 2).map((_, i) => ((i * 7919 % 101) / 50 - 1) * g + (i > dsp.SR && i < dsp.SR * 1.5 ? voice[i - dsp.SR] * v : 0));
+  assert.equal(dsp.trim(room(0.003, 0)).length, 0, 'nor is the noise of the phone'); const soft = secs(dsp.trim(room(0.002, 0.03))); assert.ok(soft > 0.3 && soft < 0.9, `a girl who speaks softly is heard, and only she: ${soft}`);
+  // the tunes: whole bars, a bass for each, and sung in tune also with a whisper
+  for (const id of Object.keys(TUNES)) { const t = dsp.score(id); assert.equal(t.beats, TUNES[id][2].split(' ').length * 4, id); assert.ok(t.notes.every((n) => n.hz > 180 && n.hz < 600 && n.third < n.hz), id); }
+  const syl = dsp.syllables(voice), whisper = dsp.low(voice.map((v, i) => v * Math.sin(i * i * 0.37)), 1500); // no key at all
+  assert.ok(syl.length >= 3 && syl.every(([a, b]) => b > a && b <= voice.length));
+  for (const hz of [196, 330, 440]) { assert.ok(near(dsp.key(dsp.sing(voice, syl[1], hz, 0.6, key)), hz, 0.02), `${hz}`); assert.ok(near(dsp.key(dsp.sing(whisper, [0, 9000], hz, 0.6, 0)), hz, 0.04), `a whisper on ${hz}`); }
+  const song = dsp.song(voice, ['walrus', 'goat', 'balloon'], rules.tune(['walrus', 'goat', 'balloon']));
+  assert.ok(song.x.every(Number.isFinite) && song.secs > 8 && song.secs < 18 && new Set(song.notes.map((n) => n[2])).size === 3);
+  assert.equal(new Set(ids.map((id) => rules.tune([id]))).size, 6, 'the six tunes are all somebody\'s');
+  // the balconies: three at most, the oldest leaves, a second tap comes down, odd saves are cleaned
+  let up = []; for (const id of ids.slice(0, 4)) up = rules.tap(up, id);
+  assert.deepEqual([...up], ids.slice(1, 4)); assert.deepEqual([...rules.tap(up, ids[2])], [ids[1], ids[3]]);
+  assert.deepEqual([...rules.stand(['hen', 'nobody', 'hen', 'goat', 5], ['hen', 'goat'])], ['hen', 'goat']); assert.deepEqual([...rules.stand('odd', ids)], []);
+  assert.ok(rules.ready(['hen'], 1) && !rules.ready(['hen'], 2) && !rules.ready([], 0) && rules.ready(['hen', 'goat', 'fish'], 12));
+  // everybody has a place of their own, big enough, upright and sideways, on small phones and on tall ones
+  for (const [w, h, min] of [[360, 478, 70], [360, 440, 60], [390, 680, 74], [516, 304, 57], [700, 340, 57]]) {
+    const g = box.def.own.plan(w, h), at = ids.map((id) => g.homes[id]); assert.ok(g.s >= min, `${w}×${h}: ${g.s}`);
+    at.forEach(([x, y], i) => { assert.ok(x > -2 && x + g.s < w + 2 && y > -2 && y + g.s <= h, `${w}×${h} ${ids[i]}`); at.slice(0, i).forEach(([a, b], j) => assert.ok(Math.hypot(x - a, y - b) > g.s * 0.74, `${w}×${h} ${ids[i]} on ${ids[j]}`)); });
+  }
+  // each play has its sail and its house
+  const plays = {}; new Function('window', readFileSync(join(root, 'games/radio/radio-stories.js'), 'utf8'))(plays);
+  assert.deepEqual([...PLAYS].sort(), plays.RADIO_STORIES.map((s) => s.id).sort());
+  // the premieres of before the island bring one singer each, once, whatever was written since
+  const g = {}; new Function('window', readFileSync(join(root, 'games.js'), 'utf8'))(g);
+  const before = g.MELLIS_GAMES.find((x) => x.id === 'radio').before, from = (o) => (k, d) => (k in o ? o[k] : d);
+  assert.deepEqual(before(from({ 'mellis.radio.premieres': 2 }), { shell: 1 }), { balloon: 3, walrus: 3 });
+  assert.deepEqual(before(from({ 'mellis.radio.premieres': 5, 'mellis.radio.old': 0 }), {}), {}); assert.deepEqual(before(from({ 'mellis.radio.premieres': 'odd' }), {}), {});
+  assert.equal(Object.keys(before(from({ 'mellis.radio.old': 40 }), {})).length, 12);
 });
 
 test('radio: three independent reels, one changed picture, a detective pattern with two real examples', () => {
@@ -905,13 +954,13 @@ test("the twins' house: every game brings what it keeps today, nothing from an e
   const sw = readFileSync(join(root, 'sw.js'), 'utf8'), store = { get: (k, d) => (saved[k] == null ? d : JSON.parse(JSON.stringify(saved[k]))) }, photo = 'data:image/jpeg;base64,AA', world = { on: () => false, joined: () => [] };
   const w = vm.createContext({ console, setTimeout, Blob, window: { Mellis: { store, world } } });
   vm.runInContext(readFileSync(join(root, 'games.js'), 'utf8'), w);
-  for (const f of ['shared/rewards.js', 'world/house/brings.js', 'world/house/rooms.js']) vm.runInContext(`(function () { const { Mellis, MELLIS_GAMES, MELLIS_LEARN } = window; ${readFileSync(join(root, f), 'utf8')} }).call(window)`, w);
+  for (const f of ['world/house/brings.js', 'world/house/rooms.js']) vm.runInContext(`(function () { const { Mellis, MELLIS_GAMES, MELLIS_LEARN } = window; ${readFileSync(join(root, f), 'utf8')} }).call(window)`, w);
   const brings = w.window.HouseBrings, spots = ['books', 'tales', 'stamps', ...w.window.HouseRooms.rooms.flatMap((r) => r.things.map((t) => (t[4] || {}).spot))], games = [...w.window.MELLIS_GAMES, ...w.window.MELLIS_LEARN].map((g) => g.id);
-  const look = (data) => { saved = data; const out = {}; for (const b of brings.filter((x) => !x.later)) { const all = b.read(store.get, { W: world }); assert.ok(Array.isArray(all), b.game); assert.equal(new Set(all.map((x) => x.id)).size, all.length, `${b.game}: every thing has its own id`); out[key(b)] = all.length; } return out; }, key = (b) => `${b.game || 'cabinet'} ${b.spot}${b.game === 'detective' && b.who ? ' friends' : ''}`;
+  const look = (data) => { saved = data; const out = {}; for (const b of brings.filter((x) => !x.later)) { const all = b.read(store.get, { W: world }); assert.ok(Array.isArray(all), b.game); assert.equal(new Set(all.map((x) => x.id)).size, all.length, `${b.game}: every thing has its own id`); out[key(b)] = all.length; } return out; }, key = (b) => `${b.game} ${b.spot}${b.game === 'detective' && b.who ? ' friends' : ''}`;
   for (const b of brings) {
-    assert.ok((!b.game || games.includes(b.game)) && spots.includes(b.spot), `${b.game}: a game of the lab, and a place in the house`);
+    assert.ok(games.includes(b.game) && spots.includes(b.spot), `${b.game}: a game of the lab, and a place in the house`);
     for (const l of LANGS) assert.ok(str(b.line[l]), `${b.game}: what the twins say of its empty place, in ${l}`);
-    for (const f of [...(b.files || []), ...(b.first || [])]) assert.ok(existsSync(join(root, f)) && sw.includes(`'./${f}'`), `${b.game}: ${f}`);
+    for (const f of [...(b.files || [])]) assert.ok(existsSync(join(root, f)) && sw.includes(`'./${f}'`), `${b.game}: ${f}`);
     assert.ok(b.read && b.art && (b.show || b.play || b.spot === 'hats'), `${b.game}: it is read, drawn, and seen or heard (a hat is worn)`);
   }
   // As the games write it today, and as their first versions wrote it (house-saves.mjs): both open here
@@ -1167,13 +1216,17 @@ test('passport: six kinds of six questions, all different, in three languages; a
   assert.deepEqual([B.books().length, B.family().length], [0, 4]);
 });
 test('island: every joined game has its corner, as docs/WORLD.md asks', () => cornersIn(root));
+test('island: every game and lesson has joined: its prizes have no other place', () => {
+  const w = { window: {} }; vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), w);
+  assert.deepEqual([...w.window.MELLIS_GAMES, ...w.window.MELLIS_LEARN].filter((g) => !g.corner).map((g) => g.id), []);
+});
 // What a phone needs before it sees the island: no corner's file, and room for everybody who is still to come
-test('island: the land starts with no corner, under 200 KB for eighteen of them, and every house is the one its corner draws', () => {
+test('island: the land starts with no corner, under 205 KB with all twenty-one houses in it, and every house is the one its corner draws', () => {
   const page = readFileSync(join(root, 'world/index.html'), 'utf8'), own = [...page.matchAll(/(?:src|href)="([^":]+\.(?:js|css))"/g)].map((m) => join('world', m[1])).filter((f) => f.startsWith('world/') || f === 'shared/world.js');
   assert.ok(own.includes('world/houses.js') && !own.some((f) => /corners|toys|meetings|house\//.test(f)), own.join());
   const size = (f) => gzipSync(readFileSync(join(root, f)), { level: 9 }).length, houses = size('world/houses.js'), defs = cornerDefs(root), n = Object.keys(defs).length;
-  const all = own.reduce((sum, f) => sum + size(f), 0), full = all + (houses / n) * Math.max(0, 18 - n);
-  assert.ok(full < 200e3, `${Math.round(all / 1000)} KB now, ${Math.round(full / 1000)} KB with eighteen corners`);
+  const all = own.reduce((sum, f) => sum + size(f), 0), full = all + (houses / n) * Math.max(0, 21 - n);
+  assert.ok(full < 205e3, `${Math.round(all / 1000)} KB now, ${Math.round(full / 1000)} KB with twenty-one corners`);
   assert.equal(readFileSync(join(root, 'world/houses.js'), 'utf8'), housesFile(root), 'npm run houses');
   const w = vm.createContext({ window: {} }); vm.runInContext(readFileSync(join(root, 'world/houses.js'), 'utf8'), w);
   for (const [id, d] of Object.entries(defs)) for (let have = 0; have <= d.prizes.length; have++) for (let gold = 0; gold <= have; gold++) assert.ok(w.window.WorldHouses.art(id, { have, gold }) === d.landmark({ have, total: d.prizes.length, gold }), `${id}: ${have} prizes, ${gold} golden`);
@@ -1288,8 +1341,6 @@ test('clock: 24 distinct tower cuckoos, 24 customers with reasons & actions, 16 
   const l12 = tower.landmark({ have: 12, total: 24, gold: 0 });
   const l24 = tower.landmark({ have: 24, total: 24, gold: 24 });
   assert.equal(new Set([l0, l6, l12, l24]).size, 4, 'tower landmark grows visually at 0, 6, 12 and 24');
-  const rewardsSrc = readFileSync(join(root, 'shared/rewards.js'), 'utf8');
-  assert.ok(!/\bclock\s*\(\)\s*\{/.test(rewardsSrc), 'old clock() reader removed from shared/rewards.js');
 
   const ACTS = new Set(['launch', 'chomp', 'brush', 'race', 'ring', 'sparkle', 'snooze', 'zap']);
   assert.equal(CLK.CUSTOMERS.length, 24, '24 customers');
@@ -1788,6 +1839,40 @@ test('tree house: whatever the order, everything that goes down the way gets to 
   const g = games.window.MELLIS_GAMES.find((x) => x.id === 'memory'), jars = (n, gold) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`x-${i}`, i < gold ? 2 : 1])), was = (keys, mine = {}) => Object.entries(g.before((k, x) => keys[k] || x, mine)).join(' ');
   assert.deepEqual([was({ 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.old': {}, 'mellis.memory.pantry': jars(8, 3) }), was({ 'mellis.memory.pantry': jars(1, 0) }, { frog: 1 })], ['frog,3 firefly,2 rabbit,1', '', 'firefly,1']);
   assert.deepEqual(Object.keys(g.before((k, x) => (k.endsWith('pantry') ? jars(40, 40) : x), {})), [...ids]);
+});
+
+// ---------- El nostre poble (world/corners/town-scene.js) ----------
+test('our town: each friend has one other who can live next door, the tower is never lower with one more, the giants keep to the streets, and the signs of before bring their neighbours', () => {
+  const box = vm.createContext({ console, Mellis: { shuffle, pick, world: { add: (d) => { box.def = d; }, def: () => box.def, mount() {} } } });
+  box.window = box;
+  for (const f of ['town', 'town-scene']) vm.runInContext(readFileSync(join(root, `world/corners/${f}.js`), 'utf8'), box);
+  const { rules: R } = box.def.own, ids = same(box.def.prizes.map((p) => p.id)), slots = [...ids.keys()];
+  assert.deepEqual(same(R.FIRST).sort(), [...ids].sort(), 'each one has a plot');
+  assert.deepEqual(same(R.PAIRS.flat()).sort(), [...ids].sort(), 'and one friend');
+  for (const id of ids) assert.equal(R.partner(R.partner(id)), id);
+  assert.deepEqual(same(R.order(['post', 'post', 'x', 7])).slice(0, 2).concat(R.order('broken').length, new Set(R.order(['post', 'post'])).size), ['post', R.FIRST.find((x) => x !== 'post'), 12, 12]);
+  for (const side of [false, true]) {
+    assert.ok(slots.every((i) => slots.some((j) => R.next(i, j, side))), 'no plot is alone');
+    assert.ok(slots.every((i) => slots.every((j) => R.next(i, j, side) === R.next(j, i, side))));
+    assert.ok(R.PAIRS.some(([a, b]) => !R.next(R.FIRST.indexOf(a), R.FIRST.indexOf(b), side)), 'she has somebody to move');
+  }
+  for (const side of [false, true]) for (const n of slots) {
+    const now = same(R.tower(n + 1, side)), was = same(R.tower(n, side));
+    assert.equal(now.reduce((a, b) => a + b, 0), n + 1, 'everybody climbs');
+    assert.ok(now.length >= was.length && now.every((x, i) => !i || x <= now[i - 1]), `${n + 1}: ${now}`);
+  }
+  const vx = [10, 50, 90], sy = [20, 40, 60, 80], roll = () => (Math.random() < .5 ? [pick(vx), 20 + Math.random() * 60] : [10 + Math.random() * 80, pick(sy)]);
+  for (let i = 0; i < 300; i++) {
+    const a = roll(), b = roll(), way = [a, ...same(R.way(a, b, vx, sy))];
+    assert.deepEqual(way.at(-1), b);
+    way.slice(1).forEach((q, k) => { const p = way[k]; const on = (c, street) => street.some((x) => Math.abs(x - p[c]) < .5 && Math.abs(x - q[c]) < 1); assert.ok(on(0, vx) || on(1, sy), 'always along a street'); });
+  }
+  const games = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'games.js'), 'utf8'), games);
+  const g = games.window.MELLIS_LEARN.find((x) => x.id === 'town'), was = (keys) => ({ ...g.before((k, x) => keys[k] || x) }), old = { places: { school: 1, bakery: 1 }, jobs: { bakery: 1, health: 1 } };
+  assert.deepEqual([was({ 'mellis.town.learned': old }), was({ 'mellis.town.old': { places: {}, jobs: {} }, 'mellis.town.learned': old }), was({ 'mellis.town.learned': 'broken' })], [{ baker: 2, teacher: 1, doctor: 1 }, {}, {}]);
+  const all = Object.fromEntries(['school', 'health', 'townhall', 'bakery', 'market', 'pharmacy', 'library', 'park', 'fire', 'police', 'post', 'station'].map((x) => [x, 1]));
+  assert.deepEqual(Object.keys(was({ 'mellis.town.learned': { places: all, jobs: all } })).sort(), [...ids].sort());
 });
 
 // ---------- El refugi (world/corners/animals-scene.js) ----------

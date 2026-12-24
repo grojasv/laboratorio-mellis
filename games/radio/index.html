@@ -31,7 +31,9 @@
   <!-- Pick a story + our saved shows -->
   <main id="home" class="screen">
     <div class="home-head"><div id="mascots" class="r-mascots" data-host></div><p class="ask" id="pick"></p><button id="to-plays" hidden></button></div>
+    <div id="for-prize"></div>
     <button id="resume" hidden></button>
+    <button id="resume-play" hidden></button>
     <button id="premiere-door"></button>
     <section id="newsstand" hidden></section>
     <h2 class="mine-title" id="mine-title"></h2>
@@ -73,7 +75,7 @@
     <div class="progress"><div class="bar" id="bar"></div><span id="l-count"></span></div>
     <div class="l-card" id="l-card">
       <div id="studio-host" data-host="quiet" hidden></div>
-      <div class="l-head"><span class="l-char" id="l-char"></span><span class="l-name" id="l-name"></span><span class="l-done" id="l-done" hidden>✅</span></div>
+      <div class="l-head"><span class="l-char" id="l-char"></span><span class="l-name" id="l-name"></span><span class="l-done" id="l-done" hidden>✅</span><button id="l-ear">🔊</button></div>
       <p class="l-who" id="l-who"></p>
       <p class="l-text" id="l-text"></p>
       <p id="l-prompt" hidden></p>
@@ -110,11 +112,13 @@
       </div>
       <div class="show-end" id="show-end" hidden>
         <p class="end-text" id="end-text"></p>
+        <div id="gift" hidden></div>
+        <button class="go-btn" id="retry" hidden></button>
         <button id="encore" hidden></button>
         <div class="end-btns">
           <button class="go-btn" id="share"></button>
           <button class="go-btn pass" id="to-passport"></button>
-          <button class="go-btn" id="replay">▶️</button>
+          <button class="go-btn" id="replay"></button>
           <button class="go-btn back" id="again"></button>
         </div>
       </div>
@@ -131,6 +135,8 @@
   <script src="../../kit/season.js"></script>
   <script src="../../kit/secrets.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/radio.js"></script>
   <script src="radio-stories.js"></script>
   <script src="premiere-data.js"></script>
   <script src="theatre.js"></script>

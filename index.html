@@ -432,7 +432,6 @@
   <script src="shared/app.js"></script>
   <script src="games.js"></script>
   <script src="shared/world.js"></script>
-  <script src="shared/rewards.js"></script>
   <script>
     const M = window.Mellis;
     // The quiet version line under the hub (Kit.footer): the version and RV Labs. What's new, install help and backup
@@ -670,10 +669,9 @@
       let n = 0;
       // ring: gold arc = how much of the collection she has; the number is how many
       const ring = (g) => {
-        const r = window.MELLIS_REWARDS.read(g.id);
-        if (!r || (!r.total && !r.have)) return '';
-        const p = r.total ? Math.round(r.have / r.total * 100) : 100;
-        return `<span class="ring${r.full ? ' full' : ''}" style="--p:${p}"><b>${r.full ? '🏆' : r.have}</b></span>`;
+        const r = M.world.read(g.id), full = r.have >= r.total;
+        if (!r.total) return '';
+        return `<span class="ring${full ? ' full' : ''}" style="--p:${Math.round(r.have / r.total * 100)}"><b>${full ? '🏆' : r.have}</b></span>`;
       };
       const card = (g) => `
         <a class="game" href="${g.path}" style="background:${g.color};--n:${n++}">
@@ -685,7 +683,7 @@
         </a>`;
       // ⭐ Today: new games first, then the last ones played; then one shelf per school subject
       const all = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
-      const won = M.world.joined().reduce((sum, g) => sum + M.world.read(g.id).have, 0); // on the island: the older games' prizes are in the trophy room
+      const won = M.world.joined().reduce((sum, g) => sum + M.world.read(g.id).have, 0);
       document.getElementById('world-label').textContent = M.t(ISLAND);
       const parcel = M.world.waiting().length > 0; // a prize she has not opened yet waits on the island
       document.getElementById('world-gift').hidden = !parcel;

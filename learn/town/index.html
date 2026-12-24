@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="../../kit/kit.css">
   <link rel="stylesheet" href="../../shared/styles.css">
   <link rel="stylesheet" href="../../shared/game.css">
-  <link rel="stylesheet" href="../animals/animals.css">
   <link rel="stylesheet" href="town.css">
 </head>
 <body class="town-bg">
@@ -27,60 +26,31 @@
     <div id="controls"></div>
   </header>
 
-  <div class="lesson-bar" id="lesson-bar" hidden>
-    <div id="hearts"></div>
-    <div class="lesson-steps" id="lesson-steps"></div>
-  </div>
-
-  <!-- Unit: the lessons + the town map (album) -->
-  <main id="unit" class="screen unit">
-    <div class="unit-head"><div id="mascots" class="unit-mascots" data-host></div><h2 id="unit-title"></h2></div>
-    <div class="lessons" id="lessons"></div>
-    <button class="go-btn album-btn stick-bottom" id="album-btn">🗺️ <span id="album-label"></span> <b id="album-count"></b></button>
-  </main>
-
-  <!-- Explore: the map (places) or the workers (jobs) -->
-  <main id="explore" class="screen" hidden>
-    <div class="say-row"><p class="task" id="explore-intro"></p><button class="round-btn" id="say-explore">🔊</button></div>
-    <p class="fact" id="explore-fact" hidden></p>
-    <div class="town" id="explore-map"></div>
-    <div class="groups jobs" id="groups" hidden></div>
-    <button class="go-btn stick-bottom" id="explore-next" hidden>➡️</button>
-  </main>
-
-  <!-- Walk: tap the place, someone walks there -->
-  <main id="walk" class="screen" hidden>
-    <div class="choose-progress" id="walk-progress"></div>
-    <div class="say-row"><p class="task" id="walk-ask"></p><button class="round-btn" id="say-walk">🔊</button></div>
-    <div class="a-stage">
-      <div class="town" id="walk-map"></div>
-      <p class="fact over" id="walk-msg" hidden></p>
+  <!-- One place all the time: the town fills the screen; what is said and her tools float over it -->
+  <main id="app" class="app" data-at="home">
+    <div class="bar" id="bar" hidden>
+      <button class="sq" id="back" aria-label="back">⬅️</button>
+      <div id="hearts"></div>
+      <div class="dots" id="dots"></div>
+      <button class="sq" id="hint" aria-label="help">💡</button>
     </div>
-  </main>
-
-  <!-- Tool: what does each worker use? -->
-  <main id="tool" class="screen" hidden>
-    <div class="choose-progress" id="tool-progress"></div>
-    <div class="say-row"><p class="task" id="tool-ask"></p><button class="round-btn" id="say-tool">🔊</button></div>
-    <div class="a-stage">
-      <div class="choose-item" id="tool-who"></div>
-      <p class="fact over" id="tool-msg" hidden></p>
+    <div class="stage" id="stage">
+      <div id="map"></div>
+      <div class="rail" id="rail" hidden></div>
+      <button class="edge" id="edge" aria-label="here" hidden></button>
+      <div class="scene" id="scene" hidden></div>
+      <div class="inside" id="inside" hidden></div>
     </div>
-    <div class="odds three" id="tool-opts"></div>
-  </main>
-
-  <!-- Check -->
-  <main id="check" class="screen" hidden>
-    <div class="say-row"><p class="task" id="check-ask"></p><button class="round-btn" id="say-check">🔊</button></div>
-    <div class="odds" id="check-opts"></div>
-    <p class="fact" id="check-msg" hidden></p>
-  </main>
-
-  <!-- Album: the town colours in -->
-  <main id="album" class="screen" hidden>
-    <h2 class="album-title" id="album-title"></h2>
-    <div class="town album-town" id="album-map"></div>
-    <button class="go-btn stick-bottom" id="album-back">👍</button>
+    <div class="for-prize" id="for-prize"></div>
+    <section class="panel" id="panel">
+      <div class="ask" id="ask">
+        <span class="ask-face" id="ask-face" data-host></span>
+        <p class="ask-text" id="ask-text"></p>
+        <button class="sq" id="ask-say" aria-label="say">🔊</button>
+      </div>
+      <div class="tray" id="tray"></div>
+      <button class="go" id="go" hidden>▶️</button>
+    </section>
   </main>
 
   <div id="win" class="win" hidden>
@@ -91,9 +61,9 @@
       <p class="win-new" id="win-new"></p>
       <div class="win-cards" id="win-cards"></div>
       <div class="win-buttons">
-        <button class="big-btn" id="again" style="background:var(--orange)">🔁</button>
-        <button class="big-btn" id="to-album" style="background:var(--teal)">🗺️</button>
-        <button class="big-btn" id="to-unit" style="background:var(--yellow)">🎒</button>
+        <div id="gift"></div>
+        <button class="big-btn small-btn" id="again" aria-label="again">🔁</button>
+        <button class="big-btn small-btn" id="to-town" aria-label="town">🏘️</button>
       </div>
     </div>
   </div>
@@ -110,7 +80,24 @@
   <script src="../../kit/speech.js"></script>
   <script src="../../kit/sound.js"></script>
   <script src="../../shared/app.js"></script>
+  <script src="../../shared/world.js"></script>
+  <script src="../../world/corners/town.js"></script>
   <script src="town-data.js"></script>
+  <script src="town-core.js"></script>
+  <script src="town-art.js"></script>
+  <script src="town-houses.js"></script>
+  <script src="town-ground.js"></script>
+  <script src="town-inside.js"></script>
+  <script src="town-map.js"></script>
+  <script src="town-kit.js"></script>
+  <script src="town-day.js"></script>
+  <script src="town-fest.js"></script>
+  <script src="town-plan.js"></script>
+  <script src="town-draw.js"></script>
+  <script src="town-era.js"></script>
+  <script src="town-time.js"></script>
+  <script src="town-care.js"></script>
+  <script src="town-home.js"></script>
   <script src="town.js"></script>
 </body>
 </html>

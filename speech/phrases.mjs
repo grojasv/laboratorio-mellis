@@ -37,7 +37,6 @@ export const FILES = (root) => {
   return [
     'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
     'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
-    'trophies/index.html',
     // L'illa de les Mellis: what the twins say there, and the names of the prizes and of the things (world/fixture.js is only for the tests)
     'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/things.js', 'world/postcard.js', ...scripts(root, 'world/house'),
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),
@@ -74,9 +73,9 @@ export function cardLines(root, dir, lang) {
   const defs = {}, world = new Proxy({ add: (d) => (defs[d.id] = d), def: (id) => defs[id] || nothing }, { get: (o, k) => (k in o ? o[k] : nothing) });   // a corner's file hands its drawings to its unit
   const M = new Proxy({ lang, t: (x) => x[lang], pick: (a) => a[0], shuffle: (a) => a, store: { get: (_, d) => d, set() {} }, spoken: (s) => s, world }, { get: (o, k) => (k in o ? o[k] : nothing) });
   const window = { Mellis: M };
-  const quiet = Object.fromEntries(['addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'requestAnimationFrame', 'scrollTo'].map((k) => [k, () => 0]));
+  const quiet = Object.fromEntries(['addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'scrollTo'].map((k) => [k, () => 0]));
   Object.assign(window, quiet, { matchMedia: () => nothing });
-  const box = vm.createContext({ ...quiet, matchMedia: () => nothing, window, document: nothing, navigator: nothing, location: { search: '', hash: '' } });
+  const box = vm.createContext({ ...quiet, performance, matchMedia: () => nothing, window, document: nothing, navigator: nothing, location: { search: '', hash: '' } });
   for (const [, src] of readFileSync(join(root, dir, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)) {
     const file = join(root, dir, src);
     if (/^(kit|shared)\W/.test(relative(root, file))) continue;

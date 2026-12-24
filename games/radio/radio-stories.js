@@ -1,4 +1,5 @@
-// Ràdio Mellis scripts. Each story: 4–5 characters (the narrator included), ~40 short lines
+// Ràdio Mellis scripts. Each story: 4–5 characters (the narrator included), ~40 short lines; `short`: two characters and 14 lines, a minute and
+// a half, for the two girls by themselves.
 // (≤ 15 words, so a line fits a small phone), ~350–600 words ≈ 5–10 minutes of reading aloud.
 // fx = the silly voice in the final show: normal | squeak | squeakHi | squeakLo | robot | robotFast | robotSqueak
 // sfx (optional) plays just before the line: knock door bubble tada whoosh ding boing magic splash roar alarm
@@ -8,6 +9,81 @@
 
   // The first screen lists them in this order: the newest first. Never rename an id (saved shows point at it).
   window.RADIO_STORIES = [
+    {
+      id: 'whisper', short: true, theme: '🤫', emoji: '🤫', color: '#8a6fd1',
+      title: L("El secret de l'elefant", 'El secreto del elefante', "The Elephant's Secret"),
+      blurb: L('Un elefant que no sap parlar fluixet!', '¡Un elefante que no sabe hablar bajito!', 'An elephant who cannot whisper!'),
+      cast: [
+        { id: 'rat', e: '🐭', fx: 'squeakHi', color: '#d6249f', name: L('La rateta Pipa', 'La ratita Pipa', 'Pip the mouse') },
+        { id: 'ele', e: '🐘', fx: 'robot', color: '#5c6b8a', name: L("L'elefant Tro", 'El elefante Trueno', 'Thunder the elephant') },
+      ],
+      lines: [
+        l('rat', 'Xit! Elefant, et puc contar un secret?', '¡Chsss! Elefante, ¿te puedo contar un secreto?', 'Shhh! Elephant, can I tell you a secret?'),
+        l('ele', 'CLAR QUE SÍ!', '¡CLARO QUE SÍ!', 'OF COURSE YOU CAN!', 'boing'),
+        l('rat', 'Més fluixet! Ara ho ha sentit tot el bosc.', '¡Más bajito! Ahora lo ha oído todo el bosque.', 'Quieter! Now the whole forest has heard.'),
+        l('ele', 'Perdona. Així va bé?', 'Perdona. ¿Así va bien?', 'Sorry. Is this better?'),
+        l('rat', 'Encara més fluixet. Com si parlàs una formiga.', 'Todavía más bajito. Como si hablara una hormiga.', 'Even quieter. Like an ant talking.'),
+        l('ele', 'Així...?', '¿Así...?', 'Like this...?'),
+        l('rat', 'Perfecte. El secret és... que avui és el teu aniversari!', 'Perfecto. El secreto es... ¡que hoy es tu cumpleaños!', "Perfect. The secret is... it's your birthday today!"),
+        l('ele', 'EL MEU ANIVERSARI!', '¡MI CUMPLEAÑOS!', 'MY BIRTHDAY!', 'roar'),
+        l('rat', "Xit! Que hi ha una festa sorpresa darrere l'arbre!", '¡Chsss! ¡Que hay una fiesta sorpresa detrás del árbol!', "Shhh! There's a surprise party behind the tree!"),
+        l('ele', 'UNA FESTA SORPRESA!', '¡UNA FIESTA SORPRESA!', 'A SURPRISE PARTY!', 'boing'),
+        l('rat', 'Ai! Ara la sorpresa ja no és cap sorpresa.', '¡Ay! Ahora la sorpresa ya no es ninguna sorpresa.', "Oh no! Now the surprise isn't a surprise."),
+        l('ele', 'Jo també tenc un secret: avui també és el teu aniversari.', 'Yo también tengo un secreto: hoy también es tu cumpleaños.', "I have a secret too: today is your birthday as well."),
+        l('rat', 'EL MEU ANIVERSARI!', '¡MI CUMPLEAÑOS!', 'MY BIRTHDAY!', 'tada'),
+        l('ele', 'Xit! Més fluixet, que ho sentirà tot el bosc!', '¡Chsss! ¡Más bajito, que lo oirá todo el bosque!', 'Shhh! Quieter, or the whole forest will hear!'),
+      ],
+    },
+    {
+      id: 'button', short: true, theme: '🔴', emoji: '🔴', color: '#e5383b',
+      title: L('No toquis el botó!', '¡No toques el botón!', "Don't Touch the Button!"),
+      blurb: L('Què passa si el toca amb el nas?', '¿Qué pasa si lo toca con la nariz?', 'What if she touches it with her nose?'),
+      cast: [
+        { id: 'bip', e: '🤖', fx: 'robotFast', color: '#6c757d', name: L('El robot Bip', 'El robot Bip', 'Beep the robot') },
+        { id: 'moon', e: '👩‍🚀', fx: 'squeak', color: '#0077b6', name: L('Na Lluna', 'Luna', 'Luna') },
+      ],
+      lines: [
+        l('bip', 'Bip, bip! Benvinguda a la nau. No toquis mai el botó vermell.', '¡Bip, bip! Bienvenida a la nave. No toques nunca el botón rojo.', 'Beep, beep! Welcome aboard. Never touch the red button.'),
+        l('moon', "D'acord. I què passa si el toc?", 'De acuerdo. ¿Y qué pasa si lo toco?', 'All right. What happens if I touch it?'),
+        l('bip', 'Ningú no ho sap. Per això no es toca.', 'Nadie lo sabe. Por eso no se toca.', "Nobody knows. That's why we don't touch it."),
+        l('moon', "Ui! L'he tocat amb el nas.", '¡Uy! Lo he tocado con la nariz.', 'Oops! I touched it with my nose.', 'alarm'),
+        l('bip', 'Alerta! Ara parl al revés! Nit bona! Dia bon!', '¡Alerta! ¡Ahora hablo al revés! ¡Noches buenas! ¡Días buenos!', 'Alert! Now I talk backwards! Night good! Morning good!'),
+        l('moon', 'Volies dir «bona nit»?', '¿Querías decir «buenas noches»?', 'Did you mean "good night"?'),
+        l('bip', 'Sí no! Vull dir, no sí! Ai, quin embull!', '¡Sí no! Quiero decir, ¡no sí! ¡Ay, qué lío!', 'Yes no! I mean, no yes! Oh, what a muddle!'),
+        l('moon', 'Espera, el tornaré a tocar amb el colze.', 'Espera, lo volveré a tocar con el codo.', "Wait, I'll touch it again with my elbow.", 'alarm'),
+        l('bip', 'Miau! Ara soc un moix! Miau, miau!', '¡Miau! ¡Ahora soy un gato! ¡Miau, miau!', "Miaow! Now I'm a cat! Miaow, miaow!"),
+        l('moon', 'Un moix de llauna! Una vegada més, amb el peu.', '¡Un gato de lata! Una vez más, con el pie.', 'A tin cat! One more time, with my foot.', 'alarm'),
+        l('bip', 'Bip! Ja torn a ser jo. Gràcies, Lluna.', '¡Bip! Ya vuelvo a ser yo. Gracias, Luna.', "Beep! I'm me again. Thank you, Luna."),
+        l('moon', 'Idò, per a què serveix, aquest botó?', 'Entonces, ¿para qué sirve este botón?', 'So what is this button for?'),
+        l('bip', 'Ho diu aquí darrere, en lletra petita: «Per riure una estona».', 'Lo pone aquí detrás, en letra pequeña: «Para reírse un rato».', 'It says here at the back, in tiny letters: "For a good laugh".'),
+        l('moon', 'Ha, ha! Idò, miau, Bip!', '¡Ja, ja! ¡Pues miau, Bip!', 'Ha, ha! Well then, miaow, Beep!', 'tada'),
+      ],
+    },
+    {
+      id: 'sock', short: true, theme: '🧦', emoji: '🧦', color: '#2a9d8f',
+      title: L('El mitjó perdut', 'El calcetín perdido', 'The Lost Sock'),
+      blurb: L('La rentadora té singlot. Què amaga?', 'La lavadora tiene hipo. ¿Qué esconde?', 'The washing machine has hiccups. What is it hiding?'),
+      cast: [
+        { id: 'sock', e: '🧦', fx: 'squeakHi', color: '#2a9d8f', name: L('El mitjó verd', 'El calcetín verde', 'The green sock') },
+        { id: 'wash', e: '🌀', fx: 'robotFast', color: '#0077b6', name: L('La rentadora', 'La lavadora', 'The washing machine') },
+      ],
+      lines: [
+        l('sock', 'Hola! Soc un mitjó. He perdut el meu germà!', '¡Hola! Soy un calcetín. ¡He perdido a mi hermano!', "Hello! I'm a sock. I've lost my brother!"),
+        l('wash', 'Glub, glub! Jo soc la rentadora. No he vist res.', '¡Glub, glub! Yo soy la lavadora. No he visto nada.', "Glug, glug! I'm the washing machine. I haven't seen a thing.", 'bubble'),
+        l('sock', 'És verd, amb ratlles, i fa olor de peus.', 'Es verde, con rayas, y huele a pies.', "He's green, he's stripy, and he smells of feet."),
+        l('wash', 'Tots feis olor de peus. Per això veniu aquí!', 'Todos oléis a pies. ¡Por eso venís aquí!', "You all smell of feet. That's why you come here!"),
+        l('sock', 'I per què fas aquest renou tan estrany?', '¿Y por qué haces ese ruido tan raro?', 'And why are you making that funny noise?'),
+        l('wash', 'No és res. Glub... hip! Tenc singlot.', 'No es nada. Glub... ¡hip! Tengo hipo.', "It's nothing. Glug... hic! I've got hiccups.", 'boing'),
+        l('sock', 'Singlot? Obre la porta i digues: aaa!', '¿Hipo? Abre la puerta y di: ¡aaa!', 'Hiccups? Open your door and say: aaah!', 'door'),
+        l('wash', 'Aaaaaa!', '¡Aaaaaa!', 'Aaaaaah!'),
+        l('sock', 'Un, dos, tres... Hi ha set mitjons, una moneda i un botó!', 'Uno, dos, tres... ¡Hay siete calcetines, una moneda y un botón!', 'One, two, three... There are seven socks, a coin and a button!'),
+        l('wash', 'Ai, quina vergonya! És que són tan suaus...', '¡Ay, qué vergüenza! Es que son tan suaves...', "Oh, how embarrassing! They're just so soft..."),
+        l('sock', 'I aquí darrere... el meu germà! Ha encongit!', 'Y aquí detrás... ¡mi hermano! ¡Ha encogido!', "And here at the back... my brother! He's shrunk!", 'magic'),
+        l('wash', "Ui! És que l'aigua era massa calenta.", '¡Uy! Es que el agua estaba demasiado caliente.', 'Oops! The water was a bit too hot.'),
+        l('sock', 'No passa res. Ara serà un llit per a un ratolí!', 'No pasa nada. ¡Ahora será una cama para un ratón!', "Never mind. Now he'll make a bed for a mouse!"),
+        l('wash', 'Hip! Ai... Crec que encara em queda un mitjó!', '¡Hip! Ay... ¡Creo que todavía me queda un calcetín!', "Hic! Oh dear... I think there's one more sock in here!", 'boing'),
+      ],
+    },
     {
       id: 'kings', theme: '👑', emoji: '👑', color: '#7b2cbf',
       title: L('Els Reis i la camella amb sabates', 'Los Reyes y la camella con zapatos', 'The Three Kings and the Camel in Shoes'),

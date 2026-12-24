@@ -143,12 +143,10 @@ async function everyScreen(page, oneScreen) {
   await page.locator('#install-btn').click();
   await fits(page, [...TOP, '#install-help'], 'families: install help');
 
-  await page.goto(`${URL_}trophies/index.html`);
-  await fits(page, [...TOP, '.room-head', '#case'], 'trophies');
 }
 // The floor upright and sideways, and bigger text at both ends: sizes in between never failed alone.
 for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, true], [390, 844, 160, false]]) {
-  test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families, trophies', { width, height, text, dark }, (page) => everyScreen(page, height > width && text === 100));
+  test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families', { width, height, text, dark }, (page) => everyScreen(page, height > width && text === 100));
 }
 
 // ---------- the dark theme (follows the phone) ----------
@@ -175,7 +173,7 @@ test('dark theme: dark pages, light text that reads, the bright parts keep dark 
   await page.goto(`${URL_}games/potions/index.html`);
   await page.locator('#open-book').click();
   assert.ok(await contrastOf(page, '.level-sub') >= 4.5, 'the recipes\' pills read');
-  for (const path of ['games/calendar/', 'games/memory/', 'games/shop/', 'games/cheetah/', 'games/passport/', 'games/reading/', 'games/clock/', 'learn/animals/', 'learn/body/', 'learn/friends/', 'learn/town/', 'families/', 'trophies/']) {
+  for (const path of ['games/calendar/', 'games/memory/', 'games/shop/', 'games/cheetah/', 'games/passport/', 'games/reading/', 'games/clock/', 'learn/animals/', 'learn/body/', 'learn/friends/', 'learn/town/', 'families/']) {
     await page.goto(`${URL_}${path}index.html`);
     assert.ok(await pageIsDark(page), `${path} has a dark background`);
   }
@@ -302,44 +300,32 @@ test('sound: muted means silent and still (the jingle too); the sound coming bac
   assert.equal(await page.evaluate(() => Kit.sound.left()), 0, 'muting cuts the sound');
 });
 
-// ---------- kit 1.3: share a trophy (kit/share.js), from the families page (the trophy room links to it) ----------
-// A collection in every game, the longest names possible.
-const WON = {
-  'mellis.memory.pantry': JSON.stringify(Object.fromEntries(['classic', 'sums', 'friends', 'doubles', 'clock', 'money', 'english', 'mix'].flatMap((d) => [0, 1, 2, 3, 4].map((i) => [`${d}-${i}`, 2])))),
-  'mellis.memory.calendar': '{"0-0":2,"1-1":1}', 'mellis.potions.creatures': '["🐸","🦄"]', 'mellis.potions.gold': '["🦄"]',
-  'mellis.shop.items': '{"🍎":2}', 'mellis.monsters.album': '[{"g":true}]', 'mellis.detective.cases': '{"cake":{"who":3,"look":9,"g":1},"space":{"who":4,"look":2,"g":0}}',
-  'mellis.clock.album': '{"a":2}', 'mellis.cheetah': '{"stars":21,"gold":true}', 'mellis.reading.done': '["a"]', 'mellis.reading.gold': '["a"]',
-  'mellis.puppets': '[{"name":"Lola","stickers":2,"units":{"u1":3}}]', 'mellis.passport.books': '[{"emoji":"📗"}]', 'mellis.crafts.board': '[{"img":"x"}]',
-  'mellis.animals.cards': '{"a":1}', 'mellis.body.stickers': '{"a":1}', 'mellis.town.learned': '{"places":{"a":1},"jobs":{"b":1}}', 'mellis.friends.stickers': '{"a":1}',
-  'mellis.cards.album': '{"w01":2}',
-};
-const seed = (page, data) => page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, data);
+// ---------- kit 1.3: share a prize (kit/share.js), from the families page ----------
 test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the text; the name is never kept', {}, async (page) => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     window.__copied = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
   });
-  await page.goto(`${URL_}trophies/index.html`);
-  assert.ok(await page.locator('#room-share').isHidden(), 'nothing won yet: no share link in the trophy room');
-  await seed(page, { ...WON, 'mellis.world': JSON.stringify({ c: { cards: { p: { fuji: 3 }, t: null, w: [], s: {} } } }) });
+  await page.goto(`${URL_}families/index.html`);
+  assert.ok(await page.locator('#trophy-form').isHidden() && await page.locator('#trophy-none').isVisible(), 'nothing won yet: nothing to share');
+  await page.evaluate(() => localStorage.setItem('mellis.world', JSON.stringify({ c: { memory: { p: { frog: 2 } } } })));
   await page.reload();
-  await page.locator('#room-share a').click(); // the trophy room sends the grown-ups to the families page
-  await page.waitForURL(/families\/index\.html#trophy-share$/);
-  await page.locator('#trophy-pick').selectOption('cards/fuji'); // a prize of the island, golden
+  await page.locator('#trophy-pick option[value="memory/frog"]').waitFor({ state: 'attached' });
+  await page.locator('#trophy-pick').selectOption('memory/frog');
   await page.locator('#trophy-name').fill('Júlia');
   const before = await page.evaluate(() => Object.keys(localStorage).sort().join());
   await page.locator('#trophy-btn').click();
   await page.locator('.kit-sh-img').waitFor();
   assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
-  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-cards.png');
+  assert.equal(dl.suggestedFilename(), 'laboratorio-mellis-memory.png');
   const buf = readFileSync(await dl.path());
   assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^Mira quin premi ha guanyat Júlia!\nEn Fuji ⭐⭐⭐\n\S+ /);
+  assert.match(copied[0], /^Mira quin premi ha guanyat Júlia!\n.+ ⭐⭐\n\S+ /);
   assert.equal(await page.evaluate(() => Object.keys(localStorage).sort().join()), before, 'the name is not saved anywhere');
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Júlia'));
 });
@@ -490,9 +476,9 @@ for (const [width, height, text] of [[640, 360, 100], [360, 640, 130]]) {
     });
     await page.goto(`${URL_}games/radio/index.html`);
     const fresh = await page.locator('.story .s-new').count();
-    assert.equal(fresh, 4, 'four new plays');
+    assert.equal(fresh, 3, 'three new plays');
     await page.locator('.story').first().tap();
-    assert.deepEqual(await page.evaluate(() => Mellis.store.get('mellis.radio.opened', [])), ['kings']);
+    assert.deepEqual(await page.evaluate(() => Mellis.store.get('mellis.radio.opened', [])), ['whisper']);
     await page.locator('.member').first().tap();
     await page.locator('#who-next').tap();
     // the roulette is not under test: go straight to the first line
@@ -693,7 +679,7 @@ test('radio: record a pair, share WAV and replay from a restored photo cover bes
   const loaded = page.waitForEvent('load');
   await page.locator('.kit-bk-yes').click();
   await loaded;
-  assert.equal(await page.evaluate(() => MELLIS_REWARDS.read('radio').have), 1);
+  assert.equal(await page.evaluate(() => Mellis.store.get('mellis.radio.premieres', 0)), 1);
   const [again] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
   assert.deepEqual(JSON.parse(readFileSync(await again.path(), 'utf8')).extra.radio, json.extra.radio, 'all audio, author, picture and reel data survive');
   await page.goto(`${URL_}games/radio/index.html`);
@@ -714,7 +700,103 @@ test('radio: record a pair, share WAV and replay from a restored photo cover bes
   await page.locator('.story').first().tap();
   await page.locator('.member').first().tap();
   await page.locator('#who-next').tap();
-  await page.locator('#spin').waitFor();
+  await page.locator('#roles-go').waitFor(); // alone she has every part: no lots to draw
+});
+
+// A microphone that hears a tone as loud as window.volume says
+const toneMic = () => {
+  if (!navigator.mediaDevices) return; // about:blank
+  navigator.mediaDevices.getUserMedia = async () => {
+    const ctx = new AudioContext(), out = ctx.createMediaStreamDestination(), tone = ctx.createOscillator();
+    window.volume = ctx.createGain(); window.volume.gain.value = window.loud || 0;
+    tone.connect(window.volume).connect(out); tone.start();
+    return out.stream;
+  };
+};
+test('radio: a short play for two: half of it is still there after closing, silence brings no parcel, their voices bring one, a replay none', { width: 360, height: 640 }, async page => {
+  await page.addInitScript(toneMic);
+  await page.goto(`${URL_}games/radio/index.html`);
+  await onScreen(page, '#for-prize .w-for, #premiere-door, .story[data-id=whisper]', 'the first screen');
+  assert.deepEqual(await page.evaluate(() => { const f = (n, v) => Array.from({ length: n }, (_, i) => v * (1 + (i % 3) * 0.05)), said = (r, v) => [...f(20, r), ...f(12, v), ...f(10, r)], { ear } = __radio(); return [ear([f(50, 0), f(50, 0)]), ear([f(50, 0.003), f(50, 0.003)]), ear([said(0.001, 0.003), said(0.001, 0.002), f(40, 0.001)]), ear([said(0.004, 0.2), null, true])]; }), [0, 0, 2, 2], 'a whisper over the noise of the phone is a voice; the noise alone is not');
+  await page.locator('.story[data-id=whisper]').tap();
+  await page.locator('.member').nth(0).tap(); await page.locator('.member').nth(1).tap();
+  await page.locator('#who-next').tap();
+  await page.locator('#spin').tap(); // one turn gives out all the parts
+  await page.locator('#roles-go').tap();
+  const read = async (from, to) => {
+    for (let i = from; i < to; i++) {
+      await page.waitForFunction(i => !document.getElementById('read').hidden && __radio().idx === i, i);
+      const b = await page.locator('#mic').boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down(); await page.waitForTimeout(520); await page.mouse.up();
+    }
+  };
+  const world = () => page.evaluate(() => JSON.parse(localStorage.getItem('mellis.world') || 'null')?.c?.radio || null);
+  await read(0, 3);
+  await page.waitForFunction(() => __radio().idx === 3);
+  await page.waitForTimeout(200);
+  await page.reload();
+  await page.locator('#resume-play').tap();
+  await read(3, 14);
+  await page.locator('#stop').tap({ timeout: 20000 });
+  assert.equal(await world(), null, 'nobody was heard: no parcel');
+  assert.ok(await page.locator('#gift').isHidden());
+  assert.match(await page.locator('#end-text').innerText(), /El paquet vos espera/, 'and nobody is blamed');
+  await onScreen(page, '#retry, #share, #to-passport, #replay, #again', 'no parcel yet');
+  await page.evaluate(() => { window.loud = 0.5; });
+  await page.locator('#retry').tap();
+  await read(0, 14);
+  await page.locator('#pause').waitFor({ timeout: 20000 });
+  const won = await world();
+  assert.deepEqual([won.p, won.w.length, won.s.plays], [{ shell: 2 }, 1, { whisper: 1 }], 'saved before the show begins: a short play read by two');
+  await page.locator('#stop').tap();
+  await page.locator('#gift .w-gift').waitFor();
+  await page.waitForTimeout(1000);
+  await onScreen(page, '#gift .w-gift, #share, #to-passport, #replay, #again', 'the parcel');
+  await page.locator('#replay').tap(); await page.locator('#stop').tap();
+  await page.locator('#again').tap();
+  assert.ok(await page.locator('#resume-play').isHidden(), 'nothing is left half way');
+  assert.equal(await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('mellis-radio-draft'); r.onsuccess = () => { const db = r.result, q = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]).get('play'); q.onsuccess = () => { db.close(); ok(!!q.result); }; }; })), false, 'nor kept');
+  await page.locator('.saved').first().tap(); await page.locator('#stop').tap();
+  assert.ok(await page.locator('#gift').isHidden(), 'an old show brings no parcel');
+  assert.deepEqual(await world(), won);
+});
+test('radio lighthouse: it says back her voice, the singers change it, the family\'s plays are its boats and stay as they were, and the great broadcast', { width: 360, height: 640 }, async page => {
+  await page.addInitScript(toneMic);
+  const door = `${URL_}world/index.html?fixture=1&corner=radio&levels=2212&land=double`, look = () => page.evaluate(() => Mellis.world.def('radio').own.look());
+  const open = async () => { await page.goto('about:blank'); await page.goto(`${door}#radio`); await page.waitForFunction(() => window.Mellis?.world?.def('radio')?.own.look?.()); await page.waitForTimeout(1200); };
+  await open();
+  assert.ok(!(await page.evaluate(() => indexedDB.databases())).some((d) => d.name === 'mellis-radio'), 'the island never makes the database of the game');
+  assert.equal((await look()).boats, 0);
+  await radioDo(page, true);
+  const was = await radioDo(page);
+  await open();
+  const first = await look();
+  assert.deepEqual([first.boats, first.houses], [1, 1], 'a boat and a house for the play of before');
+  await page.locator('.radio-boat').tap(); // a take that cannot be played stops nothing
+  await page.waitForFunction(() => Mellis.world.def('radio').own.look().said === 1);
+  // her voice: held while she speaks
+  await page.evaluate(() => { window.loud = 0.5; });
+  const m = await page.locator('.radio-mic').boundingBox();
+  await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2); await page.mouse.down();
+  await page.waitForFunction(() => Mellis.world.def('radio').own.look().rec); await page.waitForTimeout(900);
+  assert.ok((await look()).seen > 0.5 && await page.evaluate(() => [...document.querySelectorAll('.radio-wave')].some((e) => +e.style.opacity > 0.5)), 'she sees her voice go up the tower while she speaks'); await page.mouse.up();
+  await page.waitForFunction(() => Mellis.world.def('radio').own.look().voice === 'mic');
+  const key = (await look()).last.key;
+  assert.ok(Math.abs(key / 440 - 1) < 0.05, `what it says back is what it has heard: ${key}`);
+  for (const id of ['walrus', 'balloon', 'shell']) { await page.locator(`.radio-w [data-prize=${id}]`).tap(); await page.waitForFunction((id) => Mellis.world.def('radio').own.look().last.cast?.includes(id), id); }
+  await page.waitForTimeout(700); const big = await page.evaluate(() => document.querySelector('.radio-w [data-prize=shell]').getBoundingClientRect().width / document.querySelector('.radio-w [data-prize=alien]').getBoundingClientRect().width);
+  assert.ok(big > 1.7 && (await look()).things > 4 && (await look()).last.star === 'shell', `the one that speaks is the star, and the place goes its way: ${big}`);
+  assert.deepEqual((await look()).stand, ['walrus', 'balloon', 'shell']);
+  await page.locator('.radio-air.ready').tap({ force: true }); // it beats
+  await page.waitForFunction(() => Mellis.world.def('radio').own.look().on);
+  assert.ok(await page.locator('#trip').isHidden(), 'nothing covers the show');
+  await page.locator('.radio-w [data-prize=alien]').tap({ force: true });
+  assert.deepEqual((await look()).stand, ['walrus', 'balloon', 'shell'], 'during the show nobody moves from the balcony');
+  await page.waitForFunction(() => !Mellis.world.def('radio').own.look().on, null, { timeout: 25000 });
+  { const l = await look(); assert.ok(l.last.beats >= 30, 'the whole tune'); assert.deepEqual([l.last.stars, l.things, l.going], [['walrus', 'balloon', 'shell'], 0, 0], 'each has its turn in front, and nothing is left behind'); }
+  assert.deepEqual(await radioDo(page), was, 'what the family recorded is as it was, byte for byte');
+  assert.ok(!(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).includes('audio'), 'her voice is not kept anywhere');
 });
 
 // ---------- the Mellis rule in a representative game ----------
@@ -3287,7 +3369,7 @@ test('island: the first minute, with nothing won: a finger to the place, to the 
 });
 test('island: the cuckoos of the last album and the crafts on the board are already there: one moment, once', { width: 360, height: 640 }, async (page) => {
   // and a game that joined later says it in games.js alone (before): the hub knows with no corner file
-  await page.goto(`${URL_}trophies/index.html`);
+  await page.goto(`${URL_}families/index.html`);
   await page.evaluate(() => localStorage.setItem('mellis.memory.calendar', JSON.stringify({ '0-0': 1, '2-0': 1, '2-1': 1, '11-2': 2 })));
   const ids = ['classic', 'king', 'pizza', 'pirate', 'cool', 'party', 'frog', 'sneezy', 'baby', 'diver', 'rainbow', 'detective', 'fancy', 'opera', 'rock', 'wizard', 'vampire', 'sleepy', 'space', 'ghost', 'painter', 'dragon', 'robot', 'chef'];
   await page.evaluate((l) => { localStorage.removeItem('mellis.world'); localStorage.setItem('mellis.clock.album', JSON.stringify(Object.fromEntries(l.map((x, i) => [x, i % 5 ? 1 : 2])))); localStorage.setItem('mellis.crafts.board', JSON.stringify([{ id: 'new', craft: 'snow', date: '2026-12-20', photo: null, lv: 3 }, { id: 'old', craft: 'mummy', date: '2026-10-31', photo: 'data:x' }])); }, ids);
@@ -3330,8 +3412,8 @@ test('island: the sixth prize makes the corner grow, a visitor and its hosts pla
   await page.waitForFunction(() => Mellis.world.state().o);
   assert.deepEqual(await page.evaluate(() => Mellis.world.state().o), ['lighthouse']);
 });
-// Any game of the catalogue, joined: the hub's door and ring, the trophy room without it, a prize on the families' share card.
-test('island: a joined game on the hub, in the trophy room and on the families page', { width: 360, height: 640 }, async (page) => {
+// Any game of the catalogue, joined: the hub's door and ring, the old address of the trophy room, a prize on the families' share card.
+test('island: a joined game on the hub and on the families page, and an old link to the trophy room', { width: 360, height: 640 }, async (page) => {
   await page.route('**/games.js', async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: `${await res.text()}\nMELLIS_GAMES.find((g) => g.id === 'clock').corner = 12;` }); });
   await page.route('**/world/corners/clock.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `Mellis.world.add({ id: 'clock', name: { ca: 'Racó', es: 'Rincón', en: 'Corner' },
     prizes: Array.from({ length: 12 }, (_, i) => ({ id: 't' + i, name: { ca: 'Tic ' + i, es: 'Tic ' + i, en: 'Tick ' + i }, draw: () => '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#7bdff2"/></svg>' })) });` }));
@@ -3344,8 +3426,7 @@ test('island: a joined game on the hub, in the trophy room and on the families p
   await page.locator('#world-last .w-l1').waitFor();                   // the last prize she opened waves from the door
   assert.equal(await page.locator('a.game[href*="games/clock/"] .ring b').first().innerText(), '2');
   await page.goto(`${URL_}trophies/index.html`);
-  assert.equal(await page.locator('#case [href*="games/clock/"]').count(), 0, 'its prizes are on the island now');
-  assert.ok(await page.locator('#case .t-shelf').count() > 0, 'the others are still here');
+  await page.waitForURL(/world\/index\.html$/);
   await page.goto(`${URL_}families/index.html`);
   await page.locator('#trophy-pick option[value="clock/t0"]').waitFor({ state: 'attached' });
   const card = await page.evaluate(async () => { const c = await Kit.share.card(Mellis.trophyCard('clock/t0', 'Júlia')); return { text: c.text, size: c.blob.size }; });
@@ -3458,7 +3539,9 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
     // She flies to each one: it is in the middle, no corner's name is over it, and a finger beside it touches it and nobody else
     for (const d of Object.values(Toys.list)) {
       await L.flyTo({ wonder: d.id }); await nap(d.eye ? 900 : 120);
-      const t = [...T.shown(), ...T.live].find((o) => (d.own === 'train' ? o.train : d.own ? o.piece === d.own : T.mine[d.id].t && T.mine[d.id].t.piece ? o === T.mine[d.id].t : o.wonder === d.id && o.tapAs === 'toy')); if (!t || !(t.box || t.a)) { bad.push(`${d.id} is not there`); continue; }
+      const find = () => [...T.shown(), ...T.live].find((o) => (d.own === 'train' ? o.train : d.own ? o.piece === d.own : T.mine[d.id].t && T.mine[d.id].t.piece ? o === T.mine[d.id].t : o.wonder === d.id && o.tapAs === 'toy')); let t = find();
+      for (let i = 0; i < 20 && !(t && (t.box || t.a)); i++) { await nap(100); t = find(); }                      // the picture of the place she has arrived at may still be on its way
+      if (!t || !(t.box || t.a)) { bad.push(`${d.id} is not there`); continue; }
       for (let i = 0; d.eye && i < 30 && Math.abs(T.screen(t).x / innerWidth - 0.5) > 0.2; i++) await nap(100);   // the camera follows the ones that move, slower on a busy machine
       const a = t.box || t.a, s = T.screen(t), k = (t.size || 1) * s.s, x = s.x - (a.w * k * 0.86) / 2 - 20, y = s.y - (t.mid ? 0 : (a.h * k) / 2), got = T.under(Math.max(6, x), y);
       if (s.x < innerWidth * 0.25 || s.x > innerWidth * 0.8 || y < 60 || y > innerHeight * 0.75) bad.push(`${d.id} is at ${Math.round(s.x)}, ${Math.round(y)}`);
@@ -3574,7 +3657,7 @@ test("house: she goes in from the list, she moves a twin and cooks, a photo come
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.crafts.board')), before, 'the house only reads');
 });
 // What each piece holds, with what the games write today and with what their first versions wrote. An error in the page fails any test
-for (const [when, save, holds] of [['as the games keep it today', NOW, { wall: 6, flowers: 7, books: 6, tales: 6, stamps: 6, cabinet: 3, board: 6, herd: 5, trunk: 2, cobwebs: 0 }], ['as it was in the first versions', OLD, { wall: 2, flowers: 2, books: 1, tales: 2, stamps: 1, cabinet: 1, board: 2, herd: 2, trunk: 2, cobwebs: 0 }]]) {
+for (const [when, save, holds] of [['as the games keep it today', NOW, { wall: 6, flowers: 7, books: 6, tales: 6, stamps: 6, cabinet: 3, board: 6, herd: 5, trunk: 2, cobwebs: 0 }], ['as it was in the first versions', OLD, { wall: 2, flowers: 2, books: 1, tales: 2, stamps: 1, cabinet: 0, board: 2, herd: 2, trunk: 2, cobwebs: 0 }]]) {
   test(`house: the five rooms with a full save, ${when}: each thing in its place, and every one of them comes to her and moves`, { width: 360, height: 640, motion: 'reduce' }, async (page) => {
     await atHome(page, save);
     // her voice in the first line of a play, where the theatre keeps it
@@ -3587,13 +3670,13 @@ for (const [when, save, holds] of [['as the games keep it today', NOW, { wall: 6
       const n = (q) => document.querySelectorAll(q).length;
       return { wall: n('.h-frame:not(.none)') + n('.m-wall'), flowers: n('.h-flower') + n('.m-flowers'), books: n('.s-books .h-book') + n('.m-books'), tales: n('.s-tales .h-book') + n('.m-tales'), stamps: n('.s-stamps .h-book') + n('.m-stamps'), cabinet: n('.h-j:not(.none)'), board: n('.h-pin:not(.none) b svg, .h-pin:not(.none) b .hb-mug:not(:has(svg))'), herd: House.folk.all().filter((a) => a.home).length, trunk: n('.tk-in svg'), cobwebs: n('.s-books .web, .s-tales .web, .s-stamps .web') };
     });
-    assert.ok(seen.cabinet >= holds.cabinet, 'her potions, and a jar for each game that is not on the island yet');
-    assert.deepEqual({ ...seen, cabinet: holds.cabinet }, holds);
+    assert.deepEqual(seen, holds);
     // Every single thing there is, big: it is drawn, it turns its pages, and it does something when she touches it
     const bad = await page.evaluate(async () => {
       const out = [], nap = (ms) => new Promise((r) => setTimeout(r, ms));
       for (const spot of ['wall', 'books', 'tales', 'stamps', 'board', 'cabinet']) {
         const all = [...new Map(HouseBrings.map((b, i) => [b, (House.state.have[i] || []).length])).entries()].filter(([b]) => b.spot === spot).reduce((n, [, k]) => n + k, 0);
+        if (!all) continue;                                              // an empty place: nothing to look at
         House.walk(HouseRooms.rooms.findIndex((r) => (spot === 'wall' ? r.id === 'living' : spot === 'cabinet' ? r.id === 'kitchen' : r.id === 'library')));
         for (let i = 0; i < (spot === 'board' ? 1 : all); i++) {
           await House.look(spot, i); await nap(40);
@@ -4131,6 +4214,118 @@ test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% te
   await page.evaluate(() => { window.__clock().start(5); });
   await onScreen(page, '#clock', 'quarts sideways');
   await onScreen(page, '#done', 'quarts sideways');
+});
+
+// ---------- Aprenem: El meu poble ----------
+// the camera goes to a building, as her finger would take it there; where its door is on the screen then
+const townDoor = (page, id) => page.evaluate(async (id) => { const { map } = __town, q = map.spot(id, 52, 62); await map.look(q.x, q.y, { ms: 0, rest: null }); const b = map.host.getBoundingClientRect(), s = map.screen(q.x, q.y - 30); return [b.left + s.x, b.top + s.y]; }, id);
+test('town: a day in town, a wrong door, everybody helped, and the town keeps what she learned', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('mellis.town.learned')) { localStorage.setItem('mellis.town.learned', '{"places":{"bakery":1},"jobs":{"post":1}}'); localStorage.setItem('mellis.town.lessons', '{"1":1}'); } }); // what she had before this version
+  await page.goto(`${URL_}learn/town/index.html`);
+  await page.locator('.mission[data-id="1"]').click(); // the camera goes there; ▶️ starts it
+  await page.waitForTimeout(500);
+  await page.locator('#go').click();
+  const now = () => page.evaluate(() => { const n = __town.TK.cur?.now; return n ? { i: n.i, right: n.right, free: __town.TK.free() && !!__town.TK.touch } : null; });
+  const helped = [];
+  for (let i = 0; i < 8; i++) {
+    await page.waitForFunction((k) => { const n = __town.TK.cur?.now, go = document.getElementById('go'); if (n?.i !== k && !go.hidden) go.click(); return n?.i === k && __town.TK.touch && __town.TK.free(); }, i, { timeout: 20000, polling: 100 });
+    await page.waitForTimeout(500); // a tap just after the last scene is not an answer to this one
+    const { right } = await now();
+    if (i === 2) { // a door that cannot help: a heart breaks, nothing is told, and the neighbour still waits
+      await page.touchscreen.tap(...await townDoor(page, right === 'bakery' ? 'market' : 'bakery'));
+      await page.waitForFunction(() => __town.TK.round.hearts === 2);
+      assert.equal(await page.locator('.bl.good').count(), 0, 'no hint after the first miss');
+      await page.waitForFunction(() => __town.TK.free() && __town.TK.touch);
+      assert.equal((await now()).right, right);
+      await page.waitForTimeout(500);
+    }
+    await page.touchscreen.tap(...await townDoor(page, right));
+    await page.locator(`#inside[data-id="${right}"]:not([hidden])`).waitFor({ timeout: 15000 });
+    await page.waitForTimeout(400);
+    const hot = await page.locator('#inside .hitme').boundingBox();
+    await page.touchscreen.tap(hot.x + hot.width / 2, hot.y + hot.height / 2); // the one thing to do in each place
+    await page.locator('#inside .room.done').waitFor();
+    helped.push(right);
+  }
+  assert.equal(new Set(helped).size, 8);
+  // the party: the windows shine as her finger passes over the houses
+  await page.waitForFunction(() => { const go = document.getElementById('go'); if (!go.hidden) go.click(); return __town.TK.cur?.now?.step === 'party' && __town.TK.touch; }, null, { timeout: 20000, polling: 100 });
+  const doors = await page.evaluate(() => Object.values(__town.TK.cur.now.at).map((q) => [q.x, q.y]));
+  assert.ok(doors.length >= 5, 'enough houses to light');
+  assert.equal(await page.locator('.bl.lit').count(), 1, 'the first light is on already');
+  await page.mouse.move(...doors[0]); await page.mouse.down();
+  for (const d of doors) await page.mouse.move(...d, { steps: 3 });
+  await page.mouse.up();
+  await page.waitForFunction(() => __town.TK.cur.now.step === 'dance');
+  await page.waitForFunction(() => { const go = document.getElementById('go'); if (!go.hidden) go.click(); return !document.getElementById('win').hidden; }, null, { timeout: 20000, polling: 100 });
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 2);
+  await onScreen(page, '.w-gift, #again, #to-town', 'town: the end');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.world')).c.town.w.map((x) => [x.p, x.l])), [['baker', 2]], 'one mission, one parcel');
+  await page.locator('#to-town').click();
+  const kept = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('mellis.town.learned')), l: JSON.parse(localStorage.getItem('mellis.town.lessons')) }));
+  assert.deepEqual([Object.keys(kept.s.places).sort(), kept.s.jobs, kept.l], [[...new Set(['bakery', ...helped])].sort(), { post: 1 }, { 1: 2 }]);
+});
+for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+  test('town: every mission and every text of it leaves her buttons on the screen', { width, height, text, motion: 'reduce' }, async (page) => {
+    await page.goto(`${URL_}learn/town/index.html`);
+    await fits(page, ['.mission', '#ask'], 'town: home');
+    await onScreen(page, '.mission', 'town: home');
+    for (let id = 1; id <= 7; id++) {
+      await page.evaluate((n) => __town.TK.begin(n), id);
+      const bad = await page.evaluate((n) => { // the longest things said in each mission, with ▶️ out, in the three languages
+        const T = TOWN, out = [], long = (list, l) => list.map((x) => x[l]).sort((a, b) => b.length - a.length).slice(0, 2);
+        const SAID = { 1: [...T.PLACES.map((p) => p.fact), ...T.NEEDS.map((x) => x.t)], 6: [...Object.values(T.SPOTS).flatMap((s) => Object.values(s))], 7: [...T.CASES.map((c) => c.t)] };
+        for (const l of ['ca', 'es', 'en']) {
+          Mellis.setLang(l);
+          for (const line of [null, ...long(SAID[n] || [], l)]) {
+            if (line) { __town.TK.ask(() => line, { quiet: true }); __town.TK.go(() => {}); }
+            for (const e of document.querySelectorAll('#panel button, #ask, #bar .sq')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).visibility !== 'hidden' && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1)) out.push(`${n} ${l} ${e.id || e.className} ${Math.round(r.bottom)}×${Math.round(r.right)}: ${line}`); }
+          }
+        }
+        return out;
+      }, id);
+      assert.deepEqual(bad, []);
+    }
+  });
+}
+
+test('town: on the island a finger that moves brings the giants wherever it starts, the camera goes with them, the neighbours they pass make a big tower, and a finger that stays on a house moves it', { width: 360, height: 640 }, async (page) => {
+  const open = async (levels) => {
+    await page.goto(`${URL_}world/index.html?fixture=1&corner=town&n=12&levels=${levels}&z=${levels}#town`);
+    await page.waitForFunction(() => window.Mellis?.world?.def('town')?.own?.look && Mellis.island.room && !Mellis.island.room.busy);
+    await page.waitForTimeout(800);
+    await page.waitForFunction(() => !document.querySelector('.c-moment')); // with nothing won, the land tells first how it goes
+  };
+  const look = () => page.evaluate(() => { const o = Mellis.world.def('town').own.look(), b = document.querySelector('.town-w').getBoundingClientRect(); return { ...o, b: [b.left, b.top, b.right, b.bottom] }; });
+  const state = (x) => page.waitForFunction((v) => Mellis.world.def('town').own.look().state === v, x, { timeout: 25000 });
+  const at = (o, [x, y]) => [Math.max(o.b[0] + 5, Math.min(o.b[2] - 5, (x - o.seen.x) * o.seen.z + o.b[0])), Math.max(o.b[1] + 5, Math.min(o.b[3] - 5, (y - o.seen.y) * o.seen.z + o.b[1]))];
+  const cdp = await page.context().newCDPSession(page), touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }); // a real finger: it belongs to what it touched first
+  for (const [levels, starts] of [['0', ['fountain', 'sky']], ['2222', ['house', 'neighbour', 'tree']]]) {
+    await open(levels);
+    for (const from of starts) {
+      const o = await look(), [x, y] = { fountain: [180, 330], sky: [120, o.b[1] + 6], house: at(o, [o.doors.fire[0] - 50, o.doors.fire[1] - 25]), neighbour: at(o, [o.doors.gardener[0], o.doors.gardener[1] - 30]), tree: [o.b[0] + 30, o.start[1] + o.b[1] - 35] }[from];
+      await touch('touchStart', [x, y]);
+      for (let k = 1; k <= 8; k++) { await touch('touchMove', [x + (x > 100 ? -k : k) * 9, y + k * 14]); await page.waitForTimeout(60); }
+      await page.waitForFunction(([a, b]) => { const l = Mellis.world.def('town').own.look(); return l.state === 'walk' && l.seen.z > 1.5 && Math.hypot(l.head[0] - a, l.head[1] - b) > 30; }, o.start, { timeout: 6000 }).catch(() => assert.fail(`a finger from the ${from} with ${levels} does not bring them`));
+      await touch('touchEnd'); await state('idle'); await page.waitForTimeout(700);
+      assert.deepEqual((await look()).order, o.order, 'and no house moves');
+    }
+  }
+  const o = await look(); await page.mouse.move(...at(o, o.start)); await page.mouse.down();
+  for (const id of ['fire', 'baker']) {                            // the village goes by under her finger: she follows the door
+    for (let k = 0; k < 160; k++) { const l = await look(); if (l.line.includes(id)) break; assert.ok(k < 159, `${id} joins in`); await page.mouse.move(...at(l, [l.doors[id][0], l.doors[id][1] + 3])); await page.waitForTimeout(60); }
+  }
+  await page.mouse.up(); await state('tower');
+  await page.waitForTimeout(1900);
+  const people = await page.locator('.town-p.walk').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height));
+  assert.ok(people.length >= 2 && people.every((h) => h > 150), `they fill the screen: ${people}`);
+  await state('idle');
+  const end = await look();
+  assert.ok(end.last.people >= 2 && end.paved > 0 && end.seen.z === 1, 'they climbed, the streets they walked are paved, and the whole village is back');
+  await page.mouse.move(...at(end, [end.doors.baker[0], end.doors.baker[1] - 25])); await page.mouse.down();
+  await page.locator('.town-mark').first().waitFor();             // a finger that stays picks the house up: every plot says so
+  await page.mouse.move(...at(end, [end.doors.gardener[0], end.doors.gardener[1] - 20]), { steps: 12 }); await page.mouse.up();
+  await page.waitForFunction(([a, b]) => { const q = Mellis.world.def('town').own.look().order; return q[a] === 'gardener' && q[b] === 'baker'; }, [end.order.indexOf('baker'), end.order.indexOf('gardener')]);
 });
 
 // ---------- La roda de l'any (games/calendar): daily tear-off, year wheel, full round with miss + village feast finale ----------

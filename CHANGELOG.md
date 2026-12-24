@@ -4,6 +4,23 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.72.0] — 2026-12-24
+### Added
+- **El meu poble, new from top to bottom**: she is inside the town, takes neighbours by the hand, reads the signs, lights the party, sorts the bins in her own square and turns a crank that takes the square back to Granny's days.
+- **El nostre poble**, the corner of El meu poble: a finger that moves brings the two giants running and leads them through the streets, with the camera close to them; each of the twelve neighbours who joins changes the whole parade, and at the end they make a human tower that fills the screen. Six pairs of friends do something big when they live next door.
+- **El far de la ràdio**, the corner of Ràdio Mellis: a lighthouse that repeats her voice, twelve singers who each change the sound and the whole place, and La gran emissió, six shows with an ending that grows with the number of singers. The plays the family has saved come by boat and light up the houses of the coast.
+- **Ràdio Mellis**: three short plays for two (an elephant, a button, a lost sock).
+- Service worker cache `laboratorio-mellis-1.72.0`.
+
+### Changed
+- **All twenty-one games and lessons live on the island now**: the trophy room is gone (an old link to it opens the island), and the rings of the hub, the families page's share card and the backup's count read the island.
+- Ràdio Mellis: a play read aloud brings its parcel when a third of its lines have any voice above the phone's background noise, and a half-read play is kept until its show has been saved.
+- The prizes won before in these two come over to the island once.
+
+### Fixed
+- The island: the Reserve of Els animals read everything saved many times per picture and kept a whole processor busy (a hot phone); it does so no more.
+- El meu poble and Ràdio Mellis: the emoji grids keep their width on Android, whose emoji are wider.
+
 ## [1.71.0] — 2026-12-24
 ### Added
 - **El taller de na Tinta**, the corner of La impremta boja: twelve helpers, a printed page that rides the belts, a hero with a feast for every pair of helpers, and a lever that makes a different disaster when the page is empty.

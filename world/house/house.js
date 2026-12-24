@@ -44,7 +44,7 @@ window.House = (() => {
   };
   const get = (key, def) => { const v = M.store.get(key, def); return v == null ? def : v; };
   async function read(b) {
-    try { await bring(b.first); return (await b.read(get, k)) || []; } catch (e) { console.error(b.spot, e); return []; }
+    try { return (await b.read(get, k)) || []; } catch (e) { console.error(b.spot, e); return []; }
   }
   const ofSpot = (spot) => B.map((b, i) => ({ b, i })).filter((x) => x.b.spot === spot);
   // everything in a spot, one after another: [{ b, x }]
@@ -85,9 +85,9 @@ window.House = (() => {
     h.ro = window.ResizeObserver && new ResizeObserver(() => { if (h !== mine || !h.line.clientWidth) return; h.line.scrollLeft = h.at * h.line.clientWidth; folk.resize(); big.reherd(); kitchen.place(); drift(); });
     if (h.ro) h.ro.observe(h.line);
     document.addEventListener('click', muted);
-    // what the phone keeps comes first; what has to be brought (the radio's voices, the cabinet) goes in when it is ready
+    // what the phone keeps comes first; what has to be brought (the radio's voices) goes in when it is ready
     const take = async (b, i) => { const list = await read(b); if (h === mine) h.have[i] = list; };
-    const late = B.filter((b) => b.first || b.later);
+    const late = B.filter((b) => b.later);
     late.forEach((b) => take(b, B.indexOf(b)).then(() => { if (h === mine) again(b.spot); }));
     await Promise.all(B.map((b, i) => (late.includes(b) ? null : take(b, i))));
     if (h !== mine) return;

@@ -5,7 +5,7 @@
   const FAMILY_KEY = 'mellis.passport.family';     // shared with the passport, so member ids match
   const PENDING_KEY = 'mellis.passport.pending';   // a book for the passport to pre-fill
   const MAX_SHOWS = 5;
-  const NEW_PLAYS = ['kings', 'throne', 'stripes', 'santantoni'];   // «NOU!» until she opens each one
+  const NEW_PLAYS = ['whisper', 'button', 'sock'];   // «NOU!» until she opens each one
   const OPENED_KEY = 'mellis.radio.opened';        // story ids
   const RATE = 22050;                              // final show: mono, 22 kHz WAV (plays everywhere)
   // No hearts here: reading aloud is creative, there are no wrong answers.
@@ -29,6 +29,11 @@
     share: L('Comparteix', 'Compartir', 'Share'),
     passport: L('Al passaport', 'Al pasaporte', 'To the passport'),
     again: L('Una altra', 'Otra', 'Another'),
+    listen: L('Escolta', 'Escuchar', 'Listen'),
+    resume: L('Continua el teatre', 'Continuar el teatro', 'Carry on with the play'),
+    hear: L('Escolta la frase', 'Escuchar la frase', 'Hear the line'),
+    quiet: L("Avui l'antena no ha sentit cap veu. El paquet vos espera!", 'Hoy la antena no ha oído ninguna voz. ¡El paquete os espera!', 'The aerial heard no voices today. Your parcel is waiting!'),
+    retry: L('Tornam-hi!', '¡Otra vez!', 'Try again!'),
     isNew: L('NOU!', '¡NUEVO!', 'NEW!'),
     reader: L('Lector', 'Lector', 'Reader'),
     cast: L('Repartiment', 'Reparto', 'Starring'),
@@ -90,6 +95,7 @@
   let story = null, readers = [], parts = {}, takes = [], idx = 0, saved = [];
   async function renderHome() {
     P.home();
+    const half = offerPlay();
     const opened = M.store.get(OPENED_KEY, []);
     $('stories').innerHTML = STORIES.map((s) => {
       const w = s.lines.reduce((n, x) => n + words(x.t[M.lang]), 0);
@@ -100,10 +106,10 @@
         ${NEW_PLAYS.includes(s.id) && !opened.includes(s.id) ? `<span class="s-new">${M.t(TEXT.isNew)}</span>` : ''}</button>`;
     }).join('');
     saved = (await allShows()).sort((a, b) => b.date.localeCompare(a.date));
+    await half;
     const plays = saved.filter(s => !s.premiere);
     if (!$('home').hidden) P.shelf(saved.filter(s => s.premiere));
     // Her own things come first. When they push the plays below the screen, this takes her there.
-    $('to-plays').hidden = !saved.length && $('resume').hidden;
     $('to-plays').ariaLabel = $('plays').textContent;
     $('to-plays').innerHTML = '🎭' + (NEW_PLAYS.some((id) => !opened.includes(id)) ? `<span class="s-new">${M.t(TEXT.isNew)}</span>` : '');
     $('mine-title').hidden = $('mine').hidden = !plays.length;
@@ -114,12 +120,13 @@
       const who = sh.readers.map((id) => (fam.find((m) => m.id === id) || {}).e || '🙂').join('');
       return s ? `<button class="saved" data-id="${esc(sh.id)}"><span class="s-emoji small">${s.emoji}</span><span><b>${M.t(s.title)}</b><small>${new Date(sh.date).toLocaleDateString()} · ${who}</small></span><span class="play">▶️</span></button>` : '';
     }).join('');
+    $('to-plays').hidden = $('home').hidden || $('plays').getBoundingClientRect().bottom + scrollY < innerHeight - 90;
   }
   const P = window.RadioPremiere({ $, esc, show, wait, replay: replaySaved, clunk: () => sfxLive('clunk'),
     media(value) {
       // Unpublished audio stays off the show shelf and out of family exports.
       return idb(value === undefined ? 'readonly' : 'readwrite', s => value === undefined
-        ? s.get('page') : value ? s.put(value) : s.clear(), 'mellis-radio-draft').catch(() => null);
+        ? s.get('page') : value ? s.put(value) : s.delete('page'), 'mellis-radio-draft').catch(() => null);
     },
     prepare(script, clips, lang) {
       writing = true;
@@ -143,6 +150,28 @@
     },
   });
   let writing = false, cover = null;
+  // A family play is long: with the phone locked or a call in the middle, what they had read is still here. It is kept beside the page of
+  // La meva estrena, away from the finished shows, and goes when the play is over.
+  let kept = null;
+  const keepPlay = () => { if (!story.premiere) idb('readwrite', (s) => s.put({ id: 'play', storyId: story.id, readers, parts, takes: takes.slice(), idx }), 'mellis-radio-draft').catch(() => {}); };
+  const dropPlay = () => { $('resume-play').hidden = true; return idb('readwrite', (s) => s.delete('play'), 'mellis-radio-draft').catch(() => {}); };
+  async function offerPlay() {
+    kept = await idb('readonly', (s) => s.get('play'), 'mellis-radio-draft').catch(() => null);
+    const s = kept && STORIES.find((x) => x.id === kept.storyId), ok = s && Array.isArray(kept.takes) && kept.readers?.length && kept.takes.some(Boolean);
+    if (ok) kept.idx = Math.min(kept.idx, s.lines.length - 1);   // read to the end but not saved (closed too soon, storage full): from its last line it can be tried again
+    $('resume-play').hidden = !ok;
+    if (ok) $('resume-play').innerHTML = `<span>${s.emoji}</span><b>${M.t(TEXT.resume)} ➜</b><small>${kept.idx + 1}/${s.lines.length}</small>`;
+  }
+  $('resume-play').onclick = async () => {
+    M.sounds.pop();
+    writing = false;
+    story = STORIES.find((s) => s.id === kept.storyId);
+    ({ readers, parts, idx } = kept);
+    takes = kept.takes.slice();
+    await openMic();
+    show('read');
+    renderLine();
+  };
   $('premiere-door').onclick = () => {
     M.sounds.pop();
     P.reset();
@@ -175,6 +204,7 @@
     replaySaved(saved.find((x) => x.id === b.dataset.id));
   });
   function replaySaved(sh) {
+    parcel = null;
     M.sounds.pop();
     P.clean();
     cover = sh.cover;
@@ -220,6 +250,7 @@
     }
     assignParts();
     show('roles');
+    if (readers.length === 1) { renderRoles(story.cast.length); return; }   // alone she has all the parts: nothing to draw lots for
     renderRoles(0);
     say(M.t(TEXT.roles));
   });
@@ -256,15 +287,18 @@
     $('roles-go').textContent = '🎙️ ' + M.t(TEXT.start);
   }
   // the reader faces flicker like a roulette, slowing down, then land on the chosen one
-  async function spinOne() {
+  async function spinAll() {
     if (rolling) return;
     rolling = true;
-    const i = revealed;
+    while (revealed < story.cast.length && !$('roles').hidden) await spinOne(revealed);
+    rolling = false;
+  }
+  async function spinOne(i) {
     const fam = family().filter((m) => readers.includes(m.id));
     const el = $('rw-' + i);
     el.parentElement.classList.add('spinning');
-    let delay = 60;
-    for (let k = 0; k < 14; k++) {
+    let delay = 45;
+    for (let k = 0; k < 11; k++) {
       const m = fam[k % fam.length];
       el.textContent = m.e;
       M.sounds.flip();
@@ -272,21 +306,22 @@
       delay *= 1.18;
     }
     M.sounds.match();
-    rolling = false;
     renderRoles(i + 1);
     const c = story.cast[i];
     const m = family().find((x) => x.id === parts[c.id]);
     say(`${M.t(c.name)}: ${memberName(m)}`);
+    await wait(1100);
   }
-  $('spin').addEventListener('click', spinOne);
-  $('roles-go').addEventListener('click', async () => {
+  $('spin').addEventListener('click', () => { $('spin').disabled = true; spinAll().finally(() => { $('spin').disabled = false; }); });
+  $('roles-go').addEventListener('click', startPlay);
+  async function startPlay() {
     M.sounds.pop();
     takes = [];
     idx = 0;
     await openMic();
     show('read');
     renderLine();
-  });
+  }
 
   // ---------- Reading: hold the 🎙️ while reading each line ----------
   let stream = null, actx = null, analyser = null, recorder = null, chunks = [], holdStart = 0, holding = false, raf = 0;
@@ -326,6 +361,8 @@
     $('l-name').textContent = M.t(c.name);
     $('l-who').textContent = TEXT.yourTurn[M.lang](memberLabel(m));
     $('l-text').textContent = line.t[M.lang];
+    $('l-ear').hidden = !!story.premiere;
+    $('l-ear').ariaLabel = M.t(TEXT.hear);
     $('l-back').disabled = !story.premiere && idx === 0;
     $('l-tip').textContent = holding ? '🔴 ' + M.t(TEXT.recording) : stream ? M.t(TEXT.hold) : M.t(TEXT.noMic);
     $('mic').hidden = !stream;
@@ -411,8 +448,12 @@
     if (idx > 0) { idx--; renderLine(); }
     else if (story.premiere) { closeMic(); P.back(); }
   });
+  // Whoever cannot read it yet hears it first, in the phone's voice, and then says it
+  $('l-ear').addEventListener('click', () => { if (!holding && !recorder) say(story.lines[idx].t[M.lang]); });
   function nextLine() {
+    M.hush();
     idx++;
+    if (takes.some(Boolean)) keepPlay();
     if (idx < story.lines.length) { renderLine(); return; }
     closeMic();
     if (story.premiere) { P.chooseCover(true, takes); return; }
@@ -608,10 +649,12 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
     const out = [];
+    loudness = [];
     for (let i = 0; i < story.lines.length; i++) {
       out[i] = null;
       if (!takes[i]) continue;
-      try { out[i] = trim(ctx, await ctx.decodeAudioData(await takes[i].arrayBuffer())); } catch (e) { /* skip a broken take */ }
+      loudness[i] = true;                          // recorded, but this phone cannot open it again: it counts as a voice
+      try { const b = await ctx.decodeAudioData(await takes[i].arrayBuffer()); loudness[i] = loud(b); out[i] = trim(ctx, b); } catch (e) { /* skip a broken take */ }
       $('make-bar').style.width = `${(i / story.lines.length) * 60}%`;
     }
     ctx.close();
@@ -699,6 +742,33 @@
     return new Blob([out], { type: 'audio/wav' });
   }
 
+  // ---------- The parcel: one for each play finished and saved with their voices in it, never for a replay ----------
+  // How loud a take is, every 20 ms, before its silences are cut
+  let loudness = [];
+  function loud(b) {
+    const d = b.getChannelData(0), n = Math.round(b.sampleRate / 50), out = [];
+    for (let i = 0; i + n <= d.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) s += d[j] * d[j]; out.push(Math.sqrt(s / n)); }
+    return out;
+  }
+  // How many lines have somebody in them. A quiet girl far from the phone counts: what matters is that something stands out of the noise this
+  // phone makes by itself (the softest tenth of all it has recorded today), for a tenth of a second. In doubt, yes; only an empty take is a no.
+  function ear(list) {
+    const all = list.filter(Array.isArray).flat().sort((a, b) => a - b), room = all[Math.floor(all.length / 10)] || 0;
+    return list.filter((x) => x === true || (Array.isArray(x) && x.filter((v) => v > 0.02 || (v > 0.0008 && v > room * 1.6)).length >= 5)).length;
+  }
+  let parcel = null;                               // what this play has won; 'quiet': no voices, no parcel; null: a replay, or it could not be saved
+  // A short play is one star and a long one two; read between two or more, one more. A premiere, written and performed, is always three.
+  const starsOf = () => (story.premiere ? 3 : (story.short ? 1 : 2) + (readers.length > 1 ? 1 : 0));
+  function award() {
+    const all = story.lines.length, voices = takes.some(Boolean) ? ear(loudness) : 0, onPaper = story.premiere && cover && !takes.some(Boolean);
+    if (!savedOK) return;
+    if (voices < all / 3 && !onPaper) { parcel = 'quiet'; return; }
+    parcel = M.world.win('radio', starsOf());
+    if (story.premiere) return;
+    const plays = M.world.get('radio', 'plays', {}) || {};
+    M.world.set('radio', 'plays', { ...plays, [story.id]: (plays[story.id] || 0) + 1 });   // a house of the coast lights up
+  }
+
   async function playShow(isNew) {
     show('show');
     M.hush();
@@ -709,6 +779,7 @@
     if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; }
     wavBlob = null;
     timeline = [];
+    if (isNew) parcel = null;
     $('show').classList.toggle('writing', !!story.premiere);
     $('stage').hidden = !!story.premiere;
     $('credits').hidden = $('scene').hidden = $('live-nav').hidden = true;
@@ -724,6 +795,7 @@
       if (savedOK) P.finish();
     }
     if (!recorded) {
+      if (isNew) award();
       if (story.premiere) announce(true);
       else speakShow();
       return;
@@ -733,6 +805,11 @@
     $('make-bar').style.width = '0%';
     try {
       const buffers = await decodeAll();
+      if (isNew) {                                 // everything saved before the first note
+        if (!story.premiere) savedOK = await saveShow({ id: 's' + Date.now(), date: new Date().toISOString(), storyId: story.id, lang: lastShowLang, readers, parts, takes });
+        if (!story.premiere && savedOK) dropPlay();        // safe among the shows: only now does the half one go
+        award();
+      }
       if (story.premiere && buffers.some(b => !b)) { announce(true); return; }
       wavBlob = wav(await render(buffers));
     } catch (e) {
@@ -742,7 +819,6 @@
     }
     $('make-bar').style.width = '100%';
     $('making').hidden = true;
-    if (isNew && !story.premiere) saveShow({ id: 's' + Date.now(), date: new Date().toISOString(), storyId: story.id, lang: lastShowLang, readers, parts, takes });
     $('share').disabled = false;
     announce(false);
   }
@@ -798,6 +874,8 @@
     endLabels();
     rollCredits();
     M.confetti();
+    if (parcel && parcel !== 'quiet') { sfxLive('applause'); wait(500).then(() => sfxLive('tada')); }
+    else if (parcel) { say(M.t(TEXT.quiet)); return; }
     if (story.premiere) say(M.t(P.chants[0]));
   }
   function endLabels() {
@@ -806,9 +884,17 @@
     if (story.premiere) P.chant(bows);
     else $('encore').hidden = true;
     $('end-text').textContent = savedOK ? M.t(TEXT.done) : M.t(L("No s’ha pogut desar.", 'No se ha podido guardar.', 'Could not save this show.'));
-    $('share').textContent = '📤 ' + M.t(TEXT.share);
-    $('to-passport').textContent = '🛂 ' + M.t(TEXT.passport);
-    $('again').textContent = '🔁 ' + M.t(TEXT.again);
+    const won = !!parcel && parcel !== 'quiet', label = (id, e, t) => { $(id).innerHTML = `<i>${e}</i> <span>${M.t(t)}</span>`; };
+    $('show-end').classList.toggle('prized', !!parcel);
+    $('gift').hidden = !won;
+    if (won) M.world.gift($('gift'), 'radio');
+    $('retry').hidden = parcel !== 'quiet' || !!story.premiere;
+    $('retry').textContent = '🎙️ ' + M.t(TEXT.retry);
+    if (parcel === 'quiet') $('end-text').textContent = M.t(TEXT.quiet);
+    label('share', '📤', TEXT.share);
+    label('to-passport', '🛂', TEXT.passport);
+    label('replay', '▶️', TEXT.listen);
+    label('again', '🎭', TEXT.again);
   }
   // movie-style credits: the title, who played each character, and the radio's name, sliding up
   function rollCredits() {
@@ -883,6 +969,7 @@
     if (audioEl) audioEl.pause();
     location.href = '../passport/index.html';
   });
+  $('retry').addEventListener('click', startPlay);
   $('again').addEventListener('click', () => { M.sounds.pop(); if (audioEl) audioEl.pause(); show('home'); renderHome(); });
 
   // ---------- Wiring ----------
@@ -903,9 +990,12 @@
     }
   }
   M.mountControls($('controls'));
+  // What there was before the island, kept once: `before` in games.js brings it over, and the premieres from now on bring their own parcels
+  if (M.store.get('mellis.radio.old', null) === null) M.store.set('mellis.radio.old', M.store.get('mellis.radio.premieres', 0));
+  M.world.shadow($('for-prize'), 'radio');
   M.onLang(renderText);
   $('mascots').innerHTML = M.mascotsSVG('wave');
   show('home');
   renderText();
-  window.__radio = () => ({ story, readers, parts, takes, idx, timeline, wavBlob, beat, live, premiere: P.state() }); // for automated testing
+  window.__radio = () => ({ story, readers, parts, takes, idx, timeline, wavBlob, beat, live, ear, premiere: P.state() }); // for automated testing
 })();

@@ -40,7 +40,7 @@ await test('the recordings are complete, and they cover the hub, the Mellis rule
 });
 await test('Catalan: the lines she hears most are recorded, and every clip named is there', () => {
   const has = (text) => Speech.sentences(spoken(text)).every((s) => manifest.clips.ca[Speech.key(s)]);
-  for (const line of ['Hola! Som les Mellis. A què jugam avui?', 'Oh, oh!', 'Oh, oh! No queden cors!', 'Tornem-hi!', "T'estimam!", 'Genial! Quin equip!', 'Lliçó acabada!']) assert.ok(has(line), `recorded: ${line}`);
+  for (const line of ['Hola! Som les Mellis. A què jugam avui?', 'Oh, oh!', 'Oh, oh! No queden cors!', 'Tornem-hi!', "T'estimam!", 'Genial! Quin equip!', 'Molt bé!']) assert.ok(has(line), `recorded: ${line}`);
   for (const f of Object.values(manifest.clips.ca)) assert.ok(existsSync(join(ROOT, 'speech', f)), f);
 });
 await test('Catalan: numbers in words, with the gender of what they count and the forms of Mallorca', () => {
@@ -87,7 +87,7 @@ await test('the cards: every page that builds its lines lists them, whole, in bo
   assert.deepEqual(CARD_PAGES(ROOT).sort(), ['games/cards', 'games/memory', 'games/press', 'learn/animals', 'learn/body', 'learn/friends', 'learn/town']);
   const has = (dir, lang, line) => assert.ok(cardLines(ROOT, dir, lang).includes(line), `${dir}: ${line}`);
   has('learn/animals', 'ca', 'El sard menja eriçons.');
-  has('learn/town', 'es', 'La maestra enseña a leer y a contar. La maestra trabaja en el colegio.');
+  has('learn/town', 'es', 'La maestra enseña a leer y a contar.');
   has('games/press', 'ca', 'El ca té gana.');
   has('games/memory', 'es', 'gato, pato');
   for (const dir of CARD_PAGES(ROOT)) for (const lang of ['ca', 'es']) for (const l of cardLines(ROOT, dir, lang)) assert.doesNotMatch(l, /undefined|\[object|\[\w+\/|function/, l);
@@ -222,10 +222,10 @@ await browserTest('a lesson brings its own cards, before the rest and never anot
   await inCache(page, mine.length + own('es'));
   assert.deepEqual(page.fetched.filter((f) => cardFiles.has(f)).sort(), [...mine].sort());
   assert.ok(page.fetched.slice(0, mine.length).every((f) => mine.includes(f)), 'the cards first');
-  await page.locator('.lesson').nth(1).click();
-  await page.waitForFunction(() => window.__played.length >= 2); // its intro
-  await page.locator('#groups .group').first().click();
-  await page.waitForFunction(() => window.__played.length >= 4); // «La maestra enseña a leer y a contar. La maestra trabaja en el colegio.»
+  await page.evaluate(() => __town.TK.begin(2));
+  await page.waitForFunction(() => window.__played.length >= 1); // what the mission is about
+  await page.waitForFunction(() => { const go = document.getElementById('go'); if (!go.hidden) go.click(); return !!__town.TK.cur?.now; });
+  await page.waitForFunction(() => window.__played.length >= 2); // «¡La maestra! ¿Dónde trabaja?»
   for (const lang of ['es', 'ca']) assert.equal(await page.evaluate((l) => { Mellis.setLang(l); return MELLIS_LINES().filter((x) => /\{|undefined|\[object/.test(x)).length; }, lang), 0);
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone never speaks');
   assert.deepEqual(page.errors, []);

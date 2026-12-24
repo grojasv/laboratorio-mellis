@@ -4,7 +4,7 @@
 //   spot    the piece of furniture where it lives (rooms.js): wall, garden, flowers, jukebox, books, tales, stamps, trunk, board, hats, cabinet
 //   read    (get, k) → its things, the newest first, each with an id of its own ([], when there are none). get(key, def) is what the
 //           phone keeps, and it may be anything: odd data gives fewer things, never an error. It may be a promise
-//   later   true: it takes a while to read (the radio's voices); first: files that read() itself needs
+//   later   true: it takes a while to read (the radio's voices)
 //   files   the game's own files that draw or play them, brought the first time one is seen (.css too)
 //   art     (x, k) → the thing as it stands in its place (HTML)
 //   show    (box, x, k) → the thing big. It may give back { act(el) a tap on it, pages, turn(n) a book, stop() }
@@ -379,21 +379,6 @@
         const name = window.PotionBench.label(x.b);
         box.innerHTML = `<div class="hb-brew">${this.art(x, k)}<b>${k.esc(name)}</b></div>`;
         return { act() { [523, 659, 784].forEach((n, i) => k.W.note(n, i * 0.15, 0.2, 'sine', 0.16)); k.W.bits(box, ['🫧', '✨', '⭐'], 9, { up: true }); k.W.make(pick(['hop', 'spin', 'dance']), box.querySelector('.hb-flask')); k.say(name); } };
-      },
-    },
-    {
-      game: '', spot: 'cabinet',
-      line: L('Aquí hi guardarem els vostres tresors!', '¡Aquí guardaremos vuestros tesoros!', 'We will keep your treasures here!'),
-      first: ['shared/rewards.js'],
-      read(get, k) {
-        const R = window.MELLIS_REWARDS, mine = window.HouseBrings.map((b) => b.game);
-        return R ? R.ids.filter((id) => !mine.includes(id) && !k.W.on(id)).map((id) => { try { return R.read(id); } catch (e) { return null; } }).filter((r) => r && r.have > 0).map((r) => ({ id: r.id, game: r.id, title: r.name, have: r.have, total: r.total, items: r.items, gold: r.full })) : [];
-      },
-      name: (x) => x.title,
-      art: (x, k) => `<span class="hb-jar"><b>${k.esc(x.items[0].e)}</b><i>${x.have}</i></span>`,
-      show(box, x, k) {
-        box.innerHTML = `<div class="hb-all" style="--n:${x.items.length < 7 ? 3.4 : x.items.length < 25 ? 2.5 : 1.8}rem">${x.items.slice(0, 120).map((i) => `<i class="${i.g ? 'g' : ''}">${k.esc(i.e)}</i>`).join('')}</div>`;
-        return { act() { k.M.sounds.pop(); box.querySelectorAll('i').forEach((i, n) => { if (n < 24) setTimeout(() => k.W.make('hop', i, true), n * 35); }); } };
       },
     },
   ];

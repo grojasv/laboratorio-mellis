@@ -2,7 +2,7 @@
 // - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name (laboratorio-mellis-x.y.z);
 //   one id for the repo, the intro key and the cache
 // - every file in the service worker's PRECACHE exists, and every file a page loads (hub, games, lessons, families,
-//   trophies) is in PRECACHE, so the whole lab works offline from the first visit
+//   the island) is in PRECACHE, so the whole lab works offline from the first visit
 // - the catalogue (games.js): unique ids, a page that exists, a known shelf, name, tagline and guide in CA, ES and EN
 // - the kids' news (data/news.json): valid JSON, newest first with ids that keep increasing, a date, an emoji, title and text
 //   in CA, ES and EN, a known game, a version (x.y.z) when it has one; what is read aloud (`say` or else `text`) has no
@@ -162,7 +162,7 @@ for (const [line, want] of [['¡Oh, oh! ¡No quedan corazones!', 'Oh, oh. No que
 // (Ràdio Mellis is left as it is: it never plays clips.)
 const pageScripts = [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])].filter((g) => g.id !== 'radio' && g.path)
   .flatMap((g) => readdirSync(join(root, posix.dirname(g.path))).filter((x) => x.endsWith('.js')).map((x) => `${posix.dirname(g.path)}/${x}`));
-for (const f of ['index.html', 'trophies/index.html', 'families/families.js', ...pageScripts]) {
+for (const f of ['index.html', 'families/families.js', ...pageScripts]) {
   if (/\.replace\(\/\[[^\]]*!/.test(read(f))) err(`${f}: drops "!" by hand before speaking; pass the line through M.spoken() instead`);
 }
 if (/\.replace\(\/\[[^\]]*!/.test(app.slice(app.indexOf('// spoken:end')))) err('shared/app.js: drops "!" by hand before speaking; use spoken()');

@@ -1,5 +1,69 @@
 [
   {
+    "id": 95,
+    "version": "1.72.0",
+    "date": "2026-12-24",
+    "emoji": "🏘️",
+    "title": {
+      "ca": "El nostre poble",
+      "es": "Nuestro pueblo",
+      "en": "Our town"
+    },
+    "text": {
+      "ca": "Passeja les gegantes pels carrers i tot el poble surt a ballar!",
+      "es": "¡Pasea a las gigantas por las calles y todo el pueblo sale a bailar!",
+      "en": "Walk the giants through the streets and the whole town comes out to dance!"
+    }
+  },
+  {
+    "id": 94,
+    "version": "1.72.0",
+    "date": "2026-12-24",
+    "emoji": "🎡",
+    "title": {
+      "ca": "El poble d'abans",
+      "es": "El pueblo de antes",
+      "en": "The town long ago"
+    },
+    "text": {
+      "ca": "Gira la maneta i la plaça torna a ser com quan la padrina era petita.",
+      "es": "Gira la manivela y la plaza vuelve a ser como cuando la abuela era pequeña.",
+      "en": "Turn the crank and the square goes back to when Granny was little."
+    }
+  },
+  {
+    "id": 93,
+    "version": "1.72.0",
+    "date": "2026-12-24",
+    "emoji": "📻",
+    "title": {
+      "ca": "El far de la ràdio",
+      "es": "El faro de la radio",
+      "en": "The radio lighthouse"
+    },
+    "text": {
+      "ca": "Digau-li una cosa i la cantarà amb els seus amics!",
+      "es": "¡Decidle algo y lo cantará con sus amigos!",
+      "en": "Tell it something and it will sing it with its friends!"
+    }
+  },
+  {
+    "id": 92,
+    "version": "1.72.0",
+    "date": "2026-12-24",
+    "emoji": "🐘",
+    "title": {
+      "ca": "Teatres curts per a dues",
+      "es": "Teatros cortos para dos",
+      "en": "Short plays for two"
+    },
+    "text": {
+      "ca": "Un elefant, un botó i un mitjó perdut!",
+      "es": "¡Un elefante, un botón y un calcetín perdido!",
+      "en": "An elephant, a button and a lost sock!"
+    }
+  },
+  {
     "id": 91,
     "version": "1.71.0",
     "date": "2026-12-24",

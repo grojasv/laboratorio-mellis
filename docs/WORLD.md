@@ -4,7 +4,7 @@ The island is the one rewards world of the lab. Every game has a **corner** in o
 
 | File | What it is |
 |---|---|
-| `shared/world.js` | `M.world`: the rules, what is saved, the shared tricks, the two pieces a game shows. Loaded by the hub, the island, the trophy room, the families page and every joined game |
+| `shared/world.js` | `M.world`: the rules, what is saved, the shared tricks, the two pieces a game shows. Loaded by the hub, the island, the families page and every joined game |
 | `world/index.html`, `world.js`, `world.css` | The island: the land and the corner that fills the screen, the prizes, the visitors |
 | `world/land/` | The land she travels (see "The land") |
 | `world/land-double.js` | Its double, for the tests |
@@ -230,7 +230,6 @@ A new one: an entry at the end of `world/wonders.js` (id, name, what the twins s
 - **The pot**: two or three things in, a stir, and a dish somebody eats. What it does depends only on what is in it, so she can find it out; there is no luck and nothing to win.
 - **A game brings its things with one entry** in `brings.js`: the game, the place (`spot`), how they are read (`read(get)` → a list with an `id` each, the newest first, and nothing for odd data), how one is drawn (`art`), and how it is seen big (`show`) or heard (`play`). The head of the file says each field. If its drawings are in its corner, `world/corners/<id>.js` goes first in `files`: the island brings it (never a second time, which would take its scene away from the corner), as with the stories, whose covers and pages are the game's own paper. `npm test` walks over all of them with a full save of today and of the first versions (`scripts/house-saves.mjs`), empty and odd, and opens every thing big. **A game that changes what it saves, or the order of its files, changes its entry and `NOW` in that file; `OLD` stays.**
 - **The library**: the press's books, the stories she reads with the plays she has acted (each one a book with her own puppets in it, and her recorded voice), and the Passaport's books. On the board, the friends whose portrait she made and a photo for each mystery of her casebook, nine at a time: touched, they say what they did. The kitchen cabinet has the potions she invents. There are cobwebs only where there is nothing at all.
-- A collection of `shared/rewards.js` whose game has no place of its own and has not joined yet stands in the kitchen cabinet by itself, so nothing the trophy room shows is missing, except what is a prize.
 - Only the room she sees and its neighbours are filled, with what fits; "+12" slides up a shelf with all of them, which draws only what is on the screen.
 
 ### The postcards
@@ -258,7 +257,7 @@ A new one: an entry at the end of `world/wonders.js` (id, name, what the twins s
    })();
    ```
 
-2. **`games.js`**: `corner: 12` in the game's entry (exactly how many prizes it has). This is what joins it: the hub's ring, the island and the trophy room follow. Its `plot` is already there: every game has one, joined or not.
+2. **`games.js`**: `corner: 12` in the game's entry (exactly how many prizes it has). This is what joins it: the hub's ring and the island follow. Its `plot` is already there: every game has one, joined or not.
 3. **The game's page**: load `../../shared/world.js` and then `../../world/corners/<id>.js`, after `../../shared/app.js`.
 4. **`sw.js`**: `./world/corners/<id>.js` in `PRECACHE`, and its `-scene.js`. And `npm run houses`, now and each time its building or its name changes.
 5. **In the game**:
@@ -272,7 +271,6 @@ A new one: an entry at the end of `world/wonders.js` (id, name, what the twins s
    `gift` is the main button of the win box. Next to it only a small "play again", and no other button as big.
 
 6. **If the game's old album held what are prizes now**, say it in its entry of `games.js` with `before` (see "What came over from before the island").
-7. **Before phase 2** leave the game's old album and its reader in `shared/rewards.js`: once `corner` is there nobody reads them.
 
 `npm test` checks the corner's file against `games.js` and `PRECACHE`: ids, names in three languages, drawings, tricks, and that the scene's file hands over its scene.
 
@@ -435,6 +433,8 @@ Some games already had something of hers that is a prize here, so it is not take
 - **The wood**: every three foods of Nou's pantry (`mellis.memory.pantry`, which stays and rolls down the tree house) bring one of its animals, as many golden as there are three golden foods; one or two left over bring one more at its first level. As in the market, the game's page keeps what was there in `mellis.memory.old` before its first new round.
 - **Inky's workshop**: each book she had printed (`mellis.press.books`, which stays: they are her shelf and the heroes of the workshop) brings a helper she does not have yet: golden the golden books, level 2 those printed more than once. As in the market, the game's page keeps what was there in `mellis.press.old` before its first new print.
 - **La baralla de la Pica**: each friend with at least one card of its three (`packs` in `games.js`) in the album (`mellis.cards.album`, which stays), at level 2 with two or more, golden with a golden one.
+- **El meu poble**: each place whose sign she had learned (`mellis.town.learned`) brings the neighbour who works there, at the second level if she also knew their job. The page keeps what there was, before its first new mission ends, in `mellis.town.old`: from then on the town keeps learning for the lesson, and each mission brings its own prize.
+- **The radio**: each premiere of before (La meva estrena) brings a golden singer she does not have yet, up to twelve. The shows, voices and photos stay in the game's databases: the corner only reads them (they are the boats round the lighthouse), and never creates the database when there is none. The game's page keeps how many premieres there were, the first time it opens, in `mellis.radio.old`.
 - **The refuge** (Els animals): the twelve species that are prizes and had already come to her notebook (`mellis.animals.reserve`, `won`), golden if they were golden there. The notebook 📒 stays in the game, as a field guide, and its other sixteen species walk, swim and grow in the refuge as small neighbours. The game's page keeps what there was in `mellis.animals.old` before its first new mission is saved.
 - **La roda de l'any**: the stickers of each month (`mellis.memory.calendar`, no longer written) bring the friend of that month: one → level 1, two or three → level 2, a golden one → golden.
 - **The potions**: each customer she had helped (`mellis.potions.discovered`) lives in the wood, golden if the story had its ⭐⭐⭐ ending (`mellis.potions.effects`). The garden with its 38 creatures, the shelf of stories and her invented bottles stay in the game; the wood only reads the bottles. A customer she wins once the wood is there is left out (`mine`): a new player's first friend would otherwise come over as an old one and lose the parcel.
@@ -452,7 +452,7 @@ The hub says «NOU!», and the first time the island opens they all appear in on
 before: (read, mine) => ({ dimoni: 3, drac: 1 }),
 ```
 
-It may be there before the game joins: nothing happens until `corner` is. It only reads. It runs on the pages that load `games.js` (the hub, the island, the families page, the trophy room); what she wins in the game before that is kept, and the higher level stays. The first two are in `BEFORE` (`shared/world.js`), because the Taller also has to write on its pins: `{ got: { prizeId: level }, then }`, and `then` runs only once it is saved. The circuit had nothing saved but its clothes, which it keeps by itself. Older albums, with other prizes, do not come over.
+It may be there before the game joins: nothing happens until `corner` is. It only reads. It runs on the pages that load `games.js` (the hub, the island, the families page); what she wins in the game before that is kept, and the higher level stays. The first two are in `BEFORE` (`shared/world.js`), because the Taller also has to write on its pins: `{ got: { prizeId: level }, then }`, and `then` runs only once it is saved. The circuit had nothing saved but its clothes, which it keeps by itself. Older albums, with other prizes, do not come over.
 
 ## Weight
 

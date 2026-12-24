@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.71.0';
+const CACHE = 'laboratorio-mellis-1.72.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -46,6 +46,8 @@ const PRECACHE = [
   './world/corners/cards.js',
   './world/corners/cards-scene.js',
   './world/corners/cards-places.js',
+  './world/corners/radio.js',
+  './world/corners/radio-scene.js',
   './world/corners/passport.js',
   './world/corners/passport-scene.js',
   './world/corners/body.js',
@@ -60,6 +62,8 @@ const PRECACHE = [
   './world/corners/puppets-scene.js',
   './world/corners/calendar.js',
   './world/corners/calendar-scene.js',
+  './world/corners/town.js',
+  './world/corners/town-scene.js',
   './world/corners/potions.js',
   './world/corners/potions-scene.js',
   './world/corners/shop.js',
@@ -126,6 +130,21 @@ const PRECACHE = [
   './learn/town/index.html',
   './learn/town/town.css',
   './learn/town/town-data.js',
+  './learn/town/town-core.js',
+  './learn/town/town-art.js',
+  './learn/town/town-houses.js',
+  './learn/town/town-ground.js',
+  './learn/town/town-inside.js',
+  './learn/town/town-map.js',
+  './learn/town/town-kit.js',
+  './learn/town/town-day.js',
+  './learn/town/town-fest.js',
+  './learn/town/town-plan.js',
+  './learn/town/town-draw.js',
+  './learn/town/town-era.js',
+  './learn/town/town-time.js',
+  './learn/town/town-care.js',
+  './learn/town/town-home.js',
   './learn/town/town.js',
   './learn/friends/index.html',
   './learn/friends/friends.css',
@@ -215,7 +234,6 @@ const PRECACHE = [
   './games/potions/inventions.js',
   './games/potions/potions.js',
   './games/reading/index.html',
-  './shared/rewards.js',
   './shared/world.js',
   './world/corners/cheetah.js',
   './world/corners/cheetah-scene.js',

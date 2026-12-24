@@ -295,15 +295,21 @@ window.MELLIS_GAMES = [
     id: 'radio',
     shelf: 'make',
     plot: 4,
+    corner: 12,
+    // One singer for each premiere of before the island, as golden as those of today; the shows stay where they are, and are its boats
+    before: (read, mine) => {
+      const n = Math.max(0, Math.floor(+(read('mellis.radio.old', null) ?? read('mellis.radio.premieres', 0)) || 0));
+      return Object.fromEntries(['shell', 'balloon', 'walrus', 'alien', 'lizard', 'fish', 'goat', 'gulls', 'disc', 'snail', 'megaphone', 'hen'].filter((id) => !mine[id]).slice(0, n).map((id) => [id, 3]));
+    },
     path: 'games/radio/index.html',
     icon: '📻',
     color: '#6a4c93',
     name: { ca: 'Ràdio Mellis', es: 'Radio Mellis', en: 'Radio Mellis' },
     tagline: { ca: 'Contes i teatre a la ràdio', es: 'Cuentos y teatro en la radio', en: 'Radio stories and plays' },
     guide: {
-      ca: "Llegiu una obra en família o escriviu un conte de tres frases en un full, revisau-lo i posau-hi veu. Practicau la lectura expressiva, l'escriptura i l'ortografia.",
-      es: "Leed una obra en familia o escribid un cuento de tres frases en una hoja, revisadlo y ponedle voz. Practicad lectura expresiva, escritura y ortografía.",
-      en: "Perform a family play or write a three-sentence story on paper, check it and record it. Practises expressive reading, storytelling, spelling and self-editing.",
+      ca: "Llegiu una obra en família (n'hi ha de curtes per a dues) o escriviu un conte de tres frases en un full, revisau-lo i posau-hi veu. Practicau la lectura expressiva, l'escriptura i l'ortografia.",
+      es: "Leed una obra en familia (las hay cortas para dos) o escribid un cuento de tres frases en una hoja, revisadlo y ponedle voz. Practicad lectura expresiva, escritura y ortografía.",
+      en: "Perform a family play (there are short ones for two) or write a three-sentence story on paper, check it and record it. Practises expressive reading, storytelling, spelling and self-editing.",
     },
   },
   {
@@ -445,15 +451,26 @@ window.MELLIS_LEARN = [
     id: 'town',
     shelf: 'world',
     plot: 7,
+    corner: 12,
     path: 'learn/town/index.html',
     icon: '🏘️',
     color: '#ff9f1c',
     name: { ca: 'El meu poble', es: 'Mi pueblo', en: 'My town' },
-    tagline: { ca: 'Llocs i oficis', es: 'Sitios y oficios', en: 'Places & jobs' },
+    tagline: { ca: 'Avui el dus tu', es: 'Hoy lo llevas tú', en: 'Today you run it' },
     guide: {
-      ca: "Un poble per explorar: els llocs, qui hi treballa i on aniries per a cada cosa.",
-      es: "Un pueblo para explorar: los lugares, quién trabaja en ellos y adónde irías para cada cosa.",
-      en: "A town to explore: the places, who works there and where you would go for each thing.",
+      ca: "Du la gent on l'ajudaran, llegeix el plànol des del globus, programa un robot i viatja al poble d'abans. Practica llocs i oficis, plànols, història i convivència.",
+      es: "Lleva a la gente adonde la ayudarán, lee el plano desde el globo, programa un robot y viaja al pueblo de antes. Practica lugares y oficios, planos, historia y convivencia.",
+      en: "She takes people where they get help, reads the plan from a balloon, programs a robot and travels to the town of long ago. Practises places and jobs, maps, history and living together.",
+    },
+    // each place whose sign she had learned brings the neighbour who works there; with their job too, at the second level
+    before(read) {
+      const old = read('mellis.town.old', null) || read('mellis.town.learned', null) || {}, places = old.places || {}, jobs = old.jobs || {}, got = {};
+      const WHO = { bakery: 'baker', school: 'teacher', health: 'doctor', park: 'gardener' };
+      ['bakery', 'park', 'fire', 'post', 'library', 'health', 'police', 'market', 'school', 'pharmacy', 'station', 'townhall'].forEach((id) => {
+        const n = (places[id] ? 1 : 0) + (jobs[id] ? 1 : 0);
+        if (n) got[WHO[id] || id] = n;
+      });
+      return got;
     },
   },
   {
