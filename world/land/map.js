@@ -43,8 +43,8 @@
 
     // ---------- The album ----------
     let queue = Promise.resolve(), loading = 0; const PX = 46, WHO = 58, FINE = 92, WIDE = 13, BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"></svg>', room = (pages, n, area, most) => Math.min(most, Math.round(Math.sqrt((pages * 4.19e6) / Math.max(1, n) / area))); let fill = null;   // dots per unit: a thing, somebody, somebody near · WIDE: how wide a corner's house is on the land
-    // room(): the more there are, the smaller each one is drawn, so that the prizes and the buildings of forty games still fit in the album
-    // …and what is asked for while others are being drawn waits together, and is drawn in one go (a twenty of doors were twenty pictures)
+    // room(): the more there are, the smaller each one is drawn, so that all of them fit
+    // …and what is asked for while others are being drawn is drawn together, in one go
     let next1 = null; const add = (list) => {
       if (next1) { for (const q of list) next1.list.set(q.id, q); return next1.done; } const me = next1 = { list: new Map(list.map((q) => [q.id, q])) }; loading++;
       return (me.done = queue = queue.then(() => (me.list.size ? hush1() : 0)).then(() => { if (next1 === me) next1 = null; return (paint || soon) && me.list.size ? (paint || soon).add([...me.list.values()]) : null; }).catch((e) => console.warn(e)).then((r) => { loading--; fill = r || fill; all((t) => { t.a = null; }); dirty = true; }));
@@ -55,7 +55,7 @@
     // a drawing that is not in the album yet (a feast's, another season's) goes in it the first time it is needed on the screen
     const lacking = new Set(), lack = (id) => { if (P[id] && !asked1.has(id)) lacking.add(id); }, other = () => { const { season, was } = Year.seasonAt(island.date()), now = new Set(), not = new Set(); for (const p of Object.values(P)) for (const [s, id] of Object.entries(p.seasons || {})) (s === season || s === was ? now : not).add(id); return (id) => not.has(id) && !now.has(id); };
     const NIGHTCAP = ['sheet', 'site', 'egg', 'tent', 'mole'];
-    // a hat, a tail or a rope may come a little out of its box: it is drawn with some room round it, the feet where they were
+    // drawn with some room round it (a hat, a tail), the feet where they were
     const roomy = (id) => { const [w, h] = P[id].box, [side, top] = P[id].mid ? [0, 0] : P[id].room || (P[id].folk ? [2, 5] : [2.5, 2.5]); return { svg: Pieces.svg(id).replace(/viewBox="[^"]*"/, `viewBox="${-side} ${-top} ${w + side * 2} ${h + top}"`), w: (w + side * 2) / U, h: (h + top) / U }; };
     const drawn = (id) => ({ id, ...roomy(id), px: P[id].px || (P[id].folk ? WHO : PX * (P[id].bit ? 1.3 : P[id].big2 ? 1.5 : 1)) }), asked1 = new Set();
     const need = (ids) => { const list = ids.filter((id) => P[id] && !art[id] && !asked1.has(id)); list.forEach((id) => asked1.add(id)); if (list.length) add(list.map(drawn)); };   // what is only needed from some day on
@@ -67,8 +67,7 @@
       return add([...fine.blanks(), ...list]);
     }
 
-    // The whole island fits in the album at a modest size, however many have moved in. What comes near her is drawn again, sharp, in one
-    // of a few places that are always the same size: somebody small, or a building
+    // In the album everybody is of a modest size; what comes near her is drawn again, sharp, in one of a few places of the same size
     const fine = (() => {
       const slots = [...Array(6)].map((_, i) => ({ id: `fine:${i}`, w: 5.6, h: 4.8, px: FINE, seen: 0 })).concat({ id: 'fine:b', w: WIDE + 0.4, h: 18, px: 44, seen: 0, big: true }), of = {};
       return {
@@ -302,7 +301,7 @@
       if (door && best !== door && !(best.animal || best.prize || best.today || best.folk || best.train || best.balloon || best.calls) && (bh < 40 || best.z < door.z - 0.5)) return door;
       return best;
     }
-    // a wonder that is open is touched also from as far as a thumb: what is beside it, or behind it, gives way
+    // a wonder that is open is touched also from as far as a thumb
     const seenAt = (t) => { const a = t.box || t.a, k = scale(t), s = paint.toScreen(t.x, t.y, t.z), h = a.h * k * s.s; return [s.x, s.y + (t.mid ? h / 2 : 0) - h / 2, a.w * k * s.s * 0.86, h, s.d]; };
     const inside = (t, px, py) => { const [x, y, w, h] = seenAt(t); return Math.abs(px - x) < w / 2 && Math.abs(py - y) < h / 2; };
     function wonderAt(px, py) {
@@ -451,7 +450,7 @@
     }
     // the round plate with the game's drawing, on its house
     const pinOf = (s, p, taken) => Object.assign(roomFor(s, p.x, p.y - PIN * 0.4, PIN, PIN, PINS, 99, 99, taken), { pin: true, lies: false });
-    // A full region: who carries its name and who only the drawing. The one with no room chooses first; if it still has none, it is a round plate and the others make room for it. Once for each place she looks from
+    // A full region: the one with no room for its name chooses first, or is a round plate and the others make room for it. Once for each place she looks from
     function settle(base) {
       const mine = signs.filter((s) => s.corner && s.show()), key = [cam.w, cam.h, Math.round(v / 3), Math.round(tx / 3), Math.round(tz / 3), mine.map((s) => s.corner.c.id).sort().join()].join('|'); if (key === settled || goal) return; settled = key;
       const at = new Map(mine.map((s) => { const c = s.corner; return [s, paint.toScreen(c.x, c.y, c.z, c.a ? c.a.h * scale(c) : 12)]; })), turns = new Map(); let names = mine.slice(); const pins = []; for (const s of mine) s.room = null;
@@ -538,8 +537,7 @@
     let judge = Infinity, awake = false, parted = false, proof = 0, good = 0, last = 0, frames = 0, ready = false, dirty = true, lost = false, retry = 0, asked = 0;
     function frame(at) {
       asked = 0; if (!awake) return; asked = requestAnimationFrame(frame); if (document.hidden) return; if (lost) { again(); return; } if (!paint) return; at *= PACE;
-      // at rest the island breathes at 30 pictures a second; if nobody comes back it gets drowsy (dt is never more than 0.05, so everybody also
-      // walks slower) and the phone stays cool. With "reduce motion", only when something changes
+      // at rest it breathes at 30 pictures a second and gets drowsy little by little (docs/WORLD.md, "The phone stays cool"). With "reduce motion", only when something changes
       const quiet = clock() - touched, rest = quiet > 5000 && !goal && !fingers.size && !ride && !(toy && toy.busy && toy.busy(mine[toy.id])); const lull = !rest || toy || quiet < 20e3 ? 0 : quiet < 60e3 ? 64 : quiet < 180e3 ? 120 : 480; if ((rest || steady) && at - last < (lull || 29) * PACE) return;
       if (rest && parted) { callFar(); if (at > judge && marks && paint) paint.dive(); }
       if (calm() && parted && !dirty && !(toy && (fingers.size || (toy.busy && toy.busy(mine[toy.id])))) && !goal && !fingers.size && !bits.length && !timers.length && !bubble && W.now - wink > 1200 && !shown.some((t) => t.move) && !live.some((t) => t.move)) { last = at; return; } dirty = false;
@@ -622,7 +620,7 @@
       await rest(); W.after(calm() ? 0 : 900, async () => { if (!rising) return; rising = false; if (fingers.size || goal) return; if (await flyTo(to.x, to.z + (upright ? 1 : 0.4), upright ? 19 : 25, 2600, to.region) && island.calling) island.calling(to.corner); });
     }
     const newest = () => { const c = corners.find((q) => q.id === (island.newest ? island.newest() : '') && q.joined); return c && Land.plot(c.shelf, c.plot); };
-    // What the first picture does not need: the wonders and what her prizes do together. It comes as soon as that picture is up
+    // What the first picture does not need comes as soon as it is up
     // (all asked for at once, while the ground is being worked out, and run in this order)
     const LATE = ['toys-art.js', 'toys.js', 'meetings.js', 'calls.js', 'doors.js', '../guests.js', 'visits-art.js', 'visits-scenes.js', 'visits.js', 'landmarks-art.js', 'landmarks.js', 'dragon.js', 'marks.js'], fetchLate = () => { Pieces.later(); if (!window.Drac) LATE.forEach((f) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = HERE + f; document.head.append(l); }); };
     let more = null; const rest = () => (more = more || (Object.keys(Toys.list).length && window.Drac ? Promise.resolve() : Promise.all([canP, Pieces.later()]).then(() => Promise.all(LATE.map((f) => new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; s.src = HERE + f; s.onload = ok; s.onerror = no; document.head.append(s); })))))
@@ -630,7 +628,7 @@
       .then(() => { crowd.meets(); calls = Calls(W, { homes, next: (id) => (island.next ? island.next(id) : ''), hint, wonder: () => { const w = wonders.find((x) => !x.open && !x.team); return w && (w.id === 'lighthouse' ? still.find((t) => t.piece === 'lighthouse') : still.find((t) => t.wonder === w.id && t.piece !== 'raft')); } }); need(['peekWho', 'peekEyes', 'peekShut']); doors = Doors(W, { homes, named: (t) => !!t.named, top: () => (cam.top || 0) + 54, tint }); doors.dress(); asked2(); wonder(); dress(); labels(); dirty = true; }).catch((e) => { more = null; console.warn(e); }));
     // The corners she is near, or is flying to: their prizes come out of doors (island.near loads their files, once each)
     let calledAt = 0; const called = new Set();
-    // …and the rest of them quietly, the nearest first and one at a time, once she has let the island be for five seconds: from high up it is full of its people. Never on a phone that saves data
+    // …and the rest of them quietly, one at a time, once she has let the island be for five seconds. Never on a phone that saves data
     let farAt = Infinity;
     function callFar() {
       if (clock() < farAt || !island.near) return; const net = navigator.connection; if (net && net.saveData) { farAt = clock() + 5000; return; }

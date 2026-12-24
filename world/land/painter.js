@@ -213,7 +213,7 @@ window.Painter = (canvas, opt = {}) => {
     tex(3, gl.TEXTURE_2D, NX, NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, built.M);
     tintTex = tex(4, gl.TEXTURE_2D, NX, NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
     tex(5, gl.TEXTURE_2D, 256, 256, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, noise || noiseTile(), gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); await nap();
-    // the land's net: only where there is land, in tiles of 32 × 32 squares, so that only the tiles on the screen are drawn; and once more twice as coarse, for the whole island from high up
+    // the land's net: only where there is land, in tiles, so that only those on the screen are drawn; and once more twice as coarse, for the whole island
     const v = new Float32Array(NX * NZ * 3), idx = new Uint32Array(NX * NZ * 8), H = built.H; let at = 0;
     for (let j = 0, i = 0; j < NZ; j++) for (let k = 0; k < NX; k++, i++) { v[i * 3] = X0 + k * STEP; v[i * 3 + 1] = H[i]; v[i * 3 + 2] = Z0 + j * STEP; }
     nets = [1, 2].map((q) => { const rows = []; for (let J = 0; J < NZ; J += TILE) { const row = []; for (let K = 0; K < NX; K += TILE) { const from = at;

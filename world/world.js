@@ -245,7 +245,7 @@
   // The prizes of a corner are out of doors once its file is here: the land asks for the ones she comes near to
   const near = (ids) => Promise.all(ids.map((id) => W.load(id).catch(() => {}))).then(() => { if (!island.hidden) land.change(ids); });
   let more1 = null;
-  // what she puts with her own hand (things.js) comes right behind the first picture: a new island has none yet
+  // what she puts with her own hand (things.js) comes right behind the first picture
   let bag1 = null;
   const things = () => (bag1 = bag1 || (window.WorldThings ? Promise.resolve() : Promise.all([script('things.js'), window.Pieces.later()])).then(() => (W.things.elsewhere() ? script('land/moved.js').then(() => window.Moved.all(W.things)) : 0)).then(() => { if (!window.Fixture) W.things.start(window.WorldThings.list); hands(); land.change(); }).catch((e) => { bag1 = null; throw e; }));
   const extras = () => (more1 = more1 || Promise.all([...['life.js', 'arrival.js', 'cool.js', 'cards.js', 'moments.css', 'places.css', 'places.js'].map(script), things()]).then(() => { Life = window.WorldLife; Cards = window.WorldCards({ get room() { return room; }, get where() { return where; }, T, esc, say, words, others, landmark, refresh, bringHome, guestsIn, go, shut, closeCard }); extras.come = true; window.WorldPlaces.start({ land, say, esc, hands, T, busy, at: () => where }); if (where.list) window.WorldPlaces.marks(tray); window.WorldCool.start(() => where.view !== 'island' && !(room && room.busy)); }).catch((e) => { more1 = null; throw e; }));
@@ -264,7 +264,7 @@
       calling() { if (where.view === 'island') { say(T.who); if (land.note) land.note(T.who); } },          // with nothing won yet: she is before the first house
       going(id) { if (window.WorldPlaces) window.WorldPlaces.hush(); W.enter(id).catch(() => {}); },
       house: true, enter: go, near,
-      // behind the clouds, before she sees the land: what a corner and a parcel need, and the corners whose prizes are waited for by name (the newest, the parcels)
+      // behind the clouds: what a corner and a parcel need, and the corners waited for by name (the newest, the parcels)
       before: () => Promise.all([extras().catch(() => {}), near([...new Set([...W.waiting(), (W.last() || {}).corner])].filter(Boolean))]),
       gift: go,                                                     // she tapped the parcel at the door
       at(id) {                                                      // the address follows her, and ⬅️ and the phone's own back with it
