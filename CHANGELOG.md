@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.70.1] — 2026-12-24
+### Fixed
+- Passaport lector: sideways with bigger text, on an Android phone, the drawings for the cover pushed the page wider than the screen.
+- Service worker cache `laboratorio-mellis-1.70.1`.
+
 ## [1.70.0] — 2026-12-24
 ### Added
 - **La casa de les Mellis**, on the island: five rooms with everything the girls have made (paper crafts, monsters, songs, radio plays, puppets, printed books, cases), each one alive when touched.
