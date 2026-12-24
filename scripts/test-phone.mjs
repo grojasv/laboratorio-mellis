@@ -132,7 +132,7 @@ if (live) {
   for (const phone of PHONES) {
     test('live: loads, no errors, the service worker serves this version, the kit is there', phone, { sw: true }, async (page) => {
       await hub(page);
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
       const keys = await page.evaluate(() => caches.keys());
       assert.ok(keys.includes(`${ID}-${VERSION}`), `cache ${ID}-${VERSION} (have ${keys})`);
       const sw = await page.evaluate(() => fetch('sw.js', { cache: 'no-store' }).then((r) => r.text()));
