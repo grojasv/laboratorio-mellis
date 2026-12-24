@@ -149,7 +149,7 @@
     cabra: L('La cabra', 'La cabra', 'The goat'), oliba: L("L'òliba sàvia", 'La lechuza sabia', 'The wise owl'), ratoli: L('El ratolí del telèfon', 'El ratón del teléfono', 'The telephone mouse'), mestra: L('La mestra robot', 'La maestra robot', 'The robot teacher'),
     siurell: L('El siurell', 'El siurell', 'The clay whistle'), batle: L('El batle', 'El alcalde', 'The mayor'), tonina: L('Na Tonina, la geganta', 'Tonina, la giganta', 'Tonina the giantess'), capgros: L('El capgròs', 'El cabezudo', 'Big-Head'),
   };
-  const TRICKS = { drac: 'fly', alien: 'glow', mixa: 'sing', padrina: 'fly', paco: 'fly', bolt: 'dance', ca: 'wave', pizza: 'spin', cabra: 'hop', oliba: 'glow', ratoli: 'wave', mestra: 'dance', siurell: 'sing', batle: 'wave', tonina: 'dance', capgros: 'hop' };
+  const TRICKS = { drac: 'fly', alien: 'glow', mixa: 'sing', padrina: 'fly', paco: 'fly', bolt: 'dance', ['ca']: 'wave', pizza: 'spin', cabra: 'hop', oliba: 'glow', ratoli: 'wave', mestra: 'dance', siurell: 'sing', batle: 'wave', tonina: 'dance', capgros: 'hop' };
   const TRAITS = { drac: ['flies'], alien: ['walks'], mixa: ['walks', 'sings'], padrina: ['walks'], paco: ['flies', 'sings'], bolt: ['walks', 'rolls'], ca: ['walks'], pizza: ['flies'], cabra: ['walks'], oliba: ['flies'], ratoli: ['walks'], mestra: ['walks', 'rolls'], siurell: ['sings'], batle: ['walks'], tonina: ['walks'], capgros: ['walks'] };
   W.add({
     id: 'reading',
