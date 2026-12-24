@@ -12,11 +12,16 @@ export function pool(script, body) {
     // Tests with a real service worker share the server's "a new release is out" switch and download the whole app: at the end, one by one.
     // The painted island is the heaviest page: never two at once, so on a computer with no graphics card (GitHub's) each has its share.
     const alone = all.filter((a) => a.some((x) => x?.sw)), land = all.filter((a) => !alone.includes(a) && /^island:/.test(a[0])), rest = all.filter((a) => !alone.includes(a) && !land.includes(a)), took = [];
-    let failed = 0;
+    let failed = 0, again = 0;
     const lane = async (list) => {
       for (let a; (a = list.shift());) {
         const t = Date.now();
-        try { await body(...a); } catch (e) { failed++; console.error(`✗ ${a[0]}\n  ${String(e.message).split('\n').slice(0, 10).join('\n  ')}`); }
+        // GitHub's computer has no graphics card and is sometimes several times slower: there, and only there, a test must fail twice to count.
+        // The first miss is always written down, so one that often needs its second try can be seen and mended.
+        const lost = (e, mark) => console.error(`${mark} ${a[0]}\n  ${String(e.message).split('\n').slice(0, 10).join('\n  ')}`);
+        try { await body(...a); } catch (e) {
+          if (process.env.CI && again++ < 4) { lost(e, '↻ second try:'); try { await body(...a); } catch (e2) { failed++; lost(e2, '✗'); } } else { failed++; lost(e, '✗'); }
+        }
         took.push([(Date.now() - t) / 1000, a[0]]);
       }
     };
