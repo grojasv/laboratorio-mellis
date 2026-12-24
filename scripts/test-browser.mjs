@@ -3530,6 +3530,7 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
   };
   const back = () => page.locator('#back').innerText();
   await page.waitForFunction(() => window.Mellis && Mellis.island && Mellis.island.brought.has('cheetah'));
+  await page.evaluate(() => Mellis.world.once('circle'));               // how it goes, told once, flies over the land by itself: it has its own test
   // All the houses from the first picture; the files of the corners that are far away have not come
   assert.deepEqual(await page.evaluate(() => [[...Mellis.island.land.test.homes.values()].every((t) => t.svg), !!Mellis.world.def('monsters')]), [true, false]);
   await tap('', '.i-parcel.on:not(.air)');                               // down at the door, one tap
@@ -4360,8 +4361,9 @@ test('town: on the island a finger that moves brings the giants wherever it star
     await open(levels);
     for (const from of starts) {
       const o = await look(), [x, y] = { fountain: [180, 330], sky: [120, o.b[1] + 6], house: at(o, [o.doors.fire[0] - 50, o.doors.fire[1] - 25]), neighbour: at(o, [o.doors.gardener[0], o.doors.gardener[1] - 30]), tree: [o.b[0] + 30, o.start[1] + o.b[1] - 35] }[from];
-      await touch('touchStart', [x, y]);
-      for (let k = 1; k <= 8; k++) { await touch('touchMove', [x + (x > 100 ? -k : k) * 9, y + k * 14]); await page.waitForTimeout(60); }
+      const step = (k) => touch('touchMove', [x + (x > 100 ? -k : k) * 9, y + k * 14]);
+      await Promise.all([touch('touchStart', [x, y]), step(1)]);     // together: on a slow computer a finger that waits picks the house up
+      for (let k = 2; k <= 8; k++) { await step(k); await page.waitForTimeout(60); }
       await page.waitForFunction(([a, b]) => { const l = Mellis.world.def('town').own.look(); return l.state === 'walk' && l.seen.z > 1.5 && Math.hypot(l.head[0] - a, l.head[1] - b) > 30; }, o.start, { timeout: 6000 }).catch(() => assert.fail(`a finger from the ${from} with ${levels} does not bring them`));
       await touch('touchEnd'); await state('idle'); await page.waitForTimeout(700);
       assert.deepEqual((await look()).order, o.order, 'and no house moves');

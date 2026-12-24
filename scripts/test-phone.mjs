@@ -194,6 +194,7 @@ for (const phone of PHONES) {
       if (await page.locator('a.home[data-a11y=back]').count()) { // the first visit to the island is down at one house: ⬅️ goes up to the whole of it, and there it is 🏠
         await page.locator('a.home').tap();
         await page.locator('a.home[data-a11y=home]').waitFor();
+        await page.waitForTimeout(800); // a second tap at once is a double tap, and stays on the island
       }
       await page.locator('a.home').tap();
       await page.locator('#shelves .game').first().waitFor({ state: 'attached' });

@@ -4,6 +4,15 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.73.1] — 2026-12-24
+### Fixed
+- The island: a tap meant for ⬅️ that lands just after it has turned into 🏠 (a double tap, or the land flying back by itself) no longer takes her out of the island.
+- Service worker cache `laboratorio-mellis-1.73.1`.
+- Browser tests of the island and of the giants no longer depend on how fast the computer is.
+
+### Changed
+- Every fixed Catalan line of the lab is recorded now: the last lines of the island, the lessons and the stories.
+
 ## [1.73.0] — 2026-12-24
 ### Added
 - **The island says what it is**: every house carries its game's icon from any height, ringed in the colour of its shelf, the signs of a region name its games, and the circle (play, the balloon brings the prize, it lives in the house) is told once to who already has prizes. The 🗺️ list has a ▶️ straight into each game.

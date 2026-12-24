@@ -128,8 +128,10 @@
   }
   // 🏠 from the whole island, ⬅️ from anywhere nearer
   const high = () => where.view === 'island' && !where.id && !held && !toy;
+  let topAt = 0;                          // since when it is 🏠: a tap meant for the ⬅️ it was a moment ago never takes her out of the island
   function back() {
     const b = $('back'), top = high();
+    if (top && b.dataset.a11y !== 'home') topAt = performance.now();
     b.textContent = top ? '🏠' : '⬅️';
     b.dataset.a11y = top ? 'home' : 'back';
     b.setAttribute('aria-label', top ? 'home' : 'back');
@@ -143,7 +145,7 @@
   $('back').addEventListener('click', (e) => {
     if (!pcard.hidden) { e.preventDefault(); closeCard(); return; }
     if (!tray.hidden) { e.preventDefault(); closeTray(); return; }
-    if (high()) return;                   // 🏠: the link to the hub
+    if (high()) { if (performance.now() - topAt < 700) e.preventDefault(); return; } // 🏠: the link to the hub
     e.preventDefault();
     if (where.view === 'house' && window.House && window.House.back()) return;
     up();
