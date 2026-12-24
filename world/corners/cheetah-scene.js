@@ -21,8 +21,8 @@
   const lane = 'M' + course.filter((_,i) => i%12 === 0).map(([x,y]) => x.toFixed(2)+','+y.toFixed(2)).join(' ') + 'Z';
   function board() {
     return `<svg class="ct-land" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#fff3" d="M0 10Q25 23 49 12T100 20V100H0Z"/>
-      <path fill="#47743b44" d="M0 62Q20 50 50 70T100 55V100H0Z"/>
+      <path fill="#fff3" d="M-200 10H0Q25 23 49 12T100 20H300V100H-200Z"/>
+      <path fill="#47743b44" d="M-200 62H0Q20 50 50 70T100 55H300V100H-200Z"/>
       <g fill="none" stroke-linejoin="round">
         <path d="${lane}" stroke="#373254" stroke-width="17"/>
         <path d="${lane}" stroke="#fff4d5" stroke-width="15"/>
@@ -43,11 +43,11 @@
   const css = `
   .ct-toy { height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto; user-select:none; touch-action:none; }
   .ct-board { position:relative; margin:auto; width:min(100%,74dvh); height:100%; }
-  .ct-land { position:absolute; inset:0; width:100%; height:100%; }
+  .ct-land { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
   .ct-toy button { padding:0; border:0; background:none; touch-action:none; }
   .ct-toy .ct-socket { width:46px; height:46px; position:absolute; translate:-50% -50%; border-radius:50%; color:#fff9d6; font-size:26px; }
   .ct-socket.ct-next, .ct-socket.ct-hover { background:#ffc73e; color:#47345c; border:3px solid #fff; box-shadow:0 3px 0 #373254; font-weight:bold; }
-  .ct-stand { display:grid; grid-template-columns:repeat(6,1fr); gap:4px 1px; border-top:4px solid #453963; background:#ffd88c; padding:6px; justify-items:center; }
+  .ct-stand { position:relative; display:grid; grid-template-columns:repeat(6,1fr); gap:4px 1px; border-top:4px solid #453963; background:#ffd88c; padding:6px; justify-items:center; }
   .ct-well { width:clamp(56px,15.6vw,86px); aspect-ratio:1; border-radius:32%; background:#fff3ce; box-shadow:inset 0 3px 1px #b47236aa; display:grid; place-items:center; }
   .ct-well:empty::after { content:''; width:65%; height:65%; background:var(--imprint) center/contain no-repeat; filter:brightness(0); opacity:.12; }
   .ct-toy .ct-piece { position:relative; display:block; width:100%; aspect-ratio:1; z-index:2; cursor:grab; }

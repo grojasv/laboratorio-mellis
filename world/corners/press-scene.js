@@ -200,13 +200,15 @@
     let A = null, Cast = null, dead = false;
     // A hero is a drawing with filters, slow to paint many times over: each look is painted once (while its page runs along the belts) and
     // from then on it is a picture. Until it is ready, or when it is going to be very big, the drawing itself.
+    let oven = Promise.resolve(); const bake = (fn) => { oven = oven.then(() => (dead ? 0 : fn())).catch(() => { /* the drawing will do */ }); };
     const baked = {}, raw = (id, look) => (id === 'blot' ? blot(look) : Cast.src(id, look));
     function pic(id, look, big) {
       const key = id + JSON.stringify(look || {});
       if (baked[key] === undefined) {
         baked[key] = '';
         const im = new Image();
-        im.onload = () => { if (dead) return; try { const c = document.createElement('canvas'); c.width = c.height = 480; c.getContext('2d').drawImage(im, 0, 0, 480, 480); c.toBlob((b) => { if (b && !dead) baked[key] = URL.createObjectURL(b); }); } catch (e) { /* the drawing will do */ } };
+        // one at a time, painted away from the page (createImageBitmap): asked of a canvas, each one stopped everything 50 to 200 ms on a tablet
+        im.onload = () => bake(async () => { const m = await createImageBitmap(im, { resizeWidth: 480, resizeHeight: 480 }), c = document.createElement('canvas'); c.width = c.height = 480; c.getContext('bitmaprenderer').transferFromImageBitmap(m); return new Promise((ok) => { c.toBlob((b) => { if (b && !dead) baked[key] = URL.createObjectURL(b); ok(); }); }); });
         im.src = raw(id, look);
       }
       return (!big && baked[key]) || raw(id, look);

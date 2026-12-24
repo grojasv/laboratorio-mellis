@@ -118,18 +118,19 @@
       .town-gd { inset: 0; } .town-gd svg { width: 100%; height: 100%; }
       .town-h { cursor: grab; transform-origin: 50% 100%; } .town-h > div, .town-p > div, .town-s > div { transform-origin: 50% 100%; }
       .town-s { pointer-events: auto; } .town-p, .town-g, .town-s { transform-origin: 50% 100%; } .town-p .w-prize { position: relative; display: block; width: 100%; touch-action: none; } .town-g { cursor: grab; touch-action: none; }
+      .town-cam .town-fx { will-change: transform; } .town-near :is(.town-p.walk, .town-s.walk, .town-g) > div { will-change: transform; }                       /* they march and squash: painted once, when the camera has come near */
       .town-held { z-index: 880 !important; filter: drop-shadow(0 10px 6px rgba(30, 30, 70, .35)); }
       .town-spot { width: 0; height: 0; opacity: 0; border-radius: 50%; border: 4px dashed #fff; background: rgba(255, 255, 255, .28); transition: opacity .15s; pointer-events: none; z-index: 870; } .town-spot.on { opacity: 1; }
-      .town-night, .town-siren { -webkit-mask-image: linear-gradient(transparent, #000 17%); mask-image: linear-gradient(transparent, #000 17%); } .town-night { inset: 0; z-index: 560; pointer-events: none; mix-blend-mode: multiply; background: rgba(104, 112, 200, calc(.76 * var(--dark))); transition: background .8s; } .town-dusk .town-night { background: rgba(84, 88, 180, .95); }
+      .town-night { inset: 0; z-index: 560; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(rgba(84, 88, 188, 0), rgb(84, 88, 188) 17%); opacity: calc(.67 * var(--dark)); transition: opacity .8s; } .town-dusk .town-night { opacity: .95; }
       [data-night="yes"] .town-win > :first-child, .town-dusk .town-win > :first-child { fill: #ffe27a; }
       .town-lit { z-index: 561; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 206, 96, .62), rgba(255, 206, 96, 0) 68%); opacity: calc(var(--dark) * .95); transition: opacity .8s; } .town-dusk .town-lit { opacity: 1; }
       .town-bit { pointer-events: none; z-index: 600; } .town-b { pointer-events: none; }
       .town-bub, .town-car { display: none; pointer-events: none; } .town-bub { inset: -14% !important; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .95); background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .7) 0 7%, rgba(190, 236, 255, .05) 10% 60%, rgba(255, 180, 230, .2)); }
       .town-car { left: 6% !important; top: auto !important; bottom: -17%; width: 88%; } .town-pharmacy .walk .town-bub, .town-station .walk .town-car { display: block; }
       .town-g .town-car { bottom: -9%; left: -6% !important; width: 112%; z-index: 2; } .town-g:not(.b) .town-car { left: -62% !important; width: 205%; bottom: -12%; } .town-station .town-g .town-car { display: block; }
-      .town-siren { inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255, 50, 70, .58), rgba(255, 60, 80, 0) 48%, rgba(60, 110, 255, 0) 52%, rgba(50, 100, 255, .62)); } .town-police .town-siren { animation: town-siren 1.1s ease-in-out infinite; } @keyframes town-siren { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+      .town-siren { inset: 0; pointer-events: none; opacity: 0; } .town-siren canvas { width: 100%; height: 100%; } .town-police .town-siren { animation: town-siren 1.1s ease-in-out infinite; } @keyframes town-siren { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
       .town-bow { pointer-events: none; opacity: 0; transition: opacity .7s; } .town-fire .town-bow { opacity: .85; }
-      .town-townhall .town-night { background: rgba(84, 88, 205, .86); } .town-townhall .town-win > :first-child { fill: #ffe27a; } .town-townhall .town-lit { opacity: 1; }
+      .town-townhall .town-night { opacity: .86; } .town-townhall .town-win > :first-child { fill: #ffe27a; } .town-townhall .town-lit { opacity: 1; }
       .town-h > div { transition: scale .5s cubic-bezier(.3, 1.8, .6, 1); } .town-baker .town-h > div { scale: 1.24 .9; }
       .town-water, .town-rails { inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; } .town-water { z-index: 590; } .town-rails { z-index: 3; } .town-fire .town-water, .town-station .town-rails { opacity: 1; } .town-water svg, .town-rails svg { width: 100%; height: 100%; }
       .town-still * { animation-play-state: paused !important; }
@@ -145,10 +146,13 @@
         .town-doctor .town-h > div { animation: town-hop .54s cubic-bezier(.3, 0, .7, 1) infinite; } @keyframes town-hop { 0%, 100% { translate: 0 0; } 45% { translate: 0 -17px; } }
         .town-pharmacy .town-h > div { animation: town-float 2.2s ease-in-out infinite alternate; } .town-doctor.town-pharmacy .town-h > div { animation: town-hop .54s cubic-bezier(.3, 0, .7, 1) infinite, town-float 2.2s ease-in-out infinite alternate; } @keyframes town-float { from { rotate: -7deg; } to { rotate: 7deg; } }
         .town-doctor .town-beat { animation: town-lub .54s ease-out infinite; } @keyframes town-lub { 0% { scale: 1.16; } 100% { scale: .92; } }
-        .town-water .run { animation: town-run .35s linear infinite; } @keyframes town-run { to { stroke-dashoffset: -28; } } .town-love svg { animation: town-beat .5s ease-in-out infinite alternate; } @keyframes town-beat { to { scale: 1.2; } } }
+        .town-fire .town-water .run { animation: town-run .35s linear infinite; } @keyframes town-run { to { stroke-dashoffset: -28; } } .town-love svg { animation: town-beat .5s ease-in-out infinite alternate; } @keyframes town-beat { to { scale: 1.2; } } }
     </style><div class="town-view"><div class="town-gd"></div><div class="town-fx" style="z-index:1"><div class="town-bow"></div></div><div class="town-rails"></div><div class="town-fx" style="z-index:2"><div class="town-beat">${SVG(P('M0 13C-19-2-11-14 0-4C11-14 19-2 0 13Z', '#ff6f91', 0), '-20 -20 40 40')}</div></div><div class="town-night"></div><div class="town-water"></div><div class="town-fx" style="z-index:570"><div class="town-siren"></div></div><div class="town-veil"></div></div>`;
     stage.appendChild(box);
     const $ = (c) => box.querySelector(`.town-${c}`), view = $('view');
+    { const cv = document.createElement('canvas'), q = cv.getContext('2d'), side = q.createLinearGradient(0, 0, 96, 0), up = q.createLinearGradient(0, 0, 0, 48); cv.width = 96; cv.height = 48;   // the siren's light, red and blue: a small picture made big
+      [[0, 'rgba(255, 50, 70, .58)'], [.48, 'rgba(255, 60, 80, 0)'], [.52, 'rgba(60, 110, 255, 0)'], [1, 'rgba(50, 100, 255, .62)']].forEach((x) => side.addColorStop(...x)); q.fillStyle = side; q.fillRect(0, 0, 96, 48);
+      up.addColorStop(0, 'transparent'); up.addColorStop(.17, '#000'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = up; q.fillRect(0, 0, 96, 48); $('siren').append(cv); }
     const add = (cls, html, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; view.appendChild(e); return e; };
 
     // ---------- Who and what there is ----------
@@ -178,16 +182,17 @@
     const crow = () => [[523, .12], [659, .12], [784, .3], [659, .5]].reduce((t, [f, d]) => { N(f, t, d + .05, 'sawtooth', .06, f * 1.05); return t + d; }, 0);
 
     // ---------- The camera: the whole village, or near the giants while they walk. V is what is in sight, in the village's own measures ----------
+    let isNear = false, isOut = false;
     const cam = { x: 0, y: 0, z: 1 }, V = { x: 0, y: 0, w: 1, h: 1 }, fixed = [...box.querySelectorAll('.town-fx')];
     const seen = (tx, ty) => [V.x + V.w * tx, V.y + V.h * ty], world = ([x, y]) => [x / cam.z + V.x, y / cam.z + V.y], within = (v, a, b) => Math.max(a, Math.min(b, v));
     function aim(dt) {                                             // they may move in the middle of the screen before the camera follows
-      const near2 = state === 'walk', k = calm ? 1 : 1 - Math.exp(-dt / 190), to = near2 ? (g.side ? 1.450 : 1.600) : 1; cam.z += (to - cam.z) * k; if (Math.abs(to - cam.z) < .004) cam.z = to;
+      const near2 = state === 'walk', k = calm ? 1 : 1 - Math.exp(-dt / 190), to = near2 ? (g.side ? 1.450 : 1.600) : 1; cam.z += (to - cam.z) * k; if (Math.abs(to - cam.z) < .004) cam.z = to; const near3 = near2 && cam.z === to; if (near3 !== isNear) box.classList.toggle('town-near', isNear = near3); if ((cam.z !== 1) !== isOut) box.classList.toggle('town-cam', isOut = cam.z !== 1);
       const w = g.w / cam.z, h = g.h / cam.z, x = near2 ? within(cam.x, head[0] - w * .17, head[0] + w * .17) : g.w / 2, y = near2 ? within(cam.y, head[1] - g.s * .5 - h * .14, head[1] - g.s * .5 + h * .14) : g.h / 2, q = 1 - Math.exp(-dt / 150);
       cam.x = within(cam.x + (x - cam.x) * q, w / 2, g.w - w / 2); cam.y = within(cam.y + (y - cam.y) * q, h / 2, g.h - h / 2); look();
     }
     function look() {
       const z = cam.z; V.w = g.w / z; V.h = g.h / z; V.x = z === 1 ? 0 : cam.x - V.w / 2; V.y = z === 1 ? 0 : cam.y - V.h / 2;
-      view.style.transform = z === 1 ? '' : `translate(${f1(-V.x * z)}px, ${f1(-V.y * z)}px) scale(${z.toFixed(4)})`;
+      view.style.transform = z === 1 ? '' : `translate(${f1(-V.x * z)}px, ${f1(-V.y * z)}px) scale(${z.toFixed(4)})`; if (window.WorldCool) window.WorldCool.zoom(view, +z.toFixed(4), true);
       fixed.forEach((e) => { e.style.transform = z === 1 ? '' : `translate(${V.x.toFixed(2)}px, ${V.y.toFixed(2)}px) scale(${(1 / z).toFixed(4)})`; });
       guests(z);
     }
@@ -427,15 +432,16 @@
       trail = keep;
       if (run || dragon) fly(dt);
       nightfall(works('townhall')); if (train) giants[0].el.querySelector('.town-car').style.scale = `${-way1} 1`;
-      WIDE.forEach((id) => box.classList.toggle(`town-${id}`, works(id)));
+      { const now2 = WIDE.filter(works).join(' '); if (now2 !== wide2) { wide2 = now2; WIDE.forEach((id) => box.classList.toggle(`town-${id}`, works(id))); } }
       if (moved > .2 && Math.abs(goal ? goal[0] - head[0] : 0) > 4) way1 = goal[0] > head[0] ? 1 : -1;
-      if (works('fire')) { const f = folk.fire, far = V.w * .5, x = f.x + 14, y = f.y - g.s * .5, d = Math.abs((way1 > 0 ? V.x + V.w - x : x - V.x)) < far * .85 ? -way1 : way1, up = g.rh * 1.300 + (calm ? 0 : Math.sin(now / 300) * 12); jet = [x + d * far, y - up * .1]; const p = `M${f1(x)} ${f1(y)}Q${f1(x + d * far * .5)} ${f1(y - up * 1.600)} ${f1(jet[0])} ${f1(jet[1])}`; $('water').querySelectorAll('path').forEach((e) => e.setAttribute('d', p)); }
-      if (train) { const n = slot(line.length) + g.s * .4, pts = []; let left2 = n; for (let i = live.length - 1; i >= 0 && left2 > 0; i--) { pts.push(live[i]); if (i) left2 -= Math.hypot(live[i][0] - live[i - 1][0], live[i][1] - live[i - 1][1]); } const p = `M${pts.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L')}`; $('rails').querySelectorAll('path').forEach((e) => e.setAttribute('d', p)); }
+      const draw = now - drawn > 45; if (draw) drawn = now;             // the water and the rails are drawn again twenty times a second, no more
+      if (works('fire') && draw) { const f = folk.fire, far = V.w * .5, x = f.x + 14, y = f.y - g.s * .5, d = Math.abs((way1 > 0 ? V.x + V.w - x : x - V.x)) < far * .85 ? -way1 : way1, up = g.rh * 1.300 + (calm ? 0 : Math.sin(now / 300) * 12); jet = [x + d * far, y - up * .1]; const p = `M${f1(x)} ${f1(y)}Q${f1(x + d * far * .5)} ${f1(y - up * 1.600)} ${f1(jet[0])} ${f1(jet[1])}`; $('water').querySelectorAll('path').forEach((e) => e.setAttribute('d', p)); }
+      if (train && draw) { const n = slot(line.length) + g.s * .4, pts = []; let left2 = n; for (let i = live.length - 1; i >= 0 && left2 > 0; i--) { pts.push(live[i]); if (i) left2 -= Math.hypot(live[i][0] - live[i - 1][0], live[i][1] - live[i - 1][1]); } const p = `M${pts.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L')}`; $('rails').querySelectorAll('path').forEach((e) => e.setAttribute('d', p)); }
       if (works('teacher')) { const f = folk.teacher, l = chalked[chalked.length - 1]; if (!l || Math.hypot(l[0] - f.x, l[1] - f.y) > 6) { chalked.push([f.x, f.y]); if (chalked.length > 400) chalked.shift(); const d = (o) => `M${chalked.map((q) => `${f1(q[0] + o * .5)} ${f1(q[1] - 4 + o)}`).join('L')}`; chalk.querySelectorAll('path').forEach((p, i) => p.setAttribute('d', d((i - 2) * 5.600))); } }
       beatAt += dt; if (run && beatAt > (fast > 1 ? 190 : 270)) { beatAt = 0; tick(); }
       if (!goal && !finger1 && still > 850) finish(); else if (goal && moved <= .2 && !finger1 && now > hold) goal = null;
     }
-    let isNight = false;
+    let isNight = false, drawn = 0, wide2 = '';
     function nightfall(on) { if (on === isNight) return; isNight = on; if (on) api.sky('#33387f', '#1d2056'); else api.sky(); } // the mayor's fireworks bring the night with them
     function fly() {                                               // the dragon of the book, over them all
       const on = works('library');
@@ -467,7 +473,7 @@
         if (walked < 60) { home(); return; }
         state = 'tower'; giants.forEach((f) => W.make('dance', inner(f))); later(1700, home); return;
       }
-      nightfall(false); state = 'tower'; goal = null; box.classList.add('town-up'); look(); WIDE.forEach((id) => box.classList.remove(`town-${id}`)); if (dragon) { dragon.remove(); dragon = null; }
+      nightfall(false); state = 'tower'; goal = null; box.classList.add('town-up'); look(); wide2 = ''; WIDE.forEach((id) => box.classList.remove(`town-${id}`)); if (dragon) { dragon.remove(); dragon = null; }
       // As big as the screen lets them be: heads over heads, the row below in front, so every face is seen. One animal at the very top, the others on the giants' heads
       const foot = g.h - 5, over = beasts.length && rows.length ? .36 : 0, STEP = .53, SIDE = g.side ? .62 : .5, S = Math.min(g.side ? g.h * .5 : g.w * .51, (g.h - 12) / ((Math.max(1, rows.length) - 1) * STEP + 1 + over), (g.w + 8) / (((rows[0] || 1) - 1) * SIDE + 1)), K = S / g.s, spots = []; let y = foot, k = 0;
       rows.forEach((n, r) => { for (let i = 0; i < n; i++) spots.push([people[k++], g.w / 2 + (i - (n - 1) / 2) * S * SIDE, y, r, K]); y -= S * (r === rows.length - 1 ? .9 : STEP); });
@@ -521,7 +527,7 @@
       Object.values(folk).forEach((f) => { f.on = false; f.z = 0; f.k = 1; f.t = undefined; f.fat = 0; f.el.classList.remove('walk'); if (f.btn) f.btn.classList.remove('w-out'); [f.x, f.y] = f.pet ? f.home : doorOf(f.id); show(f); });
       const far = Math.hypot(giants[0].x - g.start[0], giants[0].y - g.start[1]); giants.forEach((f) => { f.z = 0; f.fat = 0; });
       giants.forEach((f, i) => { const to = [g.start[0] - i * g.s * .62, g.start[1]]; if (far > 4) f.trip = leap(f, to, 620, 1, 0, 26); });
-      state = 'idle'; line = []; goal = null; settle(); fountain.dataset.toy = 'splash'; box.classList.remove('town-up', 'town-still'); look(); marks(); WIDE.forEach((id) => box.classList.remove(`town-${id}`)); lamps(); homesIn(); if (finger1 && finger1.moved) setOff(); else if (far > 4) finger('move', 2600); // a finger that was already waiting takes them out again
+      state = 'idle'; line = []; goal = null; settle(); fountain.dataset.toy = 'splash'; box.classList.remove('town-up', 'town-still'); look(); marks(); wide2 = ''; WIDE.forEach((id) => box.classList.remove(`town-${id}`)); lamps(); homesIn(); if (finger1 && finger1.moved) setOff(); else if (far > 4) finger('move', 2600); // a finger that was already waiting takes them out again
     }
 
     // ---------- Her finger. A finger that moves walks the giants, wherever it starts; one that stays quite still on a house picks the house up ----------

@@ -10,7 +10,7 @@
 // TO ADD A WISH: a line in ACTS (what whoever can do it does, and it is shown), its scene (visits-scenes.js), its drawing in ICON
 // (visits-art.js) and its words in WorldGuests.wish (world/guests.js). A wish is a trait of the prizes (docs/WORLD.md, "Traits").
 (() => {
-  const { mix, ss } = Land, S = Math.sin, rnd = Math.random, abs = Math.abs, PI = Math.PI, X = -18.8, WALL = 45.4, SAND = 48.5, SEA = 56, HIGH = 6.3, BIG = 1.3;   // BIG: the visitor
+  const { mix, ss } = Land, S = Math.sin, rnd = Math.random, abs = Math.abs, PI = Math.PI, X = 31.5, WALL = 48.6, SAND = 51.7, SEA = 59.2, HIGH = 6.3, BIG = 1.3;   // BIG: the visitor
   let TALL = 4;   // her friends: a finger must find each one (84 pixels or more, the phone either way)
   // s: seconds since it began, all: how many it lasts; o: { dx, dy, dz, rot, sq, flip } · tick: the little things in the air, at x, y, z
   const ACTS = {
@@ -39,10 +39,10 @@
 
   const pool = (W, i) => { const homes = W.helpers(i); return W.live.filter((t) => t.prize && !t.aboard && !t.held && homes.includes(t.corner)).sort((a, b) => (a.art < b.art ? -1 : 1)); };
   const near = (W, i) => Promise.race([Promise.resolve(W.island.near(W.helpers(i))), new Promise((ok) => setTimeout(ok, 3500))]);
-  const bow = (up) => (up ? [[-4.7, 50.8], [-2, 47.6], [2, 47.6], [4.7, 50.8]] : [[-8.2, 50.6], [-4.3, 49], [4.3, 49], [8.2, 50.6]]);   // round the visitor: nobody stands before anybody
+  const bow = (up) => (up ? [[-4.7, 53.2], [-2, 50.8], [2, 50.8], [4.7, 53.2]] : [[-8.2, 53], [-4.3, 52.2], [4.3, 52.2], [8.2, 53]]);   // round the visitor: nobody stands before anybody
 
   const visit = {
-    id: 'visit', region: 'cala', at: [X, 48], room: 6.2, tilt: -0.32, view: (up) => (up ? [X, 47, 14.4] : [X, 49.2, 18.6]),
+    id: 'visit', region: 'cala', at: [X, 51.2], room: 5.4, tilt: -0.32, view: (up) => (up ? [X, 50.2, 14.4] : [X, 52.4, 18.6]),
     put: () => [{ piece: 'guestboat', x: X, z: WALL, paint: true, part: 'wall', box: { w: 7.4, h: HIGH }, verb: 'toy' }, { piece: 'guestboat', x: X, z: SEA, sea: true, paint: true, part: 'guest', box: { w: 6, h: 6 }, verb: 'toy' }],
     guest: (W) => W.island.guest() || { i: 0, n: 0, done: true },
     // the wall as it is now (or a picture of before): drawn again only when it changes
@@ -108,7 +108,7 @@
 
     // ---------- What a scene has in its hands (visits-scenes.js) ----------
     stage(W, me) {
-      const homes = [...W.homes.values()].filter((t) => Math.abs(t.x - X) < 15 && t.z > 14 && t.z < 50), folk = () => W.live.filter((t) => (t.prize || t.folk || t.animal) && !t.hidden && !t.sea && !t.meet && Math.abs(t.x - X) < 13 && t.z > 22 && t.z < 56), at = (i) => { const o = i < 0 ? me.pose : (me.friends[i] || {}).pose; return o || { x: X, y: 0, z: SEA }; };
+      const homes = [...W.homes.values()].filter((t) => Math.abs(t.x - X) < 15 && t.z > 17 && t.z < 53), folk = () => W.live.filter((t) => (t.prize || t.folk || t.animal) && !t.hidden && !t.sea && !t.meet && Math.abs(t.x - X) < 13 && t.z > 25 && t.z < 59), at = (i) => { const o = i < 0 ? me.pose : (me.friends[i] || {}).pose; return o || { x: X, y: 0, z: SEA }; };
       const E = {
         x: X, y: 0.6, z: SEA, bit: (piece, x, y, z, o) => W.bit(piece, x, y, z, o), put: (a, x, y, z, q) => W.put(a, x, y, z, q), line: (a, b, w) => W.line(a, b, w), sound: (v) => W.voice(v), laugh: () => this.laugh(W, me),
         tune: (list, type, vol) => W.voice(list.map(([f, t, long]) => [f, f, t, long, type, vol])),
@@ -177,7 +177,7 @@
       const [fx, fz] = this.front(), q = ss(0, 0.35, s) * ss(OOPS, OOPS - 0.45, s), u = Math.min(1.55, Math.max(0, s - 0.3)); if (s > 0.3 && s < 1.5) { ACTS[f.act].at(u, 1.6, o); o.dx *= 0.6; o.dy *= 1.25; if (o.lift != null) o.lift = Math.min(1, u * 2); }
       const over = ss(1.5, 1.95, s) * ss(3.15, 2.85, s), hit = s > 1.95 && s < 2.3 ? S(((s - 1.95) / 0.35) * PI) : 0; o.dx += (fx - x) * q; o.dz += (fz - z) * q; o.size = 1 + 0.5 * q; if (s > 1.5) { o.mid = over > 0; o.rot = over * PI * 3 + (over === 1 ? S(s * 14) * 0.16 * ss(2.9, 2.2, s) : 0); o.dy = (s < 1.95 ? S(((s - 1.5) / 0.45) * PI) * 3 : 0) + (s > 2.85 && s < 3.15 ? S(((s - 2.85) / 0.3) * PI) * 1.6 : 0); o.sq = hit * 0.2; o.stars = s > 2 && s < 2.9 ? 1 : 0; o.lift = null; }
     },
-    busy: (me) => !!(me.won && !me.won.over) || !!me.oops || !!(me.friends && me.friends.some((f) => f.t0 && performance.now() - f.t0 < f.all * 1000)),
+    busy: (me) => !!(me.won && !me.won.over) || !!me.oops || !!(me.friends && me.friends.some((f) => f.t0 && Land.now() - f.t0 < f.all * 1000)),
     hand(W, me) { const i = Math.max(0, (me.friends || []).indexOf(me.show)), n = (me.friends || []).length, [x, z] = n ? this.spot(me, i) : [X, SEA]; return [x, W.ground(x, z) + 1.6, z, (me.day && me.day.done) || me.oops ? 'tap none' : 'tap']; },
   };
   visit.see = visit.view;

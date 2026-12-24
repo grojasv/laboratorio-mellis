@@ -14,7 +14,7 @@ window.Hand = (() => {
     function make(sea) {
       const D = new Float32Array(N).fill(1e3), top = 7.5;
       for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++, k++) {
-        const x = X0 + i * STEP, z = Z0 + j * STEP, lake = M[k * 4 + 3] / 255; let no = Math.abs(x) > 50 || z < -76 || z > 82;
+        const x = X0 + i * STEP, z = Z0 + j * STEP, lake = M[k * 4 + 3] / 255; let no = x < X0 + 6 || x > X0 + Land.W - 6 || Math.abs(z) > Land.D / 2 - 4;
         if (sea) no = no || !((coast[k] < -1.6 && coast[k] > -10) || lake > 0.72); else no = no || H[k] < 0.5 || H[k] > top || coast[k] < 1.2 || lake > 0.35 || M[k * 4] > 64 || (i && j && Math.abs(H[k] - H[k - 1]) + Math.abs(H[k] - H[k - NX]) > 0.75);
         if (no) D[k] = 0;
       }
@@ -58,7 +58,7 @@ window.Hand = (() => {
     function sync() {
       const list = island.things ? island.things() : [], seen = new Set(), late = []; let news = false;
       for (const q of list) { const d = Things.get(q.id); if (!d || !q.at) continue; seen.add(q.key); if (hand && hand.t.key === q.key) continue; const was = all.get(q.key); if (was && was.at[0] === q.at[0] && was.at[1] === q.at[1] && was.turned === !!q.flip) continue; if (was) forget(was); news = true; if (g().free(q.at[0], q.at[1], roomOf(d) * 0.8, d.on) && alone(d, 0.85)(q.at[0], q.at[1])) enter(make(q, d, [q.at[0], q.at[1]])); else late.push([q, d]); }
-      for (const [q, d] of late) { const at = g().near(q.at[0], q.at[1], roomOf(d), d.on, alone(d), 34); if (!at) { island.home(q.key); continue; } enter(make(q, d, at)); island.put(q.key, at, !!q.flip); }
+      for (const [q, d] of late) { const at = g().near(q.at[0], q.at[1], roomOf(d), d.on, alone(d), 60); if (!at) { island.home(q.key); continue; } enter(make(q, d, at)); island.put(q.key, at, !!q.flip); }
       for (const t of [...all.values()]) if (!seen.has(t.key) && !(hand && hand.t === t)) { forget(t); news = true; }
       if (news) { G.need([...new Set([...all.values()].map((t) => t.def))].flatMap(wears)); G.show([...all.values()].filter((t) => !(hand && hand.t === t))); }
       return news;

@@ -67,3 +67,13 @@
   sea('jelly', [64, 86], () => l('M18 44 Q12 60 20 82 M30 46 Q26 64 32 84 M42 46 Q46 62 40 82 M50 44 Q56 58 48 76', '#e3b8ff', 4) + p('M6 44 Q8 6 32 6 Q56 6 58 44 Q50 38 44 46 Q38 38 32 46 Q26 38 20 46 Q14 38 6 44 Z', '#c99bff') + f('M18 14 Q12 22 12 34 Q18 20 26 13 Z', '#fff', '.6') + eye(25, 30, 3) + eye(40, 30, 3) + smile(32, 35, 3), 'glow', { mid: true, swims: true, lamps: [[0, 50, 40, '#d9b0ff']] });
   add('bubble', [30, 30], () => c(15, 15, 11, 'rgba(210,245,255,.4)', 2.6) + l('M9 12 q2 -5 6 -5', '#fff', 2.8), { mid: true, bit: true });
 })();
+// What is under the submarine, in the words of the card: lines for the sea of painter.js
+window.DIVE = `  // the bottom of the sea, seen through the window that goes with the submarine: sand with ripples, meadows, and the light that plays on it
+  vec3 bottom(vec3 col, float n) {
+    vec2 w = vW.xz - uDive.xy; float a = atan(w.y, w.x), R = uDive.z * (1. + .022 * sin(a * 5. + uTime * 1.3) + .016 * sin(a * 9. - uTime * 1.9)), e = length(w * vec2(1., 1.12));
+    if (e > R + 1.2) return col;
+    float b = texture(uZ1, vW.xz * .07 + 1.7).r, g = texture(uZ1, vW.xz * .11 + 5.).g, rip = sin(vW.z * 3.4 + b * 14. + vW.x * .5), net = abs(texture(uZ1, vW.xz * .1 + uTime * .013).r - .5) + abs(texture(uZ1, vW.zx * .085 - uTime * .011).r - .5);
+    vec3 s = mix(vec3(.98,.88,.66), vec3(.88,.74,.55), aa(rip, .78) * .7); s = mix(s, vec3(.52,.80,.62), aa(b, .68) * .75); s = mix(s, vec3(.80,.74,.80), aa(g, .74) * .8);
+    s = mix(s, mix(vec3(.36,.86,.90), vec3(.10,.40,.72), uNight), .42 + .3 * uNight); s += .16 * (1. - aa(net, .07)) * (1. - .5 * uNight); s *= 1.06 - .18 * smoothstep(.45, 1., e / R) + .2 * uNight * smoothstep(5., 1., length(w));
+    float wall = 1. - aa(length((w + vec2(0., -1.5)) * vec2(1., 1.12)), R); s = mix(uSea2 * .62, s, max(wall, step(0., w.y)));   // the far side of the window has some depth
+    float rim = abs(e - R); vec3 f = mix(vec3(1.), vec3(.62,.70,1.), uNight * .7); col = mix(col, s, 1. - aa(e, R)); return mix(col, f, (1. - aa(rim, .17 + .09 * sin(a * 7. - uTime * 2.))) * .95 + (1. - aa(abs(e - R - .8), .06)) * .5); }`;

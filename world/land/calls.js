@@ -49,7 +49,7 @@
           else if (hint() && q > 3.4 && q < 3.5) s.t0 = now - 600;   // while there is only one that calls, it does not duck: it looks round again
           s.k = rise((now - s.t0) / 1000); place(s);
         }
-        if (W.calm) return;
+        if (W.calm || hint()) return;                                   // the first visit has one invitation
         if (now > nap) { nap = now + 900; const all = [...homes.values()].filter((t) => t.c && !t.c.have && t.a && seen(t)), t = all[turn++ % (all.length || 1)]; if (t && !slots.some((s) => s.home === t && s.k > 0.1)) { const k = W.scale(t); W.bit('zzz', t.x + 1.6 * k, t.y + roof(t) * 0.8, t.z + 0.3, { vx: 0.5 * k, vy: 1.1 * k, size: 1.5 * k, grow: 0.7, ms: 2400 }); } }
         // the wonder that comes next turns over in its sleep: a spark, a hop under its sheet
         const w = wonder(); if (w && now > stir && !W.toy) { stir = now + 5200; if (seen(w)) { if (w.piece === 'lighthouse') { s0 = now; } else { W.move(w, 'squash'); W.burst(w, 'spark', 3, 0.7); } } }

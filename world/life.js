@@ -164,9 +164,11 @@ window.WorldLife = (() => {
     r.busy = true;
     const box = document.createElement('div');
     box.className = 'c-moment c-first';
-    box.innerHTML = `<div class="f-who">${W.pic(r.id, t.id, 0)}<div class="f-lit">${W.pic(r.id, t.id, 1)}</div></div><div class="f-steps" aria-hidden="true">${(own.steps || ['▶️', '⭐', '🎁']).map((x) => `<i>${x}</i>`).join('')}</div><p class="m-word">${M.t(line)}</p>`;
+    box.innerHTML = `<div class="f-who">${W.pic(r.id, t.id, 0)}<div class="f-lit">${W.pic(r.id, t.id, 1)}</div></div><div class="f-steps">${(own.steps || ['▶️', '⭐', '🎁']).map((x) => (x === '▶️' ? `<button aria-label="${document.querySelector('.c-play span').textContent}">▶️</button>` : `<i aria-hidden="true">${x}</i>`)).join('')}</div><p class="m-word">${M.t(line)}</p>`;
+    box.prepend(window.WorldArrival.rays('', 'rgba(255, 210, 63, .5)')); const free = window.WorldCool.hold();
     r.stage.parentElement.appendChild(box);
-    const who = box.querySelector('.f-who'), lit = box.querySelector('.f-lit'), steps = [...box.querySelectorAll('.f-steps i')];
+    const who = box.querySelector('.f-who'), lit = box.querySelector('.f-lit'), steps = [...box.querySelector('.f-steps').children], play = box.querySelector('.f-steps button');
+    if (play) play.onclick = (e) => { e.stopPropagation(); r.api.go(); };   // ▶️ is ▶️ everywhere: it starts the game
     let skip = false;
     const tap = new Promise((ok) => { box.onclick = () => { skip = true; ok(); }; }), rest = (ms) => (skip || r.dead ? null : Promise.race([tap, nap(ms)]));
     const act = (el, frames, ms) => { if (!M.calm && el.animate) el.animate(frames, { duration: ms, easing: 'ease-in-out' }); };
@@ -191,7 +193,7 @@ window.WorldLife = (() => {
       await rest(500);
     }
     if (!r.dead && !skip) M.fly(who, seat, { html: `<span style="display:block;width:70px">${W.pic(r.id, t.id, 0)}</span>`, ms: 560, scale: 0.5 });
-    box.remove();
+    free(); box.remove();
     r.busy = false;
   }
 
@@ -201,8 +203,8 @@ window.WorldLife = (() => {
     const box = document.createElement('div'), n = list.length;
     box.className = 'c-moment c-here';
     box.innerHTML = `<p class="m-word">${M.t(T.here)}</p><div class="h-all"></div>`;
-    document.body.appendChild(box);
-    const all = box.lastElementChild, side = innerWidth > innerHeight, w = Math.min(560, side ? innerWidth * 0.6 : innerWidth - 32), h = innerHeight - (side ? 60 : box.firstElementChild.offsetHeight + 90);
+    document.body.appendChild(box); box.prepend(window.WorldArrival.rays('', 'rgba(255, 210, 63, .5)'));
+    const all = box.lastElementChild, side = innerWidth > innerHeight, w = Math.min(560, side ? innerWidth * 0.6 : innerWidth - 32), h = innerHeight - (side ? 60 : box.querySelector('.m-word').offsetHeight + 90);
     let cell = 0, cols = 1;
     for (let c = 1; c <= n; c++) { const s = Math.min(118, w / c, h / Math.ceil(n / c) / 1.12); if (s > cell) { cell = s; cols = c; } }
     all.style.cssText = `width:${Math.ceil(cell * cols) + 1}px;--h:${cell}px`;
@@ -241,8 +243,9 @@ window.WorldLife = (() => {
     const box = document.createElement('div'), gold = Object.values(r.levels).filter((l) => l === 3).length, look = (have) => r.landmark({ have, total, gold });
     box.className = 'c-moment';
     box.innerHTML = `<div class="m-land"><div>${look(from)}</div></div><p class="m-word" hidden><b>${goal === total ? '🏆' : '🌟'} ${to}</b>${M.t(line)}</p>`;
-    r.stage.parentElement.appendChild(box);
-    const land = box.firstElementChild, tap = new Promise((ok) => { box.onclick = ok; });
+    const land = box.firstElementChild, free = window.WorldCool.hold();
+    box.prepend(window.WorldArrival.rays('', 'rgba(255, 210, 63, .5)')); r.stage.parentElement.appendChild(box);
+    const tap = new Promise((ok) => { box.onclick = ok; });
     await nap(M.calm ? 0 : 450);
     for (let i = 0; i < 3 && !r.dead; i++) { W.note(262 + i * 90, 0, 0.3, 'triangle', 0.18, 392 + i * 120); await move(land.parentElement, [STILL, { transform: `scale(${1.03 + i * 0.03}, ${0.94 - i * 0.02})` }, { transform: `scale(${0.98 - i * 0.02}, ${1.07 + i * 0.04})` }, STILL], 380); }
     if (r.dead) return;
@@ -253,7 +256,7 @@ window.WorldLife = (() => {
     box.querySelector('.m-word').hidden = false;
     M.speak(M.spoken(M.t(line)), M.lang);
     await Promise.race([tap, nap(3400)]);
-    box.remove();
+    free(); box.remove();
     if (party && !r.dead) {
       M.confetti();
       const all = here(r, true).slice(0, 14);

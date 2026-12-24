@@ -144,7 +144,9 @@
     }
     // ---------- Her own hand: the things she puts on the island ----------
     // h: { l: [{ i: its number for ever, t: the thing, x, z: where it stands (missing: in the bag), f: 1 turned round }],
-    //      d: how many she still has to choose, n: the last one that was there when she looked in her bag }
+    //      d: how many she still has to choose, n: the last one that was there when she looked in her bag,
+    //      m: the shape of the land those places are of (LAND; missing: the land before it was Mallorca) }
+    const LAND = 2;
     // Read clean, never thrown away: what this version does not know (a thing of a newer one, another field) stays where it is
     const isAt = (x) => Number.isFinite(x.x) && Number.isFinite(x.z) && Math.abs(x.x) < 500 && Math.abs(x.z) < 500;
     const isThing = (x) => isObj(x) && Number.isInteger(x.i) && x.i > 0 && ID.test(x.t);
@@ -160,7 +162,7 @@
     // She takes one of the two. → its number, or nothing when there is none to choose
     const pick = (h, t) => { if (!h.d) return 0; h.d -= 1; return give(h, t); };
     // Somebody who already had prizes when the things came finds a few in her bag, once (h is saved from then on)
-    function start(list, have) { const h = hand(null); for (let i = have < 4 ? 0 : Math.min(5, 3 + Math.floor(have / 20)); i > 0; i--) give(h, offer(list, h)[0]); return h; }
+    function start(list, have) { const h = { ...hand(null), m: LAND }; for (let i = have < 4 ? 0 : Math.min(5, 3 + Math.floor(have / 20)); i > 0; i--) give(h, offer(list, h)[0]); return h; }
     // Which two come next: the ones she has fewest of (for how many of it there should be), in the list's order. No luck:
     // with the same things always the same two, so the one she leaves is one of the two again next time
     function offer(list, h) {
@@ -174,6 +176,14 @@
       if (at) { x.x = r(at[0]); x.z = r(at[1]); if (flip) x.f = 1; }
       return true;
     }
+    // The land changed its shape: every thing that stands on it goes where to(x, z, its id) says, once
+    const elsewhere = (h) => !(h.m >= LAND);
+    function moved(h, to) {
+      if (!elsewhere(h)) return false;
+      for (const x of h.l) if (isAt(x)) { const at = to(x.x, x.z, x.t); put(h, x.i, at, x.f === 1); }
+      h.m = LAND;
+      return true;
+    }
     // ---------- Who comes to visit the island, one each day she opens it ----------
     // g: { n: how many she has helped (each one left a tile of the wall by the beach), d: the day of the last, 'YYYY-MM-DD' }. The one who
     // has not been helped waits, whatever the days that pass: nothing is ever lost, and nothing is counted but the tiles.
@@ -184,7 +194,7 @@
       return have < VISITS && !n ? null : { i: done ? n - 1 : n, n, done };
     }
     const helped = (g, day) => { const was = isObj(g) ? g : {}; return was.d === day && whole(was.n) ? was : { ...was, n: whole(was.n) + 1, d: day }; };
-    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
+    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, LAND, elsewhere, moved, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
   })();
   // rules:end
 
@@ -256,11 +266,11 @@
   // How many prizes there are in what is saved, with what would come over: for what a backup file holds. It saves nothing
   function held() { const s = state(); over(s); return joined().reduce((n, g) => n + Math.min(Object.keys(seen(s, g.id).p).length, g.corner || Infinity), 0); }
   // Who came over and has not been shown yet: [{ corner, ids }]. The island shows them all in one moment, and says so with greeted()
-  const already = () => { const b = state().b || {}; return Object.keys(b).filter((id) => on(id) && b[id].length).map((id) => ({ corner: id, ids: b[id] })); };
+  const already = () => { const b = look().b || {}; return Object.keys(b).filter((id) => on(id) && b[id].length).map((id) => ({ corner: id, ids: b[id] })); };
   function greeted() { const s = state(); if (!s.b) return true; Object.keys(s.b).forEach((id) => { s.b[id] = []; }); return save(s); }
   // A corner's files, brought when they are needed. load: its prizes and its building (the island, a trip, a game).
   // enter: its scene too, when she goes in: a corner that says mount: 'scene' keeps it in world/corners/<id>-scene.js,
-  // which hands it over with mount(id, fn). Both → Promise of the corner's definition
+  // which hands it over with mount(id, fn), and may say what else it waits for (needs: () => a promise). Both → Promise of the corner's definition
   const loading = {};
   const file = (name) => (loading[name] = loading[name] || new Promise((ok, no) => {
     const s = document.createElement('script');
@@ -275,7 +285,7 @@
     return file(id).then(() => { if (!defs[id]) throw new Error(`world/corners/${id}.js adds no '${id}'`); return defs[id]; });
   }
   const enter = (id) => load(id).then((d) => (d.mount !== 'scene' ? d
-    : file(`${id}-scene`).then(() => { if (d.mount === 'scene') throw new Error(`world/corners/${id}-scene.js mounts no '${id}'`); return d; })));
+    : Promise.all([file(`${id}-scene`), d.needs && d.needs()]).then(() => { if (d.mount === 'scene') throw new Error(`world/corners/${id}-scene.js mounts no '${id}'`); return d; })));
   const mount = (id, fn) => { defs[id].mount = fn; };
   const prizeOf = (id, prize) => (defs[id] && defs[id].prizes.find((p) => p.id === prize)) || null;
   // How a prize goes about, for the land and for its meetings: what its corner says (traits: ['swims', 'sings']), or what its trick tells
@@ -284,11 +294,11 @@
     const p = prizeOf(id, prize), t = [...((p && p.traits) || (p && GOES[p.trick] ? [GOES[p.trick]] : []))];
     return t.some((x) => WAYS.includes(x)) ? t : ['walks', ...t];
   }
-  const levels = (id) => { const p = seen(state(), id).p; return idsOf(id).reduce((o, x) => { o[x] = rules.levelOf(p, x); return o; }, {}); };
+  const levels = (id) => { const p = seen(look(), id).p; return idsOf(id).reduce((o, x) => { o[x] = rules.levelOf(p, x); return o; }, {}); };
 
   // ---------- What the games call ----------
   function target(id) {
-    const s = seen(state(), id), t = rules.target(idsOf(id), s.p, s.t), p = t && prizeOf(id, t);
+    const s = seen(look(), id), t = rules.target(idsOf(id), s.p, s.t), p = t && prizeOf(id, t);
     return p ? { id: p.id, name: p.name, level: rules.levelOf(s.p, p.id) } : null;
   }
   // The shadow she wants next (null: back to the next one in line)
@@ -312,9 +322,9 @@
     save(s);
     return got;
   }
-  // { have, total, gold }: for the hub's ring. The hub does not load the corners, so there the total comes from games.js.
+  // { have, total, gold }: for the hub's door. The hub does not load the corners, so there the total comes from games.js.
   function read(id) {
-    const p = seen(state(), id).p;
+    const p = seen(look(), id).p;
     if (defs[id]) return rules.count(idsOf(id), p);
     const total = (game(id) || {}).corner || 0, all = Object.keys(p);
     return { have: Math.min(all.length, total), total, gold: Math.min(all.filter((x) => p[x] === 3).length, total) };
@@ -324,16 +334,16 @@
   // every game with a house of its own on the land, the first shelf first: the dragon's scales, from its neck to its tail
   const team = () => (window.MELLIS_SHELVES || []).flatMap((s) => games().filter((g) => g.shelf === s.id && g.plot).sort((a, b) => a.plot - b.plot));
   const teamNow = () => team().map((g) => ({ id: g.id, have: on(g.id) ? read(g.id).have - parcels(g.id).filter((x) => !x.from).length : 0 }));
-  const wonders = (list) => rules.wonders(list, joined().reduce((n, g) => n + read(g.id).have - parcels(g.id).filter((x) => !x.from).length, 0) - already().reduce((n, x) => n + x.ids.length, 0), state().o, teamNow());
+  const wonders = (list) => rules.wonders(list, joined().reduce((n, g) => n + read(g.id).have - parcels(g.id).filter((x) => !x.from).length, 0) - already().reduce((n, x) => n + x.ids.length, 0), look().o, teamNow());
   function wonder(id) { const s = state(), o = Array.isArray(s.o) ? s.o : []; s.o = o.includes(id) ? o : [...o, id]; return save(s); } // it is open now, for ever
   // Who comes to visit today. day: 'YYYY-MM-DD'
   // What is told only once, ever: once('circle') is true the first time, and saved before anything moves · knows('circle')
-  const knows = (key) => { const y = state().y; return !!(y && y[key]); };
+  const knows = (key) => { const y = look().y; return !!(y && y[key]); };
   function once(key) { if (knows(key)) return false; const s = state(); s.y = { ...s.y, [key]: 1 }; return save(s); }
-  const total = () => joined().reduce((n, g) => n + read(g.id).have, 0), guest = (day) => rules.guest(state().g, day, total());
+  const total = () => joined().reduce((n, g) => n + read(g.id).have, 0), guest = (day) => rules.guest(look().g, day, total());
   function helped(day) { const s = state(); s.g = rules.helped(s.g, day); return save(s); }
   // Her own hand (world/things.js has the list). at: [x, z] of the land; none: it is in the bag
-  const hand = () => rules.hand(state().h);
+  const hand = () => rules.hand(look().h);
   function change(f) { const s = state(), h = rules.hand(s.h), r = f(h); s.h = h; return save(s) && r; }
   const things = {
     all: () => hand().l.map((x) => ({ key: x.i, id: x.t, at: rules.isAt(x) ? [x.x, x.z] : null, flip: x.f === 1 })),
@@ -345,13 +355,15 @@
     // The ones in her bag she has not seen there yet, and: she has looked
     news: () => { const h = hand(); return h.l.filter((x) => !rules.isAt(x) && x.i > h.n).map((x) => x.i); },
     looked: () => change((h) => { h.n = h.l.reduce((n, x) => Math.max(n, x.i), h.n); return true; }),
+    // The places she chose are of a land that had another shape (world/land/moved.js brings them over)
+    elsewhere: () => !!look().h && rules.elsewhere(hand()), moved: (to) => change((h) => rules.moved(h, to)),
     start(list) { const s = state(); if (s.h) return true; s.h = rules.start(list, joined().reduce((n, g) => n + read(g.id).have, 0)); return save(s); },
   };
   const get = (id, key, def) => { const s = seen(state(), id).s; return Object.prototype.hasOwnProperty.call(s, key) && s[key] != null ? s[key] : def; };
   function set(id, key, value) { const s = state(); corner(s, id).s[key] = value; return save(s); }
 
   // ---------- Parcels and visitors (the island uses these) ----------
-  const parcels = (id) => seen(state(), id).w.filter((x) => !defs[id] || prizeOf(id, x.p)).map((x) => ({ prize: x.p, level: x.l, from: x.f }));
+  const parcels = (id) => seen(look(), id).w.filter((x) => !defs[id] || prizeOf(id, x.p)).map((x) => ({ prize: x.p, level: x.l, from: x.f }));
   const waiting = () => joined().filter((g) => parcels(g.id).length).map((g) => g.id);
   function opened(id, prize) {
     const s = state(), c = corner(s, id), x = c.w.find((y) => y.p === prize);
@@ -362,7 +374,7 @@
   }
   // The last prize that came out of its parcel (the hub's door shows it), or null
   function last() {
-    const s = state(), l = s.l;
+    const s = look(), l = s.l;
     return l && on(l.c) ? { corner: l.c, id: l.p, level: rules.levelOf(s.c[l.c].p, l.p) } : null;
   }
   function visit(id, prize, to) { const s = state(); s.v = rules.visit(s.v, id, prize, to); return save(s); }
@@ -390,8 +402,8 @@
   .w-pic > svg { display: block; width: 100%; height: auto; overflow: visible; }
   .w-pic.w-l0 > svg { filter: brightness(0); opacity: .34; }
   .w-pic.w-l0 > svg * { animation: none !important; }
-  .w-pic.w-l3:not(.w-own) { --g: 1.4px; }
-  .w-pic.w-l3:not(.w-own) > svg:first-child { filter: drop-shadow(var(--g) 0 0 #ffc21a) drop-shadow(calc(-1 * var(--g)) 0 0 #ffc21a) drop-shadow(0 var(--g) 0 #ffc21a) drop-shadow(0 calc(-1 * var(--g)) 0 #ffc21a) drop-shadow(0 0 calc(var(--g) * 2) rgba(255, 190, 30, .9)); }
+  .w-pic.w-l3:not(.w-own) { --g: 1.6px; }
+  .w-pic.w-l3:not(.w-own) > svg:first-child { filter: drop-shadow(var(--g) 0 0 #ffc21a) drop-shadow(calc(-1 * var(--g)) 0 0 #ffc21a) drop-shadow(0 var(--g) 0 #ffc21a) drop-shadow(0 calc(-1 * var(--g)) 0 #ffc21a); }   /* a soft halo only where one stands alone (moments.css): a dozen of them, painted again and again, stop a tablet */
   .w-gilt { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 62%, transparent 34%, #000 84%); mask-image: radial-gradient(ellipse 60% 60% at 50% 62%, transparent 34%, #000 84%); }
   .w-gilt > svg { display: block; width: 100%; height: auto; overflow: visible; filter: sepia(1) saturate(3.6) hue-rotate(-9deg) brightness(1.12); }
   .w-pic > svg.w-crown { position: absolute; left: 50%; top: 0; width: 36%; transform: translate(-50%, -46%) rotate(-7deg); filter: none; }

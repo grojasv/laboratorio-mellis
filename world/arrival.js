@@ -22,6 +22,21 @@ window.WorldArrival = (() => {
   const GOLD = ['#ffd23f', '#ffb300', '#fff3bf', '#ff9f1c'];
   const layer = document.getElementById('arrival');
 
+  // What shines behind a prize (the rays, the night, the flash) is one small picture that the graphics chip makes big. As gradients of the whole
+  // screen, painting them, and painting them again when it turned golden, stopped the family's tablet for two tenths of a second
+  function soft(cls, w, h, paint, solid) { const k = document.createElement('canvas'); k.className = cls; k.width = w; k.height = h; k.setAttribute('aria-hidden', 'true'); paint(k.getContext('2d', solid ? { alpha: false } : undefined), w, h); return k; }
+  const fade = (c, x, y, r, stops) => { const g = c.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([at, color]) => g.addColorStop(at, color)); return g; };
+  // sixteen rays that go out towards the edge. They turn with the styles (.a-rays)
+  const rays = (cls, color) => soft(`a-rays ${cls || ''}`, 768, 768, (c) => {
+    c.fillStyle = color; for (let i = 0; i < 16; i++) { const a = (i * 22.5 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(384, 384); c.arc(384, 384, 384, a, a + Math.PI / 20); c.fill(); }
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = fade(c, 384, 384, 384, [[0, '#000'], [1, 'rgba(0, 0, 0, 0)']]); c.fillRect(0, 0, 768, 768);
+  });
+  // the whole screen, from the prize outwards: as large as a gradient from there to the farthest corner
+  function wash(cls, stops, solid) {
+    const css = getComputedStyle(layer), mid = parseFloat(css.getPropertyValue('--mid')) / 100 || 0.47, w = 96, h = Math.max(24, Math.round(96 * innerHeight / innerWidth));
+    return soft(cls, w, h, (c) => { c.fillStyle = fade(c, w / 2, h * mid, Math.hypot(w / 2, h * Math.max(mid, 1 - mid)), stops); c.fillRect(0, 0, w, h); }, solid);
+  }
+
   // Paper, sparks and gold rain on one canvas, which rests when nothing is falling
   function sparks(canvas) {
     const c = canvas.getContext('2d');
@@ -41,9 +56,9 @@ window.WorldArrival = (() => {
         else { c.setTransform(Math.cos(p.r), Math.sin(p.r), -Math.sin(p.r), Math.cos(p.r), p.x, p.y); c.fillRect(-p.s / 2, -p.s / 3.4, p.s, p.s / 1.7); c.setTransform(1, 0, 0, 1, 0, 0); }
       }
       c.globalAlpha = 1;
-      raf = parts.length ? requestAnimationFrame(step) : 0;
+      raf = parts.length ? window.WorldCool.ask(step) : 0;
     }
-    function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    function run() { if (!raf) { last = performance.now(); raf = window.WorldCool.ask(step); } }
     return {
       burst(x, y, n, o) {
         if (M.calm) return;
@@ -58,7 +73,7 @@ window.WorldArrival = (() => {
         for (let i = 0; i < n; i++) parts.push({ x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.9, vx: 0, vy: 2 + Math.random() * 2, g: 0.03, drag: 0.995, s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, color: GOLD[i % GOLD.length], life: 260, round: i % 3 === 0 });
         run();
       },
-      stop() { cancelAnimationFrame(raf); raf = 0; parts = []; },
+      stop() { window.WorldCool.drop(raf); raf = 0; parts = []; },
     };
   }
 
@@ -78,18 +93,19 @@ window.WorldArrival = (() => {
     const pic = (l) => W.pic(corner, prize, l);
     layer.className = `arrival lv${level}${again ? ' again' : ''}`;
     layer.innerHTML = `
-      <div class="a-night"></div>
-      <div class="a-rays"></div>
       <canvas class="a-bits"></canvas>
       <div class="a-balloon">${Art.balloon('cheer')}</div>
       <div class="a-box"><button class="a-parcel" aria-label="${M.t(T.parcel)}"><span class="a-chute">${Art.chute()}</span><span class="a-pack">${Art.parcel(level)}</span></button><span class="a-shade"></span></div>
       <div class="a-prize" hidden><div class="a-turn"><div class="a-now">${pic(from)}</div><div class="a-next" hidden></div></div></div>
       <div class="a-things"></div>
       <span class="a-bag" aria-hidden="true">🎒</span>
-      <div class="a-flash"></div>
       <div class="a-stars" hidden>${[1, 2, 3].map((i) => `<span class="${i <= from ? 'on' : ''}">⭐</span>`).join('')}</div>
       <div class="a-word"><p class="a-name" hidden></p><p class="a-hint">${down ? '' : M.t(T.parcel)}</p>${down ? '' : '<span class="a-finger">👆</span>'}</div>`;
     layer.hidden = false;
+    const flash = wash('a-flash', [[0, '#fff'], [0.16, 'rgba(255, 244, 200, .8)'], [0.44, 'rgba(255, 220, 130, 0)']]), warm = wash('a-flash', [[0, 'rgba(255, 214, 90, .95)'], [0.2, 'rgba(255, 170, 40, .55)'], [0.46, 'rgba(255, 150, 20, 0)']]);   // warm and only around the prize: kind to eyes in a dark room
+    layer.prepend(...(level === 3 ? [wash('a-night', [[0, '#6a45c9'], [0.45, '#2b1f70'], [1, '#120d3a']], true)] : []), rays('', 'rgba(255, 255, 255, .55)'), ...(level === 3 ? [rays('g', 'rgba(255, 210, 63, .85)')] : []));
+    layer.append(flash, warm);
+    const free = window.WorldCool.hold();   // the scene under it stands still meanwhile
     const $ = (s) => layer.querySelector(s);
     const box = $('.a-box'), pack = $('.a-pack'), hero = $('.a-prize'), turn = $('.a-turn'), now = $('.a-now'), next = $('.a-next');
     const balloon = $('.a-balloon'), slots = [...layer.querySelectorAll('.a-stars span')];
@@ -170,7 +186,7 @@ window.WorldArrival = (() => {
         popped(); M.buzz([20, 30, 60]);
         layer.classList.add('popped');
         bits.burst(px, py, 34 + level * 26, { v: 13, up: 5, g: 0.34, s: 13, life: 80, colors: PAPER });
-        move($('.a-flash'), [{ opacity: 0.9 }, { opacity: 0 }], 380);
+        move(flash, [{ opacity: 0.9 }, { opacity: 0 }], 380);
         hero.hidden = false;
         $('.a-stars').hidden = false;
         peep();
@@ -198,7 +214,7 @@ window.WorldArrival = (() => {
           move(slots[l - 1], [{ transform: 'scale(.2) rotate(-90deg)' }, { transform: 'scale(1.6)', offset: 0.5 }, { transform: 'none' }], 420);
           if (l === 3) {
             layer.classList.add('gold');
-            move($('.a-flash'), [{ opacity: 1 }, { opacity: 0 }], 600);
+            move(warm, [{ opacity: 1 }, { opacity: 0 }], 600);
             fanfare(); M.buzz([40, 40, 40, 40, 120]);
             const [gx, gy] = mid(hero);
             bits.burst(gx, gy, 90, { v: 15, up: 3, g: 0.22, s: 10, life: 90, colors: GOLD, round: true });
@@ -239,6 +255,7 @@ window.WorldArrival = (() => {
         const el = land && land();
         const r = hero.getBoundingClientRect(), d = el && el.getBoundingClientRect && el.isConnected ? el.getBoundingClientRect() : null;
         const end = d && d.width ? `translate(${d.left + d.width / 2 - r.left - r.width / 2}px, ${d.top + d.height / 2 - r.top - r.height / 2}px) scale(${Math.max(0.12, d.width / r.width)})` : 'scale(.2)';
+        free();
         layer.classList.add('leave');
         if (el && el.style) el.style.visibility = 'hidden';
         W.note(900, 0, 0.4, 'sine', 0.07, 400);
@@ -254,5 +271,5 @@ window.WorldArrival = (() => {
       })();
     });
   }
-  return { play, PARCEL: T.parcel };
+  return { play, rays, PARCEL: T.parcel };
 })();

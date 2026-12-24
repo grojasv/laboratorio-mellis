@@ -1,5 +1,5 @@
-// The game catalogue shown on the hub. To add a game: create games/<id>/index.html
-// and add one entry here. shelf: the hub shelf it sits on (see MELLIS_SHELVES at the end).
+// The game catalogue. To add a game: create games/<id>/index.html
+// and add one entry here. shelf: its school subject, which is also its region of the island (see MELLIS_SHELVES at the end).
 // plot: its place on the island (L'illa de les Mellis), a number of its shelf's region on the land: never changed once
 // released, never used twice; npm test says the next free one.
 // guide: one or two short sentences for families (what she does + what it practises), shown on families/.
@@ -498,7 +498,7 @@ window.MELLIS_LEARN = [
   },
 ];
 
-// Hub shelves, by school subject, in this order. Every game and lesson has one `shelf`.
+// The shelves: the school subjects, in this order (the island's list and the families page). Every game and lesson has one `shelf`.
 window.MELLIS_SHELVES = [
   { id: 'maths', icon: '🔢', color: '#ff9f1c', name: { ca: 'Números', es: 'Números', en: 'Numbers' } },
   { id: 'language', icon: '🔤', color: '#9b5de5', name: { ca: 'Lletres i contes', es: 'Letras y cuentos', en: 'Words & stories' } },

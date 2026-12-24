@@ -268,7 +268,7 @@ await browserTest('the Cheetah asks her to listen to a word when it is recorded,
 });
 await browserTest('What\'s new reads its items from clips, one after another; Entendido stops it', async (ctx) => {
   const page = await open(ctx, '', { clipSeconds: 0.05 });
-  await page.locator('#news-all').click();
+  await page.locator('#news-banner').click();
   await page.locator('#news-pop:not([hidden])').waitFor();
   await page.waitForFunction(() => window.__played.length >= 3, null, { timeout: 8000 });
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'every item is recorded');

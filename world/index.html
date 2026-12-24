@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="../shared/game.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="land/land.css">
+  <!-- until the land is painted: the sea of the hub's door, at the same hour (index.html, .world-door --sea), and the colour of the clouds -->
+  <style>body:not([data-view="corner"]) { background: var(--door); }</style>
+  <script>{ const h = new Date().getHours(), s = document.documentElement.style, [a, b] = h < 6 || h > 20 ? ['#17216b', '#8d96d3'] : h > 17 ? ['#4b6fd0', '#ffe8e0'] : ['#2f8fe0', '#fff']; s.setProperty('--door', a); s.setProperty('--puff', b); }</script>
 </head>
 <body class="w-body">
   <header class="topbar">
@@ -29,9 +32,13 @@
 
   <!-- The land she travels, and the corner that opens out of a door -->
   <main class="w-main">
-    <section class="view" id="island" hidden><div id="land"></div></section>
+    <section class="view" id="island" hidden><div id="land"><div class="i-veil" aria-hidden="true"><i class="v-sky"></i>
+      <svg width="0" height="0"><symbol id="v-c" viewBox="0 0 60 30"><path id="v-p" d="M10 27Q1 26 3 18Q6 12 13 14Q17 3 28 5Q37 6 39 13Q50 9 54 18Q56 26 47 27Z"/><use href="#v-p" class="v-in"/></symbol></svg>
+      <svg class="v-far"><use href="#v-c"/></svg><svg class="v-far"><use href="#v-c"/></svg><svg class="v-far"><use href="#v-c"/></svg><b class="w-fly"></b>
+      <p class="v-l"><span><svg><use href="#v-c"/></svg><svg><use href="#v-c"/></svg><svg><use href="#v-c"/></svg></span></p><p class="v-r"><span><svg><use href="#v-c"/></svg><svg><use href="#v-c"/></svg><svg><use href="#v-c"/></svg></span></p></div></div></section>
     <section class="view" id="corner" hidden></section>
   </main>
+  <script>if (location.hash.length < 2) document.getElementById('island').hidden = false;</script>
   <!-- The corner's prizes, and one prize seen close -->
   <div class="tray" id="tray" hidden></div>
   <div class="pcard" id="pcard" hidden></div>
@@ -67,6 +74,7 @@
   <script src="land/hand.js"></script>
   <script src="land/crowd.js"></script>
   <script src="land/map.js"></script>
+  <script src="list.js"></script>
   <script src="world.js"></script>
 </body>
 </html>

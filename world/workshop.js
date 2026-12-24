@@ -5,9 +5,13 @@
   M.mountControls(document.getElementById('controls'));
   const defs = (await Promise.all(games.filter((g) => g.corner).map((g) => W.load(g.id).catch((e) => { console.error(e); return null; })))).filter(Boolean);
   const HOURS = ['08:00', '13:00', '19:00', '23:00'], DAYS = [['12-24', '🎄'], ['02-10', '🌸'], ['04-20', '🌷'], ['07-20', '🏖️'], ['10-20', '🍂']];
+  // The land layers the sleeping eyes over the dragon's face (map.js).
+  const picture = (d) => d.piece === 'drac' ? Pieces.svg('drac').replace('</svg>', Pieces.box.dracEyes0.art() + '</svg>') : Pieces.svg(d.piece);
   const draw = () => {
     const names = (d) => `${M.t(d.name)} <small>${d.id} · ${d.prizes.length}</small>`;
-    box.innerHTML = `${defs.map((d) => {
+    box.innerHTML = `<h2 id="mallorca">Mallorca</h2>
+      <div class="row landmarks">${window.WorldLandmarks.map((d) => `<button data-landmark="${d.id}">${picture(d)}<b>${M.t(d.name)}</b>${M.t(d.says)}</button>`).join('')}</div>
+      ${defs.map((d) => {
       const total = d.prizes.length;
       return `<h2>${names(d)} <small>· <a href="index.html?fixture=1&corner=${d.id}&levels=32121#${d.id}">▶️</a></small></h2>
         <div class="row grown">${[0, 1, 6, 12, total].filter((n, i, l) => n <= total && l.indexOf(n) === i).map((have) => `<div>${d.landmark ? d.landmark({ have, total, gold: have === total ? total : 0 }) : '–'}${have}/${total}</div>`).join('')}</div><br>
@@ -20,6 +24,12 @@
       <h2>🕐</h2>${DAYS.map(([d, icon]) => `<div class="row">${HOURS.map((h) => { const url = `index.html?fixture=1&all=2&at=2026-${d}T${h}`; return `<a class="land" href="${url}"><iframe loading="lazy" src="${url}" tabindex="-1" title="${d} ${h}"></iframe>${icon} ${h}</a>`; }).join('')}</div><br>`).join('')}`;
   };
   box.addEventListener('click', (e) => {
+    const place = e.target.closest('[data-landmark]');
+    if (place) {
+      const d = window.WorldLandmarks.find((x) => x.id === place.dataset.landmark);
+      if (d.act) d.act(place.querySelector('svg'), M.calm);
+      M.speak(M.spoken(`${M.t(d.name)}. ${M.t(d.says)}`), M.lang);
+    }
     const b = e.target.closest('[data-prize]');
     if (b) W.perform(b.dataset.corner, b.dataset.prize, b.firstElementChild, +b.dataset.level);
   });

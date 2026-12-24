@@ -66,7 +66,7 @@ const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (nam
 const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 6000 });
 async function hub(page) {
   await page.goto(URL_);
-  await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
+  await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
   if (await page.locator('.intro').count()) await page.locator('.intro').tap({ force: true }).catch(() => {}); // a tap skips the intro
   await notIntro(page);
   await page.waitForTimeout(800); // the twins drop in
@@ -85,11 +85,7 @@ async function fits(page, selectors, where) {
         const text = `${sel} «${e.textContent.trim().slice(0, 24)}»`;
         if (r.left < -1 || r.right > W + 1) out.push(`${text} leaves the screen (${Math.round(r.left)} to ${Math.round(r.right)})`);
         const cs = getComputedStyle(e);
-        // a new game's NOU! ribbon crosses its card's corner and is clipped there on purpose: it is not cut text
-        const ribbon = e.querySelector(':scope > .new-sticker');
-        if (ribbon) ribbon.style.display = 'none';
         const cut = e.scrollWidth > e.clientWidth + 1;
-        if (ribbon) ribbon.style.display = '';
         if (cut && cs.overflow !== 'visible' && cs.overflowX !== 'auto' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
       }
     }
@@ -98,7 +94,7 @@ async function fits(page, selectors, where) {
   assert.deepEqual(bad, [], where);
 }
 // Nothing to tap under the notch, the rounded corners or the home bar (the page at its top; what stays put, at any time).
-// Entrance animations (shelves sliding in) end first; the endless ones (the twins bobbing) are left alone.
+// Entrance animations end first; the endless ones (the twins bobbing) are left alone.
 const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
 async function clearOfInsets(page, ins, where, root = 'body') {
   await settle(page);
@@ -141,7 +137,7 @@ if (live) {
       assert.deepEqual([kit.kit, kit.update, kit.season, kit.secrets, kit.foot], [true, true, true, true, true], `the kit (${JSON.stringify(kit)})`);
       assert.equal(kit.app, VERSION);
       await page.reload(); // now through the service worker
-      await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
+      await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
       await page.goto(`${URL_}families/index.html`);
       await page.locator('#backup .kit-bk-export, #backup button').first().waitFor({ state: 'attached' });
       console.log(`  ${phone.name}: ${URL_} v${kit.app}, kit ${kit.version}, cache ${keys.join(', ')}`);
@@ -154,50 +150,46 @@ if (live) {
 
 // ---------- every page by tap ----------
 for (const phone of PHONES) {
-  test('touch: every game and lesson opens and fits, a card and home again, families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
+  test('touch: every game and lesson opens and fits, home to its house, the island and families, a round of potions and memory', phone, {}, async (page, { cdp }) => {
     await insets(cdp, phone.insets);
     await hub(page);
-    await fits(page, [...TOP, '#mascots', '#greeting', '.world-door', '#shelves .game', '.hub-foot .install', '.version'], 'hub');
+    await fits(page, [...TOP, '#mascots', '#greeting', '.wd-play', '.hub-foot .install', '.version'], 'hub');
     await clearOfInsets(page, phone.insets, 'hub');
     await page.locator('#controls .langs [data-lang=es]').tap();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'a tap on a flag');
     await page.locator('#controls .langs [data-lang=ca]').tap();
     await page.locator('#mascots .kid-b').tap({ force: true });
     assert.ok(await page.locator('#mascots .kid-b').getAttribute('data-expr'), 'a tap on a twin');
-    await page.locator('#news-all').tap();
+    await page.locator('#news-banner').tap();
     await page.locator('#news-pop:not([hidden])').waitFor();
     await clearOfInsets(page, phone.insets, 'What\'s new', '#news-pop');
     await page.locator('#news-ok').tap();
-    const paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('#shelves a.game')].map((a) => a.getAttribute('href')))]);
-    const catalogue = await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].map(g => g.path));
-    assert.deepEqual(paths.sort(), catalogue.sort(), 'every game and lesson on the shelves');
-    // one game from its card and home again by tap; every other page by its address (its card is the same link)
-    await page.locator('#shelves a.game[href="games/potions/index.html"]').last().tap();
-    await page.waitForURL('**/games/potions/index.html');
-    await page.locator('a.home').tap();
-    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
+    const paths = await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].map((g) => g.path));
     for (const path of paths) {
       await page.goto(URL_ + path);
       await page.locator('a.home').waitFor();
       await fits(page, TOP, path);
       await clearOfInsets(page, phone.insets, path);
     }
+    await page.locator('a.home').tap(); // the last one: its house (the address of each is checked in scripts/validate.mjs)
+    await page.waitForURL(`**/world/index.html#${paths.at(-1).split('/')[1]}`);
     await page.goto(URL_);
-    await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
-    for (const [door, page2, ready] of [['#world-door', 'world/index.html', '#all'], ['.families-link', 'families/index.html', '#install-btn']]) {
+    await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
+    for (const [door, page2, ready] of [['#world-door', 'world/index.html', '#all'], ['.hub-foot a', 'families/index.html', '#install-btn']]) {
       await page.locator(door).scrollIntoViewIfNeeded();
       await page.locator(door).tap();
       await page.waitForURL(`**/${page2}`);
       await page.locator(ready).waitFor();
       await fits(page, TOP, page2);
       await clearOfInsets(page, phone.insets, page2);
-      if (await page.locator('a.home[data-a11y=back]').count()) { // the first visit to the island is down at one house: ⬅️ goes up to the whole of it, and there it is 🏠
+      if (door === '#world-door') { // the first visit to the island is down at one house: ⬅️ goes up to the whole of it, and there it is 🏠
+        await page.locator('a.home[data-a11y=back]').waitFor();
         await page.locator('a.home').tap();
         await page.locator('a.home[data-a11y=home]').waitFor();
         await page.waitForTimeout(800); // a second tap at once is a double tap, and stays on the island
       }
       await page.locator('a.home').tap();
-      await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
+      await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
     }
     // a round of potions by tap: the right bottle
     await page.goto(`${URL_}games/potions/index.html`);
@@ -244,7 +236,7 @@ for (const phone of PHONES) {
       await page.waitForFunction(() => window.__prompted === true, null, { timeout: 3000 });
       assert.ok(await page.locator('#install-help').isHidden(), 'the browser\'s own prompt, no steps');
       await page.goto(URL_);
-      await page.locator('#shelves .game').first().waitFor({ state: 'attached' });
+      await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
       await page.waitForFunction(() => !document.getElementById('install').hidden, null, { timeout: 3000 });
     }
     // Without a prompt (Firefox, Samsung's other modes…) Android gets the browser-menu steps.
@@ -268,7 +260,7 @@ for (const phone of PHONES) {
   test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
     await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
     await insets(cdp, phone.side);
-    for (const [path, sels] of [['', ['#mascots', '#greeting', '#shelves .game', '.world-door']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#map .lesson']], ['learn/animals/index.html?m=beak&at=mission', ['#back', '#done']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
+    for (const [path, sels] of [['', ['#mascots', '#greeting', '.wd-play', '.wd-sign']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#map .lesson']], ['learn/animals/index.html?m=beak&at=mission', ['#back', '#done']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
       if (path) await page.goto(URL_ + path); else await hub(page);
       await page.locator(sels.at(-1)).first().waitFor();
       await fits(page, [...TOP, ...sels], `sideways: ${path || 'hub'}`);

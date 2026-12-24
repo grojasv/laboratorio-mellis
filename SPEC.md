@@ -6,7 +6,7 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 
 ## Goal
 1. **Learning games for two 7-year-old twin girls**, played on a phone or tablet: numbers, words and stories, English and
-   the world around them, on shelves by school subject. Most of the value is here.
+   the world around them, one region of the island for each school subject. Most of the value is here.
 2. **Guessing never pays** (the Mellis rule): every game teaches, and a wrong tap costs something.
 3. **Families can follow along**: a guide that explains each game, and an island where her prizes live.
 
@@ -30,18 +30,18 @@ The shared RV Labs rules are in the `rvlabs-skeleton` repo (`docs/CONVENTIONS.md
 ## Screens
 - **Hub** (`index.html`): the intro (the twins drop into the lab, about 2 s, once per app open), the twins with a speech
   bubble (tap for jokes and facts; tap the twins for faces, five quick taps tell a secret, many taps start a party; the Konami code or a long press on the version rains twins), the 🎁 news banner when there is news,
-  the door to L'illa de les Mellis (🎁 when a parcel waits), the ⭐ Today row (new games, then the last ones played), one shelf per school subject with a card
-  per game (progress ring, NEW! sticker), and the footer: What's new, Install, For families, the version and RV Labs.
-  A tapped card grows to fill the screen, then its game opens.
+  and **the door to L'illa de les Mellis, the one way in to every game**: Mallorca seen from the sky, at the real time of day, with a sign on the house of each game,
+  the last prize she won waving, 🎁 under the balloon when a parcel waits and NEW! when a new game has come. It is always whole on the first screen. A tap: the twins fly in
+  with their balloon while the island fills the screen (about 0.6 s; with reduced motion it just opens). Under it, the footer: What's new, Install, For families, the version and RV Labs.
 - **Games** (`games/<id>/index.html`): Numbers: El bosc de la Nou, El calendari d'en Full, Laboratori de pocions,
   El mercat de la Guardiola, Rellotgeria Tic-Tac, El circuit de na Chita. Words and stories: La impremta boja, Agència de detectives,
   Contes en veu alta, Passaport lector. English: L'escola dels monstres, Teatre de titelles. Family time: Taller Mellis,
-  Ràdio Mellis, Pop, pam, pum!, Què tenc al cap?. Each has a top bar (🏠, title, languages, mute), usually a level picker, the game, and a win screen.
+  Ràdio Mellis, Pop, pam, pum!, Què tenc al cap?. Each has a top bar (🏠, which goes to the game's own house on the island, title, languages, mute), usually a level picker, the game, and a win screen.
 - **Aprenem lessons** (`learn/<unit>/index.html`): Els animals, El cos humà, El meu poble, Bons amics. Each unit:
   explore (tap and listen) → do → check (Mellis rule) → reward (cards for the unit album; El cos humà: a prize of its corner on the island).
 - **Per a famílies** (`families/`): what the lab is, install it as an app, the phone's voice to use (`Kit.speech.section`), a backup of everything saved on this device (save a
   copy to a file, restore it here or on another phone), share a prize as an image card (the twins, the prize, its game; a name only if one is typed for it, never saved), every game with its guide text, tips, share the lab's link.
-- **L'illa de les Mellis** (`world/`): the one rewards world. One land she travels with a finger, with five regions (the hub's shelves) and one corner per game; a finished round
+- **L'illa de les Mellis** (`world/`): the one rewards world. One land she travels with a finger, with five regions (one per school subject) and one corner per game; a finished round
   brings a prize to the door of its corner by balloon, and one tap opens it (⭐ it arrives, ⭐⭐ its trick, ⭐⭐⭐ golden, and a golden one can visit other corners). Games join one by one
   (`corner` in `games.js`); each has its plot from the start, and the ones that have not joined still sleep there. Rules, the land, contract and test addresses: `docs/WORLD.md`.
 - **What's new**: a pop-up on the hub with the kid news, read aloud.
@@ -58,7 +58,7 @@ window.MELLIS_GAMES = [{                    // the games (MELLIS_LEARN: the Apre
   plot: 2,                                  // its place on the island: a number of its shelf's region, never changed
   corner: 12,                               // only when it has joined L'illa de les Mellis: how many prizes world/corners/<id>.js has
 }];
-window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the hub's order
+window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the school subjects: the regions of the island and the groups of families/, in this order
 ```
 
 ### `data/news.json`: What's new, for the girls
@@ -99,7 +99,7 @@ A backup (families page) holds every `mellis.` key except `mellis.backupAt`, and
 |---|---|
 | `mellis.lang` | `ca`, `es` or `en` (plain string) |
 | `mellis.muted`, `mellis.music` | `'1'` / `'0'` |
-| `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON) |
+| `mellis.played`, `mellis.recent` | game ids ever played; the last 6, newest first (JSON; written, and read by nothing since the hub has no cards) |
 | `mellis.news.seen`, `mellis.news.base` | the newest news id seen; the newest id when this device started (NEW! stickers) |
 | `mellis.cards.album` | Pica’s 48 illustrated facts, by Wonder Card id (1 collected, 2 golden foil). The flying nest keeps four friend ids in `mellis.world.c.cards.s.crew` and the last place she flew to in `mellis.world.c.cards.s.stop` (`{ id }`, a card id). |
 | `mellis.radio.draft` | One unfinished paper story (authors, reels, step, checks, recording position). Its optional takes and cover stay on this device in a single IndexedDB slot in `mellis-radio-draft`, outside the backup. If absent, resume at the first missing take. Cleared on a successful premiere or replaced when starting another story. The same database holds, under the id `play`, the one family play left half way (play, readers, parts, the lines already recorded): it goes when that play is saved, or when she starts another. |

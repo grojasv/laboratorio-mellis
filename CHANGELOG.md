@@ -4,6 +4,37 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.74.0] — 2026-12-24
+### Added
+- **The island is Mallorca**: its real outline (Natural Earth, public domain) and nine regions under their real names, sa Dragonera and Cabrera among them. What she had placed comes over once, beside the same house or place; plot numbers are the same.
+- **Ten real places** (La Seu, the Sóller train, Lluc, the caves…): each with its act, its name and one true sentence (`docs/LANDMARKS.md` has the sources). Now and then one calls. The first time she comes down to a region, the twins say where it is.
+- **«Jocs»**, the list of every game on the island, region by region: a big ▶️ straight into the game, the last one first, "NEW!" until it is played. It answers before the land is painted, and without it on a phone that cannot draw it.
+- Service worker cache `laboratorio-mellis-1.74.0`.
+
+### Changed
+- **One way in**: the hub has the twins and one door, L'illa de les Mellis: Mallorca from the sky with every game's house, the last prize waving, the parcel that waits. A tap flies in with the twins' balloon, over the blue sea all the way.
+- 🏠 in a game or lesson goes to its own house on the island, with ▶️ to play again at once.
+- ⬅️ and the phone's back button take the same steps: prize, album, house, list or region, whole island, hub. What she has left never comes back.
+- ▶️ always starts the game. The first visit has one invitation. Anything she asks for stops what the island was telling.
+- **The land is smooth on a weak tablet**: the ground and the still sea are painted once and then only read, within a budget of dots; about 60 pictures a second where there were 30, with three times the dots. The number of dots changes at most once a visit, at rest, and is remembered.
+- **The island opens behind the twins' balloon in the clouds** (`world/land/`, only transforms, so the work behind never stops it), and gets ready under an open corner. If the land cannot be made ready, the list opens.
+- **Lighter houses**: big moments, golden prizes, cameras and waves no longer repaint the scene; a tap on a golden prize no longer lays the house out again (`docs/WORLD.md`, "Smooth on her tablet").
+- Lying down, the hub shows the whole island beside the twins, and the paper village its wide landscape.
+- On a first visit straight to the island, the service worker waits for a quiet moment and downloads one file at a time.
+- `world/index.html?meter=1` shows pictures a second, stops and dots.
+- One news button at a time on the hub.
+- Tests: the island's browser tests wait for states, not for times, and never run two at once.
+
+### Removed
+- The hub's shelves, cards, progress rings and ⭐ Today row, and the island's ◀ ▶ arrows.
+- The blurred halo round golden prizes inside a house (the edge, the crown and the twinkle stay).
+
+### Fixed
+- With bigger text and the phone sideways, nothing covers what she taps in Què tenc al cap?, La roda de l'any, Els animals, Agència de detectives, Rellotgeria Tic-Tac and Passaport lector; Els animals also upright.
+- The region's name after leaving a house, the name plaque over the languages, and a rectangle behind the passport's drawing.
+- The hat shop's twin has her arms, and the hills of Chita's track no longer end in a square.
+- Turning the phone while a page opens no longer leaves an uncaught error.
+
 ## [1.73.1] — 2026-12-24
 ### Fixed
 - The island: a tap meant for ⬅️ that lands just after it has turned into 🏠 (a double tap, or the land flying back by itself) no longer takes her out of the island.

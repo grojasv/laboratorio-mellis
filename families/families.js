@@ -162,7 +162,7 @@
     ['share-label', 'share-label-2'].forEach((id) => { $(id).textContent = M.t(T.share); });
     $('idea-title').textContent = M.t(T.idea);
     $('idea').innerHTML = points(IDEA);
-    // Same shelves as the hub; the school-unit note goes with the 🌍 lessons
+    // By school subject, like the regions of the island; the school-unit note goes with the 🌍 lessons
     const all = [...window.MELLIS_GAMES, ...window.MELLIS_LEARN];
     $('shelves').innerHTML = window.MELLIS_SHELVES.map((sh) => `<h3 class="sec">${sh.icon} ${esc(M.t(sh.name))}</h3>
       ${sh.id === 'world' ? `<p class="sec-note">${esc(M.t(T.learnNote))}</p>` : ''}

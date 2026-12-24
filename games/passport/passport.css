@@ -212,8 +212,8 @@ body.passport-bg {
 /* ---------- Sideways phones: the passport lower, so its button covers nothing ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
   .screen { gap: 8px; }
-  .pass { padding: 4px 74px 4px 14px; }
-  #home { display: grid; grid-template-columns: 1fr auto; align-items: center; } #home > .stamps, #home > .add-btn { grid-column: 1 / -1; justify-self: center; }
+  .pass { padding: 4px 74px 4px 14px; } .pass-head { font-size: min(1.5rem, 3.8vw); }
+  #home { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } #home > .stamps, #home > .add-btn { grid-column: 1 / -1; justify-self: center; }
   .w-body[data-step=tags] { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; gap: 10px; } .w-land { width: 100%; }
   .tag { flex-direction: row; justify-content: center; gap: 6px; padding: 2px 4px; min-height: 48px; font-size: min(.9rem, 2.35vw); } .t-e { font-size: 1.4rem; line-height: 1.1; }
   .w-dots { min-height: 0; line-height: 1; } .face-name { min-height: 0; } .r-who { width: 42px; }

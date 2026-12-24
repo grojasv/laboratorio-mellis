@@ -171,24 +171,27 @@
   };
   // The whole tune sung by up to three of them with her syllables: the last one up takes the tune, the next a third below, the next the bass.
   // → { x, notes: [[second, how long, part]] }
-  dsp.song = (voice, cast, id) => {
+  // sung() stops after each note, so the scene makes it a little at a time and nothing on the screen waits; song() all at once
+  dsp.song = (...a) => { const s = dsp.sung(...a); for (;;) { const r = s.next(); if (r.done) return r.value; } };
+  dsp.sung = function* (voice, cast, id) {
     const { bpm, notes, bass, beats } = dsp.score(id), beat = 60 / bpm, n = Math.ceil((beats * beat + 1.2) * SR), y = new Float32Array(n), syl = dsp.syllables(voice), key = dsp.key(voice), hits = [];
     const put = (x, at, g) => { const s = Math.floor(at * SR); for (let i = 0; i < x.length && s + i < n; i++) if (s + i >= 0) y[s + i] += x[i] * g; };
-    [...cast].reverse().forEach((who, part) => {
+    for (const [part, who] of [...cast].reverse().entries()) {
       const v = SING[who], line = part === 2 ? bass : notes, track = v.all ? new Float32Array(n) : null, seen = {};
-      line.forEach((q, k) => {
-        const hz = (part === 1 ? q.third : q.hz) * 2 ** (part === 2 && v.oct === -1 ? 0 : (v.oct || 0)), len = Math.max(0.12, q.beats * beat * 0.96), si = k % syl.length, name = `${si}|${hz.toFixed(1)}|${len.toFixed(2)}`;
+      for (const [k, q] of line.entries()) {
+        yield; const hz = (part === 1 ? q.third : q.hz) * 2 ** (part === 2 && v.oct === -1 ? 0 : (v.oct || 0)), len = Math.max(0.12, q.beats * beat * 0.96), si = k % syl.length, name = `${si}|${hz.toFixed(1)}|${len.toFixed(2)}`;
         const one = (h, d, s = si) => { let x = dsp.sing(voice, syl[s], h, d, key, v); if (v.note) x = v.note(x); return x; };
         const x = seen[name] || (seen[name] = v.twice && len > 0.24 ? dsp.join([one(hz, len / 2), one(hz, len / 2)]) : v.chord ? dsp.add([[one(hz, len), 0, 0.6], [one(hz * 1.26, len), 200, 0.45], [one(hz * 1.5, len), 420, 0.4]]) : one(hz, len));
         const g = [0.5, 0.3, 0.42][part], at = q.at * beat + 0.02;
         if (track) { const s = Math.floor(at * SR); for (let i = 0; i < x.length && s + i < n; i++) track[s + i] += x[i] * g; } else put(x, at, g);
         hits.push([at, len, part]);
-      });
-      if (track) put(v.all(track), 0, 1);
-    });
+      }
+      if (track) { yield; put(v.all(track), 0, 1); }
+    }
+    yield;
     // Under them, so the song is always known: a little organ on the tune and the beat of a drum
     const tone = (hz, at, len, g) => { const s = Math.floor(at * SR), m = Math.floor(len * SR); for (let i = 0; i < m && s + i < n; i++) { const t = i / SR; y[s + i] += (Math.sin(6.2832 * hz * t) + 0.3 * Math.sin(12.566 * hz * t)) * g * Math.min(1, i / 200) * Math.exp(-t * 4); } };
-    notes.forEach((q) => tone(q.hz * 2, q.at * beat + 0.02, q.beats * beat + 0.2, 0.09)); bass.forEach((q) => tone(q.hz, q.at * beat + 0.02, 0.6, 0.16));
+    notes.forEach((q) => tone(q.hz * 2, q.at * beat + 0.02, q.beats * beat + 0.2, 0.09)); yield; bass.forEach((q) => tone(q.hz, q.at * beat + 0.02, 0.6, 0.16)); yield;
     let r = 11; for (let b = 0; b < beats; b++) { const s = Math.floor((b * beat + 0.02) * SR), kick = b % 2 === 0; for (let i = 0; i < (kick ? 3600 : 1500) && s + i < n; i++) { const t = i / SR; r = (r * 16807) % 2147483647; y[s + i] += kick ? Math.sin(6.2832 * (52 * t + 3.4 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 20) * 0.42 : (r / 2147483647 - 0.5) * Math.exp(-t * 60) * 0.3; } }
     return { x: dsp.fade(dsp.level(y, 0.95)), notes: hits.sort((a, b) => a[0] - b[0]), beat, beats, secs: n / SR };
   };
@@ -280,7 +283,7 @@
   .radio-air { position: absolute; z-index: 16; transition: transform .3s; } .radio-air > svg { width: 100%; } .radio-lamp { transition: fill .3s; } .radio-air[data-n="1"] .radio-lamp:nth-last-child(3), .radio-air[data-n="2"] .radio-lamp:nth-last-child(n+2), .radio-air[data-n="3"] .radio-lamp { fill: #ffe14d; } .radio-dome { filter: saturate(.55) brightness(.68); transition: filter .3s, transform .15s; transform-origin: 50px 62px; } .radio-air.ready .radio-dome { filter: none; } .radio-air.ready { animation: radio-pulse .75s ease-in-out infinite alternate; } .radio-air.ready::before { content: ''; position: absolute; inset: -26% -22% 6%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 59, 92, .75) 30%, rgba(255, 59, 92, 0) 70%); } .radio-air:active .radio-dome, .radio-w.on .radio-dome { transform: scaleY(.62); } .radio-w.on .radio-dome { filter: none; } @keyframes radio-pulse { to { transform: scale(1.1); } }
   .radio-veil { z-index: 3; background: #1b1b52; opacity: 0; transition: opacity .7s; } .radio-w.on .radio-veil { opacity: .4; } .radio-w[data-tune="joy"] .radio-veil { opacity: 0; } .radio-w[data-tune="cucaracha"] .radio-veil { opacity: .16; }
   .radio-whale { position: absolute; left: 0; top: 0; z-index: 7; opacity: 0; pointer-events: none; } .radio-jet { opacity: 0; } .radio-whale.jet .radio-jet { opacity: 1; }
-  .radio-ring { position: absolute; border-radius: 50%; pointer-events: none; z-index: 10; border: 5px solid #fff; opacity: 0; } .radio-bit { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; } .radio-bit svg { width: 100%; }
+  .radio-ring { position: absolute; border-radius: 50%; pointer-events: none; z-index: 10; border: 5px solid #fff; opacity: 0; } .radio-ring canvas { display: block; width: 100%; height: 100%; } .radio-bit { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; } .radio-bit svg { width: 100%; }
   .radio-x { position: absolute; pointer-events: none; } .radio-x svg { width: 100%; height: 100%; } .radio-hat { transform-box: view-box; }
   .radio-fx { z-index: 130; } .radio-hand { position: absolute; left: 0; top: 0; z-index: 141; font-size: 36px; line-height: 1; pointer-events: none; font-style: normal; }
   .radio-w.calm :is(.radio-beam, .radio-air, .radio-fan, .radio-air2) { animation: none; }
@@ -401,7 +404,7 @@
     const look = (k) => { if (eyes.dataset.k !== k) { eyes.dataset.k = k; eyes.innerHTML = EYES[k]; } };
 
     // ---------- Little things that fly ----------
-    function ring(x, y, a, size, ms, delay = 0) { if (calm) return; const e = put('i', 'radio-ring', '', box); e.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;border-color:${a}`; const m = e.animate([{ transform: 'scale(.12)', opacity: 0.95 }, { transform: 'scale(1)', opacity: 0 }], { duration: ms, delay, easing: 'ease-out' }); m.onfinish = m.oncancel = () => e.remove(); }
+    function ring(x, y, a, size, ms, delay = 0) { if (calm) return; const e = put('i', 'radio-ring', '', box), big = size > 340 && window.WorldCool; if (big) e.append(window.WorldCool.ring(a)); e.style.cssText = `${big ? 'border:0;' : ''}left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;border-color:${a}`; const m = e.animate([{ transform: 'scale(.12)', opacity: 0.95 }, { transform: 'scale(1)', opacity: 0 }], { duration: ms, delay, easing: 'ease-out' }); m.onfinish = m.oncancel = () => e.remove(); }
     const waves = (a = '#fff', n = 3) => { for (let i = 0; i < n; i++) ring(g.cx, g.head[1] + 8 * g.k, a, Math.max(g.w, 300) * 0.9, 1300, i * 190); };
     const HUE = ['#ff5a7a', '#ffd23f', '#4ea8de', '#8fdc7c', '#b89cff', '#ff9f1c'];
     function bit(html, a, b, size, ms, spin = 0, arc = 0) { if (calm) return; const e = put('i', 'radio-bit', html, fx); e.style.width = `${size}px`; const q = (x, y, s, r) => `translate(${n1(x - size / 2)}px, ${n1(y - size / 2)}px) scale(${s}) rotate(${r}deg)`; const m = e.animate([{ transform: q(a[0], a[1], 0.3, 0), opacity: 1 }, { transform: q((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - arc, 1.1, spin / 2), opacity: 1 }, { transform: q(b[0], b[1], 0.8, spin), opacity: arc ? 1 : 0 }], { duration: ms, easing: 'ease-out' }); m.onfinish = m.oncancel = () => e.remove(); }
@@ -719,7 +722,7 @@
       air.classList.remove('ready'); box.classList.add('on'); box.dataset.tune = me.tune; delete mic.dataset.toy; wakeAll(); api.sky(...S.sky);
       // The pips of the radio while the song is made: pip, pip, piiip
       const t0 = performance.now(), pips = (async () => { for (let i = 0; i < 3; i++) { if (dead) return; N(i < 2 ? 1000 : 1500, 0, i < 2 ? 0.12 : 0.4, 'sine', 0.16); ring(g.cx, g.head[1] + 8 * g.k, '#ff5a7a', 150 * g.k, 420); act(ball, [{ transform: 'scale(1)' }, { transform: 'scale(2)' }, { transform: 'scale(1)' }], 320); look(i < 2 ? 'wide' : 'joy'); await wait(480); } })();
-      await wait(60); const song = dsp.song(voice.x, stand, me.tune); await pips;
+      await wait(60); let song; for (let making = dsp.sung(voice.x, me.cast, me.tune), t = performance.now(); !dead;) { const r = making.next(); if (r.done) { song = r.value; break; } if (performance.now() - t > 9) { await wait(4); t = performance.now(); } } await pips;
       if (dead || live !== me) return;
       me.secs = song.secs; me.ms = Math.round(performance.now() - t0);
       const beat = song.beat * 1000, n = song.beats, all = n * beat, on = (b, fn) => later(b * beat, () => { if (live === me) fn(); }), c2 = me.cast.length;

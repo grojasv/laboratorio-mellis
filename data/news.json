@@ -1,5 +1,53 @@
 [
   {
+    "id": 101,
+    "version": "1.74.0",
+    "date": "2026-12-24",
+    "emoji": "🏝️",
+    "title": {
+      "ca": "Tots els jocs són a l'illa!",
+      "es": "¡Todos los juegos están en la isla!",
+      "en": "All the games are on the island!"
+    },
+    "text": {
+      "ca": "Tocau una casa, o el botó Jocs, i a jugar!",
+      "es": "¡Tocad una casa, o el botón Juegos, y a jugar!",
+      "en": "Tap a house, or the Games button, and play!"
+    }
+  },
+  {
+    "id": 100,
+    "version": "1.74.0",
+    "date": "2026-12-24",
+    "emoji": "🗺️",
+    "title": {
+      "ca": "L'illa ja és Mallorca!",
+      "es": "¡La isla ya es Mallorca!",
+      "en": "The island is Mallorca now!"
+    },
+    "text": {
+      "ca": "Cercau la Serra, Palma i sa Dragonera.",
+      "es": "Buscad la sierra, Palma y sa Dragonera.",
+      "en": "Find the mountains, Palma and sa Dragonera."
+    }
+  },
+  {
+    "id": 99,
+    "version": "1.74.0",
+    "date": "2026-12-24",
+    "emoji": "⛪",
+    "title": {
+      "ca": "Deu llocs de Mallorca",
+      "es": "Diez lugares de Mallorca",
+      "en": "Ten places in Mallorca"
+    },
+    "text": {
+      "ca": "Tocau-los i mirau què fan!",
+      "es": "¡Tocadlos y mirad qué hacen!",
+      "en": "Tap them and see what they do!"
+    }
+  },
+  {
     "id": 98,
     "version": "1.73.0",
     "date": "2026-12-24",

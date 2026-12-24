@@ -159,7 +159,7 @@
     if (!b || tooSoon()) return;
     M.sounds.pop();
     const go = b.dataset.go;
-    if (go === 'me') { me = sister(); M.store.set(KEY.me, me); heading(); yardArt(); } else if (go === 'tree') location.href = W.url('friends'); else if (go === 'mirror') mirror(); else if (go === 'calm') calm(); else lesson(LESSONS.find((l) => l.spot === go));
+    if (go === 'me') { me = sister(); M.store.set(KEY.me, me); heading(); yardArt(); } else if (go === 'tree') document.querySelector('a.home').click(); else if (go === 'mirror') mirror(); else if (go === 'calm') calm(); else lesson(LESSONS.find((l) => l.spot === go));
   });
 
   // ---------- a lesson: its three stories and the mission, one after the other; it goes on where she left it ----------

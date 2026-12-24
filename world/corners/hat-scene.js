@@ -1196,6 +1196,7 @@
 
       /* Shared twins gentle idle motion */
       .hat-twin { overflow: visible; }
+      .hat-twin :is(.arm-o, .arm) { fill: none; stroke: var(--ink); stroke-width: 20; stroke-linecap: round; } .hat-twin .arm { stroke: #fff; stroke-width: 14; }
       .hat-twin .arm-o { transform-box: fill-box; transform-origin: 85% 80%; animation: hat-wave-l 1.2s ease-in-out infinite; }
       .hat-twin .arm { transform-box: fill-box; transform-origin: 18% 72%; animation: hat-wave-r 1.2s ease-in-out infinite; }
       @keyframes hat-wave-l { 50% { transform: rotate(-14deg); } }

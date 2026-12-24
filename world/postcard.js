@@ -78,6 +78,7 @@ window.Postcard = (() => {
   const round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
   // The picture fills the card, its frame is white paper, and the twins wave from a corner
   async function compose(pic, date) {
+    await window.Pieces.later();
     const wide = pic.width > pic.height, W = wide ? 1350 : 1080, H = wide ? 1000 : 1350, c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = W; c.height = H;
     const m = 44, foot = 150, pw = W - 2 * m, ph = H - m - foot, s = Math.max(pw / pic.width, ph / pic.height), stamp = stampOf(date);

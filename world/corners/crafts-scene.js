@@ -34,7 +34,7 @@
     @keyframes crafts-hand { 0%, 100% { transform: translateX(-120px) rotate(-12deg); opacity: .2; } 50% { transform: translateX(80px) rotate(12deg); opacity: 1; } }
     .crafts-puff { position: absolute; left: 0; top: 0; width: 60px; height: 26px; pointer-events: none; z-index: 109; }
     [data-night="yes"] .crafts-orb { fill: #fff8dc; } [data-night="yes"] .crafts-w > svg, [data-night="yes"] .crafts-sea { filter: brightness(.72) saturate(.95); }
-    @media (orientation: landscape) and (max-height: 500px) { .crafts-w > [data-land=side] { display: block; } .crafts-w > [data-land=up] { display: none; } .crafts-p, .crafts-mill, .crafts-mine { left: var(--sx); top: var(--sy); } .crafts-p { width: max(58px, 12.4%); } .crafts-mill { width: 9.5%; } .crafts-mine { width: 13.8%; height: 27%; } .crafts-say { font-size: min(.95rem, 17px); } }`;
+    @media (orientation: landscape) { .crafts-w > [data-land=side] { display: block; } .crafts-w > [data-land=up] { display: none; } .crafts-p, .crafts-mill, .crafts-mine { left: var(--sx); top: var(--sy); } .crafts-p { width: max(58px, min(12.4%, 19dvh)); } .crafts-mill { width: min(9.5%, 16dvh); } .crafts-mine { width: 13.8%; height: 27%; } .crafts-say { font-size: min(.95rem, 17px); } }`;
   // where each one lives: [upright, sideways], the feet in % of the stage
   const PLACE = {
     plane: [15, 23, 8, 27], kite: [39, 32, 31, 30], crane: [63, 23, 69, 27], butterfly: [87, 32, 92, 31],

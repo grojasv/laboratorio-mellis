@@ -19,21 +19,24 @@
   add('dhead1', [146, 126], () => head(l('M62 56 q12 -12 24 0 M98 58 q10 -11 20 0', I, 4.4) + p('M22 95 Q44 90 72 94 Q66 118 44 118 Q26 114 22 95 Z', '#a8324a', 3.6) + f('M32 108 Q44 98 60 107 Q52 116 42 115 Z', '#ff8fa3')), { mid: true, hand: true });
 
   // ---------- Where it sleeps ----------
-  const N = 21, GAP = 1.42, X = 12.4, Z = 75.4, NOSE = [3.6, 79.4], u = (i, n) => (n > 1 ? i / (n - 1) : 0.5);
-  const lie = (W, i, n) => { const x = mix(6.2, 22.8, u(i, n)); return [x, W.ground(x, Z), Z + (i % 2) * 0.06]; };
+  // The islet is as small as it is beside the real one, and the dragon asleep with it (REST); near it the camera comes nearer, and when it gets up it grows to its size
+  const N = 21, GAP = 1.42, [X, Z] = Toys.ROOMS.dragonera, REST = 0.68, NOSE = [-83, 11.4], u = (i, n) => (n > 1 ? i / (n - 1) : 0.5);
+  // its back, from the neck in the south-west to the tail in the north-east, a little bent
+  const lie = (W, i, n) => { const a = u(i, n), x = mix(-81.4, -75.4, a), z = mix(9.4, 0.6, a) - S(a * PI) * 1.1; return [x, W.ground(x, z), z]; };
   const BREATH = [['confetti', 22, 3], ['petal', 22, 3.4], ['heart', 14, 2], ['star', 16, 2], ['note', 12, 2.4], ['flake', 22, 2.8], ['bubble', 14, 2.4]], TUNE = [523, 587, 659, 784, 880, 1047, 1175, 1319], ding = (W, i, v = 0.1) => W.voice([[TUNE[i % 8], TUNE[i % 8], 0, 0.3, 'triangle', v]]);
   const colour = {}, rgb = (id) => colour[id] || (colour[id] = [1, 3, 5].map((k) => 0.12 + 0.98 * (parseInt(((W0(id) || {}).color || '#63bd6d').slice(k, k + 2), 16) / 255))), W0 = (id) => [...(window.MELLIS_GAMES || []), ...(window.MELLIS_LEARN || [])].find((q) => q.id === id), STONE = [0.6, 0.63, 0.7];
 
   const drac = {
-    id: 'drac', region: 'drac', at: [X, Z], room: 2, tilt: -0.05, sea: true,
-    view: (up) => (up ? [X, 73, 30] : [X, 74, 27]), see: (up, me) => (me.x == null ? [X, 73, up ? 30 : 27] : [me.x, me.z - 4, up ? 34 : 29]),
+    id: 'drac', region: 'drac', at: [X, Z], room: 2, tilt: -0.1, sea: true,
+    front: (W, me) => (me.up ? [me.x, me.z, 4] : [NOSE[0], NOSE[1] + 1, 4]),
+    view: (up) => (up ? [X - 2.2, Z, 14] : [X, Z + 3.4, 15]), see: (up, me) => (me.x == null || !me.up ? [X - 2.2, Z + (up ? 0 : 3.4), up ? 14 : 15] : [me.x, me.z - 4, up ? 34 : 29]),
     old(W, gone, face) { for (const id of ['spine', 'tail', 'drac']) W.byPiece(id).forEach((t) => { t.hidden = id === 'drac' ? !!face : gone; }); },
     scales: (me) => (me.w && me.w.scales) || [],
     // asleep: a scale after the other, from its neck to its tail
     site(W, stage, me) {
       this.old(W, true, false); W.pieces(['dscale', 'dcrack', 'dtail']); const all = this.scales(me), was = me.was; me.was = Object.fromEntries(all.map((q) => [q.id, q.k]));
       if (was) all.forEach((q, i) => { if (q.k > (was[q.id] || 0)) this.grow(W, me, q, i, all.length); });
-      return [...all.map((q, i) => { const [x, , z] = lie(W, i, all.length); return { piece: 'dscale', x, z, paint: true, part: 'scale', i, q, n: all.length, box: { w: 2, h: 2.4 }, verb: 'part' }; }), { piece: 'dtail', x: 24.4, z: 77.6, sea: true, paint: true, part: 'tail', box: { w: 3.4, h: 3 }, verb: 'part' }];
+      return [...all.map((q, i) => { const [x, , z] = lie(W, i, all.length); return { piece: 'dscale', x, z, paint: true, part: 'scale', i, q, n: all.length, box: { w: 1.3, h: 1.7 }, verb: 'part' }; }), { piece: 'dtail', x: -74.9, z: -1.2, sea: true, paint: true, part: 'tail', box: { w: 2.2, h: 2 }, verb: 'part' }];
     },
     // she has won something in one of the games: a light goes from its house to its scale
     grow(W, me, q, i, n) {
@@ -47,20 +50,20 @@
     },
     paint(W, me, t) {
       if (t.part === 'dragon') { if (!me.up) this.fly(W, me); return; }
-      const far = W.far(), big = mix(1, 1.75, far), now = W.now, still = W.calm, n = W.light.night;
-      if (t.part === 'tail') { W.put('dtail', X + (24.6 - X) * mix(1, 1.42, far), 1.3 + (still ? 0 : S(now / 900) * 0.12), t.z, { size: 1.2 * big, rot: -0.5 + (still ? 0 : S(now / 1400) * 0.08), r: 0.42, g: 0.78, b: 0.45 }); return; }
+      const far = W.far(), big = mix(REST, 1, far), open = mix(1, 1.12, far), now = W.now, still = W.calm, n = W.light.night;
+      if (t.part === 'tail') { W.put('dtail', X + (t.x0 - X) * open, 0.9 + (still ? 0 : S(now / 900) * 0.08), t.z, { size: 1.2 * big, rot: -0.5 + (still ? 0 : S(now / 1400) * 0.08), r: 0.42, g: 0.78, b: 0.45 }); return; }
       const i = t.i, a = u(i, t.n), hump = 0.86 + 0.5 * S(PI * (0.1 + a * 0.78)), lit = me.grown && me.grown[t.q.id] > now ? Math.max(0, t.q.k - 1) : t.q.k, d = me.head || (me.head = W.byPiece('drac')[0]), wave = d && d.awake > now ? (now - (d.awake - 5200) - 200 - i * 60) / 420 : 9, own1 = (now - (t.hop || -1e9)) / 420;
-      const hop = still ? 0 : (wave > 0 && wave < 1 ? S(wave * PI) * 0.9 : 0) + (own1 < 1 ? S(own1 * PI) * 0.8 : 0), breath = still ? 0 : S(now / 950 - i * 0.28) * 0.07, k = hump * (lit ? (lit > 1 ? 1.12 : 0.98) : 0.84) * big, col = lit ? rgb(t.q.id) : STONE, h = lit ? 1 : 0.86, x = X + (t.x0 - X) * mix(1, 1.42, far), y = t.y0 + 0.02 + hop + breath * big;
+      const hop = still ? 0 : (wave > 0 && wave < 1 ? S(wave * PI) * 0.9 : 0) + (own1 < 1 ? S(own1 * PI) * 0.8 : 0), breath = still ? 0 : S(now / 950 - i * 0.28) * 0.07, k = hump * (lit ? (lit > 1 ? 1.12 : 0.98) : 0.84) * big, col = lit ? rgb(t.q.id) : STONE, h = lit ? 1 : 0.86, x = X + (t.x0 - X) * open, y = t.y0 + 0.02 + hop * REST + breath * big;
       W.put('dscale', x, y, t.z, { size: k, sq: breath * 0.5, r: col[0] * h * (1 + n * 0.4), g: col[1] * h, b: col[2] * h, shadow: 0 });
       if (!lit) W.put('dcrack', x, y, t.z + 0.01, { size: k, sq: breath * 0.5 });
       if (lit > 1) { const shine = still ? 0.3 : 0.3 + 0.14 * S(now / 700 + i); W.glow(x, y + 1.5 * k, t.z + 0.02, 4.6 * k, col, shine * mix(0.5 + n * 0.6, 0.55, far)); if (!still && far < 0.4 && rnd() < 0.004) W.bit('spark', x + rnd() - 0.5, y + 2 * k, t.z + 0.1, { vy: 0.8, size: 1, ms: 900 }); }
     },
 
     // ---------- Awake ----------
-    put(W, me) { this.old(W, true, true); W.pieces(['dscale', 'dbody', 'dtail', 'dwing', 'dhead', 'dhead1', 'bubble']); return [{ piece: 'dhead', x: NOSE[0], z: NOSE[1], live: true, sea: true, paint: true, part: 'dragon', mid: true, box: { w: 7, h: 6 }, verb: 'toy' }]; },
+    put(W, me) { this.old(W, true, true); W.pieces(['dscale', 'dbody', 'dtail', 'dwing', 'dhead', 'dhead1', 'bubble']); return [{ piece: 'dhead', x: NOSE[0], z: NOSE[1], live: true, sea: true, paint: true, part: 'dragon', mid: true, box: { w: 7 * REST, h: 6 * REST }, verb: 'toy' }]; },
     party(W, me) { me.chain = null; W.voice('dragon'); },
     // from its nose to its tail, where each part rests on the islet
-    bed(W, i, n) { if (!i) return [NOSE[0], 2.5, NOSE[1]]; const [x, y, z] = lie(W, i - 1, n - 1); return [x, y + 0.4, z]; },
+    bed(W, i, n) { if (!i) return [NOSE[0], 1.6, NOSE[1]]; const [x, y, z] = lie(W, i - 1, n - 1); return [x, y + 0.25, z]; },
     chain(W, me) { const n = Math.max(2, this.scales(me).length || N) + 1; if (!me.chain || me.chain.length !== n) { me.chain = Array.from({ length: n }, (_, i) => { const [x, y, z] = this.bed(W, i, n); return { x, y, z }; }); [me.x, me.y, me.z] = this.bed(W, 0, n); me.up = false; me.met = me.met || new Set(); } return me.chain; },
     start(W, me) { this.chain(W, me); me.up = true; me.met = new Set(); me.said = 0; me.left = 0; me.roar = W.now; W.voice('dragon'); W.island.near([...W.homes.keys()]); this.board(W, me); },
     stop(W, me) { me.finger = null; me.left = W.now; },
@@ -86,27 +89,27 @@
       for (let k = 0; k < 12; k++) W.after(k * 620, () => { W.voice(k % 2 ? 'party' : 'glow'); const x = me.x + rnd() * 18 - 9, z = me.z + 2 - rnd() * 5; for (let s = 0; s < 26; s++) W.bit(['confetti', 'star', 'petal', 'heart'][k % 4], x, me.y + 1 + rnd() * 4, z, { vx: rnd() * 14 - 7, vy: rnd() * 9 + 1, g: 6, vr: rnd() * 5 - 2.5, size: k % 2 ? 2.1 : 3, ms: 2400 }); }); W.after(9000, () => { me.met = new Set(); });
     },
     move(W, me, dt, on) {
-      const P = this.chain(W, me), n = P.length, now = W.now, calm = W.calm; if (on && now > (me.look || 0)) this.board(W, me);
+      const P = this.chain(W, me), n = P.length, now = W.now, calm = W.calm; me.big = mix(me.big || REST, me.up ? 1 : REST, calm ? 1 : Math.min(1, dt * 1.2)); if (on && now > (me.look || 0)) this.board(W, me);
       if (me.up) {
         let fx = 0, fz = 0; const q = me.finger;
         if (q) { const s = W.screen(me.x, me.y, me.z), a = W.point(q[0], q[1], 0), b = W.point(s.x, s.y, 0); if (a && b) { const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), k = Math.min(1, Math.max(0, d - 1) / 7) * 13; if (d > 0.01) { fx = (dx / d) * k; fz = (dz / d) * k; } } }
         else if (!on && now - me.left > 5000) { const [x, , z] = this.bed(W, 0, n), dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < 1.4 || calm) { me.up = false; me.down = now; this.ashore(me); } else { fx = (dx / d) * Math.min(12, d * 1.4); fz = (dz / d) * Math.min(12, d * 1.4); } }
         else if (!calm && now - (me.last || 0) > 900) { const a = now / 2600; fx = C(a) * 5.4; fz = S(a) * 4; }   // left alone it goes round
         if (q) me.last = now;
-        const k = 1 - Math.exp(-dt * (q ? 3 : calm ? 60 : 1.6)); me.vx = mix(me.vx || 0, fx, k); me.vz = mix(me.vz || 0, fz, k); me.x = lim(me.x + me.vx * dt, -50, 52); me.z = lim(me.z + me.vz * dt, -70, 84); if (abs(me.vx) > 0.8) me.right = me.vx > 0;
+        const k = 1 - Math.exp(-dt * (q ? 3 : calm ? 60 : 1.6)); me.vx = mix(me.vx || 0, fx, k); me.vz = mix(me.vz || 0, fz, k); me.x = lim(me.x + me.vx * dt, -86, 74); me.z = lim(me.z + me.vz * dt, -88, 84); if (abs(me.vx) > 0.8) me.right = me.vx > 0;
         const high = Math.max(W.ground(me.x, me.z), W.ground(me.x + me.vx * 0.5, me.z + me.vz * 0.5)) + 9.5; me.y += (high - me.y) * Math.min(1, dt * 1.7); Object.assign(P[0], { x: me.x, y: me.y, z: me.z });
         // each part goes after the one before it
-        for (let i = 1; i < n; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 0.01, gap = i === 1 ? 2.2 : GAP; if (d > gap) { const m = gap / d; b.x = a.x + dx * m; b.y = a.y + dy * m; b.z = a.z + dz * m; } if (!calm && now - (me.roar || 0) > 1800) b.y += (a.y - 0.15 - b.y) * Math.min(1, dt * 1.2); }
+        for (let i = 1; i < n; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 0.01, gap = (i === 1 ? 2.2 : GAP) * me.big; if (d > gap) { const m = gap / d; b.x = a.x + dx * m; b.y = a.y + dy * m; b.z = a.z + dz * m; } if (!calm && now - (me.roar || 0) > 1800) b.y += (a.y - 0.15 - b.y) * Math.min(1, dt * 1.2); }
         // over a house: where she sees it, not where its shadow falls
         if (on) { const s = W.screen(me.x, me.y, me.z); for (const t of W.homes.values()) if (!me.met.has(t.corner)) { const h = W.screen(t.x, t.y + 3, t.z); if (h.d !== undefined && h.d < 1) continue; if (Math.hypot(h.x - s.x, h.y - s.y) < 6.4 * s.s) { this.greet(W, me, t); break; } } }
         if (!calm && Math.hypot(me.vx, me.vz) > 5 && rnd() < dt * 9) { const b = P[n - 1]; W.bit('spark', b.x, b.y, b.z, { size: 1.4, ms: 1100, vy: 0.4 }); }
       } else { const k = calm ? 1 : Math.min(1, dt * 1.4); for (let i = 0; i < n; i++) { const [x, y, z] = this.bed(W, i, n), b = P[i]; b.x = mix(b.x, x, k); b.y = mix(b.y, y, k); b.z = mix(b.z, z, k); } Object.assign(me, P[0]); me.vx = me.vz = 0; me.right = false; }
-      if (me.t) Object.assign(me.t, { x: me.x, y: me.y, z: me.z });
+      if (me.t) Object.assign(me.t, { x: me.x, y: me.y, z: me.z, box: { w: 7 * me.big, h: 6 * me.big } });
     },
     over(W, me) { if (me.up) this.fly(W, me); },   // in the air it goes over everything
     // from the tail to the head, so what goes first is on top
     fly(W, me) {
-      const P = this.chain(W, me), n = P.length, all = this.scales(me), now = W.now, still = W.calm, night = W.light.night, up = me.up ? 1 : 0, far = W.far(), big = mix(1, 1.5, far), party = me.party && now - me.party < 8000, z = me.up ? P[0].z + 14 : 0;
+      const P = this.chain(W, me), n = P.length, all = this.scales(me), now = W.now, still = W.calm, night = W.light.night, up = me.up ? 1 : 0, far = W.far(), big = mix(1, 1.5, far) * (me.big || REST), party = me.party && now - me.party < 8000, z = me.up ? P[0].z + 14 : 0;
       const wave = (i) => (still ? 0 : S(now / 330 - i * 0.55) * (up ? 0.55 : 0.06)), at = (i) => P[i].y + wave(i), roar = now - (me.roar || -1e9) < 900, warm = night * 0.6;
       const wing = (side) => { const b = P[Math.min(4, n - 1)], flap = still ? 0.15 : up ? S(now / 170) * 0.6 : 0.9 + S(now / 1200) * 0.04, r = side * (0.55 + flap); W.put('dwing', b.x + side * 0.5, at(Math.min(4, n - 1)) + 0.7, b.z + side * 0.02, { size: 1.2 * big * (up ? 1 : 0.7), rot: r, hang: -2.5 * 1.2 * big * (up ? 1 : 0.7), flip: side < 0, warm }); };
       const end = P[n - 1], pre = P[n - 2], away = end.x > pre.x ? 1 : -1; W.put('dtail', end.x + away * 1.5 * big, at(n - 1) + 0.1, end.z, { size: 0.95 * big, flip: away < 0, rot: still ? 0 : S(now / 300) * 0.2, r: 0.42, g: 0.8, b: 0.47, warm: 0 });
@@ -123,7 +126,7 @@
       if (night > 0.2) W.glow(h.x, y0, h.z + 0.12, 9, [1, 0.8, 0.45], 0.3 * night);
     },
     eye: (W, me, up) => (up ? [me.x, me.z - 4.4, 36] : [me.x, me.z - 4, 30]),
-    busy: (me) => !!(me.up && me.finger) || !!(me.party && performance.now() - me.party < 9000),
+    busy: (me) => !!(me.up && me.finger) || !!(me.party && Land.now() - me.party < 9000),
     hand: (W, me) => { const to = [...W.homes.values()].filter((t) => !(me.met || new Set()).has(t.corner)).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0], a = to ? Math.atan2(to.z - me.z, to.x - me.x) : 0; return [me.x + C(a) * 7, W.ground(me.x + C(a) * 7, me.z + S(a) * 7) + 1, me.z + S(a) * 7, 'drag']; },
   };
   Toys.list.drac = drac;

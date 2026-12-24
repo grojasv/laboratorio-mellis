@@ -1295,6 +1295,10 @@
   "say": "El poble dels contes Dos contes nous!",
   "seed": 7
  },
+ "079h5bn2jwb": {
+  "say": "Cercau la Serra, Palma i sa Dragonera.",
+  "seed": 7
+ },
  "079nbdjlmqz": {
   "say": "Mart.",
   "seed": 7
@@ -1329,6 +1333,10 @@
  },
  "07cz89y4g4e": {
   "say": "El poble dels contes.",
+  "seed": 7
+ },
+ "07dhr03hh9v": {
+  "say": "Això és un cap, terra que entra dins la mar.",
   "seed": 7
  },
  "07e3o9jv0k7": {
@@ -1845,6 +1853,10 @@
  },
  "0a1qqiufsci": {
   "say": "Llegiu-ne un entre dues i serà daurat!",
+  "seed": 7
+ },
+ "0a22sx5ez5m": {
+  "say": "La serra de Tramuntana és a la costa nord-oest.",
   "seed": 7
  },
  "0a2s2jeshgu": {
@@ -2745,6 +2757,10 @@
   "say": "Na Nur somriu.",
   "seed": 42
  },
+ "0ez2evjlitv": {
+  "say": "Dues vegades l'any, el sol dibuixa un vuit dins la Seu.",
+  "seed": 7
+ },
  "0f00y6sczfh": {
   "say": "Encara fa sol allà fora?",
   "seed": 7
@@ -2889,10 +2905,6 @@
   "say": "Jugar plegats la fa petita.",
   "seed": 7
  },
- "0fo6kgwka00": {
-  "say": "Avui.",
-  "seed": 7
- },
  "0fq84wn81xk": {
   "say": "Ui, que esternud!",
   "seed": 7
@@ -2907,6 +2919,10 @@
  },
  "0fsjzwy0chb": {
   "say": "L'assecador bufa massa!",
+  "seed": 7
+ },
+ "0fsnbl2d1i7": {
+  "say": "A la prehistòria feien torres amb pedres gegants.",
   "seed": 7
  },
  "0fssdz30rx0": {
@@ -3187,6 +3203,10 @@
  },
  "0hd84s4eaff": {
   "say": "Els cinc sentits.",
+  "seed": 7
+ },
+ "0hdj35ef2om": {
+  "say": "Amb la força del vent, el gra es tornava farina.",
   "seed": 7
  },
  "0hdtvyquogx": {
@@ -3637,6 +3657,10 @@
   "say": "La família lectora.",
   "seed": 7
  },
+ "0k501elpzxi": {
+  "say": "Les salines des Trenc.",
+  "seed": 7
+ },
  "0k6vqu5owhm": {
   "say": "Les Mellis parlen més clar!",
   "seed": 7
@@ -3703,6 +3727,10 @@
  },
  "0knzd7l3txt": {
   "say": "Uneix el dibuix amb la paraula en anglès!",
+  "seed": 7
+ },
+ "0kop8uqh0ru": {
+  "say": "Cabrera és una illa petita, al sud de Mallorca.",
   "seed": 7
  },
  "0koucn9qf4h": {
@@ -4075,6 +4103,10 @@
  },
  "0muopdwv6u0": {
   "say": "El ratolí.",
+  "seed": 7
+ },
+ "0mv47j2734d": {
+  "say": "La platja des Trenc és a la costa del sud.",
   "seed": 7
  },
  "0mvmccbetza": {
@@ -4585,6 +4617,10 @@
   "say": "L'ànec gegant.",
   "seed": 7
  },
+ "0piij461if7": {
+  "say": "Un molí del Pla de Mallorca.",
+  "seed": 7
+ },
  "0pitqshzl3k": {
   "say": "Na Tisora.",
   "seed": 7
@@ -4699,6 +4735,10 @@
  },
  "0qa9bc6mr1h": {
   "say": "El xoriguer menja sargantanes.",
+  "seed": 7
+ },
+ "0qakm068df6": {
+  "say": "Quan viatgen, molts d'ocells fan aturada en aquest aiguamoll.",
   "seed": 7
  },
  "0qck49tfuby": {
@@ -4989,6 +5029,10 @@
   "say": "Feim torns, una estona cadascú.",
   "seed": 7
  },
+ "0rsgayebfp8": {
+  "say": "El santuari de Lluc.",
+  "seed": 7
+ },
  "0rt00s6sjzu": {
   "say": "La sargantana del revés.",
   "seed": 7
@@ -5095,6 +5139,10 @@
  },
  "0se4tmm3nxw": {
   "say": "En castellà et parlen amb la seva pròpia veu.",
+  "seed": 7
+ },
+ "0se8g9onriu": {
+  "say": "Tocau una casa, o el botó Jocs, i a jugar!",
   "seed": 7
  },
  "0sew226d4ot": {
@@ -5779,6 +5827,10 @@
   "say": "L'altre pulmó.",
   "seed": 7
  },
+ "0wgg6nyoa49": {
+  "say": "Sa Dragonera.",
+  "seed": 7
+ },
  "0wgnkvvyuyv": {
   "say": "Són ossos i fan de gàbia per protegir-nos el pit.",
   "seed": 7
@@ -6045,6 +6097,10 @@
  },
  "0xy8emhfr5d": {
   "say": "Demà canta davant tota l'escola i nota papallones a la panxa.",
+  "seed": 7
+ },
+ "0xzfcqcdgda": {
+  "say": "De Palma a Sóller passam per tretze túnels!",
   "seed": 7
  },
  "0xzgmpxix6t": {
@@ -6517,6 +6573,10 @@
   "say": "És un amfibi, neix un capgròs.",
   "seed": 7
  },
+ "10d6q0b48ht": {
+  "say": "Deu llocs de Mallorca Tocau-los i mirau què fan!",
+  "seed": 7
+ },
  "10di3s4g3v0": {
   "say": "Els pingüins bessons.",
   "seed": 7
@@ -6571,6 +6631,10 @@
  },
  "10mc5uqtmmp": {
   "say": "Eclipsi solar.",
+  "seed": 7
+ },
+ "10motena09w": {
+  "say": "Un talaiot.",
   "seed": 7
  },
  "10ow5qnzllo": {
@@ -7751,6 +7815,10 @@
   "say": "Ordena el prestatge, completa sèries trencades i descobreix vuit criatures màgiques!",
   "seed": 7
  },
+ "16xmhwvdwba": {
+  "say": "El tren de Sóller.",
+  "seed": 7
+ },
  "170ez6c5k2i": {
   "say": "Demanar perdó i ajudar a arreglar-ho ho fa tot més fàcil.",
   "seed": 101
@@ -8015,10 +8083,6 @@
   "say": "Compara'l amb la teva habitació de veritat!",
   "seed": 7
  },
- "18ave0zqy2f": {
-  "say": "Tots els racons.",
-  "seed": 7
- },
  "18bxgsvj4o7": {
   "say": "Llama Núvol.",
   "seed": 1011
@@ -8037,6 +8101,10 @@
  },
  "18gwy7mhn8f": {
   "say": "Li han esbucat la torre a posta.",
+  "seed": 7
+ },
+ "18gzr78f00a": {
+  "say": "El far de Formentor.",
   "seed": 7
  },
  "18ic261sab0": {
@@ -8355,6 +8423,10 @@
   "say": "Salts de dos en dos!",
   "seed": 7
  },
+ "1a5l4mzzl68": {
+  "say": "Tota aquesta sal ve de la mar.",
+  "seed": 7
+ },
  "1a5qtiyy72n": {
   "say": "Avui també l'has de vestir!",
   "seed": 7
@@ -8363,8 +8435,16 @@
   "say": "Ja passa el trenet!",
   "seed": 7
  },
+ "1a9z8do5jun": {
+  "say": "Al sud-est de Mallorca hi ha moltes cales.",
+  "seed": 7
+ },
  "1aaiuwwtsag": {
   "say": "Feim-ne un!",
+  "seed": 7
+ },
+ "1aanqadlx0u": {
+  "say": "Palma és devora una badia, al sud-oest de Mallorca.",
   "seed": 7
  },
  "1aar4c3kdqg": {
@@ -8545,6 +8625,10 @@
  },
  "1b6kept151u": {
   "say": "Només una!",
+  "seed": 7
+ },
+ "1b7ao53zi89": {
+  "say": "Es Pla és la terra plana del mig de Mallorca.",
   "seed": 7
  },
  "1b8ek4b4147": {
@@ -9045,6 +9129,10 @@
  },
  "1dtbjw3gyil": {
   "say": "El coet espacial.",
+  "seed": 7
+ },
+ "1dtcyljmvad": {
+  "say": "La Seu de Palma.",
   "seed": 7
  },
  "1dte8ddo673": {
@@ -9801,6 +9889,10 @@
   "say": "Quina festa fan a dins!",
   "seed": 7
  },
+ "1i5neoq76uf": {
+  "say": "Els ocells de s'Albufera.",
+  "seed": 7
+ },
  "1i5sh7kgqnr": {
   "say": "Ara som dos i reim el doble!",
   "seed": 7
@@ -10365,6 +10457,10 @@
   "say": "Hi ha un patinet a un escaló.",
   "seed": 7
  },
+ "1l270zrxpui": {
+  "say": "Sa Dragonera és una illa, a l'oest de Mallorca.",
+  "seed": 7
+ },
  "1l31pa4egqk": {
   "say": "La morsa de veu fonda.",
   "seed": 7
@@ -10881,6 +10977,10 @@
  },
  "1nlniz4fdd2": {
   "say": "El policia.",
+  "seed": 7
+ },
+ "1nm3dbygzhj": {
+  "say": "El far és a l'extrem nord de Mallorca.",
   "seed": 7
  },
  "1nn31vxnp9j": {
@@ -11709,6 +11809,10 @@
   "say": "Doblega el triangle per la meitat.",
   "seed": 7
  },
+ "1ryhvye94v9": {
+  "say": "Llevant vol dir est, per on surt el sol.",
+  "seed": 7
+ },
  "1rzzcsmana9": {
   "say": "La caseta de l'arbre.",
   "seed": 7
@@ -11933,6 +12037,10 @@
   "say": "Plourà xocolata.",
   "seed": 11
  },
+ "1th8unlwa4g": {
+  "say": "Al llac Martel, davall terra, hi fan concerts!",
+  "seed": 7
+ },
  "1thfhdusy17": {
   "say": "Estira la corda i mira què fan els animals del bosc!",
   "seed": 7
@@ -12015,6 +12123,10 @@
  },
  "1tyz9xreppu": {
   "say": "La sopa torna tothom en granotes!",
+  "seed": 7
+ },
+ "1u2hh5pqkd2": {
+  "say": "En aquesta illa petita hi viuen sargantanes balears.",
   "seed": 7
  },
  "1u2y8hy6tli": {
@@ -12745,6 +12857,10 @@
   "say": "Estic enfadada, m'han pres el lloc!",
   "seed": 7
  },
+ "1xsv3ji3q6w": {
+  "say": "Tots els jocs són a l'illa!",
+  "seed": 7
+ },
  "1xt670qklyt": {
   "say": "Tanca les solapes i gira'l.",
   "seed": 7
@@ -12791,6 +12907,10 @@
  },
  "1y2z5qn9j1l": {
   "say": "S'enfada encara més!",
+  "seed": 7
+ },
+ "1y3ooankulj": {
+  "say": "L'illa ja és Mallorca!",
   "seed": 7
  },
  "1y419livv1u": {
@@ -13291,6 +13411,10 @@
  },
  "214z88lxgdp": {
   "say": "Estrella u, talla des de la punta de dalt fins al mig.",
+  "seed": 7
+ },
+ "216cnle6q9c": {
+  "say": "Els Blauets canten a Lluc, a la serra de Tramuntana.",
   "seed": 7
  },
  "218braomn13": {
@@ -15075,6 +15199,10 @@
  },
  "2baa1kl5ux5": {
   "say": "Cada carta d'un color!",
+  "seed": 7
+ },
+ "2baff6s942p": {
+  "say": "Les coves del Drac.",
   "seed": 7
  },
  "2bah7xfbys2": {

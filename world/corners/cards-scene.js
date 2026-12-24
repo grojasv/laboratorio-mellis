@@ -25,12 +25,12 @@
     .cards-far svg, .cards-mid svg { flex: none; width: 901px; margin-right: -1px; height: 260px; overflow: hidden !important; }
     .cards-land { transition: opacity .7s; } .cards-land.old { opacity: 0; }
     [data-night=yes] :is(.cards-far, .cards-mid, .cards-tile) { filter: brightness(.58) saturate(.85); }
-    .cards-space { background: radial-gradient(circle, #fff 0 1px, transparent 1.8px) 2px 6px / 89px 81px, radial-gradient(circle, #ffeaa8 0 1.7px, transparent 2.4px) 21px 38px / 139px 155px, linear-gradient(transparent, #2c2768 62%, #4b4ba6); opacity: 0; } .cards-day { opacity: 0; }
+    .cards-space { background: radial-gradient(circle, #fff 0 1px, transparent 1.8px) 2px 6px / 89px 81px, radial-gradient(circle, #ffeaa8 0 1.7px, transparent 2.4px) 21px 38px / 139px 155px, linear-gradient(transparent, #2c2768 62%, #4b4ba6); opacity: 0; } .cards-day { opacity: 0; } .cards-space, .cards-day { will-change: opacity; } .cards-wood, .cards-far, .cards-mid { will-change: transform; }
     .cards-space::after { content: ''; position: absolute; left: -40%; right: -40%; bottom: 0; height: 13%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(#a8ecff, #4aa3ff 34%, #2f7fe0); box-shadow: 0 -4px 30px 6px #8fdcff99; }
     .cards-tint { opacity: .9; mask-image: linear-gradient(transparent, #000 42%); } .cards-world { transform-origin: 0 0; will-change: transform; } .cards-shaker { will-change: translate; }
     .cards-lift { transform-origin: 0 0; } .cards-world > *, .cards-lift > * { position: absolute; left: 0; top: 0; }
     .cards-tile { width: ${GAP + 2}px; height: 420px; margin: -120px 0 0 -${H}px; z-index: 1; } .cards-tile svg { width: 100%; height: 100%; }
-    .cards-dark { width: 3000px; height: 2200px; margin: -1500px 0 0 -1500px; background: #12143f; opacity: 0; z-index: 2; }
+    .cards-dark { width: 3000px; height: 2200px; margin: -1500px 0 0 -1500px; background: #12143f; opacity: 0; z-index: 2; will-change: transform, opacity; }
     .cards-place { width: 400px; height: 380px; margin: -320px 0 0 -200px; z-index: 4; transition: opacity .4s; } .cards-place.dim { opacity: .3; } .cards-sky:not(.out) .cards-place, .by-home .cards-place { opacity: 0; }
     .cards-place > svg { width: 100%; height: 100%; } .cards-place > .mist-art { filter: brightness(0); opacity: .26; } [data-night=yes] .cards-place > .mist-art, .up .cards-place > .mist-art { filter: brightness(0) invert(1); opacity: .22; }
     .cards-place > svg + svg { position: absolute; inset: 0; } .cards-place.space { mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); } .cards-place.gold::after { content: '✦'; position: absolute; left: 73%; top: 30%; font-size: 30px; line-height: 1; color: #ffe957; text-shadow: 0 0 3px var(--ink), 0 2px 0 var(--ink); }

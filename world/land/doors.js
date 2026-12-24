@@ -27,12 +27,12 @@
       },
       at(x, y) { let best = null, d = 1e9; for (const [t, [a, b, w]] of spots) { const e = Math.hypot(a - x, b - y); if (e < w * 0.62 && e < d) { d = e; best = t; } } return best; },
       seen: () => [...spots].map(([t, [x, y, w]]) => [t.corner, x, y, w]),
-      boxes: () => [...spots.values()].map(([x, y, w]) => [x - w / 2, y - w / 2, x + w / 2, y + w / 2, 7]),
+      boxes: () => [...spots.values()].flatMap(([x, y, w]) => [[x - w / 2, y - w / 2, x + w / 2, y + w / 2, 7], [x - 6, y - 6, x + 6, y + 6, 99]]),   // and the middle of a drawing is never covered: not even by a name that was there first
       wave() { t0 = W.now; for (let i = 0; i < 6; i++) W.after(i * 150, () => W.voice([[392 * 1.122 ** (i * 2), 392 * 1.122 ** (i * 2), 0, 0.16, 'triangle', 0.1]])); },
       note(text, steps, box) {
-        const el = document.createElement('div'); el.className = 'i-note'; el.style.top = `${top()}px`; el.innerHTML = `${steps.length ? `<div aria-hidden="true">${steps.map((s) => `<i>${s}</i>`).join('')}</div>` : ''}<p></p>`; el.lastChild.textContent = text; box.append(el);
+        const el = document.createElement('div'); el.className = 'i-note'; el.style.top = `${top()}px`; el.innerHTML = `${steps.length ? `<div aria-hidden="true">${steps.map((s) => `<i>${s}</i>`).join('')}</div>` : ''}<p></p>`; const again = () => { el.lastChild.textContent = text(); }; again(); box.append(el);
         let n = 0; const list = [...el.querySelectorAll('i')]; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-        return { step(more) { const i = list[n++]; if (more) el.lastChild.textContent = more; if (i) { el.classList.add('go'); i.classList.add('on'); W.voice([[[392, 523, 659, 784][n - 1], [392, 523, 659, 784][n - 1], 0, 0.3, 'triangle', 0.14]]); } }, end() { el.classList.remove('on'); setTimeout(() => el.remove(), 350); } };
+        return { again, step(more) { const i = list[n++]; if (more) { text = more; again(); } if (i) { el.classList.add('go'); i.classList.add('on'); W.voice([[[392, 523, 659, 784][n - 1], [392, 523, 659, 784][n - 1], 0, 0.3, 'triangle', 0.14]]); } }, end() { el.classList.remove('on'); setTimeout(() => el.remove(), 350); } };
       },
     };
   };

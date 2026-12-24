@@ -10,7 +10,7 @@ Plain HTML/CSS/JS, with no build step.
 index.html          hub
 app.json            what the app is (name, colours, languages, prefix, costume anchors): the source of the head tags, manifest and README header
 kit/                the RV Labs kit, vendored from rvlabs-skeleton (never edit; see below)
-games.js            game catalogue shown on the hub (+ guide texts for families/)
+games.js            game catalogue: the houses of the island (+ guide texts for families/)
 families/           guide for families
 world/              L'illa de les Mellis, the rewards world: the land she travels, corners, the parcel's arrival; corners/<id>.js and <id>-scene.js, two per joined game (WORLD.md); house/ the twins' house, postcard.js the 📷
 shared/world.js     its rules, what it saves and M.world, for the hub, the games and the island
@@ -80,7 +80,7 @@ npm run speech:ca -- --clean      # only takes out the clips nothing says any mo
 
 It's a PWA: `manifest.webmanifest` + `sw.js` (offline cache) + `icons/`. On Android/Chrome the hub shows an "Install" button when the browser can prompt. The families page (`families/`, for the parents) has an *Install it as an app* section: its button opens the browser's prompt where there is one, and elsewhere shows the steps by hand, the iPhone ones on an iPhone or iPad (Share → *Add to Home Screen*) and the browser-menu ones everywhere else (`M.installHelp()`, on `Kit.install`). Its wording is the lab's own, set with `Kit.strings` in `shared/app.js`.
 
-`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The new worker calls `skipWaiting()` when its cache is full, and again 1, 3, 8 and 20 s later if it is still waiting: Chrome sometimes loses the first call when the old worker is just answering a page, and then both caches stayed and the old version went on. The app checks for a new version whenever it comes back to the screen; when a new version takes over, the page reloads once, but never while it is busy: a game or lesson page counts as busy the whole time it is open (it never reloads mid-play and gets the new code on the next page open), and `M.busy(true)` … `M.busy(false)` lets any page say so itself. Only the very first install (a page that loaded with no worker) is not a reason to reload: a release during that first session still reloads the hub. The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
+`sw.js` serves pages and code network-first (cache fallback offline or after 3 s), so a deploy shows on the next page open. The new worker calls `skipWaiting()` when its cache is full, and again 1, 3, 8 and 20 s later if it is still waiting: Chrome sometimes loses the first call when the old worker is just answering a page, and then both caches stayed and the old version went on. **It never downloads in front of her on the island**: on a first visit straight to the island the worker is registered only when she has let it be for eight seconds (never in the first twenty), or the page is hidden, or any other page is opened (`whenQuiet` in `shared/app.js`); and while the island is on the screen an install goes one file at a time with a rest in between, twelve at a time otherwise. An install cut in the middle goes on from where it was. Until it ends there is no offline, and nothing else changes. The app checks for a new version whenever it comes back to the screen; when a new version takes over, the page reloads once, but never while it is busy: a game or lesson page counts as busy the whole time it is open (it never reloads mid-play and gets the new code on the next page open), the island counts as busy while she is touching it, and `M.busy(true)` … `M.busy(false)` lets any page say so itself. Only the very first install (a page that loaded with no worker) is not a reason to reload: a release during that first session still reloads the hub. The hub footer shows the running version (`VERSION` in `shared/app.js`). The cache is named after it, `laboratorio-mellis-<VERSION>`, so every release changes `sw.js`; the new worker deletes every older cache when it takes over.
 
 ## Adding a game
 
@@ -96,12 +96,20 @@ A mystery is a line in `stories` (`games/detective/cases.js`: id, item, title, e
 
 ## The intro
 
-The hub (`index.html`) opens with a short intro: the twins drop into the lab, bubbles fizz and the name pops in, about 2 seconds in all. A tap anywhere skips it, and the hub's cards drop in as it fades.
+The hub (`index.html`) opens with a short intro: the twins drop into the lab, bubbles fizz and the name pops in, about 2 seconds in all. A tap anywhere skips it.
 
 - It plays once per app open: `kit/intro.js` in the `<head>` checks the `sessionStorage` key `laboratorio-mellis.intro` before the first paint and adds `kit-intro` to `<html>`; `kit/kit.css` then hides the hub until the intro layer is on screen, and the kit swallows the tap that skips it. A 3-second safety timer removes that class whatever happens. `Kit.intro.play` shows the lab's own intro layer.
 - It never plays with *reduce motion* on (the app has no other calm setting), not even with `?intro` in the URL, which otherwise forces it for testing and screenshots.
-- After it ends, the layer fades out with `pointer-events: none` and is removed, so it never blocks the hub. The tap that skips it is swallowed, so it never opens the card underneath.
+- After it ends, the layer fades out with `pointer-events: none` and is removed, so it never blocks the hub. The tap that skips it is swallowed, so it never opens the door underneath.
 - Games never show it: it lives only in `index.html`.
+
+## The door of the hub and the way home
+
+- The hub has one door, `#world-door`. Its picture is drawn in `index.html` and loads nothing of the land: the coast is `COAST` of `world/land/regions.js` and `PLOTS` are its plots, both with z × 0.74 and rounded to the unit (`scripts/test.mjs` fails when they stop being the same, and prints the line to paste). A new game appears on its plot by itself. In the browser tests, the hub is ready when `#wd-houses .wd-pin` is there.
+- The sea never breaks on the way in: `world/index.html` stands on the colour of the door's sea at that hour (`--door`, the same three as `--sea` in `.world-door`) until the land is painted. Change one, change the other.
+- «Novetats» in the footer hides while the news banner is up: one way to them at a time.
+- On a first visit the hub brings the files `world/index.html` names once it has loaded, so the island opens at once; not on a phone that saves data, nor when the service worker already has them.
+- **🏠 in a game or lesson is a plain link to its house**, `../../world/index.html#<id>` (`scripts/validate.mjs` checks every page). `shared/app.js` only takes care of the history: if she came from that house it goes back to it, otherwise the house takes the game's place, so the phone's back button never brings her into a game she has left. A page that uses 🏠 as its own ⬅️ calls `preventDefault()` and is left alone. The 🏠 of the island and of the families page go to the hub.
 
 ## Releasing
 

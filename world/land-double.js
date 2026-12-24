@@ -4,7 +4,7 @@ window.IslandLand = (root, island) => {
   const M = window.Mellis, esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const regions = window.MELLIS_SHELVES.map((s) => ({ id: s.id, shelf: s.id, name: s.name, icon: s.icon, color: s.color }));
   let here = '', awake = false;                                     // the region she is over; '' = the whole island
-  const regionOf = (id) => { const c = island.corners().find((x) => x.id === id), r = c && regions.find((x) => x.shelf === c.shelf); return r ? r.id : ''; };
+  const regionOf = (id) => { const c = island.corners().find((x) => x.id === id), r = id === 'casa' ? { id: 'make' } : c && regions.find((x) => x.shelf === c.shelf); return r ? r.id : ''; };
   const gift = '<b class="w-got" aria-hidden="true">🎁</b>', hand = '<span class="w-finger" aria-hidden="true">👆</span>';
   // Her own hand: a few places in each region instead of any free ground
   let held = null;
@@ -54,7 +54,9 @@ window.IslandLand = (root, island) => {
     show(place) { awake = true; if (place) go(place); else draw(); },
     sleep() { awake = false; held = null; },
     step(d) { const i = regions.findIndex((r) => r.id === here), n = regions.length; go({ region: regions[i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n].id }); },
+    mine() {},
     door(place) { const r = (find(place) || root).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
     get where() { return { region: here, whole: !here }; },
   };
 };
+window.IslandLand.double = true;

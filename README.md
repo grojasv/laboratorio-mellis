@@ -12,11 +12,11 @@
 </p>
 <!-- /app.json -->
 
-<p align="center"><img src="docs/phones.png" width="760" alt="Laboratorio Mellis on three phones: the hub with the twins, a sum in the Potion Lab, and the pizza clock"></p>
+<p align="center"><img src="docs/phones.png" width="760" alt="Laboratorio Mellis on three phones: the twins and the island that opens everything, a sum in the Potion Lab, and the pizza clock"></p>
 
 ## What it does
 
-- **17 games and 13 lessons.** Numbers, words and stories, English and the world, on shelves by school subject.
+- **17 games and 13 lessons.** Numbers, words and stories, English and the world. The island is the way in: every game is a house on it, in a region for each school subject.
 - **Guessing never pays.** Three hearts per round, the second miss shows the answer, and hearts left become stars.
 - **Catalan, Spanish and English.** Every screen in all three, read aloud: in Spanish and Catalan the twins speak with their own recorded voices (made by a computer; credits on the families page), the rest is read by the phone's voice.
 - **One island for the prizes.** Every finished round brings a parcel by balloon to L'illa de les Mellis, a land she travels with a finger, where the prizes live, play and visit each other. All twenty-one games live there.

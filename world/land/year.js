@@ -8,10 +8,10 @@ window.Year = (() => {
   // from: [month, day] it begins. snow: the height where it starts (99: none) · grass: the light on it · air: what falls ·
   // rain: how many days of ten it rains · flowers: how many little flowers in the grass (0…1)
   const SEASONS = {
-    winter: { from: [12, 1], icon: '❄️', snow: 8.4, grass: [0.97, 1, 1], air: { piece: 'flake', n: 46, fall: 1.1, where: 'high' }, rain: 2, flowers: 0.1, add: [['snowman', -26.4, -39.8], ['snowman', 6.8, -45], ['snowman', -18.4, -25.6]] },
+    winter: { from: [12, 1], icon: '❄️', snow: 8.4, grass: [0.97, 1, 1], air: { piece: 'flake', n: 46, fall: 1.1, where: 'high' }, rain: 2, flowers: 0.1, add: [['snowman', -42.6, -20.4], ['snowman', 9.4, -42], ['snowman', -16.8, -25.8]] },
     blossom: { from: [1, 21], icon: '🌸', snow: 11.5, grass: [1, 1.03, 0.96], air: { piece: 'petal', n: 54, fall: 0.7, where: 'all' }, rain: 1, flowers: 0.5, add: [] },
     spring: { from: [3, 1], icon: '🌺', snow: 16, grass: [1, 1.04, 0.95], air: { piece: 'butterfly', n: 7, fall: 0, where: 'all' }, rain: 2, flowers: 1, add: [], swallows: 7 },
-    summer: { from: [6, 15], icon: '🏖️', snow: 99, grass: [1.02, 1, 0.94], air: null, rain: 0, flowers: 0.15, add: [['umbrella', -23, 48.6], ['umbrella', -8, 51.2], ['towel', -21.4, 49.2], ['towel', -13, 50.2], ['hay', 43.6, -18], ['hay', 9.4, -16.4]], swallows: 5 },
+    summer: { from: [6, 15], icon: '🏖️', snow: 99, grass: [1.02, 1, 0.94], air: null, rain: 0, flowers: 0.15, add: [['umbrella', 3, 49], ['umbrella', 29.6, -43.4], ['towel', 4.6, 49.2], ['towel', 28.4, -42.8], ['hay', 25.6, -15.6], ['hay', 5.6, -5.4]], swallows: 5 },
     autumn: { from: [9, 22], icon: '🍂', snow: 99, grass: [1, 1, 0.94], air: { piece: 'leafred', n: 26, fall: 0.9, where: 'all' }, rain: 4, flowers: 0.1, add: [] },
   };
   const NAMES = Object.keys(SEASONS), SOFT = 12;   // days it takes to change from one to the next, tree by tree
@@ -30,13 +30,13 @@ window.Year = (() => {
   // ---------- The feasts. when(t, year) → is it today? ----------
   // add: things on the land [[piece, x, z, options]] · lights: coloured lights on the trees by the houses · air: what falls (size: how big)
   // crowd: who comes, [{ piece, n, ring: [x, z, r] }] round something, or [{ piece, road }] walking on a road
-  const GARLANDS = [['garland', -2, 2.6], ['garland', -9.4, 13.4], ['garland', 4.6, 9.8]];
+  const GARLANDS = [['garland', -18.6, -6.6], ['garland', -26, 1.6], ['garland', -12, 0.6]];
   const FEASTS = [
-    { id: 'christmas', icon: '🎄', when: between([12, 15], [1, 4]), lights: true, add: [['xmas', 1.4, 8.2], ['gifts', 4.3, 8.9], ['gifts', -1.2, 9.4, { flip: true, size: 0.8 }], ...GARLANDS] },
-    { id: 'kings', icon: '👑', when: between([1, 5], [1, 6]), lights: true, add: [['xmas', 1.4, 8.2], ['gifts', 4.3, 8.9], ['gifts', -1.2, 9.4, { flip: true }], ...GARLANDS], crowd: [{ piece: 'king1', road: ['poble', 'cala'], behind: 0 }, { piece: 'king2', road: ['poble', 'cala'], behind: 1 }, { piece: 'king3', road: ['poble', 'cala'], behind: 2 }] },
-    { id: 'antoni', icon: '🔥', when: between([1, 16], [1, 17]), dry: true, add: [['fire', 1.8, 9.4], ['fire', -10.6, 17], ...GARLANDS], crowd: [{ piece: 'dimoni', n: 4, ring: [1.8, 9.2, 3] }] },
-    { id: 'carnival', icon: '🎭', when: (t, y) => t >= easter(y) - 52 * DAY && t <= easter(y) - 47 * DAY, dry: true, add: [['mask', -8.6, 6.4], ['mask', -10.2, 18], ...GARLANDS], air: { piece: 'confetti', more: ['confetti2', 'confetti3'], n: 110, fall: 1.3, size: 1.9, where: 'all' } },
-    { id: 'joan', icon: '🔥', when: between([6, 23], [6, 24]), dry: true, add: [['fire', -16, 49.6], ['fire', -28.4, 48], ...GARLANDS], air: { piece: 'lantern', n: 16, fall: -0.7, where: 'night' } },
+    { id: 'christmas', icon: '🎄', when: between([12, 15], [1, 4]), lights: true, add: [['xmas', -21.6, 4.2], ['gifts', -19.2, 5], ['gifts', -24, 4.9, { flip: true, size: 0.8 }], ...GARLANDS] },
+    { id: 'kings', icon: '👑', when: between([1, 5], [1, 6]), lights: true, add: [['xmas', -21.6, 4.2], ['gifts', -19.2, 5], ['gifts', -24, 4.9, { flip: true }], ...GARLANDS], crowd: [{ piece: 'king1', road: ['poble', 'pla'], behind: 0 }, { piece: 'king2', road: ['poble', 'pla'], behind: 1 }, { piece: 'king3', road: ['poble', 'pla'], behind: 2 }] },
+    { id: 'antoni', icon: '🔥', when: between([1, 16], [1, 17]), dry: true, add: [['fire', -21.6, 4], ['fire', -14.2, 0.2], ...GARLANDS], crowd: [{ piece: 'dimoni', n: 4, ring: [-21.6, 3.8, 3] }] },
+    { id: 'carnival', icon: '🎭', when: (t, y) => t >= easter(y) - 52 * DAY && t <= easter(y) - 47 * DAY, dry: true, add: [['mask', -24.8, -2.6], ['mask', -21.6, 6.4], ...GARLANDS], air: { piece: 'confetti', more: ['confetti2', 'confetti3'], n: 110, fall: 1.3, size: 1.9, where: 'all' } },
+    { id: 'joan', icon: '🔥', when: between([6, 23], [6, 24]), dry: true, add: [['fire', 34.6, 52.4], ['fire', 26, 49.4], ...GARLANDS], air: { piece: 'lantern', n: 16, fall: -0.7, where: 'night' } },
   ];
   const feastAt = (date) => FEASTS.find((f) => f.when(dayOf(date), date.getFullYear())) || null;
 

@@ -444,7 +444,8 @@
     const bit = (o) => { if (bits.length < MANY) bits.push({ vx: 0, vy: 0, g: 0, life: 1, age: 0, s: 14 * u, a: 0, va: 0, ...o }); wake(); };
     const burst = (x, y, ids, n, far = 190) => { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(.4, 1) * far * u; bit({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * u, g: 260 * u, life: rnd(.6, 1.1), pic: ids[i % ids.length], s: rnd(14, 26) * u, va: rnd(-5, 5) }); } };
     function paintBits(dt) {
-      fx.clearRect(0, 0, VW, VH);
+      if (bits.length || flown) fx.clearRect(0, 0, VW, VH);   // an empty sheet is not wiped again
+      flown = bits.length;
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i];
         b.age += dt;
@@ -466,7 +467,7 @@
         low.globalAlpha = 1; marked = marks.length;
       }
     }
-    let marked = 0;
+    let marked = 0, flown = 0;
 
     // ---------- The cloud ----------
     const cloud = { x: 0, y: 0, vx: 0, vy: 0, spells: [], lv: 1, w: 120, rain: 0, tx: null, ty: null, idle: 0 };

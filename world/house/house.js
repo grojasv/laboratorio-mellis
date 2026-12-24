@@ -2,7 +2,7 @@
 // (brings.js), in the furniture of five rooms (rooms.js) that she walks through with her finger; the twins, the cat and her monsters live in
 // it and she moves them (folk.js); things come big in the room itself (big.js), and there is something to cook (kitchen.js).
 // It only reads what the games keep. Brought the first time she goes in; world.js opens and closes it: docs/WORLD.md, "The house".
-//   House.open(el, { now, go(game), tone(), room? }) → Promise      House.back() → true if there was something to close first
+//   House.open(el, { now, go(game), tone(), room? }) → Promise      House.back() closes the last thing open, House.over: how many there are
 //   House.close()      House.room, the room she is in
 window.House = (() => {
   const M = window.Mellis, W = M.world, R = window.HouseRooms, B = window.HouseBrings;
@@ -318,10 +318,10 @@ window.House = (() => {
 
   function back() {
     if (!h) return false;
-    if (h.big) { big.shut(); return true; }
+    if (h.big && !h.big.closing) { big.shut(); return true; }
     if (!h.rack.hidden) { big.unrack(); return true; }
     if (h.pups) { big.pupsAway(); return true; }
     return false;
   }
-  return { open, close, back, walk, look: (spot, n) => big.look(spot, n), get room() { return h ? R.rooms[h.at].id : ''; }, get at() { return h ? h.at : null; }, get state() { return h; }, folk, bring, read, get };
+  return { get over() { return h ? +!!(h.big && !h.big.closing) + +!h.rack.hidden + +!!h.pups : 0; }, open, close, back, walk, look: (spot, n) => big.look(spot, n), get room() { return h ? R.rooms[h.at].id : ''; }, get at() { return h ? h.at : null; }, get state() { return h; }, folk, bring, read, get };
 })();

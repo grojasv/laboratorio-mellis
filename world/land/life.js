@@ -73,7 +73,6 @@ window.Life = (() => {
       W.drift(t, leaf, leaf === 'petal' ? 26 : 9);
     },
     house(t, arg, W) { W.move(t, 'squash'); W.voice('hello'); t.lit = W.now + 4000; W.burst(t, W.rand() < 0.5 ? 'heart' : 'note', 5, 0.8); if (Pieces.box[t.piece].smoke) for (let i = 0; i < 5; i++) W.after(i * 160, () => W.smoke(t)); },
-    bell(t, arg, W) { W.move(t, 'squash'); W.voice('bell'); W.burst(t, 'note', 6, 0.9); W.fly(t, 'bird', 3); },
     spin(t, arg, W) { t.boost = W.now; W.move(t, 'squash'); W.voice('whirr'); W.burst(t, 'spark', 6, 0.8); },
     beam(t, arg, W) { t.beam = W.now + 9000; W.move(t, 'squash'); W.voice('far'); },
     splash(t, arg, W) { W.move(t, 'squash'); W.voice('splash'); W.burst(t, 'drop', 14, 0.5); },
@@ -113,12 +112,12 @@ window.Life = (() => {
   // ---------- Today's surprise: chosen by the date, the same for both, never by chance ----------
   // at: where to look. start(W) puts it on the land and returns what is touched
   const SURPRISES = [
-    { id: 'whale', icon: '🐋', at: [-37, 70], name: L('Una balena!', '¡Una ballena!', 'A whale!'),
-      start(W) { return W.add('whale', -37, 71, { sea: true, size: 1.5, swim: { x: -31, z: 71, rx: 9, rz: 2.4, speed: 0.13 }, blow: 5200 }); } },
-    { id: 'circus', icon: '🎪', at: [38, 64], name: L('El vaixell del circ!', '¡El barco del circo!', 'The circus boat!'),
-      start(W) { const b = W.add('circus', 60, 64, { sea: true, size: 1.35, sail: { from: 62, to: 37, z: 64 }, music: true }); return b; } },
-    { id: 'dolphins', icon: '🐬', at: [48.5, -52], name: L('Dofins!', '¡Delfines!', 'Dolphins!'),
-      start(W) { let a; for (let i = 0; i < 4; i++) a = W.add('dolphin', 49, -52, { sea: true, mid: true, size: 1.35, leap: { x: 49.4, z: -64, dz: 22, i }, tapAs: 'spout' }); return a; } },
+    { id: 'whale', icon: '🐋', at: [70, 22], name: L('Una balena!', '¡Una ballena!', 'A whale!'),
+      start(W) { return W.add('whale', 70, 23, { sea: true, size: 1.5, swim: { x: 70, z: 23, rx: 6, rz: 3.4, speed: 0.13 }, blow: 5200 }); } },
+    { id: 'circus', icon: '🎪', at: [60, 44], name: L('El vaixell del circ!', '¡El barco del circo!', 'The circus boat!'),
+      start(W) { const b = W.add('circus', 82, 44, { sea: true, size: 1.35, sail: { from: 82, to: 60, z: 44 }, music: true }); return b; } },
+    { id: 'dolphins', icon: '🐬', at: [49, -56], name: L('Dofins!', '¡Delfines!', 'Dolphins!'),
+      start(W) { let a; for (let i = 0; i < 4; i++) a = W.add('dolphin', 49, -56, { sea: true, mid: true, size: 1.35, leap: { x: 49, z: -68, dz: 17, i }, tapAs: 'spout' }); return a; } },
   ];
   const surpriseOf = (date) => SURPRISES[Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5) % SURPRISES.length)];
 

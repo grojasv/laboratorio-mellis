@@ -958,6 +958,17 @@ test('island: a corner nobody touches paints less and less, keeps its place, and
   heard.pointerdown(); assert.equal(blink.playbackRate, 1); assert.ok(count(2000) > 55, 'the first touch brings it all back');
   open = false; pass(30000); assert.ok(count(2000) > 55 && w.WorldCool.every === 0, 'never in the middle of a parcel');
 });
+test('island: under a parcel the scene stands still, and a camera paints it again only when it stops', () => {
+  let timers = [], frames = [], plays = 0; const stage = { isConnected: true, contains: (x) => x === 'in' }, w = vm.createContext({ performance: { now: () => 0 }, setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: (n) => { timers[n - 1] = null; }, addEventListener() {} }); w.window = w;
+  w.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; }; w.cancelAnimationFrame = () => {};
+  const move = (target) => ({ playState: 'running', playbackRate: 1, effect: { target, getTiming: () => ({ iterations: Infinity }), getKeyframes: () => [] }, pause() { this.playState = 'paused'; }, play() { this.playState = 'running'; plays++; } }), inside = move('in'), over = move('over');
+  w.document = { hidden: false, getAnimations: () => [inside, over], getElementById: () => stage }; vm.runInContext(readFileSync(join(root, 'world/cool.js'), 'utf8'), w); const C = w.WorldCool; C.start(() => true);
+  const next = () => { const f = frames; frames = []; f.forEach((fn) => fn(1)); }; let drawn = 0; next(); const free = C.hold(); w.requestAnimationFrame(() => { drawn++; }); C.ask(() => { drawn += 10; }); next();
+  assert.deepEqual([drawn, inside.playState, over.playState], [10, 'paused', 'running'], 'only what covers it is drawn'); free(); next(); free();
+  assert.deepEqual([drawn, inside.playState, plays], [11, 'running', 1], 'and then it goes on where it was');
+  const el = { style: {} }; C.zoom(el, 1); assert.equal(el.style.willChange, undefined, 'the first look moves nothing'); C.zoom(el, 1.5); C.zoom(el, 2); assert.equal(el.style.willChange, 'transform');
+  timers.filter(Boolean).at(-1)(); assert.equal(el.style.willChange, '', 'sharp when it stops');
+});
 test('island: a visitor always asks for something that one of the friends who come can do', () => {
   const w = vm.createContext({}); w.window = w;
   for (const f of ['guests', 'land/regions', 'land/pieces', 'land/shape', 'land/meetings', 'land/visits-art', 'land/visits-scenes', 'land/visits']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
@@ -1057,6 +1068,10 @@ test('island: her own hand: two to choose from with no luck, nothing is lost, an
   assert.deepEqual(h.l.slice(1, 3), [{ i: 2, t: 'lamp', x: 1.2, z: -5, f: 1 }, { i: 3, t: 'duck', x: 0, z: 0 }]);
   rules.put(h, 2, null);
   assert.deepEqual(h.l[1], { i: 2, t: 'lamp' }, 'back in the bag');
+  assert.equal(rules.elsewhere(rules.start(list, 9)), false, 'a new island is already of the land of now');
+  const before = { l: [{ i: 1, t: 'lamp', x: 1, z: 2, f: 1, fuel: 9 }, { i: 2, t: 'duck' }], d: 1, n: 2, more: 1 }, east = (x, z) => [x + 10, z];
+  assert.ok(rules.elsewhere(before) && rules.moved(before, east) && !rules.moved(before, east), 'the land changed its shape: once');
+  assert.deepEqual(before, { l: [{ i: 1, t: 'lamp', x: 11, z: 2, f: 1, fuel: 9 }, { i: 2, t: 'duck' }], d: 1, n: 2, more: 1, m: rules.LAND });
   const later = { l: [{ i: 4, t: 'rocket', x: 3, z: 3, fuel: 9 }, { i: 4, t: 'lamp' }, { t: 'x' }, 7], d: -2, more: 1 };
   assert.deepEqual(rules.hand(later), { l: [later.l[0]], d: 0, n: 0, more: 1 });
   assert.equal(rules.clean({ h: later }).h, later);
@@ -1069,7 +1084,7 @@ test('island: her own hand: two to choose from with no luck, nothing is lost, an
 // What is added to the land is one entry of data (docs/WORLD.md, "To add"): this walks over all of them, also those that will come
 test('island: every meeting, every wonder and every thing is whole, and nothing she puts is ever in the way', () => {
   const w = vm.createContext({}); w.window = w;
-  for (const f of ['wonders', 'land/regions', 'land/pieces', 'land/folk', 'things', 'land/shape', 'land/life', 'land/year', 'land/toys-art', 'land/toys', 'land/dragon', 'land/meetings', 'land/hand']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
+  for (const f of ['wonders', 'land/regions', 'land/pieces', 'land/folk', 'land/later-art', 'things', 'land/shape', 'land/life', 'land/year', 'land/toys-art', 'land/toys', 'land/dragon', 'land/meetings', 'land/hand', 'land/moved']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
   const { Land, Pieces, Toys, Meetings, Hand, WorldThings, WorldWonders, Life } = w, box = Pieces.box, fine = (v) => v.every((x) => x == null || typeof x === 'boolean' || Number.isFinite(x));
   const drawn = (id) => /<(path|circle|ellipse|rect|text|g)/.test(Pieces.svg(id));
   const plots = Land.REGIONS.flatMap((g) => g.plots), built = Land.build(plots.map(([x, z]) => ({ plot: { x, z }, joined: true }))), wet = ([x, z]) => built.height(x, z) < 0.2;
@@ -1109,7 +1124,7 @@ test('island: every meeting, every wonder and every thing is whole, and nothing 
     for (const t of homes.values()) { me.finger = [t.x, t.z]; go(16, true); assert.ok(me.met.has(t.corner) && me.y > 5, t.corner); }
     assert.deepEqual(said, ['full,drac']); assert.equal(me.chain.length, plots.length + 1);
     me.chain.forEach((q, i) => i && assert.ok(Math.hypot(q.x - me.chain[i - 1].x, q.y - me.chain[i - 1].y, q.z - me.chain[i - 1].z) < 3, `part ${i} stays with the others`));
-    D.stop(W, me); go(40, false); assert.ok(!me.up && Math.hypot(me.x - 3.6, me.z - 79.4) < 1, 'back on its islet');
+    D.stop(W, me); go(40, false); assert.ok(!me.up && Math.hypot(me.x + 83, me.z - 11.4) < 1.2, 'back on its islet');
   }
 
   // Her things: each has a drawing, an answer, and a place of its own wherever she lets it go
@@ -1121,13 +1136,22 @@ test('island: every meeting, every wonder and every thing is whole, and nothing 
     for (const s of Object.keys(t.looks || {})) assert.ok(drawn(`${t.piece}-${s}`), `${t.id} in ${s}`);
     if (t.use) for (let i = 0; i < t.use.n; i++) for (let s = 0; s <= t.use.s; s += 0.31) assert.ok(fine(t.use.at(i, t.use.n, s, { id: t.id, x: 0, y: 0, z: 0 }, { now: s * 1000, calm: false })), `${t.id}: who uses it after ${s} s`);
     for (let k = 0; k < 120; k++) {
-      const x = ((k * 37) % 130) - 65, z = ((k * 71) % 190) - 95, at = ground.near(x, z, r, t.on, () => true), where = `${t.id} let go at ${x}, ${z}: ${at}`;
+      const x = ((k * 37) % 170) - 88, z = ((k * 71) % 190) - 95, at = ground.near(x, z, r, t.on, () => true), where = `${t.id} let go at ${x}, ${z}: ${at}`;
       assert.ok(at && ground.free(...at, r, t.on), where);
       if (t.on !== 'both') assert.equal(wet(at), t.on === 'sea', where);
       for (const [a, b] of plots) assert.ok(t.on === 'sea' || !(Math.abs(at[0] - a) < 4.6 && at[1] > b - 3 && at[1] < b + 9.4), `${where} is on a plot`);
       for (const [a, b, c] of Object.values(Toys.ROOMS)) assert.ok(Math.hypot(at[0] - a, at[1] - b) > c - 1, `${where} is on a wonder`);
       for (const [a, , b] of built.rails) assert.ok(t.on === 'sea' || Math.hypot(at[0] - a, at[1] - b) > 1, `${where} is on the rails`);
     }
+  }
+
+  // What was put on the land before it was Mallorca (world/land/moved.js): beside the same house, floating if it floated, and none is lost
+  const old = { make: [[23.2, 13.8], [-18.8, 25]], maths: [[6.4, -30], [31.4, 3]], language: [[-26.8, -30.4], [-2, -41]], world: [[-35.4, 2.8], [-43, 13.8]], english: [[-35.4, 25.2], [6.2, 36]] }, NUM = { make: [1, 5], maths: [1, 6], language: [3, 7], world: [1, 3], english: [1, 3] }, all = [];
+  for (const [shelf, list] of Object.entries(old)) list.forEach(([x, z], i) => { for (const [a, b] of [[-3, 4], [5, 1], [3, 4], [-5, 0]]) all.push({ t: WorldThings.list.filter((d) => d.on !== 'sea')[all.length % 24], at: [x + a, z + b], home: Land.plot(shelf, NUM[shelf][i]) }); });
+  for (const at of [[-27, 60], [-3, 70], [50, 0], [46, 44], [-53, 10], [10, -80]]) all.push({ t: WorldThings.list.find((d) => d.on === 'sea'), at });
+  const stand = []; for (const { t, at, home } of all) {
+    const room = t.solid || box[t.piece].solid || 0.8, to = ground.near(...w.Moved.to(...at, t.on === 'sea'), room, t.on, (x, z) => stand.every(([a, b, c]) => Math.hypot(a - x, b - z) > c + room), 60), what = `${t.id}, before at ${at}: ${to}`;
+    assert.ok(to, what); stand.push([...to, room]); if (home) assert.ok(Math.hypot(home.x - to[0], home.z - to[1]) < 24, `${what}, far from its house`); else assert.ok(wet(to), what);
   }
 });
 test('island: every game has a plot of its own, for ever', () => {
@@ -1298,6 +1322,24 @@ test('island: the land starts with no corner, under 200 KB for all twenty-one, a
   assert.equal(readFileSync(join(root, 'world/houses.js'), 'utf8'), housesFile(root), 'npm run houses');
   const w = vm.createContext({ window: {} }); vm.runInContext(readFileSync(join(root, 'world/houses.js'), 'utf8'), w);
   for (const [id, d] of Object.entries(defs)) for (let have = 0; have <= d.prizes.length; have++) for (let gold = 0; gold <= have; gold++) assert.ok(w.window.WorldHouses.art(id, { have, gold }) === d.landmark({ have, total: d.prizes.length, gold }), `${id}: ${have} prizes, ${gold} golden`);
+});
+test('island: the hub draws the same coast, with every house on its plot', () => {
+  const w = { window: {} }, hub = readFileSync(join(root, 'index.html'), 'utf8'), at = ([x, z]) => [Math.round(x), Math.round(z * 0.74)];
+  vm.runInNewContext(readFileSync(join(root, 'world/land/regions.js'), 'utf8'), w);
+  const { COAST, REGIONS } = w.window.Land, steps = COAST.map(at).map(([x, y], i, all) => (i ? [x - all[i - 1][0], y - all[i - 1][1]] : [x, y]));
+  const coast = `id="wd-coast" d="m${steps.flat().join(' ').replace(/ -/g, '-')}z"`;
+  assert.ok(hub.includes(coast), `the coast changed (COAST of world/land/regions.js); in index.html: ${coast}`);
+  const plots = `const PLOTS = { ${REGIONS.filter((r) => r.shelf).map((r) => `${r.shelf}: '${r.plots.flatMap(at).join(' ')}'`).join(', ')} };`;
+  assert.ok(hub.includes(plots), `the plots changed; in index.html: ${plots}`);
+});
+test('island: every region says where it is in ten words, and every real place has its ground, its region and its words', () => {
+  const w = vm.createContext({ Mellis: { world: {}, t: (x) => x.ca } }); w.window = w;
+  for (const f of ['land/regions', 'land/pieces', 'land/landmarks-art', 'land/landmarks', 'places']) vm.runInContext(readFileSync(join(root, `world/${f}.js`), 'utf8'), w, { filename: f });
+  const { Land, Toys, WorldLandmarks: marks, WorldPlaces: { PLACES } } = w, langs = ['ca', 'es', 'en'];
+  assert.equal(Object.keys(PLACES).sort().join(), Land.REGIONS.map((g) => g.id).sort().join());
+  for (const [id, p] of Object.entries(PLACES)) for (const l of langs) assert.ok(p.line[l] && p.line[l].split(/\s+/).length <= 10, `${id} ${l}: ${p.line[l]}`);
+  assert.equal(Object.values(PLACES).flatMap((p) => p.marks).sort().join(), marks.map((m) => m.id).sort().join());
+  for (const m of marks) { assert.ok(Toys.ROOMS[m.id] && w.Pieces.svg(m.piece), m.id); for (const l of langs) assert.ok(m.name[l] && m.says[l], `${m.id} ${l}`); }
 });
 test('island: scripts/new-corner.mjs writes a corner that already keeps every rule', () => {
   const lab = mkdtempSync(join(tmpdir(), 'lab-')), box = { window: {} };

@@ -125,8 +125,8 @@
   const ROAD = -62; // where the characters stand
 
   // ---------- The ground, painted once on a canvas: fields that melt into each other, a road round the year, the sea and the snow ----------
-  function paintGround(cv, dim, R, z) {
-    const S = 2 * (R + 22 * z), s = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1), 2400 / S), g2 = cv.getContext('2d'); // 2400: a tablet's memory
+  function paintGround(cv, R, z) {
+    const S = 2 * (R + 22 * z), s = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1), 2000 / S), g2 = cv.getContext('2d'); // 2000: a tablet's memory, 16 MB
     cv.width = cv.height = Math.round(S * s); cv.style.cssText = `width:${S}px;height:${S}px;left:${-S / 2}px;top:${-S / 2}px`;
     g2.setTransform(s, 0, 0, s, (S * s) / 2, (S * s) / 2);
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, between = (a, b) => a + rnd() * (b - a);
@@ -197,7 +197,9 @@
     line((a) => top(a) - 5 * z, 0, 360, 'rgba(255,255,255,.42)', 6 * z); line((a) => top(a) - 15 * z, 0, 360, 'rgba(255,255,255,.16)', 14 * z);
     g2.restore();
     g2.beginPath(); ring(top); g2.closePath(); g2.strokeStyle = INK; g2.lineWidth = 4 * Math.max(0.9, z); g2.stroke();
-    // and the same by night
+  }
+  // The same by night: only when a night comes
+  function dimGround(cv, dim) {
     const n = dim.getContext('2d'); dim.width = dim.height = cv.width; dim.style.cssText = cv.style.cssText;
     n.drawImage(cv, 0, 0); n.globalCompositeOperation = 'source-atop'; n.fillStyle = 'rgba(34, 44, 130, .56)'; n.fillRect(0, 0, cv.width, cv.width);
   }
@@ -347,10 +349,13 @@
         const lit = id === 'fire' || id === 'bonfire' || id === 'boom' ? ' lit' : '';
         return (m) => `<i class="yw-t${moves ? ` yw-${moves}` : ''}${lit}" data-t="${id}" style="left:${-bw / 2}px;top:${-bh}px;width:${bw}px;height:${bh}px;transform:rotate(${a}deg) translateY(${-(R + (dr + (dr > -40 ? rise(m * 30 + a) : 0)) * z)}px)">${glow}${svg(id)}${part}</i>`;
       };
-      const slices = (row, extra) => LAND.map((x, m) => `<div class="yw-m" data-m="${m}" style="transform:rotate(${m * 30}deg)">${(x[row] || []).map((q) => thing(q)(m)).join('')}${extra ? extra(m) : ''}</div>`).join('');
+      // what stands in a month is put up when it comes in sight, and the rest little by little once she is in (fill)
+      const row = (id, m) => (LAND[m][id] || []).map((q) => thing(q)(m)).join(''), slices = (id, extra) => LAND.map((x, m) => `<div class="yw-m" data-m="${m}" data-row="${id}" style="transform:rotate(${m * 30}deg)">${extra ? extra(m) : ''}</div>`).join('');
+      const empty = new Set(LAND.keys()); G.fill = (m) => { if (empty.delete(m)) months[m].forEach((x) => x.insertAdjacentHTML('afterbegin', row(x.dataset.row, m))); };
+      G.more = () => { const [m] = empty; if (m !== undefined) { G.fill(m); return true; } return false; };
       back.innerHTML = `${slices('B')}<canvas class="yw-ground"></canvas><canvas class="yw-ground dim"></canvas>${slices('M')}`;
       front.innerHTML = slices('F', (m) => `<button class="yw-sign" data-sign="${m}" style="transform:translateY(${-(R - (wide ? 118 : 122) * z)}px)">${NAMES[M.lang][m]}</button>`);
-      paintGround(...back.querySelectorAll('canvas'), R, z);
+      const [ground, dim] = back.querySelectorAll('canvas'); paintGround(ground, R, z); G.dim = () => { G.dim = () => {}; dimGround(ground, dim); }; if (isDark) G.dim();
       far.querySelector('svg').style.cssText = `width:${R * 2.5}px;left:${-R * 1.25}px;top:${-R * 1.25}px`;
       $('.yw-shade').style.cssText = `width:${2 * R}px;height:${2 * R}px;transform:translate(${G.cx - R}px, ${crest}px)`;
       $('.yw-deep').style.cssText = `height:${Math.round((h - crest) * 0.2)}px;--deep:${(dark0 ? '#262c5e' : '#5f78bd')}`;
@@ -437,7 +442,7 @@
       const { cx, cy, R, z, w, crest } = G, spin = `translate(${cx}px, ${cy}px) rotate(${deg.toFixed(3)}deg)`;
       back.style.transform = front.style.transform = spin;
       far.style.transform = `translate(${cx}px, ${cy}px) rotate(${(deg * 0.55).toFixed(3)}deg)`;
-      for (let m = 0; m < 12; m++) { const on = Math.abs(near(m * 30 + deg)) < G.see; if (seen[m] !== on) { seen[m] = on; months[m].forEach((x) => x.classList.toggle('off', !on)); } }
+      for (let m = 0; m < 12; m++) { const on = Math.abs(near(m * 30 + deg)) < G.see; if (seen[m] !== on) { seen[m] = on; if (on) G.fill(m); months[m].forEach((x) => x.classList.toggle('off', !on)); } }
       // the sky of the month, between two months both; the sun and the moon on their wheel
       const at = mod(-deg / 30, 12), a = Math.floor(at), k = at - a;
       if (draw.a !== a) { draw.a = a; [a, (a + 1) % 12].forEach((m, i) => { tints[i].style.background = `linear-gradient(transparent 6%, ${pale(LAND[m].tint[0])} 36%, ${LAND[m].tint[0]} 66%)`; }); }
@@ -447,7 +452,7 @@
       const wx = w * (G.wide ? 0.44 : 0.42), wy = (crest - (G.wide ? 22 : 30)) * aloft.high * 1.08, oy = crest + 6;
       sun.style.transform = `translate(${(cx + Math.sin(angle) * wx).toFixed(1)}px, ${(oy - alt * wy).toFixed(1)}px)`; moon.style.transform = `translate(${(cx - Math.sin(angle) * wx).toFixed(1)}px, ${(oy + alt * wy).toFixed(1)}px)`;
       const nowDark = nd > 0.5; veil.style.opacity = (isDark ? 0 : 0.45 * nd).toFixed(3);
-      if (nowDark !== isDark && Math.abs(phase) < 1) { isDark = nowDark; root.classList.toggle('yw-dark', isDark); if (flip) api.sky(isDark ? '#171d4d' : '#6ec6f8'); else api.sky(); }
+      if (nowDark !== isDark && Math.abs(phase) < 1) { isDark = nowDark; if (isDark) G.dim(); root.classList.toggle('yw-dark', isDark); if (flip) api.sky(isDark ? '#171d4d' : '#6ec6f8'); else api.sky(); }
       // the characters on the road: big at the top, smaller as they go round
       for (const x of folk) {
         const phi = near(x.a + deg), mine = held && held.x === x;
@@ -704,9 +709,10 @@
 
     const keys = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') turnTo(mod(topMonth() + (e.key === 'ArrowRight' ? 1 : -1), 12)); };
     window.addEventListener('keydown', keys);
-    const ro = new ResizeObserver(() => { if (`${stage.clientWidth}x${stage.clientHeight}` !== G.key) { build(); draw(); } }); ro.observe(stage);
+    const ro = new ResizeObserver(() => { if (`${stage.clientWidth}x${stage.clientHeight}` !== G.key) { build(); draw(); while (G.more()); } }); ro.observe(stage);
     root.classList.toggle('yw-dark', isDark);
     build(); settle(true); draw();
+    { const more = () => { if (G.more()) api.after(calm ? 30 : 180, more); }; api.after(calm ? 60 : 1100, more); }
     // It rolls into its place, and now and then it moves a little until she turns it: it is a thing to turn
     if (!calm) { const stopAt = deg; deg += 26; goal = stopAt; mode = 'ease'; go(); api.every(7000, () => { if (!touched && !mode && !finger && !busy && !party) { vel = 1.5; mode = 'ease'; goal = deg; go(); } }); }
 

@@ -12,6 +12,8 @@
 .i-sign i { display: grid; place-items: center; width: 27px; height: 27px; margin: 0 -9px 0 0; z-index: 1; font-size: .9rem; background: radial-gradient(circle closest-side, #fff 74%, var(--of, #fff) 80%); border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; }
 .i-sign i + b { padding-left: 13px; font-size: .76rem; padding-top: 4px; padding-bottom: 5px; border-width: 2.5px; }
 .i-hud .small b { background: #fff; font-size: .76rem; padding: 4px 8px 5px; border-width: 2.5px; border-radius: 11px; }
+.i-sign b { text-align: center; }
+@media (max-width: 480px) { .i-hud .i-sign { min-height: 36px; } .i-sign i { width: 23px; height: 23px; font-size: .78rem; } .i-sign i + b { padding: 3px 7px 4px 11px; font-size: .72rem; } .i-hud .small b { font-size: .72rem; padding: 3px 7px 4px; } }
 .i-hud .i-plate { display: grid; justify-items: center; }
 .i-plate b { font-size: .95rem; }
 .i-plate span:not(.i-hand) { width: 82px; height: 12px; margin-top: -2px; border: 3px solid #3a3a5c; border-radius: 9px; background: #fff; overflow: hidden; }
@@ -40,12 +42,20 @@
 @keyframes i-hi { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: rotate(-12deg); } 70%, 90% { transform: rotate(10deg); } }
 .i-found i { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: #fff; border: 4px solid #ff5f8f; border-radius: 50% 50% 50% 8px; box-shadow: 0 4px 0 rgba(58, 58, 92, .5); animation: i-call 1.6s ease-in-out infinite; }
 @keyframes i-call { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-12px) rotate(-9deg); } 88% { transform: scale(1.07, .93); } }
-/* it starts behind the clouds */
-.i-veil { background: #d9f5ff; transition: opacity 1.1s .1s; }
-.i-veil i { position: absolute; width: 130vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(closest-side, #fff 60%, rgba(255, 255, 255, 0)); transition: transform 1.6s cubic-bezier(.5, 0, .4, 1); }
-.i-veil i:nth-child(1) { left: -60vmax; top: -10vmax; } .i-veil i:nth-child(2) { right: -60vmax; top: 5vmax; } .i-veil i:nth-child(3) { left: -50vmax; bottom: -15vmax; } .i-veil i:nth-child(4) { right: -50vmax; bottom: -10vmax; }
-.ready > .i-veil { opacity: 0; } .ready > .i-veil i:nth-child(odd) { transform: translateX(-90vmax); } .ready > .i-veil i:nth-child(even) { transform: translateX(90vmax); }
-@media (prefers-reduced-motion: reduce) { .i-veil, .i-veil i, .i-hud button, .i-hud i, .i-hud b, .i-hud em, .i-box, .i-ray, .i-hand { transition: none !important; animation: none !important; } }
+/* It starts in the clouds with the twins' balloon, and they part when the land is ready (map.js, lift1). All of it moves by transform and opacity
+   only, on layers of its own: the phone goes on moving them while its hands are full. index.html has them, so they are there before any script */
+.v-sky { position: absolute; inset: 0; background: var(--door); }
+.v-far, .i-veil p svg { position: absolute; aspect-ratio: 2; overflow: visible; fill: color-mix(in srgb, var(--puff) 72%, var(--door)); } .v-in { fill: var(--puff); transform: translate(.4px, -1.4px); }
+.v-far, .i-veil p span, .i-veil p, .w-fly, .w-fly u, .v-sky { will-change: transform, opacity; }
+.v-far { left: 0; top: 14%; width: 24vmax; opacity: .8; animation: v-go 9s -3s linear infinite; } .v-far ~ .v-far { top: 34%; width: 16vmax; animation-duration: 13s; animation-delay: -10s; } .v-far ~ .v-far ~ .v-far { top: 3%; width: 13vmax; animation-duration: 17s; animation-delay: -8.5s; }
+@keyframes v-go { from { transform: translateX(100vw); } to { transform: translateX(-26vmax); } }
+.i-veil p { position: absolute; top: 0; bottom: 0; left: 0; width: 60vmax; margin: 0; } .i-veil .v-r { left: auto; right: 0; } .i-veil p span { position: absolute; inset: 0; animation: v-sway 2.6s ease-in-out infinite alternate; } .i-veil .v-r span { animation-duration: 3.3s; animation-delay: -1.4s; }
+@keyframes v-sway { from { transform: translate(-.8vmax, .7vmax); } to { transform: translate(1vmax, -.9vmax); } }
+.i-veil p svg { width: 74vmax; left: -10vmax; bottom: -18vmax; } .i-veil p svg:nth-child(1) { width: 58vmax; left: -26vmax; bottom: -1vmax; } .i-veil p svg:nth-child(2) { width: 40vmax; left: -16vmax; bottom: auto; top: -9vmax; }
+.i-veil .v-r svg { left: auto; right: -14vmax; bottom: -21vmax; } .i-veil .v-r svg:nth-child(1) { width: 62vmax; left: auto; right: -31vmax; bottom: -5vmax; } .i-veil .v-r svg:nth-child(2) { width: 34vmax; left: auto; right: -12vmax; top: -7vmax; }
+.ready > .i-veil .v-sky { opacity: 0; transition: opacity .5s; } .ready .v-far { opacity: 0; transition: opacity .35s; } .ready > .i-veil p { transform: translateX(-72vmax); transition: transform 1.1s cubic-bezier(.45, 0, .6, 1); } .ready > .i-veil .v-r { transform: translateX(72vmax); }
+.gone > .i-veil { display: none; }
+@media (prefers-reduced-motion: reduce) { .i-veil *, .i-hud button, .i-hud i, .i-hud b, .i-hud em, .i-box, .i-ray, .i-hand { transition: none !important; animation: none !important; } }
 @media (max-height: 480px) { .i-sign b { font-size: .74rem; padding: 4px 8px 5px; } .i-sign i { width: 26px; height: 26px; font-size: .85rem; } .i-hud .i-sign { min-height: 40px; } .i-found i { width: 42px; height: 42px; font-size: 1.4rem; } }
 
 /* what to do with a wonder: a little hand that does it, until her finger does */
@@ -68,5 +78,5 @@
 /* what the island is for, told once: ▶️ ⭐ 🎁 and who comes to live there, with its line under them */
 .i-note { position: absolute; left: 50%; width: max-content; max-width: min(420px, calc(100% - 12px)); box-sizing: border-box; transform: translate(-50%, -14px) scale(.92); opacity: 0; transition: opacity .3s, transform .35s cubic-bezier(.3, 1.5, .6, 1); padding: 6px 12px 8px; background: #fff; color: #3a3a5c; border: 4px solid #3a3a5c; border-radius: 22px; box-shadow: 0 5px 0 #3a3a5c; text-align: center; z-index: 6; } .i-note.on { opacity: 1; transform: translate(-50%, 0); }
 .i-note p { margin: 0; font-size: .98rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
-.i-note div { display: none; justify-content: center; gap: 10px; margin-bottom: 4px; } .i-note.go div { display: flex; } .i-note i { display: grid; place-items: center; width: 42px; height: 42px; font-style: normal; font-size: 1.55rem; line-height: 1; border-radius: 16px; background: #fff3bf; opacity: .25; transform: scale(.7); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.9, .6, 1); } .i-note i.on { opacity: 1; transform: none; } .i-note svg { width: 36px; height: 36px; display: block; }
+.i-note div { display: none; justify-content: center; gap: 10px; margin-bottom: 4px; } .i-note.go div { display: flex; } .i-note i { display: grid; place-items: center; width: 42px; height: 42px; font-style: normal; font-size: 1.55rem; line-height: 1; opacity: .25; transform: scale(.7); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.9, .6, 1); } .i-note i.on { opacity: 1; transform: none; } .i-note svg { width: 36px; height: 36px; display: block; }
 @media (prefers-reduced-motion: reduce) { .i-note, .i-note i { transition: none; } } @media (max-height: 480px) { .i-note { padding: 5px 12px 7px; } .i-note i { width: 38px; height: 38px; font-size: 1.4rem; } .i-note svg { width: 32px; height: 32px; } .i-note p { font-size: .95rem; } }

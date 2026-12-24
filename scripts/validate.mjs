@@ -83,6 +83,11 @@ for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
   gameIds.add(g.id);
   if (!g.path || !has(g.path)) err(`${w}: path ${g.path} does not exist`);
   else if (!listed.has(g.path)) err(`${w}: ${g.path} is not in sw.js PRECACHE`);
+  else {
+    // 🏠 goes to the game's own house on the island, never to another one nor back to the hub
+    const homes = [...read(g.path).matchAll(/<a\b[^>]*\bhref="([^"]*(?:index\.html|\/)(?:#[^"]*)?)"/g)].map((m) => m[1]).filter((h) => /^\.\.\/\.\.\/(world\/)?(index\.html)?(#|$)/.test(h));
+    if (!homes.length || homes.some((h) => h !== `../../world/index.html#${g.id}`)) err(`${g.path}: every 🏠 must go to ../../world/index.html#${g.id} (found: ${homes.join(', ') || 'none'})`);
+  }
   if (!shelves.has(g.shelf)) err(`${w}: shelf ${g.shelf} is not in MELLIS_SHELVES`);
   if (!g.icon) err(`${w}: no icon`);
   tri(g.name, `${w} name`);

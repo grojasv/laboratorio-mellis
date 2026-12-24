@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.73.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.74.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -90,6 +90,18 @@
   }
   // iOS only allows audio after a user gesture
   window.addEventListener('pointerdown', audio, { once: true });
+
+  // ---------- The island at rest ----------
+  // To move over the island takes all that a tablet has. What is only for later (the offline copy, the voice clips, a new version's reload) waits
+  // until nobody has touched it for 8 seconds, never in its first 20, or until she looks at something else. Any other page: at its first idle moment
+  const onIsland = /\/world\/(index\.html)?$/.test(location.pathname), waiting = [];
+  function whenQuiet(fn) { if (onIsland) waiting.push(fn); else (window.requestIdleCallback || setTimeout)(fn); }
+  if (onIsland) {
+    let last = 12e3; const hand = () => { last = Math.max(last, performance.now()); if (window.Kit && Kit.update) Kit.update.busy(true, 'hand'); };
+    ['pointerdown', 'pointerup', 'wheel', 'keydown'].forEach((e) => addEventListener(e, hand, { capture: true, passive: true })); hand();
+    setInterval(() => { if (!document.hidden && performance.now() - last < 8000) return; if (waiting.length) waiting.shift()(); else Kit.update.busy(false, 'hand'); }, 1000);
+    setTimeout(() => { const AC = window.AudioContext || window.webkitAudioContext; if (!ctx && AC) try { ctx = new AC(); } catch (e) { /* with her first tap, then */ } }, 900);   // behind the clouds: with her first tap it would stop the land
+  }
 
   function tone(freq, start, dur, type, vol, slideTo) {
     const ac = audio();
@@ -433,7 +445,7 @@
       m.clips[`${lang}-here`] = Object.fromEntries([...list.filter(([k]) => mine.has(k)), ...list.filter(([k]) => !mine.has(k))]); // this page's first
       return Speech.preload(`${lang}-here`);
     };
-    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => wanted(L.lang).catch(() => {}), 2500); };
+    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => whenQuiet(() => wanted(L.lang).catch(() => {})), 9000); };   // once the page has settled: to look through them stops a slow tablet for a tenth of a second
     fetchClips();
     L.onChange(fetchClips);
   }
@@ -1016,23 +1028,41 @@
     try { navigator.vibrate(pattern); } catch (e) { /* not allowed: ignore */ }
   }
   window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest && e.target.closest('button, a.game, a.big-btn, a.home')) buzz(8);
+    if (e.target.closest && e.target.closest('button, a.world-door, a.big-btn, a.home')) buzz(8);
   }, { passive: true });
 
-  // ---------- Remember which games were played (removes the hub's "NOU!" sticker) ----------
+  // ---------- Remember which games were played (removes the "NOU!" stickers) ----------
   if (gameMatch) {
     const played = store.get('mellis.played', []);
     if (!played.includes(gameMatch[1])) { played.push(gameMatch[1]); store.set('mellis.played', played); }
-    // Most recent first, for the hub's ⭐ Today row
+    // Most recent first
     const recent = store.get('mellis.recent', []);
     store.set('mellis.recent', [gameMatch[1], ...recent.filter((id) => id !== gameMatch[1])].slice(0, 6));
   }
+
+  // ---------- 🏠: from a game or lesson to its house on the island ----------
+  // The link in each page says where: world/index.html#<id> (the parcel of the win box and the prize she plays for go there too). All this
+  // does is to keep the phone's back button short, or it would go house, game, house, game… after some rounds: if she came
+  // from that house she goes back to it, and if not the house takes the place of the game. A page that has its own use for the
+  // tap (⬅️ inside a lesson) says preventDefault() first.
+  if (gameMatch) document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.href !== new URL(`../../world/index.html#${gameId}`, location.href).href) return;
+    e.preventDefault();
+    const nav = window.navigation, before = nav && nav.currentEntry && nav.entries()[nav.currentEntry.index - 1];
+    if (before && before.url === a.href) history.back(); else location.replace(a.href);
+  });
+
+  // The fade between two pages (@view-transition in styles.css) is given up when the phone turns, or she leaves, in the middle of it: the new page is
+  // simply there. That is no error, but its promise says so, and unheard it would be one in the console
+  for (const type of ['pageswap', 'pagereveal']) addEventListener(type, (e) => { if (e.viewTransition) e.viewTransition.ready.catch(() => {}); });
 
   // ---------- Updates (Kit.update): check on return, reload once when a new version takes over, never while busy ----------
   // A game or lesson page counts as busy the whole time it is open (it gets the new code on the next page open, pages are
   // fetched network-first). M.busy(true/false) lets any page say so itself; when it turns free with a new version waiting,
   // it reloads then. Only the very first install is not a reason to reload.
-  Kit.update.start();
+  // On the island the first download, and the reload of a new version, wait until she lets it be (whenQuiet).
+  if (onIsland && !(navigator.serviceWorker && navigator.serviceWorker.controller)) whenQuiet(() => Kit.update.start()); else Kit.update.start();
   if (gameMatch) Kit.update.busy(true, 'page');
   const setBusy = (b) => Kit.update.busy(!!b, 'app');
 

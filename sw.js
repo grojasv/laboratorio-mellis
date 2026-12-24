@@ -8,7 +8,7 @@
 // scripts/validate.mjs checks the name and that every PRECACHE file exists.
 // The recorded voice clips (speech/<lang>/…) are not in it: kit/speech.js keeps them in their own cache,
 // `laboratorio-mellis-speech`, across releases, so activate leaves that cache alone and fetch lets those requests through.
-const CACHE = 'laboratorio-mellis-1.73.1';
+const CACHE = 'laboratorio-mellis-1.74.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -249,7 +249,12 @@ const PRECACHE = [
   './world/land/life.js',
   './world/land/year.js',
   './world/land/painter.js',
+  './world/land/later-art.js',
   './world/land/toys-art.js',
+  './world/land/landmarks-art.js',
+  './world/land/landmarks.js',
+  './world/land/marks.js',
+  './world/land/meter.js',
   './world/land/toys.js',
   './world/land/meetings.js',
   './world/land/calls.js',
@@ -260,10 +265,14 @@ const PRECACHE = [
   './world/land/dragon.js',
   './world/guests.js',
   './world/land/hand.js',
+  './world/land/moved.js',
   './world/land/crowd.js',
   './world/land/map.js',
   './world/wonders.js',
   './world/things.js',
+  './world/list.js', './world/yard.js', './world/cards.js', './world/moments.css',
+  './world/places.css',
+  './world/places.js',
   './world/arrival.js',
   './world/life.js',
   './world/cool.js',
@@ -358,13 +367,25 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (e) => {
-  // cache: 'reload' skips the browser's HTTP cache, so the new version gets fresh files
-  const reqs = PRECACHE.map((u) => new Request(u, { cache: 'reload' }));
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(reqs)).then(() => self.skipWaiting()));
-  // Chrome sometimes forgets that the new version asked to go first, when the old one was just answering a page: both caches stay
-  // and the old version goes on. Asking again once it is installed wakes it up.
-  [1, 3, 8, 20].forEach((s) => setTimeout(() => { if (self.registration.waiting) self.skipWaiting(); }, s * 1000));
+  e.waitUntil(download().then(() => {
+    // Chrome sometimes forgets that the new version asked to go first, when the old one was just answering a page: both caches stay
+    // and the old version goes on. Asking again once it is installed wakes it up.
+    [1, 3, 8, 20].forEach((s) => setTimeout(() => { if (self.registration.waiting) self.skipWaiting(); }, s * 1000));
+    return self.skipWaiting();
+  }));
 });
+// A few files at a time; one, and a rest, while the island is on the screen: all at once stopped it for whole seconds on a tablet. What a
+// download cut short had already brought stays (this version's cache is only filled with its own files), and the next one goes on from there.
+async function download() {
+  const cache = await caches.open(CACHE), have = new Set((await cache.keys()).map((r) => r.url));
+  const left = PRECACHE.map((u) => new URL(u, self.location.href).href).filter((u) => !have.has(u));
+  while (left.length) {
+    const island = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some((c) => c.visibilityState === 'visible' && c.url.includes('/world/'));
+    // cache: 'reload' skips the browser's HTTP cache, so the new version gets fresh files
+    await cache.addAll(left.splice(0, island ? 1 : 12).map((u) => new Request(u, { cache: 'reload' })));
+    if (island) await new Promise((r) => setTimeout(r, 300));
+  }
+}
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
@@ -391,7 +412,8 @@ self.addEventListener('fetch', (e) => {
   const networkFirst = !/\.(png|jpe?g|svg|ico|webp|woff2?)$/i.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     // Folder URLs (games/memory/) are precached as their index.html
-    const cached = await cache.match(req, { ignoreSearch: true })
+    // (the exact address first: to look for one with any ?… reads the whole list of files, and the island asks for sixty)
+    const cached = await cache.match(req) || await cache.match(req, { ignoreSearch: true })
       || (url.pathname.endsWith('/') ? await cache.match(url.pathname + 'index.html') : undefined);
     const fresh = (networkFirst ? fetchFresh(req) : fetch(req)).then((res) => {
       if (res.ok || res.type === 'opaque') cache.put(req, res.clone());

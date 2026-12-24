@@ -164,7 +164,8 @@
     const landY = (x) => yOf(hAt(x)), waterY = () => g.sea + tide * (tide > 0 ? g.down * 0.8 : g.up * 0.5), wave = (x) => waterY() + (calm ? 0 : Math.sin(x * 0.045 + t * 1.7) * (2 + waves * 5) + Math.sin(x * 0.021 - t * 1.1) * (1.6 + waves * 4));
 
     // ---------- Everybody looks for its place ----------
-    const mine = (id) => api.levels[id] > 0 && !api.away.includes(id), at = (id) => mine(id) && who[id] && who[id].home;
+    let gone = null;   // who is away, asked once for each picture
+    const mine = (id) => api.levels[id] > 0 && !(gone || api.away).includes(id), at = (id) => mine(id) && who[id] && who[id].home;
     const yIn = (m, x, alt) => {
       if (m === 'ground' || m === 'raft') return Math.min(landY(x), waterY() + 5) + 2;
       if (m === 'tree') return Math.min(landY(x) - g.S * 0.5, waterY());
@@ -385,11 +386,13 @@
     }
     function dream(size = large ? 2.1 : 1.16) {
       const w = who[IDS[asking]], S = g.S, W1 = S * size, H1 = W1 * 60 / 69; wishAt = t;
-      const others = IDS.filter((id) => id !== w.id).map((id) => who[id]), wide = (o) => (o.mode === 'bubble' ? 0.64 : 0.46), over = (x, y) => others.reduce((sum, o) => sum + Math.max(0, Math.min(x + W1, o.x + S * wide(o)) - Math.max(x, o.x - S * wide(o))) * Math.max(0, Math.min(y + H1, o.y + (o.mode === 'bubble' ? S * 0.1 : 0)) - Math.max(y, o.y - S * (o.mode === 'bubble' ? 1.14 : 0.92))) * (mine(o.id) ? 1 : 0.4), 0) + 2 * Math.max(0, Math.min(x + W1, w.x + S * 0.46) - Math.max(x, w.x - S * 0.46)) * Math.max(0, Math.min(y + H1, w.y) - Math.max(y, w.y - S * 0.92));
+      const wide = (o) => (o.mode === 'bubble' ? 0.64 : 0.46), off = gone || api.away, bodies = IDS.filter((id) => id !== w.id).map((id) => who[id]).map((o) => [o.x - S * wide(o), o.x + S * wide(o), o.y - S * (o.mode === 'bubble' ? 1.14 : 0.92), o.y + (o.mode === 'bubble' ? S * 0.1 : 0), api.levels[o.id] > 0 && !off.includes(o.id) ? 1 : 0.4]);
+      bodies.push([w.x - S * 0.46, w.x + S * 0.46, w.y - S * 0.92, w.y, 2]);
+      const over = (x, y) => { let sum = 0; for (const [x0, x1, y0, y1, k] of bodies) { const a = Math.min(x + W1, x1) - Math.max(x, x0); if (a <= 0) continue; const b = Math.min(y + H1, y1) - Math.max(y, y0); if (b > 0) sum += a * b * k; } return sum; };
       let at1 = wish.spot;
       if (!at1 || over(...at1) > 30 || Math.hypot(at1[2] - w.x, at1[3] - w.y) > 12) {
         let best = Infinity;
-        for (let y = 3; y <= g.low + 14 - H1; y += 7) for (let x = 4; x <= g.w - W1 - 4; x += 7) { const far = Math.hypot(x + W1 / 2 - w.x, y + H1 / 2 - w.y + S / 2), v = over(x, y) * 0.6 + Math.max(0, far - S * 0.9) + (y > w.y - S * 0.6 ? 14 : 0); if (v < best) { best = v; at1 = [x, y, w.x, w.y]; } }
+        for (let y = 3; y <= g.low + 14 - H1; y += 9) for (let x = 4; x <= g.w - W1 - 4; x += 9) { const far = Math.hypot(x + W1 / 2 - w.x, y + H1 / 2 - w.y + S / 2), v = over(x, y) * 0.6 + Math.max(0, far - S * 0.9) + (y > w.y - S * 0.6 ? 14 : 0); if (v < best) { best = v; at1 = [x, y, w.x, w.y]; } }
         if (over(...at1) > 30 && size > 1.3) return dream(size - 0.2);      // no room for one so large: a little smaller, but over nobody
         wish.spot = at1; if (large) wish.size = size;
       }
@@ -594,7 +597,7 @@
       last = now;
       if (!g || document.hidden || now - beat > 900) return;
       if (calm && !grabs.size && !burst && !dirty && !Object.values(who).some((w) => w.held || w.body || Math.abs(w.x - w.tx) > 1) && Math.abs(tide - tideTo) < 0.01) return;
-      step(dt); paint(); dirty = false;
+      gone = api.away; try { step(dt); paint(); } finally { gone = null; } dirty = false;
     }
 
     // ---------- Her fingers ----------

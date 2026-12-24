@@ -75,16 +75,16 @@ window.Crowd = (W) => {
       t.y = Math.max(0, built.height(t.x, t.z)); live.push(t);
       if (k.who === 'kite') live.push({ piece: 'kitefly', kiteOf: t, mid: true, size: 1.25, x: t.x + 3, y: t.y + 6, z: t.z, region: g.id, tapAs: 'spinhop' });
     }
-    for (let i = 0; i < 6; i++) live.push({ piece: 'gull', mid: true, size: 1.1, tapAs: 'fly', gull: { x: [-34, 30, -20, 40, 4, -6][i], z: [38, -56, 56, 10, 62, -66][i], r: 5 + i, up: 8 + i, at: i * 1.7, speed: 0.22 + i * 0.02 }, x: 0, y: 0, z: 0 });
-    for (let i = 0; i < 8; i++) live.push({ piece: i % 3 ? 'cloud2' : 'cloud', mid: true, size: 2.3 + (i % 3) * 0.7, cloud: true, x: -60 + i * 17, y: 19 + (i % 3) * 3, z: [-52, -20, 18, 52, -70, 34, -36, 74][i], drift: 0.5 + (i % 4) * 0.12, tapAs: 'rain' });
-    live.push((balloon = { piece: 'balloon', x: -14, y: 14, z: 20, size: 1, mid: true, tapAs: 'party', balloon: true, lamps: [[0, -36, 50]] }));
+    for (let i = 0; i < 6; i++) live.push({ piece: 'gull', mid: true, size: 1.1, tapAs: 'fly', gull: { x: [-36, 46, -28, 60, 20, -34][i], z: [14, -54, 52, 20, 76, -56][i], r: 5 + i, up: 8 + i, at: i * 1.7, speed: 0.22 + i * 0.02 }, x: 0, y: 0, z: 0 });
+    for (let i = 0; i < 8; i++) live.push({ piece: i % 3 ? 'cloud2' : 'cloud', mid: true, size: 2.3 + (i % 3) * 0.7, cloud: true, x: -72 + i * 20, y: 19 + (i % 3) * 3, z: [-52, -20, 18, 52, -70, 34, -36, 74][i], drift: 0.5 + (i % 4) * 0.12, tapAs: 'rain' });
+    live.push((balloon = { piece: 'balloon', x: -30, y: 14, z: 10, size: 1, mid: true, tapAs: 'party', balloon: true, lamps: [[0, -36, 50]] }));
     W.balloon = balloon;
   }
   // the year: swallows and the feast's guests
   function guests(season, feast) {
     for (let i = live.length - 1; i >= 0; i--) if (live[i].guest) live.splice(i, 1);
     const n = Year.SEASONS[season].swallows || 0;
-    for (let i = 0; i < n; i++) live.push({ piece: 'swallow', guest: true, mid: true, size: 0.9, swallow: true, tapAs: 'fly', gull: { x: [-4, 6, -14, 20, -22, 4, -8][i], z: [6, 2, -8, -8, 26, 14, -30][i], r: 5 + (i % 3) * 2, up: 5.5 + (i % 4), at: i * 2.1, speed: 0.75 + (i % 3) * 0.12 }, x: 0, y: 0, z: 0 });
+    for (let i = 0; i < n; i++) live.push({ piece: 'swallow', guest: true, mid: true, size: 0.9, swallow: true, tapAs: 'fly', gull: { x: [-20, -10, -30, 6, 28, 2, -24][i], z: [-3, -7, -6, -12, 18, 6, -34][i], r: 5 + (i % 3) * 2, up: 5.5 + (i % 4), at: i * 2.1, speed: 0.75 + (i % 3) * 0.12 }, x: 0, y: 0, z: 0 });
     for (const c of (feast && feast.crowd) || []) for (let i = 0; i < (c.n || 1); i++) {
       const t = { piece: c.piece, guest: true, r: rng(hash(c.piece + i)), size: 1.15, today: true };
       if (c.ring) Object.assign(t, { dancer: { x: c.ring[0], z: c.ring[1], r: c.ring[2], at: (i / c.n) * PI2 }, x: c.ring[0], z: c.ring[1] + c.ring[2] }); else { const p = built.paths.find((q) => q.road && c.road.every((id) => q.a === built.hubs[id] || q.b === built.hubs[id])); if (!p) continue; Object.assign(t, { path: p, only: true, i: Math.min(p.pts.length - 2, 3 + c.behind * 4), dir: 1, pace: 1, side: 0, wait: 0, right: true }); const q = p.pts[t.i]; t.x = q[0]; t.z = q[1]; }
@@ -193,7 +193,7 @@ window.Crowd = (W) => {
       else if (t.leap) { const c = t.leap, q = (now / 2300 + c.i * 0.21) % 3, z = c.z + (((now / 1000) * 1.7 + c.i * 2.6) % c.dz); t.z = z; t.x = c.x + Math.sin(z * 0.2) * 1.4 + (q - 0.5) * 3; t.flip = true; t.ghost = q > 1; t.y = q < 1 ? Math.sin(q * Math.PI) * 3 - 0.4 : -4; t.angle = q < 1 ? (0.5 - q) * 1.7 : 0; t.alpha = q < 1 ? 1 : 0; if (q > 0.93 && q < 1 && !t.wet2) { t.wet2 = 1; W.ring(t.x, t.z); } if (q > 1) t.wet2 = 0; }
       else if (t.dancer) { const c = t.dancer, a = (c.at += dt * 0.8); t.x = c.x + Math.cos(a) * c.r; t.z = c.z + Math.sin(a) * c.r * 0.7; t.y = built.height(t.x, t.z) + hop(now / 240 + c.at) * 0.6; t.flip = Math.sin(a) > 0; t.tilt = Math.sin(now / 240 + a) * 0.12; }
       else if (t.gull) { const c = t.gull, a = (c.at += dt * c.speed), x = c.x + Math.cos(a) * c.r; t.flip = t.swallow ? x < t.x : x > t.x; t.x = x; t.z = c.z + Math.sin(a) * c.r * 0.6; t.y = c.up + Math.sin(a * 3) * 0.8; const up = Math.sin(now / (t.swallow ? 90 : 260) + c.r) > 0.1 || Math.sin(a * 5) > 0, f = t.swallow ? (up ? 'swallow' : 'swallow2') : up ? 'gull' : 'gull2'; if (t.art !== f) { t.art = f; t.a = null; } }
-      else if (t.cloud) { t.x += dt * t.drift * wind; if (t.x > 74) t.x = -74; }
+      else if (t.cloud) { t.x += dt * t.drift * wind; if (t.x > 88) t.x = -88; }
       else if (t.balloon) { const k = W.carried ? 1 : 1 - Math.exp(-dt * 0.9), [x, y, z] = W.balloonAt(); t.x += (x - t.x) * k; t.z += (z - t.z) * k; t.y += (y + Math.sin(now / 1100) * 0.5 - t.y) * k * 1.6; t.angle = Math.sin(now / 1500) * 0.05 + Math.max(-0.2, Math.min(0.2, (x - t.x) * -0.012)); }
       if (off) meet.after(t, dt);
     }

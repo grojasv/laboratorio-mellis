@@ -14,12 +14,12 @@ const server = await serve();
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'en-GB', colorScheme: 'light', hasTouch: true, isMobile: true, serviceWorkers: 'block' });
 const page = await ctx.newPage();
-// English, muted, no intro, and a few prizes so the hub's rings have something to show.
+// English, muted, no intro, and a few prizes so one waves on the hub's door.
 await page.addInitScript(() => {
   sessionStorage.setItem('laboratorio-mellis.intro', '1');
   if (localStorage.getItem('mellis.lang')) return;
   localStorage.setItem('mellis.lang', 'en'); localStorage.setItem('mellis.muted', '1'); localStorage.setItem('mellis.music', '0');
-  const seed = { 'mellis.world': { c: { potions: { p: { snail: 3, ghost: 2, wolf: 1 } }, shop: { p: { gum: 2, scale: 1 } }, clock: { p: { king: 3, pizza: 1 } } } } };
+  const seed = { 'mellis.world': { l: { c: 'potions', p: 'snail' }, c: { potions: { p: { snail: 3, ghost: 2, wolf: 1 } }, shop: { p: { gum: 2, scale: 1 } }, clock: { p: { king: 3, pizza: 1 } } } } };
   for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
 });
 // A real phone has a status bar on top (env(safe-area-inset-top)); the frame's camera pill stands for it, so leave it room.

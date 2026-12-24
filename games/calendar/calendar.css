@@ -644,6 +644,10 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   .wheel-wrap { width: 132px; }
   .picker-full { width: 52px; }
   .picker .level-buttons .level { min-height: 38px; padding: 3px 6px; }
+  /* bigger text: the five levels stay in sight, so the words grow only as far as the height lets them */
+  .picker .level-name { font-size: min(.96rem, 2.5vw); }
+  .picker .level-sub { font-size: min(.76rem, 2vw); }
+  .picker .level-icons { font-size: min(1.25rem, 3.4vw); min-width: 1.3em; }
 
   .play {
     max-width: 860px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));

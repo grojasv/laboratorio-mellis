@@ -83,11 +83,12 @@
     });
     if (o.open) s.o = o.open === 'all' ? window.WorldWonders.map((w) => w.id) : String(o.open).split(',');
     // things: in her bag · due: that many still to choose · placed: that many standing all over the land (it finds each one free ground)
+    // · before: they were put on the land of before (world/land/moved.js brings them over)
     if (o.things || o.placed || o.due) {
-      const h = (s.h = W.rules.hand(null)), list = window.WorldThings.list;
+      const h = (s.h = { ...W.rules.hand(null), ...(o.before ? {} : { m: W.rules.LAND }) }), k = o.before ? 1 : 1.4, list = window.WorldThings.list;
       h.d = +o.due || 0;
       String(o.things || '').split(',').filter((t) => window.WorldThings.get(t)).forEach((t) => W.rules.give(h, t));
-      for (let i = 0; i < Math.min(2000, +o.placed || 0); i++) { const r = 44 * Math.sqrt((i + 0.5) / +o.placed), a = i * 2.39996; W.rules.put(h, W.rules.give(h, list[i % list.length].id), [r * Math.cos(a), 1.3 * r * Math.sin(a)], i % 2); }
+      for (let i = 0; i < Math.min(2000, +o.placed || 0); i++) { const r = 44 * Math.sqrt((i + 0.5) / +o.placed), a = i * 2.39996; W.rules.put(h, W.rules.give(h, list[i % list.length].id), [k * r * Math.cos(a), 1.3 * k * r * Math.sin(a)], i % 2); }
     }
     W.save(s);
   }

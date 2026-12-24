@@ -5,50 +5,61 @@
 // year.js, who lives there in crowd.js and the painting in painter.js. Without WebGL 2 it does not exist, and the island uses its double.
 (() => {
   const HERE = document.currentScript.src.replace(/[^/]*$/, '');
-  const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return; const info = probe.getExtension('WEBGL_debug_renderer_info'), chip = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER)), lose = probe.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+  let probe = document.createElement('canvas').getContext('webgl2', Painter.how(false, /[?&]keep/.test(location.search))); if (!probe) return; const info = probe.getExtension('WEBGL_debug_renderer_info'), chip = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
 
   window.IslandLand = (root, island) => {
-    const M = window.Mellis, { ss, mix, hash, REGIONS, LOOP } = Land, P = Pieces.box, U = 30, clock = () => performance.now(), Q = new URLSearchParams(location.search);
+    // PACE: how fast its time goes by (the browser tests make it quicker: the trips are the same, only shorter)
+    const M = window.Mellis, { ss, mix, hash, REGIONS, LOOP } = Land, P = Pieces.box, U = 30, PACE = window.landPace || 1, clock = Land.now = () => performance.now() * PACE, Q = new URLSearchParams(location.search);
     LOOP.push(...REGIONS.map((g) => g.id).filter((id) => !LOOP.includes(id)));   // a new region joins the walk by itself
     const regionBy = (id) => REGIONS.find((g) => g.id === id), calm = () => !!M.calm;
-    root.classList.add('isle'); root.insertAdjacentHTML('beforeend', '<div class="i-stage"></div><div class="i-hud"></div><div class="i-veil"><i></i><i></i><i></i><i></i></div>');
+    root.classList.add('isle'); root.insertAdjacentHTML('afterbegin', '<div class="i-stage"></div><div class="i-hud"></div>');   // over them, the clouds she comes through (index.html)
     const stage = root.querySelector('.i-stage'), hud = root.querySelector('.i-hud');
 
     // ---------- What the verbs and the crowd see of the land ----------
     const live = [], bits = [], art = {}, album = new Map(), light = {}, timers = [];
-    let still = [], shown = [], built, crowd, paint, cam, corners = [], wonders = [], state = {}, feast = null, weather = 'sun', hour = 12, born = 0;
+    let still = [], shown = [], built, crowd, paint, soon, cam, corners = [], wonders = [], state = {}, feast = null, weather = 'sun', hour = 12, born = 0;
     const W = {
       live, bits, art, light, island, now: clock(), at: [0, 4], v: 90, camY: 0, riding: false, get calm() { return calm(); }, get built() { return built; }, rand: Math.random,
       after: (ms, f) => timers.push([W.now + ms, f]), season: (t) => (t && t.s) || state.season, artId,
-      voice(id) { (Array.isArray(id) ? id : Life.VOICES[id] || []).forEach(([a, b, at, d, type, v]) => M.world.note(a, at, d, type, v, b)); },
+      voice(id) { const u = navigator.userActivation; if (u && !u.hasBeenActive) return; (Array.isArray(id) ? id : Life.VOICES[id] || []).forEach(([a, b, at, d, type, v]) => M.world.note(a, at, d, type, v, b)); },
       byPiece: (id) => [...shown, ...live].filter((t) => t.piece === id), tell(t) { const c = corners.find((x) => x.id === t.plot); if (c) say(t, M.t(c.name), '💤'); },
-      get carried() { return !!carry; }, balloonAt: () => { if (carry) return pathOf(); const f = far(); return [tx - v * (upright ? mix(0.38, 0.33, f) : mix(0.62, 0.52, f)), cam.y + mix(6.4, 23, f), tz + v * mix(-0.35, upright ? -0.56 : 0.1, f) + 10 * f]; },
+      get carried() { return !!carry; }, balloonAt: () => { if (carry) return pathOf(); const f = far(); return [tx - v * (upright ? mix(0.38, 0.33, f) : mix(0.62, 0.52, f)), cam.y + mix(6.4, 23, f), tz + v * mix(-0.35, upright ? -0.56 : -0.42, f) + 10 * f]; },
       follow(t, once) { rising = false; if (once) { flyTo(t.x, t.z - 1, 22); return; } ride = t; W.riding = true; goal = null; vx = vz = 0; touched = W.now; },
     };
     // which drawing a thing wears today: its season's, its coloured lights in the feasts, or the one that moves
     function artId(t) { const p = P[t.piece] || {}; if (t.art) return t.art; if (t.pose) return `${t.piece}:b`; if (feast && feast.lights && t.near && p.near && p.near[t.s]) return p.near[t.s]; return (p.seasons && p.seasons[t.s]) || t.piece; }
 
-    // ---------- How much the phone can do: three steps, chosen by itself ----------
-    // 3: all of it · 2: fewer dots, fewer trees · 1: half the dots, no shadows, a plain sea, 30 pictures a second. It goes down when the
-    // pictures come late, never up in the same visit; it is remembered for six days. The first time it is guessed by the phone's memory and chip
-    const STEPS = { 1: { res: 0.5, share: 0.5, gap: 30 }, 2: { res: 0.72, share: 0.78, gap: 0 }, 3: { res: 1, share: 1, gap: 0 } }, KEY = 'island-paint';
-    let level = 3; const fixed = +Q.get('paint') || 0;
-    (() => { let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* only a convenience */ } const small = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 3 || /Mali-(4|T[67])|Adreno \(TM\) [34]|Adreno \(TM\) 50\d|PowerVR (SGX|Rogue G)/.test(chip), none = /SwiftShader|llvmpipe|softpipe|Software/i.test(chip); level = fixed || (was && Date.now() - was.t < 5e8 ? was.level : none ? 1 : small ? 2 : 3); if (!STEPS[level]) level = 3; })();
-    function slower(to = level - 1) { if (level === 1 || fixed) return; level = to; try { localStorage.setItem(KEY, JSON.stringify({ level, t: Date.now() })); } catch (e) { /* the same */ } gaps.length = 0; if (level === 1) lost = true; else { shape(); dress(); } }
+    // ---------- How much the phone can do ----------
+    // What costs is how many dots there are, so each phone has a budget of them. Three kinds, told by the chip and the memory from the first picture:
+    // 3: all of it · 2: fewer dots, fewer trees, a smaller album · 1: the oldest. When the pictures come late for a good while there are a few dots
+    // fewer (ease), and at the very end a steady 30 pictures a second rather than a jerky 60. It is remembered for a month
+    const STEPS = { 1: { dots: 0.7e6, share: 0.5 }, 2: { dots: 1.5e6, share: 0.78 }, 3: { dots: 3e6, share: 1 } }, KEY = 'island-dots';
+    let level = 3, ease = 1, steady = false; const fixed = +Q.get('paint') || 0;
+    (() => { let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* only a convenience */ } const few = navigator.deviceMemory || 8, old = /Mali-(4|T[67])|Adreno \(TM\) [34]|PowerVR (SGX|Rogue G)|SwiftShader|llvmpipe|softpipe|Software/i.test(chip), small = few <= 3 || (navigator.hardwareConcurrency || 8) <= 3 || /Mali-(T|G[35])|Adreno \(TM\) (5|61)/.test(chip); level = STEPS[fixed] ? fixed : old || few < 1 ? 1 : small ? 2 : 3; if (!fixed && was && Date.now() - was.t < 2.6e9) { ease = was.ease; steady = was.steady; } })();
+    // Never in front of her: it is judged only while she moves the land, not in the first 15 seconds, and it changes once in a visit, when nothing moves
+    let late = false, changed = false; function slower() { if (fixed || steady || changed) return; changed = true; gaps.length = 0; if (ease > 0.5) { ease *= 0.75; shape(); } else steady = true; try { localStorage.setItem(KEY, JSON.stringify({ ease, steady, t: Date.now() })); } catch (e) { /* the same */ } }
     const gaps = [], js = [];
 
     // ---------- The album ----------
     let queue = Promise.resolve(), loading = 0; const PX = 46, WHO = 58, FINE = 92, WIDE = 13, BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"></svg>', room = (pages, n, area, most) => Math.min(most, Math.round(Math.sqrt((pages * 4.19e6) / Math.max(1, n) / area))); let fill = null;   // dots per unit: a thing, somebody, somebody near · WIDE: how wide a corner's house is on the land
     // room(): the more there are, the smaller each one is drawn, so that the prizes and the buildings of forty games still fit in the album
-    const add = (list) => (loading++, queue = queue.then(() => (paint && list.length ? paint.add(list) : null)).catch((e) => console.warn(e)).then((r) => { loading--; fill = r || fill; all((t) => { t.a = null; }); dirty = true; }));
+    // …and what is asked for while others are being drawn waits together, and is drawn in one go (a twenty of doors were twenty pictures)
+    let next1 = null; const add = (list) => {
+      if (next1) { for (const q of list) next1.list.set(q.id, q); return next1.done; } const me = next1 = { list: new Map(list.map((q) => [q.id, q])) }; loading++;
+      return (me.done = queue = queue.then(() => (me.list.size ? hush1() : 0)).then(() => { if (next1 === me) next1 = null; return (paint || soon) && me.list.size ? (paint || soon).add([...me.list.values()]) : null; }).catch((e) => console.warn(e)).then((r) => { loading--; fill = r || fill; all((t) => { t.a = null; }); dirty = true; }));
+    };
+    // what is not on the screen yet waits while her finger is down, or the land is on its way somewhere: to draw it could be seen as a stop
+    const moving = () => fingers.size > 0 || !!goal || clock() - touched < 260, hush1 = () => new Promise((ok) => { const q = () => (!parted || !awake || lost || !moving() ? ok() : setTimeout(q, 90)); q(); });
     const all = (f) => { still.forEach(f); live.forEach(f); };
+    // a drawing that is not in the album yet (a feast's, another season's) goes in it the first time it is needed on the screen
+    const lacking = new Set(), lack = (id) => { if (P[id] && !asked1.has(id)) lacking.add(id); }, other = () => { const { season, was } = Year.seasonAt(island.date()), now = new Set(), not = new Set(); for (const p of Object.values(P)) for (const [s, id] of Object.entries(p.seasons || {})) (s === season || s === was ? now : not).add(id); return (id) => not.has(id) && !now.has(id); };
     const NIGHTCAP = ['sheet', 'site', 'egg', 'tent', 'mole'];
     // a hat, a tail or a rope may come a little out of its box: it is drawn with some room round it, the feet where they were
     const roomy = (id) => { const [w, h] = P[id].box, [side, top] = P[id].mid ? [0, 0] : P[id].room || (P[id].folk ? [2, 5] : [2.5, 2.5]); return { svg: Pieces.svg(id).replace(/viewBox="[^"]*"/, `viewBox="${-side} ${-top} ${w + side * 2} ${h + top}"`), w: (w + side * 2) / U, h: (h + top) / U }; };
     const drawn = (id) => ({ id, ...roomy(id), px: P[id].px || (P[id].folk ? WHO : PX * (P[id].bit ? 1.3 : P[id].big2 ? 1.5 : 1)) }), asked1 = new Set();
     const need = (ids) => { const list = ids.filter((id) => P[id] && !art[id] && !asked1.has(id)); list.forEach((id) => asked1.add(id)); if (list.length) add(list.map(drawn)); };   // what is only needed from some day on
     function firstSheets() {
-      const list = Object.keys(P).filter((id) => !NIGHTCAP.includes(id) && !P[id].wonder && !P[id].site && !P[id].hand).map(drawn);
+      const late = other(), list = Object.keys(P).filter((id) => !late(id) && !P[id].wonder && !P[id].site && !P[id].hand).map(drawn);
       const b = Pieces.twins();
       if (b) { const vt = b.V(b.pair), vb = b.V(b.basket), hT = (148 * vt[3]) / vt[2], y = 250 - 96, yb = y + hT - 48, h = yb + (148 * vb[3]) / vb[2];
         list.push({ id: 'balloon', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 ${h}">${b.put(b.env, 0, 0, 200)}${b.put(b.pair, 26, y, 148)}${b.put(b.basket, 26, yb, 148)}</svg>`, w: 6, h: (6 * h) / 200, px: PX }); }
@@ -62,8 +73,8 @@
       return {
         blanks: () => slots.map((q) => ({ id: q.id, svg: BLANK, w: q.w, h: q.h, px: q.px })), of: (id) => of[id] && art[of[id].id], forget(id) { if (of[id]) { of[id].of = null; delete of[id]; } },
         look() {
-          if (loading || v > 30) return; const want = [], sharp = cam.k || 1;
-          for (const t of [...shown, ...live]) { const big = t.home && t.corner; if (!(big || t.prize || t.folk) || t.hidden || !t.a) continue; const s = paint.toScreen(t.x, t.y, t.z); if (s.d < 1 || s.x < -60 || s.x > cam.w + 60 || s.y < 0 || s.y > cam.h * 1.3) continue; const id = artId(t), has = album.get(id); if (!has || s.s * scale(t) * sharp < has.px * 1.25) continue; const e = Math.hypot(s.x - cam.w / 2, s.y - cam.h * 0.6); want.push([e, id, big]); if (t.folk) want.push([e + 1, id.endsWith(':b') ? id.slice(0, -2) : `${id}:b`, big]); }
+          if (loading || v > 30 || parted && moving()) return; const want = [], sharp = cam.k || 1;
+          for (const t of [...shown, ...live]) { const big = t.home && t.corner; if (!(big || t.prize || t.folk) || t.hidden || !t.a) continue; const s = paint.toScreen(t.x, t.y, t.z); if (s.d < 1 || s.x < -60 || s.x > cam.w + 60 || s.y < 0 || s.y > cam.h * 1.3) continue; const id = artId(t), has = album.get(id); if (!has || s.s * scale(t) * sharp < has.px * 1.25 * paint.sharp) continue; const e = Math.hypot(s.x - cam.w / 2, s.y - cam.h * 0.6); want.push([e, id, big]); if (t.folk) want.push([e + 1, id.endsWith(':b') ? id.slice(0, -2) : `${id}:b`, big]); }
           want.sort((a, b) => a[0] - b[0]); const now = []; let small = 0, large = 0; for (const w of want) if (w[2] ? large++ < 1 : small++ < 6) now.push(w); now.forEach(([, id]) => { if (of[id]) of[id].seen = W.now; });
           for (const [, id, big] of now) { const has = album.get(id); if (of[id] || !has || has.w > (big ? WIDE + 0.4 : 5.6) || has.h > (big ? 18 : 4.8)) continue;
             const q = slots.filter((x) => !!x.big === !!big && !(x.of && now.some((n) => n[1] === x.of))).sort((a, b) => a.seen - b.seen)[0]; if (!q) continue; if (q.of) delete of[q.of]; q.of = id; q.seen = W.now;
@@ -94,20 +105,21 @@
       return out;
     }
     const boxOf = (svg) => (/viewBox="([^"]+)"/.exec(svg) || [0, '0 0 100 100'])[1].trim().split(/[ ,]+/).map(Number);
-    // Asks again, and paints only what is different
-    function ask() {
-      corners = island.corners(); asked2(); if (doors) W.after(0, doors.dress);
+    // Asks again, and paints only what is different. ids: only these corners, whose file has come (their prizes go out of doors, and no more)
+    function ask(ids) {
+      if (ids) { ids = ids.filter((id) => homes.has(id)); if (!ids.length) return Promise.resolve(); const some = island.corners(ids); corners = corners.map((c) => some.find((q) => q.id === c.id) || c); } else { corners = island.corners(); asked2(); } if (doors) W.after(0, doors.dress);
       const list = [], on = corners.filter((c) => c.joined), pxHome = room(0.5, on.length, 150, PX), pxOut = room(0.66, on.reduce((n, c) => n + (c.out.length || Math.min(5, c.have)), 0), 19, WHO);   // also those whose file has not come yet
-      for (const c of corners) if (c.joined) {
+      for (const c of corners) if (c.joined && (!ids || ids.includes(c.id))) {
         let t = homes.get(c.id); const p = Land.plot(c.shelf, c.plot); if (!p) continue;
         if (!t) { t = { piece: 'corner', art: `corner:${c.id}`, x: p.x, z: p.z, y: built.height(p.x, p.z), corner: c.id, home: true, region: p.region, lamps: [[-62, 40, 74], [62, 40, 74], [0, 150, 130]] }; homes.set(c.id, t); still.push(t); }
         t.c = c; if (c.svg && c.svg !== t.svg) { const [, , w, h] = boxOf(c.svg), grew = !!t.svg; t.svg = c.svg; fine.forget(t.art); list.push({ id: t.art, svg: c.svg, w: WIDE, h: (WIDE * h) / w, px: pxHome }); if (grew) W.move(t, 'squash'); }
         const key = c.out.map((q) => `${q.id}${q.level}${q.gold ? 1 : 0}${q.newest ? 1 : 0}`).join();
         if (key !== t.key) {
-          t.key = key; const ids = c.out.map((q) => `prize:${c.id}:${q.id}`); (t.ids || []).filter((id) => !ids.includes(id)).forEach((id) => queue.then(() => paint && paint.drop(id))); t.ids = ids;
+          t.key = key; const ids = c.out.map((q) => `prize:${c.id}:${q.id}`); (t.ids || []).filter((id) => !ids.includes(id)).forEach((id) => { next1 = null; queue.then(() => paint && paint.drop(id)); }); t.ids = ids;
           c.out.forEach((q, i) => { const [, , w, h] = boxOf(q.svg), was = album.get(ids[i]); if (!was || was.svg !== q.svg) list.push({ id: ids[i], svg: q.svg, w: (crowd.TALL * w) / h, h: crowd.TALL, px: pxOut, gold: q.gold }); fine.forget(ids[i]); }); crowd.prizes(t, c.out);
         }
       }
+      if (ids && !corners.some((c) => ids.includes(c.id) && (c.gift || c.out.some((q) => q.newest)))) { if (calm()) crowd.still(); const done = add(list); dress(); return done; }
       wonder(); crowd.board(); if (calm()) crowd.still(); crowd.dusk();
       still = still.filter((t) => !t.home || homes.has(t.corner)); const done = add(list); hands.sync(); dress(); labels(); return done;
     }
@@ -126,7 +138,7 @@
         for (const e of list) { const q = { ...e, wonder: d.id, y: e.sea ? e.up || 0 : built.height(e.x, e.z) }; if (e.paint) { q.paint = d; q.me = me; q.x0 = q.x; q.y0 = q.y; } if (e.verb) q.tapAs = e.verb; if (!e.live) still.push(q); else if (!me.t) { me.t = q; live.push(q); } }
         need(d.on && !Toys.more[d.id] ? Object.keys(P).filter((id) => P[id].wonder === d.id) : list.map((e) => e.piece)); if (d.on && d.move) d.move(W, me, 0, toy === d);
       }
-      if (t.open) crowd.lay();
+      if (t.open && P.engine) crowd.lay();
     }
     // What each thing wears today, and what is not seen (out of season, or too much for this phone)
     function dress() {
@@ -150,8 +162,8 @@
       state = Year.seasonAt(d); feast = Year.feastAt(d); weather = Year.weatherAt(d, feast); const s = Year.SEASONS[state.season], was = Year.SEASONS[state.was];
       light.snow = Math.min(40, mix(Math.min(40, was.snow), Math.min(40, s.snow), state.k)); light.grass = was.grass.map((v, i) => mix(v, s.grass[i], state.k)); light.bloom = mix(was.flowers, s.flowers, state.k); light.wind = calm() ? 0 : weather === 'wind' ? 1.9 : 1;
       still = still.filter((t) => !t.year); const put = ([piece, x, z, e]) => still.push({ piece, x, z, y: Math.max(0, built.height(x, z)), year: true, near: true, ...e }); s.add.forEach(put); if (feast) feast.add.forEach(put);
-      const fountain = still.find((t) => t.piece === 'fountain'), moved = still.some((t) => t.year && t.piece === 'xmas'); if (fountain) { fountain.x = moved ? -5 : -2; fountain.z = moved ? 8.4 : 7.6; }
-      if (weather === 'rain') for (const h of [...homes.values(), { x: -2, z: 8 }]) for (const i of [-1, 1]) { const x = h.x + i * 4.4, z = h.z + 5.6 + i; still.push({ piece: 'puddle', x, z, y: built.height(x, z), year: true, puddle: true, size: 0.9 }); }
+      const fountain = still.find((t) => t.piece === 'fountain'), moved = still.some((t) => t.year && t.piece === 'xmas'); if (fountain) { fountain.x = moved ? -21.6 : -18.6; fountain.z = moved ? -0.8 : -1.6; }
+      if (weather === 'rain') for (const h of [...homes.values(), { x: -18.6, z: -2 }]) for (const i of [-1, 1]) { const x = h.x + i * 4.4, z = h.z + 5.6 + i; still.push({ piece: 'puddle', x, z, y: built.height(x, z), year: true, puddle: true, size: 0.9 }); }
       crowd.guests(state.season, feast);
       for (let i = live.length - 1; i >= 0; i--) if (live[i].surprise) live.splice(i, 1); const def = Life.surpriseOf(d); surprise = { def }; const n = live.length; surprise.t = def.start(W); for (let i = n; i < live.length; i++) live[i].surprise = true;
       try { found = sessionStorage.getItem('island.found') === day; } catch (e) { found = false; }
@@ -163,23 +175,25 @@
     function falls(r) { if (r > 0) { const g = mix(0.72, 0.3, light.night); light.top = light.top.map((c, i) => mix(c, g * [0.78, 0.86, 1][i], r * 0.8)); light.low = light.low.map((c, i) => mix(c, g * [1.05, 1.1, 1.2][i], r * 0.8)); light.light = light.light.map((c, i) => c * mix(1, [0.8, 0.86, 0.93][i], r)); light.fog = light.low; light.glitter *= 1 - r * 0.8; light.dark = [...light.dark.slice(0, 3), light.dark[3] * (1 - r * 0.6)]; } }
 
     // ---------- The camera: v = how many units of land fit across the short side of the screen ----------
-    const NEAR = 5, HOME = 15; let tilt = 0, v = 90, tx = 0, tz = 4, vx = 0, vz = 0, goal = null, ride = null, whole = 90, upright = true, back = null, face = null;   // face: who she is looking at from very close
-    const PAD = { x: 46, z0: -72, z1: 79 }, far = () => Math.max(0, Math.min(1, Math.log(v / HOME) / Math.log(whole / HOME))), mid = () => (upright ? 2 : 3), away = () => v > whole * 0.7;
+    const NEAR = 8, STOP = 12, HOME = 15;   // STOP: as near as her fingers go, so that a house is still a house; NEAR: only to look at one face
+    let tilt = 0, high = 0.98, v = 150, tx = -6, tz = -2, vx = 0, vz = 0, goal = null, ride = null, whole = 90, upright = true, back = null, face = null;   // face: who she is looking at from very close
+    const PAD = { x0: -80, x1: 64, z0: -86, z1: 85 }, MX = -6,   // MX, mid(): the middle of the whole island, which has an islet in the west
+      far = () => Math.max(0, Math.min(1, Math.log(v / HOME) / Math.log(whole / HOME))), mid = () => (upright ? -3 : 3), away = () => v > whole * 0.7;
     // what floats over the top of the land (the round buttons): signs and the camera's middle keep clear of it
     const cover = () => { const b = document.querySelector('.topbar'); if (!b) return 0; const r = root.getBoundingClientRect(); return Math.max(0, Math.min(120, b.getBoundingClientRect().bottom - r.top)); };
     function shape() {
-      const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight), was = away() || !cam.w || cam.w < 2, k = Math.min(devicePixelRatio || 1, 2) * STEPS[level].res, cv = paint.gl.canvas;
-      cv.width = Math.round(w * k); cv.height = Math.round(h * k); cam.w = w; cam.h = h; cam.k = k; cam.top = cover(); const b = document.getElementById('snap'), q = b && b.getClientRects()[0], r = root.getBoundingClientRect(); lens = q ? [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top, 40] : null; upright = h >= w;
-      whole = upright ? Math.max(106, (146 * w) / (h - 96 - cam.top * 0.6)) : Math.max(80, (118 * h) / Math.max(200, w - 140)); if ((was && !goal) || v > whole) v = whole; signs.forEach((s) => { s.w = 0; }); settled = ''; dirty = true;
+      const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight), was = away() || !cam.w || cam.w < 2, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((STEPS[level].dots * ease) / (w * h))), cv = paint.gl.canvas;
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); cam.w = w; cam.h = h; cam.k = k; cam.top = cover(); const b = document.getElementById('snap'), q = b && b.getClientRects()[0], r = root.getBoundingClientRect(); lens = q ? [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top, 40] : null; upright = h >= w; high = +Q.get('high') || mix(0.98, 1.1, ss(1.35, 1.65, h / w));   // a long phone looks from a little higher, and the island fills more of it
+      whole = upright ? Math.max(164, (160 * w) / (h - 96 - cam.top * 0.6)) : Math.max((160 * h) / Math.max(200, w - 140), (124 * h) / Math.max(160, h - 20 - cam.top)); if ((was && !goal) || v > whole) v = whole; signs.forEach((s) => { s.w = 0; }); settled = ''; dirty = true;
     }
     function look(jump) {
       const f = far(), close = Math.max(0, Math.min(1, Math.log(HOME / v) / Math.log(HOME / NEAR)));
-      cam.pitch = mix(mix(0.4, 0.2, close), upright ? 0.98 : 0.64, ss(0, 1, f * 1.08)) - tilt; cam.fov = upright ? mix(0.86, 0.46, f) : mix(0.66, 0.5, f);
+      cam.pitch = mix(mix(upright ? 0.4 : 0.5, 0.24, close), upright ? high : 0.64, ss(0, 1, f * 1.08)) - tilt; cam.fov = upright ? mix(0.86, 0.46, f) : mix(0.66, 0.5, f);
       const half = Math.tan(cam.fov / 2); cam.dist = upright ? (v * cam.h) / cam.w / (2 * half) : v / (2 * half);
       cam.curve = mix(0.0052, 0, ss(0.05, 0.85, f)); cam.off = upright ? mix(-0.1, 0, f) + (70 / cam.h) * mix(0.3, 1, f) - (cam.top / cam.h) * mix(0.3, 0.7, f) : mix(mix(-0.27, -0.1, close), -0.02, ss(0.3, 0.75, f)) - (cam.top / cam.h) * 0.5;
       cam.x = tx; cam.z = tz; const y = Math.max(0, built.height(tx, tz)) * mix(1, 0.2, f) + close * 1.25; cam.y += (y - cam.y) * (jump || calm() ? 1 : 0.12); paint.aim(); W.at[0] = tx; W.at[1] = tz; W.v = v; W.camY = cam.y;
     }
-    const keep = () => { const free = 1 - far(), lx = Math.max(2, PAD.x * Math.min(1, free * 2.2) + 12 * ss(0.6, 0.9, free)), a = mix(mid(), PAD.z0, Math.min(1, free * 2)), b = mix(mid(), PAD.z1, Math.min(1, free * 2)); tx = Math.max(-lx, Math.min(lx, tx)); tz = Math.max(a, Math.min(b, tz)); };
+    const keep = () => { const free = 1 - far(), open = Math.min(1, free * 2.2), out = 2 + 10 * ss(0.6, 0.9, free), a = mix(mid(), PAD.z0, Math.min(1, free * 2)), b = mix(mid(), PAD.z1, Math.min(1, free * 2)); tx = Math.max(mix(MX, PAD.x0, open) - out, Math.min(mix(MX, PAD.x1, open) + out, tx)); tz = Math.max(a, Math.min(b, tz)); };
     // A trip: it rises a little on the way when it goes far. → true when it gets there, false when she takes the map in her hands
     function flyTo(x, z, to, ms, region) {
       stop(); rising = false; const d = Math.hypot(x - tx, z - tz); touched = W.now; if (region !== undefined) tellAt(region);
@@ -188,7 +202,7 @@
     }
     function stop() { if (toy) leave(); if (goal) { const g = goal; goal = null; g.ok(false); } ride = null; face = null; W.riding = false; vx = vz = 0; }
     // the region of a place: the nearest middle, or the nearest house that has moved in (a house by the border is still of its own region)
-    const landAt = (x, z) => { let b, d = 1e9; for (const g of REGIONS) { const e = Math.hypot(g.at[0] - x, g.at[1] - z); if (e < d) { d = e; b = g; } } for (const t of homes.values()) { const e = Math.hypot(t.x - x, t.z - z) + 3; if (e < d) { d = e; b = regionBy(t.region); } } return b; };
+    let casa0; const landAt = (x, z) => { let b, d = 1e9; for (const g of REGIONS) { const e = Math.hypot(g.at[0] - x, g.at[1] - z); if (e < d) { d = e; b = g; } } for (const t of [...homes.values(), casa0 || (casa0 = casa()) || {}]) { const e = Math.hypot(t.x - x, t.z - z) + 3; if (e < d) { d = e; b = regionBy(t.region || 'poble'); } } return b; };
     const under0 = () => landAt(tx, tz);
     let told = null; const tellAt = (id) => { if (id !== told) { told = id; island.at(id); } };
     const where = () => { const w = goal && goal.region !== undefined ? !goal.region : away(); return { region: w ? '' : (goal && goal.region) || under0().id, whole: w }; };
@@ -198,7 +212,7 @@
       const hs = [...homes.values()].filter((t) => t.region === g.id); if (!hs.length) return [g.at[0], g.at[1] + 1, upright ? g.view * 0.8 : g.view * 0.66];
       const xs = [...hs.map((t) => t.x), g.at[0]], zs = [...hs.map((t) => t.z), g.at[1]], x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, deep = z1 - z0;
       const wide = Math.max(...hs.map((t) => 2 * (Math.abs(t.x - cx) + 7.5 + Math.max(0, t.z - cz) * 0.24)));   // what is nearer to her needs more room
-      return [cx, cz + 1 - (upright ? 0 : Math.max(0, deep - 20) * 0.22), upright ? Math.max(g.view * 0.8, Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(44, Math.max(wide / 1.5, deep + 12)))];
+      return [cx, cz + 1 - (upright ? g.north || 0 : Math.max(0, deep - 20) * 0.22), upright ? Math.max(g.view * 0.8, Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(44, Math.max(wide / 1.5, deep + 12)))];
     }
     const casa = () => still.find((t) => t.piece === 'casa');   // the twins' own house: a place, but not a corner
     function spotOf(place) {
@@ -206,7 +220,7 @@
       if (place.corner) { const t = homes.get(place.corner); if (t) return { to: doorOf(t), region: t.region, t }; const c = corners.find((x) => x.id === place.corner), p = c && Land.plot(c.shelf, c.plot); if (p) return { to: [p.x, p.z + 2, 24], region: p.region }; }
       const w = place.wonder && Toys.get(place.wonder), e = place.wonder === 'train' && crowd.train.cars[0]; if (w) return { to: e ? [e.x + (e.flip ? 4 : -4), e.z - 0.6, upright ? 19 : 16] : place.play ? (w.on && w.eye && mine[w.id].x != null ? w.eye(W, mine[w.id], upright) : w.view(upright)) : w.see(upright, mine[w.id] || {}), region: w.region, w };
       const g = regionBy(place.region) || REGIONS.find((r) => r.shelf && r.shelf === place.region); if (g) return { to: viewOf(g), region: g.id };
-      return { to: [0, mid(), whole], region: '' };
+      return { to: [MX, mid(), whole], region: '' };
     }
     const visit = (g) => { hush(); return flyTo(...viewOf(g), 0, g.id); };
     function go(place) { hush(); const s = spotOf(place); if (s.t) setOff(s.t); const trip = flyTo(...s.to, 0, s.region); if (s.t) atDoor(s.t); if (s.w) { before(s.w); face.with = s.w; } return trip; }
@@ -234,7 +248,7 @@
     // how long a tap lasted is told by the finger itself (e.timeStamp): on a busy phone its events come late, and together
     const fingers = new Map(); let down = null, touched = 0, pinch = null, moved = false, lastTap = null;
     const spotAt = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    stage.addEventListener('pointerdown', (e) => { if (!awake || !paint) return; told0(); try { stage.setPointerCapture(e.pointerId); } catch (x) { /* a finger already up */ } const [x, y] = spotAt(e); fingers.set(e.pointerId, [x, y]); touched = clock(); vx = vz = 0; if (hands.held) { if (fingers.size === 1) { down = { x, y, t: e.timeStamp }; moved = false; hands.moving(false); if (!hands.down(x, y)) stop(); } else { if (hands.drag) hands.up(true); moved = true; pinch = null; stop(); } dirty = true; return; }
+    stage.addEventListener('pointerdown', (e) => { if (!awake || !paint || !parted) return; told0(); try { stage.setPointerCapture(e.pointerId); } catch (x) { /* a finger already up */ } const [x, y] = spotAt(e); fingers.set(e.pointerId, [x, y]); touched = clock(); vx = vz = 0; if (hands.held) { if (fingers.size === 1) { down = { x, y, t: e.timeStamp }; moved = false; hands.moving(false); if (!hands.down(x, y)) stop(); } else { if (hands.drag) hands.up(true); moved = true; pinch = null; stop(); } dirty = true; return; }
       if (toy) { moved = fingers.size > 1; down = { x, y, t: e.timeStamp }; if (fingers.size === 1 && toy.down) toy.down(W, mine[toy.id], x, y); shown1 = true; if (M.audio) M.audio(); return; } if (fingers.size === 1) { down = { x, y, t: e.timeStamp }; moved = false; } else { moved = true; pinch = null; if (!meet().held) stop(); } if (M.audio) M.audio();
       grab = fingers.size === 1 && v < 58 ? prizeAt(x, y) : null; if (grab) { const d = down, g = grab; W.after(280, () => { if (down === d && grab === g && !moved && fingers.size === 1) take(g); }); } else if (fingers.size === 1 && v < 58) { const d = down, t = under(x, y); if (t && t.mine) W.after(500, () => { if (down === d && !moved && fingers.size === 1 && !hands.held && awake) { moved = true; if (M.buzz) M.buzz(20); island.lift(t.key); } }); } });
     stage.addEventListener('pointermove', (e) => {
@@ -247,17 +261,17 @@
       f[0] = x; f[1] = y;
       if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinch) zoomAt(mx, my, pinch.d / d, pinch.mx, pinch.my); pinch = { d, mx, my }; }
     });
-    function zoomAt(mx, my, k, ox = mx, oy = my) { const a = paint.toLand(ox, oy); v = Math.max(NEAR, Math.min(whole, v * k)); look(); const b = paint.toLand(mx, my); if (a && b) { const cap = v * 0.2; tx += Math.max(-cap, Math.min(cap, a.x - b.x)); tz += Math.max(-cap, Math.min(cap, a.z - b.z)); } keep(); look(); touched = clock(); dirty = true; }
+    function zoomAt(mx, my, k, ox = mx, oy = my) { const a = paint.toLand(ox, oy); v = Math.max(Math.min(v, STOP), Math.min(whole, v * k)); look(); const b = paint.toLand(mx, my); if (a && b) { const cap = v * 0.2; tx += Math.max(-cap, Math.min(cap, a.x - b.x)); tz += Math.max(-cap, Math.min(cap, a.z - b.z)); } keep(); look(); touched = clock(); dirty = true; }
     const lift = (e) => { if (!fingers.delete(e.pointerId) || !awake || !paint) return; pinch = null; grab = null; if (hands.held) { if (hands.drag) { hands.up(moved); hands.moving(false); vx = vz = 0; } if (fingers.size) { moved = true; vx = vz = 0; } dirty = true; return; } if (toy) { if (!fingers.size && toy.up && down) toy.up(W, mine[toy.id], ...spotAt(e), e.timeStamp - down.t, moved || e.type !== 'pointerup'); vx = vz = 0; dirty = true; return; } if (meet().held) { if (!fingers.size) meet().drop(); moved = true; vx = vz = 0; dirty = true; return; } if (e.type === 'pointerup' && !moved && down && e.timeStamp - down.t < 700) tap(...spotAt(e)); if (fingers.size) { moved = true; vx = vz = 0; } else if (clock() - touched > 90 || calm()) vx = vz = 0; };
     stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
-    stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!awake || !paint) return; stop(); zoomAt(...spotAt(e), Math.exp(e.deltaY * 0.0016)); }, { passive: false });
-    window.addEventListener('keydown', (e) => { if (!awake || !paint || e.altKey || e.ctrlKey || e.metaKey || !(document.activeElement === document.body || root.contains(document.activeElement))) return; const s = v * 0.18, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (k) { e.preventDefault(); flyTo(tx + k[0], tz + k[1], v, 260); } if (e.key === '+') flyTo(tx, tz, Math.max(NEAR, v * 0.7), 300); if (e.key === '-') flyTo(tx, tz, Math.min(whole, v * 1.4), 300); });
+    stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!awake || !paint || !parted) return; stop(); zoomAt(...spotAt(e), Math.exp(e.deltaY * 0.0016)); }, { passive: false });
+    window.addEventListener('keydown', (e) => { if (!awake || !paint || !parted || e.altKey || e.ctrlKey || e.metaKey || !(document.activeElement === document.body || root.contains(document.activeElement))) return; const s = v * 0.18, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (k) { e.preventDefault(); flyTo(tx + k[0], tz + k[1], v, 260); } if (e.key === '+') flyTo(tx, tz, Math.max(Math.min(v, STOP), v * 0.7), 300); if (e.key === '-') flyTo(tx, tz, Math.min(whole, v * 1.4), 300); });
 
     const scale = (t) => (t.size || 1) * (t.home && t.corner ? mix(1, bigger(), far()) : t.plot ? mix(1, 1.15, far()) : t.prize && t.group ? mix(1, 1.25, far()) : t.site || t.piece === 'lighthouse' ? mix(1, 1.2, far()) : 1) * (t.balloon ? mix(0.42, 1.9, far()) : 1) * (t.car && t.prize ? 0.74 : 1) * (t.held ? 1.1 : 1) * (t.tiny ? 1 - 0.4 * t.tiny : 1);
     // One of her prizes under the finger, and only if the finger is on its drawing: from near it comes at once with the finger that moves,
     // from farther (or with a finger that waits) it takes a moment, so that travelling is always travelling
     let seatsTill = 0; const seats = (w) => { seatsTill = W.now + 6000; settled = ''; for (let i = 0; i < (w.sat || 0); i++) W.after(i * 130, () => { const f = [523, 587, 659, 784, 880, 1047][i % 6]; W.voice([[f, f, 0, 0.2, 'triangle', 0.09]]); }); };
-    let grab = null, calls = null, doors = null; const meet = () => crowd.meet, hint = () => (island.hint ? island.hint() : '');
+    let grab = null, calls = null, doors = null; const meet = () => crowd.meet, hint = () => { if (clock() - hinted > 500 * PACE) { hinted = clock(); hint0 = island.hint ? island.hint() : ''; } return hint0; }; let hinted = -1e9, hint0 = '';   // asked for in every picture, looked up twice a second
     function prizeAt(px, py) { let best = null, d = 1e9; for (const t of live) { if (!t.prize || t.hidden || !t.a || t.fade < 0.4) continue; const s = paint.toScreen(t.x, t.y, t.z); if (s.d < 1) continue; const k = scale(t) * s.s, w = Math.max(26, t.a.w * k * 0.8), h = Math.max(30, t.a.h * k * 0.94); if (Math.abs(px - s.x) > w / 2 || py > s.y + 3 || py < s.y - h) continue; const e = Math.hypot(px - s.x, py - s.y + h / 2) - t.z * 3; if (e < d) { d = e; best = t; } } return best; }
     function take(t) { grab = null; moved = true; stop(); hush(); meet().hold(t); W.move(t, 'squash'); dirty = true; }
     // the point of the land under a point of the screen, hills and all
@@ -266,6 +280,9 @@
     // near an edge of the screen the land moves under the finger that carries something
     function edges(px, py) { const m = 54, s = v * 0.5 * dt, top = (cam.top || 0) + 30, foot = cam.h - (upright ? 84 : 10); let a = 0, b = 0; if (px < m) a = px / m - 1; else if (px > cam.w - m) a = 1 - (cam.w - px) / m; if (py < top + m) b = Math.max(-1, (py - top) / m - 1); else if (py > foot - m) b = Math.min(1, 1 - (foot - py) / m); if (a || b) { tx += a * s; tz += b * s * 1.2; keep(); } }
     function carrying() { const t = meet().held, f = [...fingers.values()][0]; if (!t) return; if (!f) { meet().drop(); return; } edges(f[0], f[1]); const k = paint.toScreen(t.x, t.y, t.z).s * scale(t) * (t.a ? t.a.h : 4), g = W.point(f[0], Math.max(f[1] + k * 0.42, (cam.top || 0) + 40)); if (g) meet().carry(g.x, g.z, dt); touched = clock(); dirty = true; }
+
+    // the real places of the island (marks.js): she looks at one of them, and nothing stands before it
+    let marks = null; const watch = (x, z, to, wide, region, front) => { const trip = flyTo(x, z, to, 0, region); face = { x, z: front, wide, wonder: 'mark' }; return trip; };
 
     // What is under the finger: the smallest thing that she can see there, with room for a child's finger
     function under(px, py) {
@@ -297,7 +314,7 @@
     }
     function tap(px, py) {
       rising = false; dirty = true; const top = [...signs].reverse().find((s) => s.on && Math.abs(px - s.px) < (s.pw || s.w) / 2 && py > s.py && py < s.py + (s.ph || s.h)); if (top && (top.corner || top.gift)) W.voice('pop'); if (top) { top.fn(); return; } hush();   // a corner's name is always its door
-      if (hands.held) return; let t = (doors && doors.at(px, py)) || under(px, py); if (t && t.calls) t = calls.tease(t); const again = lastTap && lastTap.t === t && W.now - lastTap.at < 6000; lastTap = { t, at: W.now };
+      if (hands.held) return; let t = (doors && doors.at(px, py)) || (marks ? marks.at(px, py, under(px, py)) : under(px, py)); if (t && t.calls) t = calls.tease(t); const again = lastTap && lastTap.t === t && W.now - lastTap.at < 6000; lastTap = { t, at: W.now };
       if (t) {
         if (t.home && t.corner) { W.move(t, 'squash'); W.voice('pop'); if (v > 57) { setOff(t); back.v = v; flyTo(...frontOf(t), 0, t.region); atDoor(t); } else enter(t); return; }
         if (t.piece === 'casa' && island.house) { W.move(t, 'squash'); W.voice('pop'); flyTo(...doorOf(t), 750, 'poble').then((ok) => ok && island.enter('casa')); return; }
@@ -305,17 +322,17 @@
         if (t.surprise) { mark(); }
         if (v > 60 && (t.prize || t.folk)) { act(t); flyTo(t.x, t.z, 22, 0, regionAt(t.x, t.z)); return; }
         act(t); if (t.car && t.prize && !W.riding) { W.ride(t); return; }
-        if (again && (t.prize || t.folk || t.animal) && !t.car && v > NEAR * 1.5) closer(t); return;
+        if (again && (t.prize || t.folk || t.animal) && !t.car && v > NEAR * 1.2) closer(t); return;
       }
       const g = paint.toLand(px, py); if (!g || (far() < 0.5 && py < cam.h * (1 - light.horizon) - 6)) { wink = W.now; W.voice('hello'); return; }   // the sky: the sun or the moon turns round
-      if (v > whole * 0.72) { let b, d = 1e9; REGIONS.forEach((r) => r.land.forEach((c) => { const e = Math.hypot(g.x - c[0], g.z - c[1]) - c[2]; if (e < d) { d = e; b = r; } })); if (d < 3) { W.voice('hello'); visit(b); return; } }
+      if (v > whole * 0.72) { let b, d = 1e9; REGIONS.forEach((r) => Land.groundOf(r).forEach((c) => { const e = Math.hypot(g.x - c[0], g.z - c[1]) - c[2]; if (e < d) { d = e; b = r; } })); if (d < 3) { W.voice('hello'); visit(b); return; } }
       if (built.height(g.x, g.z) > light.snow) { W.voice('pop'); for (let i = 0; i < 9; i++) crowd.bit('flake', g.x, built.height(g.x, g.z) + 0.6, g.z, { vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 4, g: 8, size: 1.2, ms: 1200 }); return; }
       if (crowd.train.cars.length && built.rails.some((r) => Math.hypot(r[0] - g.x, r[2] - g.z) < 1.4)) { W.voice('steam'); crowd.train.cars.forEach((c, i) => W.after(i * 90, () => W.move(c, 'hop'))); return; }   // on the rails, the train whistles from wherever it is
       W.sprout(g.x, g.z); if (built.height(g.x, g.z) > 0.4) W.voice('pop');
     }
     const regionAt = (x, z) => landAt(x, z).id;
     // the second tap on somebody brings her face to face
-    const closer = (t) => { t.busy = W.now + 2600; t.wait = 3; flyTo(t.x, t.z + 0.2, upright ? NEAR * 1.25 : NEAR * 1.2, 900); face = t; };
+    const closer = (t) => { t.busy = W.now + 2600; t.wait = 3; flyTo(t.x, t.z + 0.2, NEAR, 900); face = t; };
     function act(t) { const [verb, arg] = (t.tapAs || (t.prize ? 'prize' : P[t.piece].tap)).split(':'); if (verb === 'beam' || (verb === 'build' && t.piece === 'lighthouse')) { island.wonder('lighthouse'); if (verb === 'beam') play('lighthouse'); } else if (verb === 'part') { t.paint.touch(W, t.me, t); return; } else if (verb === 'toy') { W.voice('pop'); play(t.wonder); } if (t.wonder) island.wonder(t.wonder); if (verb === 'build') { const w = wonders.find((x) => !x.open && x.seats); if (w) seats(w); } if (Life.VERBS[verb]) Life.VERBS[verb](t, arg, W); }
 
     // ---------- A wonder in her hands: her finger is for it, and the land rests ----------
@@ -330,23 +347,26 @@
 
     // ---------- Signs over the land (few words, big letters) ----------
     const signs = [], tint = (t) => { const g = regionBy(t.region), s = g && (window.MELLIS_SHELVES || []).find((x) => x.id === g.shelf); return s ? s.color : '#fff'; }; let bubble = null; const HAND = '<span class="i-hand" aria-hidden="true">👆</span>', esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const sign = (cls, html, x, y, z, show, fn) => { const el = document.createElement('button'); el.type = 'button'; el.className = cls; el.innerHTML = html; el.onclick = fn; el.tabIndex = -1; hud.append(el); const s = { el, x, y, z, show, on: null, cls, fn }; signs.push(s); return s; };
+    const had = new Map();   // the signs of before: one that says the same is the same one, already in its place and measured
+    const NONE = { t: undefined, g: undefined, c: undefined, corner: undefined, gift: undefined, here: undefined, does: undefined, stay: false };
+    const sign = (cls, html, x, y, z, show, fn) => { const key = cls + html, old = had.get(key); if (old) had.delete(key); const el = old ? old.el : document.createElement('button'); if (!old) { el.type = 'button'; el.className = cls; el.innerHTML = html; el.tabIndex = -1; hud.append(el); } el.onclick = fn; const s = Object.assign(old || { el, on: null, cls, key }, NONE, { x, y, z, show, fn }); signs.push(s); return s; };
+    const lines = (s) => esc(s).replace(/ (?=\S+$)/, s.length > 11 ? ' <br>' : ' ');   // a long name of a region goes in two lines
     function labels() {
-      signs.splice(0).forEach((s) => s.el.remove()); bubble = null; settled = ''; const to = homes.get(hint()), gifts = corners.filter((c) => c.gift && homes.has(c.id)).sort((a, b) => (b.id === lead) - (a.id === lead)); if (to) sign('i-do tap here', HAND, 0, 0, 0, () => !toy && !hands.held && !carry, () => {}).here = to;
-      for (const g of REGIONS) { const s = g.shelf && (window.MELLIS_SHELVES || []).find((x) => x.id === g.shelf); sign(`i-sign${s ? '' : ' small'}`, `${s ? `<i style="--of: ${s.color}">${s.icon}</i>` : ''}<b>${esc(M.t(g.name))}</b>`, g.at[0] - (g.id === 'drac' ? 25 : g.id === 'cala' ? 9 : 0), g.id === 'drac' ? 2 : built.height(g.at[0], g.at[1]) + (g.id === 'far' ? 1 : 2), g.at[1] + (g.id === 'drac' ? 2 : g.id === 'serra' ? 5 : g.id === 'pla' ? 13 : 6), away, () => { W.voice('hello'); visit(g); }).g = g; }
+      hinted = -1e9; if (bubble) hush(); for (const s of signs.splice(0)) if (had.has(s.key)) s.el.remove(); else had.set(s.key, s); settled = ''; const to = homes.get(hint()), gifts = corners.filter((c) => c.gift && homes.has(c.id)).sort((a, b) => (b.id === lead) - (a.id === lead)); if (to) sign('i-do tap here', HAND, 0, 0, 0, () => !toy && !hands.held && !carry, () => {}).here = to;
+      for (const g of REGIONS) { const s = g.shelf && (window.MELLIS_SHELVES || []).find((x) => x.id === g.shelf); sign(`i-sign${s ? '' : ' small'}`, `${s ? `<i style="--of: ${s.color}">${s.icon}</i>` : ''}<b>${lines(M.t(g.name))}</b>`, g.sign[0], Math.max(0, built.height(...g.sign)), g.sign[1], away, () => { W.voice('hello'); visit(g); }).g = g; }
       for (const t of homes.values()) { const c = t.c; sign('i-plate', `<i aria-hidden="true" style="--of: ${tint(t)}">${c.icon || ''}</i><b>${esc(c.game ? M.t(c.game) : nameOf(c))}</b><span><u style="width:${(c.have / (c.total || 1)) * 100}%"></u></span>`, t.x, t.y, t.z + 0.9, () => !ride && !to && (!face || !(face.corner || face.wonder) || face.corner === t.corner) && v < 58 && v > 9 && Math.abs(t.x - tx) < v * (upright ? 0.5 : 0.9) && Math.abs(t.z - tz) < v * 0.6 && t.near3, () => enter(t)).corner = t; }
       const hi = !gifts.length && live.find((t) => t.prize && t.newest); if (hi) { const s = sign('i-hi', `<b>👋</b>`, 0, 0, 0, () => v > 34 && !hi.hidden, () => { act(hi); flyTo(hi.x, hi.z, 20, 0, regionAt(hi.x, hi.z)); }); s.t = hi; s.el.setAttribute('aria-label', M.t(hi.name || { ca: 'Hola!', es: '¡Hola!', en: 'Hello!' })); }
       if (tale && tale.t) { const s = sign('i-parcel', `<span class="i-box">${window.WorldArt ? WorldArt.parcel(1) : '🎁'}</span>`, 0, 0, 0, () => true, () => {}); s.gift = tale.t; }
       gifts.forEach((c, i) => { const s = sign(`i-parcel${i ? ' more' : ''}`, `<span class="i-ray"></span><span class="i-box">${window.WorldArt ? WorldArt.parcel(c.gift === true ? 2 : c.gift) : '🎁'}</span>${i ? '' : HAND}`, 0, 0, 0, () => true, () => open(c.id)); s.gift = homes.get(c.id); s.el.setAttribute('aria-label', '🎁 ' + nameOf(c)); });
       const calling = !to && !gifts.length && island.guest && island.guest(), came = calling && !calling.done && Toys.more.visit; if (came) { // somebody waits at the cove today
         const [x, z] = came.at, s = sign('i-found guest', `<i>${Pieces.svg(`guest${calling.i % Murals.WHO}`)}</i>`, x, 2, z + (upright ? 4 : -7), () => !rising && !hands.held && v > 24 && !carry && (away() || Math.hypot(x - tx, z - tz) < v * 0.7), () => { W.voice('hello'); play('visit'); }), net = navigator.connection; s.el.setAttribute('aria-label', M.t(island.says('name') || { ca: '👋' }));
-        came.plan(W, net && net.saveData).then((wish) => { if (wish && s.el.isConnected) { s.el.insertAdjacentHTML('beforeend', `<em>${Pieces.svg(`wish-${wish}`)}</em>`); dirty = true; } }).catch(() => 0); }   // …and why: what they ask for
+        came.plan(W, net && net.saveData).then((wish) => { if (wish && s.el.isConnected && !s.el.querySelector('em')) { s.el.insertAdjacentHTML('beforeend', `<em>${Pieces.svg(`wish-${wish}`)}</em>`); dirty = true; } }).catch(() => 0); }   // …and why: what they ask for
 
       if (surprise && !came) { const { def, t } = surprise; sign('i-found', `<i>${def.icon}</i>`, def.at[0], 3, def.at[1], () => !found && !rising && v > 30 && (away() || Math.hypot(def.at[0] - tx, def.at[1] - tz) < v * 0.6) && !gifts.length && !carry, () => { mark(); W.voice('party'); flyTo(def.at[0], def.at[1], 34).then((ok) => { if (ok) say(t, M.t(def.name), ''); }); }).el.setAttribute('aria-label', M.t(def.name)); }
       const w = wonders.find((x) => !x.open && x.seats), site = w && !to && Toys.get(w.id); if (site) { // the next wonder says who it needs: a row of places, with the faces of those who are here already
         const faces = island.faces ? island.faces(w.sat) : []; sign('i-seats', [...Array(w.seats)].map((_, i) => `<i class="${i < w.sat ? 'in' : ''}">${i < w.sat ? faces[i] || '⭐' : ''}</i>`).join(''), site.at[0], site.sea ? 6.4 : built.height(...site.at) + (w.id === 'lighthouse' ? 8.6 : 6.4), site.at[1], () => W.now < seatsTill || (v < 40 && Math.hypot(site.at[0] - tx, site.at[1] - tz) < v * 0.5) || (away() && !gifts.length && corners.reduce((n, c) => n + c.have, 0) < 4), () => { seats(w); flyTo(...site.see(upright, {}), 0, site.region); }).el.setAttribute('aria-label', M.t(w.name)); }
       if (toy) { if (toy.hand) { const d = toy, s = sign(`i-do ${toy.hand(W, mine[toy.id], upright)[3]}`, HAND, 0, 0, 0, () => !shown1 && toy === d, () => { shown1 = true; }); s.does = d; } }
-      dirty = true;
+      had.forEach((s) => s.el.remove()); had.clear(); dirty = true;
     }
     // ---------- The parcel: the twins' balloon brings it down to a door, and there it waits, over everything ----------
     let carry = null, lead = ''; // lead: the corner whose parcel is the great one; the others that wait are small, and only where they are
@@ -367,25 +387,27 @@
     // live there. A few seconds, and her finger ends it. → true when it is over
     let tale = null; const told0 = () => { if (!tale) return; const q = tale; tale = null; q.box.end(); if (!q.idle) { carry = null; labels(); } };
     // …or only a line under the bar for a moment, for who cannot hear it
-    function note(text, ms = 5200) { rest().then(() => { if (!awake || tale) return; const q = (tale = { idle: true, box: doors.note(text, [], hud) }); setTimeout(() => { if (tale === q) told0(); }, ms); }); }
-    async function tell(id, text) {
+    function note(line, ms = 5200) { rest().then(() => { if (!awake || tale) return; const q = (tale = { idle: true, box: doors.note(() => M.t(line), [], hud) }); setTimeout(() => { if (tale === q) told0(); }, ms); }); }
+    async function tell(id, line) {
       if (!ready) await readyP; await rest(); const t = homes.get(id); if (!t || !awake || toy || hands.held || fingers.size) return false; told0(); rising = false; W.now = clock();
-      const who = live.find((x) => x.prize && x.newest), [each, circle] = text.split(/(?<=\.) /), svg = who && corners.flatMap((c) => c.out).find((q) => q.newest), q = (tale = { box: doors.note(each, ['▶️', '⭐', '🎁', svg ? svg.svg : '🏠'], hud) }), nap = (ms) => new Promise((ok) => setTimeout(ok, ms)), on = () => tale === q && awake, [x, z0, to] = frontOf(t), z = z0 - (upright ? 3.6 : 2); labels();
-      if (calm()) { flyTo(x, z, to, 0, t.region); await nap(2600); for (let i = 0; i < 4; i++) q.box.step(circle); await nap(4500); if (on()) { told0(); flyTo(0, mid(), whole, 0, ''); } return true; }
-      if (!away()) { flyTo(0, mid(), whole, 1300, ''); await nap(1100); } if (!on()) return true; doors.wave(); await nap(1900); if (!on()) return true;
+      const who = live.find((x) => x.prize && x.newest), [each, circle] = [0, 1].map((i) => () => M.t(line).split(/(?<=\.) /)[i]), svg = who && corners.flatMap((c) => c.out).find((q) => q.newest), q = (tale = { box: doors.note(each, ['🎲', '⭐', '🎁', svg ? svg.svg : '🏠'], hud) }), nap = (ms) => new Promise((ok) => setTimeout(ok, ms)), on = () => tale === q && awake, [x, z0, to] = frontOf(t), z = z0 - (upright ? 3.6 : 2); labels();
+      if (calm()) { flyTo(x, z, to, 0, t.region); await nap(2600); for (let i = 0; i < 4; i++) q.box.step(circle); await nap(4500); if (on()) { told0(); flyTo(MX, mid(), whole, 0, ''); } return true; }
+      if (!away()) { flyTo(MX, mid(), whole, 1300, ''); await nap(1100); } if (!on()) return true; doors.wave(); await nap(1900); if (!on()) return true;
       const ms = 4200; q.t = t; carry = { t, t0: W.now, ms, a: [t.x - 26, t.z - 22], from: null }; labels(); q.box.step(circle); flyTo(x, z, to, ms * 0.6, t.region); await nap(1500); if (on()) q.box.step(); await nap(ms - 1500); if (!on()) return true;
       const g = giftAt(t); carry = null; q.t = null; labels(); W.voice('party'); q.box.step(); for (let i = 0; i < 14; i++) crowd.bit(i % 3 ? 'star' : 'heart', g[0], g[1] + 1.4, g[2] + 0.2, { vx: (Math.random() - 0.5) * 9, vy: 3 + Math.random() * 5, g: 9, size: 1.2, ms: 1100 });
       await nap(500); if (!on()) return true; q.box.step(); const p = live.find((o) => o.prize && o.newest); W.move(t, 'squash'); if (p) { const b = { x: p.x, z: p.z }; flyTo(b.x, b.z - (upright ? 6 : 9.5), upright ? 17 : 21, 800, t.region); for (const at of [500, 1300, 2100]) W.after(at, () => { if (on()) { p.busy = W.now + 1200; W.move(p, 'leap'); W.burst(p, 'heart', 5, 0.6, 1.2); W.voice('pop'); } }); } await nap(3000); if (!on()) return true;
-      told0(); await flyTo(0, mid(), whole, 1800, ''); return true;
+      told0(); await flyTo(MX, mid(), whole, 1800, ''); return true;
     }
     const pathOf = () => { const c = carry, q = Math.min(1, (W.now - c.t0) / (c.ms * 0.8)), e = 1 - (1 - q) * (1 - q), t = c.t; return [mix(c.a[0], t.x + aside()[0], e), Math.max(0, built.height(t.x, t.z)) + mix(30, 12.5, e), mix(c.a[1], t.z + aside()[1] - 0.4, e)]; };
     function say(t, text, icon) { hush(); bubble = sign('i-say', `${icon ? `<i>${icon}</i>` : ''}<b>${esc(text)}</b>`, t.x, t.y, t.z, () => true, () => hush()); bubble.t = t; bubble.till = W.now + 3200; dirty = true; }
     function hush() { if (bubble) { bubble.el.remove(); signs.splice(signs.indexOf(bubble), 1); bubble = null; } }
+    // every sign that has no size yet, all in one go: the page is laid out once, not once for each
+    function measure() { const raw = signs.filter((s) => !s.w && !s.here && !s.does && !s.gift); for (const s of raw) if (s.pin) { s.pin = false; s.el.classList.remove('pin'); } for (const s of raw) { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; } }
     function placeSigns() {
       if (bubble && W.now > bubble.till) hush();
       const over = under0().id; if (v < 60) [...homes.values()].map((t) => [t, Math.hypot(t.x - tx, t.z - tz)]).sort((a, b) => a[1] - b[1]).forEach(([t, d], i) => { t.near3 = v < 34 ? i < 3 : t.region === over; });   // near, three names of corners; from higher, those of the region under her
       const many = v >= 34 && [...homes.values()].filter((t) => t.region === over).length > 4; if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = ''; }   // a full region: smaller names, and more places for each
-      hud.classList.toggle('ask', clock() - touched > 4200 && !goal && !carry);
+      measure(); hud.classList.toggle('ask', clock() - touched > 4200 && !goal && !carry);
       top0 = (cam.top || 0) + 4; const busy = toy || hands.held || (tale && !tale.idle), faces = v < 60 ? live.filter((t) => t.prize && t.a && !t.hidden && !t.sea).map((t) => { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; return [p.x - t.a.w * k * 0.42, p.y - t.a.h * k, p.x + t.a.w * k * 0.42, p.y]; }) : [];
       // what a sign must not cover, and how much it matters: other signs, the faces of her prizes, the buildings
       const taken = faces.map((b) => [...b, 3]); if (lens) taken.push(lens); if (doors) taken.push(...doors.boxes()); if (away()) for (const t of homes.values()) if (t.a) { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; taken.push([p.x - t.a.w * k * 0.44, p.y - t.a.h * k * 0.9, p.x + t.a.w * k * 0.44, p.y + 16, 1]); }
@@ -403,7 +425,7 @@
       }
       for (const t of homes.values()) t.named = named.has(t);
     }
-    const ROOM = [[0, 0], [-16, 0], [16, 0], [0, 18], [0, -18], [0, 34], [0, -34], [0, 52], [0, -52], [0, 60], [0, -60], [0, 74], [0, -74], [-28, 0], [28, 0], [-28, 34], [28, 34], [-28, -34], [28, -34], [0, 98], [0, -98], [-56, 0], [56, 0], [-56, 40], [56, 40], [-56, -40], [56, -40], [-56, 90], [56, 90], [-56, -90], [56, -90], [0, 130], [0, -130]];
+    const ROOM = [[0, 0], [0, 9], [0, -9], [-16, 0], [16, 0], [0, 18], [0, -18], [0, 34], [0, -34], [0, 52], [0, -52], [0, 60], [0, -60], [0, 74], [0, -74], [-28, 0], [28, 0], [-28, 34], [28, 34], [-28, -34], [28, -34], [0, 98], [0, -98], [-56, 0], [56, 0], [-56, 40], [56, 40], [-56, -40], [56, -40], [-56, 90], [56, 90], [-56, -90], [56, -90], [0, 130], [0, -130]];
 
     const CROWD = [0, -12, 12, -24, 24, -36].flatMap((y) => [0, -18, 18, -36, 36].map((x) => [x, y])), PIN = 44, PINS = [0, 14, -14, 28, -28, 42].flatMap((y) => [0, -14, 14, -28, 28, -42, 42].map((x) => [x, y]));
     let lens = null, packed = false, settled = '', top0 = 0, side = 0, foot = 0;
@@ -421,9 +443,9 @@
     function nameOn(s, p, taken) {
       if (!s.w) { if (s.pin) { s.pin = false; s.el.classList.remove('pin'); } s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; }
       const t = s.t, c = s.corner, few = s.g || (c && !packed), low = s.cls === 'i-found guest' && away(); let x = p.x; if (s.low !== low && s.cls === 'i-found guest') s.el.classList.toggle('low', (s.low = low)); if (low) x += upright ? 70 : 92;   // from high up the visitor waits out in the sea, off the houses
-      if (!upright && s.g) x += Math.max(-1, Math.min(1, (s.x + 2) / 14)) * s.w * 0.4; if (s.cls === 'i-hi') x += s.w * 0.4;
-      const q = roomFor(s, x, t ? p.y - s.h : c ? p.y - s.h * 0.8 : low ? (upright ? p.y - 14 : foot - s.h) : s.cls.startsWith('i-found') ? p.y - 84 : p.y, s.w, s.h, s === bubble ? [] : c && packed ? CROWD : ROOM, low ? 0 : few ? 30 : 99, low ? 18 : few ? 60 : 130, taken);
-      if (c && v >= 34) { let lies = 0; for (const b of taken) if (b[4] > 7) lies += over2(b, q.x - s.w / 2, q.y, q.x + s.w / 2, q.y + s.h); q.lies = lies > s.w * s.h * (!s.on || s.pin ? 0.03 : packed ? 0.06 : 0.14); }
+      if (!upright && s.g && !s.y) x += Math.max(-1, Math.min(1, (s.x + 2) / 14)) * s.w * 0.4; if (s.cls === 'i-hi') x += s.w * 0.4;
+      const q = roomFor(s, x, t ? p.y - s.h : c ? p.y - s.h * 0.8 : low ? (upright ? p.y - 14 : foot - s.h) : s.cls.startsWith('i-found') ? p.y - 84 : p.y, s.w, s.h, s === bubble ? [] : c && packed ? CROWD : ROOM, low ? 0 : few ? 30 : 99, low ? 18 : s.g && away() && (upright || s.y) ? 20 : few ? 60 : 130, taken);   // from high up the name of a region stays by it
+      if (c && v >= 34) { let lies = 0; for (const b of taken) if (b[4] > 7 && b[4] < 99) lies += over2(b, q.x - s.w / 2, q.y, q.x + s.w / 2, q.y + s.h); q.lies = lies > s.w * s.h * (!s.on || s.pin ? 0.03 : packed ? 0.06 : 0.14); }
       return q;
     }
     // the round plate with the game's drawing, on its house
@@ -453,7 +475,7 @@
     const plainly = (more) => Object.assign(o, { sway: 0, flip: false, mid: true, shadow: 0, r: 1, g: 1, b: 1, flash: 0, glass: false, clear: false, ax: 0, ay: 0, rot: 0, sq: 0, alpha: 1 }, more);
     function show(t) {
       if (t.paint) { t.a = t.box; t.paint.paint(W, t.me, t); return; }
-      const id = artId(t); if (t.on !== id) { t.on = id; t.a = null; } const a = t.a || (t.a = art[id]); if (!a) return; const now = W.now, still = calm(), p = (id !== t.piece && P[id]) || P[t.piece] || {}, k = scale(t), kw = k * (t.squeeze || 1); let alpha = 1, dy = t.lift || 0;
+      const id = artId(t); if (t.on !== id) { t.on = id; t.a = null; } const a = t.a || (t.a = art[id]); if (!a) { lack(id); return; } const now = W.now, still = calm(), p = (id !== t.piece && P[id]) || P[t.piece] || {}, k = scale(t), kw = k * (t.squeeze || 1); let alpha = 1, dy = t.lift || 0;
       o.sway = p.sway || 0; o.flip = !!t.flip; o.mid = !!(t.mid || p.mid); o.shadow = p.float || t.sea || p.flat || t.cloud || t.puddle ? 0 : 1; o.r = o.g = o.b = 1; o.flash = 0; o.glass = !!p.smoke || p.tap === 'house' || p.tap === 'spin' || p.tap === 'bell'; o.ax = o.ay = 0; o.rot = t.tilt || 0; o.sq = t.sq0 || 0; o.clear = !!(t.cloud || t.balloon);
       if (t.lit > now) o.flash = 0.12;
       if (t.prize || t.wonder) { if (!t.came) t.came = still || t.held ? 1 : now; const q = (now - t.came) / 500; if (q < 1) alpha *= Math.max(0.03, q); }   // who comes later appears little by little
@@ -470,19 +492,19 @@
       if (t.puddle) { alpha *= sky.wet; t.ghost = sky.wet < 0.4; if (sky.wet < 0.02) return; }
       if (t.alpha != null) alpha *= t.alpha; if (t.angle != null) o.rot += t.angle; if (t.balloon) { o.shadow = 1; o.r = o.g = 1 + light.night * 0.75; o.b = 1 + light.night * 0.2; }
       // the lamps near by warm it up in the evening
-      else if (light.night > 0.05 && !t.cloud && !t.sea) { if (t.warm == null || live.length > 0 && t.gait !== undefined) t.warm = t.home && t.corner ? 1 : built.warm(t.x, t.z); const q = t.warm * light.night; o.r = 1 + q * 0.95; o.g = 1 + q * 0.42; o.b = 1 - q * 0.22; }
+      else if (light.night > 0.05 && !t.cloud && !t.sea) { if (t.warm == null || t.gait !== undefined && (frames + Math.floor(t.x)) % 8 === 0) t.warm = t.home && t.corner ? 1 : built.warm(t.x, t.z); const q = t.warm * light.night; o.r = 1 + q * 0.95; o.g = 1 + q * 0.42; o.b = 1 - q * 0.22; }
       o.alpha = alpha; if (t.still) o.shadow = 0; if (t.mine) t.dy = dy;
       const near = v < 30 && fine.of(id) || a; paint.put(near, t.x, t.y + dy, t.z, near.w * kw, near.h * k, o);
       const sq = o.sq, turn = o.rot;
       if (t.gold && art.crown) { const c = art.crown; o.shadow = 0; o.ax = -Math.sin(turn) * a.h * k; o.ay = Math.cos(turn) * a.h * k * (1 - sq) - 0.25 * k; paint.put(c, t.x, t.y + dy, t.z + 0.02, c.w * k, c.h * k, o); o.ax = o.ay = 0; if (!still && v < 60 && Math.random() < dt * 0.5) crowd.bit('spark', t.x + (Math.random() - 0.5) * 2.4, t.y + Math.random() * 3.4, t.z + 0.2, { size: 1.1, ms: 700 }); }
       if (t.kiteOf) { const h = t.kiteOf, x0 = h.x + (h.flip ? -0.75 : 0.75), y0 = h.y + 1.8, dx = t.x - x0, dyy = t.y - 0.8 - y0, len = Math.hypot(dx, dyy); plainly({ rot: Math.atan2(dyy, dx) - Math.PI / 2, alpha: 0.8 }); paint.put(art.line, (t.x + x0) / 2, (t.y - 0.8 + y0) / 2, t.z - 0.02, 0.1, len, o); }
       if (sky.rain > 0.3 && !t.guest && (t.folk || (t.prize && !t.sea && !t.orbit)) && !p.skips) { const u = art.paraigua, w = t.folk ? 1.25 : 1.5; plainly({ mid: false, alpha: alpha * ss(0.3, 0.6, sky.rain) }); paint.put(u, t.x + 0.3, t.y + dy + a.h * k * 0.74, t.z - 0.03, u.w * w, u.h * w, o); }
-      if (p.parts && !t.site) for (const c of p.parts) { const b = art[c.piece], boost = t.boost ? Math.max(0, 1 - (now - t.boost) / 3200) : 0; t.spin = (t.spin || 0) + dt * (c.spin * (light.wind || 0) + boost * 13); o.rot = -t.spin; o.ax = (c.at[0] / U) * k; o.ay = (c.at[1] / U) * k * (1 - sq); o.mid = true; o.sway = 0; o.sq = 0; o.glass = false; paint.put(b, t.x, t.y + dy, t.z + 0.05, b.w * k, b.h * k, o); }
+      if (p.parts && !t.site) for (const c of p.parts) { const b = art[c.piece]; if (!b) continue; const boost = t.boost ? Math.max(0, 1 - (now - t.boost) / 3200) : 0; t.spin = (t.spin || 0) + dt * (c.spin * (light.wind || 0) + boost * 13); o.rot = -t.spin; o.ax = (c.at[0] / U) * k; o.ay = (c.at[1] / U) * k * (1 - sq); o.mid = true; o.sway = 0; o.sq = 0; o.glass = false; paint.put(b, t.x, t.y + dy, t.z + 0.05, b.w * k, b.h * k, o); }
       if (t.piece === 'drac') { const open = t.awake > now && Math.sin(now / 400) < 0.985, b = art[open ? 'dracEyes1' : 'dracEyes0']; o.shadow = 0; paint.put(b, t.x, t.y + dy, t.z + 0.05, b.w * k, b.h * k, o); if (!open && !still && Math.random() < dt * 0.7) crowd.bit('zzz', t.x + 0.6, t.y + 3.4, t.z + 0.5, { vx: 0.5, vy: 1, size: 1.5, grow: 0.8, ms: 2300 }); }
       if (p.smoke && light.top[0] < 0.6 && Math.random() < dt * 0.25 && v < 60 && !still) W.smoke(t);
       if (id === 'fire' && !still && v < 60 && Math.random() < dt * 5) crowd.bit('spark', t.x + (Math.random() - 0.5) * 1.6, t.y + 2.4, t.z + 0.1, { vx: (Math.random() - 0.5), vy: 2.6, size: 0.9, ms: 1300 });
       // the lamps
-      const lamps = t.lamps || t.glow || p.lamps, on = lamps && (light.night > 0.25 + (hash(t.piece + t.x) % 50) / 140 || t.lit > now || id === 'fire' || (sky.rain > 0.5 && t.home));
+      const lamps = t.lamps || t.glow || p.lamps, on = lamps && (light.night > 0.25 + (t.lampAt = t.lampAt || (hash(t.piece + t.x) % 50) / 140 + 1e-6) || t.lit > now || id === 'fire' || (sky.rain > 0.5 && t.home));
       if (on) { const pow = Math.max(light.night, t.lit > now ? 0.8 : id === 'fire' ? 0.55 : sky.rain * 0.5) * (still ? 0.74 : 0.72 + 0.04 * Math.sin(now / 160 + t.x * 7));
         for (const [lx, ly, r, col] of lamps) { const c = col ? rgb(col) : [1, 0.74, 0.34], q = (r / U) * 2.9 * k * mix(1, t.still ? 1.9 : homes.size > 10 ? 0.8 : 1.3, far()); plainly({ r: c[0], g: c[1], b: c[2], alpha: alpha * pow * (col && !still ? 0.9 + 0.35 * Math.sin(now / 420 + lx) : 1), ax: ((t.flip ? -lx : lx) / U) * kw, ay: (ly / U) * k }); paint.put(paint.GLOW, t.x, t.y + dy, t.z + 0.1, q, q, o); } }
       if (t.def && t.def.over) t.def.over(t, W);
@@ -490,7 +512,7 @@
       else if (p.beam && !t.site && (light.night > 0.4 || t.beam > now)) { const b = p.beam, an = still ? 0.4 : now / 1500, c = Math.cos(an), len = 34 * Math.abs(c) + 2, pw = Math.max(light.night, t.beam > now ? 0.8 : 0); plainly({ rot: c < 0 ? Math.PI : 0, g: 0.93, b: 0.66, alpha: 0.6 * pw, ax: (b[0] / U) * k + (c < 0 ? -len / 2 : len / 2), ay: (b[1] / U) * k }); paint.put(paint.BEAM, t.x, t.y, t.z + 0.1, len, 8, o); if (Math.sin(an) > 0.6) { const q = 9 * (Math.sin(an) - 0.6) * 2.5 + 2; o.ax = (b[0] / U) * k; o.rot = 0; paint.put(paint.GLOW, t.x, t.y, t.z + 0.12, q, q, o); } }
     }
     function showBit(b) {
-      const k = (W.now - b.t0) / b.ms, a = art[b.piece]; if (!a) return; let s = b.size * (b.grow ? 1 + k * b.grow : 1); const al = (b.alpha == null ? 1 : b.alpha) * ss(0, b.grow ? 0.5 : 0.22, 1 - k); if (b.bloom) s *= Math.min(1.15, k * 26);
+      const k = (W.now - b.t0) / b.ms, a = art[b.piece]; if (!a) { lack(b.piece); return; } let s = b.size * (b.grow ? 1 + k * b.grow : 1); const al = (b.alpha == null ? 1 : b.alpha) * ss(0, b.grow ? 0.5 : 0.22, 1 - k); if (b.bloom) s *= Math.min(1.15, k * 26);
       plainly({ sway: b.bloom ? 1 : 0, flip: !!b.flip, mid: !b.bloom && b.peep == null, shadow: b.bounce ? 0.8 : 0, flash: b.piece === 'spark' || b.piece === 'star' ? 0.3 : 0, rot: b.rot, sq: b.flap ? Math.sin(W.now / b.flap) * 0.32 : 0, alpha: al }); paint.put(a, b.x, b.y, b.z, a.w * s, a.h * s, o);
       if (b.lamp) { plainly({ r: 1, g: 0.7, b: 0.3, alpha: al * 0.6 }); paint.put(paint.GLOW, b.x, b.y, b.z + 0.02, 3.2, 3.2, o); }
     }
@@ -512,15 +534,15 @@
       if (day > -0.08 && day < 1.08) { const sx = 0.8 - day * 0.56, sy = H + R * Math.sin(Math.max(-0.2, Math.min(1.1, day)) * Math.PI) * 0.46, rot = Math.sin(now / 2400) * 0.12 + spin(); plainly({ clear: true, rot, g: 0.8, b: 0.45, alpha: 0.5 * dim }); paint.sky(paint.GLOW, sx, sy, w * 0.62, o); plainly({ clear: true, rot, alpha: dim }); paint.sky(art.sun, sx, sy, w * 0.17, o); }
       if (night > 0 && night < 1) { const sx = 0.8 - night * 0.55, sy = H + R * Math.sin(night * Math.PI) * 0.5, rot = Math.sin(now / 2600) * 0.06 + spin(); plainly({ clear: true, rot, r: 0.6, g: 0.7, alpha: 0.45 * dim }); paint.sky(paint.GLOW, sx, sy, w * 0.55, o); plainly({ clear: true, rot, r: 2, g: 1.75, b: 1.1, alpha: dim }); paint.sky(art.moon, sx, sy, w * 0.14, o); } }
 
-    let awake = false, last = 0, frames = 0, ready = false, dirty = true, lost = false, retry = 0, asked = 0;
+    let judge = Infinity, awake = false, parted = false, proof = 0, good = 0, last = 0, frames = 0, ready = false, dirty = true, lost = false, retry = 0, asked = 0;
     function frame(at) {
-      asked = 0; if (!awake) return; asked = requestAnimationFrame(frame); if (document.hidden) return; if (lost) { again(); return; } if (!paint) return;
+      asked = 0; if (!awake) return; asked = requestAnimationFrame(frame); if (document.hidden) return; if (lost) { again(); return; } if (!paint) return; at *= PACE;
       // at rest the island breathes at 30 pictures a second; if nobody comes back it gets drowsy (dt is never more than 0.05, so everybody also
       // walks slower) and the phone stays cool. With "reduce motion", only when something changes
-      const quiet = clock() - touched, rest = quiet > 5000 && !goal && !fingers.size && !ride && !(toy && toy.busy && toy.busy(mine[toy.id])); const lull = !rest || toy || quiet < 20e3 ? 0 : quiet < 60e3 ? 64 : quiet < 180e3 ? 120 : 480; if ((rest || STEPS[level].gap) && at - last < (lull || 29)) return;
-      if (rest && ready) callFar();
-      if (calm() && ready && !dirty && !(toy && (fingers.size || (toy.busy && toy.busy(mine[toy.id])))) && !goal && !fingers.size && !bits.length && !timers.length && !bubble && W.now - wink > 1200 && !shown.some((t) => t.move) && !live.some((t) => t.move)) { last = at; return; } dirty = false;
-      const gap = at - last; last = at; const t0 = clock(); W.now = t0; dt = Math.min(0.05, gap / 1000); if (gap < 700 && !loading && !lull) { gaps.push(gap); if (gaps.length > 240) gaps.shift(); }
+      const quiet = clock() - touched, rest = quiet > 5000 && !goal && !fingers.size && !ride && !(toy && toy.busy && toy.busy(mine[toy.id])); const lull = !rest || toy || quiet < 20e3 ? 0 : quiet < 60e3 ? 64 : quiet < 180e3 ? 120 : 480; if ((rest || steady) && at - last < (lull || 29) * PACE) return;
+      if (rest && parted) { callFar(); if (at > judge && marks && paint) paint.dive(); }
+      if (calm() && parted && !dirty && !(toy && (fingers.size || (toy.busy && toy.busy(mine[toy.id])))) && !goal && !fingers.size && !bits.length && !timers.length && !bubble && W.now - wink > 1200 && !shown.some((t) => t.move) && !live.some((t) => t.move)) { last = at; return; } dirty = false;
+      const gap = at - last; last = at; const t0 = clock(); W.now = t0; dt = Math.min(0.05 * PACE, gap / 1000); if (gap < 700 * PACE && !loading && t0 > judge && (fingers.size || goal || ride)) { gaps.push(gap / PACE); if (gaps.length > 240) gaps.shift(); }
       for (let i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i][0] <= t0) timers.splice(i, 1)[0][1]();
       Year.sky(weather, (t0 - born) / 1000, sky); if (calm()) { sky.rain = 0; sky.bow = sky.wet = weather === 'rain' ? 1 : 0; } const dim = toy && toy.dusk ? 1 : 0, fast = toy && Toys.more[toy.id] ? 2.4 : 1; if (eve !== dim) { eve = calm() ? dim : dim ? Math.min(1, eve + dt * 0.55 * fast) : Math.max(0, eve - dt * 0.8 * fast); if (eve === dim) crowd.dusk(); } const lean = (toy && toy.tilt) || 0; tilt = Math.abs(tilt - lean) < 0.002 || calm() ? lean : tilt + (lean - tilt) * Math.min(1, dt * 2.4); relight(); light.time = calm() ? 8 : t0 / 1000;
       if (goal) { const g = goal, k = Math.min(1, (t0 - g.t0) / g.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; tx = mix(g.x0, g.x, e); tz = mix(g.z0, g.z, e); v = Math.exp(mix(Math.log(g.v0), Math.log(g.v), e)) + Math.sin(e * Math.PI) * g.up * 0.55; if (k >= 1) { goal = null; tellAt(g.region !== undefined ? g.region : where().region); setTimeout(() => g.ok(true)); } }
@@ -531,6 +553,7 @@
       if (face && face.wonder === 'train' && !ride && crowd.train.wait < 1) crowd.train.wait = 1; if (hands.held) face = hands.held; else if (face && face.mine) face = null;   // nobody stands in front of what she is placing
       if (ready && meet().held) carrying(); if (ready && hands.drag && moved && fingers.size) { const [x, y] = [...fingers.values()][0]; edges(x, y); hands.carry(x, y, dt); touched = t0; } if (!goal && !ride && !toy) keep(); W.upright = upright; W.few = level < 3; look(); W.dive = null; if (ready) for (const d of toys()) if (d.on && d.move && (toy === d || !calm() || !mine[d.id].still)) { mine[d.id].still = true; d.move(W, mine[d.id], dt, toy === d); } light.dive = W.dive; light.horizon = 0.5 + 0.5 * (Math.tan(cam.pitch) / Math.tan(cam.fov / 2) + cam.off) - mix(0.1, 0, far());
       if (ready) { if (!calm()) crowd.move(dt); hands.move(dt); crowd.moveBits(dt); if (calls) calls.move(dt); if (t0 - calledAt > 400) callNear(); }
+      if (ready && marks) marks.move();
       // from the back to the front, only what is on the screen
       paint.begin(); live.sort((a, b) => a.z - b.z);
       const zs = paint.toLand(cam.w / 2, cam.h + 30), zn = paint.toLand(cam.w / 2, 0), z1 = zs ? zs.z + 3 : 200, z0 = zn ? zn.z - 30 : -200, wide = (z) => (cam.dist + (tz - z)) * Math.tan(cam.fov / 2) * (cam.w / cam.h) * 1.12 + 8;
@@ -539,43 +562,68 @@
         while (j < n || q < m) { const t = q >= m || (j < n && shown[j].z <= live[q].z) ? shown[j++] : live[q++]; if (!bow && t.z > zb) { bow = true; rainbow(); } if (t.hidden || t.z < z0 || t.z > z1 || (Math.abs(t.x - tx) > wide(t.z) && !t.cloud)) continue; show(t); }
         showBalls(); if (calls) calls.over(); for (const b of bits) showBit(b); showAir(); for (const d of toys()) if (d.on && d.over) d.over(W, mine[d.id]); if (doors) doors.over(v, dt);
       }
-      paint.draw(light); placeSigns(); js.push(clock() - t0); if (js.length > 240) js.shift();
+      if (lacking.size) { need([...lacking]); lacking.clear(); } light.hid = !parted && !proof; paint.draw(light); placeSigns(); js.push(clock() - t0); if (js.length > 240) js.shift();
       // a phone that cannot keep up gets a softer picture, never a slower one
       if (frames % 12 === 6 && ready && !goal) fine.look();
-      if (++frames % 16 || !ready || gaps.length < 16) return; const mid16 = gaps.slice(-16).sort((a, b) => a - b)[8];
-      if (mid16 > 90) slower(1); else if (gaps.length >= 48) { const g = gaps.slice(-48).sort((a, b) => a - b)[24]; if (g > (rest ? 46 : STEPS[level].gap ? 60 : 25)) slower(); }
+      if (!parted) { // behind the clouds: when the ground is painted and ten pictures in a row have come on time, they part
+        const now1 = performance.now(); if (proof) { good = gap / PACE < (level < 2 ? 60 : 36) ? good + 1 : 0; if (good > 9 || now1 - proof > 1500) lift1(); } else if (stood && !loading && !paint.T.fine) { proof = now1; good = 0; } return; }
+      if (late && rest && t0 > judge) { late = false; slower(); }
+      if (++frames % 16 || late || gaps.length < 200) return; if (gaps.slice(-200).sort((a, b) => a - b)[100] > 25) late = true;
     }
-    const wake = () => { if (awake && !asked) { last = clock(); asked = requestAnimationFrame(frame); } };
+    const wake = () => { if (awake && !asked) { if (judge < 1e99) judge = Math.max(judge, clock() + 1500); last = clock(); asked = requestAnimationFrame(frame); } };
 
     // ---------- The canvas, the first time and every time the phone takes it away ----------
-    function canvas() {
-      const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); const next = Painter(cv, built, { level, art, album, keep: Q.has('keep') }); if (!next || next.gl.isContextLost()) return false;
+    function easel() { const cv = (level > 1 && probe && probe.canvas) || document.createElement('canvas'); probe = null; cv.setAttribute('aria-hidden', 'true'); const next = Painter(cv, { level, art, album, keep: Q.has('keep') }); return next && !next.gl.isContextLost() ? next : null; }
+    async function canvas() {
+      const next = soon && !soon.gl.isContextLost() ? soon : easel(); soon = null; if (!next || next.gl.isContextLost()) return false; await next.ground(built, nap); const cv = next.gl.canvas;
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (paint && paint.gl.canvas === cv) { lost = true; retry = 0; dirty = true; } });
       if (paint) { const old = paint.gl.canvas, x = paint.gl.getExtension('WEBGL_lose_context'), was = cam; paint = null; if (x) x.loseContext(); old.remove(); cam = next.cam; Object.assign(cam, was); } else cam = next.cam;
       stage.append(cv); paint = next; shape(); look(true); if (tinted) paint.tint(tinted); return true;
     }
     async function again() { // the same island on a new canvas; if the phone says no, once more in a while
-      if (clock() < retry) return; retry = clock() + 1500; lost = false; try { if (!canvas()) { lost = true; return; } } catch (e) { console.warn(e); lost = true; return; }
-      root.classList.remove('ready'); await add([...album.values()]); dress(); root.classList.add('ready');
+      if (clock() < retry || again.on) return; again.on = true; retry = clock() + 1500; lost = false; root.classList.remove('ready', 'gone'); try { if (!(await canvas())) { lost = true; return; } } catch (e) { console.warn(e); lost = true; return; } finally { again.on = false; }
+      await add([...album.values()]); dress(); root.classList.add('ready');
     }
     let resolve; const readyP = new Promise((ok) => { resolve = ok; });
+    // The ground takes the longest: it is worked out a little at a time, and the phone answers her in between. Behind an open corner, only when
+    // the phone has nothing else to do and she has let it be for a second (warm), so that it is there when she goes up
+    let stirred = 0; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), nap = () => new Promise((ok) => { if (!awake) { const q = () => (awake || performance.now() - stirred > 1000 ? idle(ok, { timeout: 200 }) : setTimeout(q, 200)); q(); } else if (window.scheduler && scheduler.yield) scheduler.yield().then(ok); else setTimeout(ok); });
+    let groundP = null; const ground = () => (groundP = groundP || (async () => { if (!corners.length) corners = island.corners(); const list = plan(); built = await Land.grow(list, nap, () => (awake ? 24 : 8)); return list; })());
+    // whatever happens she does not stay in the clouds: with no land there is still the list of games (world.js)
+    const begin0 = () => start().catch((e) => { console.error(e); if (parted) return; paint = null; stage.textContent = ''; can(); resolve(); });
     async function start() {
-      corners = island.corners(); const list = plan(); built = Land.build(list); crowd = Crowd(W); crowd.settle(); still.push(...built.things); if (!canvas()) { resolve(); return; }
-      const signsOf = sleepers(list); today(true); relight(); wake(); await firstSheets(); if (document.fonts) await document.fonts.ready.catch(() => 0); ask();
-      ready = true; born = clock(); W.now = born; if (calm()) crowd.still(); crowd.dusk(); if (W.balloon) [W.balloon.x, W.balloon.y, W.balloon.z] = W.balloonAt(); dress(); dirty = true; root.classList.add('ready');
-      requestAnimationFrame(() => requestAnimationFrame(resolve)); if (rising) opening0();
-      await Promise.all([add(signsOf), rest()]); await queue; root.classList.add('full'); callNear(); farAt = clock() + 5000;
+      fetchLate(); early1(); try { soon = easel(); } catch (e) { console.warn(e); } await nap(); const early = soon, looks = soon && soon.ready(), sheets = soon && firstSheets(), list = await ground(); if (soon) soon.grain(); await looks; crowd = Crowd(W); crowd.settle(); still.push(...built.things); await nap(); if (!(await canvas())) { can(); resolve(); return; } await nap();
+      today(true); await nap(); relight(); settleAt(place0); await nap(); wake(); await (early === paint ? sheets : firstSheets()); if (document.fonts) await document.fonts.ready.catch(() => 0); ask(); await nap();
+      ready = true; born = clock(); W.now = born; if (calm()) crowd.still(); crowd.dusk(); if (W.balloon) [W.balloon.x, W.balloon.y, W.balloon.z] = W.balloonAt(); dress(); dirty = true; can();
+      if (list.some((h) => !h.joined)) { add(sleepers(list)); dress(); }
+      // all that would stop the phone later is done now: the wonders and the marks, what the island gets ready (its files, the corners she is over)
+      const long = new Promise((ok) => setTimeout(ok, 5000)); callNear(); await Promise.race([Promise.all([rest(), beforeP, nearP]).catch((e) => console.warn(e)), long]); await nap(); await Promise.race([queue, long]); await nap(); await Promise.race([queue, long]);
+      stood = true; dirty = true; if (!awake) lift1();
+    }
+    // The files of the corners where she will come down are asked for at once, while the ground is being worked out
+    let beforeP = null; function early1() {
+      corners = island.corners(); if (island.before) beforeP = island.before(); if (!island.near) return; const n = newest() || (place0 && !(place0.corner || place0.region || place0.wonder) && { x: -18.6, z: 0 }); if (!n || hint()) return;
+      const ids = corners.filter((c) => { const p = c.joined && c.have && Land.plot(c.shelf, c.plot); return p && Math.hypot(p.x - n.x, p.z - n.z - 4) < 26; }).map((c) => c.id); ids.forEach((id) => called.add(id)); nearP = island.near(ids);
+    }
+    let stood = false, nearP = null, can; const canP = new Promise((ok) => { can = ok; });
+    // The clouds part, and the balloon goes to its place over the land
+    function lift1() {
+      if (parted) return; parted = true; proof = 0; judge = clock() + 15e3 * PACE; farAt = clock() + 5000; born = touched = clock(); dirty = true; const fly = root.querySelector('.w-fly');
+      if (fly && awake && W.balloon && !calm()) { const b = W.balloon, p = paint.toScreen(b.x, b.y, b.z), r = fly.getBoundingClientRect(), o = root.getBoundingClientRect(), a = art.balloon; if (a && r.width) { b.hidden = true; setTimeout(() => { b.hidden = false; dirty = true; }, 1000); } if (a && r.width) fly.style.transform = `translate(${(p.x - (r.left - o.left + r.width / 2)).toFixed(1)}px, ${(p.y - (r.top - o.top + r.height / 2)).toFixed(1)}px) scale(${((a.w * scale(b) * p.s) / r.width).toFixed(3)})`; }
+      root.classList.add('ready', 'full'); requestAnimationFrame(() => requestAnimationFrame(resolve)); if (rising) opening0(); setTimeout(() => root.classList.add('gone'), awake ? 1600 : 0);
     }
     // The first look. With nothing won yet: the whole island for a moment, and down to the one house that calls. After that: from the house
     // of the newest of her prizes (it waves) up to the whole
     async function opening0() {
-      const to = homes.get(hint()); if (!to) { W.after(newest() ? 1700 : 600, () => { if (!rising) return; rising = false; if (!fingers.size && !goal) flyTo(0, mid(), whole, 2400, ''); }); return; }
-      await rest(); W.after(calm() ? 0 : 900, async () => { if (!rising) return; rising = false; if (fingers.size || goal) return; if (await flyTo(to.x, to.z + (upright ? 1 : 0.4), upright ? 19 : 17, 2600, to.region) && island.calling) island.calling(to.corner); });
+      const to = homes.get(hint()); if (!to) { W.after(newest() ? 1700 : 600, () => { if (!rising) return; rising = false; if (!fingers.size && !goal) flyTo(MX, mid(), whole, 2400, ''); }); return; }
+      await rest(); W.after(calm() ? 0 : 900, async () => { if (!rising) return; rising = false; if (fingers.size || goal) return; if (await flyTo(to.x, to.z + (upright ? 1 : 0.4), upright ? 19 : 25, 2600, to.region) && island.calling) island.calling(to.corner); });
     }
     const newest = () => { const c = corners.find((q) => q.id === (island.newest ? island.newest() : '') && q.joined); return c && Land.plot(c.shelf, c.plot); };
     // What the first picture does not need: the wonders and what her prizes do together. It comes as soon as that picture is up
-    let more = null; const rest = () => (more = more || (Object.keys(Toys.list).length && window.Drac ? Promise.resolve() : ['toys-art.js', 'toys.js', 'meetings.js', 'calls.js', 'doors.js', '../guests.js', 'visits-art.js', 'visits-scenes.js', 'visits.js', 'dragon.js'].reduce((q, f) => q.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = HERE + f; s.onload = ok; s.onerror = no; document.head.append(s); })), readyP))
-      
+    // (all asked for at once, while the ground is being worked out, and run in this order)
+    const LATE = ['toys-art.js', 'toys.js', 'meetings.js', 'calls.js', 'doors.js', '../guests.js', 'visits-art.js', 'visits-scenes.js', 'visits.js', 'landmarks-art.js', 'landmarks.js', 'dragon.js', 'marks.js'], fetchLate = () => { Pieces.later(); if (!window.Drac) LATE.forEach((f) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = HERE + f; document.head.append(l); }); };
+    let more = null; const rest = () => (more = more || (Object.keys(Toys.list).length && window.Drac ? Promise.resolve() : Promise.all([canP, Pieces.later()]).then(() => Promise.all(LATE.map((f) => new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; s.src = HERE + f; s.onload = ok; s.onerror = no; document.head.append(s); })))))
+      .then(() => { marks = marks || Marks(W, { hud, trip: watch, watched: () => !!face && face.wonder === 'mark', quiet: () => (toy || hands.held || tale || carry || goal || ride || rising || opening || fingers.size || !awake || hint() || corners.some((c) => c.gift) ? 0 : clock() - touched), seat: (id) => landAt(...Toys.ROOMS[id]).id, drop: (f) => { still = still.filter((t) => !f(t)); } }); })
       .then(() => { crowd.meets(); calls = Calls(W, { homes, next: (id) => (island.next ? island.next(id) : ''), hint, wonder: () => { const w = wonders.find((x) => !x.open && !x.team); return w && (w.id === 'lighthouse' ? still.find((t) => t.piece === 'lighthouse') : still.find((t) => t.wonder === w.id && t.piece !== 'raft')); } }); need(['peekWho', 'peekEyes', 'peekShut']); doors = Doors(W, { homes, named: (t) => !!t.named, top: () => (cam.top || 0) + 54, tint }); doors.dress(); asked2(); wonder(); dress(); labels(); dirty = true; }).catch((e) => { more = null; console.warn(e); }));
     // The corners she is near, or is flying to: their prizes come out of doors (island.near loads their files, once each)
     let calledAt = 0; const called = new Set();
@@ -588,44 +636,55 @@
     }
     function callNear() {
       calledAt = clock(); if (!island.near) return; const x = goal ? goal.x : tx, z = goal ? goal.z : tz, h = goal ? goal.v : v; if (h > 60) return;
-      const ids = [...homes.values()].filter((t) => !called.has(t.corner) && Math.hypot(t.x - x, t.z - z) < Math.max(26, h * 0.95)).map((t) => t.corner); if (ids.length) { ids.forEach((id) => called.add(id)); island.near(ids); }
+      const ids = [...homes.values()].filter((t) => !called.has(t.corner) && Math.hypot(t.x - x, t.z - z) < Math.max(26, h * 0.95)).map((t) => t.corner); if (ids.length) { ids.forEach((id) => called.add(id)); nearP = Promise.all([nearP, island.near(ids)]); }
     }
-    let started = false, rising = false;
+    let started = false, rising = false, place0 = null;
+    const aimAt = (p) => { place0 = p; rising = (!calm() || !!hint()) && !(p.corner || p.region || p.wonder); };   // where she will be once there is land
     function show0(place) {
-      awake = true; const first = !started; if (first) { started = true; corners = island.corners(); rising = (!calm() || !!hint()) && (!place || !(place.corner || place.region || place.wonder)); start(); } else today(); if (!paint) return; shape(); stop();
-      if (place || first) {
-        const s = spotOf(place || {}); [tx, tz, v] = s.to; if (rising && !hint()) { const n = newest(); [tx, tz, v] = n ? [n.x, n.z + 4, 26] : [-2, 11, 26]; } told = s.region; look(true); hush();
+      awake = true; const first = !started; if (first) { started = true; aimAt(place || {}); begin0(); return; } if (!paint) { if (place) aimAt(place); return; }
+      today(); shape(); stop(); settleAt(place); if (ready) ask(); wake(); if (stood) lift1();
+    }
+    function settleAt(place) {
+      if (place) {
+        const s = spotOf(place); [tx, tz, v] = s.to; if (rising && !hint()) { const n = newest(); [tx, tz, v] = n ? [n.x, n.z + 4, 26] : [-18.6, 0, 26]; } told = s.region; look(true); hush();
         if (s.t && place.corner) { const b = back && back.corner === place.corner ? back : { tx: viewOf(regionBy(s.region))[0], tz: viewOf(regionBy(s.region))[1], v: viewOf(regionBy(s.region))[2], region: s.region }; back = null; W.now = clock(); told = null; W.after(calm() ? 0 : 500, () => { if (!fingers.size && !goal) flyTo(b.tx, b.tz, Math.min(whole, b.v), 0, b.region); }); }
       } else look(true);
-      touched = clock(); dirty = true; if (ready) { ask(); } wake();
+      touched = clock(); dirty = true;
     }
+    let own = 0;                                                      // how many times she has asked for something else
     async function unveil(id) {
-      if (!ready) return; await rest(); opening = id; asked2(); wonder(); dress(); const s = spotOf({ wonder: id }), trip = flyTo(...s.to, 0, s.region); before(s.w); await trip;
+      const was = own; if (!ready) return; await rest(); if (own !== was) return; opening = id; asked2(); wonder(); dress(); const s = spotOf({ wonder: id }), trip = flyTo(...s.to, 0, s.region); before(s.w); await trip;
       const t = id === 'lighthouse' ? shown.find((x) => x.piece === 'lighthouse') : shown.find((x) => x.wonder === id && x.piece !== 'raft'), nap = (ms) => new Promise((ok) => setTimeout(ok, calm() ? Math.min(ms, 200) : ms));
       if (t) { for (let i = 0; i < 3; i++) { W.voice('knock'); W.move(t, 'squash'); W.burst(t, 'smoke', 5, 0.3, 1.2); await nap(420); } }
       opening = ''; wonder(); dress(); const n = id === 'lighthouse' ? shown.find((x) => x.piece === 'lighthouse') : id === 'train' ? crowd.train.cars[0] : (mine[id] || {}).t || shown.find((x) => x.wonder === id && x.paint) || shown.find((x) => x.wonder === id); if (n) { n.a = n.a || n.box; W.move(n, 'squash'); W.burst(n, 'star', 22, 0.7, 1.4); W.burst(n, 'confetti', 14, 0.8, 1.4); W.voice('party'); if (id === 'lighthouse') { n.beam = W.now + 14000; n.lit = W.now + 14000; } }
-      await nap(1100); if (id === 'train') { W.voice('steam'); crowd.train.wait = 0.2; await nap(2200); } else if (awake && !goal && !fingers.size && !hands.held) { await nap(700); play(id); }   // and it is in her hands at once
+      await nap(1100); if (id === 'train') { W.voice('steam'); crowd.train.wait = 0.2; await nap(2200); } else if (awake && !goal && !fingers.size && !hands.held) { await nap(700); if (own === was) play(id); }   // and it is in her hands at once
     }
+    // Behind a corner she has come to straight from a game: the whole land, to its last drawing. A phone that saves data gets only the ground
+    function warm() { if (started) return; const net = navigator.connection; if (net && net.saveData) { ground().catch(() => { groundP = null; }); return; } started = true; begin0(); }
+    document.addEventListener('pointerdown', () => { stirred = performance.now(); }, { capture: true, passive: true }); setTimeout(warm, 1500);
     if (window.ResizeObserver) new ResizeObserver(() => { if (paint && awake && root.clientWidth) shape(); }).observe(root);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { dirty = true; if (paint && paint.gl.isContextLost()) lost = true; } });
 
+    if (Q.has('meter')) readyP.then(() => document.head.append(Object.assign(document.createElement('script'), { src: `${HERE}meter.js` })));   // how it goes on this very phone, in a corner: ?meter=1
     return {
-      ready: readyP, show: show0, change() { if (ready) { today(); ask(); } },
+      ready: readyP, show: show0, change(ids) { if (ready) { if (!ids) today(); ask(ids); if (tale) tale.box.again(); } },
       sleep() { hands.end(); awake = false; leave(); if (ready && meet().held) meet().drop(); stop(); fingers.clear(); timers.length = 0; bits.length = 0; hush(); },
       flyTo: (place) => (place && place.wonder && !Toys.get(place.wonder) ? rest().then(() => go(place)) : paint ? go(place || {}) : readyP.then(() => (paint ? go(place || {}) : false))),
       step(d) { if (!paint) return; const w = where(), i = w.whole ? (d > 0 ? -1 : 0) : LOOP.indexOf(w.region); W.voice('pop'); visit(regionBy(LOOP[(i + d + LOOP.length) % LOOP.length])); },
+      mine() { own++; told0(); rising = false; stop(); },                    // she asks for something: what the land tells and any flight of its own end
       unveil, bring, tell, note, stop: leave,
       // the land as she sees it now, for a postcard: painted once as big as the card needs, also on a phone that paints it small
       picture() {
         if (!paint || !ready || !awake || lost || paint.gl.isContextLost()) return null; const cv = paint.gl.canvas, was = [cv.width, cv.height, cam.k], k = Math.min(3, (upright ? 1000 : 1270) / cam.w), out = document.createElement('canvas');
-        const once = (w, h, q) => { cv.width = w; cv.height = h; cam.k = q; cancelAnimationFrame(asked); last = -1e9; dirty = true; frame(clock()); };
+        const once = (w, h, q) => { cv.width = w; cv.height = h; cam.k = q; cancelAnimationFrame(asked); last = -1e9; dirty = true; frame(performance.now()); };
         const undo = toy && toy.pose && toy.pose(W, mine[toy.id]);   // a wonder stands still for its picture
         try { once(Math.round(cam.w * k), Math.round(cam.h * k), k); } finally { if (undo) undo(); } out.width = cv.width; out.height = cv.height; out.getContext('2d').drawImage(cv, 0, 0); once(...was); return out;
       },
       hold: hands.hold, drop(to) { const r = root.getBoundingClientRect(), p = hands.drop(to && [to[0] - r.left, to[1] - r.top]); touched = clock(); labels(); dirty = true; return p; }, door(place) { const r = root.getBoundingClientRect(); if (!paint) return [r.left + r.width / 2, r.top + r.height / 2]; const p = place || {}, t = p.corner === 'casa' ? casa() : p.corner && homes.get(p.corner), g = p.region && regionBy(p.region), w = p.wonder && spotOf(p).to, s = t ? paint.toScreen(t.x, t.y + 2.4, t.z) : g ? paint.toScreen(g.at[0], built.height(...g.at), g.at[1]) : w ? paint.toScreen(w[0], 2, w[1]) : { x: cam.w / 2, y: cam.h / 2 }; return [r.left + s.x, r.top + s.y]; },
+      mark: (id, seek) => rest().then(() => (marks ? marks.go(id, seek) : false)),
       regions: LOOP.map((id) => regionBy(id)).map((g) => ({ id: g.id, name: g.name, shelf: g.shelf })), get where() { return paint ? where() : { region: '', whole: true }; },
       // for the tests
-      test: { play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
+      test: { get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
     };
   };
 })();

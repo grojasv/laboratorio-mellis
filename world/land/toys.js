@@ -31,9 +31,9 @@
 
   const list = {
     // ---------- The lighthouse: its beam goes where her finger is, and whoever is in the light dances ----------
-    lighthouse: { region: 'far', at: [35, -67.4], room: 3.4, dusk: true, see: (up) => [35, -67.4, up ? 17 : 16], view: (up) => (up ? [32, -66, 27] : [30, -65.6, 21]), own: 'lighthouse', put: () => [], site: () => [],
+    lighthouse: { region: 'far', at: [41.4, -86.2], room: 3.4, dusk: true, see: (up) => [41.4, -86.2, up ? 17 : 16], view: (up) => (up ? [38.4, -84.8, 27] : [36.4, -84.4, 21]), own: 'lighthouse', put: () => [], site: () => [],
       tower: (W) => W.byPiece('lighthouse')[0],
-      start(W, me) { me.to = [27, -58]; me.aim = [33, -64]; W.voice('far'); }, stop(W) { const t = this.tower(W); if (t) { t.aim = null; t.beam = W.now + 5000; } },
+      start(W, me) { me.to = [33.4, -77]; me.aim = [39.4, -83]; W.voice('far'); }, stop(W) { const t = this.tower(W); if (t) { t.aim = null; t.beam = W.now + 5000; } },
       down(W, me, x, y) { this.drag(W, me, x, y); W.voice('glow'); }, drag(W, me, x, y) { const g = W.point(x, y, 0); if (g) me.to = [g.x, g.z]; },
       up(W, me, x, y, ms, moved) { if (moved) return; const [a, b] = me.to; W.voice('party'); for (let i = 0; i < 8; i++) W.bit('spark', a + rnd() * 5 - 2.5, W.ground(a, b) + rnd() * 2, b + rnd() * 2 - 1, { vy: 2 + rnd() * 2, size: 1.4, ms: 1200 }); if (W.ground(a, b) < 0.2) W.sprout(a, b); },
       move(W, me, dt, on) {
@@ -48,8 +48,8 @@
       site: (W, stage) => [stage > 1 ? { piece: 'station', x: Land.RAILS.station[0], z: Land.RAILS.station[1], near: true } : { piece: 'sleepers', x: Land.RAILS.station[0] + 0.6, z: Land.RAILS.station[1] + 1, size: 1.3, flip: true }, { piece: 'sleepers', x: Land.RAILS.pile[0], z: Land.RAILS.pile[1] }] },
 
     // ---------- The big wheel: she pushes it, and it goes on by itself. Every cabin has its note, so the faster it goes the merrier it sounds ----------
-    wheel: { region: 'salines', at: [29, 50], room: 6.4, tilt: 0.06, view: (up) => (up ? [29, 47, 15.5] : [29, 48.4, 17.5]),
-      put: () => [{ piece: 'wheelbase', x: 29, z: 50, paint: true, box: { w: 11.4, h: 13 }, verb: 'toy' }],
+    wheel: { region: 'salines', at: [7.6, 31.2], room: 6.4, tilt: 0.06, view: (up) => (up ? [7.6, 28.2, 15.5] : [7.6, 29.6, 17.5]),
+      put: () => [{ piece: 'wheelbase', x: 7.6, z: 31.2, paint: true, box: { w: 11.4, h: 13 }, verb: 'toy' }],
       HUB: 7.4, R: 5.07,
       start(W, me) { crew(W, me, 8); if (!W.calm) me.w = (me.w || 0) + 0.9; },
       stop(W, me) { me.f = null; },
@@ -81,22 +81,22 @@
       hand: (W) => [32.6, W.ground(29, 50) + 9.6, 50.6, 'drag'] },
 
     // ---------- The harbour of the fireworks: the evening comes, she touches the sky and a rocket goes there; with a line she writes with light ----------
-    fireworks: { region: 'cala', at: [-17.5, 63], room: 4.6, sea: true, dusk: true, tilt: 0.2, see: (up) => [-17.5, 61.4, up ? 15 : 14], view: (up) => (up ? [-17.5, 55, 24] : [-17.5, 58, 20]),
-      put: () => [{ piece: 'barge', x: -17.5, z: 63, sea: true, verb: 'toy', box: { w: 7.4, h: 4 } }],
+    fireworks: { region: 'poble', at: [-34, 22], room: 4.6, sea: true, dusk: true, tilt: 0.2, see: (up) => [-34, 20.4, up ? 15 : 14], view: (up) => (up ? [-34, 14, 24] : [-34, 17, 20]),
+      put: () => [{ piece: 'barge', x: -34, z: 22, sea: true, verb: 'toy', box: { w: 7.4, h: 4 } }],
       COLORS: [[1, 0.42, 0.55], [1, 0.82, 0.3], [0.4, 0.85, 1], [0.72, 0.52, 1], [0.5, 1, 0.55], [1, 0.6, 0.25], [1, 1, 0.92]],
       // each burst is a shape: k of how many (0…1) → [x, y], as far as 1
       SHAPES: [(k, i) => { const a = i * 2.39996, r = Math.sqrt(k); return [C(a) * r, S(a) * r]; }, (k) => { const a = k * PI2, s = S(a); return [s * s * s, (13 * C(a) - 5 * C(2 * a) - 2 * C(3 * a) - C(4 * a)) / 16]; }, (k) => { const q = k * 10, i = Math.floor(q), f = q - i, p = (j) => { const a = Math.PI / 2 + j * Math.PI / 5, r = j % 2 ? 0.45 : 1; return [C(a) * r, S(a) * r]; }, A = p(i), B = p(i + 1); return [mix(A[0], B[0], f), mix(A[1], B[1], f)]; }, (k) => [C(k * PI2 * 3) * k, S(k * PI2 * 3) * k], (k, i) => { const a = k * PI2, r = i % 2 ? 1 : 0.55; return [C(a) * r, S(a) * r]; }, (k) => (k < 0.6 ? [C((k / 0.6) * PI2), S((k / 0.6) * PI2)] : k < 0.68 ? [-0.36, 0.3 + (k - 0.64) * 3] : k < 0.76 ? [0.36, 0.3 + (k - 0.72) * 3] : [C(Math.PI + ((k - 0.76) / 0.24) * Math.PI) * 0.6, S(Math.PI + ((k - 0.76) / 0.24) * Math.PI) * 0.55 - 0.05])],
-      start(W, me) { me.fire = me.fire || []; me.n = me.n || 0; if (W.live.length) W.cheer({ x: -18, z: 52 }, 16, 6); W.after(W.calm ? 0 : 900, () => { if (W.toy === this) this.shoot(W, me, -17.5, 15, 1); }); },
+      start(W, me) { me.fire = me.fire || []; me.n = me.n || 0; if (W.live.length) W.cheer({ x: -22, z: 3 }, 16, 6); W.after(W.calm ? 0 : 900, () => { if (W.toy === this) this.shoot(W, me, -34, 15, 1); }); },
       stop(W, me) { me.line = null; },
-      sky(W, x, y) { const z = 60, a = W.screen(-17.5, 0, z), b = W.screen(-17.5, 1, z); return [-17.5 + (x - a.x) / a.s, Math.max(5, (y - a.y) / ((b.y - a.y) || -1)), z]; },
+      sky(W, x, y) { const z = 19, a = W.screen(-34, 0, z), b = W.screen(-34, 1, z); return [-34 + (x - a.x) / a.s, Math.max(5, (y - a.y) / ((b.y - a.y) || -1)), z]; },
       shoot(W, me, x, y, big, shape, quick) {
-        const n = me.n++, tube = (n % 5) - 2, x0 = -17.5 + tube * 0.8, rise = W.calm || quick ? 0 : 620 + y * 14, col = this.COLORS[n % 7], kind = shape == null ? n % this.SHAPES.length : shape;
-        if (rise) { W.voice([[500, 1500, 0, rise / 1000, 'sine', 0.05]]); me.rockets = me.rockets || []; me.rockets.push({ x0, x, y, t0: W.now, ms: rise }); const b = W.live.find((t) => t.piece === 'barge'); if (b) { W.move(b, 'squash'); W.bit('smoke', x0, 3.2, 63.2, { vy: 1, size: 0.8, grow: 1.5, ms: 900 }); } }
+        const n = me.n++, tube = (n % 5) - 2, x0 = -34 + tube * 0.8, rise = W.calm || quick ? 0 : 620 + y * 14, col = this.COLORS[n % 7], kind = shape == null ? n % this.SHAPES.length : shape;
+        if (rise) { W.voice([[500, 1500, 0, rise / 1000, 'sine', 0.05]]); me.rockets = me.rockets || []; me.rockets.push({ x0, x, y, t0: W.now, ms: rise }); const b = W.live.find((t) => t.piece === 'barge'); if (b) { W.move(b, 'squash'); W.bit('smoke', x0, 3.2, 22.2, { vy: 1, size: 0.8, grow: 1.5, ms: 900 }); } }
         W.after(rise, () => this.burst(W, me, x, y, big, kind, col));
       },
       burst(W, me, x, y, big, kind, col) {
         const N = Math.round((kind === 0 ? 46 : 38) * (W.few ? 0.6 : 1) * Math.min(1.3, big)), R = 4.6 * big; me.fire.push({ x, y, R, N, t0: W.now, ms: 2300 + big * 500, col, col2: this.COLORS[(this.COLORS.indexOf(col) + 2) % 7], pts: Array.from({ length: N }, (_, i) => this.SHAPES[kind]((i + 0.5) / N, i)) }); this.keep(me); if (me.fire.length > (W.few ? 4 : 7)) me.fire.shift();
-        W.voice([[120, 45, 0, 0.5, 'sine', 0.2 * Math.min(1.3, big)], [900, 300, 0.05, 0.12, 'square', 0.02], [1400, 500, 0.35, 0.1, 'square', 0.012], [1200, 500, 0.5, 0.1, 'square', 0.01]]); W.cheer({ x: -18, z: 50 }, 18, 5);
+        W.voice([[120, 45, 0, 0.5, 'sine', 0.2 * Math.min(1.3, big)], [900, 300, 0.05, 0.12, 'square', 0.02], [1400, 500, 0.35, 0.1, 'square', 0.012], [1200, 500, 0.5, 0.1, 'square', 0.01]]); W.cheer({ x: -22, z: 3 }, 18, 5);
       },
       keep(me) { me.last = [...(me.last || []), me.fire[me.fire.length - 1]].slice(-3); },
       down(W, me, x, y) { me.line = [this.sky(W, x, y)]; me.held = W.now; me.finger = [x, y]; },
@@ -116,26 +116,26 @@
       },
       busy: (me) => !!((me.fire && me.fire.length) || (me.rockets && me.rockets.length)),
       over(W, me) { // over everything: the light is added to what there is
-        const now = W.now; me.rockets = (me.rockets || []).filter((r) => { const k = (now - r.t0) / r.ms; if (k >= 1) return false; const e = 1 - (1 - k) * (1 - k), x = mix(r.x0, r.x, e), y = mix(3, r.y, e); W.put('rocket', x, y, 60.4, { mid: true, rot: -Math.atan2(r.x - r.x0, r.y) * 0.8 }); W.glow(x, y - 0.8, 60.4, 2.4, [1, 0.7, 0.3], 0.9); if (rnd() < 0.7) W.bit('spark', x, y - 1, 60.3, { vx: rnd() - 0.5, vy: -1, size: 0.9, ms: 600 }); return true; });
+        const now = W.now; me.rockets = (me.rockets || []).filter((r) => { const k = (now - r.t0) / r.ms; if (k >= 1) return false; const e = 1 - (1 - k) * (1 - k), x = mix(r.x0, r.x, e), y = mix(3, r.y, e); W.put('rocket', x, y, 19.4, { mid: true, rot: -Math.atan2(r.x - r.x0, r.y) * 0.8 }); W.glow(x, y - 0.8, 19.4, 2.4, [1, 0.7, 0.3], 0.9); if (rnd() < 0.7) W.bit('spark', x, y - 1, 19.3, { vx: rnd() - 0.5, vy: -1, size: 0.9, ms: 600 }); return true; });
         me.fire = (me.fire || []).filter((b) => { const k = (now - b.t0) / b.ms; if (k >= 1) return false; const out = W.calm ? 1 : 1 - Math.pow(1 - Math.min(1, k * 2.4), 3), al = 1 - ss(0.55, 1, k), fall = W.calm ? 0 : k * k * 2.6;
-          if (b.draw) { b.draw.forEach((p, i) => W.glow(p[0], p[1] - (k > 0.6 ? fall * 0.5 : 0), 60, 1.7 + (W.calm ? 0 : 0.5 * S(now / 70 + i * 2)), i % 3 ? b.col : b.col2, al)); return true; }
-          if (k < 0.16) W.glow(b.x, b.y, 59.9, b.R * 4 * (1 - k * 5), [1, 0.95, 0.8], W.calm ? 0.25 : 0.55);
-          b.pts.forEach((p, i) => { const x = b.x + p[0] * b.R * out, y = b.y + p[1] * b.R * out - fall, w = W.calm ? 1 : k > 0.45 ? 0.5 + 0.5 * S(now / 45 + i * 7) : 1; W.glow(x, y, 60, 1.5 + (1 - k) * 0.7, i % 4 ? b.col : b.col2, al * w); if (!W.few && k < 0.5 && !W.calm) W.glow(b.x + p[0] * b.R * out * 0.86, b.y + p[1] * b.R * out * 0.86 - fall * 0.7, 60, 0.9, b.col, al * 0.6); });
+          if (b.draw) { b.draw.forEach((p, i) => W.glow(p[0], p[1] - (k > 0.6 ? fall * 0.5 : 0), 19, 1.7 + (W.calm ? 0 : 0.5 * S(now / 70 + i * 2)), i % 3 ? b.col : b.col2, al)); return true; }
+          if (k < 0.16) W.glow(b.x, b.y, 18.9, b.R * 4 * (1 - k * 5), [1, 0.95, 0.8], W.calm ? 0.25 : 0.55);
+          b.pts.forEach((p, i) => { const x = b.x + p[0] * b.R * out, y = b.y + p[1] * b.R * out - fall, w = W.calm ? 1 : k > 0.45 ? 0.5 + 0.5 * S(now / 45 + i * 7) : 1; W.glow(x, y, 19, 1.5 + (1 - k) * 0.7, i % 4 ? b.col : b.col2, al * w); if (!W.few && k < 0.5 && !W.calm) W.glow(b.x + p[0] * b.R * out * 0.86, b.y + p[1] * b.R * out * 0.86 - fall * 0.7, 19, 0.9, b.col, al * 0.6); });
           this.water(W, b, al * Math.min(1, k * 8)); return true; });
         if (me.line) me.line.forEach((p, i) => W.glow(p[0], p[1], p[2], 1.8, i % 3 ? this.COLORS[me.n % 7] : [1, 1, 0.9], 0.95));
       },
       // …and in the water: a path of broken glints that comes towards her, each on its own wave; it is brightest in the middle and is gone at every end
       water(W, b, al) {
-        const n = W.few ? 12 : 22; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, z = 62.6 + q * q * 13 + q * 3, wide = S(q * Math.PI), side = S(i * 12.9 + b.R) * (0.5 + q), roll = W.calm ? 0 : S(W.now / 520 + i * 1.7 + b.x), blink = W.calm ? 0.75 : 0.55 + 0.45 * S(W.now / 210 + i * 2.6);
+        const n = W.few ? 12 : 22; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, z = 21.6 + q * q * 13 + q * 3, wide = S(q * Math.PI), side = S(i * 12.9 + b.R) * (0.5 + q), roll = W.calm ? 0 : S(W.now / 520 + i * 1.7 + b.x), blink = W.calm ? 0.75 : 0.55 + 0.45 * S(W.now / 210 + i * 2.6);
           W.glow(b.x + side * b.R * 0.42 + roll * 0.35, 0.5, z, b.R * (0.4 + wide * 0.95) * (1 + roll * 0.14), i % 3 ? b.col : b.col2, al * blink * (0.2 + wide * 0.8), 0.95); }
       },
-      hand: () => [-14, 14, 60, 'tap'] },
+      hand: () => [-30.5, 14, 19, 'tap'] },
 
     // ---------- The balloon that is an orange: it goes where her finger is, and a tap throws down something nice ----------
-    balloon: { region: 'far', at: [16, -50], room: 4, tilt: -0.12, see: (up, me) => [me.x == null ? 16 : me.x, (me.x == null ? -50 : me.z) - 3.4, up ? 18 : 17], view: (up) => (up ? [16, -53, 22] : [16, -53.4, 19]),
-      put: () => [{ piece: 'mast', x: 16, z: -50 }, { piece: 'orangeballoon', x: 16, z: -50, live: true, paint: true, mid: true, box: { w: 6.4, h: 9.4 }, verb: 'toy' }],
+    balloon: { region: 'poble', at: Toys.ROOMS.balloon.slice(0, 2), room: 4, tilt: -0.12, see(up, me) { return [me.x == null ? this.at[0] : me.x, (me.x == null ? this.at[1] : me.z) - 3.4, up ? 18 : 17]; }, view(up) { return [this.at[0], this.at[1] - (up ? 3 : 3.4), up ? 22 : 19]; },
+      put() { const [x, z] = this.at; return [{ piece: 'mast', x, z }, { piece: 'orangeballoon', x, z, live: true, paint: true, mid: true, box: { w: 6.4, h: 9.4 }, verb: 'toy' }]; },
       GIFTS: [['petal', 16], ['star', 9], ['gifts', 4], ['heart', 9], ['flake', 16], ['confetti', 18]],
-      home(W, me) { me.x = 16; me.z = -50; me.y = W.ground(16, -50) + 6.2; },
+      home(W, me) { [me.x, me.z] = this.at; me.y = W.ground(...this.at) + 6.2; },
       start(W, me) { if (me.x == null) this.home(W, me); crew(W, me, 2); me.fly = true; W.voice([[200, 420, 0, 0.8, 'triangle', 0.06]]); },
       stop(W, me) { me.finger = null; me.fly = false; },
       down(W, me, x, y) { me.finger = [x, y]; }, drag(W, me, x, y) { me.finger = [x, y]; },
@@ -147,8 +147,8 @@
       },
       move(W, me, dt, on) {
         if (me.x == null) this.home(W, me); const top = steer(W, me, dt, 8.5); if (on) me.gone = W.now;
-        if (!on && !W.calm && W.now - (me.gone || -1e9) > 9000) { me.vx += lim((16 - me.x) * 0.3, -5, 5) * dt; me.vz += lim((-50 - me.z) * 0.3, -5, 5) * dt; me.x += lim(16 - me.x, -1, 1) * dt * 3; me.z += lim(-50 - me.z, -1, 1) * dt * 3; }   // left alone, it goes back home
-        me.x = lim(me.x + me.vx * dt, -52, 54); me.z = lim(me.z + me.vz * dt, -76, 82); const back = Math.hypot(me.x - 16, me.z + 50) < 3 && !on, high = Math.max(W.ground(me.x, me.z), W.ground(me.x, me.z - 4), W.ground(me.x + me.vx * 0.5, me.z + me.vz * 0.5)) + (back ? 6.2 : 9.6); me.y += (high - me.y) * Math.min(1, dt * 1.6); me.lean = mix(me.lean || 0, lim(me.vx * -0.035, -0.3, 0.3), Math.min(1, dt * 4)); me.speed = top;
+        if (!on && !W.calm && W.now - (me.gone || -1e9) > 9000) { const [x, z] = this.at; me.vx += lim((x - me.x) * 0.3, -5, 5) * dt; me.vz += lim((z - me.z) * 0.3, -5, 5) * dt; me.x += lim(x - me.x, -1, 1) * dt * 3; me.z += lim(z - me.z, -1, 1) * dt * 3; }   // left alone, it goes back home
+        me.x = lim(me.x + me.vx * dt, -72, 72); me.z = lim(me.z + me.vz * dt, -88, 84); const back = Math.hypot(me.x - this.at[0], me.z - this.at[1]) < 3 && !on, high = Math.max(W.ground(me.x, me.z), W.ground(me.x, me.z - 4), W.ground(me.x + me.vx * 0.5, me.z + me.vz * 0.5)) + (back ? 6.2 : 9.6); me.y += (high - me.y) * Math.min(1, dt * 1.6); me.lean = mix(me.lean || 0, lim(me.vx * -0.035, -0.3, 0.3), Math.min(1, dt * 4)); me.speed = top;
         const t = me.t; if (t) { t.x = me.x; t.y = me.y; t.z = me.z; } if (on && me.finger && top > 2 && !W.calm && rnd() < dt * 5) W.bit('spark', me.x - me.vx * 0.1, me.y - 4 + rnd() * 2, me.z - 0.2, { size: 1, ms: 800 });
       },
       paint(W, me, t) {
@@ -159,13 +159,13 @@
       hand: (W, me) => [me.x + 6, W.ground(me.x + 6, me.z + 4) + 1, me.z + 4, 'drag'] },
 
     // ---------- The submarine: it dives, and a window in the sea goes with it: under every bit of the sea of the island there is something ----------
-    submarine: { region: 'drac', at: [-3, 72], room: 5, sea: true, tilt: -0.34, see: (up, me) => [me.x == null ? -3 : me.x, (me.x == null ? 72 : me.z) - 1.4, 14], view: (up) => (up ? [-3, 71, 20] : [-3, 70.6, 18]),
-      put: () => [{ piece: 'subpier', x: -7.4, z: 70.4, sea: true }, { piece: 'submarine', x: -3, z: 72, live: true, sea: true, paint: true, mid: true, box: { w: 6, h: 4.6 }, verb: 'toy' }],
+    submarine: { region: 'cabrera', at: [-8, 72], room: 5, sea: true, tilt: -0.34, see: (up, me) => [me.x == null ? -8 : me.x, (me.x == null ? 72 : me.z) - 1.4, 14], view: (up) => (up ? [-8, 71, 20] : [-8, 70.6, 18]),
+      put: () => [{ piece: 'subpier', x: -12.4, z: 70.4, sea: true }, { piece: 'submarine', x: -8, z: 72, live: true, sea: true, paint: true, mid: true, box: { w: 6, h: 4.6 }, verb: 'toy' }],
       BOTTOM: [['coral', 5], ['coral2', 4], ['weed', 7], ['seastar', 3], ['amphora', 2], ['jelly', 2]], FISH: ['peix0', 'peix1', 'peix2'],
       // what is only in one place: the wrecks, the octopus, the turtles and the five chests, all round the island
-      ONLY: [['wreck', -46, 60], ['octopus', -44, 66], ['wreck', 51, -16], ['octopus', 4, 66], ['octopus', 54, 30], ['octopus', -52, -40], ['turtle', -24, 72], ['turtle', 52, 12], ['turtle', -56, -4], ['turtle', 14, -60], ['chest', -10, 76], ['chest', 40, 60], ['chest', 56, -22], ['chest', -54, 40], ['chest', 12, -66], ['chest', -50, -56]],
+      ONLY: [['wreck', -40, 56], ['octopus', -38, 62], ['wreck', 66, 14], ['octopus', -2, 64], ['octopus', 58, 34], ['octopus', -56, -44], ['turtle', -26, 70], ['turtle', 70, 2], ['turtle', -66, -28], ['turtle', 48, -56], ['chest', 16, 88], ['chest', 44, 72], ['chest', 40, -50], ['chest', -34, 36], ['chest', 8, -88], ['chest', -42, -62]],
       deep(W, x, z) { return W.coast(x, z) < -3.4; },
-      start(W, me) { if (me.x == null) { me.x = -3; me.z = 72; } crew(W, me, 1); me.dive = true; W.voice([[600, 160, 0, 0.8, 'sine', 0.12], [220, 200, 0.7, 0.5, 'sine', 0.08]]); W.ring(me.x, me.z); if (!W.calm) for (let i = 0; i < 16; i++) W.bit('bubble', me.x + rnd() * 5 - 2.5, 0.2, me.z + 0.4, { vx: rnd() * 3 - 1.5, vy: 2 + rnd() * 3, g: 4, size: 0.7 + rnd() * 0.8, ms: 1300 }); },
+      start(W, me) { if (me.x == null) { me.x = -8; me.z = 72; } crew(W, me, 1); me.dive = true; W.voice([[600, 160, 0, 0.8, 'sine', 0.12], [220, 200, 0.7, 0.5, 'sine', 0.08]]); W.ring(me.x, me.z); if (!W.calm) for (let i = 0; i < 16; i++) W.bit('bubble', me.x + rnd() * 5 - 2.5, 0.2, me.z + 0.4, { vx: rnd() * 3 - 1.5, vy: 2 + rnd() * 3, g: 4, size: 0.7 + rnd() * 0.8, ms: 1300 }); },
       stop(W, me) { me.finger = null; me.dive = false; W.voice([[200, 600, 0, 0.5, 'sine', 0.1]]); },
       down(W, me, x, y) { me.finger = [x, y]; }, drag(W, me, x, y) { me.finger = [x, y]; },
       up(W, me, x, y, ms, moved) { me.finger = null; if (moved || ms > 340) return; const q = (me.near || []).map((n) => { const s = W.screen(n.X, n.Y + (n.p.mid ? 0 : n.p.box[1] / 60), n.Z); return [Math.hypot(s.x - x, s.y - y) / s.s, n]; }).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 2.4) this.touch(W, me, q[1]); else this.sonar(W, me); },
@@ -186,8 +186,8 @@
         this.ONLY.forEach(([piece, x, z], i) => { if (Math.hypot(x - me.x, z - me.z) < R + 3) one(`o${i}`, piece, x, z, { up: Pieces.box[piece].swims ? 1.6 : 0 }); }); me.near = out;
       },
       move(W, me, dt, on) {
-        if (me.x == null) { me.x = -3; me.z = 72; } me.found = me.found || new Set(); me.r = mix(me.r || 0, on ? (W.upright ? 9.4 : 10) : 0, W.calm ? 1 : Math.min(1, dt * 2.6)); if (me.r < 0.05) me.r = 0; const top = steer(W, me, dt, 9.5); me.speed = top;
-        const free = (x, z) => W.coast(x, z) < -2.2 && abs(x) < 60 && z > -86 && z < 92, x = me.x + me.vx * dt, z = me.z + me.vz * dt; if (free(x, z)) { me.x = x; me.z = z; } else if (free(x, me.z)) { me.x = x; me.vz *= 0.5; } else if (free(me.x, z)) { me.z = z; me.vx *= 0.5; } else { me.vx = me.vz = 0; }   // along the shore it slides
+        if (me.x == null) { me.x = -8; me.z = 72; } me.found = me.found || new Set(); me.r = mix(me.r || 0, on ? (W.upright ? 9.4 : 10) : 0, W.calm ? 1 : Math.min(1, dt * 2.6)); if (me.r < 0.05) me.r = 0; const top = steer(W, me, dt, 9.5); me.speed = top;
+        const free = (x, z) => W.coast(x, z) < -2.2 && abs(x) < 75 && z > -92 && z < 92, x = me.x + me.vx * dt, z = me.z + me.vz * dt; if (free(x, z)) { me.x = x; me.z = z; } else if (free(x, me.z)) { me.x = x; me.vz *= 0.5; } else if (free(me.x, z)) { me.z = z; me.vx *= 0.5; } else { me.vx = me.vz = 0; }   // along the shore it slides
         if (abs(me.vx) > 0.5) me.flip = me.vx < 0; if (me.r) this.look(W, me); else me.near = null; const t = me.t; if (t) { t.x = me.x; t.z = me.z; t.y = 0; } W.dive = me.r ? [me.x, me.z, me.r] : null;
         if (on && !W.calm && rnd() < dt * (1 + top)) W.bit('bubble', me.x + (me.flip ? 2.6 : -2.6), me.y0 || 1.6, me.z + 0.1, { vx: (me.flip ? 1 : -1) * rnd(), vy: 1.3 + rnd(), size: 0.4 + rnd() * 0.6, ms: 1500 });
         for (const n of me.near || []) { const s = W.now / 1000 + n.ph; if (n.p.swims) { const love = n.love > W.now, r = n.piece === 'turtle' ? 2.6 : 1.5, wx = love ? me.x + C(s * 1.4 + n.ph) * 3.4 : n.x + (W.calm ? 0 : S(s * 0.55) * r), wz = love ? me.z + S(s * 1.4 + n.ph) * 1.6 : n.z + (W.calm ? 0 : C(s * 0.4) * 0.5), q = Math.min(1, dt * (love ? 2.4 : 4)); if (abs(wx - n.X) > 0.02) n.flip = n.piece === 'turtle' ? wx < n.X : wx > n.X; n.X += (wx - n.X) * q; n.Z += (wz - n.Z) * q; n.Y = (n.up || 2) + (W.calm ? 0 : S(s * 1.3) * 0.25); } }
@@ -208,9 +208,9 @@
       hand: (W, me) => [me.x + 5, 1, me.z + 1, 'drag'] },
 
     // ---------- The whale: her finger sings (the higher, the higher), the whale comes, and sings the same song back ----------
-    whale: { region: 'pinar', at: [-53, -3], room: 5, sea: true, see: (up, me) => [me.x == null ? -57.5 : me.x, (me.x == null ? 8 : me.z) - 1.6, 17], view: (up) => (up ? [-50, 0, 24] : [-50, 1, 21]),
-      put: () => [{ piece: 'shell', x: -53, z: -3, sea: true, verb: 'toy' }, { piece: 'whale', x: -57.5, z: 8, live: true, sea: true, paint: true, box: { w: 10, h: 6.2 }, verb: 'toy' }],
-      SCALE: [262, 294, 330, 392, 440, 523, 587, 659, 784, 880], HOME: [-57.5, 8],
+    whale: { region: 'poble', at: [-47, 42], room: 5, sea: true, see: (up, me) => [me.x == null ? -50 : me.x, (me.x == null ? 50 : me.z) - 1.6, 17], view: (up) => (up ? [-48, 47, 24] : [-48, 48, 21]),
+      put: () => [{ piece: 'shell', x: -45, z: 42, sea: true, verb: 'toy' }, { piece: 'whale', x: -50, z: 50, live: true, sea: true, paint: true, box: { w: 10, h: 6.2 }, verb: 'toy' }],
+      SCALE: [262, 294, 330, 392, 440, 523, 587, 659, 784, 880], HOME: [-50, 50],
       pitch(y) { const h = (this.tall || 640); return lim(Math.round((1 - (y / h - 0.16) / 0.62) * 9), 0, 9); },
       sing(W, me, i, low) { const h = this.SCALE[i] * (low ? 0.5 : 1); W.voice(low ? [[h * 0.94, h, 0, 0.42, 'sine', 0.2], [h * 2, h * 2, 0.04, 0.3, 'sine', 0.035]] : [[h, h, 0, 0.34, 'triangle', 0.12]]); },
       start(W, me) { if (me.x == null) [me.x, me.z] = this.HOME; crew(W, me, 2); this.tall = W.tall(); me.on = W.now; W.voice('whale'); me.leapAt = W.now + 300; me.high = 2.4; },
@@ -226,11 +226,11 @@
       move(W, me, dt, on) {
         if (me.x == null) [me.x, me.z] = this.HOME; const now = W.now, was = me.x;
         if (me.finger) steer(W, me, dt, 7); else { const to = on && me.to ? me.to : on ? null : [this.HOME[0] + (W.calm ? 0 : S(now / 5200) * 5), this.HOME[1] + (W.calm ? 0 : C(now / 5200) * 2.4)], k = 1 - Math.exp(-dt * 2); let wx = 0, wz = 0; if (to) { const dx = to[0] - me.x, dz = to[1] - me.z, d = Math.hypot(dx, dz), q = Math.min(on ? 6 : 2.4, d * 1.2); if (d > 0.3) { wx = dx / d * q; wz = dz / d * q; } } me.vx = mix(me.vx || 0, wx, k); me.vz = mix(me.vz || 0, wz, k); }
-        const free = (x, z) => W.coast(x, z) < -2.6 && abs(x) < 61 && z > -80 && z < 84, x = me.x + me.vx * dt, z = me.z + me.vz * dt; if (free(x, me.z)) me.x = x; if (free(me.x, z)) me.z = z; if (abs(me.vx) > 0.4) me.flip = me.vx > 0; else if (abs(me.x - was) > 0.02) me.flip = me.x > was;
+        const free = (x, z) => W.coast(x, z) < -2.6 && abs(x) < 75 && z > -90 && z < 90, x = me.x + me.vx * dt, z = me.z + me.vz * dt; if (free(x, me.z)) me.x = x; if (free(me.x, z)) me.z = z; if (abs(me.vx) > 0.4) me.flip = me.vx > 0; else if (abs(me.x - was) > 0.02) me.flip = me.x > was;
         const t = me.t; if (t) { t.x = me.x; t.z = me.z; t.y = 0; } if (on && Math.hypot(me.vx, me.vz) > 2 && !W.calm && rnd() < dt * 5) W.bit('drop', me.x + (me.flip ? -3 : 3), 0.3, me.z + 0.2, { vx: rnd() * 2 - 1, vy: 2 + rnd() * 2, g: 9, size: 1, ms: 700 });
         // she sings it back, at the same pace, an octave lower; and at the end she jumps, as high as the last note
         const b = me.back; if (b && now >= b.t) { const [i, at] = b.song[b.i], next = b.song[b.i + 1]; this.sing(W, me, i, true); me.mouth = now; me.lean = (i - 4) * 0.035; W.bit(b.i % 2 ? 'note' : 'heart', me.x + (me.flip ? 2.6 : -2.6), 3.4 + i * 0.22, me.z + 0.3, { vx: (me.flip ? 1 : -1) * (0.6 + rnd()), vy: 1.8, size: 1.8, ms: 1700 }); if (t) W.spout(t, 3 + i, 6); b.i++; if (next) b.t = now + lim(next[1] - at, 150, 700); else { me.back = null; me.high = 1.8 + i * 0.42; me.leapAt = now + 650; } }
-        if (me.leapAt && now >= me.leapAt) { const k = (now - me.leapAt) / this.air(me); if (!me.up) { me.up = 1; W.voice('splash'); W.ring(me.x, me.z); } if (k >= 1 || W.calm) { me.leapAt = 0; me.up = 0; W.voice('splash'); if (t) { W.burst(t, 'drop', W.few ? 14 : 26, 0.15, 1.5); W.ring(me.x, me.z); } W.cheer({ x: -42, z: me.z }, 12, 4); } }
+        if (me.leapAt && now >= me.leapAt) { const k = (now - me.leapAt) / this.air(me); if (!me.up) { me.up = 1; W.voice('splash'); W.ring(me.x, me.z); } if (k >= 1 || W.calm) { me.leapAt = 0; me.up = 0; W.voice('splash'); if (t) { W.burst(t, 'drop', W.few ? 14 : 26, 0.15, 1.5); W.ring(me.x, me.z); } W.cheer({ x: me.x + 14, z: me.z + 14 }, 14, 4); } }
         if (!on && !W.calm && now > (me.blow || 0)) { me.blow = now + 9000; if (t && W.v < 60) W.spout(t, 6); }
       },
       air: (me) => 760 + me.high * 190,
@@ -245,8 +245,8 @@
       hand: (W, me) => [me.x + 4, 5, me.z, 'drag'] },
 
     // ---------- The cable car: she pulls it up the mountain, and whoever was in it comes down by the slope, each time in a different way ----------
-    cable: { region: 'serra', at: [6.5, -51.4], room: 4.4, tilt: 0.05, view: (up) => [6.5, -52.6, up ? 15 : 14], front(W, me) { const p = me.look || this.A; return [p[0], p.length > 2 ? p[2] : p[1], 9]; },
-      A: [6.5, -51.7], B: [-8.2, -70.2],
+    cable: { region: 'serra', at: [7.8, -59.8], room: 4.4, tilt: 0.05, view: (up) => [7.8, -61, up ? 15 : 14], front(W, me) { const p = me.look || this.A; return [p[0], p.length > 2 ? p[2] : p[1], 9]; },
+      A: [7.8, -60.1], B: [-13.6, -55.4],
       // a point of the cable, k: 0 down, 1 up
       rope(W, k) { const { A, B } = this, a = W.ground(...A) + 4.5, b = W.ground(...B) + 2.7; return [mix(A[0], B[0], k), mix(a, b, k) - S(k * Math.PI) * 0.9, mix(A[1], B[1], k)]; },
       put(W, me) { const [px, , pz] = this.rope(W, 0.5), segs = [...Array(8)].map((_, i) => { const [x, , z] = this.rope(W, (i + 0.5) / 8); return { piece: 'pylon', x, z, paint: true, seg: i, box: { w: 0.1, h: 0.1 }, ghost: true }; }); return [{ piece: 'cablebase', x: this.A[0], z: this.A[1] - 0.05, verb: 'toy' }, { piece: 'cabletop', x: this.B[0], z: this.B[1] - 0.05, verb: 'toy' }, { piece: 'pylon', x: px, z: pz - 0.05, size: (this.rope(W, 0.5)[1] - W.ground(px, pz)) / 6.7, verb: 'toy' }, ...segs, { piece: 'cablecar', x: this.A[0], z: this.A[1], live: true, paint: true, mid: true, box: { w: 3.8, h: 4 }, verb: 'toy' }]; },
@@ -280,7 +280,7 @@
           else if (d.way === 'roll') W.put(a, x, y + 1.3 + jump, z + 0.1, { size: k, mid: true, rot: s * 34 * (left ? -1 : 1), shadow: 1 });
           else { const up = S(Math.min(1, s * 1.05) * Math.PI) * 4; W.put('paraigua', x, y + up + 1.9, z + 0.08, { size: 1.9, rot: S(W.now / 420) * 0.16 }); W.put(a, x, y + up + 0.2, z + 0.12, { size: k, rot: S(W.now / 420) * 0.2 }); } }
       },
-      eye: (W, me, up) => { const p = me.look || [6, 0, -52]; return [p[0], p[2] + (up ? 2.4 : -1.8), 18]; },
+      eye: (W, me, up) => { const p = me.look || [7.3, 0, -60.4]; return [p[0], p[2] + (up ? 2.4 : -1.8), 18]; },
       busy: (me) => !!((me.down || []).length || me.motor != null),
       hand(W, me) { const p = this.rope(W, Math.min(1, (me.k || 0) + 0.12)); return [p[0], p[1] - 1.6, p[2], 'drag']; } },
   };

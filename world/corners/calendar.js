@@ -399,7 +399,7 @@
     orb: false,                                                        // the scene has its own sun and moon: they go round with the year
     ground: ['#5f78bd', '#262c5e'],                                    // the shadow under the little world
     spots: { up: [[15, 21], [85, 21], [50, 19.5]], side: [[11, 28], [89, 28], [29, 26]] },   // each visitor on its cloud
-    mount: 'scene',
+    mount: 'scene', needs: () => window.Pieces.later(),              // the feasts of the year: the land brings them late
     own: { INK, MONTHS },
   });
 })();

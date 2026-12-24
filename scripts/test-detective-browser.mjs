@@ -268,7 +268,7 @@ try {
     open({ w: 390, h: 844, lang: 'es', dark: true, seed: before }, oldSave),
     open({ w: 640, h: 360, lang: 'en' }, forHerSister),
   ]);
-  await Promise.all([open({ big: 1.3, lang: 'es' }, sizes), open({ w: 640, h: 360 }, sizes)]);
+  await Promise.all([open({ big: 1.3, lang: 'es' }, sizes), open({ w: 640, h: 360, big: 1.3 }, sizes)]);
   console.log('detective browser: a whole case with a wrong name, old saves, the secret friend, a case for her sister and every screen size passed');
 } finally {
   await browser.close();

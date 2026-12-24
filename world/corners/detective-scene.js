@@ -288,7 +288,7 @@
     const px = (x, y) => [(x - cam.x) * cam.s + VW / 2, (y - cam.y) * cam.s + VH / 2], back = (X, Y) => [(X - VW / 2) / cam.s + cam.x, (Y - VH / 2) / cam.s + cam.y];
     const reach = () => clamp(Math.min(VW, VH) * .3, 88, 150) / 110;
     function paint() {
-      world.style.transform = over.style.transform = css2(cam);
+      world.style.transform = over.style.transform = css2(cam); if (window.WorldCool) window.WorldCool.zoom(world, +cam.s.toFixed(4));
       const [X, Y] = px(torch.x, torch.y), r = near || mode === 'owl' ? reach() * (near ? 1 : .62) : .01;
       dark.style.transform = r < .1 ? `translate(${VW / 2 + 1000}px, ${VH / 2}px) scale(1.6)` : `translate(${X}px, ${Y}px) scale(${r})`;   // no torch yet: its light, out of sight
     }
