@@ -4,6 +4,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.74.1] — 2026-12-24
+### Fixed
+- The hub's news button no longer bounces under the notch of a phone held sideways.
+- On a phone that is never idle, the voice clips still come down (they could wait for ever).
+- Service worker cache `laboratorio-mellis-1.74.1`.
+
 ## [1.74.0] — 2026-12-24
 ### Added
 - **The island is Mallorca**: its real outline (Natural Earth, public domain) and nine regions under their real names, sa Dragonera and Cabrera among them. What she had placed comes over once, beside the same house or place; plot numbers are the same.

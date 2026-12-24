@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.74.0'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.74.1'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -95,7 +95,7 @@
   // To move over the island takes all that a tablet has. What is only for later (the offline copy, the voice clips, a new version's reload) waits
   // until nobody has touched it for 8 seconds, never in its first 20, or until she looks at something else. Any other page: at its first idle moment
   const onIsland = /\/world\/(index\.html)?$/.test(location.pathname), waiting = [];
-  function whenQuiet(fn) { if (onIsland) waiting.push(fn); else (window.requestIdleCallback || setTimeout)(fn); }
+  function whenQuiet(fn) { if (onIsland) waiting.push(fn); else if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 5000 }); else setTimeout(fn, 0); } // a page that never rests still gets it
   if (onIsland) {
     let last = 12e3; const hand = () => { last = Math.max(last, performance.now()); if (window.Kit && Kit.update) Kit.update.busy(true, 'hand'); };
     ['pointerdown', 'pointerup', 'wheel', 'keydown'].forEach((e) => addEventListener(e, hand, { capture: true, passive: true })); hand();
