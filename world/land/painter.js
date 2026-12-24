@@ -5,6 +5,7 @@
 // What does not change from one picture to the next is painted once and kept (the ground, the noises of the sea): each picture has to be cheap.
 // opt.level: 3 all of it · 2 a smaller album · 1 for the slowest phone: an album of half the size and rougher edges. album and art belong to who calls (map.js): with them the same island can be painted again
 // on a new canvas, when the phone has taken the old one away.
+// opt.care: for a card that breaks when it copies (the Pixel 10's): every drawing goes up from the phone's own memory (docs/WORLD.md).
 //
 //   const paint = Painter(canvas, opt); paint.add(…)…; paint.ground(built); paint.draw(light)
 // It starts with no land: the card gets the looks ready and the album is drawn while the ground is still being worked out (shape.js).
@@ -185,8 +186,8 @@ window.Painter = (canvas, opt = {}) => {
     gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap || gl.CLAMP_TO_EDGE); gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap || gl.CLAMP_TO_EDGE);
     return t;
   };
-  const TILE = 32, HALFP = 'precision mediump float;\n'; LOOKS = { spr: [SPR_V, SPR_F, HALFP], earth: [FLAT_V, EARTH_F], sea: [SEA_V, SEA_F], land: [LAND_V, LAND_F, HALFP], ink: [INK_V, INK_F, HALFP], still: [FLAT_V, STILL_F], surf: [FLAT_V, SURF_F], sky: [FLAT_V, SKY_F], shd: [SHD_V, SHD_F, HALFP], rail: [RAIL_V, RAIL_F] }, P = {}; let railVao, railN = 0, landVao, nets, seaVao, seaCount, skyVao, sprVao, shdVao, inst, atlas, tintTex, stripN;
-  // The looks are made ready while the ground is worked out: asked for one by one, and then waited for without stopping anything
+  const TILE = 32, HALFP = 'precision mediump float;\n', LOOKS = { spr: [SPR_V, SPR_F, HALFP], earth: [FLAT_V, EARTH_F], sea: [SEA_V, SEA_F], land: [LAND_V, LAND_F, HALFP], ink: [INK_V, INK_F, HALFP], still: [FLAT_V, STILL_F], surf: [FLAT_V, SURF_F], sky: [FLAT_V, SKY_F], shd: [SHD_V, SHD_F, HALFP], rail: [RAIL_V, RAIL_F] }, P = {}; let railVao, railN = 0, landVao, nets, seaVao, seaCount, skyVao, sprVao, shdVao, inst, atlas, tintTex, stripN;
+  // The looks are made ready while the ground is worked out: asked for one by one, then waited for
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), set = (k) => { if (!P[k]) P[k] = mk(...LOOKS[k]); };
   async function ready() { for (const k in LOOKS) { set(k); gl.flush(); await wait(told ? 8 : 30); } for (const k in LOOKS) for (let i = 0; told && i < 200 && !gl.isContextLost() && !gl.getProgramParameter(P[k].p, told.COMPLETION_STATUS_KHR); i++) await wait(12); }
   const data = new Float32Array(MAX * F);
@@ -197,7 +198,7 @@ window.Painter = (canvas, opt = {}) => {
     return a;
   }
   let noise = null, pages = 0;
-  // The album has as many pages as it needs (LAYERS at most): each one more is a new album with the old one copied in it, for a page is 22 MB of the phone
+  // The album grows page by page: a new one with the old one copied in it
   function page(more = 1) {
     const T = gl.TEXTURE_2D_ARRAY, old = atlas, had = pages; pages += more; atlas = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, atlas); gl.texStorage3D(T, 5, gl.RGBA8, SIZE, SIZE, pages);
     gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -205,7 +206,7 @@ window.Painter = (canvas, opt = {}) => {
     for (let i = 0; i < had; i++) for (let l = 0; l < 5; l++) { gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, old, l, i); gl.copyTexSubImage3D(T, l, 0, 0, i, 0, 0, SIZE >> l, SIZE >> l); }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(old);
   }
-  // A little at a time: nap() lets the phone move what is on the screen meanwhile
+  // A little at a time: nap() lets the phone move meanwhile
   async function ground(land, nap) {
     built = land; for (const k in LOOKS) set(k); await nap(); for (const k in P) if (!P[k].u) P[k] = made(P[k]); await nap();
     const half = new Float32Array(built.H);
@@ -235,7 +236,7 @@ window.Painter = (canvas, opt = {}) => {
     [sprVao] = flat(1, 1); many(sprVao); [shdVao, stripN] = flat(1, 5); many(shdVao);
     gl.bindVertexArray(null); await nap(); await still(nap);
   }
-  page(low ? 1 : 2);   // what everybody needs: to grow is to copy, and that is a stop
+  page(opt.care ? LAYERS : low ? 1 : 2);   // what everybody needs: to grow is to copy, and that is a stop
 
   // ---------- The album of drawings ----------
   // add([{ id, svg, w, h, px }]) → Promise: draws them all at once in one picture and keeps where each one is (art). A drawing that
@@ -243,7 +244,7 @@ window.Painter = (canvas, opt = {}) => {
   const art = opt.art || {}, album = opt.album || new Map(), free = [], shelves = []; let layer = 0, cy = 0;   // shelves: where there is still room: the end of a row, and under what is shorter than its row
   const GAP = 8, NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
   async function sheet(place, L0, top, wide, hgt, left = 0) {
-    const c = document.createElement('canvas'); c.width = wide; c.height = hgt; const g = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = wide; c.height = hgt; const g = c.getContext('2d', { willReadFrequently: !!opt.care });
     const src = `<svg ${NS} width="${wide}" height="${hgt}" viewBox="0 0 ${wide} ${hgt}">${place.map((q) => q.svg.replace(/^\s*<svg/, `<svg x="${q.x - left}" y="${q.y - top}" width="${q.w}" height="${q.h}"`)).join('')}</svg>`;
     const im = new Image(); im.decoding = 'async'; im.src = 'data:image/svg+xml,' + src.replace(/[%#\n]/g, encodeURIComponent);   // a blob's address makes the page wait for the browser
     try { await im.decode(); } catch (e) { // one drawing that is not strict XML would spoil the whole sheet: then one by one, and that one read as a page reads it
@@ -278,16 +279,23 @@ window.Painter = (canvas, opt = {}) => {
     return { layer, used: cy };
   }
   function drop(id) { const a = art[id]; if (a && a.on === gl) free.push(a.spot); delete art[id]; album.delete(id); }
-  // A canvas goes to a flat texture without leaving the card, and from there to its page: straight to the page it would be read back first, and
-  // everything would wait. Its smaller copies, for when it is seen from far, are made for that piece of the page only, never for the whole album.
+  // A canvas goes to its page without leaving the card, and its smaller copies are made for that piece only (docs/WORLD.md, "The album")
   function upload(c, L0, top, left = 0) {
     if (gl.isContextLost()) return; while (L0 >= pages) page(); const T2 = gl.TEXTURE_2D, T3 = gl.TEXTURE_2D_ARRAY, FB = gl.READ_FRAMEBUFFER, B = 16, x0 = Math.floor(left / B) * B, y0 = Math.floor(top / B) * B, w = Math.min(SIZE, Math.ceil((left + c.width) / B) * B) - x0, h = Math.min(SIZE, Math.ceil((top + c.height) / B) * B) - y0;
+    if (opt.care) { byHand(c, L0, top, left, x0, y0, w, h); return; }
     const flat = gl.createTexture(), tile = gl.createTexture(), f = gl.createFramebuffer(), from = (t, l) => gl.framebufferTexture2D(FB, gl.COLOR_ATTACHMENT0, T2, t, l);
     gl.activeTexture(gl.TEXTURE6); gl.bindTexture(T3, atlas); gl.bindTexture(T2, flat); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(T2, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.bindFramebuffer(FB, f); from(flat, 0); gl.copyTexSubImage3D(T3, 0, left, top, L0, 0, 0, c.width, c.height);
     gl.bindTexture(T2, tile); gl.texStorage2D(T2, 5, gl.RGBA8, w, h); gl.framebufferTextureLayer(FB, gl.COLOR_ATTACHMENT0, atlas, 0, L0); gl.copyTexSubImage2D(T2, 0, 0, 0, x0, y0, w, h); gl.generateMipmap(T2);
     for (let l = 1; l < 5; l++) { from(tile, l); gl.copyTexSubImage3D(T3, l, x0 >> l, y0 >> l, L0, 0, 0, w >> l, h >> l); }
     gl.bindFramebuffer(FB, null); gl.deleteFramebuffer(f); gl.deleteTexture(flat); gl.deleteTexture(tile); gl.activeTexture(gl.TEXTURE0);
+  }
+  // With care. The smaller copies are kept here (papers), with what stands next to each drawing
+  const papers = [];
+  function byHand(c, L0, top, left, x0, y0, w, h) {
+    const T3 = gl.TEXTURE_2D_ARRAY, set = papers[L0] = papers[L0] || [1, 2, 3, 4].map((l) => { const k = document.createElement('canvas'); k.width = k.height = SIZE >> l; return k.getContext('2d', { willReadFrequently: true }); }), up = (g, l, sx, sy, x, y, n, m) => { const d = new Uint8Array(g.getImageData(sx, sy, n, m).data.buffer); for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a && a < 255) for (let j = i - 3; j < i; j++) d[j] = (d[j] * a + 127) / 255; } gl.texSubImage3D(T3, l, x, y, L0, n, m, 1, gl.RGBA, gl.UNSIGNED_BYTE, d); };
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T3, atlas); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); up(c.getContext('2d'), 0, 0, 0, left, top, c.width, c.height);
+    set.forEach((g, i) => { const l = i + 1, at = [x0 >> l, y0 >> l, w >> l, h >> l], a = i ? at : [left / 2, top / 2, c.width / 2, c.height / 2]; g.clearRect(...a); if (i) g.drawImage(set[i - 1].canvas, x0 >> i, y0 >> i, w >> i, h >> i, ...at); else g.drawImage(c, ...a); up(g, l, at[0], at[1], ...at); });
   }
   function tint(t) { ver++; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tintTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NZ, gl.RGBA, gl.UNSIGNED_BYTE, t); }
 
@@ -335,10 +343,10 @@ window.Painter = (canvas, opt = {}) => {
   }
   const flat1 = (unit, w, h, q, wrap) => { const t = tex(unit, gl.TEXTURE_2D, w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, wrap && gl.LINEAR_MIPMAP_LINEAR, wrap); onto(t); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(skyVao); use(q, { time: 0, night: 0 }); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0); if (wrap) { gl.activeTexture(gl.TEXTURE0 + unit); gl.generateMipmap(gl.TEXTURE_2D); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
   async function still(nap) { const n = low ? 512 : 1024; flat1(7, W * 4, D * 4, P.still); await done1(); await nap(); flat1(8, n, n, P.surf, gl.REPEAT); await done1(); }
-  // Behind the clouds (map.js) the card gets one thing at a time: what is on the screen meanwhile is painted by the same card
+  // Behind the clouds the card gets one thing at a time: it paints them too
   let gate = null; const free2 = () => { if (!gate) return true; if (gl.isContextLost()) { gate = null; return true; } const s = gl.clientWaitSync(gate, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return false; gl.deleteSync(gate); gate = null; return true; };
   const shut2 = () => { if (!gate) { gate = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } }, done1 = async () => { shut2(); for (let i = 0; i < 100 && !free2(); i++) await wait(8); };
-  // The ground of the whole land, small, so that no trip finds a tile with nothing on it: a few in each picture, and what is left of it after the clouds have parted, one by one; how many are left
+  // The ground of the whole land, small, so that no trip finds a bare tile: a few in each picture; how many are left
   function lay(L, most) { let left = 0; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); for (const row of tiles) for (const t of row) if (t.a !== t.b && !t.base) { if (most-- > 0) { const q = begin1(t, BASE, L); paintLeaf(q, L, 0, BASE, 0, BASE); small(q); t.base = q; } else left++; } gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return left; }
 
   // ---------- The camera ----------
@@ -388,7 +396,6 @@ window.Painter = (canvas, opt = {}) => {
     return u;
   };
   // the window that goes with the submarine is another sea: its own lines come late, with the submarine (toys-art.js)
-  // …made ready while nothing moves, and never waited for
   let diver = null; const dive = () => { if (P.dive || !window.DIVE || !built) return P.dive; if (!diver) { diver = mk(SEA_V, SEA_F.replace('//DIVE', window.DIVE).replace('//DOWN', 'col = bottom(col, n);')); gl.flush(); if (told) return null; } return !told || gl.getProgramParameter(diver.p, told.COMPLETION_STATUS_KHR) ? (P.dive = made(diver)) : null; };
   function draw(L) {
     let u;

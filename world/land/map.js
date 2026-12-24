@@ -34,10 +34,13 @@
     // 3: all of it · 2: fewer dots, fewer trees, a smaller album · 1: the oldest. When the pictures come late for a good while there are a few dots
     // fewer (ease), and at the very end a steady 30 pictures a second rather than a jerky 60. It is remembered for a month
     const STEPS = { 1: { dots: 0.7e6, share: 0.5 }, 2: { dots: 1.5e6, share: 0.78 }, 3: { dots: 3e6, share: 1 } }, KEY = 'island-dots';
-    let level = 3, ease = 1, steady = false; const fixed = +Q.get('paint') || 0;
-    (() => { let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* only a convenience */ } const few = navigator.deviceMemory || 8, old = /Mali-(4|T[67])|Adreno \(TM\) [34]|PowerVR (SGX|Rogue G)|SwiftShader|llvmpipe|softpipe|Software/i.test(chip), small = few <= 3 || (navigator.hardwareConcurrency || 8) <= 3 || /Mali-(T|G[35])|Adreno \(TM\) (5|61)/.test(chip); level = STEPS[fixed] ? fixed : old || few < 1 ? 1 : small ? 2 : 3; if (!fixed && was && Date.now() - was.t < 2.6e9) { ease = was.ease; steady = was.steady; } })();
+    let level = 3, ease = 1, steady = false, fallen = 0; const fixed = +Q.get('paint') || 0;
+    (() => { let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* only a convenience */ } const few = navigator.deviceMemory || 8, old = /Mali-(4|T[67])|Adreno \(TM\) [34]|PowerVR (SGX|Rogue G)|SwiftShader|llvmpipe|softpipe|Software/i.test(chip), small = few <= 3 || (navigator.hardwareConcurrency || 8) <= 3 || /Mali-(T|G[35])|Adreno \(TM\) (5|61)|PowerVR/.test(chip); level = STEPS[fixed] ? fixed : old || few < 1 ? 1 : small ? 2 : 3; if (!fixed && was && Date.now() - was.t < 2.6e9) { ease = was.ease; steady = was.steady; fallen = was.fallen || 0; } })();
     // Never in front of her: it is judged only while she moves the land, not in the first 15 seconds, and it changes once in a visit, when nothing moves
-    let late = false, changed = false; function slower() { if (fixed || steady || changed) return; changed = true; gaps.length = 0; if (ease > 0.5) { ease *= 0.75; shape(); } else steady = true; try { localStorage.setItem(KEY, JSON.stringify({ ease, steady, t: Date.now() })); } catch (e) { /* the same */ } }
+    // A card that breaks (the Pixel 10's), or that has taken the canvas away this month (fallen): with care, and from the second time a level lighter
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ease, steady, fallen, t: Date.now() })); } catch (e) { /* the same */ } }, lighter = () => { if (!fixed && fallen > 1 && level > 1) level--; };
+    let care = Q.has('care') || fallen > 0 || /PowerVR/.test(chip); lighter(); const fell = () => { if (document.hidden) return; care = true; fallen++; lighter(); save(); };
+    let late = false, changed = false; function slower() { if (fixed || steady || changed) return; changed = true; gaps.length = 0; if (ease > 0.5) { ease *= 0.75; shape(); } else steady = true; save(); }
     const gaps = [], js = [];
 
     // ---------- The album ----------
@@ -573,20 +576,23 @@
     const wake = () => { if (awake && !asked) { if (judge < 1e99) judge = Math.max(judge, clock() + 1500); last = clock(); asked = requestAnimationFrame(frame); } };
 
     // ---------- The canvas, the first time and every time the phone takes it away ----------
-    function easel() { const cv = (level > 1 && probe && probe.canvas) || document.createElement('canvas'); probe = null; cv.setAttribute('aria-hidden', 'true'); const next = Painter(cv, { level, art, album, keep: Q.has('keep') }); return next && !next.gl.isContextLost() ? next : null; }
+    function easel() { const cv = (level > 1 && probe && probe.canvas) || document.createElement('canvas'); probe = null; cv.setAttribute('aria-hidden', 'true'); const next = Painter(cv, { level, care, art, album, keep: Q.has('keep') }); return next && !next.gl.isContextLost() ? next : null; }
     async function canvas() {
-      const next = soon && !soon.gl.isContextLost() ? soon : easel(); soon = null; if (!next || next.gl.isContextLost()) return false; await next.ground(built, nap); const cv = next.gl.canvas;
-      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (paint && paint.gl.canvas === cv) { lost = true; retry = 0; dirty = true; } });
+      if (soon && soon.gl.isContextLost()) { soon = null; fell(); } const next = soon || easel(); soon = null; if (!next || next.gl.isContextLost()) return false; await next.ground(built, nap); if (next.gl.isContextLost()) return false; const cv = next.gl.canvas;
+      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (paint && paint.gl.canvas === cv) { fell(); lost = true; retry = 0; dirty = true; } });
       if (paint) { const old = paint.gl.canvas, x = paint.gl.getExtension('WEBGL_lose_context'), was = cam; paint = null; if (x) x.loseContext(); old.remove(); cam = next.cam; Object.assign(cam, was); } else cam = next.cam;
       stage.append(cv); paint = next; shape(); look(true); if (tinted) paint.tint(tinted); return true;
     }
-    async function again() { // the same island on a new canvas; if the phone says no, once more in a while
-      if (clock() < retry || again.on) return; again.on = true; retry = clock() + 1500; lost = false; root.classList.remove('ready', 'gone'); try { if (!(await canvas())) { lost = true; return; } } catch (e) { console.warn(e); lost = true; return; } finally { again.on = false; }
-      await add([...album.values()]); dress(); root.classList.add('ready');
+    // The same island on a new canvas. After four noes the page starts again: with no canvas, the list of games
+    let tries = 0; const no = () => { lost = true; if (++tries > 3) location.reload(); };
+    async function again() {
+      if (clock() < retry || again.on || tries > 3) return; again.on = true; retry = clock() + 1500 * PACE; lost = false; root.classList.remove('ready', 'gone'); const fly = root.querySelector('.w-fly'); if (fly) fly.style = '';
+      try { if (!(await canvas())) { no(); return; } const mine1 = paint; await add([...album.values()]); if (lost || paint !== mine1 || mine1.gl.isContextLost()) { no(); return; } } catch (e) { console.warn(e); no(); return; } finally { again.on = false; }
+      tries = 0; dress(); dirty = true; if (parted) root.classList.add('ready');
     }
     let resolve; const readyP = new Promise((ok) => { resolve = ok; });
-    // The ground takes the longest: it is worked out a little at a time, and the phone answers her in between. Behind an open corner, only when
-    // the phone has nothing else to do and she has let it be for a second (warm), so that it is there when she goes up
+    // The ground takes the longest: it is worked out a little at a time. Behind an open corner, only when the phone has nothing else to do and she
+    // has let it be for a second (warm)
     let stirred = 0; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), nap = () => new Promise((ok) => { if (!awake) { const q = () => (awake || performance.now() - stirred > 1000 ? idle(ok, { timeout: 200 }) : setTimeout(q, 200)); q(); } else if (window.scheduler && scheduler.yield) scheduler.yield().then(ok); else setTimeout(ok); });
     let groundP = null; const ground = () => (groundP = groundP || (async () => { if (!corners.length) corners = island.corners(); const list = plan(); built = await Land.grow(list, nap, () => (awake ? 24 : 8)); return list; })());
     // whatever happens she does not stay in the clouds: with no land there is still the list of games (world.js)
@@ -612,8 +618,7 @@
       if (fly && awake && W.balloon && !calm()) { const b = W.balloon, p = paint.toScreen(b.x, b.y, b.z), r = fly.getBoundingClientRect(), o = root.getBoundingClientRect(), a = art.balloon; if (a && r.width) { b.hidden = true; setTimeout(() => { b.hidden = false; dirty = true; }, 1000); } if (a && r.width) fly.style.transform = `translate(${(p.x - (r.left - o.left + r.width / 2)).toFixed(1)}px, ${(p.y - (r.top - o.top + r.height / 2)).toFixed(1)}px) scale(${((a.w * scale(b) * p.s) / r.width).toFixed(3)})`; }
       root.classList.add('ready', 'full'); requestAnimationFrame(() => requestAnimationFrame(resolve)); if (rising) opening0(); setTimeout(() => root.classList.add('gone'), awake ? 1600 : 0);
     }
-    // The first look. With nothing won yet: the whole island for a moment, and down to the one house that calls. After that: from the house
-    // of the newest of her prizes (it waves) up to the whole
+    // The first look. With nothing won yet: down to the one house that calls. After that: from the newest of her prizes up to the whole
     async function opening0() {
       const to = homes.get(hint()); if (!to) { W.after(newest() ? 1700 : 600, () => { if (!rising) return; rising = false; if (!fingers.size && !goal) flyTo(MX, mid(), whole, 2400, ''); }); return; }
       await rest(); W.after(calm() ? 0 : 900, async () => { if (!rising) return; rising = false; if (fingers.size || goal) return; if (await flyTo(to.x, to.z + (upright ? 1 : 0.4), upright ? 19 : 25, 2600, to.region) && island.calling) island.calling(to.corner); });
@@ -684,7 +689,7 @@
       mark: (id, seek) => rest().then(() => (marks ? marks.go(id, seek) : false)),
       regions: LOOP.map((id) => regionBy(id)).map((g) => ({ id: g.id, name: g.name, shelf: g.shelf })), get where() { return paint ? where() : { region: '', whole: true }; },
       // for the tests
-      test: { get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
+      test: { get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip, care, fallen }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
     };
   };
 })();

@@ -5,6 +5,7 @@
 - Install: iPhone Share → Add to Home Screen; Android's own prompt. The icon, the name "Mellis", and it opens full screen.
 - Installed, the notch and the home bar: the flags, the home button and the backup buttons are clear of them, upright and sideways.
 - The door of the hub: it is whole on the first screen, the balloon picks up the twins without a jump on an older phone, and the island is there when it ends. From a game, 🏠 goes to its house, and the phone's own back button (or gesture) goes on to the island and the hub, never into the game again.
+- The island on a Pixel 10 (or another phone with PowerVR graphics): walk around it for some minutes and touch many houses and wonders, then the wall by the beach (tap the visitor): no drawing is broken into squares, and it never goes back to the clouds. If it does, the list of games comes in about five seconds.
 - Offline for real: airplane mode, then open the installed app, a game and a lesson.
 - An update: after a release, the app shows the new version on its next open, and never reloads in the middle of a game.
 - Taps feel right: no double-tap zoom, no text selection, the long press on the version starts the party.

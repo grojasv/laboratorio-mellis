@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.74.2] — 2026-12-24
+### Fixed
+- The island on a Pixel 10 (PowerVR graphics): a drawing could come out shuffled in squares, and the phone could then take the canvas away. Its drawings now go up without a single copy inside the graphics card, the step that breaks its driver.
+- When a phone takes the canvas away and the browser gives no other, she gets the list of games in about five seconds; before, she stayed in the clouds for ever.
+- Coming back on a new canvas no longer mixes the looks of the old one with the new one, and a canvas lost while it is being made is tried again.
+- Service worker cache `laboratorio-mellis-1.74.2`.
+
 ## [1.74.1] — 2026-12-24
 ### Fixed
 - The hub's news button no longer bounces under the notch of a phone held sideways.

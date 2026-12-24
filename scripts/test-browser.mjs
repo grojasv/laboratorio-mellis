@@ -3530,6 +3530,27 @@ test('island: on the painted land, the first visit goes down to one house; a vis
   await page.locator('#back').click();
   assert.deepEqual(await page.evaluate(() => [Mellis.world.state().g.n, Object.keys(Mellis.world.state().c.clock.p).length]), [1, 3]);
 });
+test('island: on the painted land, a card that breaks when it copies (Pixel 10) is never asked to; a canvas taken away comes back, and if the browser gives no more she gets the list of games, never the clouds for ever', { width: 360, height: 640 }, async (page) => {
+  await quick(page);
+  await page.addInitScript(() => {
+    const C = HTMLCanvasElement.prototype, G = WebGL2RenderingContext.prototype, get = C.getContext, ask = G.getParameter; window.copies = 0;
+    C.getContext = function (kind, ...a) { return kind === 'webgl2' && sessionStorage.getItem('test.blocked') ? null : get.call(this, kind, ...a); };
+    G.getParameter = function (k) { return k === 0x9246 ? 'ANGLE (Imagination Technologies, PowerVR D-Series DXT-48-1536, OpenGL ES 3.2)' : ask.call(this, k); };
+    for (const f of ['copyTexSubImage2D', 'copyTexSubImage3D']) { const was = G[f]; G[f] = function (...a) { window.copies++; return was.apply(this, a); }; }
+  });
+  await page.goto(`${URL_}world/index.html?paint=1`);
+  const up = () => page.waitForFunction(() => { const t = Mellis.island && Mellis.island.land.test; return t && document.querySelector('.isle.ready') && !t.paint().gl.isContextLost(); });
+  const fall = () => page.evaluate(() => { window.before = 1; Mellis.island.land.test.paint().gl.getExtension('WEBGL_lose_context').loseContext(); });
+  await up();
+  assert.deepEqual(await page.evaluate(() => { const t = Mellis.island.land.test, gl = t.paint().gl; return [t.dots.care, window.copies, gl.getError(), !!t.paint().art.house1]; }), [true, 0, 0, true], 'every drawing went up without one copy');
+  await fall();
+  await page.waitForFunction(() => !document.querySelector('.isle.ready')); await up();
+  assert.deepEqual(await page.evaluate(() => [window.before, Mellis.island.land.test.dots.fallen, window.copies, Mellis.island.land.test.paint().gl.getError()]), [1, 1, 0, 0], 'the same visit goes on, on a new canvas');
+  await page.evaluate(() => sessionStorage.setItem('test.blocked', '1'));
+  await fall();
+  await page.waitForFunction(() => !window.before && document.querySelectorAll('#island a[href*="games/"], #tray a[href*="games/"]').length > 10);
+  assert.equal(await page.locator('.i-veil:visible').count(), 0, 'no clouds before the list');
+});
 test('island: on the painted land, the balloon brings the parcel and she opens it; the four corners open in two taps and close at their door, with what was saved before', { width: 360, height: 640 }, async (page) => {
   await quick(page);
   // What 1.59 left on a phone: no format number, no wonders
