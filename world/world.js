@@ -12,7 +12,6 @@
   const T = {
     title: L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island'),
     mine: L('La motxilla', 'La mochila', 'The bag'),
-    news: L('Teniu coses noves a la motxilla!', '¡Tenéis cosas nuevas en la mochila!', 'You have new things in the bag!'),
     pick: L('Triau-ne una!', '¡Elegid una!', 'Choose one!'),
     place: L('Posau-ho allà on vulgueu!', '¡Ponedlo donde queráis!', 'Put it wherever you like!'),
     play: L('A jugar!', '¡A jugar!', 'Play!'),
@@ -230,10 +229,10 @@
   const plain = (svg) => svg.replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim()).replace(/class="lit"/g, `fill="${css.getPropertyValue('--lit').trim()}"`);
   const OUT = 5;                                                    // the most prizes of one corner that may be out of doors
   function outside(id) {
-    const d = W.def(id), lv = W.levels(id), closed = W.parcels(id).map((x) => x.prize), l = W.last(), newest = (p) => !!l && l.corner === id && l.id === p;
+    const d = W.def(id), lv = W.levels(id), last = Object.keys(((W.state().c || {})[id] || {}).p || {}).pop(), closed = W.parcels(id).map((x) => x.prize), l = W.last(), newest = (p) => !!l && l.corner === id && l.id === p;
     return d.prizes.filter((p) => lv[p.id] && !closed.includes(p.id) && !W.visiting(id, p.id))
-      .sort((a, b) => newest(b.id) - newest(a.id) || lv[b.id] - lv[a.id]).slice(0, OUT)
-      .map((p) => ({ id: p.id, name: p.name, level: lv[p.id], gold: lv[p.id] === 3 && d.gild !== false, traits: W.traits(id, p.id), newest: newest(p.id), svg: plain(W.svgOf(id, p.id, lv[p.id])) }));
+      .sort((a, b) => newest(b.id) - newest(a.id) || (b.id === last) - (a.id === last) || lv[b.id] - lv[a.id]).slice(0, OUT)
+      .map((p) => ({ id: p.id, name: p.name, level: lv[p.id], gold: lv[p.id] === 3 && d.gild !== false, traits: W.traits(id, p.id), newest: newest(p.id), last: p.id === last, svg: plain(W.svgOf(id, p.id, lv[p.id])) }));
   }
   function corners(ids) {
     const gifts = W.waiting();
@@ -263,7 +262,7 @@
       newest: () => (W.last() || {}).corner || '',
       calling() { if (where.view === 'island') { say(T.who); if (land.note) land.note(T.who); } },          // with nothing won yet: she is before the first house
       going(id) { if (window.WorldPlaces) window.WorldPlaces.hush(); W.enter(id).catch(() => {}); },
-      house: true, enter: go, near,
+      house: true, enter: go, near, play: (id) => play(gameOf(id)), lately: () => M.store.get('mellis.recent', []),
       // behind the clouds: what a corner and a parcel need, and the corners waited for by name (the newest, the parcels)
       before: () => Promise.all([extras().catch(() => {}), near([...new Set([...W.waiting(), (W.last() || {}).corner])].filter(Boolean))]),
       gift: go,                                                     // she tapped the parcel at the door
@@ -337,10 +336,10 @@
     if (what === 'lift') { const t = W.things.all().find((x) => x.key === lifted); if (t) hold(t); } else if (what) { M.sounds.pop(); letGo(what === 'bag'); }
   });
   // ---------- What asks for her when she arrives on the land ----------
-  // One thing each time she arrives, the first there is of these: a parcel that waits, a wonder that is ready, who was already here
-  // (and after them the land's own surprise of the day). Each parcel, one wonder and that moment come once in a visit.
+  // One thing each time she arrives, the first there is of these: a parcel that waits, a wonder that is ready, who was already here.
+  // Each comes once in a visit.
   const brought = new Set();                                        // the corners whose parcel is already at the door
-  let opened = false, arrivals = 0, invited = false, toHold = 0;     // toHold: the thing she has just chosen and wants to place now
+  let opened = false, arrivals = 0, toHold = 0;     // toHold: the thing she has just chosen and wants to place now
   async function arrive() {
     const turn = ++arrivals;
     await land.ready;
@@ -354,19 +353,12 @@
     // Each house is a game, and what she wins there comes to live in it: who has prizes and never saw it is told once, and never again
     if (land.tell && !fresh() && W.once('circle')) { say(T.circle); await land.tell((W.last() || {}).corner || W.joined().find((g) => W.read(g.id).have).id, T.circle); return; }
     const next = !opened && W.wonders(window.WorldWonders).find((x) => !x.open && x.stage === x.of);
-    if (!next) { alreadyHere().catch((e) => console.error(e)).then((moment) => { if (!moment) invite(); }); return; }
+    if (!next) { alreadyHere().catch((e) => console.error(e)); return; }
     opened = true;
     W.wonder(next.id);                                              // saved before anything moves
     say(window.WorldWonders.find((x) => x.id === next.id).says);
     await land.unveil(next.id);
     if (!island.hidden) land.change();
-  }
-  // New things in her bag: it hops and the twins say so, once a visit. After that only its number stays, until she looks
-  function invite() {
-    if (invited || $('bag').hidden || !$('bag').querySelector('.n') || where.view !== 'island' || held || toy || !tray.hidden) return;
-    invited = true;
-    say(T.news);
-    anim($('bag'), [{ transform: 'none' }, { transform: 'translateY(-26px) rotate(-10deg)' }, { transform: 'scale(1.15, .85)' }, { transform: 'translateY(-12px) rotate(8deg)' }, { transform: 'none' }], 900);
   }
   // The twins' balloon leaves the parcel at the door of its corner. She opens it, never the page: with a tap (gift, below)
   async function bring(id) {

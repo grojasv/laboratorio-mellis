@@ -100,11 +100,11 @@ window.Crowd = (W) => {
   function prizes(home, out) {
     for (let i = live.length - 1; i >= 0; i--) if (live[i].prize && live[i].corner === home.corner) live.splice(i, 1);
     const g = groups.findIndex((q) => q.home === home); if (g >= 0) groups.splice(g, 1);
-    const sorted = [...out].sort((a, b) => GO.indexOf(goes(a)) - GO.indexOf(goes(b)) || (b.newest ? 1 : 0) - (a.newest ? 1 : 0)), dry = sorted.filter((q) => goes(q) !== 'swims');
+    const sorted = [...out].sort((a, b) => GO.indexOf(goes(a)) - GO.indexOf(goes(b)) || (b.newest ? 1 : 0) - (a.newest ? 1 : 0)), dry = sorted.filter((q) => goes(q) !== 'swims').sort((a, b) => !!(b.newest || b.last) - !!(a.newest || a.last));
     const team = dry.length > 1 || !sorted.length ? dry.slice(0, 3) : sorted.slice(0, 2), group = { home, x: home.x, z: home.z + 7.2, members: [], play: hash(home.corner) % PLAYS.length, t0: W.now };
     sorted.forEach((q, k) => {
       const kind = goes(q), id = `prize:${home.corner}:${q.id}`, r = rng(hash(id)), t = { piece: 'prize', art: id, x: home.x, z: home.z + 7, y: home.y, traits: natureOf(id, q.traits), level: q.level, gold: q.gold, newest: q.newest, name: q.name, prize: q.id, corner: home.corner, r, met: 0 };
-      if (team.includes(q)) { t.group = group; t.n = group.members.length; group.members.push(t); const [x, z] = place(group, t.n, 0); t.x = x; t.z = z; t.hover = kind === 'flies' ? 1 : 0; }
+      if (team.includes(q)) { t.group = group; t.n = group.members.length; t.lead = q === team[0]; group.members.push(t); const [x, z] = place(group, t.n, 0); t.x = x; t.z = z; t.hover = kind === 'flies' ? 1 : 0; }
       else if (kind === 'swims') { const c = cove(home.x, home.z, k); t.sea = true; t.swim = { x: c[0], z: c[1], rx: 3 + r() * 2, rz: 1.6, speed: 0.16 + r() * 0.08, at: r() * 6 }; t.x = c[0]; t.z = c[1]; t.y = 0; }
       else if (kind === 'flies') { t.orbit = { x: home.x, z: home.z + 3, r: 6 + r() * 2, up: 5 + r() * 2, speed: 0.3 + r() * 0.15, at: r() * 6.28 }; t.x = home.x + 5; t.y = home.y + 6; }
       else { t.pace = 0.9 + r() * 0.5; onPath(t, home.x + (r() - 0.5) * 8, home.z + 5); }

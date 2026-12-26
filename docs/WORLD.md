@@ -57,6 +57,7 @@ Both sides name a place in the same way: `{ corner: 'clock' }`, `{ region: 'pla'
 |---|---|
 | `corners()` | Every game, joined or not, in the order of `games.js`: see below |
 | `wonders()` | `[{ id, name, stage, of, open, seats, sat }]`: `stage` goes from 0 to `of` while it is being built; `open`: it is a toy now; `seats` and `sat`: the places of the sign of the next one, and how many are taken. The dragon's has `team: true` and `scales: [{ id, k, have }]`: one for each game, stone (`k: 0`), with its colour (1) or whole (2) |
+| `lately()` | The ids of the games she has played, the last one first (`mellis.recent`, the last six): who calls her is one she has not played for a while |
 | `next(id)` | The drawing of the prize she plays for in that corner: its shadow peeks out from behind the house. `''` while the corner's file has not come |
 | `faces(n)` | The drawings of `n` of her prizes, for the places of the next wonder |
 | `newest()` | The corner of the last prize she won, or `''`: the first look starts there |
@@ -91,6 +92,7 @@ One of `corners()`:
 | `enter(id)` | The camera is at the door: open it. The land does not change page nor cover the screen |
 | `at(regionId)` | The camera rests (or a trip begins) over that region; `''` for the whole island |
 | `prize(cornerId, prizeId)`, `wonder(id)` | She tapped it. The land has already answered by itself |
+| `play(id)` | She tapped ▶️ on the name of that house: its game starts at once |
 | `near([ids])` | She is near these corners, or is flying to them: their files are brought, and `change(ids)` when they are here. Asked once for each |
 | `before()` | → a Promise. The land has just begun to be made ready, behind the clouds: the island brings what is there from the first picture (what she put with her own hand, the bag), so nothing of it is left to do once the clouds have parted |
 | `gift(id)` | She tapped the parcel at that door: the corner opens and the parcel with it |
@@ -169,13 +171,15 @@ What a prize does when she drags it next to another one is the land's alone: it 
 
 ### The first look, and who calls her
 
-The first visit has one thing to touch (`opening0` in `map.js`), and one line, said and written under the bar for a few seconds («Cada casa és un joc…»): with no prizes, the whole island for a moment and down to the house she is sent to (`hint`), where somebody peeks out (`land/calls.js`): the shadow of the prize she can win there, with bright eyes, looking for her. The only hand of the screen is on it, the other houses sleep (zzz), and the next wonder stirs. A tap on the shadow makes it giggle, and is a tap on the house. **One invitation, no more**: until she has played once (`novice` in `world.js`: no prizes and no `mellis.recent`) there is no visitor, no 📷, no landmark that calls and no progress, only that house, the sentence and «Jocs». With prizes, the camera starts at the house of the newest one and goes up; two shadows at most peek out, always from houses where there is still something to win.
+The first visit has one thing to touch (`opening0` in `map.js`), and one line, said and written under the bar for a few seconds («Cada casa és un joc…»): with no prizes, the whole island for a moment and down to the house she is sent to (`hint`), where somebody peeks out (`land/calls.js`): the shadow of the prize she can win there, with bright eyes, looking for her. The only hand of the screen is on it, the other houses sleep (zzz), and the next wonder stirs. A tap on the shadow makes it giggle, and is a tap on the house. **One invitation, no more**: until she has played once (`novice` in `world.js`: no prizes and no `mellis.recent`) there is no visitor, no 📷, no landmark that calls and no progress, only that house, the sentence and «Jocs». With prizes, the camera starts at the house of the newest one and goes up.
+
+**After that, one invitation at a time, and games first** (`calls.js`): one shadow, never two, always from a house where there is still something to win: first the games she has not played lately, then those with fewest prizes. In a region, only a house of that region. While a parcel waits nobody peeks out: the parcel is the invitation. The sleeping houses' zzz and the wonder that stirs are seen only from close (34 units or less). Everything else (today's visitor, the surprise of the day, the real places, the next wonder's seats, new things in the bag) is there to be found, and does not call from high up.
 
 **While the land is on its way** the twins cross the clouds in their balloon (`.i-veil`, `.v-far`, `.w-fly`, with the light of the hour), and then the clouds part over the island and the balloon goes to its place on it. It is written in `world/index.html`, so it is the first thing painted, and it only moves with `transform` and `opacity` of layers already made: however busy the page is, it does not stop. **All the heavy work is done behind it** (the looks of the painter, the ground of what is on the screen, the album, the signs, the files of the first picture), and it opens when ten pictures in a row have come on time, or a second and a half later at most (`lift1` in `map.js`). About 2.4 s on the family's tablet and under a second on a quick phone. «Jocs» and ⬅️ answer all the while. Who comes back from a corner or from the house finds the land as it was, with no clouds. If something goes wrong while it is made ready, she gets the list, never clouds for ever.
 
 **For the first fifteen seconds after the clouds part, nothing may stop the picture.** What is not needed yet (the submarine's look, the corners far away, the clips of the voice, the service worker) waits until she lets the island be. Something new at the start goes behind the clouds or into that quiet, in slices of less than 16 ms.
 
-**The next wonder says who it needs** with no words: a row of places over its building site (`.i-seats`), with the faces of her prizes in the ones that are taken.
+**The next wonder says who it needs** with no words, when she is near it or taps its site: a row of places over it (`.i-seats`), with the faces of her prizes in the ones that are taken.
 
 ### 🗺️, the list of games
 
@@ -185,7 +189,7 @@ The island is the only way to the games, and 🗺️ is the quick one, and the o
 - **`world/index.html#list` opens it by itself**, and the land does not start to paint until she closes it. On the island, 🗺️ is there and answers before the land is built (`firstLand` in `world.js`).
 - **With no WebGL** there is no land: the list is the island (`flat`), with 🏠 where ✕ was, and ⬅️ in a corner comes back to it.
 - It has its own address, so the phone's back closes it. What is only read in it is never spoken: nothing to record.
-- **▶️ has one meaning everywhere: it starts the game.** So it is on the rows of the list, in a corner's bar and in a corner's explanation, where it is a real button; never on a house's name (that goes into the house), and in the telling of the island the game is drawn as 🎲. ⭐ and 🎁 are drawings, with no box round them.
+- **▶️ has one meaning everywhere: it starts the game.** So it is on the rows of the list, in a corner's bar and in a corner's explanation, where it is a real button; and at the end of a house's name on the land (the last 46 px of the plate; the rest of the name, and the house, go into the house), and in the telling of the island the game is drawn as 🎲. ⭐ and 🎁 are drawings, with no box round them.
 
 ### The way home
 
@@ -206,14 +210,14 @@ Only one thing asks for her each time she arrives on the land, the first there i
 2. **What the island is for**, once for ever (`tell` in `map.js`, `y.circle` in what is saved), for who has prizes already: from high up the drawings of all the games jump, the balloon brings a parcel to the house of her newest prize while ▶️ ⭐ 🎁 come up one by one, the prize hops, and the camera goes back up. About twelve seconds, and any touch, or anything she asks for (`mine`), ends it. Who starts with nothing lives it for real with her first prize (`Life.first`), and is never told.
 3. **A wonder** that is ready opens before her eyes, one a visit.
 4. **Who is already here**: what came over from before the island, once for ever.
-5. **New things in her bag**: 🎒 hops and the twins say so, once a visit; then only its number stays, until she opens it.
-6. **Who has come to visit** (below), or, when they have been helped, **the surprise of the day**, which is the land's own.
+
+New things in her bag only show their number on 🎒. Who has come to visit (below) and the surprise of the day are on the land, for her to find.
 
 Coming with ✋ from a corner, the thing she has just chosen is in her hand and nothing else asks; what was waiting comes when she lets go of it.
 
 ### Somebody comes to visit
 
-A reason to come back every day, with nothing to lose when she does not (`land/visits.js`, `rules.guest` and `rules.helped`). From three prizes on, somebody waits in a boat at the cove with a wish, which is a trait of the prizes (somebody who sings, who flies, who is strong…); its sign shows the wish from high up. Four of her prizes come to the beach and show what they can do; she touches the one who can help, and the whole beach does it: a scene of 4 to 6 seconds, another one for each wish, with the friends, the visitor, the houses behind and the sea (`land/visits-scenes.js`). Another one does its own trick, very big, ends on its head, and they laugh: there are no hearts, and nobody fails. The visitor leaves a tile for the wall by the beach; twelve make a picture, and the finished ones are there for ever (a tap on the wall).
+A reason to come back every day, with nothing to lose when she does not (`land/visits.js`, `rules.guest` and `rules.helped`). From three prizes on, somebody waits in a boat at the cove with a wish, which is a trait of the prizes (somebody who sings, who flies, who is strong…); its sign shows the wish when she comes down to the coves (the region's view reaches as far as the boat), not from high up. Four of her prizes come to the beach and show what they can do; she touches the one who can help, and the whole beach does it: a scene of 4 to 6 seconds, another one for each wish, with the friends, the visitor, the houses behind and the sea (`land/visits-scenes.js`). Another one does its own trick, very big, ends on its head, and they laugh: there are no hearts, and nobody fails. The visitor leaves a tile for the wall by the beach; twelve make a picture, and the finished ones are there for ever (a tap on the wall).
 
 - **One each day she opens the island, in their order.** Who is not helped waits: a day she does not come is not counted, there are no streaks and no luck (the same visitor asks for the same thing, `Visits.choose`), and there is always somebody who can do it.
 - **What is saved** is `g: { n, d }`: how many have been helped, and the day of the last one. It is saved when she touches the right friend.
@@ -226,7 +230,7 @@ Its shape and its places are the real ones, with north up. `land/regions.js` has
 - **The coast** (`COAST`) is Natural Earth's at 1:10m (public domain, naturalearthdata.com), 154 points brought down to 85: `x = (km east of 2.35° E − 48) × 1.5`, `z = (km south of 39.97° N − 43) × 2.05`. The two scales differ because the land is seen lying down: on the screen it is 12 % narrower than the real one, and 18 % on a long phone, where the camera looks from a little higher (`high` in `map.js`; `?high=0.98` in the address compares).
 - **What is not to scale**: Cap de Formentor, the bay of Pollença and the coves of the south-east are a little bigger, to be recognised and to have room; Cabrera is nearer; sa Dragonera is off its own tip, bigger than it is, and the dragon grows when it gets up.
 - **Nine regions**: Palma (`poble`), Es Pla (`pla`), Serra de Tramuntana (`serra`), Llevant (`pinar`) and Cales de Santanyí (`cala`) have the houses of the five shelves; Cap de Formentor (`far`), Es Trenc (`salines`), Sa Dragonera (`drac`) and Cabrera (`cabrera`) have none. The ids are the ones of before and never change: they are in addresses and in what is saved.
-- **The signs from high up** stand where `sign` says, over the sea beside their region whenever it is on the coast, and move only a little from there: they never go to another region, nor over the round sign of a game. A name longer than 11 letters goes in two lines. `north` makes an upright phone look farther north, when what is to be seen first is there (la Seu, over the bay).
+- **The signs from high up** stand where `sign` says, over the sea beside their region whenever it is on the coast, and move only a little from there: they never go to another region, nor over the round sign of a game. A name longer than 11 letters goes in two lines. `north` makes an upright phone look farther north, when what is to be seen first is there (la Seu, over the bay); a negative one looks farther south, also sideways (the coves, where the visitor waits).
 - **La Seu, first**: nothing stands between it and the water, and the ground of the ten real places (`Toys.MARKS`, `Toys.ROOMS`) is flat and free.
 - **What she had put on the land before it was Mallorca** came along, once (`land/moved.js`): each thing with the house or the place it was nearest to, on the same side of it, and what floats, on the sea. `h.m` in the save says of which land its places are (`LAND` in `shared/world.js`). If the land changes its shape again: one more number, and the way from the one before. To see it: `?fixture=1&before=1&placed=60`.
 
@@ -237,7 +241,7 @@ Ten places of Mallorca can be touched, from the first day and with nothing to wi
 - **A tap goes there and the place does its act**, half the screen wide, on the land itself: the drawing of the page lies exactly over the one of the land while the camera is there, so its parts can move. Under it, its name and one true sentence, which the twins say. Another tap, again.
 - **A house never loses its tap**: its sign first, and then whichever has its middle nearer to her finger. The flowers and the lamps before a place give way to it.
 - **Cap de Formentor has one lighthouse**, the wonder that is being built: while it is a building site, the act shows how it will be. **Sa Dragonera is the dragon**: it answers as always, with its words.
-- **They call**: when she lets the island be for five seconds, one of them does something small, with a star over it; another one nine seconds later, for a minute at most, first the ones she has never touched. With "reduce motion", none.
+- **They do not call by themselves** (one invitation at a time, and games first): only the one she has asked for in 🗺️ does something small, with a star over it.
 - **🗺️ has them too**, in the row of their region: in colour once touched, a shadow before (`WorldPlaces.marks`, when `places.js` has come). A shadow takes her near, and the place calls.
 - **The first time she comes down to a region**, the twins say where it is in Mallorca, once and in ten words at most (`PLACES` in `world/places.js`). A new region needs its line there, and its sources in LANDMARKS.md.
 
@@ -247,7 +251,7 @@ Ten places of Mallorca can be touched, from the first day and with nothing to wi
 |---|---|
 | `regions.js` | A region: one entry in `REGIONS` (its ground, hills, plots, trees, things, animals and villagers). `RAILS` and `ROADS` beside it |
 | `pieces.js`, `folk.js` | A drawing: one entry with its box, its lamps and what it does when it is tapped. A villager is one line in `WHO` |
-| `later-art.js` | The same, for what is not there every day of the year (the feasts, the trees of a season, the snowman, a wonder being built, the visitors by sea) and the little train: it does not weigh at the start, and it comes behind the clouds. Whoever draws one of them outside the land waits for `Pieces.later()` (the calendar's corner, the twins' house, a postcard) |
+| `later-art.js` | The same, for what is not there every day of the year (the feasts, the trees of a season, the snowman, a wonder being built, the visitors by sea, the small houses) and the little train: it does not weigh at the start, and it comes behind the clouds. Whoever draws one of them outside the land waits for `Pieces.later()` (the calendar's corner, the twins' house, a postcard) |
 | `life.js` | The hours of the day, the movements, the voices, the answers to a tap (`VERBS`) and today's surprise (`SURPRISES`) |
 | `year.js` | The seasons, the feasts (`FEASTS`) and the weather, all by the date |
 | `crowd.js` | Where everybody is and what they do |
@@ -255,7 +259,7 @@ Ten places of Mallorca can be touched, from the first day and with nothing to wi
 | `toys.js`, `toys-art.js` | The wonders as toys: one entry each, and their drawings |
 | `landmarks.js`, `landmarks-art.js`, `marks.js` | The real places of Mallorca: their words and their acts, their drawings, and what they do on the land |
 | `doors.js` | The sign of each house with its game's drawing, and the line and drawings of what the island is for |
-| `calls.js` | Who calls her: the shadows that peek out, the houses that sleep, the wonder that stirs |
+| `calls.js` | Who calls her: the shadow that peeks out, the houses that sleep, the wonder that stirs |
 | `visits.js`, `visits-scenes.js`, `visits-art.js` | Who comes to visit each day, the scene of each wish, and the wall of tiles |
 | `dragon.js` | The last wonder, asleep and awake |
 | `hand.js` | What she puts with her own hand: the free ground, the thing in her finger, who answers and who uses it |
@@ -265,8 +269,15 @@ Ten places of Mallorca can be touched, from the first day and with nothing to wi
 The head of each file says how to add to it. What holds for all of it:
 
 - **A plot is for ever.** Its number is in `games.js` and its place in `regions.js`. New plots go at the end of their region's list, laid like bricks (rows 11 apart, houses 16.5 apart in a row), so that the house, its prizes and its name have room when every game has moved in. A region is seen from where all the houses that have moved in fit, and shows as many of their names as have room.
+- **Games first.** A region seen whole (between about 34 and 60 units, `band` in `map.js`) is its games, and nothing stands in their way:
+  - The camera looks from a little higher, so the houses are farther apart, and each name stands at the foot of its house with its ▶️, big enough for a finger at 360×640. The bar of its prizes comes from closer.
+  - The neighbours go pale, their round signs go and their names wait (`pale`, `W.here`): a colour mixed in the drawing's own shader, not one more pass, so it costs a weak card nothing. A tap on a pale house goes to its region. What she has put with her own hand is never hidden, only paler there like everything round it.
+  - One prize waits at each door, the newest (`lead` in `crowd.js`). The others, and the villagers, come out when she is near (`nearby`: from 34 units, all of them at 27).
+  - The wheel and the balloon are a third smaller, and grow when she goes to them.
+  - Few plants and lamps (`grow` and `things` in `regions.js`), and no small houses that are not a game: those are only in the calendar's feasts.
+- **From high up** the round signs of the games are as big as fit side by side (`FAR` in `doors.js`) and as bright at night as at noon; a region with no games has a smaller, softer name.
 - **Everything answers a finger**: a new drawing needs its `tap`.
-- **Each house is a game**, and says so from any height. Close to it, a plate with the game's own name and `icon`, the ones of `games.js`; with no room for the name, the round plate with the `icon`. Everywhere else, from the whole island too, a round sign with the `icon` at its foot (`land/doors.js`), a tap on which is a tap on the house. The ring round it has the colour of the game's shelf (`MELLIS_SHELVES`), as on the hub's door, and so has the drawing on the sign of its region: which games live where can be seen at once. No sign covers another from high up (`npm test` looks at 360×640). In a region with five houses or more the names are smaller, the ones without room choose first and the rest move (`settle` in `map.js`, once for each place she looks from); no plate lies on another one, at 360×640, sideways and with 130 % text.
+- **Each house is a game**, and says so from any height. Close to it, a plate with the game's own name, its `icon` (the ones of `games.js`) and ▶️; with no room for the name, the round plate with the `icon`. Everywhere else, from the whole island too, a round sign with the `icon` at its foot (`land/doors.js`), a tap on which is a tap on the house. The ring round it has the colour of the game's shelf (`MELLIS_SHELVES`), as on the hub's door, and so has the drawing on the sign of its region: which games live where can be seen at once. No sign covers another from high up (`npm test` looks at 360×640). In a region with five houses or more the names are smaller, the ones without room choose first and the rest move (`settle` in `map.js`, once for each place she looks from); no plate lies on another one, at 360×640, sideways and with 130 % text.
 - **Nothing covers what she looks at**: from very close what stands in front turns to glass, and the signs look for the place where they cover the least (a parcel first, then the names, the faces of her prizes, the houses). The parcel is over everything.
 - **The phone stays cool.** Five seconds after her last touch the island paints 30 pictures a second, after 20 s 15, after a minute 8 and after three 2, and everybody walks slower too; a touch wakes it at once. With "reduce motion" it paints only when something changes. A corner does the same, with the same steps, and has nothing to do for it (`world/cool.js`): what its scene asks with `requestAnimationFrame` waits for the next picture, and its endless movements (CSS or WAAPI) are taken forward by hand, in their place. So a scene moves by the time that has passed, never by counting pictures.
 - **She touches it before it is finished.** Nothing holds the phone for long: the ground is worked out a little at a time (`Land.grow`, a rest every 8 ms; `Land.build` does the same at once, for the tests), the drawings go into the album one shelf at a time, and what is not on the screen waits. New work at the start goes in small steps too, so that «Jocs» answers.

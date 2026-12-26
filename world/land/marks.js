@@ -1,9 +1,9 @@
 // The real places of Mallorca on the land (landmarks.js has their names, their sentence and what they do; Toys.ROOMS where each one is). There
 // from the first day, for whoever looks: nothing to win. Brought after the first picture.
-//   const marks = Marks(W, { hud, trip, watched, quiet, seat, drop })   (map.js)
+//   const marks = Marks(W, { hud, trip, watched, seat, drop })   (map.js)
 //     trip(x, z, how near, how wide, its region, its z) → true when the camera is there, and nothing stands before it · watched(): she is still looking at it
-//     quiet(): how long since she touched anything, 0 if something is going on · seat(id): the region it is in · drop(f): takes things out of the land
-//   marks.move()             once a picture: how big they are from here, the one that is open, and now and then one that calls
+//     seat(id): the region it is in · drop(f): takes things out of the land
+//   marks.move()             once a picture: how big they are from here, and the one that is open
 //   marks.at(x, y, t)        what she touches, t being what the land has there: the one that is open, by its drawing or its words, or the one
 //                            under her finger. The flowers before it give way to it; somebody, or a house whose middle is nearer, never does
 //   marks.go(id, seek)       takes her there; seek: only to where it can be seen, and it calls
@@ -68,7 +68,7 @@
     // awake for good, it is played with at once: its words come the first time it flies
     const drac = Toys.get('drac'), up = drac && drac.start; if (up) drac.start = function (w, me) { up.call(this, w, me); if (W.island.marked('dragonera')) return; const el = words(by.get('dragonera')); W.island.mark('dragonera'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 260); }, 6000); };
 
-    // ---------- Now and then one of them calls: something small of its own, and a star over it. One at a time, first the ones she has never touched ----------
+    // ---------- One that calls, when she has asked for it in the list: something small of its own, and a star over it ----------
     const LITTLE = {
       moli: (t) => { t.boost = W.now; }, tren: (t) => W.burst(t, 'smoke', 3, 0.9), formentor: (t) => { if (!t.site) t.beam = W.now + 2600; }, dragonera: (t) => { if (!t.hidden) t.awake = W.now + 1700; },
       drach: (t) => W.burst(t, 'note', 3, 0.7), lluc: (t) => W.burst(t, 'note', 3, 0.8), albufera: (t) => { for (const i of [0, 1]) W.bit('bird', t.x + i * 2, t.y + 4, t.z + 0.4, { vx: -3, vy: 2.4 + i, flap: 90, size: 1.2, ms: 2200 }); }, talaiot: (t) => W.burst(t, 'leafbit', 3, 0.8),
@@ -77,12 +77,6 @@
     function call(id) {
       const t = thing(id); if (!t) return; const s = W.screen(t.x, t.y, t.z), k = Math.max(1.1, 24 / s.s); W.move(t, 'hop'); (LITTLE[id] || ((q) => W.burst(q, 'spark', 4, 0.7)))(t);
       W.bit('star', t.x, t.y + top(t) * 0.9, t.z + 0.5, { vy: k * 0.9, size: k, vr: 2, ms: 1900 }); for (const i of [-1, 1]) W.bit('spark', t.x + i * k, t.y + top(t) * 0.8, t.z + 0.5, { vy: k * 0.4, size: k * 0.8, ms: 1300 });
-    }
-    let last = 0, turn = 0;
-    function idle() {
-      const q = G.quiet(); if (W.calm || q < 5000 || q > 60000 || W.now - last < 9000) return; last = W.now;
-      const seen = list.filter((d) => { const t = thing(d.id), s = t && t.a && W.screen(t.x, t.y, t.z); return s && s.d > 1 && s.x > 20 && s.x < W.wide() - 20 && s.y > 90 && s.y < W.tall() - 90; }), fresh = seen.filter((d) => !W.island.marked(d.id)), from = fresh.length ? fresh : seen;
-      if (from.length) call(from[turn++ % from.length].id);
     }
     // how far from the middle of what is seen of it, 1 = its edge
     const off = (t, x, y) => { if (!t || !t.a || t.hidden) return 9; const s = W.screen(t.x, t.y, t.z), k = W.scale(t) * s.s, w = Math.max(17, t.a.w * k * 0.46), h = Math.max(17, t.a.h * k * 0.5); return Math.max(Math.abs(x - s.x) / w, Math.abs(y - s.y + (t.a.h * k) / 2) / h); };
@@ -95,7 +89,7 @@
       go, list, get open() { return open && open.id; }, call,
       move() {
         const f = W.far(); for (const t of here.values()) t.size = mix(1, FAR, f);
-        if (!open) { idle(); return; } if (!G.watched()) { close(); return; } if (open.id === 'formentor' && open.big && W.now > open.till) bare(open); place();
+        if (!open) return; if (!G.watched()) { close(); return; } if (open.id === 'formentor' && open.big && W.now > open.till) bare(open); place();
       },
       at(x, y, u) {
         if (!open) return W.v < 60 && matters(u) ? u : under(x, y) || u; const r = open.sign.getBoundingClientRect(), h = G.hud.getBoundingClientRect(), b = open.big && open.box, on = (q) => q && x > q[0] && x < q[2] && y > q[1] && y < q[3];
