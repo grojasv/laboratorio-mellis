@@ -342,6 +342,7 @@
       <button class="install" id="news-all">🎁 <span id="news-all-label"></span></button>
       <button class="install" id="install" hidden>📲 <span id="install-label"></span></button>
       <a class="install" href="families/index.html">👪 <span id="families-label"></span></a>
+      <button class="install" id="share">💌 <span id="share-label"></span></button>
     </div>
     <div class="version" id="foot"></div>
   </main>
@@ -594,11 +595,18 @@
       if (!$('news-pop').hidden) renderNews();
       $('install-label').textContent = M.t(INSTALL);
       $('families-label').textContent = M.t(FAMILIES);
+      $('share-label').textContent = M.t(SHARE);
       renderDoor();
     }
     const ISLAND = L("L'illa de les Mellis", 'La isla de las Mellis', 'Mellis Island');
     const PLAY = L('A jugar!', '¡A jugar!', 'Play!');
     const INSTALL = L("Instal·la el laboratori", 'Instala el laboratorio', 'Install the lab');
+    // To send the lab to a friend. {url} keeps SHARE_TEXT out of the recordings: it is written, never said (speech/phrases.mjs)
+    const SHARE = L('Comparteix-lo', 'Compártelo', 'Share it'), COPIED = L('Enllaç copiat!', '¡Enlace copiado!', 'Link copied!');
+    const SHARE_TEXT = L(
+      'Mirau el Laboratorio Mellis: jocs per aprendre, per a infants de 6 a 8 anys, en català, castellà i anglès. Gratis i sense anuncis: {url}',
+      'Mirad el Laboratorio Mellis: juegos para aprender, para niños y niñas de 6 a 8 años, en catalán, castellano e inglés. Gratis y sin anuncios: {url}',
+      'Have a look at Laboratorio Mellis: learning games for children aged 6 to 8, in Catalan, Spanish and English. Free, with no adverts: {url}');
     const FAMILIES = L('Per a famílies', 'Para familias', 'For families');
     newsReady.then(() => { render(); intro(); });
 
@@ -622,6 +630,11 @@
     M.onLang(render);
     M.onInstallable((can) => { $('install').hidden = !can; });
     $('install').addEventListener('click', () => { M.install(); });
+    $('share').addEventListener('click', async () => { // to a friend: the lab's own address, never this page's state
+      if (await M.share(M.t(SHARE_TEXT).replace(' {url}', ''), new URL('./', location.href).href) !== 'copied') return;
+      $('share-label').textContent = M.t(COPIED);
+      setTimeout(() => { $('share-label').textContent = M.t(SHARE); }, 2500);
+    });
 
     // ---------- The door: the island, with the house of every game ----------
     const door = $('world-door'), balloon = $('wd-balloon'), W = M.world;

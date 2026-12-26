@@ -194,13 +194,7 @@
 
   // Share this page's link (the native share sheet: WhatsApp, mail…), or copy it.
   async function share() {
-    const url = new URL('./', location.href).href;
-    const text = M.t(T.shareText);
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Laboratorio Mellis', text, url }); } catch (e) { /* cancelled */ }
-      return;
-    }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); } catch (e) { prompt('', url); return; }
+    if (await M.share(M.t(T.shareText), new URL('./', location.href).href) !== 'copied') return;
     $('copied').textContent = M.t(T.copied);
     $('copied').hidden = false;
     setTimeout(() => { $('copied').hidden = true; }, 2500);
