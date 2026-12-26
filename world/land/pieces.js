@@ -82,9 +82,6 @@ window.Pieces = (() => {
   add('salt', [66, 46], () => p('M4 44 Q22 38 32 6 Q44 38 62 44 Q32 49 4 44 Z', '#fff') + f('M33 9 Q44 38 60 43 Q46 45 36 44 Q40 28 33 9 Z', '#cfe0f5') + l('M20 34 h0 M28 24 h0 M26 38 h0', '#a9c3e6', 3), { solid: 1.2, tap: 'spark' });
 
   // ---------- The village ----------
-  add('house1', [118, 112], () => chimney(80, 14, '#fff3df') + wall(18, 50, 82, 60, '#fffaf0') + tiles(8, 110, 24, 54, 16, '#e8794c', '#b84a39') + win(32, 66, '#3f9d6c') + win(74, 66, '#3f9d6c') + door(51, 110, 18, 32, '#3f9d6c') + pot(40, 110) + pot(84, 110, '#ffd23f'), { solid: 2.2, tap: 'house', smoke: [27, 104], lamps: [[-21, 36, 26], [21, 36, 26]] });
-  add('house2', [112, 134], () => wall(14, 44, 84, 88, '#f3d9a4') + spread(9, (i) => l(`M${22 + (i * 31) % 62} ${58 + i * 8} h9`, 'rgba(160,110,50,.45)', 2.2)) + tiles(5, 107, 18, 48, 14, '#dd6b45', '#a8433a') + win(28, 58, '#3a86c8') + win(72, 58, '#3a86c8') + r(22, 80, 68, 4, 1, '#c79b5f', 2.6) + p('M40 132 v-22 a16 16 0 0 1 32 0 v22 Z', '#7d4f2e', 3) + l('M56 130 V96', 'rgba(42,31,92,.4)', 2) + pot(24, 80, '#ff8cc6') + pot(88, 80, '#ff8cc6'), { solid: 2.1, tap: 'house', lamps: [[-22, 68, 26], [22, 68, 26]] });
-  add('house3', [92, 150], () => chimney(58, 10, '#ffc9b5') + wall(12, 44, 68, 104, '#ffc9b5') + tiles(4, 88, 20, 48, 13, '#e8794c', '#b84a39') + win(22, 58, '#2e8b8b') + win(56, 58, '#2e8b8b') + win(22, 88, '#2e8b8b') + r(48, 104, 30, 4, 1, '#fff3df', 2.6) + door(54, 104, 16, 26, '#2e8b8b') + l('M50 104 v-10 h26 v10 M56 104 v-10 M63 104 v-10 M70 104 v-10', I, 2) + door(26, 148, 18, 30, '#a8703f') + pot(60, 148), { solid: 1.8, tap: 'house', smoke: [18, 142], lamps: [[-18, 82, 24], [16, 82, 24], [-18, 52, 24]] });
   // The twins' house: two of everything
   add('casa', [178, 156], () => chimney(132, 26, '#fff3df') + wall(16, 70, 146, 84, '#fff6e6') + tiles(4, 90, 26, 74, 36, '#ff7f6b', '#c94f56') + tiles(88, 174, 26, 74, 36, '#8f6bff', '#5f43c4') +
     [[47, '#ff8cc6'], [131, '#b79bff']].map(([x, col]) => c(x, 58, 11, col, 3.4) + c(x, 58, 6.6, LAMP, 2.6) + win(x - 7, 84, col, 14, 18) + door(x - 11, 154, 22, 36, col === '#ff8cc6' ? '#ff6f91' : '#8f6bff')).join('') +
@@ -186,5 +183,5 @@ window.Pieces = (() => {
   const wrap = (id, body, box) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box[0]} ${box[1]}" overflow="visible">${body}</svg>`;
   // later(): the rest of the box (later-art.js: the feasts, what is being built). Who draws one of those waits for it: a corner with `needs`, the house, a postcard
   let rest = null; const later = () => (rest = rest || new Promise((ok) => { const s = document.createElement('script'); s.src = HERE.replace('pieces', 'later-art'); s.onload = ok; s.onerror = () => { rest = null; ok(); }; document.head.append(s); }));
-  return { box: A, later, add, svg: (id) => wrap(id, A[id].art(), A[id].box), twins, INK: I, LAMP, tools: { p, f, l, c, e, r, g, puff, leaf, eye, shut, smile, cheek, spread, SH, win, door, trunk, wall, tiles } };
+  return { box: A, later, add, svg: (id) => wrap(id, A[id].art(), A[id].box), twins, INK: I, LAMP, tools: { p, f, l, c, e, r, g, puff, leaf, eye, shut, smile, cheek, spread, SH, win, door, trunk, wall, tiles, pot, chimney } };
 })();

@@ -11,19 +11,23 @@
 .i-hud .i-sign { display: flex; align-items: center; min-height: 44px; }
 .i-sign i { display: grid; place-items: center; width: 27px; height: 27px; margin: 0 -9px 0 0; z-index: 1; font-size: .9rem; background: radial-gradient(circle closest-side, #fff 74%, var(--of, #fff) 80%); border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; }
 .i-sign i + b { padding-left: 13px; font-size: .76rem; padding-top: 4px; padding-bottom: 5px; border-width: 2.5px; }
-.i-hud .small b { background: #fff; font-size: .76rem; padding: 4px 8px 5px; border-width: 2.5px; border-radius: 11px; }
+.i-hud .small b { background: rgba(255, 255, 255, .72); color: #4d5580; font-size: .68rem; padding: 3px 7px 4px; border: 2px solid rgba(58, 58, 92, .5); border-radius: 10px; box-shadow: none; }
 .i-sign b { text-align: center; }
-@media (max-width: 480px) { .i-hud .i-sign { min-height: 36px; } .i-sign i { width: 23px; height: 23px; font-size: .78rem; } .i-sign i + b { padding: 3px 7px 4px 11px; font-size: .72rem; } .i-hud .small b { font-size: .72rem; padding: 3px 7px 4px; } }
-.i-hud .i-plate { display: grid; justify-items: center; }
+@media (max-width: 480px) { .i-hud .i-sign { min-height: 36px; } .i-sign i { width: 23px; height: 23px; font-size: .78rem; } .i-sign i + b { padding: 3px 7px 4px 11px; font-size: .72rem; } }
+/* a game: its drawing, its name and ▶️, which starts it (map.js, tap: the last 46 px) */
+.i-hud .i-plate { display: grid; grid-template-columns: auto auto auto; align-items: center; justify-items: center; min-height: 44px; }
 .i-plate b { font-size: .95rem; }
 .i-plate span:not(.i-hand) { width: 82px; height: 12px; margin-top: -2px; border: 3px solid #3a3a5c; border-radius: 9px; background: #fff; overflow: hidden; }
 .i-plate u { display: block; height: 100%; background: #ffc21a; }
-.many .i-plate b { font-size: .8rem; padding: 4px 7px 5px; border-width: 2.5px; border-radius: 11px; box-shadow: 0 2px 0 #3a3a5c; }
-.many .i-plate span:not(.i-hand) { width: 58px; height: 9px; border-width: 2.5px; }
 /* the game's own drawing, the one of its card in the hub, goes with its name; with no room for the name, it stays alone on its house */
-.i-hud .i-plate { grid-template-columns: auto auto; }
-.i-plate i { display: grid; place-items: center; width: 34px; height: 34px; margin: -3px -10px 0 0; z-index: 1; font-size: 1.15rem; background: radial-gradient(circle closest-side, #fff 74%, var(--of, #fff) 80%); border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; } .i-plate b { padding-left: 14px; } .i-plate span:not(.i-hand) { grid-column: 1 / 3; }
-.many .i-plate i { width: 27px; height: 27px; font-size: .95rem; border-width: 2.5px; box-shadow: 0 2px 0 #3a3a5c; } .many .i-plate b { padding-left: 13px; }
+.i-plate i { display: grid; place-items: center; width: 34px; height: 34px; margin: -3px -10px 0 0; z-index: 1; font-size: 1.15rem; background: radial-gradient(circle closest-side, #fff 74%, var(--of, #fff) 80%); border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; } .i-plate b { padding-left: 14px; } .i-plate span:not(.i-hand) { grid-column: 1 / 4; } .i-plate b { padding-right: 15px; line-height: 1.05; }
+.i-plate em { box-sizing: border-box; width: 42px; height: 42px; margin-left: -11px; z-index: 1; background: #ff9f1c; border: 3px solid #3a3a5c; border-radius: 13px; box-shadow: 0 3px 0 #3a3a5c; display: grid; place-items: center; }
+.i-plate em::before { content: ''; margin-left: 4px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
+.far .i-plate span:not(.i-hand), .i-plate.pin em { display: none; }
+/* many games in a region: narrow, each at the foot of its own house, with the drawing on a corner */
+.many .i-plate b { font-size: .76rem; padding: 5px 12px 6px 9px; border-width: 2.5px; box-shadow: 0 2px 0 #3a3a5c; } .many .i-plate em { width: 36px; height: 40px; border-width: 2.5px; }
+.many .i-plate:not(.pin) i { position: absolute; left: -5px; top: -14px; width: 25px; height: 25px; font-size: .82rem; margin: 0; border-width: 2.5px; box-shadow: none; }
+@media (min-width: 900px) and (min-height: 600px) { .i-plate b { font-size: 1.1rem; } .i-plate em { width: 48px; height: 48px; } .many .i-plate b { font-size: .98rem; padding-left: 15px; } .many .i-plate em { width: 44px; height: 46px; } .many .i-plate:not(.pin) i { width: 32px; height: 32px; left: -12px; top: -21px; font-size: 1.05rem; } }
 .i-plate.pin { width: 44px; height: 44px; }
 .i-hud .i-plate.pin i { width: 44px; height: 44px; margin: 0; box-sizing: border-box; font-size: 23px; background: radial-gradient(circle closest-side, #fff 74%, var(--of, #fff) 80%); border: 3px solid #3a3a5c; border-radius: 50%; box-shadow: 0 3px 0 #3a3a5c; }
 .i-plate.pin b, .i-plate.pin span:not(.i-hand) { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
@@ -37,9 +41,6 @@
 @keyframes i-hand { 50% { transform: translateY(9px); } }
 .i-say b { background: #fff; font-size: 1.1rem; padding: 10px 14px; border-radius: 18px; }
 .i-say i { margin-right: -6px; font-size: 1.4rem; position: relative; z-index: 1; }
-.i-hud .i-hi { min-width: 44px; min-height: 44px; }
-.i-hi b { background: #fff; font-size: 1.15rem; padding: 6px 7px; border-radius: 16px 16px 16px 5px; animation: i-hi 1.8s ease-in-out infinite; transform-origin: 20% 100%; }
-@keyframes i-hi { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: rotate(-12deg); } 70%, 90% { transform: rotate(10deg); } }
 .i-found i { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: #fff; border: 4px solid #ff5f8f; border-radius: 50% 50% 50% 8px; box-shadow: 0 4px 0 rgba(58, 58, 92, .5); animation: i-call 1.6s ease-in-out infinite; }
 @keyframes i-call { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-12px) rotate(-9deg); } 88% { transform: scale(1.07, .93); } }
 /* It starts in the clouds with the twins' balloon, and they part when the land is ready (map.js, lift1). All of it moves by transform and opacity
@@ -72,7 +73,6 @@
 .i-seats i.in { border: 2.5px solid #3a3a5c; background: #ffe9bf; } .i-seats svg { width: 22px; height: 22px; display: block; }
 /* who comes to visit today, waiting at the cove */
 .i-hud .i-found.guest { padding: 26px 30px 0 0; }   /* the wish is part of it: nothing else lies under it */
-.i-found.guest.low i { border-radius: 8px 50% 50% 50%; }
 .i-found.guest i { width: 66px; height: 66px; padding: 5px; box-sizing: border-box; } .i-found.guest svg { width: 100%; height: 100%; display: block; } .i-do.none { visibility: hidden; }
 .i-found.guest em { position: absolute; right: 0; top: 0; width: 50px; height: 51px; animation: i-wish .5s cubic-bezier(.3, 1.6, .6, 1) backwards; } @keyframes i-wish { 0% { transform: scale(0); } }
 /* what the island is for, told once: ▶️ ⭐ 🎁 and who comes to live there, with its line under them */
