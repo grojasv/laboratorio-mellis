@@ -13,9 +13,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, ROOT } from './serve.mjs';
-import { compare, number, numbers, pairs, voiceText } from '../speech/catalan/words.mjs';
+import { compare, number, numbers, voiceText } from '../speech/catalan/words.mjs';
+import { pairs } from '../speech/recorder.mjs';
 import { judge } from '../speech/catalan/record.mjs';
-import { measure, norms, odd, pitch } from '../speech/catalan/odd.mjs';
+import { measure, norms, odd, pitch } from '../speech/odd.mjs';
 import { CARD_PAGES, cardLines, heardWords, texts } from '../speech/phrases.mjs';
 
 const Speech = createRequire(import.meta.url)(join(ROOT, 'kit/speech.js'));

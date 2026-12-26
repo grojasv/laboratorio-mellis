@@ -2,7 +2,7 @@
 // each against the clips of a similar length. Pure, on 16 kHz mono samples (-1 to 1): record.mjs --odd uses it, scripts/test-speech.mjs tests it.
 const RATE = 16000, median = (a) => { const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 const letters = (say) => (say.match(/\p{L}/gu) || []).length;
-// How long this voice usually takes to say a text, in seconds.
+// How long the Catalan voice usually takes to say a text, in seconds.
 export const usual = (say) => 0.35 + 0.062 * letters(say) + 0.18 * (say.match(/[,…](?=\s)/g) || []).length;
 
 // The voice's pitch in Hz (the median of its voiced moments, by autocorrelation), or 0 when there are too few to tell.
@@ -24,11 +24,11 @@ export function pitch(x) {
   }
   return found.length < 8 ? 0 : median(found);
 }
-export function measure(say, x) {
+export function measure(say, x, howLong = usual) {
   let sum = 0, n = 0;
   for (const v of x) if (Math.abs(v) > 0.005) { sum += v * v; n++; }
   const hz = pitch(x);
-  return { long: letters(say) >= 14, pitch: hz ? 12 * Math.log2(hz / 200) : null, loud: 10 * Math.log10(sum / Math.max(n, 1)), pace: Math.log2(x.length / RATE / usual(say)) };
+  return { long: letters(say) >= 14, pitch: hz ? 12 * Math.log2(hz / 200) : null, loud: 10 * Math.log10(sum / Math.max(n, 1)), pace: Math.log2(x.length / RATE / howLong(say)) };
 }
 // The middle of the set and how far from it is far: four times the usual distance, never less than an ear would notice, and for the
 // pitch never more than half an octave (short exclamations go up and down so much that four times would let anything pass).

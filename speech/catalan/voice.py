@@ -10,10 +10,14 @@ home, cfg = sys.argv[1], json.loads(sys.argv[2])
 answers = os.fdopen(os.dup(1), 'w', buffering=1)  # the libraries print to stdout: only the answers go down the pipe
 os.dup2(2, 1)
 os.environ['HF_HUB_OFFLINE'] = '1'  # everything is on this computer: nothing is fetched and nothing is sent
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np, onnx_asr, soundfile as sf, soxr, torch
 import f5_tts.infer.utils_infer as infer
 from f5_tts.model import CFM, DiT
 from f5_tts.model.utils import get_tokenizer
+from trim import longest_gap, trim
 
 infer.convert_char_to_pinyin = lambda texts, polyphone=True: [list(t) for t in texts]  # the model card: skip it for Catalan
 device = 'mps' if torch.backends.mps.is_available() else 'cpu'
@@ -39,32 +43,6 @@ def listen(x, sr):
     x = soxr.resample(x, sr, 16000)
     quiet = np.zeros(6400, 'float32')
     return ears.recognize(np.concatenate([quiet, x / max(1e-6, np.abs(x).max()) * .6, quiet]).astype('float32'), sample_rate=16000)
-
-
-def longest_gap(x, sr):
-    n = sr // 100
-    loud = np.array([np.abs(x[i:i + n]).max() > .015 for i in range(0, len(x) - n, n)])
-    best = run = 0
-    for v in loud:
-        run = 0 if v else run + 1
-        best = max(best, run)
-    return best / 100
-
-
-def trim(x, sr):
-    # The silence around, cut. On a very short word the voice often leaves a faint breath, a long silence and then the word: a
-    # first or last sound that is short, faint and far from the rest goes too.
-    loud = np.where(np.abs(x) > .01)[0]
-    if not len(loud):
-        raise ValueError('silence')
-    holes = np.where(np.diff(loud) > .2 * sr)[0]
-    faint = lambda a, b: b - a < .16 * sr and np.abs(x[a:b + 1]).max() < .2 * np.abs(x).max()
-    first, last = loud[0], loud[-1]
-    if len(holes) and faint(first, loud[holes[0]]):
-        first = loud[holes[0] + 1]
-    if len(holes) and faint(loud[holes[-1] + 1], last):
-        last = loud[holes[-1]]
-    return x[max(0, first - 360):last + 1500]
 
 
 print(json.dumps({'ready': True, 'device': device}), file=answers)

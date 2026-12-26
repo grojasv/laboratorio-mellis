@@ -37,21 +37,6 @@ export function numbers(text) {
 }
 
 // ---------- the text of one sentence ----------
-const plain = (s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}/gu, '');
-// The sentences of a written text as [spoken, written]: spoken is what the app looks up, written the same words with their own ! ? …
-// Both have the same letters and digits in the same order, so each sentence takes its stretch of the written text.
-export function pairs(raw, spoken, sentences) {
-  const text = plain(raw).normalize('NFC'), out = [];
-  const mark = (c) => /[\p{L}\p{N}]/u.test(c);
-  let at = 0;
-  for (const s of sentences(spoken(raw))) {
-    let left = [...s].filter(mark).length, from = -1;
-    for (; at < text.length && left; at++) if (mark(text[at])) { if (from < 0) from = at; left--; }
-    while (at < text.length && !/[\s\p{L}\p{N}]/u.test(text[at])) at++; // its closing punctuation
-    out.push([s, text.slice(Math.max(0, from), at)]);
-  }
-  return out;
-}
 // The written sentence as the voice is given it: numbers in words, no capitals in a row (it would spell them), only the punctuation
 // the voice knows, and a mark at the end. respell (speech/config.json, voices.ca.respell): whole words, for the voice only.
 export function voiceText(written, respell = (t) => t) {

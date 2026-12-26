@@ -1,9 +1,9 @@
 {
-  "langs": ["es"],
-  "cards": ["ca", "es"],
-  "provider": "piper",
+  "langs": [],
+  "cards": ["ca", "es", "en"],
   "voices": {
-    "es": { "voice": "es_ES-sharvard-medium", "speaker": 1, "speed": 1 },
-    "ca": { "provider": "external", "voice": "f5-cattts-small caf_07803", "settings": { "speed": 0.9, "cfg": 1.2, "steps": 32, "rms": 0.1, "peak": 0.89 } }
+    "es": { "provider": "external", "voice": "chatterbox-es-es caf_07803", "settings": { "rms": 0.1, "peak": 0.89, "exaggeration": 0.5, "lively": 0.85, "cfg": 0.5 } },
+    "ca": { "provider": "external", "voice": "f5-cattts-small caf_07803", "settings": { "speed": 0.9, "cfg": 1.2, "steps": 32, "rms": 0.1, "peak": 0.89 } },
+    "en": { "provider": "external", "voice": "ming-3.0-0.5b UK_Charlotte", "settings": { "rms": 0.1, "peak": 0.89, "temperature": 0.5 } }
   }
 }
