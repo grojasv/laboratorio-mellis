@@ -254,6 +254,11 @@ test('hub: footer, mute, every house on the door, and the back button comes back
   await page.locator('#controls .mute').click();
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.muted')), '1');
   assert.equal(await page.locator('#wd-houses .wd-pin').count(), await page.evaluate(() => [...MELLIS_GAMES, ...MELLIS_LEARN].length), 'the house of every game and lesson is on the island of the door');
+  await page.evaluate(() => { window.__sent = []; navigator.share = async (x) => { window.__sent.push(x); }; });
+  await page.locator('#share').click();
+  const [sent] = await page.evaluate(() => window.__sent);
+  assert.equal(sent.url, URL_, 'the button of the footer sends the lab\'s address');
+  assert.match(sent.text, /^Mirau el Laboratorio Mellis: .+ sense anuncis:$/);
   await page.locator('#world-door').click();
   await page.waitForURL(/world\/index\.html$/);
   await page.evaluate(() => history.back());

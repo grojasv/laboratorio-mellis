@@ -1185,10 +1185,19 @@
     return out;
   }
 
+  // Sends a link with a few words to whoever they like: the phone's own sheet (WhatsApp, mail…), or both copied where there is none.
+  // Resolves to 'shared', 'copied', or '' (cancelled).
+  async function share(text, url) {
+    if (navigator.share) {
+      try { await navigator.share({ title: NAME, text, url }); return 'shared'; } catch (e) { return ''; }
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); return 'copied'; } catch (e) { prompt('', url); return ''; }
+  }
+
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
     audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, recorded, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, face: setFace, confetti,
-    onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
+    onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, share, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = L.lang;
 })();
