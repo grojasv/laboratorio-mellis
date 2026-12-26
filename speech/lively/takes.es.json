@@ -1,0 +1,2574 @@
+{
+ "009p2vtayz7": {
+  "say": "¡Pasa el tren de madrugada!",
+  "seed": 7
+ },
+ "00cnquwn9ke": {
+  "say": "Bip.",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Beep."
+ },
+ "00kc6wxsu8i": {
+  "say": "¡Paso yo, la reina!",
+  "seed": 7
+ },
+ "00oudqo0oha": {
+  "say": "¡En marzo hace viento y vuelan las cometas!",
+  "seed": 7
+ },
+ "012rpwe6u7f": {
+  "say": "¡A jugar!",
+  "seed": 7
+ },
+ "017jsnbbe20": {
+  "say": "Tres Cuernos.",
+  "seed": 7
+ },
+ "017lxogsqxq": {
+  "say": "¿Ponemos cara de pulpo?",
+  "seed": 7
+ },
+ "01be5njj0ng": {
+  "say": "¡Faltan monstruos!",
+  "seed": 7
+ },
+ "01myhzvcs10": {
+  "say": "¡Trompetas y tambores en el palacio!",
+  "seed": 7
+ },
+ "01vgj8ak6xt": {
+  "say": "¡Cuquito!",
+  "seed": 7
+ },
+ "021ihuhu1rc": {
+  "say": "El coro de los Blauets canta en Lluc, en la sierra de Tramuntana.",
+  "seed": 7
+ },
+ "025m25ray23": {
+  "say": "¿Qué sombrero nos ponemos?",
+  "seed": 7
+ },
+ "0270ntel1eu": {
+  "say": "La chistera.",
+  "seed": 7
+ },
+ "029sqjtchcb": {
+  "say": "¡Cucú, fiesta!",
+  "seed": 7
+ },
+ "02dfopk3s0t": {
+  "say": "La merienda.",
+  "seed": 7
+ },
+ "02dkohsts8q": {
+  "say": "Pluma.",
+  "seed": 7
+ },
+ "02k5e6c7mu7": {
+  "say": "Arena.",
+  "seed": 7
+ },
+ "02rkwja2jt0": {
+  "say": "¡Faltan sombreros!",
+  "seed": 7
+ },
+ "02yiujwrnf5": {
+  "say": "Lin.",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "LING"
+ },
+ "02zypu3wsg4": {
+  "say": "El reloj.",
+  "seed": 7
+ },
+ "031qx747fxo": {
+  "say": "Otra partida.",
+  "seed": 7
+ },
+ "03bd4epll28": {
+  "say": "¿Ya toca dar sustos de risa?",
+  "seed": 7
+ },
+ "03doduogj4a": {
+  "say": "La cocina.",
+  "seed": 7
+ },
+ "03ig7qoc8ln": {
+  "say": "La olla.",
+  "seed": 7
+ },
+ "03imv88vfdw": {
+  "say": "¡Achís!",
+  "seed": 7
+ },
+ "03yrdgzhne2": {
+  "say": "La caseta del perro.",
+  "seed": 7
+ },
+ "0444iqeppls": {
+  "say": "Hoy.",
+  "seed": 7
+ },
+ "046ngrgysf8": {
+  "say": "Ayer.",
+  "seed": 7
+ },
+ "048hqpj21sq": {
+  "say": "El glóbulo blanco valiente.",
+  "seed": 7
+ },
+ "04cu39ok6ov": {
+  "say": "¿Qué hace una vaca con los ojos cerrados?",
+  "seed": 7
+ },
+ "04f80bhu06q": {
+  "say": "¡En diciembre, nieve y Navidad!",
+  "seed": 7
+ },
+ "04s90zqnjzw": {
+  "say": "¡A hacer más!",
+  "seed": 7
+ },
+ "056s0nbo5l5": {
+  "say": "Luka.",
+  "seed": 7
+ },
+ "05bhq9xxudp": {
+  "say": "El mero bebedor.",
+  "seed": 7
+ },
+ "05lynux3aot": {
+  "say": "¡El Buñuelito rueda y la Castaña pega un salto!",
+  "seed": 7
+ },
+ "05mgv97hf2z": {
+  "say": "¡Fiesta!",
+  "seed": 7
+ },
+ "0633rkuxb06": {
+  "say": "Novedades.",
+  "seed": 7
+ },
+ "06hlaif3aki": {
+  "say": "El mundo del año.",
+  "seed": 7
+ },
+ "06m436utx2b": {
+  "say": "El piquituerto sembrador.",
+  "seed": 7
+ },
+ "06ny8uqrfgs": {
+  "say": "¡Pista encontrada!",
+  "seed": 7
+ },
+ "06p348khd67": {
+  "say": "El nido volador de Pica.",
+  "seed": 7
+ },
+ "06voc0kj3ty": {
+  "say": "¡Puede ir de visita!",
+  "seed": 7
+ },
+ "070gtmh8khi": {
+  "say": "¡Jo, jo, jo!",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "¡Ho, ho, ho!"
+ },
+ "070quglzw4z": {
+  "say": "¡Ya los tenéis todos!",
+  "seed": 7
+ },
+ "07dnh61uph5": {
+  "say": "Cuco pintor.",
+  "seed": 7
+ },
+ "07ncku09r16": {
+  "say": "La sierra de Tramuntana está en la costa noroeste.",
+  "seed": 7
+ },
+ "07s2vk5iugl": {
+  "say": "El dragón de la Dragonera.",
+  "seed": 7
+ },
+ "07ygweqwj3r": {
+  "say": "Tramontana.",
+  "seed": 7
+ },
+ "07yh07hwl5b": {
+  "say": "¡Ensaimada calentita!",
+  "seed": 7
+ },
+ "085t57f5b90": {
+  "say": "¡Qué refugio!",
+  "seed": 7
+ },
+ "088xq84q7hx": {
+  "say": "El músculo forzudo.",
+  "seed": 7
+ },
+ "08bpl9fku95": {
+  "say": "¿Qué hay de nuevo?",
+  "seed": 7
+ },
+ "08q4ra84zdy": {
+  "say": "¿Quién se esconde detrás de esta?",
+  "seed": 7
+ },
+ "09fp2dnd3cf": {
+  "say": "¡Muchas gracias!",
+  "seed": 7
+ },
+ "09imcp1yoxj": {
+  "say": "¡Hay cosas nuevas!",
+  "seed": 7
+ },
+ "09jcj988gqi": {
+  "say": "¿Quién corre conmigo?",
+  "seed": 7
+ },
+ "09qhx3z56ic": {
+  "say": "¡En agosto, fiesta en el pueblo!",
+  "seed": 7
+ },
+ "0a2uicgyznm": {
+  "say": "El Buñuelito.",
+  "seed": 7
+ },
+ "0a5c333zcx1": {
+  "say": "Luna.",
+  "seed": 7
+ },
+ "0a8r92b41hs": {
+  "say": "¡Llévalo tú!",
+  "seed": 7
+ },
+ "0aga2rbl4e6": {
+  "say": "¡El heladero toca la campanilla!",
+  "seed": 7
+ },
+ "0aj2kih5r4f": {
+  "say": "¡Viva la sombrerería!",
+  "seed": 7
+ },
+ "0amixauw5ba": {
+  "say": "¡La Estrellita y el Dimoniét celebran el año nuevo!",
+  "seed": 7
+ },
+ "0attp75x8fe": {
+  "say": "El tambor.",
+  "seed": 7
+ },
+ "0b3g9kzlaco": {
+  "say": "El murciélago de la noche.",
+  "seed": 7
+ },
+ "0b4tzjvlqy7": {
+  "say": "¡Tú y yo hacemos un buen equipo!",
+  "seed": 7
+ },
+ "0b5afbzzoa7": {
+  "say": "¡Llueve!",
+  "seed": 7
+ },
+ "0bht4b7k6mv": {
+  "say": "¡El estante hace cosquillas!",
+  "seed": 7
+ },
+ "0bo6leyg0oa": {
+  "say": "¡Vuelve a casa!",
+  "seed": 7
+ },
+ "0bp5wpyd1om": {
+  "say": "¿Qué hacéis?",
+  "seed": 7
+ },
+ "0bpc7829o0q": {
+  "say": "Cuco muy guay.",
+  "seed": 7
+ },
+ "0bpo8zgs4vf": {
+  "say": "¿Qué cocinamos?",
+  "seed": 7
+ },
+ "0bx6765n84c": {
+  "say": "El Dragoncito.",
+  "seed": 7
+ },
+ "0c3b84nslki": {
+  "say": "Nur.",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Noor"
+ },
+ "0c5vttfj9q1": {
+  "say": "Compártelo.",
+  "seed": 7
+ },
+ "0chwa1ju8og": {
+  "say": "¡Oh, oh!",
+  "seed": 7
+ },
+ "0cjd0v25mqm": {
+  "say": "Palma está junto a una bahía, al suroeste de Mallorca.",
+  "seed": 7
+ },
+ "0cndm5fkxcy": {
+  "say": "La grulla.",
+  "seed": 7
+ },
+ "0cst9i7mga0": {
+  "say": "¡Ji, ji, ji!",
+  "seed": 42,
+  "doubt": "words",
+  "heard": "¡Chí, chí, chí!"
+ },
+ "0ctvexxaozp": {
+  "say": "Chispa, la estrella.",
+  "seed": 7
+ },
+ "0cyz4qdrzxr": {
+  "say": "El trenecito.",
+  "seed": 7
+ },
+ "0d1inlbpx1u": {
+  "say": "¡Con tres estrellas será de oro!",
+  "seed": 7
+ },
+ "0d1ofl2i8df": {
+  "say": "¡Perdón, es el polvo del laboratorio!",
+  "seed": 7
+ },
+ "0d2rumdvcrt": {
+  "say": "¡Uaaa!",
+  "seed": 7
+ },
+ "0d4vpubvg0u": {
+  "say": "¡El rey a toda pastilla!",
+  "seed": 7
+ },
+ "0da9mlatezw": {
+  "say": "¡Qué jardín tan vacío!",
+  "seed": 42
+ },
+ "0dbhhjyc7do": {
+  "say": "¡Uyyy, me he mareado!",
+  "seed": 42
+ },
+ "0dbkcj02h56": {
+  "say": "¡Una poción de risas para ti!",
+  "seed": 7
+ },
+ "0dc6imxmgxl": {
+  "say": "¡Hora de siesta bajo la higuera!",
+  "seed": 7
+ },
+ "0eb9f58261p": {
+  "say": "El jardincito.",
+  "seed": 7
+ },
+ "0edgkz4acqa": {
+  "say": "El santuario de Lluc.",
+  "seed": 7
+ },
+ "0efiy2bhrj7": {
+  "say": "¡Allá vamos!",
+  "seed": 7
+ },
+ "0elt4bot79w": {
+  "say": "El barquito.",
+  "seed": 7
+ },
+ "0espk7taa0a": {
+  "say": "El pez.",
+  "seed": 7
+ },
+ "0ewiqa6zd66": {
+  "say": "La tortuga patinadora.",
+  "seed": 7
+ },
+ "0f1momx31nt": {
+  "say": "El corazón.",
+  "seed": 7
+ },
+ "0f1v3my7b9j": {
+  "say": "¡Los flamencos son rosas por lo que comen!",
+  "seed": 7
+ },
+ "0f4eom7yhxg": {
+  "say": "El buitre del remolino.",
+  "seed": 7
+ },
+ "0f6mthcokx5": {
+  "say": "¡Cuidado, que las pociones hacen burbujas!",
+  "seed": 7
+ },
+ "0f913fw7ns7": {
+  "say": "¿Quién se echa una siesta conmigo?",
+  "seed": 7
+ },
+ "0fgo70woj1q": {
+  "say": "¡Una vuelta entera!",
+  "seed": 7
+ },
+ "0fmf1aanlu7": {
+  "say": "¡Abracadabra!",
+  "seed": 7
+ },
+ "0fzv8wq2o0w": {
+  "say": "¡Las nubes hacen cosquillas en la nariz!",
+  "seed": 7
+ },
+ "0g2nvsqoij5": {
+  "say": "La noria.",
+  "seed": 7
+ },
+ "0g577p2ohwy": {
+  "say": "El refugio.",
+  "seed": 7
+ },
+ "0g8gbksykzi": {
+  "say": "Cuco vampiro.",
+  "seed": 7
+ },
+ "0g92ybxw85f": {
+  "say": "¡El teleférico ya sube a la sierra!",
+  "seed": 7
+ },
+ "0gb7oovmtyi": {
+  "say": "¡Abre el mercado de naranjas!",
+  "seed": 7
+ },
+ "0gjwco04trj": {
+  "say": "El hipo saltarín.",
+  "seed": 7
+ },
+ "0gmv83p7i9b": {
+  "say": "¡Os regalo una baldosa para el muro!",
+  "seed": 7
+ },
+ "0gn1kvogn25": {
+  "say": "¡Cucú, arr!",
+  "seed": 7
+ },
+ "0gzswj0xjkd": {
+  "say": "Biel.",
+  "seed": 7
+ },
+ "0h363zb0q6d": {
+  "say": "¡La Abejita le hace cosquillas en la nariz al Dragoncito!",
+  "seed": 7
+ },
+ "0h9e8wowm2c": {
+  "say": "Soplo.",
+  "seed": 7
+ },
+ "0hc1ascup03": {
+  "say": "¡Los habéis encontrado a todos!",
+  "seed": 7
+ },
+ "0hh4tf67n90": {
+  "say": "Toni.",
+  "seed": 7
+ },
+ "0hhtqu6e321": {
+  "say": "Cuco astronauta.",
+  "seed": 7
+ },
+ "0hiednun3h9": {
+  "say": "Neus.",
+  "seed": 7
+ },
+ "0hiyi0823wj": {
+  "say": "Pol.",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "PORL"
+ },
+ "0hu4c9ii986": {
+  "say": "¡Tenéis cosas nuevas en la mochila!",
+  "seed": 7
+ },
+ "0hufsyn99i9": {
+  "say": "¡Bienvenidas a la sombrerería!",
+  "seed": 7
+ },
+ "0i0f20o38d0": {
+  "say": "¡En abril, libros y rosas por Sant Jordi!",
+  "seed": 7
+ },
+ "0i3xaehe6ty": {
+  "say": "¡Lo quiero todo, pero mi monedero es pequeño!",
+  "seed": 7
+ },
+ "0i56hkjmvms": {
+  "say": "El casco.",
+  "seed": 7
+ },
+ "0ibgh6mrs2f": {
+  "say": "El molinillo.",
+  "seed": 7
+ },
+ "0inz6ixuv3r": {
+  "say": "¡Todos a bailar la conga!",
+  "seed": 7
+ },
+ "0ipo25j0ftw": {
+  "say": "¿Quién se lo come?",
+  "seed": 7
+ },
+ "0iptz4anl3p": {
+  "say": "El molinillo de viento.",
+  "seed": 7
+ },
+ "0isw9ur3wgx": {
+  "say": "El pino.",
+  "seed": 7
+ },
+ "0iw84smuw2r": {
+  "say": "¡La nevera está llena!",
+  "seed": 7
+ },
+ "0ix1nz7oo0v": {
+  "say": "¡Bienvenidas al laboratorio!",
+  "seed": 7
+ },
+ "0izq555cocz": {
+  "say": "¿Quién baila conmigo?",
+  "seed": 7
+ },
+ "0j1sx1qig89": {
+  "say": "Mediodía y tarde.",
+  "seed": 7
+ },
+ "0j2i0vywknz": {
+  "say": "¡Bravo!",
+  "seed": 7
+ },
+ "0j4wrzpl9g7": {
+  "say": "¡Se ha encendido el faro!",
+  "seed": 7
+ },
+ "0j9lf0en8rl": {
+  "say": "¡Se enciende la bombilla!",
+  "seed": 7
+ },
+ "0jdj82c17id": {
+  "say": "¡Un calcetín!",
+  "seed": 7
+ },
+ "0je17ohcf3e": {
+  "say": "El flamenco rosa.",
+  "seed": 7
+ },
+ "0jjwr4u2bqn": {
+  "say": "Familia.",
+  "seed": 7
+ },
+ "0jvfnv1jf3l": {
+  "say": "¡Vuelve a volar!",
+  "seed": 7
+ },
+ "0jvj1akk6y5": {
+  "say": "¡Medianoche mágica!",
+  "seed": 7
+ },
+ "0kgcmqg4bjq": {
+  "say": "Toca otra vez.",
+  "seed": 7
+ },
+ "0kgzu5slr8h": {
+  "say": "¡Qué postal!",
+  "seed": 11
+ },
+ "0klaucfb1u5": {
+  "say": "Cabrera es una isla pequeña, al sur de Mallorca.",
+  "seed": 7
+ },
+ "0kn6139oy4p": {
+  "say": "Los pañuelos.",
+  "seed": 7
+ },
+ "0kyj1w2p5h5": {
+  "say": "Madrugada.",
+  "seed": 7
+ },
+ "0kzk30vxcpr": {
+  "say": "El Cohete.",
+  "seed": 7
+ },
+ "0l2isq88uh5": {
+  "say": "¡Pica!",
+  "seed": 7
+ },
+ "0lamacwmidl": {
+  "say": "¿Hacemos un títere?",
+  "seed": 7
+ },
+ "0ld370zwmsd": {
+  "say": "Rayito.",
+  "seed": 7
+ },
+ "0lmz4wik3yg": {
+  "say": "Cuco pizzero.",
+  "seed": 7
+ },
+ "0ln5cdlxrc6": {
+  "say": "¡Tocadla!",
+  "seed": 7
+ },
+ "0lqftau9n54": {
+  "say": "¡Agua para salvar al gato!",
+  "seed": 42
+ },
+ "0lqodf85zdh": {
+  "say": "¿Cuánto es dos más dos?",
+  "seed": 7
+ },
+ "0lt47gzydix": {
+  "say": "¡Del sombrero sale un conejo!",
+  "seed": 7
+ },
+ "0lufagw7ws1": {
+  "say": "¡Haced una poción y nacerá una criatura!",
+  "seed": 7
+ },
+ "0lw81528p7p": {
+  "say": "¡Tengo una idea brillante!",
+  "seed": 7
+ },
+ "0lxqqpq1t0x": {
+  "say": "¡Un búho canta en el tejado!",
+  "seed": 7
+ },
+ "0lyf55soogw": {
+  "say": "Lo que hay ahora en este dispositivo se borra y se queda lo de la copia.",
+  "seed": 7
+ },
+ "0manuom34ps": {
+  "say": "¡En septiembre recogemos la uva!",
+  "seed": 7
+ },
+ "0mfy0dr5ihy": {
+  "say": "¡Uy!",
+  "seed": 7
+ },
+ "0mnscvzclos": {
+  "say": "Sonido.",
+  "seed": 7
+ },
+ "0myfkyvkwbp": {
+  "say": "¿Y tú qué haces?",
+  "seed": 7
+ },
+ "0n3lx0xw6iw": {
+  "say": "¡La sopa convierte a todos en ranas!",
+  "seed": 7
+ },
+ "0n9xybydh37": {
+  "say": "¿Qué sombrero queréis?",
+  "seed": 7
+ },
+ "0nezn7lfa9u": {
+  "say": "¡Ja, ja!",
+  "seed": 42,
+  "doubt": "words",
+  "heard": "Ha ha."
+ },
+ "0ni81wuw0zc": {
+  "say": "¿Quién sabe?",
+  "seed": 7
+ },
+ "0nj78lmypzs": {
+  "say": "Para.",
+  "seed": 7
+ },
+ "0njhok9tk5f": {
+  "say": "¡Se ha despertado el dragón!",
+  "seed": 11
+ },
+ "0nksvya4cev": {
+  "say": "¡Otra vez!",
+  "seed": 7
+ },
+ "0nssxnp21lx": {
+  "say": "¡Quiero hacer una carrera!",
+  "seed": 7
+ },
+ "0nxrh5sae0x": {
+  "say": "Cuco detective.",
+  "seed": 7
+ },
+ "0o1qm4ld9sh": {
+  "say": "En iPhone o iPad: tocad Compartir y luego Añadir a pantalla de inicio.",
+  "seed": 7
+ },
+ "0o403fvl1z0": {
+  "say": "¡El Dragoncito sopla y la Cometa sube hasta las nubes!",
+  "seed": 7
+ },
+ "0o4j42yll3q": {
+  "say": "El puerto de los fuegos.",
+  "seed": 7
+ },
+ "0o5886096bd": {
+  "say": "¡Hechizo de arcoíris en la playa!",
+  "seed": 7
+ },
+ "0o86l1gznya": {
+  "say": "¡Quiero jugar a la pelota!",
+  "seed": 7
+ },
+ "0oa3lp91ufd": {
+  "say": "¡Cuc-rac!",
+  "seed": 7
+ },
+ "0ob36w3cjrg": {
+  "say": "¡Los niños van hacia el cole!",
+  "seed": 7
+ },
+ "0ol964m2z9p": {
+  "say": "¡Menos cuarto!",
+  "seed": 7
+ },
+ "0oqtaoo509u": {
+  "say": "¡Un conejo lleno de regalos!",
+  "seed": 7
+ },
+ "0oy64p668e1": {
+  "say": "¿Adónde vamos de visita?",
+  "seed": 7
+ },
+ "0p3kcmtw39o": {
+  "say": "El ferreret del torrente.",
+  "seed": 42
+ },
+ "0p3o5zxsapr": {
+  "say": "¡Qué buen corro!",
+  "seed": 7
+ },
+ "0p6oiij7ymb": {
+  "say": "Una abeja hace bzzz, un dragón eructa…",
+  "seed": 101,
+  "doubt": "words",
+  "heard": "Una abeja ACBC2, un dragón Eructa."
+ },
+ "0pc82tnm3ak": {
+  "say": "El escalofrío tembloroso.",
+  "seed": 7
+ },
+ "0pfrifdo5yr": {
+  "say": "Cucú… ¡muajajaja!",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Coucou, muachachachá."
+ },
+ "0pj9wpzcyv8": {
+  "say": "¡Abracadacucú!",
+  "seed": 7
+ },
+ "0pk2ybh36l9": {
+  "say": "Mañana.",
+  "seed": 7
+ },
+ "0ppm3i02myk": {
+  "say": "¡El Cohete derrite un poquito al Heladito!",
+  "seed": 7
+ },
+ "0pv0ex2ht0r": {
+  "say": "¡Al nido!",
+  "seed": 7
+ },
+ "0pzwozolvdf": {
+  "say": "¡El Flamenco y el Racimito pisan la uva!",
+  "seed": 7
+ },
+ "0q01qqbsrjc": {
+  "say": "¡Cosquillas no!",
+  "seed": 7
+ },
+ "0q14jivloh3": {
+  "say": "Somos las Mellis.",
+  "seed": 7
+ },
+ "0qaw0r11pui": {
+  "say": "La neurona chispeante.",
+  "seed": 7
+ },
+ "0qdtth42uwl": {
+  "say": "¡De Palma a Sóller pasamos por trece túneles!",
+  "seed": 7
+ },
+ "0r001jsypt0": {
+  "say": "¡Y sabe hacer un truco!",
+  "seed": 42
+ },
+ "0r058qeecfv": {
+  "say": "¡El Dimoniét y el Almendrito tuestan almendras!",
+  "seed": 7
+ },
+ "0r5jgxrqs4r": {
+  "say": "¡El cartero reparte las cartas!",
+  "seed": 7
+ },
+ "0rgjxuaymx7": {
+  "say": "La casa de las Mellis.",
+  "seed": 7
+ },
+ "0riidfmlhy7": {
+  "say": "Hemos perdido la lupa…",
+  "seed": 7
+ },
+ "0rjwvemfo22": {
+  "say": "¡Cucú, señoritas!",
+  "seed": 7
+ },
+ "0rkvjnz844v": {
+  "say": "Este dispositivo aún no tiene nada guardado: se queda lo de la copia.",
+  "seed": 7
+ },
+ "0rlz17g3p7b": {
+  "say": "Inicio.",
+  "seed": 7
+ },
+ "0rpuf2djxbn": {
+  "say": "El banco.",
+  "seed": 7
+ },
+ "0rq3thkho2q": {
+  "say": "Cuco arcoíris.",
+  "seed": 7
+ },
+ "0rraqt32wz8": {
+  "say": "¡Con dos estrellas hará un truco!",
+  "seed": 7
+ },
+ "0rs9b9c5a6i": {
+  "say": "¡El armario de los sombreros!",
+  "seed": 7
+ },
+ "0s7mfvb7xqm": {
+  "say": "La bandera.",
+  "seed": 7
+ },
+ "0s7mm7ep3ky": {
+  "say": "¡Cambiadle una cosa y será de oro!",
+  "seed": 7
+ },
+ "0s8eu1ko71g": {
+  "say": "En el sureste de Mallorca hay muchas calas.",
+  "seed": 7
+ },
+ "0skchfdi01d": {
+  "say": "¡Uuuh!",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "¡Oh!"
+ },
+ "0t481m30gbb": {
+  "say": "¡Está demasiado oscuro!",
+  "seed": 7
+ },
+ "0t4pi4m01jk": {
+  "say": "¡Ay, qué cosquillas!",
+  "seed": 7
+ },
+ "0t5wo3fajha": {
+  "say": "¡Cucú de colores!",
+  "seed": 7
+ },
+ "0t8xd1yc777": {
+  "say": "El pie.",
+  "seed": 7
+ },
+ "0ta317eynv9": {
+  "say": "¡En octubre, buñuelos calentitos!",
+  "seed": 7
+ },
+ "0tbpjuajdtk": {
+  "say": "Laia.",
+  "seed": 7
+ },
+ "0tc3rfq92kg": {
+  "say": "¡Regalos por todos los tejados!",
+  "seed": 7
+ },
+ "0tfsr41pjme": {
+  "say": "Pista.",
+  "seed": 7
+ },
+ "0tg70yf2aat": {
+  "say": "¡La reina a toda pastilla!",
+  "seed": 7
+ },
+ "0tl2uuy1tmq": {
+  "say": "La charca de la rana.",
+  "seed": 7
+ },
+ "0tnioxmoukt": {
+  "say": "¡Cucúúúú-uuuu!",
+  "seed": 101
+ },
+ "0tul38j0f8u": {
+  "say": "¡Fiesta en el mundo del año!",
+  "seed": 7
+ },
+ "0txpgj9g52b": {
+  "say": "¡En enero, hogueras y dimónis por Sant Antóni!",
+  "seed": 7
+ },
+ "0u2wyaayi7x": {
+  "say": "¡Aquí colgaremos lo que hagáis con las manos!",
+  "seed": 7
+ },
+ "0u48mgpl457": {
+  "say": "El birrete.",
+  "seed": 7
+ },
+ "0u7wprclalo": {
+  "say": "¡Torre de sombreros!",
+  "seed": 7
+ },
+ "0u9ffeev0jt": {
+  "say": "¡Envíala!",
+  "seed": 7
+ },
+ "0ugmd0qcg4l": {
+  "say": "¡Nuevo!",
+  "seed": 7
+ },
+ "0uhn68gjlwk": {
+  "say": "La máquina de pompas.",
+  "seed": 7
+ },
+ "0uimmusiy8s": {
+  "say": "Otro.",
+  "seed": 7
+ },
+ "0un7e1gd565": {
+  "say": "Cuco pirata.",
+  "seed": 7
+ },
+ "0uu7x9nj73c": {
+  "say": "Carta.",
+  "seed": 7
+ },
+ "0uurdekbqmo": {
+  "say": "¡Este sombrero todavía te espera en el juego!",
+  "seed": 7
+ },
+ "0uxgj44kufl": {
+  "say": "Cuco estornudador.",
+  "seed": 7
+ },
+ "0v0bclduoom": {
+  "say": "La fuente.",
+  "seed": 7
+ },
+ "0v1qqpw0yfu": {
+  "say": "El microbio cosquillero.",
+  "seed": 7
+ },
+ "0v8i5odprkj": {
+  "say": "¿Quién tiene?",
+  "seed": 7
+ },
+ "0vcw2nywcvn": {
+  "say": "¡Porque tiene demasiados problemas!",
+  "seed": 7
+ },
+ "0vedjdj3mvy": {
+  "say": "¡Queremos este!",
+  "seed": 7
+ },
+ "0vsis2wg8fh": {
+  "say": "¡Ha venido una ballena!",
+  "seed": 7
+ },
+ "0vzmrjtgvvs": {
+  "say": "Es Pla es la tierra llana del centro de Mallorca.",
+  "seed": 7
+ },
+ "0vzv5igetvm": {
+  "say": "¿Quién juega conmigo?",
+  "seed": 7
+ },
+ "0w3kqolks2h": {
+  "say": "Cucú… ¡desde la Luna!",
+  "seed": 7
+ },
+ "0w3te5c32pd": {
+  "say": "¡La banda ensaya en la plaza!",
+  "seed": 7
+ },
+ "0w4rzod8pcv": {
+  "say": "¡Un golpe de viento trae un sombrero!",
+  "seed": 7
+ },
+ "0w5g1wtc3d1": {
+  "say": "¡Todos tienen casa!",
+  "seed": 7
+ },
+ "0w7j4lgg8lf": {
+  "say": "¡Volved luego!",
+  "seed": 7
+ },
+ "0w89kjx1q0i": {
+  "say": "¿Quién ha apagado la luz?",
+  "seed": 7
+ },
+ "0wg3ee2zqkx": {
+  "say": "Corcho.",
+  "seed": 7
+ },
+ "0wgg6nyoa49": {
+  "say": "Sa Dragonera.",
+  "seed": 7
+ },
+ "0wjr0g4q7nb": {
+  "say": "Cuco rana.",
+  "seed": 7
+ },
+ "0wpmv3bkyjb": {
+  "say": "Nuestras postales.",
+  "seed": 7
+ },
+ "0wqvh378psg": {
+  "say": "Cuco panadero.",
+  "seed": 7
+ },
+ "0x18annorcz": {
+  "say": "¡Ja, ja, ja!",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Ha ha ha"
+ },
+ "0xd6cpwh3x9": {
+  "say": "¡Dale un buen empujón!",
+  "seed": 7
+ },
+ "0xk4zusvqj4": {
+  "say": "El pueblo de papel.",
+  "seed": 7
+ },
+ "0xqmmxpsdli": {
+  "say": "Colita.",
+  "seed": 7
+ },
+ "0xqv0x5x65e": {
+  "say": "¡Hago magia, pero siempre se me ve la cola!",
+  "seed": 7
+ },
+ "0y7mz5xw3ug": {
+  "say": "¡Leche concentrada!",
+  "seed": 7
+ },
+ "0y924p6soc5": {
+  "say": "¡Muajajaja!",
+  "seed": 101
+ },
+ "0yhjfuqi0lp": {
+  "say": "El avión de papel.",
+  "seed": 7
+ },
+ "0yipl26s442": {
+  "say": "¡A salvar la sopa!",
+  "seed": 7
+ },
+ "0yjos6mlaop": {
+  "say": "Redonda.",
+  "seed": 7
+ },
+ "0yk7vhurd3z": {
+  "say": "Gota, la dragona de agua.",
+  "seed": 7
+ },
+ "0yp65fpto8s": {
+  "say": "¡Haced una manualidad y vendrá!",
+  "seed": 7
+ },
+ "0yv7n3i76vg": {
+  "say": "El Flamenco.",
+  "seed": 7
+ },
+ "0yvehezu3hm": {
+  "say": "¡Uy, me he hecho de hielo!",
+  "seed": 7
+ },
+ "0zawx3nx4it": {
+  "say": "Ladrones atrapados.",
+  "seed": 7
+ },
+ "0zd9mv63czy": {
+  "say": "La Castaña.",
+  "seed": 7
+ },
+ "0zkiepzwfbj": {
+  "say": "El balancín.",
+  "seed": 7
+ },
+ "0zlha1kdoyt": {
+  "say": "¡En junio, fuego y mar la noche de San Juan!",
+  "seed": 7
+ },
+ "0zqukzijzxu": {
+  "say": "¡Aquí irán los cuentos que leáis!",
+  "seed": 7
+ },
+ "0zr168p5329": {
+  "say": "Para familias.",
+  "seed": 7
+ },
+ "0zzngbxmv9s": {
+  "say": "¡Brrr, qué frío!",
+  "seed": 7
+ },
+ "10f85opogue": {
+  "say": "La Estrellita.",
+  "seed": 7
+ },
+ "10istwee0lk": {
+  "say": "¡El gato del campanario bosteza!",
+  "seed": 7
+ },
+ "10ke45378pb": {
+  "say": "¡El almendro está lleno de flores!",
+  "seed": 7
+ },
+ "10r70k1gan0": {
+  "say": "El teleférico.",
+  "seed": 7
+ },
+ "10th6ftxc57": {
+  "say": "¡Glu, glu!",
+  "seed": 7
+ },
+ "10z3uyztyk9": {
+  "say": "La mariposa.",
+  "seed": 7
+ },
+ "10zurojm1uz": {
+  "say": "¡Quiere volar con todos!",
+  "seed": 7
+ },
+ "113aubzyqow": {
+  "say": "¿Cuál quitamos?",
+  "seed": 7
+ },
+ "117jly3izxe": {
+  "say": "Cuco clásico.",
+  "seed": 7
+ },
+ "118jsjzn2gz": {
+  "say": "¡Las burbujas se vuelven ranas!",
+  "seed": 7
+ },
+ "11913a6uz91": {
+  "say": "¡Conejos y confeti por todas partes!",
+  "seed": 7
+ },
+ "11en9kpg6rj": {
+  "say": "La mesa.",
+  "seed": 7
+ },
+ "11g2am3rk23": {
+  "say": "El castillo de arena.",
+  "seed": 7
+ },
+ "11ky6bc0brg": {
+  "say": "Cresta.",
+  "seed": 7
+ },
+ "11w1xzacg6e": {
+  "say": "Con la fuerza del viento, el grano se convertía en harina.",
+  "seed": 7
+ },
+ "11xcycduv7s": {
+  "say": "Cerrar.",
+  "seed": 7
+ },
+ "11yzu1ngo89": {
+  "say": "Una abeja en la nariz… ¡ja, ja, ja!",
+  "seed": 42
+ },
+ "125l7swaovu": {
+  "say": "El Dimoniét.",
+  "seed": 7
+ },
+ "126j0hntfmg": {
+  "say": "¡Mirad quién ha llegado ya!",
+  "seed": 7
+ },
+ "127z2z74gb1": {
+  "say": "¡Busco un experto en abrazos!",
+  "seed": 7
+ },
+ "12as9698kpk": {
+  "say": "¡Todos amigos!",
+  "seed": 7
+ },
+ "12b8cp0kjx8": {
+  "say": "El abanico.",
+  "seed": 7
+ },
+ "12vkx7hi368": {
+  "say": "¡Ya está aquí!",
+  "seed": 42
+ },
+ "12y6342hvum": {
+  "say": "El estómago.",
+  "seed": 7
+ },
+ "13bp9onmvwg": {
+  "say": "Las cuevas del Drac.",
+  "seed": 7
+ },
+ "13chc0ci5my": {
+  "say": "¡Un poco más arriba!",
+  "seed": 7
+ },
+ "13xsg84m5te": {
+  "say": "¡Chuuu-chuuu!",
+  "seed": 23
+ },
+ "143envuldj8": {
+  "say": "¡Tocadlo todo!",
+  "seed": 7
+ },
+ "144zrmxx17h": {
+  "say": "¡Mira qué salto!",
+  "seed": 7
+ },
+ "14o0fqvxtnu": {
+  "say": "¿A qué jugamos hoy?",
+  "seed": 7
+ },
+ "14qw5uvc5s5": {
+  "say": "¡Me he comido un buñuelo caliente y me sale humo por un diente!",
+  "seed": 7
+ },
+ "14s4zsp34pb": {
+  "say": "Jan.",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Khan"
+ },
+ "14zyoluh054": {
+  "say": "Un molino del Pla de Mallorca.",
+  "seed": 7
+ },
+ "150jpcm0put": {
+  "say": "¡Y media!",
+  "seed": 7
+ },
+ "1534jatjvip": {
+  "say": "Uno, dos, tres…",
+  "seed": 7
+ },
+ "153jbey6ow6": {
+  "say": "¿Quién nada conmigo?",
+  "seed": 7
+ },
+ "157ipoe7gc7": {
+  "say": "La lámpara.",
+  "seed": 7
+ },
+ "15q27htnnbc": {
+  "say": "Cucú… ¡ñam!",
+  "seed": 7
+ },
+ "15ta21qpwxi": {
+  "say": "¡El sofá galopa!",
+  "seed": 7
+ },
+ "16bgq1qidqc": {
+  "say": "¡Chup-chup!",
+  "seed": 11
+ },
+ "16lymj8jvs6": {
+  "say": "Instala el laboratorio.",
+  "seed": 7
+ },
+ "16qfgermoud": {
+  "say": "¡De visita!",
+  "seed": 7
+ },
+ "16qzgzps2uu": {
+  "say": "¡Los sombreros hacen malabares!",
+  "seed": 7
+ },
+ "16xmhwvdwba": {
+  "say": "El tren de Sóller.",
+  "seed": 7
+ },
+ "16z84f0p35p": {
+  "say": "Cuco cantante.",
+  "seed": 7
+ },
+ "1732jhxq99x": {
+  "say": "Dos jugadoras.",
+  "seed": 7
+ },
+ "174yjxlr4jd": {
+  "say": "Sa Dragonera es una isla, al oeste de Mallorca.",
+  "seed": 7
+ },
+ "178jwiwi8cg": {
+  "say": "¡Puf!",
+  "seed": 7
+ },
+ "17gyg9ec770": {
+  "say": "¡El gallo despierta al pueblo!",
+  "seed": 7
+ },
+ "17l89alpwlt": {
+  "say": "¡A toda pastilla!",
+  "seed": 7
+ },
+ "17mexcgomia": {
+  "say": "¡A hacer una!",
+  "seed": 7
+ },
+ "17qmkfmm57d": {
+  "say": "El gigante Achís.",
+  "seed": 7
+ },
+ "17x75drqrgj": {
+  "say": "¡Así el sol no me reconocerá!",
+  "seed": 7
+ },
+ "182w0gezbjp": {
+  "say": "¡El baúl está vacío!",
+  "seed": 7
+ },
+ "184p3gqi58u": {
+  "say": "La nariz.",
+  "seed": 7
+ },
+ "185cfuirkzd": {
+  "say": "¡Removed!",
+  "seed": 7
+ },
+ "188vj6fe4yj": {
+  "say": "No caben más postales en este teléfono.",
+  "seed": 7
+ },
+ "18mjhnfuf1v": {
+  "say": "El delfín saltarín.",
+  "seed": 7
+ },
+ "18nd1ofijv8": {
+  "say": "Martina.",
+  "seed": 7
+ },
+ "18sa8cscuuk": {
+  "say": "La pamela.",
+  "seed": 7
+ },
+ "18u0et87peq": {
+  "say": "Cohete.",
+  "seed": 7
+ },
+ "195pzyomell": {
+  "say": "Dos veces al año, el sol dibuja un ocho en la catedral.",
+  "seed": 7
+ },
+ "199fufr7fhb": {
+  "say": "El tulipán.",
+  "seed": 7
+ },
+ "19ahmhl26b4": {
+  "say": "¡Si me haces cosquillas en la nariz, estornudo humo y soy feliz!",
+  "seed": 7
+ },
+ "19ddzaerldy": {
+  "say": "El Almendrito.",
+  "seed": 7
+ },
+ "19pof9tgldm": {
+  "say": "La campana.",
+  "seed": 7
+ },
+ "19uuf29p7ey": {
+  "say": "Abrid el menú del navegador, y elegid Instalar aplicación o Añadir a pantalla de inicio.",
+  "seed": 7
+ },
+ "19wt0uqd5q3": {
+  "say": "¡Un murciélago da volteretas!",
+  "seed": 7
+ },
+ "1a2fjvp6w4q": {
+  "say": "¡Aquí no hace nada de frío!",
+  "seed": 7
+ },
+ "1a5yp4070w1": {
+  "say": "¡Dibuja un camino en el cielo!",
+  "seed": 7
+ },
+ "1a69jqgxo5s": {
+  "say": "¡Máquina de olas y cangrejos con luz!",
+  "seed": 7
+ },
+ "1ae65lkv081": {
+  "say": "Cuco rockero.",
+  "seed": 7
+ },
+ "1anpgoedw11": {
+  "say": "La hoguera.",
+  "seed": 7
+ },
+ "1anx7fhkjxf": {
+  "say": "¡Los libros vuelan y hacen magia!",
+  "seed": 7
+ },
+ "1aqobms12s0": {
+  "say": "¡Elegid una!",
+  "seed": 7
+ },
+ "1atsghc5krv": {
+  "say": "Una cama.",
+  "seed": 7
+ },
+ "1ayfpf1wtqb": {
+  "say": "¡Ta-ta-taa!",
+  "seed": 7
+ },
+ "1b1033itzjv": {
+  "say": "¡Aquí irán los libros que imprimáis!",
+  "seed": 7
+ },
+ "1b23wj2bxbk": {
+  "say": "¡Cucú real!",
+  "seed": 7
+ },
+ "1b3z08y0nbv": {
+  "say": "El árbol.",
+  "seed": 7
+ },
+ "1b530dr2du9": {
+  "say": "¡Todo el pueblo huele a sopa rica!",
+  "seed": 7
+ },
+ "1b7wpos1pli": {
+  "say": "¡Muy bien!",
+  "seed": 7
+ },
+ "1b853jjec4f": {
+  "say": "¡En julio, helados y baños en la cala!",
+  "seed": 7
+ },
+ "1b9y2msubd1": {
+  "say": "¡Menuda fiesta!",
+  "seed": 7
+ },
+ "1bcy7gbdcb8": {
+  "say": "El globo naranja.",
+  "seed": 7
+ },
+ "1bdf9zy2cye": {
+  "say": "¡Chis!",
+  "seed": 42,
+  "doubt": "words",
+  "heard": "¡Ciis!"
+ },
+ "1bim8ksahw9": {
+  "say": "Mantén pulsado para grabar.",
+  "seed": 7
+ },
+ "1bo3obt5xcx": {
+  "say": "¿Quién da luz?",
+  "seed": 7
+ },
+ "1boyp8vbbx1": {
+  "say": "El cerebro.",
+  "seed": 7
+ },
+ "1brnicrwqkl": {
+  "say": "¡Hemos hecho explotar otra poción!",
+  "seed": 7
+ },
+ "1bveh7k3293": {
+  "say": "¡Cucú!",
+  "seed": 7
+ },
+ "1bx1n66te7g": {
+  "say": "¡Tocadlos y se escaparán!",
+  "seed": 7
+ },
+ "1by0e5ue6iy": {
+  "say": "El faro está en la punta norte de Mallorca.",
+  "seed": 7
+ },
+ "1c8wcebnr1g": {
+  "say": "Cuco bebé.",
+  "seed": 7
+ },
+ "1cgjz735m2e": {
+  "say": "Atrás.",
+  "seed": 7
+ },
+ "1chn4zihlbm": {
+  "say": "¡Es de oro!",
+  "seed": 7
+ },
+ "1cuq6saim8r": {
+  "say": "¡Toca el cielo y habrá fuegos artificiales!",
+  "seed": 7
+ },
+ "1cyko15gqs5": {
+  "say": "Cu… cú… zzz.",
+  "seed": 42,
+  "doubt": "words slow",
+  "heard": "Q, Q, Q, C, A, C, S."
+ },
+ "1did03q604a": {
+  "say": "¡Ah, no, cuatro!",
+  "seed": 7
+ },
+ "1dtcyljmvad": {
+  "say": "La Seu de Palma.",
+  "seed": 7
+ },
+ "1dvrkwycxw7": {
+  "say": "¡Gana sombreros jugando para abrir los mundos!",
+  "seed": 7
+ },
+ "1dxbncpleck": {
+  "say": "¡Cuc-rac!",
+  "seed": 7
+ },
+ "1dynk7hb6ka": {
+  "say": "El espantapájaros.",
+  "seed": 7
+ },
+ "1e6ep9cogp1": {
+  "say": "Música.",
+  "seed": 7
+ },
+ "1e716ntxc7u": {
+  "say": "La Burbuja.",
+  "seed": 7
+ },
+ "1ecm8ti66tq": {
+  "say": "¡Aquí irán los libros del Pasaporte!",
+  "seed": 7
+ },
+ "1ejbqj4z4zs": {
+  "say": "Esto es un cabo: tierra que entra en el mar.",
+  "seed": 7
+ },
+ "1eujlsc4ymx": {
+  "say": "¡En noviembre, castañas asadas!",
+  "seed": 7
+ },
+ "1f5mshgij9s": {
+  "say": "Reto: ¡di tres tristes tigres muy rápido!",
+  "seed": 7
+ },
+ "1f9hachsgok": {
+  "say": "El otro pulmón.",
+  "seed": 7
+ },
+ "1f9yqlq3r6n": {
+  "say": "¡Ah, no, la llevo en la cabeza!",
+  "seed": 7
+ },
+ "1fb5n0vftca": {
+  "say": "Un pulmón.",
+  "seed": 7
+ },
+ "1fgflycg5fx": {
+  "say": "¡Tuuut!",
+  "seed": 23,
+  "doubt": "words",
+  "heard": "¡Dúd!"
+ },
+ "1fkh0fifn1o": {
+  "say": "¡El Heladito navega encima del Flamenco!",
+  "seed": 7
+ },
+ "1funb5563ma": {
+  "say": "Cuco dormilón.",
+  "seed": 7
+ },
+ "1gcexfqeoz5": {
+  "say": "¡Rocanról!",
+  "seed": 7
+ },
+ "1ggimw29awd": {
+  "say": "¡Cuidado con el zorro!",
+  "seed": 7
+ },
+ "1ghaxhno4dw": {
+  "say": "¡Y cuarto!",
+  "seed": 7
+ },
+ "1ghhx1dmomn": {
+  "say": "¡Uy, que estornudo!",
+  "seed": 7
+ },
+ "1ght15uqw6p": {
+  "say": "¡Tengo ganas de bailar!",
+  "seed": 7
+ },
+ "1gqmwhxwzaq": {
+  "say": "¡Din, don!",
+  "seed": 7
+ },
+ "1gsp3o3z43j": {
+  "say": "¡Has encontrado el botón secreto del laboratorio!",
+  "seed": 7
+ },
+ "1gyu373nbtv": {
+  "say": "El tobogán.",
+  "seed": 7
+ },
+ "1hiv8eht4qj": {
+  "say": "¡Ay, que me derrito!",
+  "seed": 7
+ },
+ "1hkpnd56dai": {
+  "say": "La boya.",
+  "seed": 7
+ },
+ "1hnenjoer7g": {
+  "say": "¡Los guardias del palacio bailan la conga!",
+  "seed": 7
+ },
+ "1hpeat11tbh": {
+  "say": "¡Qué ácido!",
+  "seed": 7
+ },
+ "1hzcgka8aqz": {
+  "say": "¡Escondedlos donde queráis!",
+  "seed": 7
+ },
+ "1i0de8a3i8m": {
+  "say": "¡Aquí colgaremos vuestros casos!",
+  "seed": 7
+ },
+ "1ihf8gxsfaw": {
+  "say": "Cuco rey.",
+  "seed": 23
+ },
+ "1ihpgcqettw": {
+  "say": "¡Aún es de noche!",
+  "seed": 7
+ },
+ "1iod1r7y0yu": {
+  "say": "El faro.",
+  "seed": 7
+ },
+ "1iq3ex7l78b": {
+  "say": "¡Sofá de fiesta y confeti!",
+  "seed": 7
+ },
+ "1irbyg19qhh": {
+  "say": "Aina.",
+  "seed": 7
+ },
+ "1isjv9kp574": {
+  "say": "El comedero de pájaros.",
+  "seed": 7
+ },
+ "1iwup74fw1u": {
+  "say": "En la prehistoria hacían torres con piedras gigantes.",
+  "seed": 7
+ },
+ "1iys9v90osk": {
+  "say": "¡No quedan corazones!",
+  "seed": 7
+ },
+ "1iz7p7wagf2": {
+  "say": "¡Música dulce desde un balcón!",
+  "seed": 7
+ },
+ "1j8jpp7ps1j": {
+  "say": "¡Ya tenéis seis!",
+  "seed": 42
+ },
+ "1jam85l0pzr": {
+  "say": "Samir.",
+  "seed": 7
+ },
+ "1jjt2jtrz4g": {
+  "say": "¡El cangrejo baila!",
+  "seed": 7
+ },
+ "1jtecmnzz4x": {
+  "say": "¡Qué bien se está al sol!",
+  "seed": 7
+ },
+ "1k3npjhg1xp": {
+  "say": "La sombrilla.",
+  "seed": 7
+ },
+ "1k544iwb7x1": {
+  "say": "¡Ahora los busca tu hermana!",
+  "seed": 7
+ },
+ "1k8r0plweof": {
+  "say": "¡Ha llegado un paquete!",
+  "seed": 7
+ },
+ "1k9i82dlklw": {
+  "say": "¡Tarta gigante para todo el palacio!",
+  "seed": 7
+ },
+ "1kakpzwexi8": {
+  "say": "¡La Abejita y el Cohete hacen una carrera!",
+  "seed": 7
+ },
+ "1km7f7jxhbe": {
+  "say": "La gorra.",
+  "seed": 7
+ },
+ "1ks2grkifd5": {
+  "say": "Cuco buceador.",
+  "seed": 7
+ },
+ "1kvulfr1cu8": {
+  "say": "¡Todo!",
+  "seed": 7
+ },
+ "1kw6y8aozuz": {
+  "say": "¡Cuántas hojas!",
+  "seed": 7
+ },
+ "1kz2jdb4z6j": {
+  "say": "Cuco robot.",
+  "seed": 7
+ },
+ "1l1q2wrxjv8": {
+  "say": "¡Enlace copiado!",
+  "seed": 7
+ },
+ "1l4w3fsfddb": {
+  "say": "¡Una cometa vuela sobre la torre!",
+  "seed": 7
+ },
+ "1lh096jlukf": {
+  "say": "¡La Cometa hace volar los pétalos del Almendrito!",
+  "seed": 7
+ },
+ "1lom50agf9h": {
+  "say": "Sira.",
+  "seed": 7
+ },
+ "1m1364tln9f": {
+  "say": "¡Al agua, patos!",
+  "seed": 7
+ },
+ "1m9xsgsbtnd": {
+  "say": "Una jugadora.",
+  "seed": 7
+ },
+ "1mc66jgxf7z": {
+  "say": "¡A la nevera!",
+  "seed": 7
+ },
+ "1mdlhf365as": {
+  "say": "¿Seguro?",
+  "seed": 7
+ },
+ "1mm3s4bkm13": {
+  "say": "Cuco mago.",
+  "seed": 7
+ },
+ "1mpzpeeu4s4": {
+  "say": "¡Aquí colgaremos vuestras postales!",
+  "seed": 7
+ },
+ "1mujsl2pa8w": {
+  "say": "¡Corre, Chita!",
+  "seed": 7
+ },
+ "1muyuqnj2ei": {
+  "say": "¡Estira la tierra con el dedo!",
+  "seed": 7
+ },
+ "1n0mmhbrkxo": {
+  "say": "Armario.",
+  "seed": 7
+ },
+ "1n2722nnexc": {
+  "say": "El sofá.",
+  "seed": 7
+ },
+ "1n2lbtd5a2a": {
+  "say": "¡Uy, qué viento hace!",
+  "seed": 7
+ },
+ "1n3jxr10nxw": {
+  "say": "¿Subimos?",
+  "seed": 7
+ },
+ "1n922nt19k4": {
+  "say": "El jardín.",
+  "seed": 7
+ },
+ "1ndjvqogtsu": {
+  "say": "¡Aquí lo pasamos muy bien!",
+  "seed": 7
+ },
+ "1nhoxoqyx3i": {
+  "say": "¡Tocadnos y pondremos caras divertidas!",
+  "seed": 7
+ },
+ "1nn3az6ae59": {
+  "say": "¡Eh!",
+  "seed": 7
+ },
+ "1nyqcqqqm30": {
+  "say": "Barajas.",
+  "seed": 7
+ },
+ "1nyvpxv2imv": {
+  "say": "¡Que empiece el desfile por el pueblo!",
+  "seed": 7
+ },
+ "1owolrtqf3l": {
+  "say": "Bel.",
+  "seed": 11
+ },
+ "1p9m3eqh4ga": {
+  "say": "Guiém.",
+  "seed": 23
+ },
+ "1pgmnstz094": {
+  "say": "Cu-cu…",
+  "seed": 11
+ },
+ "1pi9r52e841": {
+  "say": "La casa de los detectives.",
+  "seed": 7
+ },
+ "1prwqumuujt": {
+  "say": "¡Las palomas vuelven al campanario!",
+  "seed": 7
+ },
+ "1ptwxe44ptm": {
+  "say": "Cuco dragón.",
+  "seed": 7
+ },
+ "1pxv05jn9uz": {
+  "say": "¡Feliz año nuevo!",
+  "seed": 7
+ },
+ "1q7hrejzaox": {
+  "say": "Este rincón aún duerme.",
+  "seed": 7
+ },
+ "1qc2drir66f": {
+  "say": "¡Mirad qué trae!",
+  "seed": 42
+ },
+ "1qdbi8qb09b": {
+  "say": "El dragón acordeón.",
+  "seed": 7
+ },
+ "1qedng8gsts": {
+  "say": "¡He venido de visita!",
+  "seed": 7
+ },
+ "1qjcqywjl0p": {
+  "say": "El glóbulo rojo corredor.",
+  "seed": 7
+ },
+ "1qklvnkhy8d": {
+  "say": "¡Nino-nino!",
+  "seed": 7
+ },
+ "1qohgrnmzk7": {
+  "say": "¡Me gustaría volar!",
+  "seed": 7
+ },
+ "1qpw1mwtin2": {
+  "say": "¡Una sonrisa se entiende en todo el mundo!",
+  "seed": 7
+ },
+ "1qufor6ft8e": {
+  "say": "¡El globo ya vuela!",
+  "seed": 7
+ },
+ "1qy6wo36yjb": {
+  "say": "¡Cuuuuu-cúúúú!",
+  "seed": 11
+ },
+ "1qybpknwurp": {
+  "say": "Nil.",
+  "seed": 7
+ },
+ "1r08mtn5ek2": {
+  "say": "¡Hola, científicas!",
+  "seed": 7
+ },
+ "1rd3edmq6c3": {
+  "say": "¿Quién ha hecho agujeros en las galletas?",
+  "seed": 7
+ },
+ "1rfk7bo7hlo": {
+  "say": "¡Mirad cómo crece!",
+  "seed": 11
+ },
+ "1rol4ssq6uf": {
+  "say": "El pato gigante.",
+  "seed": 7
+ },
+ "1s6gct9jdsc": {
+  "say": "Coral.",
+  "seed": 7
+ },
+ "1s9x5ffpfez": {
+  "say": "La torre del reloj.",
+  "seed": 7
+ },
+ "1sa2chup32f": {
+  "say": "¡Tengo mucho sueño!",
+  "seed": 7
+ },
+ "1scjbtgg0i8": {
+  "say": "¡Jugad una partida y vendrá!",
+  "seed": 7
+ },
+ "1scqii0lj88": {
+  "say": "La casa de las abejas.",
+  "seed": 7
+ },
+ "1sizxgv7bai": {
+  "say": "¡Cucúúú!",
+  "seed": 7
+ },
+ "1skmdxzh8ge": {
+  "say": "¡Volarás!",
+  "seed": 7
+ },
+ "1so299ulyr9": {
+  "say": "¡Achís!",
+  "seed": 7
+ },
+ "1st7df6c463": {
+  "say": "¡La sopa rebosa por todas partes!",
+  "seed": 7
+ },
+ "1st88ljd87l": {
+  "say": "¡Sale la luna sobre el mar!",
+  "seed": 7
+ },
+ "1t0wwfjkmn5": {
+  "say": "¡El agua está muy buena!",
+  "seed": 7
+ },
+ "1t2jl4xpdkg": {
+  "say": "¡Quiero dar vueltas y vueltas!",
+  "seed": 7
+ },
+ "1tadpkllevo": {
+  "say": "La mariposa de la barriga.",
+  "seed": 7
+ },
+ "1timdeyzze1": {
+  "say": "La barquita.",
+  "seed": 7
+ },
+ "1tlt9j8bej6": {
+  "say": "¡Tócalo!",
+  "seed": 7
+ },
+ "1tltbuuzcum": {
+  "say": "¡Qué ola!",
+  "seed": 7
+ },
+ "1toyxbyxqx0": {
+  "say": "Somos científicas secretas.",
+  "seed": 7
+ },
+ "1trz40iz6jc": {
+  "say": "Toméu.",
+  "seed": 7
+ },
+ "1ttiky9k05d": {
+  "say": "¡Quiero oír una canción!",
+  "seed": 7
+ },
+ "1tx1pawmj04": {
+  "say": "¡Ya tenéis doce!",
+  "seed": 7
+ },
+ "1txs36gorq0": {
+  "say": "¡Los busca la lechuza!",
+  "seed": 7
+ },
+ "1u3fg15fexy": {
+  "say": "¡Y luego, cuesta abajo!",
+  "seed": 7
+ },
+ "1uks5n0u5vs": {
+  "say": "¿Quién canta?",
+  "seed": 7
+ },
+ "1ulqdsrzd7c": {
+  "say": "La pardela del viento.",
+  "seed": 7
+ },
+ "1utvn0x3c3t": {
+  "say": "¡Aquí guardaremos vuestros tesoros!",
+  "seed": 7
+ },
+ "1v93ggq6xlg": {
+  "say": "¡Al tobogán!",
+  "seed": 7
+ },
+ "1vddy39l6t2": {
+  "say": "¡Probadla y hará un truco!",
+  "seed": 7
+ },
+ "1vdvkad9r2a": {
+  "say": "La farola.",
+  "seed": 7
+ },
+ "1vl2wsutp8j": {
+  "say": "¡Ponedlo donde queráis!",
+  "seed": 7
+ },
+ "1vr1zuaipkn": {
+  "say": "¡Cántale y te contestará!",
+  "seed": 7
+ },
+ "1vrq3j3946p": {
+  "say": "Muchas aves paran en este humedal durante su viaje.",
+  "seed": 7
+ },
+ "1vyxlgygsi3": {
+  "say": "¡Qué bonito es!",
+  "seed": 42
+ },
+ "1w31tw7iifc": {
+  "say": "El moco soplador.",
+  "seed": 7
+ },
+ "1w7lkw3lwzs": {
+  "say": "¡A la mochila!",
+  "seed": 7
+ },
+ "1wc62qga83x": {
+  "say": "¡Cu-fiuuu-cú!",
+  "seed": 7
+ },
+ "1weyfkxam21": {
+  "say": "Niveles.",
+  "seed": 7
+ },
+ "1whuuumqe45": {
+  "say": "La isla de las Mellis.",
+  "seed": 7
+ },
+ "1wj3ikf6trl": {
+  "say": "Llevant es el este: por donde sale el sol.",
+  "seed": 7
+ },
+ "1wmvugtjwhf": {
+  "say": "¡Un gato pasea por el campanario!",
+  "seed": 7
+ },
+ "1wryzlskj8v": {
+  "say": "Cuco de fiesta.",
+  "seed": 7
+ },
+ "1wyakjpiw3n": {
+  "say": "¡Hola!",
+  "seed": 7
+ },
+ "1x2v6bphhd0": {
+  "say": "¡Pum!",
+  "seed": 7
+ },
+ "1xdfsdwpg2s": {
+  "say": "¡Una barquita sale al mar!",
+  "seed": 7
+ },
+ "1xdhi0zsqi6": {
+  "say": "Toca para entrar.",
+  "seed": 7
+ },
+ "1xgf2l02svl": {
+  "say": "En esta pequeña isla viven lagartijas baleares.",
+  "seed": 7
+ },
+ "1xrlc9znmar": {
+  "say": "Los caracoles pueden dormir muchísimo tiempo.",
+  "seed": 7
+ },
+ "1xtcyyib1a2": {
+  "say": "¡Es de oro!",
+  "seed": 7
+ },
+ "1xv2jsrw2aa": {
+  "say": "El columpio.",
+  "seed": 7
+ },
+ "1y1okm69kt0": {
+  "say": "Cu-cú.",
+  "seed": 7
+ },
+ "1y9pevisg1w": {
+  "say": "Tarde y noche.",
+  "seed": 7
+ },
+ "1ybp3dgpn16": {
+  "say": "¡El farolero enciende las farolas!",
+  "seed": 7
+ },
+ "1yj13j2i7cu": {
+  "say": "¡Achís!",
+  "seed": 7
+ },
+ "1yjdr7d6z0t": {
+  "say": "¡Las doce!",
+  "seed": 7
+ },
+ "1yltzf2e03w": {
+  "say": "¡Pez!",
+  "seed": 7
+ },
+ "1ym3eij9olv": {
+  "say": "¡Uy, perdón!",
+  "seed": 7
+ },
+ "1ysk3m3edac": {
+  "say": "¡Buenísimo!",
+  "seed": 7
+ },
+ "1yxgtzult4u": {
+  "say": "La ballena.",
+  "seed": 7
+ },
+ "1yxz1kjdo4g": {
+  "say": "¡Uhu!",
+  "seed": 7
+ },
+ "1z1ons2w4le": {
+  "say": "¡Oh, oh!",
+  "seed": 7
+ },
+ "1ztn1f7cvcb": {
+  "say": "¿Qué ponemos?",
+  "seed": 7
+ },
+ "1zyhxpvc4o3": {
+  "say": "El circuito de Chita.",
+  "seed": 7
+ },
+ "2030ky21jul": {
+  "say": "¡El panadero enciende el horno de ensaimadas!",
+  "seed": 7
+ },
+ "203x5qtzfr4": {
+  "say": "¡Los pulpos tienen tres corazones!",
+  "seed": 7
+ },
+ "2066qli2ppu": {
+  "say": "¡Qué susto!",
+  "seed": 7
+ },
+ "20aojiiefbu": {
+  "say": "¡Aquí sonarán vuestros discos!",
+  "seed": 7
+ },
+ "20f6by55e5v": {
+  "say": "¡Fiesta en el laboratorio!",
+  "seed": 7
+ },
+ "20tpx9iq4bo": {
+  "say": "¡Las estrellas guiñan un ojo!",
+  "seed": 7
+ },
+ "20x7d9i7g3j": {
+  "say": "¡Kikirikí!",
+  "seed": 23
+ },
+ "210ijwi9n3i": {
+  "say": "El hueso xilofonista.",
+  "seed": 7
+ },
+ "216zetvmtcq": {
+  "say": "¡En mayo, el campo está lleno de flores!",
+  "seed": 7
+ },
+ "21g8ppfzxj2": {
+  "say": "¡Todos fuera!",
+  "seed": 42
+ },
+ "21udfvdy9qj": {
+  "say": "¡Bleeeh!",
+  "seed": 42
+ },
+ "22ii92gu719": {
+  "say": "¡Cuántas flores!",
+  "seed": 7
+ },
+ "22kyahd98uo": {
+  "say": "El muñeco de nieve.",
+  "seed": 7
+ },
+ "22qjwrukz48": {
+  "say": "Cuco elegante.",
+  "seed": 7
+ },
+ "22sj7vr8pmq": {
+  "say": "Marc.",
+  "seed": 7
+ },
+ "22vuvxov1ap": {
+  "say": "¡Cuidado, que me caigo!",
+  "seed": 7
+ },
+ "22wiq7zdcjd": {
+  "say": "El faro de Formentor.",
+  "seed": 7
+ },
+ "236xwzra7jc": {
+  "say": "¡Tenemos visita!",
+  "seed": 7
+ },
+ "23k8i937ph0": {
+  "say": "¡Cucú!",
+  "seed": 7
+ },
+ "242djs6vw95": {
+  "say": "Toda esta sal viene del mar.",
+  "seed": 7
+ },
+ "244oss2peje": {
+  "say": "¡Jugad, y los premios vendrán a vivir aquí!",
+  "seed": 7
+ },
+ "24gybume54r": {
+  "say": "¡Ya lo has visto todo!",
+  "seed": 7
+ },
+ "24knqy7xmgo": {
+  "say": "La Abejita.",
+  "seed": 7
+ },
+ "24msmk1r95c": {
+  "say": "Premios.",
+  "seed": 7
+ },
+ "254s9qu7mn4": {
+  "say": "Las salinas de Es Trenc.",
+  "seed": 7
+ },
+ "25cunh5r1tm": {
+  "say": "La habitación.",
+  "seed": 7
+ },
+ "25dcphscvf1": {
+  "say": "El intestino.",
+  "seed": 7
+ },
+ "25gh4qjawcw": {
+  "say": "¡Hora de merendar pan con aceite!",
+  "seed": 7
+ },
+ "25idr0abhg5": {
+  "say": "¡A hacer uno!",
+  "seed": 7
+ },
+ "25q0gzyyra2": {
+  "say": "El Racimito.",
+  "seed": 7
+ },
+ "25z7mtg9sch": {
+  "say": "¡En febrero florecen los almendros!",
+  "seed": 7
+ },
+ "263d130s2z4": {
+  "say": "¡Trineo al galope!",
+  "seed": 7
+ },
+ "26d6zy6g7ij": {
+  "say": "Bru, el gigante.",
+  "seed": 7
+ },
+ "26jvtowepek": {
+  "say": "¡Y mañana, otra visita!",
+  "seed": 7
+ },
+ "26m8ot1z7v4": {
+  "say": "La mochila.",
+  "seed": 7
+ },
+ "26mxc7jlqb9": {
+  "say": "¿Sabes qué?",
+  "seed": 7
+ },
+ "26pt5n1t0hq": {
+  "say": "El almendro de los amigos.",
+  "seed": 7
+ },
+ "26pw4j6wwin": {
+  "say": "¡El cuadro ya está terminado!",
+  "seed": 7
+ },
+ "26xyrqghhh3": {
+  "say": "El gato de papel.",
+  "seed": 7
+ },
+ "277o0lrfw3m": {
+  "say": "Despensa.",
+  "seed": 7
+ },
+ "27hz1qezsqo": {
+  "say": "¡Cu-glup-cú!",
+  "seed": 11
+ },
+ "27j6ashjw7n": {
+  "say": "¿Por qué está triste el libro de mates?",
+  "seed": 7
+ },
+ "27oiuvisaja": {
+  "say": "¡Esta es nuestra casa!",
+  "seed": 7
+ },
+ "27q76vis93l": {
+  "say": "¡Me rindo!",
+  "seed": 7
+ },
+ "27vx9bpmreh": {
+  "say": "¡No se lo digas a nadie!",
+  "seed": 7
+ },
+ "27y02ig4ial": {
+  "say": "El Heladito.",
+  "seed": 7
+ },
+ "285h0555oq8": {
+  "say": "¡Habéis saludado a toda la isla!",
+  "seed": 7
+ },
+ "289e2ohgygp": {
+  "say": "Cada casa es un juego.",
+  "seed": 7
+ },
+ "28k4bntt3g6": {
+  "say": "¡Yijaaa!",
+  "seed": 7,
+  "doubt": "words",
+  "heard": "Y-ka-..."
+ },
+ "28mu6nkjwo8": {
+  "say": "La playa de Es Trenc está en la costa sur.",
+  "seed": 7
+ },
+ "28ncyl323xb": {
+  "say": "¡Bzz!",
+  "seed": 42,
+  "doubt": "words",
+  "heard": "B. D."
+ },
+ "28qmxx3687d": {
+  "say": "¡Menos mal que hay paraguas!",
+  "seed": 7
+ },
+ "28r9tzjqo0b": {
+  "say": "¡Viva el dragón!",
+  "seed": 7
+ },
+ "28sfhi41dhs": {
+  "say": "¡Elige un sombrero y abriremos un mundo!",
+  "seed": 7
+ },
+ "28te2c8qemn": {
+  "say": "El naranjo.",
+  "seed": 7
+ },
+ "28ud9vrtfwy": {
+  "say": "¡Tenemos un submarino!",
+  "seed": 7
+ },
+ "291a6lyn9ef": {
+  "say": "¡Entendido!",
+  "seed": 7
+ },
+ "291m0gpnook": {
+  "say": "¡Un diente nuevo!",
+  "seed": 42
+ },
+ "29hsdjdu7k4": {
+  "say": "¡Cucú, yeah!",
+  "seed": 7
+ },
+ "29jg8t1jldr": {
+  "say": "El eructo de burbujas.",
+  "seed": 7
+ },
+ "29ph4siawkh": {
+  "say": "La cometa.",
+  "seed": 7
+ },
+ "29rhbcwke6k": {
+  "say": "El submarino.",
+  "seed": 7
+ },
+ "29taf30akhu": {
+  "say": "¡Puaj!",
+  "seed": 11,
+  "doubt": "words",
+  "heard": "¡Wah!"
+ },
+ "29u3g8bjz9f": {
+  "say": "¡Viva!",
+  "seed": 7
+ },
+ "29wrzswnsst": {
+  "say": "¡Necesito a alguien con mucha fuerza!",
+  "seed": 7
+ },
+ "29yb2pw6isx": {
+  "say": "¡Ya pasa el trenecito!",
+  "seed": 7
+ },
+ "2a47eh0jgtz": {
+  "say": "Alita.",
+  "seed": 7
+ },
+ "2aehuh8e6ez": {
+  "say": "Las aves de Salbufera.",
+  "seed": 7
+ },
+ "2ah3r81bi7p": {
+  "say": "Escuchar.",
+  "seed": 7
+ },
+ "2arreqan2vk": {
+  "say": "La tortuga marina mamá.",
+  "seed": 7
+ },
+ "2b1h64p3fta": {
+  "say": "Haz una postal.",
+  "seed": 7
+ },
+ "2b4s0azl42p": {
+  "say": "Cuco fantasma.",
+  "seed": 7
+ },
+ "2b5iygkkzx6": {
+  "say": "¡Eureka!",
+  "seed": 7
+ },
+ "2bb3uqlq4cp": {
+  "say": "El rincón de los libros.",
+  "seed": 7
+ },
+ "2bcrxpuaq8o": {
+  "say": "¡La Castaña calienta a la Estrellita con un abrazo!",
+  "seed": 7
+ },
+ "2bkb7za30qa": {
+  "say": "Un talayot.",
+  "seed": 7
+ },
+ "2bm7i3wlhto": {
+  "say": "Álbum.",
+  "seed": 7
+ },
+ "2bq831tycsu": {
+  "say": "Fuji.",
+  "seed": 7
+ },
+ "2btecb6o67b": {
+  "say": "¡Listo!",
+  "seed": 7
+ },
+ "2bxhoehm04h": {
+  "say": "El caballito burbujas.",
+  "seed": 7
+ },
+ "2by1om3p5xi": {
+  "say": "La lagartija del islote.",
+  "seed": 7
+ },
+ "2ck3qvwwxz7": {
+  "say": "¡Toca una pieza!",
+  "seed": 7
+ },
+ "2ckmxer27jf": {
+  "say": "El telescopio.",
+  "seed": 7
+ },
+ "2ckpbyt0e18": {
+  "say": "El salón.",
+  "seed": 7
+ },
+ "2csek79ohvy": {
+  "say": "El bostezo dormilón.",
+  "seed": 7
+ },
+ "2czklaqnl8r": {
+  "say": "¡Qué pereza!",
+  "seed": 7
+ },
+ "2d3h0vh61d9": {
+  "say": "La rana saltarina.",
+  "seed": 7
+ },
+ "2ddnehk9h4v": {
+  "say": "La Cometa.",
+  "seed": 7
+ },
+ "2df0e6l53vu": {
+  "say": "¡Te queremos!",
+  "seed": 7
+ },
+ "2e0fbeuhho3": {
+  "say": "¡La noria ya gira!",
+  "seed": 42
+ },
+ "2e5kohl73ah": {
+  "say": "Anillos.",
+  "seed": 7
+ },
+ "2ecn1rtljey": {
+  "say": "¡Qué obra!",
+  "seed": 7
+ },
+ "2f62wsns16b": {
+  "say": "Una postal.",
+  "seed": 7
+ },
+ "2fac466dvz7": {
+  "say": "¡Ya está en la nevera de nuestra casa!",
+  "seed": 7
+ },
+ "2fd33u7sdml": {
+  "say": "Mmm, ¡qué día más raro!",
+  "seed": 7
+ },
+ "2ff9o2f41pq": {
+  "say": "Colmillo.",
+  "seed": 7
+ },
+ "2ft7ecttc80": {
+  "say": "La casita del árbol.",
+  "seed": 7
+ },
+ "2fumus6fhpp": {
+  "say": "¡En el lago Martel, bajo tierra, dan conciertos!",
+  "seed": 7
+ },
+ "2ghilbh71wm": {
+  "say": "¡El Racimito y el Buñuelito bailan en corro!",
+  "seed": 7
+ },
+ "2gk5deik4ak": {
+  "say": "Quítala.",
+  "seed": 7
+ },
+ "2go0c8j2vg8": {
+  "say": "¿Qué habrá debajo del mar?",
+  "seed": 7
+ }
+}
