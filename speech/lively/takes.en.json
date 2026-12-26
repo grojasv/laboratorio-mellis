@@ -1392,9 +1392,9 @@
  },
  "07n6z8a1t5e": {
   "say": "Surprise case.",
-  "seed": 42,
+  "seed": 1042,
   "doubt": "words",
-  "heard": "Sir's case."
+  "heard": "Surprise!"
  },
  "07nlp43eobz": {
   "say": "Talk about a book and it turns gold!",
@@ -3640,6 +3640,10 @@
   "say": "Make the sun come up, and it'll be tomorrow!",
   "seed": 7
  },
+ "0k2nxs0n5uz": {
+  "say": "Tap it and play!",
+  "seed": 7
+ },
  "0k4oyqfj5yp": {
   "say": "Blow on the fire!",
   "seed": 7
@@ -5610,6 +5614,10 @@
   "say": "You will laugh all day.",
   "seed": 7
  },
+ "0v9qfy5zmsf": {
+  "say": "Every game has its own play button.",
+  "seed": 7
+ },
  "0vbbi3q3x6k": {
   "say": "Look at the sign on each card.",
   "seed": 7
@@ -6320,6 +6328,10 @@
  },
  "0zm37siptoo": {
   "say": "Meat, fish, eggs and beans have protein: they help us grow and build muscles.",
+  "seed": 7
+ },
+ "0zm4uolbo4f": {
+  "say": "Share it.",
   "seed": 7
  },
  "0zmdtsbmq9z": {
@@ -7106,6 +7118,10 @@
   "say": "What would you have done in the main character's place?",
   "seed": 7
  },
+ "1440csinmkh": {
+  "say": "It's easier to play on the island!",
+  "seed": 7
+ },
  "144hy9f7fri": {
   "say": "Wardrobe.",
   "seed": 7
@@ -7854,10 +7870,6 @@
   "say": "Shall we brew a potion?",
   "seed": 7
  },
- "18jfn2bjlnl": {
-  "say": "You've got new things in the bag!",
-  "seed": 7
- },
  "18jio5gd8x5": {
   "say": "Wait!",
   "seed": 7
@@ -8516,9 +8528,10 @@
  },
  "1cccz1dh4t3": {
   "say": "Feather.",
-  "seed": 101,
+  "seed": 4101,
   "doubt": "fast",
-  "heard": "Feather"
+  "heard": "Feather",
+  "ear": true
  },
  "1ccm2w9gwk0": {
   "say": "Northern Lights.",
@@ -9700,9 +9713,10 @@
  },
  "1inam2lejg7": {
   "say": "Cuck… oo… zzz.",
-  "seed": 101,
+  "seed": 2101,
   "doubt": "slow",
-  "heard": "Cuck. Ooh. Zzz."
+  "heard": "Cuck. Ooh. Z Z Z.",
+  "ear": true
  },
  "1ioac2no7yh": {
   "say": "Run through the savannah, jump over rocks and pick the right gates.",
@@ -11558,9 +11572,7 @@
  },
  "1t0f7pmm7m0": {
   "say": "Cuckoo… mwahaha!",
-  "seed": 101,
-  "doubt": "words",
-  "heard": "Cuckoo. Meh. Mahaha."
+  "seed": 1101
  },
  "1t0ur3e32tw": {
   "say": "Take turns: a few minutes each.",
@@ -11792,6 +11804,10 @@
  },
  "1ubfoi23as2": {
   "say": "Make a postcard.",
+  "seed": 7
+ },
+ "1uc1oro67ap": {
+  "say": "Link copied!",
   "seed": 7
  },
  "1uc7ov1c8vd": {
