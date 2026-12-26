@@ -12,7 +12,7 @@ os.environ.update(HF_HOME=f'{home}/hf', HF_HUB_OFFLINE='1')  # everything is on 
 from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).resolve().parent)]
-import mlx.core as mx, numpy as np, soundfile as sf, soxr
+import mlx.core as mx, mlx.nn as nn, numpy as np, soundfile as sf, soxr
 from huggingface_hub import snapshot_download
 from mlx_audio.stt.utils import load_model as load_ears
 from mlx_audio.tts.utils import load_model
@@ -29,18 +29,40 @@ if lang == 'es':
     def say(text, seed, _):  # an exclamation gets more life than a fact
         return voice.generate(text, conds=who, exaggeration=cfg['lively'] if '!' in text else cfg['exaggeration'], cfg_weight=cfg['cfg'], lang_code='es', verbose=False)
 else:
-    from mlx_audio.tts.models.bailingmm.bailingmm import ming3_instruction
     voice = load_model(folder('mlx-community/Ming-3.0-tts-0.5B-bf16'))
-    def manner(who):  # what the model is told of a voice
-        name, how, ref = who.get('voice'), who.get('instruct'), who.get('ref')
-        if ref:
-            return {'ref_audio': f'{home}/cast/{ref}.wav', 'ref_text': Path(home, 'cast', f'{ref}.txt').read_text().strip(), 'instruct': how}
-        if isinstance(how, dict):
-            return {'instruct': ming3_instruction(ip=name, **how), 'use_zero_spk_emb': True}
-        return {'voice': name} if not how else {'instruct': how, 'use_zero_spk_emb': True}
     def say(text, seed, who):  # the first take is always the same one
-        return voice.generate(text=text, **manner(who or {'voice': 'UK_Charlotte'}), temperature=0.0 if seed == 7 else cfg['temperature'])
+        return voice.generate(text=text, voice=(who or {}).get('voice', 'UK_Charlotte'), temperature=0.0 if seed == 7 else cfg['temperature'])
+
+# A puppet's voice (speech/puppets/cast.json): the line is said by one of the two British voices ("voice"), then given the colour of an
+# invented one ("as": a clip in speech/puppets/cast/, made from a description, nobody's real voice), so the accent stays British.
+# tune: that clip a few semitones lower or higher first. Then shape.py: pitch and speed of the result.
+maker, colours = None, {}
+def recolour(x, who):
+    global maker
+    from mlx_audio.tts.models.chatterbox.chatterbox import log_mel_spectrogram
+    if maker is None:
+        maker = load_model(Path(home, 'chatterbox-es-es'))
+        maker.t3 = None  # only its sound model is needed
+        mx.clear_cache()
+    key = (who['as'], who.get('tune', 0))
+    if key not in colours:
+        r, sr = sf.read(Path(__file__).resolve().parent.parent / 'puppets/cast' / f"{who['as']}.flac", dtype='float32')
+        r = mx.array(shape(r, sr, who.get('tune', 0)))
+        mel = log_mel_spectrogram(soxr_to(r, sr))[None]
+        few, n = maker._s3_tokenizer(mel, mx.array([mel.shape[2]]))
+        colours[key] = maker.s3gen.embed_ref(ref_wav=r[None], ref_sr=sr, ref_speech_tokens=few, ref_speech_token_lens=n)
+    y = np.pad(soxr.resample(x, RATE, 16000), 1600)
+    mel = log_mel_spectrogram(mx.array(y.astype('float32')))[None]
+    said, _ = maker._s3_tokenizer(mel, mx.array([mel.shape[2]]))
+    return trim(np.array(maker.s3gen(speech_tokens=said, ref_dict=colours[key], finalize=True), dtype='float32').reshape(-1), RATE)
+def soxr_to(r, sr):
+    return mx.array(soxr.resample(np.array(r), sr, 16000).astype('float32')[:160000])
+
+
 ears = load_ears(folder('mlx-community/whisper-large-v3-turbo-asr-fp16'))
+nn.quantize(ears, bits=4, class_predicate=lambda _, m: isinstance(m, nn.Linear))  # a third of the memory: with 8 GB, two models at once must fit
+mx.eval(ears.parameters())
+mx.clear_cache()
 
 
 def heights(x):  # the voice's height in Hz, every 10 ms it is sounding (x: 16 kHz)
@@ -67,6 +89,8 @@ for line in sys.stdin:
         mx.random.seed(job['seed'])
         x = np.concatenate([np.array(g.audio, dtype='float32').reshape(-1) for g in say(job['text'], job['seed'], job.get('voice'))])
         x = trim(soxr.resample(x, voice.sample_rate, RATE).astype('float32'), RATE)
+        if job.get('voice', {}).get('as'):
+            x = recolour(x, job['voice'])
         if job.get('voice'):
             x = shape(x, RATE, job['voice'].get('pitch', 0), job['voice'].get('speed', 1))
         top = np.abs(x).max()

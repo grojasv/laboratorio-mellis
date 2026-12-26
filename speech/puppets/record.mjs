@@ -5,10 +5,9 @@
 //
 // What each voice says: lines.mjs. How it sounds: cast.json, its "voices", a name of ROLE_VOICE (games/puppets/plays-data.js) → { who:
 // a note for people, and any of
-//   voice      a voice of the model (UK_Charlotte…)
-//   instruct   how it speaks: with a voice, the model's own fields ({ "emotion", "speed", "pitch", "volume", "style" }, in its Chinese
-//              words, as { "speed": "慢速" }); with no voice, a description in English (a voice made up from it)
-//   ref        a clip to imitate, never in the repo: cast/<ref>.wav and what it says, cast/<ref>.txt, in the lively folder of the cache
+//   voice      who says the line: a British voice of the model, UK_Charlotte or UK_George (the only two that are really British)
+//   as         whose colour it then takes: cast/<as>.flac, a clip invented from a description with Qwen3-TTS VoiceDesign, nobody's
+//              real voice. The accent and the manner stay those of the first      tune   that clip some semitones lower or higher
 //   pitch      semitones up or down, the whole voice with it (small creatures, big ones)      speed   1.1 is a tenth quicker }
 // A change in any of them but who records that voice again, and only that one.
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -24,7 +23,7 @@ const at = argv.indexOf('--voice'), only = at < 0 ? names : argv[at + 1].split('
 const fail = (why) => { console.error(why); process.exit(1); };
 for (const n of only) if (!names.includes(n)) fail(`no voice called ${n}: ${names.join(', ')}`);
 for (const n of names) if (!cast.voices[n]) fail(`speech/puppets/cast.json has no voice called ${n}`);
-for (const [n, v] of Object.entries(cast.voices)) if (v.voice && typeof v.instruct === 'string') fail(`cast.json, ${n}: the model takes a voice or a description, not both (with a voice, instruct is { emotion, speed, pitch, volume, style })`);
+for (const [n, v] of Object.entries(cast.voices)) if (v.as && !existsSync(join(HERE, 'cast', `${v.as}.flac`))) fail(`cast.json, ${n}: no clip speech/puppets/cast/${v.as}.flac`);
 if (at < 0 && ['--keep', '--redo'].some((x) => argv.includes(x))) fail(`whose clip? --voice ${names.join('|')}`);
 
 let model = null;   // one for all of them: it takes a while to wake up

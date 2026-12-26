@@ -30,7 +30,7 @@ const digits = (text, lang) => text.replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1').re
 // ---------- words the voices do not know how to read: said as if they were spelt like this ----------
 const SAY = {
   es: {
-    'Unit 2 At the school': 'Iúnit tú, at de escúl', '3D': 'tres de', LED: 'led', Drach: 'Drac', Xiruca: 'Shiruca', xeremies: 'sheremíes', Xeremies: 'Sheremíes', siurell: 'siurél', siurells: 'siuréls', Siurell: 'Siurél',
+    'Unit 2 At the school': 'Iúnit tú, at de escúl', '3D': 'tres de', LED: 'led', Drach: 'Drac', xeremies: 'xeremíes', Xeremies: 'Xeremíes', siurell: 'siurél', siurells: 'siuréls', Siurell: 'Siurél',
     dimoni: 'dimóni', dimonis: 'dimónis', Dimoni: 'Dimóni', Dimonis: 'Dimónis', Dimoniet: 'Dimoniét', dimoniet: 'dimoniét', Antoni: 'Antóni', Guiem: 'Guiém', Tomeu: 'Toméu', talaiot: 'talayót', talaiots: 'talayóts', Talaiot: 'Talayót',
     Pteranodon: 'Teranodón', Parasaurolophus: 'Parasaurólofus', Picchu: 'Pichu', 'Taj Mahal': 'Tash Majal', 'Rock and roll': 'Rocanról', "s'Albufera": 'Salbufera', "S'Albufera": 'Salbufera',
   },

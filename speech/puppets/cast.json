@@ -1,18 +1,18 @@
 {
   "model": "ming-3.0-0.5b",
-  "settings": { "rms": 0.1, "peak": 0.89, "temperature": 0.5 },
+  "settings": {"rms": 0.1, "peak": 0.89, "temperature": 0.5},
   "voices": {
-    "narrator": { "who": "A storyteller at bedtime: a woman of about 40, warm, calm and very clear. Reads the cue of every line of the four plays and says any word she taps.", "voice": "UK_Charlotte" },
-    "puppet": { "who": "Her own puppet, in every school unit, All about me and its show, and the helper of The Enormous Turnip: a child of about 8, bright, curious, a bit cheeky. It is the model she repeats, so the clearest of them all.", "voice": "UK_Charlotte", "pitch": 3 },
-    "grandad": { "who": "Grandad in The Enormous Turnip: about 70, kind, a little hoarse, slow, amazed by his turnip.", "voice": "UK_George", "pitch": -1, "speed": 0.92 },
-    "granny": { "who": "Grandma in The Enormous Turnip: about 70, sweet and busy, a light, slightly shaky voice.", "voice": "UK_Charlotte", "pitch": -1, "speed": 0.92 },
-    "man": { "who": "The baker in The Gingerbread Man, and the dog at the island's theatre: about 45, round and jolly, out of breath when he runs after his biscuit.", "voice": "UK_George" },
-    "woman": { "who": "The cow in The Gingerbread Man, and Mummy Bear at the island's theatre: about 45, slow, deep and good-natured, long vowels.", "voice": "UK_Charlotte", "pitch": -2, "speed": 0.95 },
-    "girl": { "who": "Goldilocks, the cat in The Enormous Turnip, and the second pig at the island's theatre: about 9, lively and sure of herself, sing-song.", "voice": "UK_Charlotte", "pitch": 4 },
-    "boy": { "who": "The gingerbread man, and the third pig in The Three Little Pigs: about 9, quick, brave and boastful, laughs as he speaks.", "voice": "UK_George", "pitch": 6, "speed": 1.05 },
-    "wolf": { "who": "The wolf in The Three Little Pigs: a deep, rough, sly growl, slow when he asks and huge when he huffs. Funny, never really frightening.", "voice": "UK_George", "pitch": -4, "speed": 0.9 },
-    "bear": { "who": "Daddy Bear in Goldilocks: the deepest and biggest of all, slow, grumpy but soft inside.", "voice": "UK_George", "pitch": -5, "speed": 0.88 },
-    "small": { "who": "Baby Bear, the mouse in The Enormous Turnip and the first pig: about 4, tiny and high, close to tears or to laughter.", "voice": "UK_Charlotte", "pitch": 6 },
-    "fox": { "who": "The fox in The Gingerbread Man: a smooth, elegant grown-up, velvet and too polite, always smiling at a joke of its own.", "voice": "UK_George", "pitch": 1, "speed": 0.95 }
+    "narrator": {"who": "A storyteller at bedtime: a woman of about 40, warm, calm and very clear. Reads the cue of every line of the four plays and says any word she taps.", "voice": "UK_Charlotte", "as": "narrator", "tune": 0},
+    "puppet": {"who": "Her own puppet, in every school unit, All about me and its show, and the helper of The Enormous Turnip: a child of about 8, bright, curious, a bit cheeky. It is the model she repeats, so the clearest of them all.", "voice": "UK_Charlotte", "as": "puppet", "tune": -4},
+    "grandad": {"who": "Grandad in The Enormous Turnip: about 70, kind, a little hoarse, slow, amazed by his turnip.", "voice": "UK_George", "as": "grandad", "tune": -1, "speed": 0.94},
+    "granny": {"who": "Grandma in The Enormous Turnip: about 70, sweet and busy, a light, slightly shaky voice.", "voice": "UK_Charlotte", "as": "granny", "tune": -1, "speed": 0.95},
+    "man": {"who": "The baker in The Gingerbread Man, and the dog at the island's theatre: about 45, round and jolly, out of breath when he runs after his biscuit.", "voice": "UK_George", "as": "man", "tune": 0, "speed": 1.04},
+    "woman": {"who": "The cow in The Gingerbread Man, and Mummy Bear at the island's theatre: about 45, slow, deep and good-natured, long vowels.", "voice": "UK_Charlotte", "as": "woman", "tune": -2, "speed": 0.93},
+    "girl": {"who": "Goldilocks, the cat in The Enormous Turnip, and the second pig at the island's theatre: about 9, lively and sure of herself, sing-song.", "voice": "UK_Charlotte", "as": "girl", "tune": -2},
+    "boy": {"who": "The gingerbread man, and the third pig in The Three Little Pigs: about 9, quick, brave and boastful, laughs as he speaks.", "voice": "UK_Charlotte", "as": "boy", "tune": 0, "speed": 1.05},
+    "wolf": {"who": "The wolf in The Three Little Pigs: a deep, rough, sly growl, slow when he asks and huge when he huffs. Funny, never really frightening.", "voice": "UK_George", "as": "wolf", "tune": -4, "speed": 0.95},
+    "bear": {"who": "Daddy Bear in Goldilocks: the deepest and biggest of all, slow, grumpy but soft inside.", "voice": "UK_George", "as": "bear", "tune": -3, "speed": 0.88},
+    "small": {"who": "Baby Bear, the mouse in The Enormous Turnip and the first pig: about 4, tiny and high, close to tears or to laughter.", "voice": "UK_Charlotte", "as": "small", "tune": 0},
+    "fox": {"who": "The fox in The Gingerbread Man: a smooth, elegant grown-up, velvet and too polite, always smiling at a joke of its own.", "voice": "UK_George", "as": "fox", "tune": 0, "speed": 0.96}
   }
 }

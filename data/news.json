@@ -1,5 +1,37 @@
 [
   {
+    "id": 103,
+    "version": "1.75.0",
+    "date": "2026-12-27",
+    "emoji": "🎭",
+    "title": {
+      "ca": "Cada titella té la seva veu!",
+      "es": "¡Cada títere tiene su voz!",
+      "en": "Every puppet has its own voice!"
+    },
+    "text": {
+      "ca": "Escoltau el llop al teatre.",
+      "es": "Escuchad al lobo en el teatro.",
+      "en": "Listen to the wolf at the theatre."
+    }
+  },
+  {
+    "id": 102,
+    "version": "1.75.0",
+    "date": "2026-12-27",
+    "emoji": "🗣️",
+    "title": {
+      "ca": "Veus noves en castellà i anglès!",
+      "es": "¡Voces nuevas en español e inglés!",
+      "en": "New voices in Spanish and English!"
+    },
+    "text": {
+      "ca": "Canviau de llengua i escoltau.",
+      "es": "Cambiad de idioma y escuchad.",
+      "en": "Change the language and listen."
+    }
+  },
+  {
     "id": 101,
     "version": "1.74.0",
     "date": "2026-12-24",
