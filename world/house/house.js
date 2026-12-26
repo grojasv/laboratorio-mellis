@@ -11,7 +11,7 @@ window.House = (() => {
     hello: L('Això és ca nostra! Tocau-ho tot!', '¡Esta es nuestra casa! ¡Tocadlo todo!', 'This is our house! Touch everything!'),
     more: L("A fer-ne més!", '¡A hacer más!', "Let's make more!"),
     first: L("A fer-ne un!", '¡A hacer uno!', "Let's make one!"),
-    all: L('Tot!', '¡Todo!', 'Everything!'), close: L('Tanca', 'Cierra', 'Close'), stop: L('Atura', 'Para', 'Stop'), next: L('Un altre', 'Otro', 'Next one'), prev: L('Enrere', 'Atrás', 'Back'),
+    all: L('Tot!', '¡Todo!', 'Everything!'), close: L('Tanca', 'Cerrar', 'Close'), stop: L('Atura', 'Para', 'Stop'), next: L('Un altre', 'Otro', 'Next one'), prev: L('Enrere', 'Atrás', 'Back'),
     songs: L('Què posam?', '¿Qué ponemos?', 'What shall we play?'), hats: L('Quin capell ens posam?', '¿Qué sombrero nos ponemos?', 'Which hat shall we wear?'),
     boo: L('Uuuh! Qui ha apagat el llum?', '¡Uuuh! ¿Quién ha apagado la luz?', 'Oooh! Who turned off the light?'),
     cards: L('Les nostres postals', 'Nuestras postales', 'Our postcards'),

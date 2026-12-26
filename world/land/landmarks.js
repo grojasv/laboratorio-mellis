@@ -30,13 +30,13 @@ window.WorldLandmarks = (() => {
   });
   return [
     place('seu', L('La Seu de Palma', 'La Seu de Palma', 'La Seu, Palma Cathedral'),
-      L("Dues vegades l'any, el sol dibuixa un vuit dins la Seu.", 'Dos veces al año, el sol dibuja un ocho en La Seu.', 'Twice a year, sunlight draws an eight inside the cathedral.'), (run) => {
+      L("Dues vegades l'any, el sol dibuixa un vuit dins la Seu.", 'Dos veces al año, el sol dibuja un ocho en la catedral.', 'Twice a year, the sun draws a number eight inside the cathedral.'), (run) => {
         run('rays', { opacity: fade });
         run('eight', { opacity: fade, transform: move([0, -51], [0, 0], [0, 0], [0, 0]) });
         run('ripple', { opacity: fade, transform: move([-6, 0], [6, 0], [0, 0]) }, 2950, 210);
       }),
-    place('moli', L('Un molí del Pla de Mallorca', 'Un molino del Pla de Mallorca', 'A windmill on the Mallorca plain'),
-      L('Amb la força del vent, el gra es tornava farina.', 'Con la fuerza del viento, el grano se convertía en harina.', 'Wind powered the mill that ground grain into flour.'), (run) => {
+    place('moli', L('Un molí del Pla de Mallorca', 'Un molino del Pla de Mallorca', 'A windmill on the plain of Mallorca'),
+      L('Amb la força del vent, el gra es tornava farina.', 'Con la fuerza del viento, el grano se convertía en harina.', 'The wind turned the mill, and the mill made grain into flour.'), (run) => {
         run('sails', { transform: turn(0, 720) });
         run('flour', (i) => ({ opacity: fade, transform: move([0, 14], [6 * i, -30]) }), 1600, 190, 2);
         run('sack', { opacity: fade, transform: move([0, 15], [0, -6], [0, 0], [0, 0]) });
@@ -79,7 +79,7 @@ window.WorldLandmarks = (() => {
         run('owl', { opacity: [0, 0, 0, 1, 1, 0], transform: move([0, 10], [0, 0], [0, 0]) });
       }),
     place('lluc', L('El santuari de Lluc', 'El santuario de Lluc', 'Lluc Sanctuary'),
-      L('Els Blauets canten a Lluc, a la serra de Tramuntana.', 'Los Blauets cantan en Lluc, en la sierra de Tramuntana.', 'The Blauets choir sings at Lluc in the Tramuntana mountains.'), (run) => {
+      L('Els Blauets canten a Lluc, a la serra de Tramuntana.', 'El coro de los Blauets canta en Lluc, en la sierra de Tramuntana.', 'The Blauets, a children\'s choir, sing at Lluc, in the Tramuntana mountains.'), (run) => {
         run('choir', { opacity: fade, transform: move([0, 9], [0, -5], [0, 0]) }, 3500, 240);
         run('voice', { transform: ['scaleY(.3)', 'scaleY(1.3)', 'scaleY(.3)'] }, 600, 110, 6);
         run('song', { opacity: fade, transform: move([0, 52], [-9, 28], [0, 0]) }, 1600, 400, 2);
@@ -87,7 +87,7 @@ window.WorldLandmarks = (() => {
     { id: 'dragonera', name: L('Sa Dragonera', 'Sa Dragonera', 'Sa Dragonera'),
       says: L('En aquesta illa petita hi viuen sargantanes balears.', 'En esta pequeña isla viven lagartijas baleares.', 'Balearic lizards live on this little island.'), piece: 'drac', act: null },
     place('albufera', L("Els ocells de s'Albufera", "Las aves de s'Albufera", "The birds of s'Albufera"),
-      L("Quan viatgen, molts d'ocells fan aturada en aquest aiguamoll.", 'Muchas aves paran en este humedal durante su viaje.', 'Many birds stop at this wetland on their journey.'), (run) => {
+      L("Quan viatgen, molts d'ocells fan aturada en aquest aiguamoll.", 'Muchas aves paran en este humedal durante su viaje.', 'Many birds stop for a rest at this wetland on their long journeys.'), (run) => {
         run('visitor', { opacity: fade, transform: move([52, -14], [0, 0], [-6, -8], [-60, -35]) }, 3100, 420);
         run('rings', { opacity: fade, transform: ['scale(.4)', 'scale(1.5)'] }, 2000, 0, 2);
       }),

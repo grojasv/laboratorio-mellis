@@ -41,7 +41,7 @@
           text: L(
             "El batle es va llevar el bigoti. —És veritat: és de llana! Tothom va riure, però ningú no es va riure d'ell. I cada veí va contar un secret. Va ser la fira més divertida de l'any.",
             'El alcalde se quitó el bigote. —Es verdad: ¡es de lana! Todos se rieron, pero nadie se rio de él. Y cada vecino contó un secreto. Fue la feria más divertida del año.',
-            "The mayor took off his moustache. 'It's true: it's made of wool!' Everybody laughed, but nobody laughed at him. And all the neighbours told a secret. It was the funniest fair of the year."),
+            "The mayor took off his moustache. 'It's true: it's made of wool!' Everybody laughed, but nobody laughed at him. And each neighbour told a secret too. It was the funniest fair of the year."),
         },
         e2: {
           end: true,
@@ -59,7 +59,7 @@
       },
       // one of these at the end of each reading, in turn: all about the start of the story
       questions: [
-        { q: L('Per què el batle volia fer callar el siurell?', '¿Por qué el alcalde quería callar al siurell?', 'Why did the mayor want the whistle to stop?'),
+        { q: L('Per què el batle volia fer callar el siurell?', '¿Por qué el alcalde quería hacer callar al siurell?', 'Why did the mayor want the whistle to stop?'),
           options: [L('Contava el seu secret', 'Contaba su secreto', 'It told his secret'), L('Xiulava molt fluix', 'Silbaba muy bajito', 'It was too quiet'), L('Volia dormir', 'Quería dormir', 'He wanted to sleep')] },
         { q: L('Què és un siurell?', '¿Qué es un siurell?', 'What did the mayor buy?'),
           options: [L('Un xiulet de fang', 'Un silbato de barro', 'A clay whistle'), L('Un bigoti de llana', 'Un bigote de lana', 'A woolly moustache'), L('Un pastís de la fira', 'Un pastel de la feria', 'A cake from the fair')] },
@@ -86,7 +86,7 @@
           text: L(
             'En Drac es va menjar un pebrot vermell molt picant. Se li va posar la cara vermella. Li sortia fum per les orelles. Llavors va obrir la boca i... va sortir una bombolla gegant de color rosa!',
             'Drac se comió un pimiento rojo muy picante. Se le puso la cara roja. Le salía humo por las orejas. Entonces abrió la boca y... ¡salió una burbuja gigante de color rosa!',
-            'Drac ate a red, very spicy pepper. His face turned red. Smoke came out of his ears. Then he opened his mouth and... out came a giant pink bubble!'),
+            'Drac ate a very spicy red pepper. His face turned red. Smoke came out of his ears. Then he opened his mouth and... out came a giant pink bubble!'),
           choices: 'jokes',
         },
         b: {
@@ -108,7 +108,7 @@
           text: L(
             'Tothom li va fer pessigolles als peus. En Drac reia tant que rodolava per terra. FUUUM! Va sortir foc, però era blau! Ara és l\'únic drac del món amb foc blau.',
             'Todos le hicieron cosquillas en los pies. Drac se reía tanto que rodaba por el suelo. ¡FUUUM! Salió fuego, ¡pero era azul! Ahora es el único dragón del mundo con fuego azul.',
-            "Everybody tickled Drac's feet. He laughed so much that he rolled on the floor. WHOOOSH! Fire came out, but it was blue! Now he is the only dragon in the world with blue fire."),
+            "Everybody tickled Drac's feet. He laughed so much that he rolled about on the floor. WHOOOSH! Fire came out, but it was blue! Now he is the only dragon in the world with blue fire."),
         },
       },
       choiceSets: {
@@ -136,7 +136,7 @@
           text: L(
             "Cada matí, el padrí Pep té dos mitjons. Però avui només en té un! —On és l'altre mitjó? —crida. La moixa Mixa es posa el capell de detectiva.",
             'Cada mañana, el abuelo Pep tiene dos calcetines. ¡Pero hoy solo tiene uno! —¿Dónde está mi otro calcetín? —grita. La gata Mixa se pone su sombrero de detective.',
-            "Every morning, Grandpa Pep has two socks. But today he only has one! 'Where is my other sock?' he shouts. Mixa the cat puts on her detective hat."),
+            "Every morning, Grandpa Pep has two socks. But today he's only got one! 'Where's my other sock?' he shouts. Mixa the cat puts on her detective hat."),
           choices: [
             C('🛏️', 'a', 'Mirar sota el llit', 'Mirar debajo de la cama', 'Look under the bed'),
             C('🧺', 'b', 'Mirar al cistell de la roba', 'Mirar en el cesto de la ropa', 'Look in the laundry basket'),
@@ -146,14 +146,14 @@
           text: L(
             'Sota el llit hi ha molta pols... i un ratolí! El ratolí du un capell vermell i llarg. Un moment. Això no és un capell. És el mitjó!',
             'Debajo de la cama hay mucho polvo... ¡y un ratón! El ratón lleva un gorro rojo y largo. Un momento. Eso no es un gorro. ¡Es el calcetín!',
-            "Under the bed there is a lot of dust... and a mouse! The mouse is wearing a long red hat. Wait a minute. That's not a hat. That's the sock!"),
+            "Under the bed there's a lot of dust... and a mouse! The mouse is wearing a long red hat. Wait a minute. That's not a hat. That's the sock!"),
           choices: 'end',
         },
         b: {
           text: L(
             'Al cistell hi ha samarretes i tovalloles. Alguna cosa es mou! A dins hi ha un canet adormit. Empra el mitjó de coixí.',
             'En el cesto hay camisetas y toallas. ¡Algo se mueve! Dentro hay un perrito dormido. Usa el calcetín como almohada.',
-            'In the basket there are shirts and towels. Something is moving! A sleepy puppy is inside. He is using the sock as a pillow.'),
+            'In the basket there are T-shirts and towels. Something\'s moving! There\'s a puppy asleep inside. He\'s using the sock as a pillow.'),
           choices: 'end',
         },
         e1: {
@@ -161,26 +161,26 @@
           text: L(
             'Na Mixa ofereix una galeta. El petit lladre somriu i torna el mitjó. El padrí Pep està molt content. Però el mitjó està ple de molles! Cruix, cruix, cruix.',
             'Mixa ofrece una galleta. El pequeño ladrón sonríe y devuelve el calcetín. El abuelo Pep está muy contento. ¡Pero el calcetín está lleno de migas! Cronch, cronch, cronch.',
-            'Mixa offers a cookie. The little thief smiles and gives back the sock. Grandpa Pep is very happy. But the sock is full of crumbs! Crunch, crunch, crunch.'),
+            'Mixa offers him a biscuit. The little thief smiles and gives back the sock. Grandpa Pep is very happy. But the sock is full of crumbs! Crunch, crunch, crunch.'),
         },
         e2: {
           end: true,
           text: L(
             "Na Mixa canta una cançó molt forta. MEEEUUU! El petit lladre es tapa les orelles i amolla el mitjó. El padrí Pep se'l posa. Cas resolt, detectiva Mixa!",
             'Mixa canta una canción muy fuerte. ¡MIAAAUUU! El pequeño ladrón se tapa las orejas y suelta el calcetín. El abuelo Pep se lo pone. ¡Caso resuelto, detective Mixa!',
-            'Mixa sings a very loud song. MEEEOOOW! The little thief covers its ears and drops the sock. Grandpa Pep puts it on. Case solved, Detective Mixa!'),
+            'Mixa sings a very loud song. MIAAAOW! The little thief covers its ears and drops the sock. Grandpa Pep puts it on. Case closed, Detective Mixa!'),
         },
       },
       choiceSets: {
         end: [
-          C('🍪', 'e1', 'Canviar-lo per una galeta', 'Cambiarlo por una galleta', 'Swap it for a cookie'),
+          C('🍪', 'e1', 'Canviar-lo per una galeta', 'Cambiarlo por una galleta', 'Swap it for a biscuit'),
           C('🎤', 'e2', 'Cantar una cançó', 'Cantar una canción', 'Sing a song'),
         ],
       },
       // one of these at the end of each reading, in turn: all about the start of the story
       questions: [
         { q: L('Què havia perdut el padrí Pep?', '¿Qué había perdido el abuelo Pep?', 'What did Grandpa Pep lose?'),
-          options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A cookie')] },
+          options: [L('Un mitjó', 'Un calcetín', 'A sock'), L('Les ulleres', 'Las gafas', 'His glasses'), L('Una galeta', 'Una galleta', 'A biscuit')] },
         { q: L('Qui es posa el capell de detectiva?', '¿Quién se pone el sombrero de detective?', 'Who puts on the detective hat?'),
           options: [L('La moixa Mixa', 'La gata Mixa', 'Mixa the cat'), L('El padrí Pep', 'El abuelo Pep', 'Grandpa Pep'), L('Un veí', 'Un vecino', 'A neighbour')] },
         { q: L('Quants mitjons té el padrí Pep cada matí?', '¿Cuántos calcetines tiene el abuelo Pep cada mañana?', 'How many socks does Grandpa Pep have every morning?'),
@@ -196,7 +196,7 @@
           text: L(
             'Una nit, una pizza voladora va aterrar al jardí. Damunt la pizza hi havia un extraterrestre petitó. Tenia tres ulls i molta gana. —Teniu formatge? —va preguntar.',
             'Una noche, una pizza voladora aterrizó en el jardín. Encima de la pizza había un extraterrestre pequeñito. Tenía tres ojos y mucha hambre. —¿Tenéis queso? —preguntó.',
-            "One night, a flying pizza landed in the garden. On top of the pizza there was a tiny alien. He had three eyes and he was very hungry. 'Do you have any cheese?' he asked."),
+            "One night, a flying pizza landed in the garden. On top of the pizza there was a tiny alien. He had three eyes and he was very hungry. 'Have you got any cheese?' he asked."),
           choices: [
             C('🧀', 'a', 'Donar-li formatge', 'Darle queso', 'Give him cheese'),
             C('🍦', 'b', 'Donar-li un gelat', 'Darle un helado', 'Give him ice cream'),
@@ -206,14 +206,14 @@
           text: L(
             "L'extraterrestre es va menjar tot el formatge de la nevera. Després es va menjar també el formatge dels veïns! La panxa se li va posar rodona com una pilota.",
             'El extraterrestre se comió todo el queso de la nevera. ¡Después se comió también el queso de los vecinos! La barriga se le puso redonda como una pelota.',
-            "The alien ate all the cheese in the fridge. Then he ate the neighbours' cheese too! His belly grew round like a football."),
+            "The alien ate all the cheese in the fridge. Then he ate the neighbours' cheese too! His tummy went as round as a ball."),
           choices: 'end',
         },
         b: {
           text: L(
             "L'extraterrestre no havia vist mai cap gelat. El va llepar i els tres ulls se li varen tornar rosa. —Ui, que fred! —va dir, i va començar a tremolar i a riure.",
-            'El extraterrestre nunca había visto un helado. Lo lamió y sus tres ojos se volvieron rosas. —¡Brrr, qué frío! —dijo, y empezó a temblar y a reírse.',
-            "The alien had never seen ice cream. He licked it and his three eyes turned pink. 'Brrr, it's cold!' he said, and he started to shiver and giggle."),
+            'El extraterrestre nunca había visto un helado. Lo lamió y los tres ojos se le volvieron rosas. —¡Brrr, qué frío! —dijo, y empezó a temblar y a reírse.',
+            "The alien had never seen ice cream before. He licked it and his three eyes turned pink. 'Brrr, it's cold!' he said, and he started to shiver and giggle."),
           choices: 'end',
         },
         e1: {
@@ -221,7 +221,7 @@
           text: L(
             "Tots plegats varen empènyer la nau pizza. Un, dos i tres! La pizza va volar fins a les estrelles. Ara, cada nit, l'extraterrestre els saluda des de la lluna.",
             'Todos juntos empujaron la nave pizza. ¡Una, dos y tres! La pizza voló hasta las estrellas. Ahora, cada noche, el extraterrestre los saluda desde la luna.',
-            'Everybody pushed the pizza ship together. One, two, three! The pizza flew up into the stars. Now, every night, the alien waves at them from the moon.'),
+            'Everybody pushed the pizza ship together. One, two, three! The pizza flew up into the stars. Now, every night, the alien waves to them from the moon.'),
         },
         e2: {
           end: true,
@@ -256,7 +256,7 @@
           text: L(
             "La padrina Rosa té un paraigua lila. Quan plou, l'obre... i vola! Avui plou molt. —Veniu amb mi! —diu la padrina.",
             'La abuela Rosa tiene un paraguas morado. Cuando llueve, lo abre... ¡y vuela! Hoy llueve mucho. —¡Venid conmigo! —dice la abuela.',
-            "Grandma Rosa has a purple umbrella. When it rains, she opens it... and she flies! Today it is raining a lot. 'Come with me!' says Grandma."),
+            "Grandma Rosa has got a purple umbrella. When it rains, she opens it... and she flies! Today it's raining a lot. 'Come with me!' says Grandma."),
           choices: [
             C('⛰️', 'a', 'Volar a les muntanyes', 'Volar a las montañas', 'Fly to the mountains'),
             C('🌊', 'b', 'Volar a la mar', 'Volar al mar', 'Fly to the sea'),
@@ -266,14 +266,14 @@
           text: L(
             "Volen per damunt les muntanyes. Les cabres miren amunt i diuen: —Beeee! Una cabra salta molt alt i s'agafa a la sabata de la padrina. Ara són tres viatgers!",
             'Vuelan por encima de las montañas. Las cabras miran hacia arriba y dicen: —¡Beeee! Una cabra salta muy alto y se agarra al zapato de la abuela. ¡Ahora son tres viajeros!',
-            "They fly over the mountains. The goats look up and say 'Maaa!'. One goat jumps very high and grabs Grandma's shoe. Now there are three travellers!"),
+            "They fly over the mountains. The goats look up and say, 'Maaa!' One goat jumps very high and grabs Grandma's shoe. Now there are three travellers!"),
           choices: 'end',
         },
         b: {
           text: L(
             "Volen per damunt la mar. Una balena salta fora de l'aigua. XAPLAF! Tothom queda xop, però la padrina riu. —Per això serveixen els paraigües!",
             'Vuelan por encima del mar. Una ballena salta fuera del agua. ¡PLAF! Todos quedan empapados, pero la abuela se ríe. —¡Para eso sirven los paraguas!',
-            "They fly over the sea. A whale jumps out of the water. SPLASH! Everybody is soaking wet, but Grandma laughs. 'That's what umbrellas are for!'"),
+            "They fly over the sea. A whale jumps out of the water. SPLASH! Everybody's soaking wet, but Grandma laughs. 'That's what umbrellas are for!'"),
           choices: 'end',
         },
         e1: {
@@ -287,8 +287,8 @@
           end: true,
           text: L(
             'Apareix un arc de Sant Martí enorme. Hi baixen com si fos un tobogan. IUUUHUUU! Aterren al jardí amb els cabells de colors. Ara la padrina té els cabells verds!',
-            'Aparece un arcoíris enorme. Bajan por él como si fuera un tobogán. ¡IUUUJUUU! Aterrizan en el jardín con el pelo de colores. ¡Ahora la abuela tiene el pelo verde!',
-            "A huge rainbow appears. They slide down it like a slide. WHEEEE! They land in the garden with colourful hair. Now Grandma's hair is green!"),
+            'Aparece un arcoíris enorme. Bajan por él como si fuera un tobogán. ¡YUJUUU! Aterrizan en el jardín con el pelo de colores. ¡Ahora la abuela tiene el pelo verde!',
+            "A huge rainbow appears. They whizz down it like a slide. WHEEEE! They land in the garden with rainbow hair. Now Grandma's hair is green!"),
         },
       },
       choiceSets: {
@@ -302,7 +302,7 @@
         { q: L('De quin color és el paraigua de la padrina?', '¿De qué color es el paraguas de la abuela?', "What colour is Grandma's umbrella?"),
           options: [L('Lila', 'Morado', 'Purple'), L('Groc', 'Amarillo', 'Yellow'), L('Vermell', 'Rojo', 'Red')] },
         { q: L('Quan vola el paraigua?', '¿Cuándo vuela el paraguas?', 'When does the umbrella fly?'),
-          options: [L('Quan plou', 'Cuando llueve', 'When it rains'), L('Quan neva', 'Cuando nieva', 'When it snows'), L('Quan fa sol', 'Cuando hace sol', 'When it is sunny')] },
+          options: [L('Quan plou', 'Cuando llueve', 'When it rains'), L('Quan neva', 'Cuando nieva', 'When it snows'), L('Quan fa sol', 'Cuando hace sol', 'When it\'s sunny')] },
         { q: L('Com es diu la padrina?', '¿Cómo se llama la abuela?', "What is Grandma's name?"),
           options: [L('Rosa', 'Rosa', 'Rosa'), L('Carme', 'Carmen', 'Carmen'), L('Maria', 'María', 'Maria')] },
       ],
@@ -317,14 +317,14 @@
           text: L(
             "Na Tonina era la geganta del poble. Era tan alta que veia dins els nius dels ocells. Però tenia un problema: li feia por l'altura! Quan mirava avall, les cames li feien figa.",
             'Tonina era la giganta del pueblo. Era tan alta que veía dentro de los nidos de los pájaros. Pero tenía un problema: ¡le daban miedo las alturas! Cuando miraba abajo, las piernas le temblaban como un flan.',
-            "Tonina was the giantess of the village. She was so tall that she could see inside the birds' nests. But she had a problem: she was afraid of heights! When she looked down, her legs turned to jelly."),
+            "Tonina was the village giantess. She was so tall that she could see inside the birds' nests. But she had a problem: she was afraid of heights! When she looked down, her legs turned to jelly."),
           next: 'p2',
         },
         p2: {
           text: L(
             'El dia de la festa, na Tonina havia de ballar a la plaça. —Ballaré amb els ulls tancats! —va dir. Va fer una passa, dues passes i... XOF! Va posar el peu dins la paella gegant.',
             'El día de la fiesta, Tonina tenía que bailar en la plaza. —¡Bailaré con los ojos cerrados! —dijo. Dio un paso, dos pasos y... ¡CHOF! Metió el pie en la paella gigante.',
-            "On the day of the feast, Tonina had to dance in the square. 'I'll dance with my eyes shut!' she said. She took one step, two steps and... SPLOSH! She put her foot in the giant paella."),
+            "On the day of the festival, Tonina had to dance in the square. 'I'll dance with my eyes shut!' she said. She took one step, two steps and... SPLOSH! She put her foot in the giant paella."),
           choices: [
             C('@capgros', 'a1', 'Demanar ajuda al capgròs', 'Pedir ayuda al cabezudo', 'Ask Big-Head for help'),
             C('🎈', 'b1', 'Fermar-se globus', 'Atarse globos', 'Tie on some balloons'),
@@ -334,7 +334,7 @@
           text: L(
             'El capgròs era el més petit de la festa, però tenia un cap enorme. —A mi em fan por les formigues —va confessar—. Des d\'aquí baix són grossíssimes! Na Tonina es va posar a riure.',
             'El cabezudo era el más pequeño de la fiesta, pero tenía una cabeza enorme. —A mí me dan miedo las hormigas —confesó—. ¡Desde aquí abajo son grandísimas! Tonina se echó a reír.',
-            "Big-Head was the smallest one at the feast, but he had an enormous head. 'I'm afraid of ants,' he said. 'From down here they look huge!' Tonina started to laugh."),
+            "Big-Head was the smallest one at the festival, but he had an enormous head. 'I'm afraid of ants,' he said. 'From down here they look huge!' Tonina started to laugh."),
           next: 'a2',
         },
         a2: {
@@ -363,14 +363,14 @@
           text: L(
             'Na Tonina va ballar tota la nit, amb el capgròs damunt el cap. Donava voltes i més voltes, i ja no tenia por. Qui es va marejar va ser el capgròs! Va tornar a casa caminant de costat, com un cranc.',
             'Tonina bailó toda la noche, con el cabezudo en la cabeza. Daba vueltas y más vueltas, y ya no tenía miedo. ¡El que se mareó fue el cabezudo! Volvió a casa andando de lado, como un cangrejo.',
-            'Tonina danced all night, with Big-Head on top of her head. She went round and round, and she was not afraid any more. It was Big-Head who got dizzy! He walked home sideways, like a crab.'),
+            'Tonina danced all night, with Big-Head on top of her head. She went round and round, and she wasn\'t afraid any more. It was Big-Head who got dizzy! He walked home sideways, like a crab.'),
         },
         e2: {
           end: true,
           text: L(
             "Dalt del campanar hi havia un moixet que no sabia baixar. Na Tonina va estirar el braç i el va agafar. —Et fa por l'altura? A mi també! —li va dir fluixet. Des d'aquell dia, el moixet dorm dins la seva butxaca.",
             'En lo alto del campanario había un gatito que no sabía bajar. Tonina estiró el brazo y lo cogió. —¿Te dan miedo las alturas? ¡A mí también! —le dijo bajito. Desde aquel día, el gatito duerme en su bolsillo.',
-            "At the top of the bell tower there was a kitten who couldn't get down. Tonina stretched out her arm and picked it up. 'Are you afraid of heights? Me too!' she whispered. Since that day, the kitten sleeps in her pocket."),
+            "At the top of the bell tower there was a kitten who couldn't get down. Tonina stretched out her arm and picked it up. 'Are you afraid of heights? Me too!' she whispered. From that day on, the kitten slept in her pocket."),
         },
       },
       choiceSets: {
@@ -385,7 +385,7 @@
           options: [L('Per no mirar avall', 'Para no mirar abajo', 'So as not to look down'), L('Perquè tenia son', 'Porque tenía sueño', 'Because she was sleepy'), L('Per fer riure', 'Para hacer reír', 'To make people laugh')] },
         { q: L('On va posar el peu na Tonina?', '¿Dónde metió el pie Tonina?', 'Where did Tonina put her foot?'),
           options: [L('Dins una paella', 'En una paella', 'In a paella'), L('Dins una font', 'En una fuente', 'In a fountain'), L('Dins un niu', 'En un nido', 'In a nest')] },
-        { q: L('Què podia veure na Tonina, tan alta?', '¿Qué podía ver Tonina, tan alta?', 'What could Tonina see, being so tall?'),
+        { q: L('Què podia veure na Tonina, tan alta?', '¿Qué podía ver Tonina, tan alta?', 'What could Tonina see because she was so tall?'),
           options: [L('Dins els nius', 'Dentro de los nidos', 'Inside the nests'), L('Dins les cases', 'Dentro de las casas', 'Inside the houses'), L('Dins la mar', 'Dentro del mar', 'Inside the sea')] },
       ],
     },
@@ -444,7 +444,7 @@
           text: L(
             "Les bessones es varen asseure a terra i varen compartir unes galetes amb el seu amic nou. Varen prometre guardar el secret. Des d'aquella nit, cada divendres hi ha una festa de mitjanit a la cuina.",
             'Las gemelas se sentaron en el suelo y compartieron unas galletas con su nuevo amigo. Prometieron guardar el secreto. Desde aquella noche, cada viernes hay una fiesta de medianoche en la cocina.',
-            'The twins sat on the floor and shared some cookies with their new friend. They promised to keep the secret. Since that night, there has been a midnight party in the kitchen every Friday.'),
+            'The twins sat on the floor and shared some biscuits with their new friend. They promised to keep the secret. Since that night, there has been a midnight party in the kitchen every Friday.'),
         },
         e2: {
           end: true,
@@ -532,7 +532,7 @@
           text: L(
             'En Bolt es va apuntar al gran concurs de ball. No va guanyar el primer premi. Va guanyar el premi al ball més divertit! I per a en Bolt, aquest era el millor premi del món.',
             'Bolt se apuntó al gran concurso de baile. No ganó el primer premio. ¡Ganó el premio al baile más divertido! Y para Bolt, ese era el mejor premio del mundo.',
-            "Bolt entered the big dance contest. He didn't win first prize. He won the prize for the funniest dance! And for Bolt, that was the best prize in the world."),
+            "Bolt entered the big dance competition. He didn't win first prize. He won the prize for the funniest dance! And for Bolt, that was the best prize in the world."),
         },
       },
       choiceSets: {

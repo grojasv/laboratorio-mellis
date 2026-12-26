@@ -9,7 +9,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
   const t = (ca, es, en) => whole(M.t(L(ca, es, en)));
   const title = L('La meva estrena', 'Mi estreno', 'My premiere');
   const who = L('Qui escriu?', '¿Quién escribe?', "Who's writing?");
-  const headings = [L('Qui?', '¿Quién?', 'Who?'), L('On?', '¿Dónde?', 'Where?'), L('Ai, no!', '¡Oh, no!', 'Oh no!')];
+  const headings = [L('Qui?', '¿Quién?', 'Who?'), L('On?', '¿Dónde?', 'Where?'), L('Ai, no!', '¡Ay, no!', 'Oh no!')];
   const beats = [L('Inici', 'Inicio', 'Beginning'), L('Problema', 'Problema', 'Problem'), L('Final', 'Final', 'Ending')];
   const questions = [
     L('Qui és? On és?', '¿Quién es? ¿Dónde está?', 'Who is it? Where are they?'),
@@ -322,12 +322,12 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       const prompt = t('Conta el conte a la teva germana, a un adult o al teu osset.', 'Cuéntaselo a tu hermana, a un adulto o a tu osito.', 'Tell your story to your sister, a grown-up or your teddy.');
       panel.innerHTML = heading(t('Primer, en veu alta!', '¡Primero, en voz alta!', 'Tell it first!')) + `
         ${strip()}<div class="audience">🗣️ <i>🧸</i></div><p>${prompt}</p>
-        <div class="nav">${action('skip', skip(), 'back')}${action('told', t('Ja ho he fet!', '¡Ya está!', 'I told it!'))}</div>`;
+        <div class="nav">${action('skip', skip(), 'back')}${action('told', t('Ja ho he fet!', '¡Ya está!', 'I’ve told it!'))}</div>`;
       listener('skip', () => go('write'));
       listener('told', () => { M.sounds.giggle(); go('write'); });
       say(prompt);
     } else if (step === 'write') {
-      const prompt = t('Escriu 3 frases en un full', 'Escribe 3 frases en una hoja', 'Write 3 sentences on paper');
+      const prompt = t('Escriu 3 frases en un full', 'Escribe tres frases en una hoja', 'Write 3 sentences on paper');
       panel.innerHTML = heading(prompt) + `<article class="paper">${strip()}
         ${beats.map((beat, i) => `<div class="line"><i>${cuePics[i]}</i><div><small>${i + 1} · ${M.t(beat)}</small>${M.t(questions[i])}</div></div>`).join('')}</article>
         ${action('written', peeking ? t('Torna a la revisió', 'Volver a revisar', 'Back to checking') : t('Ja ho he escrit!', '¡Ya lo he escrito!', 'I’ve written it!'))}`;
@@ -340,7 +340,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
         'Ask your sister or a grown-up to read like a robot, exactly as written. Fix anything that sounds odd.');
       panel.innerHTML = heading(t('El robot lector', 'El robot lector', 'Robot reader')) + `
         <div class="audience"><i>🤖</i> 📄</div><p>${prompt}</p>
-        <div class="nav">${action('skip', skip(), 'back')}${action('ready', '🎙️ ' + t('A punt!', '¡A punto!', 'Ready!'))}</div>`;
+        <div class="nav">${action('skip', skip(), 'back')}${action('ready', '🎙️ ' + t('A punt!', '¡Lista!', 'Ready!'))}</div>`;
       listener('skip', () => toStudio());
       listener('ready', () => toStudio());
       say(prompt);
@@ -372,7 +372,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
     const one = (text) => `style="--n:${text.length}"`; // sized to fill one line
     let fit = one(sample);
     const cards = [
-      [t('El dit', 'El dedo', 'Finger spaces'), t('Posa el dit entre les paraules. Hi cap?', 'Pon el dedo entre las palabras. ¿Hay espacio?', 'Put a finger between words. Is there a space?'),
+      [t('El dit', 'El dedo', 'Finger spaces'), t('Posa el dit entre les paraules. Hi cap?', 'Pon el dedo entre las palabras. ¿Hay espacio?', 'Put a finger between the words. Does it fit?'),
         `<span class="spacing">${words[0]} <span class="walk">${words[1]}</span> ${words[2]}</span>`],
       [t('De cap a cap', 'De punta a punta', 'Start to finish'), t('Assenyala la majúscula i el punt de cada frase.', 'Señala la mayúscula y el punto de cada frase.', 'Point to the capital and the full stop in each sentence.'),
         `<mark>${sample[0]}</mark>${sample.slice(1, -1)}<mark>.</mark>`],
@@ -395,7 +395,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       <div class="check-list"><p>${t('Toca cada frase que ja has revisat.', 'Toca cada frase que ya has revisado.', 'Tap each sentence you have checked.')}</p>
       <div class="ticks">${cuePics.map((icon, i) => `<button data-tick="${i}">${i + 1} ${icon}<i>✓</i></button>`).join('')}</div></div>
       <div class="nav" id="answers">${action('fine', t('Està bé', 'Está bien', 'It’s fine'))}
-      ${action('fixed', t('He fet un canvi!', '¡He hecho un cambio!', 'I fixed something!'))}</div>`;
+      ${action('fixed', t('He fet un canvi!', '¡He hecho un cambio!', 'I’ve fixed something!'))}</div>`;
     fitDemo();
     const buttons = panel.querySelectorAll('[data-tick]');
     function update() {
@@ -409,7 +409,7 @@ window.RadioPremiere = function ({ $, esc, show, wait, prepare, record, broadcas
       update();
       checkpoint();
     });
-    listener('fine', () => praise(t('Quina traça!', '¡Buena revisión!', 'Great checking!')));
+    listener('fine', () => praise(t('Quina traça!', '¡Buena revisión!', 'Well checked!')));
     listener('fixed', () => praise(t('Ull de linx!', '¡Ojo de lince!', 'Eagle eyes!')));
     say(prompt);
   }

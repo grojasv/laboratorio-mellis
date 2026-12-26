@@ -5,8 +5,8 @@
   const R = window.Reserve, M = window.Mellis, A = window.ReserveArt, D = window.RESERVE_DATA, L = R.L;
   const T = {
     eat: L('Toca cada ésser viu. Què menja?', 'Toca cada ser vivo. ¿Qué come?', 'Tap each living thing. What does it eat?'),
-    away: L('Treu-ne un amb el dit, i mira què passa.', 'Saca uno con el dedo, y mira qué pasa.', 'Lift one out with your finger, and see what happens.'),
-    put: L('Obre la cistella, i tornaran.', 'Abre la cesta, y volverán.', 'Open the basket, and they will come back.'),
+    away: L('Treu-ne un amb el dit, i mira què passa.', 'Saca uno con el dedo, y mira qué pasa.', 'Lift one out with your finger and see what happens.'),
+    put: L('Obre la cistella, i tornaran.', 'Abre la cesta, y volverán.', 'Open the basket, and they\'ll come back.'),
     party: L('La mar és plena de vida!', '¡El mar está lleno de vida!', 'The sea is full of life!'),
   };
   // where each one of a chain can stand: up to eight places, the first ones are the usual ones
@@ -166,7 +166,7 @@
   const PIC = (id, of) => `<i class="lot ${id}">${A.draw(what(chain, of)).repeat({ more: 5, less: 1, same: 3 }[id])}</i>`;
   let deal = null, wins = new Set();
   R.lessons.chain = {
-    id: 'chain', icon: '🔗', name: L('Qui menja qui?', '¿Quién come a quién?', 'Who eats whom?'),
+    id: 'chain', icon: '🔗', name: L('Qui menja qui?', '¿Quién come a quién?', 'Who eats who?'),
     deal(rnd, seen, no) { deal = D.DEAL.chain(rnd, seen, no); return deal.flatMap((d) => d.questions.map((q) => ({ ...q, chain: d.chain }))); },
     async explore({ again, questions }) { await meet(questions[0].chain, again); },
     async start(q) { build(q.chain); await R.wait(400); },

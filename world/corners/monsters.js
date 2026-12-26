@@ -253,7 +253,7 @@
       { id: 'trampoline', name: L('El llit elàstic', 'La cama elástica', 'The trampoline'), traits: ['walks', 'plays'] },
       { id: 'icecream', name: L('El carretó de gelats', 'El carrito de los helados', 'The ice cream cart'), traits: ['walks', 'rolls'] },
       { id: 'swing', name: L('El gronxador', 'El columpio', 'The swing'), traits: ['walks', 'plays'] },
-      { id: 'bubbles', name: L('La màquina de bombolles', 'La máquina de burbujas', 'The bubble machine'), traits: ['walks', 'dances'] },
+      { id: 'bubbles', name: L('La màquina de bombolles', 'La máquina de pompas', 'The bubble machine'), traits: ['walks', 'dances'] },
       { id: 'rocket', name: L('El coet', 'El cohete', 'The rocket'), traits: ['flies', 'strong'] },
       { id: 'bus', name: L("L'autobús de l'escola", 'El autobús del colegio', 'The school bus'), traits: ['walks', 'rolls', 'strong'] },
       { id: 'pool', name: L('La piscina', 'La piscina', 'The pool'), traits: ['swims', 'sleeps'] },

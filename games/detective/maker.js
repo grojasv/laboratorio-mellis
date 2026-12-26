@@ -21,7 +21,7 @@
       $('active').hidden = $('book').hidden = true;
       $('back').textContent = '← ' + labels.back();
       on('back', kit.home);
-      const line = L('Qui prepara un cas per a la germana?', '¿Quién prepara un caso para su hermana?', 'Who is making a case for her sister?');
+      const line = L('Qui prepara un cas per a la germana?', '¿Quién prepara un caso para su hermana?', 'Who’s making a case for her sister?');
       $('view').innerHTML = `<h2>${line}</h2><div class="makers">${[1, 2].map(n => `<button class="maker" data-id="${n}">${twin(n)}<span>${player(n)}</span></button>`).join('')}</div>
         <div class="folders">${kit.made.map((c, i) => { const s = C.find(c.story); return `<button class="folder" data-id="${i}"><i>${s.item}</i><span>${t(s.title)}</span>${twin(c.by)}<b>${'🔍'.repeat(c.level)}${c.done ? ' ✓' : ''}</b></button>`; }).join('')}</div>`;
       each('maker', id => { draft = { by: +id, level: kit.level, kinds: [], at: [], look: 16 * M.pick([0, 1]) }; render(pickPlace); });
@@ -67,7 +67,7 @@
     function plant() {
       bar('plant', () => render(dress));
       const need = draft.level + 2;
-      const line = L('Deixa els rastres i arrossega’ls on vulguis.', 'Deja los rastros y arrástralos donde quieras.', 'Leave the traces and drag them wherever you like.');
+      const line = L('Deixa els rastres i arrossega’ls on vulguis.', 'Deja los rastros y arrástralos donde quieras.', 'Leave the traces! Drag them wherever you like.');
       // other clothes or another culprit may not leave the same traces
       const before = draft.kinds.map((k, i) => [k, draft.at[i]]);
       draft.kinds = []; draft.at = [];

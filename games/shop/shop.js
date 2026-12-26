@@ -19,7 +19,7 @@
   ];
   const title = L('El mercat de la Guardiola', 'El mercado de Hucha', "Penny's Market");
   const task = [
-    null, L('Paga just!', '¡Paga justo!', 'Pay the exact amount!'), null, null,
+    null, L('Paga just!', '¡Paga lo justo!', 'Pay the exact amount!'), null, null,
     L('Torna el canvi.', 'Devuelve el cambio.', 'Give the change.'),
     L('Paga les dues coses.', 'Paga las dos cosas.', 'Pay for both things.'),
     L('Quin cistell puc comprar?', '¿Qué cesta puedo comprar?', 'Which basket can I buy?'),
@@ -31,9 +31,9 @@
   const yes = L('Sí', 'Sí', 'Yes'), fix = L('No', 'No', 'No');
   const paid = L('Pag amb', 'Pago con', 'I pay with');
   const purse = L('Tenc', 'Tengo', 'I have');
-  const win = L('Tot venut!', '¡Todo vendido!', 'All sold!');
+  const win = L('Tot venut!', '¡Todo vendido!', 'Sold out!');
   const again = L('Una altra vegada!', '¡Otra vez!', 'Again!');
-  const reveal = L('Era així!', '¡Era así!', 'It was like this!');
+  const reveal = L('Era així!', '¡Era así!', 'It goes like this!');
   const list = L('Ho vull tot, però el meu moneder és petit!', '¡Lo quiero todo, pero mi monedero es pequeño!', 'I want it all, but my purse is tiny!');
   const thanks = L('Gràcies!', '¡Gracias!', 'Thank you!');
   const nextUp = L('Següent!', '¡Siguiente!', 'Next!');

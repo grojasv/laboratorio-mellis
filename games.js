@@ -15,7 +15,7 @@ window.MELLIS_GAMES = [
     icon: '🐿️',
     color: '#c8733a',
     name: { ca: 'El bosc de la Nou', es: 'El bosque de Nou', en: "Nou's Wood" },
-    tagline: { ca: 'Què hi ha davall les fulles?', es: '¿Qué hay bajo las hojas?', en: 'What is under the leaves?' },
+    tagline: { ca: 'Què hi ha davall les fulles?', es: '¿Qué hay bajo las hojas?', en: 'What\'s under the leaves?' },
     guide: {
       ca: "Quatre jocs de memòria: parelles (càlcul, contraris, rimes, hores, doblers…), què falta, un camí que canta i portes que sonen. Sola o en equip.",
       es: "Cuatro juegos de memoria: parejas (cálculo, contrarios, rimas, horas, dinero…), qué falta, un camino que canta y puertas que suenan. Sola o en equipo.",
@@ -39,11 +39,11 @@ window.MELLIS_GAMES = [
     icon: '📅',
     color: '#e5383b',
     name: { ca: "La roda de l'any", es: 'La rueda del año', en: 'The Wheel of the Year' },
-    tagline: { ca: 'Full d’avui, roda, agenda i festes', es: 'Hoja de hoy, rueda, agenda y fiestas', en: 'Today, year wheel, planner & feasts' },
+    tagline: { ca: 'Full d’avui, roda, agenda i festes', es: 'Hoja de hoy, rueda, agenda y fiestas', en: 'Today, year wheel, planner & festivals' },
     guide: {
       ca: "Arrenca el full d’ahir, gira la roda dels mesos i mira com canvia el poble, llegeix l’agenda d’en Full, ordena dates i salta amb la granota fins a la festa del mes. Treballa els dies, les setmanes, els mesos i les estacions.",
       es: "Arranca la hoja de ayer, gira la rueda de los meses y mira cómo cambia el pueblo, lee la agenda de Hojita, ordena fechas y salta con la rana hasta la fiesta del mes. Trabaja los días, las semanas, los meses y las estaciones.",
-      en: "Tear off yesterday's page, turn the wheel of the months as the village changes, read Paige's planner, order dates and hop with the frog to the month's feast. Practises days, weeks, months and seasons.",
+      en: "Tear off yesterday's page, turn the wheel of the months as the village changes, read Paige's planner, order dates and hop with the frog to the month's festival. Practises days, weeks, months and seasons.",
     },
     // the month stickers, up to three a month ('0-0' … '11-2': 1, or 2 when golden)
     before(read) {
@@ -155,11 +155,11 @@ window.MELLIS_GAMES = [
     corner: 24,
     icon: '🕰️',
     color: '#e76f51',
-    name: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tic-Tac Clock Shop' },
+    name: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tick-Tock Clock Shop' },
     tagline: { ca: 'Aprèn a llegir el rellotge', es: 'Aprende a leer el reloj', en: 'Learn to tell the time' },
     guide: {
       ca: "Posa les agulles, practica els quarts catalans (4:15 ↔ un quart de cinc), ordena un dia al poble i calcula durades. Treballa llegir el rellotge i entendre el temps.",
-      es: "Pon las agujas, practica los cuartos (4:15 ↔ y cuarto), ordena un día en el pueblo y calcula duraciones. Trabaja leer el reloj y entender el tiempo.",
+      es: "Pon las agujas, practica los cuartos (4:15 ↔ las cuatro y cuarto), ordena un día en el pueblo y calcula duraciones. Trabaja leer el reloj y entender el tiempo.",
       en: "Set the hands, practise quarters (4:15 ↔ quarter past four), order a day in town and work out durations. Practises telling the time and elapsed time.",
     },
   },
@@ -187,11 +187,11 @@ window.MELLIS_GAMES = [
     path: 'games/cheetah/index.html',
     icon: '🐆',
     color: '#e9a23b',
-    name: { ca: 'El circuit de na Chita', es: 'El circuito de Chita', en: "Chita’s Circuit" },
+    name: { ca: 'El circuit de na Chita', es: 'El circuito de Chita', en: "Chita's Circuit" },
     tagline: { ca: 'Corre i encerta sumes i paraules', es: 'Corre y acierta sumas y palabras', en: 'Run through sums and words' },
     guide: {
       ca: "Una cursa en què s'ha de posar al carril de la resposta correcta. Treballa el càlcul ràpid i l'ortografia.",
-      es: "Una carrera donde tiene que ponerse en el carril de la respuesta correcta. Trabaja el cálculo rápido y la ortografía.",
+      es: "Una carrera en la que hay que ponerse en el carril de la respuesta correcta. Trabaja el cálculo rápido y la ortografía.",
       en: "A race where she moves into the lane with the right answer. Practises quick maths and spelling.",
     },
   },
@@ -212,7 +212,7 @@ window.MELLIS_GAMES = [
     path: 'games/reading/index.html',
     icon: '📖',
     color: '#3a86ff',
-    name: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-aloud Stories' },
+    name: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-Aloud Stories' },
     tagline: { ca: 'Llegeix i tria què passa', es: 'Lee y elige qué pasa', en: 'Read and choose what happens' },
     guide: {
       ca: "Contes divertits per llegir en veu alta, amb una pregunta al final i un llibre que s'ha d'arreglar: posar-ne les pàgines en ordre i trobar les paraules que falten. Treballa la fluïdesa i la comprensió lectora.",
@@ -262,10 +262,10 @@ window.MELLIS_GAMES = [
     icon: '🎭',
     color: '#c0392b',
     name: { ca: 'Teatre de titelles', es: 'Teatro de títeres', en: 'Puppet Show' },
-    tagline: { ca: 'Titelles de fil, obres i unitats en anglès', es: 'Títeres de hilos, obras y unidades en inglés', en: 'String puppets, plays & English units' },
+    tagline: { ca: 'Titelles de fil, obres i unitats en anglès', es: 'Títeres de hilo, obras y unidades en inglés', en: 'String puppets, plays & English units' },
     guide: {
       ca: "Mou els titelles de fil (fins a dos alhora amb dos dits), grava el teu propi espectacle, representa quatre contes en anglès amb el teu titella dins el repartiment i practica les unitats de l'escola i nous temes interactius.",
-      es: "Mueve los títeres de hilos (hasta dos a la vez con dos dedos), graba tu propio espectáculo, representa cuatro cuentos en inglés con tu títere en el reparto y practica las unidades del cole y nuevos temas interactivos.",
+      es: "Mueve los títeres de hilo (hasta dos a la vez con dos dedos), graba tu propio espectáculo, representa cuatro cuentos en inglés con tu títere en el reparto y practica las unidades del cole y nuevos temas interactivos.",
       en: "Move string puppets (two at once with two fingers), record your own show, perform four folk-tale plays in English with your puppet in the cast, and practise school units plus interactive extra topics.",
     },
   },
@@ -283,7 +283,7 @@ window.MELLIS_GAMES = [
     path: 'games/passport/index.html',
     icon: '🛂',
     color: '#2a9d8f',
-    name: { ca: 'Passaport lector', es: 'Pasaporte lector', en: 'Reading passport' },
+    name: { ca: 'Passaport lector', es: 'Pasaporte lector', en: 'Reading Passport' },
     tagline: { ca: 'Els llibres que llegim en família', es: 'Los libros que leemos en familia', en: 'The books we read as a family' },
     guide: {
       ca: "El passaport de la família per als llibres de paper: afegiu-los, digau què us han semblat i segellau-los. Cada llibre té la seva terra, i el dau us fa parlar de la història. Anima a llegir plegats.",
@@ -308,7 +308,7 @@ window.MELLIS_GAMES = [
     tagline: { ca: 'Contes i teatre a la ràdio', es: 'Cuentos y teatro en la radio', en: 'Radio stories and plays' },
     guide: {
       ca: "Llegiu una obra en família (n'hi ha de curtes per a dues) o escriviu un conte de tres frases en un full, revisau-lo i posau-hi veu. Practicau la lectura expressiva, l'escriptura i l'ortografia.",
-      es: "Leed una obra en familia (las hay cortas para dos) o escribid un cuento de tres frases en una hoja, revisadlo y ponedle voz. Practicad lectura expresiva, escritura y ortografía.",
+      es: "Leed una obra en familia (las hay cortas para dos) o escribid un cuento de tres frases en una hoja, revisadlo y ponedle voz. Practicad la lectura expresiva, la escritura y la ortografía.",
       en: "Perform a family play (there are short ones for two) or write a three-sentence story on paper, check it and record it. Practises expressive reading, storytelling, spelling and self-editing.",
     },
   },
@@ -336,7 +336,7 @@ window.MELLIS_GAMES = [
     guide: {
       ca: "Inventau ritmes amb les mans, els genolls i els peus i feis torns per dirigir l’orquestra. Practicau la pulsació, la coordinació i l’escolta.",
       es: "Inventad ritmos con las manos, las rodillas y los pies y turnaos para dirigir la orquesta. Practicad el pulso, la coordinación y la escucha.",
-      en: "Make rhythms with claps, knee taps and stomps and take turns conducting. Practise keeping a steady beat, coordinating and listening to each other.",
+      en: "Make rhythms with claps, knee taps and stomps and take turns conducting. Practises keeping a steady beat, coordination and listening to each other.",
     },
   },
   {
@@ -394,7 +394,7 @@ window.MELLIS_GAMES = [
     guide: {
       ca: "Un joc de cartes cooperatiu per a 2 o 3 jugadors: combinau les mans obertes i el mercat per superar 5 objectius i obrir un sobre de cromos. Treballa càlcul mental, classificació, vocabulari i jugar en equip.",
       es: "Un juego de cartas cooperativo para 2 o 3 jugadores: combinad las manos abiertas y el mercado para superar 5 objetivos y abrir un sobre de cromos. Trabaja cálculo mental, clasificación, vocabulario y jugar en equipo.",
-      en: "A cooperative card game for 2 or 3 players: combine open hands and the market to beat 5 targets and rip open a Wonder Card booster pack. Practises mental maths, sorting, vocabulary and teamwork.",
+      en: "A cooperative card game for 2 or 3 players: combine open hands and the market to beat 5 targets and rip open a pack of Wonder Cards. Practises mental maths, sorting, vocabulary and teamwork.",
     },
   },
 ];
@@ -439,7 +439,7 @@ window.MELLIS_LEARN = [
     path: 'learn/body/index.html',
     icon: '🫀',
     color: '#ff6fb5',
-    name: { ca: 'El cos humà', es: 'El cuerpo humano', en: 'The human body' },
+    name: { ca: 'El cos humà', es: 'El cuerpo humano', en: 'The Human Body' },
     tagline: { ca: 'Un viatge per dins na Bruna', es: 'Un viaje por dentro de Bruna', en: 'A journey inside Bruna' },
     guide: {
       ca: "Entra dins el cos de na Bruna i el fa funcionar: sentits, ossos, cor, digestió, plats equilibrats, seguretat a casa, descans i emocions.",
@@ -455,12 +455,12 @@ window.MELLIS_LEARN = [
     path: 'learn/town/index.html',
     icon: '🏘️',
     color: '#ff9f1c',
-    name: { ca: 'El meu poble', es: 'Mi pueblo', en: 'My town' },
-    tagline: { ca: 'Avui el dus tu', es: 'Hoy lo llevas tú', en: 'Today you run it' },
+    name: { ca: 'El meu poble', es: 'Mi pueblo', en: 'My Town' },
+    tagline: { ca: 'Avui el dus tu', es: 'Hoy lo llevas tú', en: 'Today you\'re in charge' },
     guide: {
       ca: "Du la gent on l'ajudaran, llegeix el plànol des del globus, programa un robot i viatja al poble d'abans. Practica llocs i oficis, plànols, història i convivència.",
-      es: "Lleva a la gente adonde la ayudarán, lee el plano desde el globo, programa un robot y viaja al pueblo de antes. Practica lugares y oficios, planos, historia y convivencia.",
-      en: "She takes people where they get help, reads the plan from a balloon, programs a robot and travels to the town of long ago. Practises places and jobs, maps, history and living together.",
+      es: "Lleva a la gente adonde puedan ayudarla, lee el plano desde el globo, programa un robot y viaja al pueblo de antes. Practica lugares y oficios, planos, historia y convivencia.",
+      en: "She takes people to whoever can help them, reads the plan from a balloon, programs a robot and travels to the town of long ago. Practises places and jobs, maps, history and getting on together.",
     },
     // each place whose sign she had learned brings the neighbour who works there; with their job too, at the second level
     before(read) {
@@ -488,7 +488,7 @@ window.MELLIS_LEARN = [
     path: 'learn/friends/index.html',
     icon: '💛',
     color: '#c2185b',
-    name: { ca: 'Bons amics', es: 'Buenos amigos', en: 'Good friends' },
+    name: { ca: 'Bons amics', es: 'Buenos amigos', en: 'Good Friends' },
     tagline: { ca: 'Amistat i emocions', es: 'Amistad y emociones', en: 'Friendship & feelings' },
     guide: {
       ca: "Divuit històries d'escola: tria què fa, ho fa amb el dit, veu com se sent l'altre i pot tornar enrere. Posa nom a les emocions i aprèn a calmar-se respirant.",

@@ -883,7 +883,7 @@
     $('share').hidden = live;
     if (story.premiere) P.chant(bows);
     else $('encore').hidden = true;
-    $('end-text').textContent = savedOK ? M.t(TEXT.done) : M.t(L("No s’ha pogut desar.", 'No se ha podido guardar.', 'Could not save this show.'));
+    $('end-text').textContent = savedOK ? M.t(TEXT.done) : M.t(L("No s’ha pogut desar.", 'No se ha podido guardar.', 'Couldn’t save this show.'));
     const won = !!parcel && parcel !== 'quiet', label = (id, e, t) => { $(id).innerHTML = `<i>${e}</i> <span>${M.t(t)}</span>`; };
     $('show-end').classList.toggle('prized', !!parcel);
     $('gift').hidden = !won;

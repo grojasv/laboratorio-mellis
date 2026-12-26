@@ -11,11 +11,11 @@
   const DEF = W.def('detective'), { ink, P, S, C, O, R, G, star, WHO } = DEF.own;
   const T = {
     count: L('Un, dos, tres… Ja venim!', 'Uno, dos, tres… ¡Allá vamos!', 'One, two, three… Here we come!'),
-    all: L('Els heu trobat tots! Cap al tobogan!', '¡Los habéis encontrado a todos! ¡Al tobogán!', 'You found them all! Down the slide!'),
+    all: L('Els heu trobat tots! Cap al tobogan!', '¡Los habéis encontrado a todos! ¡Al tobogán!', 'You\'ve found them all! Down the slide!'),
     hide: L('Amagau-los on vulgueu!', '¡Escondedlos donde queráis!', 'Hide them wherever you like!'),
-    sister: L('Ara els cerca la teva germana!', '¡Ahora los busca tu hermana!', 'Now your sister looks for them!'),
-    owl: L("Els cerca n'Òliba! Tocau-los i fugiran!", '¡Los busca la lechuza! ¡Tocadlos y se escaparán!', 'The owl is looking! Tap them and they will run away!'),
-    lost: L('Uhu! Em rendesc!', '¡Uhu! ¡Me rindo!', 'Hoo-hoo! I give up!'),
+    sister: L('Ara els cerca la teva germana!', '¡Ahora los busca tu hermana!', 'Now it\'s your sister\'s turn to look!'),
+    owl: L("Els cerca n'Òliba! Tocau-los i fugiran!", '¡Los busca la lechuza! ¡Tocadlos y se escaparán!', 'The owl is looking! Tap them and they\'ll run away!'),
+    lost: L('Uhu! Em rendesc!', '¡Uhu! ¡Me rindo!', 'Twit-twoo! I give up!'),
   };
   const white = '#fffdf5', wood = '#b9743f', wood2 = '#8f5531', cream = '#fff4d8', red = '#ff5f6d', sun = '#ffcc51', blue = '#73bdff', mint = '#50dbc5', violet = '#aa8bff', green = '#7fd66f', leaf = '#4fae68', hole = '#3d2f45';
   const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');

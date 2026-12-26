@@ -229,7 +229,7 @@
     });
     dispose = task.destroy;
     $('book').hidden = false;
-    $('book').textContent = '💡 ' + L('Mostra-m’ho', 'Muéstrame', 'Show me');
+    $('book').textContent = '💡 ' + L('Mostra-m’ho', 'Enséñamelo', 'Show me');
     on('book', task.help);
   }
   const passageDue = () => game.golden && !game.crossed && game.found.length >= 2 && !complete();
@@ -319,7 +319,7 @@
     const prompt = complete() ? L('Toca qui encaixa amb totes les pistes.', 'Toca a quien encaja con todas las pistas.', 'Tap the suspect who fits every clue.') :
       L('Toca algú per investigar.', 'Toca a alguien para investigar.', 'Tap a suspect to investigate.');
     $('book').hidden = false;
-    $('book').textContent = '💡 ' + L('Mostra-m’ho', 'Muéstrame', 'Show me');
+    $('book').textContent = '💡 ' + L('Mostra-m’ho', 'Enséñamelo', 'Show me');
     on('book', () => render(boardExample));
     $('view').innerHTML = `
       <div class="cork"><h2>${prompt}</h2>
@@ -340,7 +340,7 @@
       <strong>${L('Exemple', 'Ejemplo', 'Example')} · 👢 + ☂️</strong>
       <div class="practice"><span>🐧<br>👢 🎒</span><span>🐥<br>👢 ☂️</span><span>🐬<br>👟 ☂️</span></div>
       <p>${example}</p>
-      <div class="row">${btn('replay', '↻ '+L('Repeteix','Repetir','Replay'),'soft')}${btn('try', L('Em toca!', '¡Mi turno!', 'My turn!'))}</div></div>`;
+      <div class="row">${btn('replay', '↻ '+L('Repeteix','Repetir','Replay'),'soft')}${btn('try', L('Em toca!', '¡Me toca!', 'My turn!'))}</div></div>`;
     const replay = () => {
       if (!M.calm) $('view').querySelector('.practice span:nth-child(2)').animate(
         [{ background: 'white' }, { background: '#a4e4cc' }], { delay: 1200, duration: 300, fill: 'backwards' });
@@ -363,7 +363,7 @@
       ${complete() ? btn('accuse', '🔍 '+L('Ets tu!', '¡Eres tú!', 'It’s you!')):''}</div><svg class="thread"></svg></div>`;
     thread();
     each('note', n => say(t(D.text(game.clues[n]))));
-    $('cross').setAttribute('aria-label', out ? L('Recupera','Recuperar','Restore') : L('Descarta','Descartar','Rule out'));
+    $('cross').setAttribute('aria-label', out ? L('Recupera','Recuperar','Put back') : L('Descarta','Descartar','Rule out'));
     on('portrait', () => say(t(p.line)));
     on('cross', () => { if (out) game.crossedOut.delete(i); else game.crossedOut.add(i); render(board); });
     say(complete() ? L('Si encaixa, toca la lupa.', 'Si encaja, toca la lupa.', 'If they match, tap the magnifying glass.') :
@@ -419,7 +419,7 @@
   function finish() {
     const p = game.people[game.answer], golden = game.stars === 3;
     const odd = game.odd != null && F.STORIES[friend.story].traces[game.odd], ready = friend.traces === 6;
-    const line = game.made ? L('Entre totes dues, cas resolt!', '¡Entre las dos, caso resuelto!', 'Solved together, the two of you!') : labels.solved();
+    const line = game.made ? L('Entre totes dues, cas resolt!', '¡Entre las dos, caso resuelto!', 'You two solved it together!') : labels.solved();
     $('view').innerHTML = `<div class="verdict${golden ? ' gold' : ''}">
       <button id="portrait" aria-label="${p.name} 🎬"><div class="still"></div><em class="seal">${t(X.stamp)}</em><span>${p.name} 🎬</span></button>
       <div class="rank">${golden ? '<b class="badge">🥇</b>' : ''}${M.starsHTML(game.stars)}</div>

@@ -13,8 +13,8 @@
       name: L('Serra de Tramuntana', 'Sierra de Tramuntana', 'Serra de Tramuntana'),
       fact: L(
         'A Mallorca, la gent va fer murs de pedra seca per crear terrasses amb oliveres. És Patrimoni de la Humanitat!',
-        'En Mallorca, la gente hizo muros de piedra seca para crear terrazas con olivos. ¡Es Patrimonio de la Humanidad!',
-        'In Mallorca, people built dry-stone walls to make terraces for olive trees. It is a World Heritage Site!'
+        'En Mallorca, la gente construyó muros de piedra seca para crear terrazas con olivos. ¡Es Patrimonio de la Humanidad!',
+        'In Mallorca, people built dry-stone walls to make terraces for olive trees. It\'s a World Heritage Site!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w01-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -52,7 +52,7 @@
       fact: L(
         'Gaudí la va imaginar a Barcelona. Les columnes semblen arbres d’un bosc de pedra!',
         'Gaudí la imaginó en Barcelona. ¡Las columnas parecen árboles de un bosque de piedra!',
-        'Gaudí dreamed it up in Barcelona. Its columns look like trees in a stone forest!'
+        'Gaudí designed it in Barcelona. Its columns look like trees in a stone forest!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w02-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -90,7 +90,7 @@
       fact: L(
         'És el grup d’esculls de corall més gran del món, a Austràlia. Hi viuen peixos pallasso i tortugues marines!',
         'Es el grupo de arrecifes de coral más grande del mundo, en Australia. ¡Allí viven peces payaso y tortugas marinas!',
-        'It is the biggest coral reef system in the world, in Australia. Clownfish and sea turtles live there!'
+        'It\'s the biggest group of coral reefs in the world, in Australia. Clownfish and sea turtles live there!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w03-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -126,8 +126,8 @@
       name: L('Piràmides de Gizeh', 'Pirámides de Guiza', 'Pyramids of Giza'),
       fact: L(
         'Els antics egipcis varen alçar les piràmides amb blocs de pedra enormes. Fa més de 4500 anys!',
-        'Los antiguos egipcios levantaron las pirámides con enormes bloques de piedra. ¡Hace más de 4500 años!',
-        'The ancient Egyptians built the pyramids from huge stone blocks. That was over 4,500 years ago!'
+        'Los antiguos egipcios levantaron las pirámides con enormes bloques de piedra. ¡Hace más de cuatro mil quinientos años!',
+        'The ancient Egyptians built the pyramids from huge stone blocks. That was more than four thousand years ago!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w04-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -159,7 +159,7 @@
       fact: L(
         'Els inques varen fer aquesta ciutat de pedra als Andes, al Perú. És tan amunt que sovint queda entre núvols!',
         'Los incas construyeron esta ciudad de piedra en los Andes, en Perú. ¡Está tan alta que a menudo queda entre nubes!',
-        'The Incas built this stone city high in the Andes of Peru. It is so high that clouds often float around it!'
+        'The Incas built this stone city high in the Andes of Peru. It\'s so high that clouds often float around it!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w05-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -197,7 +197,7 @@
       fact: L(
         'Aquesta muralla antiga serpenteja per les muntanyes durant milers de quilòmetres. És llarguíssima!',
         'Esta muralla antigua serpentea por las montañas durante miles de kilómetros. ¡Es larguísima!',
-        'This ancient wall snakes over the mountains for thousands of kilometres. It is super long!'
+        'This ancient wall snakes over the mountains for thousands of kilometres. It\'s super long!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w06-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -260,8 +260,8 @@
       name: L('Petra', 'Petra', 'Petra'),
       fact: L(
         'A Petra hi ha edificis tallats dins la roca rosa. Els nabateus els varen fer a Jordània fa uns 2000 anys.',
-        'En Petra hay edificios tallados en la roca rosa. Los nabateos los hicieron en Jordania hace unos 2000 años.',
-        'Petra has buildings carved into pink rock. The Nabataeans made them in Jordan around 2,000 years ago.'
+        'En Petra hay edificios tallados en la roca rosa. Los nabateos los hicieron en Jordania hace unos dos mil años.',
+        'Petra has buildings carved into pink rock. The Nabataeans made them in Jordan around two thousand years ago.'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w08-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -294,7 +294,7 @@
       fact: L(
         'És un volcà amb el cim nevat i la muntanya més alta del Japó. A la primavera, els cirerers floreixen al seu voltant!',
         'Es un volcán con la cima nevada y la montaña más alta de Japón. ¡En primavera, los cerezos florecen a su alrededor!',
-        'It is a snowy-topped volcano and the tallest mountain in Japan. In spring, cherry trees bloom all around it!'
+        'It\'s a volcano with a snowy top and the tallest mountain in Japan. In spring, cherry trees bloom all around it!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w09-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>
@@ -366,7 +366,7 @@
       fact: L(
         'És la selva tropical més gran del món. Hi viuen jaguars, guacamais i dofins rosats de riu!',
         'Es la selva tropical más grande del mundo. ¡Allí viven jaguares, guacamayos y delfines rosados de río!',
-        'It is the biggest rainforest in the world. Jaguars, macaws and pink river dolphins live there!'
+        'It\'s the biggest rainforest in the world. Jaguars, macaws and pink river dolphins live there!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><clipPath id="w11-clip"><rect x="0" y="0" width="160" height="120" rx="12"/></clipPath></defs>

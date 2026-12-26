@@ -79,7 +79,7 @@
     // ---------- The living room ----------
     {
       game: 'crafts', spot: 'wall',
-      line: L("Aquí hi penjarem el que faceu amb les mans!", '¡Aquí colgaremos lo que hagáis con las manos!', 'We will hang what you make here!'),
+      line: L("Aquí hi penjarem el que faceu amb les mans!", '¡Aquí colgaremos lo que hagáis con las manos!', 'We\'ll hang up the things you make here!'),
       read: (get) => list(get('mellis.crafts.board', [])).filter((p) => typeof p.craft === 'string').map((p, i) => ({ id: `${p.id || i}`, craft: p.craft, photo: image(p.photo), cut: Array.isArray(p.cut) ? p.cut : null, gold: !!p.prize && p.lv === 3 })),
       files: ['games/crafts/crafts-core.js', 'games/crafts/crafts-art.js', 'games/crafts/crafts-winter.js', 'games/crafts/crafts-dimoni.js'],
       art(x) {
@@ -165,7 +165,7 @@
     // ---------- The garden, and every window of the house ----------
     {
       game: 'monsters', spot: 'garden',
-      line: L('Quin jardí tan buit! Hi falten monstres!', '¡Qué jardín tan vacío! ¡Faltan monstruos!', 'Such an empty garden! It needs monsters!'),
+      line: L('Quin jardí tan buit! Hi falten monstres!', '¡Qué jardín tan vacío! ¡Faltan monstruos!', 'What an empty garden! It needs monsters!'),
       read: (get) => [...list(get('mellis.monsters.waiting', [])), ...list(get('mellis.monsters.album', []))].filter((m) => dict(m.s) === m.s).map((m, i) => ({ id: `m${i}`, s: m.s, gold: !!m.g })),
       files: ['games/monsters/monsters-data.js', 'games/monsters/monsters-art.js', 'games/monsters/monsters-acts.css'],
       art: (x) => window.MonsterArt.svg(x.s),
@@ -311,7 +311,7 @@
     },
     {
       game: 'detective', spot: 'board',                                // the secret friends whose portrait she has made: mellis.detective.friend { story, traces, stars }
-      line: L('Aquí hi penjarem els vostres casos!', '¡Aquí colgaremos vuestros casos!', 'We will pin your cases here!'),
+      line: L('Aquí hi penjarem els vostres casos!', '¡Aquí colgaremos vuestros casos!', 'We\'ll pin your cases here!'),
       files: [...DCASE, 'games/detective/traces.js', 'games/detective/props.js', 'games/detective/friends.js'],
       read(get) { const f = dict(get('mellis.detective.friend', {})), stars = Array.isArray(f.stars) ? f.stars : []; return Array.from({ length: Math.min(3, count(f.story)) }, (_, i) => ({ id: `f${i}`, n: i, gold: stars[i] === 3 })); },
       who: (x) => window.DFriends.STORIES[x.n],
@@ -321,7 +321,7 @@
     },
     {
       game: 'detective', spot: 'board',
-      line: L('Aquí hi penjarem els vostres casos!', '¡Aquí colgaremos vuestros casos!', 'We will pin your cases here!'),
+      line: L('Aquí hi penjarem els vostres casos!', '¡Aquí colgaremos vuestros casos!', 'We\'ll pin your cases here!'),
       files: DCASE,
       // Her casebook, mellis.detective.cases { cake: { who, look, g } }, and the album it comes from, mellis.detective.caught [{ id, who, look, g }],
       // the newest first; in the oldest album there are { s: { animal }, item, g }. Before them only how many were solved, and who was in the last ones.
@@ -366,7 +366,7 @@
     // ---------- The kitchen: whatever the other games collect, until they have a corner on the island ----------
     {
       game: 'potions', spot: 'cabinet',                                // the potions she has invented, each with its name
-      line: L('Aquí hi guardarem els vostres tresors!', '¡Aquí guardaremos vuestros tesoros!', 'We will keep your treasures here!'),
+      line: L('Aquí hi guardarem els vostres tresors!', '¡Aquí guardaremos vuestros tesoros!', 'We\'ll keep your treasures here!'),
       files: ['games/potions/brew.js', 'games/potions/cast.js', 'games/potions/scenery.js', 'games/potions/orders.js', 'games/potions/inventions.js'],
       // mellis.potions.bottles [{ color, trick, trick2?, sound, name: [n, n, n] }], the newest first
       read: (get) => list(get('mellis.potions.bottles', [])).map((b, i) => ({ id: `b${i}`, b })),

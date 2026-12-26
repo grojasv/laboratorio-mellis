@@ -70,7 +70,7 @@
     {id:'sugar',tool:'sun',seen:L('El sucre es dissol.','El azúcar se disuelve.','Sugar dissolves.'),apart:L("Quan l’aigua s’evapora, queda el sucre.",'Al evaporarse el agua, queda el azúcar.','When the water evaporates, the sugar stays.')},
     {id:'sand',tool:'filter',seen:L("L’arena va al fons.",'La arena se hunde.','Sand sinks.'),apart:L("El filtre deixa passar l’aigua.",'El filtro deja pasar el agua.','Water passes through the filter.'),
       sunny:L("L’aigua s’evapora i queda l’arena.",'El agua se evapora y queda la arena.','The water evaporates and the sand stays.')},
-    {id:'oil',tool:null,seen:L("L’oli no es dissol. Sura damunt l’aigua.",'El aceite no se disuelve. Flota en el agua.','Oil does not dissolve. It floats on water.')},
+    {id:'oil',tool:null,seen:L("L’oli no es dissol. Sura damunt l’aigua.",'El aceite no se disuelve. Flota en el agua.','Oil doesn\'t dissolve. It floats on water.')},
     {id:'rocks',tool:'sieve',name:L('Pedres i arena','Piedras y arena','Stones and sand'),apart:L("El sedàs reté les pedres i deixa passar l’arena.",'El tamiz retiene las piedras y deja pasar la arena.','The sieve catches stones and lets sand through.')},
     {id:'iron',tool:'magnet',name:L('Ferro i arena','Hierro y arena','Iron and sand'),apart:L("L’imant atreu el ferro, però no l’arena.",'El imán atrae el hierro, pero no la arena.','The magnet picks up iron but leaves the sand.')},
   ];
@@ -83,9 +83,9 @@
     scienceCard('sun',id,id==='salt'?L("Com recuperam la sal dissolta?",'¿Cómo recuperamos la sal disuelta?','How can we get dissolved salt back?'):L("Com recuperam el sucre dissolt?",'¿Cómo recuperamos el azúcar disuelto?','How can we get dissolved sugar back?'),'sun',['filter','magnet','sieve']);
   }
   scienceCard('float','oil',L("Què sura damunt l’aigua?",'¿Qué flota en el agua?','What floats on water?'),'oil',['sand','salt','sugar']);
-  scienceCard('sink','sand',L("Què queda al fons de l’aigua?",'¿Qué queda en el fondo del agua?','What stays at the bottom?'),'sand',['salt','oil','sugar']);
-  scienceCard('separate','sand',L("Com deixam passar l’aigua però no l’arena fina?",'¿Cómo dejamos pasar el agua pero no la arena fina?','How can water pass through without the fine sand?'),'filter',['sieve','magnet','sun']);
-  scienceCard('separate','rocks',L("Com separam les pedres de l’arena?",'¿Cómo separamos las piedras grandes de la arena?','How do we sift stones out of sand?'),'sieve',['sun','magnet']);
+  scienceCard('sink','sand',L("Què queda al fons de l’aigua?",'¿Qué queda en el fondo del agua?','What stays at the bottom of the water?'),'sand',['salt','oil','sugar']);
+  scienceCard('separate','sand',L("Com deixam passar l’aigua però no l’arena fina?",'¿Cómo dejamos pasar el agua, pero no la arena fina?','How can we let the water through, but not the fine sand?'),'filter',['sieve','magnet','sun']);
+  scienceCard('separate','rocks',L("Com separam les pedres de l’arena?",'¿Cómo separamos las piedras grandes de la arena?','How can we get stones out of sand?'),'sieve',['sun','magnet']);
   scienceCard('separate','iron',L("Com treim el ferro de l’arena?",'¿Cómo sacamos el hierro de la arena?','How can we get iron out of sand?'),'magnet',['sun','filter']);
   function pool(level) {return level===11?science:[...banks[level].values()];}
   function options(q) { return shuffle([q.answer,...shuffle(q.choices.slice()).slice(0,2)]); }

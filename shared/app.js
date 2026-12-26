@@ -49,11 +49,11 @@
     music: { ca: 'Música', es: 'Música', en: 'Music' }, back: { ca: 'Enrere', es: 'Atrás', en: 'Back' },
     levels: { ca: 'Nivells', es: 'Niveles', en: 'Levels' }, decks: { ca: 'Baralles', es: 'Barajas', en: 'Decks' },
     listen: { ca: 'Escolta', es: 'Escuchar', en: 'Listen' }, album: { ca: 'Àlbum', es: 'Álbum', en: 'Album' },
-    board: { ca: 'Suro', es: 'Tablón', en: 'Board' }, hint: { ca: 'Pista', es: 'Pista', en: 'Hint' },
+    board: { ca: 'Suro', es: 'Corcho', en: 'Board' }, hint: { ca: 'Pista', es: 'Pista', en: 'Hint' },
     pantry: { ca: 'Rebost', es: 'Despensa', en: 'Pantry' }, wardrobe: { ca: 'Armari', es: 'Armario', en: 'Wardrobe' },
     again: { ca: 'Una altra partida', es: 'Otra partida', en: 'Play again' },
     family: { ca: 'Família', es: 'Familia', en: 'Family' }, card: { ca: 'Carta', es: 'Carta', en: 'Card' },
-    'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Caught thieves' },
+    'caught thieves': { ca: 'Lladres atrapats', es: 'Ladrones atrapados', en: 'Thieves caught' },
     'one player': { ca: 'Una jugadora', es: 'Una jugadora', en: 'One player' },
     'two players': { ca: 'Dues jugadores', es: 'Dos jugadoras', en: 'Two players' },
     'hold to record': { ca: 'Mantén pitjat per gravar', es: 'Mantén pulsado para grabar', en: 'Hold to record' },
@@ -770,8 +770,8 @@
   //  * hearts left at the end = stars; 3 stars = golden reward
   //  * 0 hearts: silly-sad twins, then the whole round restarts with new questions
   const RULE_TEXT = {
-    ohoh: { ca: 'Oh, oh!', es: '¡Oh, oh!', en: 'Uh oh!' },
-    out: { ca: 'Oh, oh! No queden cors!', es: '¡Oh, oh! ¡No quedan corazones!', en: 'Uh oh! No hearts left!' },
+    ohoh: { ca: 'Oh, oh!', es: '¡Oh, oh!', en: 'Uh-oh!' },
+    out: { ca: 'Oh, oh! No queden cors!', es: '¡Oh, oh! ¡No quedan corazones!', en: 'Uh-oh! No hearts left!' },
     again: { ca: 'Tornem-hi!', es: '¡Otra vez!', en: 'Try again!' },
   };
   const HEARTS = 3;
@@ -1071,7 +1071,7 @@
   // the iPhone steps on an iPhone or iPad, the browser-menu steps everywhere else. The lab's own wording, for the parents.
   Kit.strings({
     install: { ca: "Instal·la el laboratori", es: 'Instala el laboratorio', en: 'Install the lab' },
-    installIOS: { ca: "A l'iPhone o l'iPad: tocau Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' },
+    installIOS: { ca: "A l'iPhone o l'iPad: tocau Comparteix i després «Afegeix a la pantalla d'inici».", es: 'En iPhone o iPad: tocad Compartir y luego «Añadir a pantalla de inicio».', en: 'On an iPhone or iPad: tap Share, then “Add to Home Screen”.' },
     installOther: { ca: "Obriu el menú del navegador (⋮) i triau «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».", es: 'Abrid el menú del navegador (⋮) y elegid «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
   });
   function onInstallable(fn) { Kit.install.onChange(fn); fn(Kit.install.can()); }
@@ -1181,7 +1181,7 @@
     const out = [t({ ca: `Jocs jugats: ${played}`, es: `Juegos jugados: ${played}`, en: `Games played: ${played}` })];
     if (prizes) out.push(t({ ca: `Premis guanyats: ${prizes}`, es: `Premios ganados: ${prizes}`, en: `Prizes won: ${prizes}` }));
     const radio = shows && shows.length;
-    if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de la Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
+    if (radio != null) out.push(t({ ca: `Emissions de la Ràdio Mellis: ${radio}`, es: `Emisiones de Radio Mellis: ${radio}`, en: `Radio Mellis shows: ${radio}` }));
     return out;
   }
 

@@ -16,13 +16,13 @@
 
   // Spoken whole sentences: Balearic Catalan first, then Spanish and English.
   const T = {
-    empty: L('Toca un músic de la plaça i pujarà al templet!', '¡Toca un músico de la plaza y subirá al templete!', 'Tap a musician in the square to walk onto the bandstand!'),
+    empty: L('Toca un músic de la plaça i pujarà al templet!', '¡Toca a un músico de la plaza y subirá al templete!', 'Tap a musician to bring them onto the bandstand!'),
     first: L('Mou el dit pel templet per dirigir la banda!', '¡Mueve el dedo por el templete para dirigir la banda!', 'Move your finger on the bandstand to conduct the band!'),
-    noRec: L('Feis una cançó a Pop, pam, pum i la tocarem aquí!', '¡Haced una canción en Pop, pam, pum y la tocaremos aquí!', 'Make a song in Pop, pam, pum and we will play it here!'),
-    playRec: L('Ara sona el vostre disc amb tota la banda!', '¡Ahora suena vuestro disco con toda la banda!', 'Now your family record plays with the whole band!'),
+    noRec: L('Feis una cançó a Pop, pam, pum i la tocarem aquí!', '¡Haced una canción en Pop, pam, pum y la tocaremos aquí!', 'Make a song in Pop, pam, pum and we\'ll play it here!'),
+    playRec: L('Ara sona el vostre disc amb tota la banda!', '¡Ahora suena vuestro disco con toda la banda!', 'Now here\'s your record, with the whole band!'),
     stopRec: L('Tornam a la música del templet!', '¡Volvemos a la música del templete!', 'Back to the bandstand music!'),
-    parade: L('Cercavila pels carrers del poble fins a la mar!', '¡Pasacalles por las calles del pueblo hasta el mar!', 'Street parade through the village down to the sea!'),
-    paradeSea: L('Hem arribat a la plaça de la mar! Visca la banda!', '¡Hemos llegado a la plaza del mar! ¡Viva la banda!', 'We reached the sea square! Hooray for the band!'),
+    parade: L('Cercavila pels carrers del poble fins a la mar!', '¡Pasacalles por las calles del pueblo hasta el mar!', 'A parade through the village, down to the sea!'),
+    paradeSea: L('Hem arribat a la plaça de la mar! Visca la banda!', '¡Hemos llegado a la plaza del mar! ¡Viva la banda!', 'We\'ve reached the square by the sea! Hooray for the band!'),
     pumTap: L('Vinga, música a la plaça!', '¡Venga, música en la plaza!', 'Come on, music in the square!'),
     songs: L('Les vostres cançons', 'Vuestras canciones', 'Your songs'),
     go: L('La cercavila', 'El pasacalles', 'The parade'),
@@ -30,10 +30,10 @@
     close: L('Torna a la plaça', 'Volver a la plaza', 'Back to the square'),
     combos: {
       festa: L('Que venen els gegants ballant amb les xeremies!', '¡Que vienen los gigantes bailando con las gaitas!', 'Here come the giants dancing to the bagpipes!'),
-      fanfare: L('Canons de confeti des de totes les teulades!', '¡Cañones de confeti desde todos los tejados!', 'Confetti cannons blasting from every rooftop!'),
-      lullaby: L('Quina dolçor! Tot el poble fa una becada musical!', '¡Qué dulzura! ¡Todo el pueblo se echa una siesta musical!', 'So sweet! The whole village takes a musical nap!'),
-      carnival: L('El templet s’enlaira com un carrusel de festa!', '¡El templete despega como un carrusel de fiesta!', 'The bandstand lifts off like a festival carousel!'),
-      rock: L('Mirau la font de la plaça, balla amb la música!', '¡Mirad la fuente de la plaza, baila con la música!', 'Look at the village fountain dancing to the music!'),
+      fanfare: L('Canons de confeti des de totes les teulades!', '¡Cañones de confeti desde todos los tejados!', 'Confetti cannons on every rooftop!'),
+      lullaby: L('Quina dolçor! Tot el poble fa una becada musical!', '¡Qué dulzura! ¡Todo el pueblo se echa una siesta musical!', 'How sweet! The whole village is having a musical nap!'),
+      carnival: L('El templet s’enlaira com un carrusel de festa!', '¡El templete despega como un carrusel de fiesta!', 'The bandstand lifts off like a merry-go-round!'),
+      rock: L('Mirau la font de la plaça, balla amb la música!', '¡Mirad la fuente de la plaza, baila con la música!', 'Look, the fountain is dancing to the music!'),
       waltz: L('Focs artificials i vals a la plaça del poble!', '¡Fuegos artificiales y vals en la plaza del pueblo!', 'Fireworks and a waltz in the village square!'),
     },
   };

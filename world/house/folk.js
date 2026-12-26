@@ -5,8 +5,8 @@
 window.HouseFolk = (C) => {
   const { M, W, R, pick, esc } = C, L = (ca, es, en) => ({ ca, es, en });
   const T = {
-    awake: L('Encara és de nit!', '¡Aún es de noche!', 'It is still night!'),
-    pull: L('Una mica més amunt!', '¡Más alto!', 'Higher!'), hello: L('Hola! Què feis?', '¡Hola! ¿Qué hacéis?', 'Hello! What are you doing?'),
+    awake: L('Encara és de nit!', '¡Aún es de noche!', 'It\'s still night-time!'),
+    pull: L('Una mica més amunt!', '¡Un poco más arriba!', 'A bit higher!'), hello: L('Hola! Què feis?', '¡Hola! ¿Qué hacéis?', 'Hello! What are you doing?'),
   };
   const side = () => matchMedia('(min-aspect-ratio: 1/1)').matches;
   const wide = () => C.h.stage.clientWidth || 1, high = () => C.h.stage.clientHeight || 1;

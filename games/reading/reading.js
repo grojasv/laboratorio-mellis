@@ -10,14 +10,14 @@
   const PATH_LEN = { short: 3, long: 5 };
 
   const TEXT = {
-    title: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-aloud Stories' },
+    title: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-Aloud Stories' },
     short: { ca: '📗 Contes curts', es: '📗 Cuentos cortos', en: '📗 Short stories' },
     long: { ca: '📘 Contes llargs', es: '📘 Cuentos largos', en: '📘 Long stories' },
     mic: { ca: 'Llegeix en veu alta!', es: '¡Lee en voz alta!', en: 'Read it out loud!' },
     go: { ca: 'Continua llegint!', es: '¡Sigue leyendo!', en: 'Keep reading!' },
     listening: { ca: "T'escolt... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },
-    more: { ca: 'Encara en queda un tros. Toca i continua!', es: 'Aún queda un trozo. ¡Toca y sigue!', en: 'There is a bit left. Tap and go on!' },
-    noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I read it out loud!' },
+    more: { ca: 'Encara en queda un tros. Toca i continua!', es: 'Aún queda un trozo. ¡Toca y sigue!', en: 'There\'s a bit left. Tap and carry on!' },
+    noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I\'ve read it out loud!' },
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },
     great: { ca: 'Molt bé! 🎉', es: '¡Muy bien! 🎉', en: 'Great reading! 🎉' },
     listen: { ca: "Escolta't", es: 'Escúchate', en: 'Listen to yourself' },

@@ -109,7 +109,7 @@
   }
 
   W.add({
-    id: 'body', name: L('El gegant Atxim', 'El gigante Achís', 'Achoo the giant'), landmark, prizes, mount: 'scene',
+    id: 'body', name: L('El gegant Atxim', 'El gigante Achís', 'Atishoo the Giant'), landmark, prizes, mount: 'scene',
     own: { INK, ART, BOX, SKIN, DARK, HAIR, STRAW },
     ground: ['#79c267', '#24503f'],
     spots: { up: [[11, 99.5], [39.6, 99.5], [89, 99.5]], side: [[5.9, 99.5], [17.6, 99.5], [94.1, 99.5]] },

@@ -18,7 +18,7 @@
       card('🦄', 'magic', "L'unicorn", 'El unicornio', 'A unicorn'),
       card('🕷️', 'knock', "L'aranya", 'La araña', 'A spider'),
       card('🐕', 'boing', 'El ca', 'El perro', 'A dog'),
-      card('👹', 'roar', 'El dimoni', 'El diablillo', 'An imp'),
+      card('👹', 'roar', 'El dimoni', 'El dimoni', 'An imp'),
       card('👵', 'magic', 'La padrina', 'La abuela', 'Granny'),
       card('🦎', 'knock', 'El dragó', 'La lagartija', 'A gecko'),
     ],
@@ -36,7 +36,7 @@
       card('🪐', 'space', 'Saturn', 'Saturno', 'Saturn'),
       card('🏫', 'royal', "L'escola", 'El colegio', 'School'),
       card('⚓', 'sea', 'El port', 'El puerto', 'The harbour'),
-      card('⛲', 'circus', 'La plaça', 'La plaza', 'Town square'),
+      card('⛲', 'circus', 'La plaça', 'La plaza', 'The square'),
       card('🥕', 'royal', "L'hort", 'El huerto', 'A garden'),
       card('🌳', 'royal', 'El bosc', 'El bosque', 'A forest'),
     ],
@@ -55,7 +55,7 @@
       card('👟', 'magic', 'Sabates ballarines', 'Zapatos bailarines', 'Dancing shoes'),
       card('🍉', 'splash', 'Plouen síndries', 'Llueven sandías', 'Melon rain'),
       card('🧹', 'whoosh', 'Graneres voladores', 'Escobas voladoras', 'Flying brooms'),
-      card('🍦', 'magic', 'Gelat gegant', 'Helado gigante', 'Monster sundae'),
+      card('🍦', 'magic', 'Gelat gegant', 'Helado gigante', 'Giant sundae'),
       card('🎩', 'boing', 'Capells ballarins', 'Sombreros bailarines', 'Dancing hats'),
     ],
   ];
@@ -105,7 +105,7 @@
     L('les sabates ballarines', 'los zapatos bailarines', 'dancing shoes'),
     L('la pluja de síndries', 'la lluvia de sandías', 'a melon shower'),
     L('les graneres voladores', 'las escobas voladoras', 'flying brooms'),
-    L('el gelat gegant', 'el helado gigante', 'a monster sundae'),
+    L('el gelat gegant', 'el helado gigante', 'a giant sundae'),
     L('els capells ballarins', 'los sombreros bailarines', 'dancing hats'),
   ];
   // The twins react to the actual surprise, before she tells her version.

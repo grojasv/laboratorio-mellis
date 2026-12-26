@@ -124,7 +124,7 @@
     hedgehog: [L("L'eriçó rodador", 'El erizo rodador', 'Rolling hedgehog'), 'spin', '🍂', 'walks', 'rolls'],
     mole: [L('El talp excavador', 'El topo excavador', 'Digging mole'), 'splash', '🟤', 'walks', 'strong'],
     cricket: [L('El grill violinista', 'El grillo violinista', 'Fiddler cricket'), 'sing', '🎵', 'walks', 'sings'],
-    pica: [L('La garsa Pica', 'La urraca Pica', 'Pica the magpie'), 'fly', '💍', 'flies', 'sings'],
+    pica: [L('La garsa Pica', 'La urraca Pica', 'Pip the magpie'), 'fly', '💍', 'flies', 'sings'],
     fox: [L('La guineu maga', 'El zorro mago', 'Magician fox'), 'wave', '🪄', 'walks', 'plays'],
   };
   const prizes = Object.keys(WHO).map((id) => {
@@ -156,7 +156,7 @@
   }
 
   W.add({
-    id: 'memory', name: L("La casa de l'arbre", 'La casa del árbol', 'The tree house'), landmark, prizes, mount: 'scene',
+    id: 'memory', name: L("La casa de l'arbre", 'La casa del árbol', 'The Tree House'), landmark, prizes, mount: 'scene',
     own: { NOU, PICA, FRIENDS, INK, bare, spikes },
     ground: ['#79c267', '#24503f'],
     spots: { up: [[10, 99], [28, 99], [46, 99]], side: [[8, 99], [24, 99], [40, 99]] },

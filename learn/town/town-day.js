@@ -6,8 +6,8 @@
   const { sfx, on, wait, $ } = TK;
   const X = {
     look: L('Bon dia! Avui el poble el dus tu. Entra a tres llocs.', '¡Buenos días! Hoy el pueblo lo llevas tú. Entra en tres sitios.', 'Good morning! Today you run the town. Go into three places.'),
-    ready: L('Ara ve gent que necessita ajuda!', '¡Ahora viene gente que necesita ayuda!', 'Now here come people who need help!'),
-    how: L('Escolta què necessita i duu-la fins a la porta on l\'ajudaran.', 'Escucha qué necesita y llévala a la puerta donde la ayudarán.', 'Listen to what they need and lead them to the door where they will get help.'),
+    ready: L('Ara ve gent que necessita ajuda!', '¡Ahora viene gente que necesita ayuda!', 'Here come some people who need help!'),
+    how: L('Escolta què necessita i duu-la fins a la porta on l\'ajudaran.', 'Escucha qué necesita y llévala a la puerta donde la ayudarán.', 'Listen to what they need and lead them to the door where they\'ll get help.'),
     asleep: L('Encara és prest i tot està tancat. Duu cada persona a la seva feina!', 'Todavía es temprano y todo está cerrado. ¡Lleva a cada persona a su trabajo!', "It's still early and everything is closed. Take each person to their job!"),
     lost: L('Hi ha coses perdudes pel carrer!', '¡Hay cosas perdidas por la calle!', 'There are lost things in the street!'),
     whose: L('Algú ha perdut això! A quina porta ho duim?', '¡Alguien ha perdido esto! ¿A qué puerta lo llevamos?', 'Somebody has lost this! Which door shall we take it to?'),
@@ -16,7 +16,7 @@
   };
   // sentences made with a card's words: MELLIS_LINES (town.js) lists every one of them
   const BUILT = {
-    whereWork: { ca: (j) => `${TK.cap(j)}! On treballa?`, es: (j) => `¡${TK.cap(j)}! ¿Dónde trabaja?`, en: (j) => `${TK.cap(j)}! Where is that job done?` },
+    whereWork: { ca: (j) => `${TK.cap(j)}! On treballa?`, es: (j) => `¡${TK.cap(j)}! ¿Dónde trabaja?`, en: (j) => `${TK.cap(j)}! Where do they work?` },
     does: { ca: (j, d) => `${TK.cap(j)} ${d}.`, es: (j, d) => `${TK.cap(j)} ${d}.`, en: (j, d) => `${TK.cap(j)} ${d}.` },
   };
   const line = {

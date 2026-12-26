@@ -106,7 +106,7 @@
         <div class="desk"><div class="big-bottle">${flask(draft.color,1)}<div class="spells">${spells(draft)}</div><output id="saved-note"></output></div>
           <div class="taster"><button id="who-back" aria-label="◀">◀</button><span id="taster">${actor(cast[guest])}</span><button id="who" aria-label="▶">▶</button></div></div>
         <div class="bits">${draft.name.map((n,i)=>`<button data-bit="${i}">${syllables[i][n]}<small>▼</small></button>`).join('')}</div>
-        <div class="paths"><button id="back-to-lab" aria-label="↩️">↩️</button><button id="keep" ${on?'disabled':''}>${on?'✓ ':''}${M.t(L('Desa','Guarda','Save'))}</button><button id="try">${M.t(L('Prova','Prueba','Try'))} ▶</button></div></div>`;
+        <div class="paths"><button id="back-to-lab" aria-label="↩️">↩️</button><button id="keep" ${on?'disabled':''}>${on?'✓ ':''}${M.t(L('Desa','Guardar','Save'))}</button><button id="try">${M.t(L('Prova','Probar','Try'))} ▶</button></div></div>`;
       write(speak);
       if(speak) M.speak(M.spoken(M.t(naming)),M.lang);
     }

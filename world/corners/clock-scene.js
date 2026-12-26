@@ -33,25 +33,25 @@
     { e: '🚲', line: L('El carter reparteix les cartes!', '¡El cartero reparte las cartas!', 'The postman delivers the letters!') },
     { e: '🎒', line: L('Els infants van cap a l’escola!', '¡Los niños van hacia el cole!', 'Off to school through the village!') },
     { e: '🎺', line: L('La banda assaja a la plaça!', '¡La banda ensaya en la plaza!', 'The brass band plays in the square!') },
-    { e: '🍊', line: L('Obre el mercat de taronges!', '¡Abre el mercado de naranjas!', 'The orange market opens!') },
+    { e: '🍊', line: L('Obre el mercat de taronges!', '¡Abre el mercado de naranjas!', 'The market opens! Lovely oranges!') },
     { e: '🍦', line: L('El gelater toca la campaneta!', '¡El heladero toca la campanilla!', 'The ice-cream bell rings!') },
     { e: '🔔', line: L('Les dotze! Tots fora!', '¡Las doce! ¡Todos fuera!', 'Twelve o’clock! Everybody out!') },
-    { e: '🍲', line: L('Olor de sopa bona per tot el poble!', '¡Olor a sopa rica por todo el pueblo!', 'Soup smells delicious all over town!') },
+    { e: '🍲', line: L('Olor de sopa bona per tot el poble!', '¡Todo el pueblo huele a sopa rica!', 'The whole village smells of yummy soup!') },
     { e: '🌿', line: L('Hora de becaina sota la figuera!', '¡Hora de siesta bajo la higuera!', 'Nap time under the fig tree!') },
     { e: '⛵', line: L('Una barqueta surt a la mar!', '¡Una barquita sale al mar!', 'A little boat sails out to sea!') },
     { e: '🪁', line: L('Un estel vola damunt la torre!', '¡Una cometa vuela sobre la torre!', 'A kite flies over the tower!') },
     { e: '🥖', line: L('Hora de berenar pa amb oli!', '¡Hora de merendar pan con aceite!', 'Time for a seaside snack!') },
-    { e: '🕊️', line: L('Els coloms tornen al campanar!', '¡Las palomas vuelven al campanario!', 'The doves fly home to the belfry!') },
+    { e: '🕊️', line: L('Els coloms tornen al campanar!', '¡Las palomas vuelven al campanario!', 'The pigeons fly home to the bell tower!') },
     { e: '🏮', line: L('El fanaler encén els fanals!', '¡El farolero enciende las farolas!', 'The lamplighter lights the lamps!') },
     { e: '🎸', line: L('Música dolça des d’un balcó!', '¡Música dulce desde un balcón!', 'Soft guitar music from a balcony!') },
     { moon: true, line: L('Surt la lluna damunt la mar!', '¡Sale la luna sobre el mar!', 'The moon rises over the sea!') },
-    { e: '🐱', line: L('El moix del campanar badalla!', '¡El gato del campanario bosteza!', 'The belfry cat gives a big yawn!') },
+    { e: '🐱', line: L('El moix del campanar badalla!', '¡El gato del campanario bosteza!', 'The bell tower cat gives a big yawn!') },
     { e: '✨', line: L('Les estrelles piquen l’ullet!', '¡Las estrellas guiñan un ojo!', 'The stars twinkle overhead!') },
   ];
   const QUART_MSG = {
-    15: L('🎵 Toc d’un quart!', '🎵 ¡Toque de y cuarto!', '🎵 Quarter-past chime!'),
-    30: L('🎶 Toc de dos quarts!', '🎶 ¡Toque de y media!', '🎶 Half-past chime!'),
-    45: L('✨ Toc de tres quarts!', '✨ ¡Toque de menos cuarto!', '✨ Quarter-to chime!'),
+    15: L('🎵 Toc d’un quart!', '🎵 ¡Y cuarto! ¡Din, don!', '🎵 Quarter-past chime!'),
+    30: L('🎶 Toc de dos quarts!', '🎶 ¡Y media! ¡Din, don!', '🎶 Half-past chime!'),
+    45: L('✨ Toc de tres quarts!', '✨ ¡Menos cuarto! ¡Din, don!', '✨ Quarter-to chime!'),
   };
 
   // ---------- Sky colours of the top bar, which follows the hour (api.sky) ----------

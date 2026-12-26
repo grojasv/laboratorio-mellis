@@ -10,9 +10,9 @@
   const $ = (id) => document.getElementById(id);
   const island = $('island'), corner = $('corner'), tray = $('tray'), pcard = $('pcard');
   const T = {
-    title: L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island'),
+    title: L("L'illa de les Mellis", 'La isla de las Mellis', 'Mellis Island'),
     mine: L('La motxilla', 'La mochila', 'The bag'),
-    news: L('Teniu coses noves a la motxilla!', '¡Tenéis cosas nuevas en la mochila!', 'You have new things in the bag!'),
+    news: L('Teniu coses noves a la motxilla!', '¡Tenéis cosas nuevas en la mochila!', 'You\'ve got new things in the bag!'),
     pick: L('Triau-ne una!', '¡Elegid una!', 'Choose one!'),
     place: L('Posau-ho allà on vulgueu!', '¡Ponedlo donde queráis!', 'Put it wherever you like!'),
     play: L('A jugar!', '¡A jugar!', 'Play!'),
@@ -21,17 +21,17 @@
     go: L('De visita!', '¡De visita!', 'Go visiting!'),
     home: L('Torna a casa!', '¡Vuelve a casa!', 'Come back home!'),
     whom: L('On anam de visita?', '¿Adónde vamos de visita?', 'Where shall we go visiting?'),
-    hello: L('Hola! He vengut de visita!', '¡Hola! ¡He venido de visita!', 'Hello! I came to visit!'),
-    next: [L('Jugau una partida i vendrà!', '¡Jugad una partida y vendrá!', 'Play a round and it will come!'),
-      L('Amb dues estrelles farà un truc!', '¡Con dos estrellas hará un truco!', 'With two stars it will do a trick!'),
+    hello: L('Hola! He vengut de visita!', '¡Hola! ¡He venido de visita!', 'Hello! I\'ve come to visit!'),
+    next: [L('Jugau una partida i vendrà!', '¡Jugad una partida y vendrá!', 'Play a round and it\'ll come!'),
+      L('Amb dues estrelles farà un truc!', '¡Con dos estrellas hará un truco!', 'With two stars it\'ll do a trick!'),
       L("Amb tres estrelles serà d'or!", '¡Con tres estrellas será de oro!', 'Three stars will turn it gold!'),
-      L("És d'or! Pot anar de visita!", '¡Es de oro! ¡Puede ir de visita!', 'It is golden! It can go visiting!'), L("És d'or!", '¡Es de oro!', 'It is golden!')],
+      L("És d'or! Pot anar de visita!", '¡Es de oro! ¡Puede ir de visita!', 'It\'s golden! It can go visiting!'), L("És d'or!", '¡Es de oro!', 'It\'s golden!')],
     leave: L('Ja està!', '¡Listo!', 'Done!'),
     bag: L('A la motxilla!', '¡A la mochila!', 'Back in the bag!'),
     casa: L('La casa de les Mellis', 'La casa de las Mellis', "The Mellis' house"),
-    who: L("Cada casa és un joc. Qui s'amaga darrere aquesta? Tocau-la!", 'Cada casa es un juego. ¿Quién se esconde detrás de esta? ¡Tocadla!', 'Each house is a game. Who is hiding behind this one? Touch it!'),
-    circle: L('Cada casa és un joc. Jugau, i els premis vendran a viure aquí!', 'Cada casa es un juego. ¡Jugad, y los premios vendrán a vivir aquí!', 'Each house is a game. Play, and the prizes will come to live here!'),
-    snap: L('Fes una postal', 'Haz una postal', 'Take a postcard'),
+    who: L("Cada casa és un joc. Qui s'amaga darrere aquesta? Tocau-la!", 'Cada casa es un juego. ¿Quién se esconde detrás de esta? ¡Tocadla!', 'Each house is a game. Who\'s hiding behind this one? Tap it!'),
+    circle: L('Cada casa és un joc. Jugau, i els premis vendran a viure aquí!', 'Cada casa es un juego. ¡Jugad, y los premios vendrán a vivir aquí!', 'Each house is a game. Play, and your prizes will come and live here!'),
+    snap: L('Fes una postal', 'Haz una postal', 'Make a postcard'),
     lost: L('Aquest racó encara dorm. Tornau-hi després!', 'Este rincón aún duerme. ¡Volved luego!', 'This corner is still asleep. Come back later!'),
   };
   const say = (line) => M.speak(M.spoken(M.t(line)), M.lang);

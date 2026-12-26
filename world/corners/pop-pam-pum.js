@@ -237,7 +237,7 @@
     { id: 'xylophone', name: L('En Xilòfon', 'Xilofón', 'Xylo'),              trick: 'hop',    traits: ['walks', 'sings'],  family: 'melody',  color: '#ff9f1c' },
     { id: 'maracas',   name: L('Na Maraca', 'Maraca', 'Shake'),               trick: 'dance',  traits: ['flies', 'dances'], family: 'rhythm',  color: '#2ec4b6' },
     { id: 'tuba',      name: L('Na Tuba', 'Tuba', 'Boomba'),                  trick: 'hop',    traits: ['walks', 'sings'],  family: 'brass',   color: '#b39ef0' },
-    { id: 'flute',     name: L('Na Flauta', 'Flautita', 'Pip'),               trick: 'fly',    traits: ['flies', 'sings'],  family: 'melody',  color: '#4ea8de' },
+    { id: 'flute',     name: L('Na Flauta', 'Flautita', 'Trilly'),               trick: 'fly',    traits: ['flies', 'sings'],  family: 'melody',  color: '#4ea8de' },
     { id: 'guitar',    name: L('Na Guitarra', 'Guitarrita', 'Strum'),         trick: 'sing',   traits: ['walks', 'sings'],  family: 'folk',    color: '#f4722b' },
     { id: 'accordion', name: L("N'Acordió", 'Acordeón', 'Squeeze'),           trick: 'wave',   traits: ['walks', 'dances'], family: 'folk',    color: '#2ec4b6' },
     { id: 'bagpipe',   name: L('En Xeremier', 'Gaitero', 'Piper'),            trick: 'spin',   traits: ['walks', 'dances'], family: 'folk',    color: '#e5383b' },
@@ -305,10 +305,10 @@
     spots: { up: [[16, 67.5], [84, 67.5], [50, 67.5]], side: [[30, 77.5], [70, 77.5], [50, 92]] },
     words: {
       next: [
-        L('Feis una cançó i vendrà a tocar!', '¡Haced una canción y vendrá a tocar!', 'Make a song and they will come play!'),
-        L('Canviau el ritme o dirigiu i farà un truc!', '¡Cambiad el ritmo o dirigid y hará un truco!', 'Change the beat or conduct to unlock a trick!'),
+        L('Feis una cançó i vendrà a tocar!', '¡Haced una canción y vendrá a tocar!', 'Make a song and they\'ll come and play!'),
+        L('Canviau el ritme o dirigiu i farà un truc!', '¡Cambiad el ritmo o dirigid y hará un truco!', 'Change the beat or conduct, and they\'ll do a trick!'),
         L("Feis i dirigiu una cançó plegats, i serà d'or!", '¡Haced y dirigid una canción juntos, y será de oro!', 'Make and conduct a song together to turn it gold!'),
-        L("És d'or! Pot anar de visita a tocar!", '¡Es de oro! ¡Puede ir de visita a tocar!', 'It is golden! It can go visiting to play!'),
+        L("És d'or! Pot anar de visita a tocar!", '¡Es de oro! ¡Puede ir de visita a tocar!', 'It\'s golden! It can go visiting to play!'),
       ],
       play: L('A tocar!', '¡A tocar!', "Let's play!"),
       steps: ['🎵', '🐙', '🎁'],

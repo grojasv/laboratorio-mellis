@@ -14,10 +14,10 @@
     mega: L('Cridau els monstres!', '¡Llamad a los monstruos!', 'Call the monsters!'),
     megaName: L('El megàfon', 'El megáfono', 'The megaphone'),
     door: L('La classe dels meus monstres', 'La clase de mis monstruos', "My monsters' class"),
-    more: L('Cada premi nou duu una placa nova!', '¡Cada premio nuevo trae una placa nueva!', 'Every new prize brings a new plate!'),
+    more: L('Cada premi nou duu una placa nova!', '¡Cada premio nuevo trae una placa nueva!', 'Every new prize brings a new button!'),
     make: L("Feim-ne un!", '¡Hacemos uno!', "Let's make one!"),
-    color: L('Color', 'Color', 'Colour'), part: L('Com és', 'Cómo es', 'What it is like'), act: L('Què ha de fer', 'Qué tiene que hacer', 'What to do'),
-    close: L('Tanca', 'Cierra', 'Close'),
+    color: L('Color', 'Color', 'Colour'), part: L('Com és', 'Cómo es', 'What it\'s like'), act: L('Què ha de fer', 'Qué tiene que hacer', 'What to do'),
+    close: L('Tanca', 'Cerrar', 'Close'),
   };
 
   const css = `

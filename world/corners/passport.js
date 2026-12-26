@@ -118,7 +118,7 @@
     play: L('Un llibre nou!', '¡Un libro nuevo!', 'A new book!'), steps: ['📖', '🛂', '🎁'],
   };
   W.add({
-    id: 'passport', name: L('El vaixell dels llibres', 'El barco de los libros', 'The book ship'), words, landmark, prizes, orb: false, lamps: [], ground: ['#a8683c', '#54362c'],
+    id: 'passport', name: L('El vaixell dels llibres', 'El barco de los libros', 'The Book Ship'), words, landmark, prizes, orb: false, lamps: [], ground: ['#a8683c', '#54362c'],
     spots: { up: [[24.4, 13.1], [41.1, 13.1], [8.4, 63.3]], side: [[6.6, 52.6], [17.4, 52.6], [85, 52.6]] },
     mount: 'scene', own: { P, S, C, O, R, G, INK, star, rope, prizes, CREW },
   });

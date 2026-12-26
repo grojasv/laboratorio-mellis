@@ -13,7 +13,7 @@ window.MellisPopup = function (api) {
   const TEXT = {
     voice: L('La teva veu', 'Tu voz', 'Your voice'), next: L('Continua', 'Continuar', 'Go on'),
     end: L('Fi!', '¡Fin!', 'The end!'), yours: L('Aquest conte és teu.', 'Este cuento es tuyo.', 'This story is yours.'),
-    hidden: L('Què hi ha aquí?', '¿Qué hay aquí?', 'What is in here?'),
+    hidden: L('Què hi ha aquí?', '¿Qué hay aquí?', 'What\'s in here?'),
   };
 
   // The things of each place: behind the characters, in front of them, hanging from the top, crossing the sky, and in the air

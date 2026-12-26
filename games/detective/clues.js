@@ -46,7 +46,7 @@
     },
     kg: {
       more: L('El prestatge s’ha romput. Pesa més!', 'La balda se ha roto. ¡Pesa más!', 'The shelf broke. They weigh more!'),
-      less: L('La corda no s’ha romput. Pesa menys!', 'La cuerda no se ha roto. ¡Pesa menos!', 'The rope did not break. They weigh less!'),
+      less: L('La corda no s’ha romput. Pesa menys!', 'La cuerda no se ha roto. ¡Pesa menos!', 'The rope didn’t break. They weigh less!'),
     },
     time: {
       before: L('Va arribar abans d’aquesta hora.', 'Llegó antes de esta hora.', 'They arrived before this time.'),
@@ -62,19 +62,19 @@
       true: L('El gerro va caure mentre plovia. Cerca algú banyat!', 'El jarrón se cayó mientras llovía. ¡Busca a alguien mojado!', 'The vase fell while it was raining. Look for someone wet!'),
       false: L('El gerro va caure abans de ploure. Cerca algú eixut!', 'El jarrón se cayó antes de llover. ¡Busca a alguien seco!', 'The vase fell before the rain. Look for someone dry!'),
     },
-    reach: L('Les portes estaven tancades. No hi podia arribar!', 'Las puertas estaban cerradas. ¡No podía llegar!', 'The doors were locked. They could not get there!'),
+    reach: L('Les portes estaven tancades. No hi podia arribar!', 'Las puertas estaban cerradas. ¡No podía llegar!', 'The doors were locked. They couldn’t get there!'),
   };
 
   // ---------- The witnesses: what the photo can show, and what each one says about it ----------
   const FACTS = [
     { id: 'rain', yes: L('Plovia molt.', 'Llovía mucho.', 'It was raining hard.'), no: L('Feia molt de sol.', 'Hacía mucho sol.', 'It was very sunny.') },
-    { id: 'night', yes: L('Era de nit.', 'Era de noche.', 'It was night.'), no: L('Era migdia.', 'Era mediodía.', 'It was midday.') },
+    { id: 'night', yes: L('Era de nit.', 'Era de noche.', 'It was night-time.'), no: L('Era migdia.', 'Era mediodía.', 'It was midday.') },
     { id: 'door', yes: L('La porta estava tancada.', 'La puerta estaba cerrada.', 'The door was closed.'), no: L('La porta estava oberta.', 'La puerta estaba abierta.', 'The door was open.') },
     { id: 'candle', yes: L('La candela estava encesa.', 'La vela estaba encendida.', 'The candle was lit.'), no: L('La candela estava apagada.', 'La vela estaba apagada.', 'The candle was out.') },
   ];
   const NOTHING = [
     L('Jo només he sentit passes.', 'Yo solo he oído pasos.', 'I only heard footsteps.'),
-    L('Jo no he vist res més.', 'Yo no he visto nada más.', 'I saw nothing else.'),
+    L('Jo no he vist res més.', 'Yo no he visto nada más.', 'I didn’t see anything else.'),
     L('Jo m’he adormit tot d’una.', 'Yo me he dormido enseguida.', 'I fell asleep straight away.'),
   ];
 

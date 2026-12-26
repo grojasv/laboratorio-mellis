@@ -21,9 +21,9 @@
   ];
   const PREP_COMBOS = [
     ['in', 'cat', 'box'], ['on', 'cat', 'box'], ['under', 'cat', 'box'],
-    ['in', 'cat', 'table'], ['on', 'cat', 'table'], ['under', 'cat', 'table'],
+    ['in', 'teddy', 'bed'], ['on', 'cat', 'table'], ['under', 'cat', 'table'],
     ['in', 'cat', 'bed'], ['on', 'cat', 'bed'], ['under', 'cat', 'bed'],
-    ['in', 'ball', 'chair'], ['on', 'ball', 'chair'], ['under', 'ball', 'chair'],
+    ['in', 'ball', 'bed'], ['on', 'ball', 'chair'], ['under', 'ball', 'chair'],
     ['in', 'ball', 'box'], ['on', 'ball', 'table'], ['under', 'ball', 'table'],
     ['in', 'teddy', 'box'], ['on', 'teddy', 'bed'], ['under', 'teddy', 'bed'],
   ];
@@ -61,7 +61,7 @@
           interactive: 'tap',
           stage: A.dollhouseSVG(),
           q: `Tap the <b>${ans}</b> in the house!`,
-          a: `Yes! That is the ${ans}!`,
+          a: `Yes! That's the ${ans}!`,
           line: `This is my ${ans}.`,
         };
       },

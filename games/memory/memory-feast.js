@@ -8,7 +8,7 @@
     const TEXT = {
       feast: L('La festa del bosc!', '¡La fiesta del bosque!', 'The feast in the wood!'),
       fox: L('La guineu només tenia gana!', '¡El zorro solo tenía hambre!', 'The fox was only hungry!'),
-      full: L('Que bo! No en queda ni mica!', '¡Qué rico! ¡Ni una miga!', 'Yummy! Not a crumb left!'),
+      full: L('Que bo! No en queda ni mica!', '¡Qué rico! ¡No queda ni una miga!', 'Yummy! Not a crumb left!'),
     };
     const TOOLS = { frog: '🥁', owl: '🎷', mouse: '🎻', rabbit: '🎺', hedgehog: '🎹', mole: '📯', ladybird: '🔔', fox: '🎸', pica: '🎤', nou: '🌰' };
     const STEP = 430, BEAT = 290;                                  // ms between two arrivals, and a note of the song

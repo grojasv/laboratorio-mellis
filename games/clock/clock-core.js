@@ -137,8 +137,8 @@
   const CUSTOMERS = [
     {
       id: 'bear', e: '🐻', thing: '🍯', act: 'chomp', hours: [7, 8, 9, 10],
-      say: { ca: "Desperta'm a {t}, que vull berenar de mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}, I want honey for breakfast!' },
-      ask: { ca: 'Quina hora és? Ja tenc ganes de mel!', es: '¿Qué hora es? ¡Ya tengo ganas de miel!', en: 'What time is it? I am hungry for honey!' },
+      say: { ca: "Desperta'm a {t}, que vull berenar de mel!", es: '¡Despiértame a {t}, que quiero desayunar miel!', en: 'Wake me up at {t}! I want honey for breakfast!' },
+      ask: { ca: 'Quina hora és? Ja tenc ganes de mel!', es: '¿Qué hora es? ¡Ya tengo ganas de miel!', en: 'What time is it? I\'m hungry for honey!' },
     },
     {
       id: 'rooster', e: '🐓', thing: '🎺', act: 'ring', hours: [5, 6, 7],
@@ -147,7 +147,7 @@
     },
     {
       id: 'vampire', e: '🧛', thing: '🦇', act: 'launch', hours: [20, 21, 22, 23],
-      say: { ca: "Desperta'm a {t}, que jo de dia dorm!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me at {t}, I sleep all day!' },
+      say: { ca: "Desperta'm a {t}, que jo de dia dorm!", es: '¡Despiértame a {t}, que de día duermo!', en: 'Wake me up at {t}! I sleep all day!' },
       ask: { ca: 'Quina hora és? Encara fa sol allà fora?', es: '¿Qué hora es? ¿Todavía hace sol ahí fuera?', en: 'What time is it? Is the sun still out there?' },
     },
     {
@@ -157,8 +157,8 @@
     },
     {
       id: 'trex', e: '🦖', thing: '🪥', act: 'brush', hours: [15, 16, 17],
-      say: { ca: 'Tenc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I see the dentist at {t}. Eek!' },
-      ask: { ca: 'Quina hora és? Tenc tanta por del dentista!', es: '¿Qué hora es? ¡Tengo tanto miedo del dentista!', en: 'What time is it? I am so scared of the dentist!' },
+      say: { ca: 'Tenc dentista a {t}. Quina por!', es: 'Tengo dentista a {t}. ¡Qué miedo!', en: 'I\'m going to the dentist at {t}. Eek!' },
+      ask: { ca: 'Quina hora és? Tenc tanta por del dentista!', es: '¿Qué hora es? ¡Qué miedo me da el dentista!', en: 'What time is it? I\'m so scared of the dentist!' },
     },
     {
       id: 'astro', e: '👩‍🚀', thing: '🚀', act: 'launch', hours: [9, 10, 11, 14, 15],
@@ -168,12 +168,12 @@
     {
       id: 'turtle', e: '🐢', thing: '⏰', act: 'ring', hours: [8, 9, 10, 11],
       say: { ca: "Sempre faig tard! Vull l'alarma a {t}.", es: '¡Siempre llego tarde! Quiero la alarma a {t}.', en: "I'm always late! I need my alarm for {t}." },
-      ask: { ca: 'Quina hora és? Segur que torn a fer tard!', es: '¿Qué hora es? ¡Seguro que vuelvo a llegar tarde!', en: 'What time is it? I bet I am late again!' },
+      ask: { ca: 'Quina hora és? Segur que torn a fer tard!', es: '¿Qué hora es? ¡Seguro que vuelvo a llegar tarde!', en: 'What time is it? I bet I\'m late again!' },
     },
     {
       id: 'owl', e: '🦉', thing: '🌙', act: 'launch', hours: [20, 21, 22, 23],
-      say: { ca: 'Vaig a volar de nit a {t}. Uuu-uuu!', es: 'Salgo a volar de noche a {t}. ¡Uuu-uuu!', en: 'I go night flying at {t}. Hoo-hoo!' },
-      ask: { ca: 'Uuu-uuu! Quina hora marca el rellotge aquesta nit?', es: '¡Uuu-uuu! ¿Qué hora marca el reloj esta noche?', en: 'Hoo-hoo! What time is it tonight?' },
+      say: { ca: 'Vaig a volar de nit a {t}. Uuu-uuu!', es: 'Salgo a volar de noche a {t}. ¡Uuu-uuu!', en: 'I\'m flying out tonight at {t}. Twit-twoo!' },
+      ask: { ca: 'Uuu-uuu! Quina hora marca el rellotge aquesta nit?', es: '¡Uuu-uuu! ¿Qué hora marca el reloj esta noche?', en: 'Twit-twoo! What time is it tonight?' },
     },
     {
       id: 'witch', e: '🧙‍♀️', thing: '🧹', act: 'launch', hours: [18, 19, 20, 21],
@@ -182,38 +182,38 @@
     },
     {
       id: 'pig', e: '🐷', thing: '🍕', act: 'chomp', hours: [12, 13, 14],
-      say: { ca: 'Vull dinar pizza a {t}!', es: '¡Quiero comer pizza a {t}!', en: 'Pizza lunch is at {t}!' },
+      say: { ca: 'Vull dinar pizza a {t}!', es: '¡Quiero comer pizza a {t}!', en: 'I want pizza for lunch at {t}!' },
       ask: { ca: 'Quina hora marca? Ja sent olor de pizza!', es: '¿Qué hora marca? ¡Ya huelo la pizza!', en: 'What time is it? I can smell pizza already!' },
     },
     {
       id: 'dog', e: '🐶', thing: '🦴', act: 'chomp', hours: [16, 17, 18, 19],
-      say: { ca: 'Em toca passejar pel parc a {t}. Bup, bup!', es: 'Mi paseo por el parque es a {t}. ¡Guau!', en: 'My walk in the park is at {t}. Woof!' },
-      ask: { ca: 'Bup, bup! Quina hora és? Vull sortir a córrer!', es: '¡Guau! ¿Qué hora es? ¡Quiero salir a correr!', en: 'Woof! What time is it? I want to go run!' },
+      say: { ca: 'Em toca passejar pel parc a {t}. Bup, bup!', es: 'Me toca pasear por el parque a {t}. ¡Guau!', en: 'My walk in the park is at {t}. Woof!' },
+      ask: { ca: 'Bup, bup! Quina hora és? Vull sortir a córrer!', es: '¡Guau! ¿Qué hora es? ¡Quiero salir a correr!', en: 'Woof! What time is it? I want to go for a run!' },
     },
     {
       id: 'robot', e: '🤖', thing: '🔌', act: 'zap', hours: [9, 13, 16, 22],
-      say: { ca: "M'endoll a carregar a {t}. Bip-bup!", es: 'Me enchufo a cargar a {t}. ¡Bip-bup!', en: 'I plug in to charge at {t}. Beep-boop!' },
+      say: { ca: "M'endoll a carregar a {t}. Bip-bup!", es: 'Me enchufo a cargar a {t}. ¡Bip-bup!', en: 'I have to recharge at {t}. Beep-boop!' },
       ask: { ca: 'Bip-bup! Quina hora és? Em queda poca bateria!', es: '¡Bip-bup! ¿Qué hora es? ¡Me queda poca batería!', en: 'Beep-boop! What time is it? My battery is low!' },
     },
     {
       id: 'cat', e: '🐱', thing: '🧶', act: 'snooze', hours: [14, 15, 16, 17],
-      say: { ca: 'A {t} faré una becaina damunt la teulada. Mèu!', es: 'A {t} echaré una siesta en el tejado. ¡Miau!', en: 'At {t} I take a rooftop nap. Meow!' },
-      ask: { ca: 'Mèu! Quina hora marca? Necessit fer una becaina!', es: '¡Miau! ¿Qué hora marca? ¡Necesito una siesta!', en: 'Meow! What time is it? I need a catnap!' },
+      say: { ca: 'A {t} faré una becaina damunt la teulada. Mèu!', es: 'A {t} echaré una siesta en el tejado. ¡Miau!', en: 'At {t} I have a nap on the roof. Miaow!' },
+      ask: { ca: 'Mèu! Quina hora marca? Necessit fer una becaina!', es: '¡Miau! ¿Qué hora marca? ¡Necesito una siesta!', en: 'Miaow! What time is it? I need a catnap!' },
     },
     {
       id: 'baker', e: '👨‍🍳', thing: '🥐', act: 'chomp', hours: [6, 7, 8],
       say: { ca: 'Les ensaïmades surten del forn a {t}!', es: '¡Las ensaimadas salen del horno a {t}!', en: 'The warm buns come out of the oven at {t}!' },
-      ask: { ca: 'Quina hora és? Que se’m cremen les ensaïmades!', es: '¿Qué hora es? ¡Que se me queman las ensaimadas!', en: 'What time is it? My warm buns might burn!' },
+      ask: { ca: 'Quina hora és? Que se’m cremen les ensaïmades!', es: '¿Qué hora es? ¡Que se me queman las ensaimadas!', en: 'What time is it? My buns are going to burn!' },
     },
     {
       id: 'octopus', e: '🐙', thing: '🥁', act: 'ring', hours: [17, 18, 19, 20],
       say: { ca: 'Toc vuit tambors a la plaça a {t}!', es: '¡Toco ocho tambores en la plaza a {t}!', en: 'I play eight drums in the square at {t}!' },
-      ask: { ca: 'Quina hora marca? Tenc vuit baquetes llestes!', es: '¿Qué hora marca? ¡Tengo ocho baquetas listas!', en: 'What time is it? I have eight drumsticks ready!' },
+      ask: { ca: 'Quina hora marca? Tenc vuit baquetes llestes!', es: '¿Qué hora marca? ¡Tengo ocho baquetas listas!', en: 'What time is it? I\'ve got eight drumsticks ready!' },
     },
     {
       id: 'pirate', e: '🏴‍☠️', thing: '🗺️', act: 'sparkle', hours: [10, 11, 12, 13],
       say: { ca: 'El mapa del tresor només s’obre a {t}!', es: '¡El mapa del tesoro solo se abre a {t}!', en: 'My treasure map only opens at {t}!' },
-      ask: { ca: 'Arr! Quina hora és? Cerc el tresor de l’illa!', es: '¡Arr! ¿Qué hora es? ¡Busco el tesoro de la isla!', en: 'Arr! What time is it? I am hunting island treasure!' },
+      ask: { ca: 'Arr! Quina hora és? Cerc el tresor de l’illa!', es: '¡Arr! ¿Qué hora es? ¡Busco el tesoro de la isla!', en: 'Arr! What time is it? I\'m hunting for treasure!' },
     },
     {
       id: 'frog', e: '🐸', thing: '🎵', act: 'ring', hours: [18, 19, 20, 21],
@@ -222,8 +222,8 @@
     },
     {
       id: 'grandma', e: '👵', thing: '🧺', act: 'chomp', hours: [11, 12, 13],
-      say: { ca: 'He de recollir la coca calenta del forn a {t}!', es: '¡Tengo que recoger la torta caliente a {t}!', en: 'I must pick up warm flatbread at {t}!' },
-      ask: { ca: 'Quina hora marca, nina? Vull la coca ben calenta!', es: '¿Qué hora marca, cielo? ¡Quiero la torta calentita!', en: 'What time is it, dear? I want my bread nice and warm!' },
+      say: { ca: 'He de recollir la coca calenta del forn a {t}!', es: '¡Tengo que recoger la coca del horno a {t}!', en: 'I have to fetch my warm bread at {t}!' },
+      ask: { ca: 'Quina hora marca, nina? Vull la coca ben calenta!', es: '¿Qué hora marca, cielo? ¡Quiero la coca calentita!', en: 'What time is it, dear? I want my bread nice and warm!' },
     },
     {
       id: 'hero', e: '🦸‍♀️', thing: '🧦', act: 'race', hours: [9, 10, 11, 12],
@@ -232,13 +232,13 @@
     },
     {
       id: 'penguin', e: '🐧', thing: '🍦', act: 'chomp', hours: [15, 16, 17, 18],
-      say: { ca: 'El meu gelat d’ametlla és a {t}. No vull fondre’m!', es: 'Mi helado de almendra es a {t}. ¡No quiero derretirme!', en: 'My ice-cream break is at {t}. I must not melt!' },
-      ask: { ca: 'Quina hora marca? Quina calor que fa!', es: '¿Qué hora marca? ¡Qué calor hace!', en: 'What time is it? It is way too warm out here!' },
+      say: { ca: 'El meu gelat d’ametlla és a {t}. No vull fondre’m!', es: 'Me toca helado de almendra a {t}. ¡No quiero derretirme!', en: 'My ice-cream break is at {t}. I mustn\'t melt!' },
+      ask: { ca: 'Quina hora marca? Quina calor que fa!', es: '¿Qué hora marca? ¡Qué calor hace!', en: 'What time is it? It\'s much too hot out here!' },
     },
     {
       id: 'fox', e: '🦊', thing: '🎩', act: 'sparkle', hours: [17, 18, 19, 20],
       say: { ca: 'Trec un conill del capell a {t}!', es: '¡Saco un conejo del sombrero a {t}!', en: 'I pull a rabbit out of my hat at {t}!' },
-      ask: { ca: 'Quina hora és? El públic ja pica de mans!', es: '¿Qué hora es? ¡El público ya está aplaudiendo!', en: 'What time is it? The crowd is already clapping!' },
+      ask: { ca: 'Quina hora és? El públic ja pica de mans!', es: '¿Qué hora es? ¡El público ya está aplaudiendo!', en: 'What time is it? The audience is already clapping!' },
     },
     {
       id: 'bee', e: '🐝', thing: '🌻', act: 'zap', hours: [8, 9, 10, 11],
@@ -248,12 +248,12 @@
     {
       id: 'ghost', e: '👻', thing: '🕯️', act: 'snooze', hours: [21, 22, 23],
       say: { ca: 'He d’assajar el meu millor buuu a {t}!', es: '¡Tengo que ensayar mi mejor buuu a {t}!', en: 'I must practise my best boo at {t}!' },
-      ask: { ca: 'Buuu! Quina hora és? Ja és hora de fer riure?', es: '¡Buuu! ¿Qué hora es? ¿Ya toca dar sustos de risa?', en: 'Boo! What time is it? Is it time for silly scares?' },
+      ask: { ca: 'Buuu! Quina hora és? Ja és hora de fer riure?', es: '¡Buuu! ¿Qué hora es? ¿Ya toca dar sustos de risa?', en: 'Boo! What time is it? Is it time for funny frights?' },
     },
     {
       id: 'snail', e: '🐌', thing: '🚲', act: 'race', hours: [7, 8, 9, 10],
       say: { ca: 'La cursa de bicis comença a {t}! Ja hi vaig!', es: '¡La carrera de bicis empieza a {t}! ¡Allá voy!', en: 'The bike race starts at {t}! Here I come!' },
-      ask: { ca: 'Quina hora és? He de sortir prest per arribar!', es: '¿Qué hora es? ¡Tengo que salir pronto para llegar!', en: 'What time is it? I need a big head start!' },
+      ask: { ca: 'Quina hora és? He de sortir prest per arribar!', es: '¿Qué hora es? ¡Tengo que salir pronto para llegar!', en: 'What time is it? I must set off early!' },
     },
   ];
 
@@ -261,15 +261,15 @@
   const WAITS = [
     { id: 'pizza', e: '🐷', thing: '🍕', act: 'chomp', hours: [11, 12, 13, 18], say: { ca: 'La meva pizza ha d’estar {d} al forn.', es: 'Mi pizza tarda {d} en el horno.', en: 'My pizza needs {d} in the oven.' } },
     { id: 'cake', e: '🐻', thing: '🎂', act: 'chomp', hours: [9, 10, 15, 16], say: { ca: 'El meu pastís de mel triga {d} a coure’s.', es: 'Mi pastel de miel tarda {d} en hacerse.', en: 'My honey cake needs {d} to bake.' } },
-    { id: 'train', e: '🐢', thing: '🚂', act: 'race', hours: [8, 9, 10, 15], say: { ca: 'El meu tren triga {d} a arribar al poble.', es: 'Mi tren tarda {d} en llegar al pueblo.', en: 'My train takes {d} to reach town.' } },
+    { id: 'train', e: '🐢', thing: '🚂', act: 'race', hours: [8, 9, 10, 15], say: { ca: 'El meu tren triga {d} a arribar al poble.', es: 'Mi tren tarda {d} en llegar al pueblo.', en: 'My train takes {d} to get to town.' } },
     { id: 'nap', e: '🧛', thing: '😴', act: 'snooze', hours: [14, 15, 16], say: { ca: 'La meva becaina cap per avall dura {d}.', es: 'Mi siesta boca abajo dura {d}.', en: 'My upside-down nap lasts {d}.' } },
     { id: 'film', e: '🦖', thing: '🎬', act: 'sparkle', hours: [16, 17, 18], say: { ca: 'La pel·lícula de dinosaures dura {d}.', es: 'La película de dinosaurios dura {d}.', en: 'The dinosaur film lasts {d}.' } },
     { id: 'moon', e: '👩‍🚀', thing: '🚀', act: 'launch', hours: [9, 10, 11, 14], say: { ca: 'El viatge a la Lluna dura {d}.', es: 'El viaje a la Luna dura {d}.', en: 'The trip to the Moon takes {d}.' } },
     { id: 'ensaimada', e: '👨‍🍳', thing: '🥐', act: 'chomp', hours: [6, 7, 8], say: { ca: 'La massa de l’ensaïmada ha de reposar {d}.', es: 'La masa de la ensaimada tiene que reposar {d}.', en: 'My pastry dough needs to rest for {d}.' } },
     { id: 'bath', e: '🐙', thing: '🛁', act: 'brush', hours: [17, 18, 19], say: { ca: 'El meu bany d’espuma de vuit braços dura {d}.', es: 'Mi baño de espuma de ocho brazos dura {d}.', en: 'My eight-arm bubble bath takes {d}.' } },
-    { id: 'yarn', e: '🐱', thing: '🧶', act: 'brush', hours: [10, 11, 15, 16], say: { ca: 'El moix triga {d} a desenredar la llana.', es: 'El gato tarda {d} en desenredar la lana.', en: 'The cat takes {d} to untangle the yarn.' } },
-    { id: 'concert', e: '🐸', thing: '🎵', act: 'ring', hours: [18, 19, 20], say: { ca: 'El concert de granotes dura {d}.', es: 'El concierto de ranas dura {d}.', en: 'The pond frog concert lasts {d}.' } },
-    { id: 'soup', e: '👵', thing: '🍲', act: 'chomp', hours: [11, 12, 13], say: { ca: 'L’arròs brut de la padrina bull durant {d}.', es: 'La sopa de la abuela hierve durante {d}.', en: "Grandma's stew simmers for {d}." } },
+    { id: 'yarn', e: '🐱', thing: '🧶', act: 'brush', hours: [10, 11, 15, 16], say: { ca: 'El moix triga {d} a desenredar la llana.', es: 'El gato tarda {d} en desenredar la lana.', en: 'The cat takes {d} to untangle the wool.' } },
+    { id: 'concert', e: '🐸', thing: '🎵', act: 'ring', hours: [18, 19, 20], say: { ca: 'El concert de granotes dura {d}.', es: 'El concierto de ranas dura {d}.', en: 'The frog concert lasts {d}.' } },
+    { id: 'soup', e: '👵', thing: '🍲', act: 'chomp', hours: [11, 12, 13], say: { ca: 'L’arròs brut de la padrina bull durant {d}.', es: 'La sopa de la abuela hierve durante {d}.', en: "Grandma's stew cooks for {d}." } },
     { id: 'boat', e: '🏴‍☠️', thing: '⛵', act: 'race', hours: [9, 10, 14, 15], say: { ca: 'El llaüt triga {d} a arribar a l’illa.', es: 'El barco tarda {d} en llegar a la isla.', en: 'The boat takes {d} to sail to the island.' } },
     { id: 'snowman', e: '🐧', thing: '☃️', act: 'sparkle', hours: [10, 11, 15, 16], say: { ca: 'El pingüí triga {d} a fer un ninot de neu gegant.', es: 'El pingüino tarda {d} en hacer un muñeco de nieve gigante.', en: 'The penguin takes {d} to build a giant snowman.' } },
     { id: 'potion', e: '🧙‍♀️', thing: '🧪', act: 'brush', hours: [17, 18, 19], say: { ca: 'La meva poció de bombolles bull durant {d}.', es: 'Mi poción de burbujas hierve durante {d}.', en: 'My bubble potion brews for {d}.' } },
@@ -291,8 +291,8 @@
         { period: 'vespre', H: 20, m: 30, e: '🧹', do: 'sweep', fx: '💨', text: { ca: 'Agrana la farina', es: 'Barre la harina', en: 'Sweeps the flour' } },
       ],
       activities: [
-        { e: '🥐', act: 'chomp', H: 7, m: 30, d: 90, ask: { ca: "En Bernat ha enfornat ensaïmades. Quant ha durat?", es: 'Bernat ha horneado ensaimadas. ¿Cuánto ha durado?', en: 'Bernat baked pastries. How long did it last?' } },
-        { e: '🥖', act: 'race', H: 12, m: 15, d: 45, ask: { ca: "En Bernat ha repartit coques pel poble. Quant ha durat?", es: 'Bernat ha repartido tortas por el pueblo. ¿Cuánto ha durado?', en: 'Bernat delivered loaves around town. How long did it last?' } },
+        { e: '🥐', act: 'chomp', H: 7, m: 30, d: 90, ask: { ca: "En Bernat ha enfornat ensaïmades. Quant ha durat?", es: 'Bernat ha horneado ensaimadas. ¿Cuánto ha durado?', en: 'Bernat baked pastries. How long did it take?' } },
+        { e: '🥖', act: 'race', H: 12, m: 15, d: 45, ask: { ca: "En Bernat ha repartit coques pel poble. Quant ha durat?", es: 'Bernat ha repartido cocas por el pueblo. ¿Cuánto ha durado?', en: 'Bernat delivered loaves around town. How long did it take?' } },
       ],
     },
     {
@@ -305,8 +305,8 @@
         { period: 'vespre', H: 20, m: 15, e: '⭐', do: 'fly', fx: '✨', text: { ca: 'Mira els estels', es: 'Mira las estrellas', en: 'Watches the stars' } },
       ],
       activities: [
-        { e: '🍊', act: 'chomp', H: 8, m: 15, d: 60, ask: { ca: "Na Clara ha collit taronges. Quant ha durat?", es: 'Clara ha recogido naranjas. ¿Cuánto ha durado?', en: 'Clara picked oranges. How long did it last?' } },
-        { e: '🐐', act: 'brush', H: 16, m: 30, d: 30, ask: { ca: 'Na Clara ha pentinat les cabres. Quant ha durat?', es: 'Clara ha peinado a las cabras. ¿Cuánto ha durado?', en: 'Clara brushed the goats. How long did it last?' } },
+        { e: '🍊', act: 'chomp', H: 8, m: 15, d: 60, ask: { ca: "Na Clara ha collit taronges. Quant ha durat?", es: 'Clara ha recogido naranjas. ¿Cuánto ha durado?', en: 'Clara picked oranges. How long did it take?' } },
+        { e: '🐐', act: 'brush', H: 16, m: 30, d: 30, ask: { ca: 'Na Clara ha pentinat les cabres. Quant ha durat?', es: 'Clara ha peinado a las cabras. ¿Cuánto ha durado?', en: 'Clara brushed the goats. How long did it take?' } },
       ],
     },
     {
@@ -319,50 +319,50 @@
         { period: 'vespre', H: 21, m: 0, e: '🎸', do: 'music', fx: '🎶', text: { ca: 'Canta vora la mar', es: 'Canta junto al mar', en: 'Sings by the sea' } },
       ],
       activities: [
-        { e: '⛵', act: 'race', H: 7, m: 0, d: 120, ask: { ca: "En Toni ha navegat amb el llaüt. Quant ha durat?", es: 'Toni ha navegado en barca. ¿Cuánto ha durado?', en: 'Toni sailed his boat. How long did it last?' } },
-        { e: '🍦', act: 'chomp', H: 17, m: 45, d: 15, ask: { ca: "En Toni s'ha menjat un gelat gegant. Quant ha durat?", es: 'Toni se ha comido un helado gigante. ¿Cuánto ha durado?', en: 'Toni ate a giant ice cream. How long did it last?' } },
+        { e: '⛵', act: 'race', H: 7, m: 0, d: 120, ask: { ca: "En Toni ha navegat amb el llaüt. Quant ha durat?", es: 'Toni ha navegado en barca. ¿Cuánto ha durado?', en: 'Toni went out in his boat. How long for?' } },
+        { e: '🍦', act: 'chomp', H: 17, m: 45, d: 15, ask: { ca: "En Toni s'ha menjat un gelat gegant. Quant ha durat?", es: 'Toni se ha comido un helado gigante. ¿Cuánto ha durado?', en: 'Toni ate a giant ice cream. How long did it take?' } },
       ],
     },
     {
       id: 'neus', e: '👩‍🏫', thing: '📚', act: 'sparkle',
       askOrder: { ca: 'Ordena el dia de na Neus, la mestra!', es: '¡Ordena el día de Neus, la maestra!', en: "Put Neus the teacher's day in order!" },
       moments: [
-        { period: 'mati', H: 9, m: 0, e: '🔔', do: 'music', fx: '🎶', text: { ca: "Obre l'escola", es: 'Abre el cole', en: 'Opens school' } },
-        { period: 'migdia', H: 13, m: 30, e: '🍎', do: 'drop', fx: '🧺', text: { ca: 'Dina al pati', es: 'Come en el patio', en: 'Lunch in the yard' } },
-        { period: 'horabaixa', H: 16, m: 15, e: '📚', do: 'read', fx: '✨', text: { ca: 'Conte de gegants', es: 'Cuento de gigantes', en: 'Reads a giant tale' } },
+        { period: 'mati', H: 9, m: 0, e: '🔔', do: 'music', fx: '🎶', text: { ca: "Obre l'escola", es: 'Abre el cole', en: 'Opens the school' } },
+        { period: 'migdia', H: 13, m: 30, e: '🍎', do: 'drop', fx: '🧺', text: { ca: 'Dina al pati', es: 'Come en el patio', en: 'Eats lunch outside' } },
+        { period: 'horabaixa', H: 16, m: 15, e: '📚', do: 'read', fx: '✨', text: { ca: 'Conte de gegants', es: 'Cuento de gigantes', en: 'Reads about giants' } },
         { period: 'vespre', H: 20, m: 0, e: '🚲', do: 'sail', fx: '💨', text: { ca: 'Torna en bici', es: 'Vuelve en bici', en: 'Rides home' } },
       ],
       activities: [
-        { e: '📚', act: 'sparkle', H: 16, m: 15, d: 45, ask: { ca: 'Na Neus ha llegit un conte de gegants. Quant ha durat?', es: 'Neus ha leído un cuento de gigantes. ¿Cuánto ha durado?', en: 'Neus read a giant story. How long did it last?' } },
-        { e: '🎨', act: 'brush', H: 10, m: 30, d: 90, ask: { ca: 'Na Neus ha pintat un mural a classe. Quant ha durat?', es: 'Neus ha pintado un mural en clase. ¿Cuánto ha durado?', en: 'Neus painted a wall mural. How long did it last?' } },
+        { e: '📚', act: 'sparkle', H: 16, m: 15, d: 45, ask: { ca: 'Na Neus ha llegit un conte de gegants. Quant ha durat?', es: 'Neus ha leído un cuento de gigantes. ¿Cuánto ha durado?', en: 'Neus read a story about giants. How long did it take?' } },
+        { e: '🎨', act: 'brush', H: 10, m: 30, d: 90, ask: { ca: 'Na Neus ha pintat un mural a classe. Quant ha durat?', es: 'Neus ha pintado un mural en clase. ¿Cuánto ha durado?', en: 'Neus painted a mural in class. How long did it take?' } },
       ],
     },
     {
       id: 'pere', e: '🐶', thing: '🚒', act: 'race',
-      askOrder: { ca: "Ordena el dia d'en Pere, el ca bomber!", es: '¡Ordena el día de Pere, el perro bombero!', en: "Put Pere the fire-dog's day in order!" },
+      askOrder: { ca: "Ordena el dia d'en Pere, el ca bomber!", es: '¡Ordena el día de Pere, el perro bombero!', en: "Put Pere the fire dog's day in order!" },
       moments: [
-        { period: 'mati', H: 8, m: 0, e: '🚒', do: 'sweep', fx: '🫧', text: { ca: 'Renta el camió', es: 'Lava el camión', en: 'Washes the truck' } },
+        { period: 'mati', H: 8, m: 0, e: '🚒', do: 'sweep', fx: '🫧', text: { ca: 'Renta el camió', es: 'Lava el camión', en: 'Washes the fire engine' } },
         { period: 'migdia', H: 12, m: 30, e: '🦴', do: 'read', fx: '✨', text: { ca: 'Rosega un os', es: 'Roe un hueso', en: 'Chews a bone' } },
         { period: 'horabaixa', H: 17, m: 0, e: '🐱', do: 'fly', fx: '🌳', text: { ca: 'Rescata un moix', es: 'Rescata un gato', en: 'Rescues a cat' } },
         { period: 'vespre', H: 20, m: 45, e: '🛋️', do: 'nap', fx: '💤', text: { ca: 'Dorm a la catifa', es: 'Duerme en la alfombra', en: 'Sleeps on the rug' } },
       ],
       activities: [
-        { e: '🚒', act: 'brush', H: 8, m: 0, d: 60, ask: { ca: "En Pere ha rentat el camió de bombers. Quant ha durat?", es: 'Pere ha lavado el camión de bomberos. ¿Cuánto ha durado?', en: 'Pere washed the fire engine. How long did it last?' } },
-        { e: '🐱', act: 'launch', H: 17, m: 0, d: 30, ask: { ca: "En Pere ha rescatat un moix. Quant ha durat?", es: 'Pere ha rescatado a un gato. ¿Cuánto ha durado?', en: 'Pere rescued a cat. How long did it last?' } },
+        { e: '🚒', act: 'brush', H: 8, m: 0, d: 60, ask: { ca: "En Pere ha rentat el camió de bombers. Quant ha durat?", es: 'Pere ha lavado el camión de bomberos. ¿Cuánto ha durado?', en: 'Pere washed the fire engine. How long did it take?' } },
+        { e: '🐱', act: 'launch', H: 17, m: 0, d: 30, ask: { ca: "En Pere ha rescatat un moix. Quant ha durat?", es: 'Pere ha rescatado a un gato. ¿Cuánto ha durado?', en: 'Pere rescued a cat. How long did it take?' } },
       ],
     },
     {
       id: 'margalida', e: '👩‍🎤', thing: '🎺', act: 'ring',
       askOrder: { ca: 'Ordena el dia de na Margalida, la xeremiera!', es: '¡Ordena el día de Margalida, la gaitera!', en: "Put Margalida the piper's day in order!" },
       moments: [
-        { period: 'mati', H: 9, m: 30, e: '🎺', do: 'music', fx: '🎵', text: { ca: 'Assaja xeremies', es: 'Ensaya con gaita', en: 'Practises pipes' } },
-        { period: 'migdia', H: 13, m: 0, e: '🥪', do: 'read', fx: '✨', text: { ca: 'Dina pa amb oli', es: 'Come pan con tomate', en: 'Eats bread & oil' } },
+        { period: 'mati', H: 9, m: 30, e: '🎺', do: 'music', fx: '🎵', text: { ca: 'Assaja xeremies', es: 'Ensaya la gaita', en: 'Practises the pipes' } },
+        { period: 'migdia', H: 13, m: 0, e: '🥪', do: 'read', fx: '✨', text: { ca: 'Dina pa amb oli', es: 'Come pan con aceite', en: 'Eats bread and oil' } },
         { period: 'horabaixa', H: 17, m: 30, e: '🎉', do: 'music', fx: '🎶', text: { ca: 'Toca a la festa', es: 'Toca en la fiesta', en: 'Plays at the party' } },
         { period: 'vespre', H: 21, m: 15, e: '🍵', do: 'steam', fx: '♨️', text: { ca: 'Pren camamilla', es: 'Toma manzanilla', en: 'Drinks warm tea' } },
       ],
       activities: [
-        { e: '🎉', act: 'ring', H: 18, m: 0, d: 120, ask: { ca: 'Na Margalida ha tocat a la festa. Quant ha durat?', es: 'Margalida ha tocado en la fiesta. ¿Cuánto ha durado?', en: 'Margalida played at the party. How long did it last?' } },
-        { e: '🎺', act: 'ring', H: 9, m: 30, d: 45, ask: { ca: 'Na Margalida ha assajat una cançó nova. Quant ha durat?', es: 'Margalida ha ensayado una canción nueva. ¿Cuánto ha durado?', en: 'Margalida practised a new song. How long did it last?' } },
+        { e: '🎉', act: 'ring', H: 18, m: 0, d: 120, ask: { ca: 'Na Margalida ha tocat a la festa. Quant ha durat?', es: 'Margalida ha tocado en la fiesta. ¿Cuánto ha durado?', en: 'Margalida played at the party. How long for?' } },
+        { e: '🎺', act: 'ring', H: 9, m: 30, d: 45, ask: { ca: 'Na Margalida ha assajat una cançó nova. Quant ha durat?', es: 'Margalida ha ensayado una canción nueva. ¿Cuánto ha durado?', en: 'Margalida practised a new song. How long for?' } },
       ],
     },
     {
@@ -371,12 +371,12 @@
       moments: [
         { period: 'mati', H: 8, m: 45, e: '💌', do: 'drop', fx: '📮', text: { ca: 'Reparteix cartes', es: 'Reparte cartas', en: 'Delivers letters' } },
         { period: 'migdia', H: 12, m: 15, e: '🥤', do: 'drink', fx: '💧', text: { ca: 'Beu aigua fresca', es: 'Bebe agua fresca', en: 'Drinks cool water' } },
-        { period: 'horabaixa', H: 16, m: 45, e: '📦', do: 'drop', fx: '👵', text: { ca: 'Paquet a la padrina', es: 'Paquete a la abuela', en: 'Parcel to Grandma' } },
-        { period: 'vespre', H: 20, m: 30, e: '🛁', do: 'sweep', fx: '🫧', text: { ca: "Bany d'espuma", es: 'Baño de espuma', en: 'Bubble bath' } },
+        { period: 'horabaixa', H: 16, m: 45, e: '📦', do: 'drop', fx: '👵', text: { ca: 'Paquet a la padrina', es: 'Paquete a la abuela', en: 'Takes Grandma a parcel' } },
+        { period: 'vespre', H: 20, m: 30, e: '🛁', do: 'sweep', fx: '🫧', text: { ca: "Bany d'espuma", es: 'Baño de espuma', en: 'Has a bubble bath' } },
       ],
       activities: [
-        { e: '💌', act: 'race', H: 8, m: 45, d: 90, ask: { ca: "En Biel ha repartit cartes pel poble. Quant ha durat?", es: 'Biel ha repartido cartas por el pueblo. ¿Cuánto ha durado?', en: 'Biel delivered letters around town. How long did it last?' } },
-        { e: '🛁', act: 'brush', H: 20, m: 30, d: 15, ask: { ca: "En Biel ha fet un bany d'espuma. Quant ha durat?", es: 'Biel se ha dado un baño de espuma. ¿Cuánto ha durado?', en: 'Biel took a bubble bath. How long did it last?' } },
+        { e: '💌', act: 'race', H: 8, m: 45, d: 90, ask: { ca: "En Biel ha repartit cartes pel poble. Quant ha durat?", es: 'Biel ha repartido cartas por el pueblo. ¿Cuánto ha durado?', en: 'Biel delivered letters around town. How long did it take?' } },
+        { e: '🛁', act: 'brush', H: 20, m: 30, d: 15, ask: { ca: "En Biel ha fet un bany d'espuma. Quant ha durat?", es: 'Biel se ha dado un baño de espuma. ¿Cuánto ha durado?', en: 'Biel had a bubble bath. How long for?' } },
       ],
     },
     {
@@ -389,8 +389,8 @@
         { period: 'vespre', H: 21, m: 0, e: '🔭', do: 'fly', fx: '🌙', text: { ca: 'Mira la Lluna', es: 'Mira la Luna', en: 'Watches the Moon' } },
       ],
       activities: [
-        { e: '🪁', act: 'launch', H: 17, m: 30, d: 60, ask: { ca: 'Na Joana ha fet volar el seu estel. Quant ha durat?', es: 'Joana ha hecho volar su cometa. ¿Cuánto ha durado?', en: 'Joana flew her giant kite. How long did it last?' } },
-        { e: '🔭', act: 'sparkle', H: 21, m: 0, d: 30, ask: { ca: 'Na Joana ha mirat la Lluna. Quant ha durat?', es: 'Joana ha mirado la Luna. ¿Cuánto ha durado?', en: 'Joana watched the Moon. How long did it last?' } },
+        { e: '🪁', act: 'launch', H: 17, m: 30, d: 60, ask: { ca: 'Na Joana ha fet volar el seu estel. Quant ha durat?', es: 'Joana ha hecho volar su cometa. ¿Cuánto ha durado?', en: 'Joana flew her giant kite. How long for?' } },
+        { e: '🔭', act: 'sparkle', H: 21, m: 0, d: 30, ask: { ca: 'Na Joana ha mirat la Lluna. Quant ha durat?', es: 'Joana ha mirado la Luna. ¿Cuánto ha durado?', en: 'Joana watched the Moon. How long for?' } },
       ],
     },
   ];

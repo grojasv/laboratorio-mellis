@@ -10,15 +10,15 @@
   const dark = matchMedia('(prefers-color-scheme: dark)');
 
   const TEXT = {
-    title: L('El circuit de na Chita', 'El circuito de Chita', "Chita’s Circuit"),
-    hello: L('Toca el carril bo abans que hi arribi!', '¡Toca el carril correcto a tiempo!', 'Tap the right lane before I get there!'),
+    title: L('El circuit de na Chita', 'El circuito de Chita', "Chita's Circuit"),
+    hello: L('Toca el carril bo abans que hi arribi!', '¡Toca el carril correcto a tiempo!', 'Tap the lane with the answer before I get there!'),
     roll: L('Tombarella!', '¡Voltereta!', 'Roll!'),
     jump: L('Salta!', '¡Salta!', 'Jump!'),
     num: L('Números', 'Números', 'Numbers'),
     abc: L('Lletres', 'Letras', 'Letters'),
     mix: L('Mescla', 'Mezcla', 'Mixed'),
     dash: L('Corre!', '¡Corre!', 'Run!'),
-    ready: L('Preparades, llestes... ja!', '¡Preparadas, listas... ya!', 'Ready, steady... go!'),
+    ready: L('Preparades, llestes... ja!', 'Preparadas, listas... ¡ya!', 'Ready, steady… go!'),
     go: L('Ja!', '¡Ya!', 'Go!'),
     spell: L("Com s'escriu?", '¿Cómo se escribe?', 'How do you spell it?'),
     listen: L('Escolta i tria!', '¡Escucha y elige!', 'Listen and pick!'),

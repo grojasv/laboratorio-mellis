@@ -53,7 +53,7 @@
           interactive: 'touch-laugh',
           stage: A.touchPuppetSVG(puppet),
           q: `Tickle the puppet's <b>${ans}</b>!`,
-          a: `Hee hee! Those are my ${ans}!`,
+          a: `Hee hee! You're tickling my ${ans}!`,
           line: `I can touch my ${ans}.`,
         };
       },
@@ -65,7 +65,7 @@
           ans, opts,
           interactive: 'touch-laugh',
           stage: A.touchPuppetSVG(puppet),
-          q: `Tap where the <b>${item}</b> ${emoji} go!`,
+          q: `Tap where I wear my <b>${item}</b> ${emoji}!`,
           a: `Yes! On my ${ans}!`,
           line: `I put my ${item} on my ${ans}.`,
         };
@@ -124,7 +124,7 @@
         a: (v) => `Here ${v === 'nose' || v === 'mouth' || v === 'head' ? 'is my' : 'are my'} ${v}!`,
         stage: '<div class="bag-scene">🤸</div>',
         fly: 'host',
-        line: (v) => `I have got ${v}.`,
+        line: (v) => `I've got ${v === 'nose' || v === 'mouth' || v === 'head' ? 'a ' : ''}${v}.`,
       }),
     },
   });

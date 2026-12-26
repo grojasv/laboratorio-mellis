@@ -43,7 +43,7 @@
   const PERIODS = {
     ca: (H) => (H >= 5 && H < 12 ? 'del matí' : H >= 12 && H < 14 ? 'del migdia' : H >= 14 && H < 20 ? 'de l’horabaixa' : H >= 20 && H < 22 ? 'del vespre' : 'de la nit'),
     es: (H) => (H >= 5 && H < 12 ? 'de la mañana' : H >= 12 && H < 14 ? 'del mediodía' : H >= 14 && H < 21 ? 'de la tarde' : 'de la noche'),
-    en: (H) => (H >= 5 && H < 12 ? 'in the morning' : H === 12 ? 'at noon' : H > 12 && H < 18 ? 'in the afternoon' : H >= 18 && H < 21 ? 'in the evening' : 'at night'),
+    en: (H) => (H >= 5 && H < 12 ? 'in the morning' : H === 12 ? 'at midday' : H > 12 && H < 18 ? 'in the afternoon' : H >= 18 && H < 21 ? 'in the evening' : 'at night'),
   };
   function timeWords(H, m, lang) {
     const l = lang || M.lang || 'ca';
@@ -210,7 +210,7 @@
     {
       id: 'sneezy', hour: 7, kind: 'hop', fx: 'sneeze',
       name: L('Cucut esternudador', 'Cuco estornudador', 'Sneezy cuckoo'),
-      call: L('Cu-cu… ATXIM!', 'Cu-cu… ¡ACHÍS!', 'Cuck… ACHOO!'),
+      call: L('Cu-cu… ATXIM!', 'Cu-cu… ¡ACHÍS!', 'Cuck… ATISHOO!'),
       draw: (lv) => wrap(lv, `
         <path d="M20 68 Q8 60 14 52 Q24 58 28 64 Z" fill="#588157" ${S}/>
         <ellipse cx="44" cy="64" rx="28" ry="24" fill="#7fb069" ${S}/>
@@ -368,7 +368,7 @@
     {
       id: 'vampire', hour: 22, kind: 'fly',
       name: L('Cucut vampir', 'Cuco vampiro', 'Vampire cuckoo'),
-      call: L('Cucut… muahaha!', 'Cucú… ¡muajaja!', 'Cuckoo… mwahaha!'),
+      call: L('Cucut… muahaha!', 'Cucú… ¡muajajaja!', 'Cuckoo… mwahaha!'),
       draw: (lv) => wrap(lv, `
         <path d="M32 58 L6 38 L14 60 L8 72 L24 68 L30 78 Z M66 58 L94 38 L86 60 L92 72 L76 68 L70 78 Z" fill="#25273a" ${S}/>
         <path d="M28 52 L22 30 L40 46 Z M70 52 L76 30 L58 46 Z" fill="#d62828" ${S2}/>

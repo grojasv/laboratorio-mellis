@@ -31,7 +31,7 @@
     { id: 'giant', looks: { hat: ['blue', 'red'], button: ['star', 'round'], sock: ['stripes', 'dots'] }, is: { hat: 'blue', button: 'star', sock: 'stripes' }, place: 'forest',
       line: L('Som en Bru, el gegant! De nit us cus els abrics. Em feia vergonya dir hola!', '¡Soy Bru, el gigante! De noche os coso los abrigos. ¡Me daba vergüenza decir hola!', 'I’m Bru, the giant! At night I mend your coats. I was too shy to say hello!'),
       traces: [
-        [pic(print('#b98a5a', 5) + group('translate(74 78) scale(.28)', group('translate(-30 -35)', window.DTraces.sole('paw')))), L('Una petjada més grossa que una banyera!', '¡Una huella más grande que una bañera!', 'A footprint bigger than a bathtub!')],
+        [pic(print('#b98a5a', 5) + group('translate(74 78) scale(.28)', group('translate(-30 -35)', window.DTraces.sole('paw')))), L('Una petjada més grossa que una banyera!', '¡Una huella más grande que una bañera!', 'A footprint bigger than a bath!')],
         [pic(button(50, 52, 32, true)), L('Un botó en forma d’estrella!', '¡Un botón con forma de estrella!', 'A button shaped like a star!')],
         [pic(dot(48, 54, 32, HAT.blue, 4) + line('M22 40Q48 26 74 40M18 54Q48 40 79 54M22 70Q48 56 74 70M36 26Q52 52 40 84', '#8fb0f2', 4) + line('M70 78Q92 92 96 72', HAT.blue, 5)), L('Llana blava per fer un capell enorme!', '¡Lana azul para hacer un gorro enorme!', 'Blue wool for an enormous hat!')],
         [pic(group('translate(44 14) scale(2.1)', sock(0, 0, 'stripes'))), L('Un calcetí de ratlles. Hi cabria un cavall!', 'Un calcetín de rayas. ¡Cabe un caballo!', 'A stripy sock. A horse would fit inside!')],
@@ -39,7 +39,7 @@
         [pic(box(10, 18, 80, 66, 5, white, 4) + `<g fill="none" stroke="#4a78d8" stroke-width="5"><path d="M24 40Q34 28 42 40T60 40T76 38M24 56H66"/></g>` + group('translate(62 58) scale(.24)', path('M50 88C10 58 6 30 24 18C38 10 48 20 50 32C52 20 62 10 76 18C94 30 90 58 50 88Z', '#ff5d7d', 8))), L('Una carta: vull ser amic vostre, però em fa vergonya.', 'Una carta: quiero ser vuestro amigo, pero me da vergüenza.', 'A letter: I want to be your friend, but I’m shy.')],
       ] },
     { id: 'star', looks: { dust: ['gold', 'pink'], points: [5, 6], mitt: ['green', 'violet'] }, is: { dust: 'pink', points: 6, mitt: 'green' }, place: 'castle',
-      line: L('Som na Guspira, una estrella! He caigut del cel i cercava una escala!', '¡Soy Chispa, una estrella! ¡Me caí del cielo y buscaba una escalera!', 'I’m Sparkle, a star! I fell from the sky and needed a ladder!'),
+      line: L('Som na Guspira, una estrella! He caigut del cel i cercava una escala!', '¡Soy Chispa, una estrella! ¡Me he caído del cielo y buscaba una escalera!', 'I’m Sparkle, a star! I fell from the sky and needed a ladder!'),
       traces: [
         [pic(path('M8 82Q30 50 52 66Q70 44 92 82Z', DUST.pink, 4) + glint(30, 36, 1.4, DUST.pink) + glint(62, 26, 1.8, DUST.pink) + glint(80, 48, 1.1, DUST.pink)), L('Pols de color rosa que fa llum!', '¡Polvo rosa que brilla!', 'Pink dust that glows!')],
         [pic(box(8, 8, 84, 84, 6, '#c98a4e', 4) + line('M8 36H92M8 64H92', '#a4633d', 3) + starry(50, 50, 32, 6, '#3a2733', 4)), L('Una marca amb sis puntes a terra!', '¡Una marca de seis puntas en el suelo!', 'A mark with six points on the floor!')],

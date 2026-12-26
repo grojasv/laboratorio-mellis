@@ -74,10 +74,10 @@
     ['bowl', '🐠', L('la peixera', 'la pecera', 'the fish tank')], ['burrow', '🐰', L('el cau', 'la madriguera', 'the burrow')], ['shell', '🐌', L('la closca', 'la concha', 'the shell')],
   ].map(([id, e, name]) => ({ id, e, name }));
   const PLACES = [
-    ['siurell', L('el siurell', 'el siurell', 'the clay whistle')], ['ensaimada', L("l'ensaïmada", 'la ensaimada', 'the ensaïmada')], ['xeremies', L('les xeremies', 'las xeremies', 'the bagpipes')],
-    ['mill', L('el molí', 'el molino', 'the windmill')], ['talaiot', L('el talaiot', 'el talayot', 'the stone tower')], ['seu', L('la Seu', 'la catedral', 'the cathedral')],
-    ['dimoni', L('el dimoni', 'el demonio', 'the little devil')], ['sobrassada', L('la sobrassada', 'la sobrasada', 'the red sausage')], ['llaut', L('el llaüt', 'el llaüt', 'the fishing boat')],
-    ['almond', L("l'ametller", 'el almendro', 'the almond tree')], ['train', L('el tren de Sóller', 'el tren de Sóller', 'the Sóller train')], ['panada', L('la panada', 'la panada', 'the little pie')],
+    ['siurell', L('el siurell', 'el siurell', 'the siurell')], ['ensaimada', L("l'ensaïmada", 'la ensaimada', 'the ensaimada')], ['xeremies', L('les xeremies', 'las xeremies', 'the xeremies')],
+    ['mill', L('el molí', 'el molino', 'the windmill')], ['talaiot', L('el talaiot', 'el talayot', 'the talaiot')], ['seu', L('la Seu', 'la catedral', 'the cathedral')],
+    ['dimoni', L('el dimoni', 'el dimoni', 'the dimoni')], ['sobrassada', L('la sobrassada', 'la sobrasada', 'the sobrassada')], ['llaut', L('el llaüt', 'el llaüt', 'the fishing boat')],
+    ['almond', L("l'ametller", 'el almendro', 'the almond tree')], ['train', L('el tren de Sóller', 'el tren de Sóller', 'the Sóller train')], ['panada', L('la panada', 'la panada', 'the panada')],
   ].map(([id, name]) => ({ id, name }));
   const homeOf = (id) => HOMES.find((h) => h.id === id), placeOf = (id) => PLACES.find((p) => p.id === id);
 
@@ -135,7 +135,7 @@
     },
     {
       id: 'friends', icon: '🔟', color: '#0e7a70', name: L('Amics del 10', 'Amigos del 10', 'Friends of 10'),
-      task: L('Troba les parelles que fan 10 o 100!', '¡Encuentra las parejas que suman 10 o 100!', 'Find the pairs that make 10 or 100!'),
+      task: L('Troba les parelles que fan 10 o 100!', '¡Encuentra las parejas que suman diez o cien!', 'Find the pairs that make 10 or 100!'),
       pool: () => FRIENDS.map(([a, b]) => ({ a: num(a), b: num(b), keys: ['n' + a, 'n' + b] })),
     },
     {

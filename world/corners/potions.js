@@ -170,7 +170,7 @@
     ['fish', 'bubbles', L('El peix de les bombolles', 'El pez de las burbujas', 'The bubble fish'), ['swims', 'plays']],
     ['dragon', 'tiny', L('El drac petitó', 'El dragón chiquitín', 'The tiny dragon'), ['flies', 'plays']],
     ['cactus', 'bloom', L('El cactus florit', 'El cactus florido', 'The blooming cactus'), ['walks', 'sleeps']],
-    ['penguin', 'twins', L('Els pingüins bessons', 'Los pingüinos mellizos', 'The twin penguins'), ['walks', 'dances']],
+    ['penguin', 'twins', L('Els pingüins bessons', 'Los pingüinos gemelos', 'The twin penguins'), ['walks', 'dances']],
     ['frog', 'bounce', L('La granota botadora', 'La rana saltarina', 'The bouncing frog'), ['walks', 'plays']],
     ['yeti', 'snow', L('El ieti de la neu', 'El yeti de la nieve', 'The snow yeti'), ['walks', 'strong']],
     ['octopus', 'spin', L('El pop ballarí', 'El pulpo bailarín', 'The dancing octopus'), ['swims', 'dances']],

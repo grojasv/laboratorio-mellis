@@ -112,7 +112,7 @@
 
   W.add({
     id: 'press',
-    name: L('El taller de na Tinta', 'El taller de Tinta', "Inky's workshop"),
+    name: L('El taller de na Tinta', 'El taller de Tinta', "Inky's Workshop"),
     landmark,
     prizes: WHO.map(([id, name]) => ({ id, name, draw: (level) => svg(DRAW[id](level)), trick: TRICK[id], traits: id === 'plane' ? ['flies'] : ['walks'] })),
     mount: 'scene',

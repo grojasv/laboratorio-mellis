@@ -60,19 +60,19 @@
     photo: () => ['🌳　🚂　🛤️', '🚂　🌳　🛤️', L('Toc l’arbre i el tren per canviar-los de lloc.', 'Toco el árbol y el tren para intercambiarlos.', 'I tap the tree and the train to swap them.')],
     mirror: () => { const w = L('MAR', 'MAR', 'SEA'); return [`<span class="flip">${w}</span>`, w + ' → 🌊', L('El mirall gira les lletres. Hi diu mar.', 'El espejo gira las letras. Dice mar.', 'The mirror flips the letters. It says sea.')]; },
     music: () => ['▶　🟠　🟣', '👆 🟠 → 🟣', L('Primer sona el taronja i després el lila. Repetesc aquest ordre.', 'Primero suena el naranja y después el morado. Repito ese orden.', 'Orange plays first, then purple. I tap them in that order.')],
-    witness: () => ['📷 🍎<div>🐸 💬 🍐　🦔 💬 🍎</div>', '🐸 ✗', L('A la foto hi ha una poma. El granot diu una altra cosa: s’equivoca.', 'En la foto hay una manzana. La rana dice otra cosa: se equivoca.', 'There is an apple in the photo. The frog says something else, so the frog is wrong.')],
+    witness: () => ['📷 🍎<div>🐸 💬 🍐　🦔 💬 🍎</div>', '🐸 ✗', L('A la foto hi ha una poma. El granot diu una altra cosa: s’equivoca.', 'En la foto hay una manzana. La rana dice otra cosa: se equivoca.', 'There’s an apple in the photo. The frog says something else, so the frog is wrong.')],
     tuft: clue => { const is = clue.is === 'white' ? 'grey' : 'white', no = is === 'white' ? 0 : 2, [a, b] = D.FUR[is]; const h = i => tile(art.headOnly(i, 0));
       return [`<div class="heads">${tile(T.pic(T.tuft(is)))}　${h(a) + h(no) + h(b)}</div>`, `<div class="heads">${h(a) + h(b)} ✓</div>`, L('Mir el color del pèl i toc tots els animals que el tenen.', 'Miro el color del pelo y toco todos los animales que lo tienen.', 'I look at the colour of the fur and tap every animal that has it.')]; },
     prints: () => { const s = turn => `<span style="rotate:${turn}deg">${svg('-5 0 70 70', T.sole('hand'))}</span>`; return [`<div class="heads">${s(130)}</div>`, `<div class="heads">${s(130)} = ${s(0)}</div>`, L('Gir la petjada dins el cap i cerc la mateixa forma.', 'Giro la huella en mi cabeza y busco la misma forma.', 'I turn the print around in my head and look for the same shape.')]; },
     shadow: () => [`<div class="heads">${tile(ears('long'))}</div>`, `<div class="heads">${tile(ears('long'))} → ${tile(art.headOnly(2, 0))}</div>`, L('Veig dues orelles llargues. Són d’un conill!', 'Veo dos orejas largas. ¡Son de un conejo!', 'I see two long ears. They belong to a rabbit!')],
-    lock: () => [`<div class="dp-parts">${part(0, 2) + part(1, 1) + part(2, 5)}</div>`, '2 1 5', L('Dues centenes, una desena i cinc unitats. És el dos-cents quinze.', 'Dos centenas, una decena y cinco unidades. Es el doscientos quince.', 'Two hundreds, one ten and five ones. That is two hundred and fifteen.')],
+    lock: () => [`<div class="dp-parts">${part(0, 2) + part(1, 1) + part(2, 5)}</div>`, '2 1 5', L('Dues centenes, una desena i cinc unitats. És el dos-cents quinze.', 'Dos centenas, una decena y cinco unidades. Es el doscientos quince.', 'Two hundreds, one ten and five ones. That’s two hundred and fifteen.')],
     scales: () => [`<div class="heads">${weight(10) + weight(5)}</div>`, '10 + 5 = 15 kg', L('Deu i cinc fan quinze. Pesen quinze quilos.', 'Diez y cinco son quince. Pesan quince kilos.', 'Ten and five make fifteen. They weigh fifteen kilos.')],
-    watch: () => [`<div class="heads big">${clock(630)}</div>`, '10:30', L('L’agulla curta ja ha passat del deu i la llarga apunta al sis. Són les deu i mitja.', 'La aguja corta ya ha pasado del diez y la larga apunta al seis. Son las diez y media.', 'The short hand is past ten and the long hand points to six. It is half past ten.')],
+    watch: () => [`<div class="heads big">${clock(630)}</div>`, '10:30', L('L’agulla curta ja ha passat del deu i la llarga apunta al sis. Són les deu i mitja.', 'La aguja corta ya ha pasado del diez y la larga apunta al seis. Son las diez y media.', 'The short hand is past ten and the long hand points to six. It’s half past ten.')],
     route: (clue, level) => (level === 3
       ? [`<div class="heads">${rose()}</div><div class="dp-route">${step(1, 2, 3)}</div>🐾　🌷　⚽`, '🐾 → 🌷 → ⚽', L('L’est és a la dreta. Faig dos passos i arrib a la pilota.', 'El este está a la derecha. Doy dos pasos y llego al balón.', 'East is on the right. Two steps take me to the ball.')]
       : [`<div class="dp-route">${step(1, 2, 1)}</div>🐾　🌷　⚽`, '🐾 → 🌷 → ⚽', L('Faig dos passos a la dreta i arrib a la pilota.', 'Doy dos pasos a la derecha y llego al balón.', 'Two steps right take me to the ball.')]),
-    reach: () => ['🐭 🔒 🧀 🚪 🐱', '🐭 ✗', L('El moix passa per la porta oberta. El ratolí té la porta tancada i no hi pot arribar.', 'El gato pasa por la puerta abierta. El ratón tiene la puerta cerrada y no puede llegar.', 'The cat walks through the open door. The mouse has a locked door and cannot get there.')],
-    order: () => { const c = h => `<svg viewBox="0 0 30 60" style="width:26px">${box(9, 58 - h, 12, h, 2, cream, 2.6) + path(`M15 ${40 - h}c7 8 6 14 0 14s-7-6 0-14z`, honey, 2.2, '#d2691e')}</svg>`; return [`<div class="heads">${c(12) + c(38) + c(24)}</div>`, `<div class="heads">${c(38)} → ${c(24)} → ${c(12)}</div>`, L('La candela es va fent curta. La més llarga és la primera.', 'La vela se va haciendo corta. La más larga es la primera.', 'The candle gets shorter and shorter. The longest one comes first.')]; },
+    reach: () => ['🐭 🔒 🧀 🚪 🐱', '🐭 ✗', L('El moix passa per la porta oberta. El ratolí té la porta tancada i no hi pot arribar.', 'El gato pasa por la puerta abierta. El ratón tiene la puerta cerrada y no puede llegar.', 'The cat walks through the open door. The mouse’s door is locked, so it can’t get there.')],
+    order: () => { const c = h => `<svg viewBox="0 0 30 60" style="width:26px">${box(9, 58 - h, 12, h, 2, cream, 2.6) + path(`M15 ${40 - h}c7 8 6 14 0 14s-7-6 0-14z`, honey, 2.2, '#d2691e')}</svg>`; return [`<div class="heads">${c(12) + c(38) + c(24)}</div>`, `<div class="heads">${c(38)} → ${c(24)} → ${c(12)}</div>`, L('La candela es va fent curta. La més llarga és la primera.', 'La vela se va gastando. La más larga es la primera.', 'The candle gets shorter and shorter. The longest one comes first.')]; },
   };
   const part = (place, n) => `<span><b>${n}</b> ${M.t(words.parts[place][n === 1 ? 0 : 1])}</span>`;
   const step = (d, n, level) => `<span>${level === 3 ? `<b>${M.t(words.compass[d])}</b>` : arrow(d)} ${n}</span>`;
@@ -110,7 +110,7 @@
         say(text);
       };
       button(demo, '↻ ' + L('Repeteix', 'Repetir', 'Replay'), replay);
-      button(demo, L('Em toca!', '¡Mi turno!', 'My turn!'), () => demo.close());
+      button(demo, L('Em toca!', '¡Me toca!', 'My turn!'), () => demo.close());
       demo.showModal();
       replay();
     }
@@ -218,7 +218,7 @@
 
     const GAMES = {
       photo() {
-        ask(L('Toca dos trossos per canviar-los de lloc.', 'Toca dos trozos para cambiarlos.', 'Tap two pieces to swap them.'));
+        ask(L('Toca dos trossos per canviar-los de lloc.', 'Toca dos trozos para cambiarlos de sitio.', 'Tap two pieces to swap them.'));
         const { cols, order } = task, rows = order.length / cols, w = 300 / cols, h = 200 / rows, picture = night(clue.bit, clue.on);
         scene.style.setProperty('--cols', cols);
         const wake = submit(() => s.solved(), () => { s.finish(); hop(scene); return 1100; });
@@ -309,7 +309,7 @@
         choices(task.options, clue.is, k => svg('-5 0 70 70', T.sole(k)), option, () => { scene.firstElementChild.classList.add('walk'); return 1300; });
       },
       shadow() {
-        ask(L('Mou el llum i mira l’ombra. Quines orelles té?', 'Mueve la luz y mira la sombra. ¿Qué orejas tiene?', 'Move the lamp and look at the shadow. Which ears are they?'));
+        ask(L('Mou el llum i mira l’ombra. Quines orelles té?', 'Mueve la luz y mira la sombra. ¿Qué orejas tiene?', 'Move the lamp and look at the shadow. Which ears match?'));
         scene.innerHTML = `<div class="wall"><div class="cast">${ears(clue.is)}</div></div><input type="range" min="0" max="100" value="4" aria-label="${M.t(words.lamp)}">`;
         const cast = scene.querySelector('.cast'), lamp = scene.querySelector('input'), sweet = 40 + (clue.is === 'sharp' ? 26 : 12);
         keys.classList.add('dp-wait');
@@ -359,8 +359,8 @@
       },
       route() {
         const { size, start, end, moves, tubs, things } = task, compass = level === 3;
-        ask(compass ? L('Surt de les petjades, segueix la brúixola i toca on arribes.', 'Desde las huellas, sigue la brújula y toca adónde llegas.', 'Follow the compass from the paw prints. Tap where you land.')
-          : L('Surt de les petjades, segueix les fletxes i toca on arribes.', 'Desde las huellas, sigue las flechas y toca adónde llegas.', 'Follow the arrows from the paw prints. Tap where you land.'));
+        ask(compass ? L('Surt de les petjades, segueix la brúixola i toca on arribes.', 'Sal de las huellas, sigue la brújula y toca donde llegues.', 'Follow the compass from the paw prints. Tap where you land.')
+          : L('Surt de les petjades, segueix les fletxes i toca on arribes.', 'Sal de las huellas, sigue las flechas y toca donde llegues.', 'Follow the arrows from the paw prints. Tap where you land.'));
         scene.innerHTML = `<div class="dp-route">${moves.map(([d, n]) => step(d, n, level)).join('')}${compass ? rose() : ''}</div><div class="map" style="--n:${size}"></div>`;
         const map = scene.lastElementChild, cells = range(size * size).map(c => {
           const alt = (c + Math.floor(c / size) * (size + 1)) % 2 ? ' class="alt"' : '';
@@ -381,7 +381,7 @@
         keys.remove();
       },
       reach() {
-        ask(L('Les portes amb pany no s’obren. Qui no podia arribar al tresor?', 'Las puertas con candado no se abren. ¿Quién no podía llegar al tesoro?', 'Doors with a padlock do not open. Who could not get to the treasure?'));
+        ask(L('Les portes amb pany no s’obren. Qui no podia arribar al tresor?', 'Las puertas con candado no se abren. ¿Quién no podía llegar al tesoro?', 'Doors with a padlock don’t open. Who couldn’t get to the treasure?'));
         const { cols, rows, seat, doors, target } = task;
         scene.innerHTML = `<div class="plan" style="--cols:${cols};--rows:${rows}">${plan(task, item)}</div>`;
         const board = scene.firstElementChild, made = {};

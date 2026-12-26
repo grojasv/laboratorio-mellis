@@ -17,7 +17,7 @@
     { e: '🐙', ca: 'Pop Gargot', es: 'Pulpo Garabato', en: 'Squiggle the Octopus' },
     { e: '🦖', ca: 'Rex Ronc', es: 'Rex Ronquido', en: 'Snory Rex' },
     { e: '🐸', ca: 'Gripau Saltiró', es: 'Sapo Saltarín', en: 'Hoppy the Toad' },
-    { e: '🦊', ca: 'Guineu Llumí', es: 'Zorra Cerilla', en: 'Matchstick the Fox' },
+    { e: '🦊', ca: 'Guineu Llumí', es: 'Zorro Cerilla', en: 'Matchstick the Fox' },
     { e: '🐼', ca: 'Panda Mandra', es: 'Panda Pereza', en: 'Lazy the Panda' },
     { e: '🦋', ca: 'Papallona Ventall', es: 'Mariposa Abanico', en: 'Flutter the Butterfly' },
     { e: '🐢', ca: 'Tortuga Calma', es: 'Tortuga Calma', en: 'Easy the Turtle' },
@@ -41,7 +41,7 @@
     { e: '🐡', ca: 'Peix Globus', es: 'Pez Globo', en: 'Puffy the Pufferfish' },
     { e: '🦈', ca: 'Tauró Dentetes', es: 'Tiburón Dientecitos', en: 'Toothy the Shark' },
     { e: '👻', ca: 'Fantasmet Buh', es: 'Fantasmita Bu', en: 'Boo the Ghost' },
-    { e: '🐇', ca: 'Conill Orellut', es: 'Conejo Saltón', en: 'Bounce the Bunny' },
+    { e: '🐇', ca: 'Conill Orellut', es: 'Conejo Orejón', en: 'Bounce the Bunny' },
     // 8 new magical creatures for levels 7 & 8 (indices 30..37), each with its own garden trick!
     { e: '🦇', ca: 'Ratapinyada Xiulet', es: 'Murciélago Silbón', en: 'Whistle the Bat', trick: 'hang' },
     { e: '🦎', ca: 'Sargantana Llamp', es: 'Lagartija Rayo', en: 'Zippy the Lizard', trick: 'zap' },
@@ -70,11 +70,11 @@
     quarter: {ca:'Un quart de {n}',es:'Un cuarto de {n}',en:'A quarter of {n}'},
     asc: { ca: 'Del petit al gran', es: 'Del pequeño al grande', en: 'Smallest to largest' },
     desc: { ca: 'Del gran al petit', es: 'Del grande al pequeño', en: 'Largest to smallest' },
-    seriesPrompt: { ca: 'Completa la sèrie', es: 'Completa la serie', en: 'Complete the series' },
+    seriesPrompt: { ca: 'Completa la sèrie', es: 'Completa la serie', en: 'Complete the pattern' },
     stir: { ca: 'Remena!', es: '¡Remueve!', en: 'Stir!' },
     double: { ca: 'El doble de {n}', es: 'El doble de {n}', en: 'Double {n}' },
     half: { ca: 'La meitat de {n}', es: 'La mitad de {n}', en: 'Half of {n}' },
-    friend: { ca: 'Un amic nou!', es: '¡Un nuevo amigo!', en: 'A new friend!' },
+    friend: { ca: 'Un amic nou!', es: '¡Un amigo nuevo!', en: 'A new friend!' },
     garden: { ca: 'El jardí màgic', es: 'El jardín mágico', en: 'The magic garden' },
   };
   // Bruixa Xiruca and her cat Bigotis: funny, varied, never a hint
@@ -87,25 +87,25 @@
     // 9 distinct funny lines for Level 7 shelves (shuffled without repeats within a potion!)
     l7Start: [
       { ca: "Quin embolic al prestatge! M'ajudes a ordenar-lo?", es: '¡Qué lío en el estante! ¿Me ayudas a ordenarlo?', en: 'What a mess on the shelf! Can you put it in order?' },
-      { ca: "En Bigotis m'ha desordenat les ampolles!", es: '¡Bigotes me ha desordenado las botellas!', en: 'Whiskers jumbled all my bottles!' },
-      { ca: 'Aquestes ampolles ballen soles!', es: '¡Estas botellas bailan solas!', en: 'These bottles dance by themselves!' },
+      { ca: "En Bigotis m'ha desordenat les ampolles!", es: '¡Bigotes me ha desordenado las botellas!', en: 'Whiskers has mixed up all my bottles!' },
+      { ca: 'Aquestes ampolles ballen soles!', es: '¡Estas botellas bailan solas!', en: 'These bottles are dancing all by themselves!' },
       { ca: 'Ui, quin batibull de números!', es: '¡Uy, qué batiburrillo de números!', en: 'Whoa, what a jumble of numbers!' },
-      { ca: 'Qui ha remenat el meu prestatge?', es: '¿Quién ha revuelto mi estante?', en: 'Who scrambled my shelf?' },
+      { ca: 'Qui ha remenat el meu prestatge?', es: '¿Quién ha revuelto mi estante?', en: 'Who\'s messed up my shelf?' },
       { ca: 'Quatre ampolles ben trapelles!', es: '¡Cuatro botellas traviesas!', en: 'Four cheeky bottles!' },
       { ca: 'Cada ampolla vol anar al seu lloc!', es: '¡Cada botella quiere ir a su sitio!', en: 'Every bottle wants its own spot!' },
       { ca: "Un cop d'ull abans de remenar!", es: '¡Un vistazo antes de remover!', en: 'One quick look before stirring!' },
-      { ca: 'Les etiquetes tenen trampa, eh!', es: '¡Las etiquetas tienen trampa, eh!', en: 'Watch out for sneaky labels!' },
+      { ca: 'Les etiquetes tenen trampa, eh!', es: '¡Eh, que las etiquetas tienen trampa!', en: 'Watch out for sneaky labels!' },
     ],
     // 9 distinct funny lines for Level 8 shelves (shuffled without repeats within a potion!)
     l8Start: [
       { ca: 'Falten dues ampolles a la fila! Quines són?', es: '¡Faltan dos botellas en la fila! ¿Cuáles son?', en: 'Two bottles are missing from the row! Which ones?' },
       { ca: 'Aquesta sèrie està trencada! Com segueix?', es: '¡Esta serie está rota! ¿Cómo sigue?', en: 'This pattern is broken! What goes in the gaps?' },
       { ca: 'Dos buits al prestatge! A cercar les ampolles!', es: '¡Dos huecos en el estante! ¡A buscar las botellas!', en: "Two gaps on the shelf! Let's find the bottles!" },
-      { ca: 'En Bigotis ha amagat dues ampolles!', es: '¡Bigotes ha escondido dos botellas!', en: 'Whiskers hid two bottles!' },
+      { ca: 'En Bigotis ha amagat dues ampolles!', es: '¡Bigotes ha escondido dos botellas!', en: 'Whiskers has hidden two bottles!' },
       { ca: 'Endavant o enrere? Mira bé els salts!', es: '¿Hacia delante o atrás? ¡Mira bien los saltos!', en: 'Forwards or backwards? Watch the jumps!' },
       { ca: 'Quins salts fan aquests números?', es: '¿Qué saltos dan estos números?', en: 'What jumps are these numbers making?' },
       { ca: 'Un, dos… ui, aquí en falten dues!', es: 'Uno, dos… ¡uy, aquí faltan dos!', en: 'One, two… oops, two are missing!' },
-      { ca: 'Troba la parella perduda de la fila!', es: '¡Encuentra la pareja perdida de la fila!', en: "Find the row's missing pair!" },
+      { ca: 'Troba la parella perduda de la fila!', es: '¡Encuentra la pareja perdida de la fila!', en: "Find the missing pair!" },
       { ca: 'Quina pista ens donen els veïns?', es: '¿Qué pista nos dan los vecinos?', en: 'What clue do the neighbours give us?' },
     ],
     descAlert: [
@@ -114,7 +114,7 @@
     ],
     // Hint-free magnifying-glass lines (Catalan first, Mallorca natural)
     loupeOrder: [
-      { ca: "Llegim la fila d'esquerra a dreta!", es: '¡Leemos la fila de izquierda a derecha!', en: "Let's read the shelf left to right!" },
+      { ca: "Llegim la fila d'esquerra a dreta!", es: '¡Leemos la fila de izquierda a derecha!', en: "Let's read the shelf from left to right!" },
       { ca: 'A veure com han quedat les ampolles!', es: '¡A ver cómo han quedado las botellas!', en: "Let's check how the bottles line up!" },
     ],
     loupeSeries: [
@@ -131,14 +131,14 @@
       { ca: 'Abracadabra!', es: '¡Abracadabra!', en: 'Abracadabra!' },
     ],
     shelfYes: [
-      { ca: 'Oh! Quines espurnes més màgiques!', es: '¡Oh! ¡Qué chispas más mágicas!', en: 'Ooh! What magical sparkles!' },
+      { ca: 'Oh! Quines espurnes més màgiques!', es: '¡Hala! ¡Qué chispas más mágicas!', en: 'Ooh! What magical sparkles!' },
       { ca: 'Clinc, clinc, bum! Quin prestatge!', es: '¡Clinc, clinc, bum! ¡Qué estante!', en: 'Clink, clink, boom! What a shelf!' },
       { ca: 'Les ampolles canten i tot!', es: '¡Hasta cantan las botellas!', en: 'Even the bottles are singing!' },
-      { ca: 'Bum, xup-xup! El calder vessa!', es: '¡Bum, chup-chup! ¡El caldero rebosa!', en: 'Pop, fizz! The cauldron is brimming!' },
+      { ca: 'Bum, xup-xup! El calder vessa!', es: '¡Bum, chup-chup! ¡El caldero rebosa!', en: 'Pop, fizz! The cauldron is boiling over!' },
     ],
     shelfFinale: { ca: 'Brillant! Totes al calder!', es: '¡Brillante! ¡Todas al caldero!', en: 'Brilliant! All into the cauldron!' },
     no: [
-      { ca: 'Ui, quin fum!', es: '¡Uy, qué humo!', en: 'Oops, what smoke!' },
+      { ca: 'Ui, quin fum!', es: '¡Uy, qué humo!', en: 'Oops, so much smoke!' },
       { ca: 'Puf! Fum de colors!', es: '¡Puf! ¡Humo de colores!', en: 'Poof! Coloured smoke!' },
       { ca: 'Ai, ai, ai… el meu capell!', es: 'Ay, ay, ay… ¡mi sombrero!', en: 'Oh dear… my hat!' },
     ],
@@ -152,16 +152,16 @@
     revealSeries: { ca: 'Aquestes dues completaven la fila!', es: '¡Estas dos completaban la fila!', en: 'These two completed the row!' },
   };
   const CAT = {
-    yes: [{ ca: 'Miau!', es: '¡Miau!', en: 'Meow!' }, { ca: 'Rum-rum…', es: 'Rrrrr…', en: 'Purrr…' }, { ca: 'Fa olor de peix?', es: '¿Huele a pescado?', en: 'Smells like fish?' }],
+    yes: [{ ca: 'Miau!', es: '¡Miau!', en: 'Miaow!' }, { ca: 'Rum-rum…', es: 'Ron, ron…', en: 'Purrr…' }, { ca: 'Fa olor de peix?', es: '¿Huele a pescado?', en: 'Can I smell fish?' }],
     chain: [
-      { ca: 'Miau! Llums!', es: '¡Miau! ¡Luces!', en: 'Meow! Lights!' },
-      { ca: 'No he estat jo!', es: '¡No he sido yo!', en: "Wasn't me!" },
+      { ca: 'Miau! Llums!', es: '¡Miau! ¡Luces!', en: 'Miaow! Lights!' },
+      { ca: 'No he estat jo!', es: '¡No he sido yo!', en: "It wasn't me!" },
       { ca: 'Quines bombolles!', es: '¡Qué burbujas!', en: 'Ooh, bubbles!' },
-      { ca: 'Miau-màgic!', es: '¡Miau-mágico!', en: 'Meow-gical!' },
+      { ca: 'Miau-màgic!', es: '¡Miau-mágico!', en: 'Miaow-gical!' },
     ],
     no: [
-      { ca: 'Atxim!', es: '¡Achís!', en: 'Achoo!' },
-      { ca: 'Miiiau!', es: '¡Miiiau!', en: 'Meeeow!' },
+      { ca: 'Atxim!', es: '¡Achís!', en: 'Atishoo!' },
+      { ca: 'Miiiau!', es: '¡Miiiau!', en: 'Miiiaow!' },
       { ca: 'Els meus bigotis!', es: '¡Mis bigotes!', en: 'My whiskers!' },
     ],
   };
@@ -946,7 +946,7 @@
     drops: {ca:'Quantes gotes hi posam?',es:'¿Cuántas gotas echamos?',en:'How many drops go in?'},
     mix: {ca:'Remena amb el dit!',es:'¡Remueve con el dedo!',en:'Stir with your finger!'},
     fan: {ca:'Bufa per fer més foc!',es:'¡Sopla para avivar el fuego!',en:'Blow on the fire!'},
-    pinch: {ca:"Tira-hi un pessic de pols d'estrelles!",es:'¡Echa un pellizco de polvo de estrellas!',en:'Add a pinch of stardust!'},
+    pinch: {ca:"Tira-hi un pessic de pols d'estrelles!",es:'¡Echa una pizca de polvo de estrellas!',en:'Add a pinch of stardust!'},
     shake: {ca:"Sacseja l'ampolla!",es:'¡Agita la botella!',en:'Shake the bottle!'},
   };
   function requestDose() {
@@ -964,7 +964,7 @@
     } else if(q.kind==='sum') {
       const [a,sign,delta]=q.parts;
       line=sign==='+'?{ca:`Ajunta ${a} i ${delta} gotes!`,es:`¡Junta ${a} y ${delta} gotas!`,en:`Mix ${a} and ${delta} drops!`}:
-        {ca:`De ${a} gotes en cauen ${delta}. Quantes en queden?`,es:`De ${a} gotas caen ${delta}. ¿Cuántas quedan?`,en:`Start with ${a} drops. Lose ${delta}. How many are left?`};
+        {ca:`De ${a} gotes en cauen ${delta}. Quantes en queden?`,es:`De ${a} gotas caen ${delta}. ¿Cuántas quedan?`,en:`There are ${a} drops and ${delta} fall out. How many are left?`};
     }
     xiSay(line,true);
   }

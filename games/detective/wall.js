@@ -24,8 +24,8 @@
     function mystery() {
       const { story: now, traces, stars } = kit.friend, current = F.STORIES[now], ready = traces === 6;
       const line = !current ? L('Ja coneixes els tres amics secrets!', '¡Ya conoces a los tres amigos secretos!', 'Now you know all three secret friends!') :
-        ready ? L('Ja tens tots els rastres! Fes el retrat de l’amic secret.', '¡Ya tienes todos los rastros! Haz el retrato del amigo secreto.', 'You have all the traces! Make the secret friend’s portrait.') :
-          L('Algú deixa rastres estranys! Cada cas resolt en dona un.', '¡Alguien deja rastros extraños! Cada caso resuelto te da uno.', 'Someone leaves odd traces! Each solved case gives you one.');
+        ready ? L('Ja tens tots els rastres! Fes el retrat de l’amic secret.', '¡Ya tienes todos los rastros! Haz el retrato del amigo secreto.', 'You’ve got all the traces! Make the secret friend’s portrait.') :
+          L('Algú deixa rastres estranys! Cada cas resolt en dona un.', '¡Alguien deja rastros extraños! Cada caso resuelto te da uno.', 'Someone is leaving strange traces! Every case you solve gives you one.');
       const frames = F.STORIES.map((s, i) => (i < now ? `<button class="frame${stars[i] === 3 ? ' gold' : ''}" data-id="${i}" aria-label="${t(X.friends[s.id])}">${F.draw(s.id)}<span>${t(X.friends[s.id])}</span></button>` : `<span class="frame">${i === now ? '?' : '🔒'}</span>`)).join('');
       $('view').innerHTML = `<div class="paper"><div class="frames${current ? '' : ' all'}">${frames}</div>
         <h2>${line}</h2>${current ? notes(current.traces, traces) + '<p id="caption"></p>' : ''}

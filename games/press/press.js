@@ -26,10 +26,10 @@
     c: L('Toca la lletra on comença cada paraula.', 'Toca la letra donde empieza cada palabra.', 'Tap the letter where each word starts.'),
     b: L('Toca les paraules en ordre.', 'Toca las palabras en orden.', 'Tap the words in order.'),
     g: L('Quines lletres hi falten?', '¿Qué letras faltan?', 'Which letters are missing?'),
-    proof: L('Llegeix la pàgina en veu alta. Vols canviar res?', 'Lee la página en voz alta. ¿Quieres cambiar algo?', 'Read the page out loud. Want to change anything?'),
+    proof: L('Llegeix la pàgina en veu alta. Vols canviar res?', 'Lee la página en voz alta. ¿Quieres cambiar algo?', 'Read the page out loud. Do you want to change anything?'),
     edit: L('Canvia el que vulguis.', 'Cambia lo que quieras.', 'Change whatever you like.'),
     printing: L('Imprimim!', '¡A imprimir!', "Let's print!"),
-    jam: L("La premsa s'ha encallat! Repassa tot el que falta.", '¡La prensa se ha atascado! Repasa todo lo que falta.', 'The press is jammed! Check everything that is left.'),
+    jam: L("La premsa s'ha encallat! Repassa tot el que falta.", '¡La prensa se ha atascado! Repasa todo lo que falta.', 'The press is jammed! Check everything that\'s left.'),
     stuck: L('Primer, canvia la línia encallada.', 'Primero, cambia la línea atascada.', 'First, change the jammed line.'),
     reveal: L('Era així. Continuem!', 'Era así. ¡Seguimos!', "It goes like this. Let's go on!"),
     fresh: L('Un llibre nou!', '¡Un libro nuevo!', 'A new book!'),
@@ -41,11 +41,11 @@
     read: L('Llegeix la pàgina a algú de casa!', '¡Léele la página a alguien de casa!', 'Read the page to someone at home!'),
     apostrophe: L("L'apòstrof no es talla mai.", 'El apóstrofo no se corta nunca.', 'Never cut at an apostrophe.'),
     hyphen: L('El guionet no es talla mai.', 'El guion no se corta nunca.', 'Never cut at a hyphen.'),
-    locked: L('Aquest encara no està imprès.', 'Este todavía no está impreso.', 'This one is not printed yet.'),
+    locked: L('Aquest encara no està imprès.', 'Este todavía no está impreso.', 'This one isn\'t printed yet.'),
   };
   // On the buttons (never read aloud)
   const LABEL = {
-    next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' }, resume: { ca: 'Continua', es: 'Continúa', en: 'Carry on' },
+    next: { ca: 'Fet!', es: '¡Hecho!', en: 'Done!' }, back: { ca: 'A la pàgina', es: 'A la página', en: 'Back to the page' }, print: { ca: 'Imprimeix!', es: '¡Imprime!', en: 'Print!' }, resume: { ca: 'Continua', es: 'Continuar', en: 'Carry on' },
     levels: [{ ca: 'Fàcil', es: 'Fácil', en: 'Easy' }, { ca: 'Mitjà', es: 'Medio', en: 'Medium' }, { ca: 'Difícil', es: 'Difícil', en: 'Hard' }],
   };
   const t = (o) => M.t(o);

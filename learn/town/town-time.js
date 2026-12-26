@@ -6,12 +6,12 @@
   const L = (ca, es, en) => ({ ca, es, en });
   const { sfx, on, wait, $ } = TK;
   const X = {
-    crank: L('Gira la manovella i viatja en el temps!', '¡Gira la manivela y viaja en el tiempo!', 'Turn the crank and travel in time!'),
+    crank: L('Gira la manovella i viatja en el temps!', '¡Gira la manivela y viaja en el tiempo!', 'Turn the handle and travel in time!'),
     touch: L('La mateixa plaça! Toca les coses i mira com han canviat.', '¡La misma plaza! Toca las cosas y mira cómo han cambiado.', 'The same square! Tap things and see how they have changed.'),
     stray: L("Alerta! Aquí s'han colat coses d'ara. Troba-les!", '¡Atención! Aquí se han colado cosas de ahora. ¡Encuéntralas!', 'Watch out! Things from today have sneaked in here. Find them!'),
     thenHow: L('Pensa si ja existia quan la padrina era petita.', 'Piensa si ya existía cuando la abuela era pequeña.', 'Think: did it exist when Grandma was little?'),
-    notYet: L('En aquell temps encara no n\'hi havia!', '¡En aquel tiempo todavía no había!', 'There weren\'t any in those days!'),
-    order: L("Ordena-ho: primer el més antic i al final el d'ara.", 'Ordénalo: primero lo más antiguo y al final lo de ahora.', 'Put them in order: the oldest first and today\'s last.'),
+    notYet: L('En aquell temps encara no n\'hi havia!', '¡En aquella época todavía no había!', 'There weren\'t any in those days!'),
+    order: L("Ordena-ho: primer el més antic i al final el d'ara.", 'Ordénalo: primero lo más antiguo y al final lo de ahora.', 'Put them in order, from the oldest to the newest.'),
     gran: L('La padrina també va ser petita, en aquesta mateixa plaça.', 'La abuela también fue pequeña, en esta misma plaza.', 'Grandma was little once too, in this very square.'),
     ask: L('Fes aquesta pregunta a una persona gran de casa.', 'Haz esta pregunta a una persona mayor de casa.', 'Ask an older person at home this question.'),
   };

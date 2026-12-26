@@ -5,13 +5,13 @@
   const R = window.Reserve, M = window.Mellis, A = window.ReserveArt, D = window.RESERVE_DATA, L = R.L;
   const T = {
     wave: L("Ha passat una tempesta. Duu l'ona fins a l'arena!", 'Ha pasado una tormenta. ¡Trae la ola hasta la arena!', 'There has been a storm. Bring the wave up to the sand!'),
-    held: L("La posidònia seca ha aturat l'ona.", 'La posidonia seca ha parado la ola.', 'The dry Posidonia has stopped the wave.'),
-    move: L('Ara lleva la posidònia.', 'Ahora quita la posidonia.', 'Now take the Posidonia away.'),
+    held: L("La posidònia seca ha aturat l'ona.", 'La posidonia seca ha parado la ola.', 'The dry seagrass has stopped the wave.'),
+    move: L('Ara lleva la posidònia.', 'Ahora quita la posidonia.', 'Now take the seagrass away.'),
     again: L("Duu l'ona fins a l'arena!", '¡Trae la ola hasta la arena!', 'Bring the wave up to the sand!'),
     lost: L("Sense ella, la mar s'enduu l'arena.", 'Sin ella, el mar se lleva la arena.', 'Without it, the sea takes the sand away.'),
     mission: L('Ajuda la platja!', '¡Ayuda a la playa!', 'Help the beach!'),
     dial: L('Marca: u, u, dos.', 'Marca: uno, uno, dos.', 'Dial one, one, two.'),
-    sun: L('Fes pujar el sol, i ja serà demà!', '¡Haz subir el sol, y ya será mañana!', 'Make the sun come up, and it will be tomorrow!'),
+    sun: L('Fes pujar el sol, i ja serà demà!', '¡Haz subir el sol, y ya será mañana!', 'Make the sun come up, and it\'ll be tomorrow!'),
     morning: L('Bon dia, platja! Mira quanta vida.', '¡Buenos días, playa! Mira cuánta vida.', 'Good morning, beach! Look how much life there is.'),
   };
   A.add({

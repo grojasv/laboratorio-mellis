@@ -3,11 +3,11 @@
 (function () {
   const R = window.Reserve, M = window.Mellis, A = window.ReserveArt, D = window.RESERVE_DATA, L = R.L;
   const T = {
-    find: L("Toca els ulls que t'espien!", '¡Toca los ojos que te espían!', 'Tap the eyes that are peeping at you!'),
+    find: L("Toca els ulls que t'espien!", '¡Toca los ojos que te espían!', 'Tap the eyes peeping at you!'),
     mission: L('Ara fes fotos per al meu àlbum.', 'Ahora haz fotos para mi álbum.', 'Now take photos for my album.'),
     all: L('Tothom a la foto!', '¡Todos a la foto!', 'Everybody in the photo!'),
     wait: L('Espera! Falta la tortuga!', '¡Espera! ¡Falta la tortuga!', 'Wait! The tortoise is missing!'),
-    cheese: L('Tres, dos, un. Patata!', '¡Tres, dos, uno. Patata!', 'Three, two, one. Cheese!'),
+    cheese: L('Tres, dos, un. Patata!', 'Tres, dos, uno... ¡Patata!', 'Three, two, one. Cheese!'),
   };
   const HIDE = { erico: 'bush', oliba: 'bush', ratpenat: 'bush', tortuga: 'stone', ferreret: 'stone', sargantana: 'stone', flamenc: 'reeds', calapet: 'reeds', dofi: 'crest', careta: 'posidonia', cavallet: 'posidonia', anfos: 'cave', virot: 'nuvol' };
   const HOW = { ratpenat: 'hang', dofi: 'swim', careta: 'swim', cavallet: 'sway', anfos: 'swim', virot: 'fly' };

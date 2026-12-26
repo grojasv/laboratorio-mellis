@@ -18,9 +18,9 @@
       [5, L('Doble i meitat', 'Doble y mitad', 'Double and half'), '14 → 7'],
     ] },
     { name: L('Ordena', 'Ordena', 'Put in order'), color: '#6fcf8d', recipes: [
-      [6, L('Salts màgics', 'Saltos mágicos', 'Magic hops'), '15, 20, ?'],
+      [6, L('Salts màgics', 'Saltos mágicos', 'Magic jumps'), '15, 20, ?'],
       [7, L('El prestatge', 'El estante', 'The shelf'), '44, 47, 74'],
-      [8, L('La sèrie trencada', 'La serie rota', 'Broken series'), '60, ?, 54'],
+      [8, L('La sèrie trencada', 'La serie rota', 'Broken pattern'), '60, ?, 54'],
     ] },
     { name: L('Mesura', 'Mide', 'Measure'), color: '#5fc3f5', recipes: [[10, L('Les gerres', 'Las jarras', 'Measuring jugs'), '½ L']] },
     { name: L('Mescla', 'Mezcla', 'Mix'), color: '#c29bff', recipes: [
@@ -33,7 +33,7 @@
   const stars = n => `<span class="tiny-stars" aria-label="${n}/3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   const text = {
-    brew: L('Feim la poció!', '¡Hagamos la poción!', "Let's make the potion!"),
+    brew: L('Feim la poció!', '¡A hacer la poción!', "Let's make the potion!"),
     book: L('Receptes', 'Recetas', 'Recipes'),
     shelf: L('Les meves pocions', 'Mis pociones', 'My potions'),
     garden: L('El jardí', 'El jardín', 'Garden'),

@@ -5,7 +5,7 @@
   const T = {
     wheel: L('Arrossega la lluna.', 'Arrastra la luna.', 'Drag the moon.'),
     order: L('Què passa primer? Posa-ho en ordre.', '¿Qué pasa primero? Ponlo en orden.', 'What happens first? Put it in order.'),
-    mission: L('Ara et toca a tu.', 'Ahora te toca a ti.', 'Now it is your turn.'),
+    mission: L('Ara et toca a tu.', 'Ahora te toca a ti.', 'Now it\'s your turn.'),
     lamps: L("Els llums confonen les tortuguetes. Apaga'ls!", 'Las luces confunden a las tortuguitas. ¡Apágalas!', 'The lights confuse the baby turtles. Turn them off!'),
     moon: L('Ara veuen brillar la mar!', '¡Ahora ven brillar el mar!', 'Now they can see the sea shining!'),
   };

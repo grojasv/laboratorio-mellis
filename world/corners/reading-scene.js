@@ -20,9 +20,9 @@
   const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   const RAINBOW = ['#ff5d6c', '#ff9f1c', '#ffd23f', '#54c46a', '#3a86ff', '#9b5de5'];
   const T = {
-    throw: L('Tira un personatge dins el llibre!', '¡Lanza un personaje dentro del libro!', 'Throw somebody into the book!'),
+    throw: L('Tira un personatge dins el llibre!', '¡Lanza un personaje al libro!', 'Throw somebody into the book!'),
     house: L('Tots han passat per aquest conte! La casa fa festa!', '¡Todos han pasado por este cuento! ¡La casa está de fiesta!', 'Everybody has been in this story! The house is having a party!'),
-    all: L('Heu mesclat tots els contes! Festa al poble!', '¡Habéis mezclado todos los cuentos! ¡Fiesta en el pueblo!', 'You have mixed all the stories! A party in the village!'),
+    all: L('Heu mesclat tots els contes! Festa al poble!', '¡Habéis mezclado todos los cuentos! ¡Fiesta en el pueblo!', 'You\'ve mixed up all the stories! A party in the village!'),
     wrong: L("Ui! T'has equivocat de número!", '¡Uy! ¡Te has equivocado de número!', 'Oops! Wrong number!'),
   };
 

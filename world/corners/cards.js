@@ -99,7 +99,7 @@
     path('M29 52L38 22H62L73 56L59 48L50 58L41 48Z', 'white', 3) + face(50, 71, .88),
     path('M34 16Q17 13 30 4H68Q89 13 70 16Z', pink, 3));
 
-  W.add({ id: 'cards', name: L('El niu volador de la Pica', 'El nido volador de Pica', "Pip’s flying nest"),
+  W.add({ id: 'cards', name: L('El niu volador de la Pica', 'El nido volador de Pica', "Pip's Flying Nest"),
     landmark, prizes, mount: 'scene', own: { lines, path, dot, group, pica, nest, wings, balloon },
     ground: ['#aa6441', '#583c51'], spots: [[25, 99], [50, 99], [75, 99]] });
 })();

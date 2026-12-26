@@ -14,8 +14,8 @@
       name: L('La roda', 'La rueda', 'The Wheel'),
       fact: L(
         'La roda es va inventar fa més de 5.000 anys. Primer servia per fer olles de fang i després per moure carros!',
-        'La rueda se inventó hace más de 5.000 años. ¡Primero servía para hacer ollas de barro y después para mover carros!',
-        'The wheel was invented over 5,000 years ago. First it helped make clay pots, then it rolled carts along!'
+        'La rueda se inventó hace más de cinco mil años. ¡Primero servía para hacer ollas de barro y después para mover carros!',
+        'The wheel was invented over five thousand years ago. First it helped make clay pots, then it rolled carts along!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#ffe9c7"/>
@@ -96,7 +96,7 @@
       fact: L(
         'La bicicleta només es mou amb la força de les teves cames. No fa fum: és un dels invents més nets!',
         'La bicicleta solo se mueve con la fuerza de tus piernas. ¡No echa humo: es uno de los inventos más limpios!',
-        'A bicycle moves only with the power of your legs. It makes no smoke: one of the cleanest inventions ever!'
+        'A bicycle moves only with the power of your legs. It makes no smoke, so it\'s one of the cleanest inventions ever!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#d6ecff"/>
@@ -216,11 +216,11 @@
       rarity: 'rare',
       emoji: '🎈',
       color: '#e5383b',
-      name: L('El globus aerostàtic', 'El globo aerostático', 'Hot-Air Balloon'),
+      name: L('El globus aerostàtic', 'El globo aerostático', 'The Hot-Air Balloon'),
       fact: L(
         'El globus va ser la primera màquina voladora amb passatgers. El 1783, els primers van ser una ovella, un ànec i un gall!',
         'El globo fue la primera máquina voladora con pasajeros. ¡En 1783, los primeros fueron una oveja, un pato y un gallo!',
-        'The balloon was the first flying machine with passengers. In 1783, the very first were a sheep, a duck and a rooster!'
+        'The balloon was the first flying machine with passengers. In 1783, the very first were a sheep, a duck and a cockerel!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#bfe6ff"/>
@@ -251,8 +251,8 @@
       name: L('El microscopi', 'El microscopio', 'The Microscope'),
       fact: L(
         'El microscopi fa veure enorme el que és petitíssim. Amb ell descobrim cèl·lules i bestioles dins d’una gota d’aigua!',
-        'El microscopio hace ver enorme lo que es pequeñísimo. ¡Con él descubrimos células y bichitos dentro de una gota de agua!',
-        'A microscope makes tiny things look huge. With it we discover cells and little creatures inside a drop of water!'
+        'El microscopio hace que lo pequeñísimo se vea enorme. ¡Con él descubrimos células y bichitos dentro de una gota de agua!',
+        'A microscope makes tiny things look huge. It shows us cells and tiny creatures inside a drop of water!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#e0f5e8"/>
@@ -282,11 +282,11 @@
       rarity: 'rare',
       emoji: '✈️',
       color: '#3a86ff',
-      name: L('L’avió', 'El avión', 'The Airplane'),
+      name: L('L’avió', 'El avión', 'The Aeroplane'),
       fact: L(
         'El 1903, el primer avió amb motor va volar 12 segons i només 36 metres. Menys del que fa de llarg un avió gegant!',
-        'En 1903, el primer avión con motor voló 12 segundos y solo 36 metros. ¡Menos de lo que mide un avión gigante!',
-        'In 1903, the first powered airplane flew just 36 metres in 12 seconds. That is shorter than a jumbo jet!'
+        'En 1903, el primer avión con motor voló doce segundos y solo treinta y seis metros. ¡Menos de lo que mide un avión gigante!',
+        'In 1903, the first plane with an engine flew just 36 metres in 12 seconds. That\'s shorter than a jumbo jet!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="160" height="120" rx="12" fill="#cfe8ff"/>
@@ -316,7 +316,7 @@
       name: L('El braille', 'El braille', 'Braille'),
       fact: L(
         'Louis Braille va inventar, amb només 15 anys, un codi de puntets en relleu. Així les persones cegues poden llegir amb els dits!',
-        'Louis Braille inventó, con solo 15 años, un código de puntitos en relieve. ¡Así las personas ciegas pueden leer con los dedos!',
+        'Louis Braille inventó, con solo quince años, un código de puntitos en relieve. ¡Así las personas ciegas pueden leer con los dedos!',
         'Louis Braille was just 15 when he invented a code of raised dots. It lets blind people read with their fingers!'
       ),
       svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -343,7 +343,7 @@
       rarity: 'legendary',
       emoji: '🚀',
       color: '#9b5de5',
-      name: L('El coet espacial', 'El cohete espacial', 'Space Rocket'),
+      name: L('El coet espacial', 'El cohete espacial', 'The Space Rocket'),
       fact: L(
         'Els coets tenen motors molt potents que vencen la gravetat de la Terra. Duen astronautes, telescopis i robots a l’espai!',
         'Los cohetes tienen motores muy potentes que vencen la gravedad de la Tierra. ¡Llevan astronautas, telescopios y robots al espacio!',

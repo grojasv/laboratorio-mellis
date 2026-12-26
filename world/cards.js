@@ -8,7 +8,7 @@ window.WorldCards = (C) => {
     if (!C.room || C.room.busy) return;
     const ids = C.room.def.prizes.map((p) => p.id), t = W.target(C.room.id);
     const r = { have: Object.values(C.room.levels).filter(Boolean).length };
-    tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(C.room.def.name))}</h2><b>${r.have}/${ids.length}</b><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button></div>
+    tray.innerHTML = `<div class="tray-box"><div class="tray-head"><h2>${esc(M.t(C.room.def.name))}</h2><b>${r.have}/${ids.length}</b><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cerrar', en: 'Close' }))}">✕</button></div>
       <div class="tray-grid">${ids.map((id) => { const lv = C.room.levels[id]; return `<button class="tile l${lv}${t && t.id === id ? ' next' : ''}" data-tile="${id}" aria-label="${lv ? esc(M.t(W.prize(C.room.id, id).name)) : '?'}">${W.pic(C.room.id, id, lv)}<span class="mini">${[1, 2, 3].map((i) => `<i class="${i <= lv ? 'on' : ''}">⭐</i>`).join('')}</span>${t && t.id === id ? '<b class="aim">🙋‍♀️</b>' : ''}${W.visiting(C.room.id, id) ? '<b class="aim">🧳</b>' : ''}</button>`; }).join('')}</div></div>`;
     tray.hidden = false;
     M.sounds.flip();
@@ -20,7 +20,7 @@ window.WorldCards = (C) => {
     const p = W.prize(C.room.id, id), lv = C.room.levels[id], away = W.visiting(C.room.id, id), t = W.target(C.room.id);
     const can = lv === 3 && (away || others().length);
     pcard.dataset.prize = id;
-    pcard.innerHTML = `<div class="pc-box l${lv}"><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button>
+    pcard.innerHTML = `<div class="pc-box l${lv}"><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cerrar', en: 'Close' }))}">✕</button>
       <button class="pc-pic" id="pc-pic" aria-label="${lv ? esc(M.t(p.name)) : '?'}">${W.pic(C.room.id, id, lv)}</button>
       <h2>${lv ? esc(M.t(p.name)) : '? ? ?'}</h2>
       <p class="pc-stars">${[1, 2, 3].map((i) => `<span class="${i <= lv ? 'on' : ''}">⭐</span>`).join('')}</p>
@@ -50,7 +50,7 @@ window.WorldCards = (C) => {
   function openTrip(id) {
     const list = others();
     pcard.dataset.prize = id;
-    pcard.innerHTML = `<div class="pc-box trip-box"><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cierra', en: 'Close' }))}">✕</button>
+    pcard.innerHTML = `<div class="pc-box trip-box"><button class="x" aria-label="${esc(M.t({ ca: 'Tanca', es: 'Cerrar', en: 'Close' }))}">✕</button>
       <div class="trip-head"><span>${W.pic(C.room.id, id, 3)}</span><h2>🧳 ${M.t(T.whom)}</h2></div>
       <div class="dests">${list.map((g) => `<button class="dest" data-to="${g.id}" style="--c:${g.color}"><span class="n-art"><em>${g.icon}</em></span><b>${esc(M.t(g.name))}</b></button>`).join('')}</div></div>`;
     pcard.hidden = false;

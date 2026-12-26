@@ -95,7 +95,7 @@ ${eye(126, 76, 4.5)}${cheek(119, 85)}
       name: L('Braquiosaure', 'Braquiosaurio', 'Brachiosaurus'),
       fact: L(
         'El Braquiosaure tenia les potes del davant més llargues. Amb el coll tan alt arribava a les fulles dels arbres!',
-        'El Braquiosaurio tenía las patas delanteras más largas. ¡Con su cuello tan alto alcanzaba las hojas de los árboles!',
+        'El Braquiosaurio tenía las patas delanteras más largas. ¡Con un cuello tan largo alcanzaba las hojas de los árboles!',
         'Brachiosaurus had longer front legs. Its tall neck helped it reach leaves high in the trees!'
       ),
       svg: SVG(`<rect x="0" y="0" width="160" height="120" rx="12" fill="#d7ecff"/>

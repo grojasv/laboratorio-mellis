@@ -35,8 +35,8 @@
           stage: `<div class="do-paint"><div class="toy-stage">${A.toySVG(toy, 'white')}</div><div class="paint-pots">${pots}</div></div>`,
           onRightStage: () => `<div class="do-paint"><div class="toy-stage">${A.toySVG(toy, ans)}<span class="toy-mark yes">✨</span></div></div>`,
           q: `Paint the <b>${toy}</b> <b>${ans}</b>!`,
-          a: `Lovely! A ${ans} ${toy}!`,
-          line: `I've got a ${ans} ${toy}.`,
+          a: `Lovely! A${ans === 'orange' ? 'n' : ''} ${ans} ${toy}!`,
+          line: `I've got a${ans === 'orange' ? 'n' : ''} ${ans} ${toy}.`,
         };
       },
       // DO 2: Tidy up! Drag/tap the toy on/under the bed or in the toy box!
@@ -88,7 +88,7 @@
           stage: '<div class="bag-scene" id="bag">🎁</div>',
           fly: 'bag',
           pic: (v) => { const [c, t] = v.split(':'); return A.toySVG(t, c); },
-          line: `I've got a ${col} ${toy}.`,
+          line: `I've got a${col === 'orange' ? 'n' : ''} ${col} ${toy}.`,
         };
       },
       // Always 3 options — never a 2-option coin toss!

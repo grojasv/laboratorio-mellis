@@ -23,14 +23,14 @@ window.MellisRepair = function (api) {
     showWord: L('Mira: aquí hi va aquesta paraula.', 'Mira: aquí va esta palabra.', 'Look: this is the word that fits here.'),
     close: L('Tanca el llibre', 'Cierra el libro', 'Close the book'),
     reorder: L("Canvia l'ordre", 'Cambiar el orden', 'Change the order'),
-    done: L('Llibre arreglat!', '¡Libro restaurado!', 'Book restored!'),
+    done: L('Llibre arreglat!', '¡Libro arreglado!', 'Book mended!'),
     gold: L("Llibre d'or!", '¡Libro de oro!', 'Golden book!'),
     next: L('Continua', 'Continuar', 'Go on'), again: L('Una altra ventada', 'Otra ráfaga de viento', 'Another gust of wind'),
     pop: L('Obre el llibre', 'Abre el libro', 'Open the book'), shelf: L('Prestatge', 'Estantería', 'Bookshelf'),
     page: L('Pàgina', 'Página', 'Page'), gap: L('Paraula que falta', 'Palabra que falta', 'Missing word'),
   };
   const FIL_SAYS = [L('Fil i agulla!', '¡Hilo y aguja!', 'Needle and thread!'), L("M'encanta l'olor dels llibres!", '¡Me encanta oler libros!', 'I love the smell of books!'),
-    L('Nyam! No, no: els llibres no es mengen.', '¡Ñam! No, no: los libros no se comen.', 'Yum! No, no: books are not for eating.')];
+    L('Nyam! No, no: els llibres no es mengen.', '¡Ñam! No, no: los libros no se comen.', 'Yum! No, no: books aren\'t for eating.')];
 
   // ---------- State ----------
   let job = null;          // { story, path, which, sheet, order: [strip numbers as placed], picks: { strip: word number }, shuf }

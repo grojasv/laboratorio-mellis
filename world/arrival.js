@@ -14,7 +14,7 @@ window.WorldArrival = (() => {
     parcel: L("Ha arribat un paquet! Toca'l!", '¡Ha llegado un paquete! ¡Tócalo!', 'A parcel has come! Tap it!'),
     1: L('Ja és aquí!', '¡Ya está aquí!', "It's here!"),
     2: L('I sap fer un truc!', '¡Y sabe hacer un truco!', 'And it can do a trick!'),
-    3: L("Visca! És d'or!", '¡Viva! ¡Es de oro!', 'Hooray! It is golden!'),
+    3: L("Visca! És d'or!", '¡Viva! ¡Es de oro!', 'Hooray! It\'s golden!'),
     again: L('Mirau què duu!', '¡Mirad qué trae!', 'Look what it brought!'),
     pick: L('Triau-ne una!', '¡Elegid una!', 'Choose one!'),
   };

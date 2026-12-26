@@ -72,15 +72,15 @@
   // ---------- Spoken Texts (Catalan first, Balearic written standard, ALL <= 8 words!) ----------
   const T = {
     ask: L('Tria un capell i obrirem un món!', '¡Elige un sombrero y abriremos un mundo!', 'Pick a hat to open a world!'),
-    locked: L("Aquest capell encara t'espera al joc!", '¡Este sombrero todavía te espera en el juego!', 'That hat is still waiting in the game!'),
-    empty: L('Guanya capells jugant per obrir els mons!', '¡Gana sombreros jugando para abrir los mundos!', 'Win hats playing to open their worlds!'),
+    locked: L("Aquest capell encara t'espera al joc!", '¡Este sombrero todavía te espera en el juego!', 'That hat is still waiting for you in the game!'),
+    empty: L('Guanya capells jugant per obrir els mons!', '¡Gana sombreros jugando para abrir los mundos!', 'Play and win hats to open their worlds!'),
     capellHi: L('Benvingudes a la capelleria! Quin capell voleu?', '¡Bienvenidas a la sombrerería! ¿Qué sombrero queréis?', 'Welcome to the hat shop! Which hat today?'),
-    tower: L('Torre de capells! Alerta que caic!', '¡Torre de sombreros! ¡Cuidado que me caigo!', 'Tower of hats! Watch out, I wobble!'),
+    tower: L('Torre de capells! Alerta que caic!', '¡Torre de sombreros! ¡Cuidado, que me caigo!', 'Tower of hats! Watch out, I\'m wobbling!'),
     towerTag: S('Torre de capells!', '¡Torre de sombreros!', 'Tower of Hats!'),
-    sneeze: L('Atxuuus! Els capells fan malabars!', '¡Achíiis! ¡Los sombreros hacen malabares!', 'Achooo! The hats are juggling!'),
-    paradeGo: L('Que comenci la rua pel poble!', '¡Que empiece el desfile por el pueblo!', 'Let the village street parade begin!'),
+    sneeze: L('Atxuuus! Els capells fan malabars!', '¡Achís! ¡Los sombreros hacen malabares!', 'Atishooo! The hats are juggling!'),
+    paradeGo: L('Que comenci la rua pel poble!', '¡Que empiece el desfile por el pueblo!', 'Let the parade through the village begin!'),
     paradeWind: L('Un cop de vent porta un capell!', '¡Un golpe de viento trae un sombrero!', 'A gust of wind brings a hat!'),
-    paradeEnd: L('Visca la capelleria! Quina festa més grossa!', '¡Viva la sombrerería! ¡Qué gran fiesta!', 'Hooray for the hat shop! What a party!'),
+    paradeEnd: L('Visca la capelleria! Quina festa més grossa!', '¡Viva la sombrerería! ¡Menuda fiesta!', 'Hooray for the hat shop! What a party!'),
     paradeBanner: S('Visca la capelleria!', '¡Viva la sombrerería!', 'Hooray for the hat shop!'),
     boli: S('En Boli', 'Boli', 'Boli'),
     capell: S('En Capell', 'Sombrerín', 'Hatty'),
@@ -134,7 +134,7 @@
       name: S('Teatre màgic', 'Teatro mágico', 'Magic Stage'),
       tag: S('amb conills', 'con conejos', 'with rabbits'),
       expr: 'wink', act: 'magic', bits: ['rabbit', 'sparkle', 'star'], tune: [523, 659, 784, 1047],
-      say: L('Abracadabra! Un conill del capell!', '¡Abracadabra! ¡Un conejo del sombrero!', 'Abracadabra! Rabbit from the hat!'),
+      say: L('Abracadabra! Un conill del capell!', '¡Abracadabra! ¡Del sombrero sale un conejo!', 'Abracadabra! A rabbit out of the hat!'),
       perches: (pos) => PERCH.cushion(...pos[0]) + PERCH.cushion(...pos[1]) + PERCH.stool(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#2d1650"/>
         ${P('M180 0L34 220H110Z', '#ffd23f', 0)}${P('M180 0L250 220H326Z', '#ff8fbd', 0)}
@@ -227,7 +227,7 @@
       name: S('Parc de bombers', 'Parque de bomberos', 'Fire Station'),
       tag: S('amb mànega', 'con manguera', 'with a hose'),
       expr: 'happy', act: 'hero', bits: ['drop', 'star', 'sparkle'], tune: [540, 780, 540, 780],
-      say: L('Nino-nino! Aigua per salvar el moix!', '¡Nino-nino! ¡Agua para salvar al gato!', 'Nee-naw! Splash to save the cat!'),
+      say: L('Nino-nino! Aigua per salvar el moix!', '¡Nino-nino! ¡Agua para salvar al gato!', 'Nee-naw! Water to rescue the cat!'),
       perches: (pos) => PERCH.stool(...pos[0]) + PERCH.stool(...pos[1]) + PERCH.rock(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#90e0ef"/>${cloud(68, 48, 0.9)}${cloud(286, 44, 0.85)}`,
       mid: () => `${R(66, 78, 228, 152, 8, '#e5383b', 3.5)}${R(58, 66, 244, 18, 5, '#ffd23f', 3.2)}
@@ -256,7 +256,7 @@
       name: S("Taller d'invents", 'Taller de inventos', 'Invention Lab'),
       tag: S('amb engranatges', 'con engranajes', 'with clockwork'),
       expr: 'smart', act: 'eureka', bits: ['bulb', 'gear', 'star'], tune: [523, 659, 784, 988, 1047],
-      say: L("Eureka! S'encén la bombeta!", '¡Eureka! ¡Se enciende la bombilla!', 'Eureka! The lightbulb lights up!'),
+      say: L("Eureka! S'encén la bombeta!", '¡Eureka! ¡Se enciende la bombilla!', 'Eureka! The light bulb is on!'),
       perches: (pos) => PERCH.stool(...pos[0]) + PERCH.stool(...pos[1]) + PERCH.cushion(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#5e3a6e"/>
         ${C(180, 92, 42, '#2b2d5c', 3.4)}${star(164, 78, 6, '#ffd23f', 1.4)}${star(198, 104, 5, '#fff6c9', 1.4)}${C(194, 78, 10, '#fff48f', 2)}`,
@@ -287,7 +287,7 @@
       name: S('Sofà al galop', 'Sofá al galope', 'Galloping Sofa'),
       tag: S('al galop', 'al galope', 'at full gallop'),
       expr: 'happy', act: 'gallop', bits: ['lasso', 'star', 'sparkle'], tune: [392, 494, 587, 784],
-      say: L('Ihaaa! El sofà galopa!', '¡Yihaaa! ¡El sofá galopa!', 'Yeehaw! The sofa gallops!'),
+      say: L('Ihaaa! El sofà galopa!', '¡Yijaaa! ¡El sofá galopa!', 'Yeehaw! The sofa is galloping!'),
       perches: (pos) => PERCH.hay(...pos[0]) + PERCH.hay(...pos[1]) + PERCH.cushion(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#ffbe76"/>${C(292, 62, 28, '#ff7979', 3)}${cloud(82, 50, 0.9, '#fff2d8')}`,
       mid: () => `${P('M0 184L54 118H106L142 184Z M228 184L266 124H318L360 184Z', '#e07a5f', 3)}
@@ -314,7 +314,7 @@
       name: S('Sala de festa', 'Sala de fiesta', 'Party Floor'),
       tag: S('de festa', 'de fiesta', 'at a party'),
       expr: 'laugh', act: 'disco', bits: ['balloon', 'confetti', 'note'], tune: [523, 659, 784, 1047, 784, 1047],
-      say: L('Tuuut! Tothom a ballar la conga!', '¡Tuuut! ¡Todos a bailar la conga!', 'Toot! Everybody dance the conga!'),
+      say: L('Tuuut! Tothom a ballar la conga!', '¡Tuuut! ¡Todos a bailar la conga!', 'Toot! Everybody do the conga!'),
       perches: (pos) => PERCH.cushion(...pos[0]) + PERCH.cushion(...pos[1]) + PERCH.stool(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#3b1d68"/>
         ${P('M180 0L24 230H94Z', '#ff5d8f', 0)}${P('M180 0L266 230H336Z', '#56cfe1', 0)}${P('M180 0L138 230H222Z', '#ffd23f', 0)}`,
@@ -367,7 +367,7 @@
       name: S('Cuina', 'Cocina', 'Kitchen'),
       tag: S('amb sopa', 'con sopa', 'with soup'),
       expr: 'happy', act: 'toss', bits: ['croissant', 'bubble', 'sparkle'], tune: [392, 523, 659, 784],
-      say: L('Xup-xup! La sopa vessa pertot!', '¡Chup-chup! ¡La sopa rebosa por todas partes!', 'Bubble! The soup boils right over!'),
+      say: L('Xup-xup! La sopa vessa pertot!', '¡Chup-chup! ¡La sopa rebosa por todas partes!', 'Blub, blub! The soup is boiling over!'),
       perches: (pos) => PERCH.stool(...pos[0]) + PERCH.stool(...pos[1]) + PERCH.hay(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#fff4df"/>
         ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => R(i * 45, 118, 45, 42, 0, i % 2 ? '#ffe3b3' : '#fff9ee', 1.6)).join('')}`,
@@ -393,7 +393,7 @@
       name: S('Palau', 'Palacio', 'Palace'),
       tag: S('amb abelles', 'con abejas', 'with bees'),
       expr: 'serious', act: 'march', bits: ['bee', 'note', 'star'], tune: [392, 392, 523, 659],
-      say: L('Bzz! Una abella al nas… ha, ha, ha!', '¡Bzz! Una abeja en la nariz… ¡ja, ja, ja!', 'Buzz! A bee on the nose… ha, ha!'),
+      say: L('Bzz! Una abella al nas… ha, ha, ha!', '¡Bzz! Una abeja en la nariz… ¡ja, ja, ja!', 'Buzz! A bee on my nose… Ha, ha, ha!'),
       perches: (pos) => PERCH.cushion(...pos[0]) + PERCH.cushion(...pos[1]) + PERCH.stool(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#9bd8ff"/>${cloud(66, 46, 0.9)}${cloud(288, 50, 0.85)}`,
       mid: () => `${R(36, 88, 288, 134, 6, '#fff3dc', 3.5)}${P('M136 222V144Q180 112 224 144V222Z', '#ffd23f', 3.2)}
@@ -421,7 +421,7 @@
       name: S('Teulades', 'Tejados', 'Roofs'),
       tag: S('amb neu', 'con nieve', 'with snow'),
       expr: 'laugh', act: 'sleigh', bits: ['snow', 'gift', 'star'], tune: [659, 659, 659, 784, 523, 587, 659],
-      say: L('Ho, ho, ho! Regals per totes les teulades!', '¡Jo, jo, jo! ¡Regalos por todos los tejados!', 'Ho, ho, ho! Gifts over every roof!'),
+      say: L('Ho, ho, ho! Regals per totes les teulades!', '¡Jo, jo, jo! ¡Regalos por todos los tejados!', 'Ho, ho, ho! Presents for every roof!'),
       perches: (pos) => PERCH.chimney(...pos[0]) + PERCH.chimney(...pos[1]) + PERCH.cloudSeat(...pos[2]),
       sky: () => `<rect width="360" height="300" fill="#182459"/>
         ${C(292, 54, 22, '#fff8c9', 2.8)}${star(56, 46, 6, '#ffd23f', 1.5)}${star(140, 36, 5, '#fff', 1.2)}${star(224, 62, 6, '#ffd23f', 1.4)}`,
@@ -530,7 +530,7 @@
     },
     'guard+party': {
       title: () => S('Conga al palau!', '¡Conga en el palacio!', 'Palace Conga!'),
-      line: L('Els guàrdies del palau ballen la conga!', '¡Los guardias del palacio bailan la conga!', 'The palace guards dance the conga!'),
+      line: L('Els guàrdies del palau ballen la conga!', '¡Los guardias del palacio bailan la conga!', 'The palace guards do the conga!'),
       bits: ['note', 'balloon', 'confetti'],
     },
     'cap+crown': {
@@ -542,12 +542,12 @@
     },
     'cowboy+party': {
       title: () => S('Sofà de festa!', '¡Sofá de fiesta!', 'Party Sofa!'),
-      line: L('Ihaaa! Sofà de festa i confeti!', '¡Yihaaa! ¡Sofá de fiesta y confeti!', 'Yeehaw! Party sofa and confetti!'),
+      line: L('Ihaaa! Sofà de festa i confeti!', '¡Yijaaa! ¡Sofá de fiesta y confeti!', 'Yeehaw! Party sofa and confetti!'),
       bits: ['lasso', 'balloon', 'confetti'],
     },
     'santa+tophat': {
-      title: () => S('Màgia de Nadal!', '¡Magia de Navidad!', 'Holiday Magic!'),
-      line: L('Un conill ple de regals!', '¡Un conejo lleno de regalos!', 'A rabbit full of gifts!'),
+      title: () => S('Màgia de Nadal!', '¡Magia de Navidad!', 'Christmas Magic!'),
+      line: L('Un conill ple de regals!', '¡Un conejo lleno de regalos!', 'A rabbit with lots of presents!'),
       bits: ['rabbit', 'gift', 'snow'],
     },
     'chef+helmet': {
@@ -577,7 +577,7 @@
     },
     'cowboy+santa': {
       title: () => S('Trineu al galop!', '¡Trineo al galope!', 'Galloping Sleigh!'),
-      line: L('Ihaaa! Trineu al galop!', '¡Yihaaa! ¡Trineo al galope!', 'Yeehaw! Sleigh at full gallop!'),
+      line: L('Ihaaa! Trineu al galop!', '¡Yijaaa! ¡Trineo al galope!', 'Yeehaw! Sleigh at full gallop!'),
       bits: ['snow', 'lasso', 'gift'],
     },
     'crown+guard': {

@@ -154,7 +154,7 @@
       fact: L(
         "Saturn és un planeta daurat envoltat d'anells brillants. Els anells són moltíssims trossos de gel i roca!",
         'Saturno es un planeta dorado rodeado de anillos brillantes. ¡Los anillos son muchísimos trozos de hielo y roca!',
-        'Saturn is a golden planet wrapped in sparkly rings. The rings are made of countless chunks of ice and rock!'
+        'Saturn is a golden planet wrapped in sparkly rings. The rings are made of lots and lots of bits of ice and rock!'
       ),
       svg: SVG('#2a1d63',
         `<defs><clipPath id="s05-clip"><circle cx="80" cy="62" r="30"/></clipPath></defs>` +
@@ -216,7 +216,7 @@
       fact: L(
         "Els astronautes exploren l'espai. El seu vestit inflat du aire per respirar mentre suren per l'espai!",
         'Los astronautas exploran el espacio. ¡Su traje inflado lleva aire para respirar mientras flotan en el espacio!',
-        'Astronauts explore space. Their puffy suit carries air to breathe while they float in space!'
+        'Astronauts explore space. Their puffy suits carry air to breathe while they float in space!'
       ),
       svg: SVG('#241a5e',
         `<path d="M4 96 Q30 112 48 92" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>` +
@@ -256,7 +256,7 @@
       name: L('Estació Espacial', 'Estación Espacial', 'Space Station'),
       fact: L(
         "L'Estació Espacial és un laboratori que sura al voltant de la Terra. Li fa la volta unes 16 vegades cada dia!",
-        'La Estación Espacial es un laboratorio que flota alrededor de la Tierra. ¡Le da la vuelta unas 16 veces cada día!',
+        'La Estación Espacial es un laboratorio que flota alrededor de la Tierra. ¡Le da la vuelta unas dieciséis veces cada día!',
         'The Space Station is a science lab floating around Earth. It zooms all the way around about 16 times every day!'
       ),
       svg: SVG('#1c2258',
@@ -297,7 +297,7 @@
       fact: L(
         'Neptú és un gegant de gel blau, el planeta més llunyà del Sol. Hi bufen els vents més forts del Sistema Solar!',
         'Neptuno es un gigante de hielo azul, el planeta más lejano del Sol. ¡Allí soplan los vientos más fuertes del Sistema Solar!',
-        'Neptune is a deep-blue ice giant, the farthest planet from the Sun. It has the strongest winds in the Solar System!'
+        'Neptune is a deep-blue ice giant, the furthest planet from the Sun. It has the strongest winds in the Solar System!'
       ),
       svg: SVG('#161a4a',
         `<defs><clipPath id="s09-clip"><circle cx="80" cy="60" r="38"/></clipPath></defs>` +
@@ -397,7 +397,7 @@
       fact: L(
         "Una nebulosa és un núvol gegant de gas i pols d'estrelles de mil colors. En moltes neixen estrelles noves!",
         'Una nebulosa es una nube gigante de gas y polvo de estrellas de mil colores. ¡En muchas nacen estrellas nuevas!',
-        'A nebula is a giant, colourful cloud of gas and stardust. Many are nurseries where brand-new stars are born!'
+        'A nebula is a giant, colourful cloud of gas and stardust. In many of them, brand-new stars are born!'
       ),
       svg: SVG('#140c3a',
         `<defs>` +

@@ -4,7 +4,7 @@
   const R = window.Reserve, M = window.Mellis, A = window.ReserveArt, D = window.RESERVE_DATA, L = R.L;
   const T = {
     try: L('Duu cada bec al seu menjar.', 'Lleva cada pico a su comida.', 'Take each beak to its food.'),
-    no: L("Aquest bec no pot! Prova'n un altre.", '¡Este pico no puede! Prueba otro.', 'This beak cannot do it! Try another one.'),
+    no: L("Aquest bec no pot! Prova'n un altre.", '¡Este pico no puede! Prueba otro.', 'This beak can\'t do it! Try another one.'),
     all: L('Cada bec és una eina.', 'Cada pico es una herramienta.', 'Every beak is a tool.'),
     mission: L("Aquests ocells tenen gana. Ajuda'ls!", 'Estas aves tienen hambre. ¡Ayúdalas!', 'These birds are hungry. Help them!'),
     grey: L("Els flamencs joves són grisos. Dona'ls artèmies!", 'Los flamencos jóvenes son grises. ¡Dales artemias!', 'Young flamingos are grey. Give them shrimps!'),

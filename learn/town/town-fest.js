@@ -5,8 +5,8 @@
   const L = (ca, es, en) => ({ ca, es, en });
   const { $, on, wait, sfx } = TK;
   const X = {
-    lights: L('Ja és fosc! Passa el dit per les cases i encén els llums.', '¡Ya es de noche! Pasa el dedo por las casas y enciende las luces.', 'It is dark! Run your finger over the houses and turn on the lights.'),
-    fest: L('Quin dia! Tothom ha trobat ajuda, i ara feim festa.', '¡Qué día! Todo el mundo ha encontrado ayuda, y ahora hacemos fiesta.', 'What a day! Everybody found help, and now we are having a party.'),
+    lights: L('Ja és fosc! Passa el dit per les cases i encén els llums.', '¡Ya es de noche! Pasa el dedo por las casas y enciende las luces.', 'It\'s dark! Run your finger over the houses and turn on the lights.'),
+    fest: L('Quin dia! Tothom ha trobat ajuda, i ara feim festa.', '¡Qué día! Todo el mundo ha encontrado ayuda, y ahora hacemos fiesta.', 'What a day! Everybody found help, and now we\'re having a party.'),
   };
   const SCALE = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319, 1397, 1568, 1760, 1976];
   const BULB = ['#ffd23f', '#ff6fb5', '#5dffb0', '#8ecaff', '#ff9f1c'];

@@ -6,7 +6,7 @@ window.HouseKitchen = (C) => {
   const T = {
     cook: L('Què cuinam?', '¿Qué cocinamos?', 'What shall we cook?'), who: L("Qui s'ho menja?", '¿Quién se lo come?', 'Who will eat it?'), stir: L('Remenau!', '¡Removed!', 'Stir!'),
     good: L('Boníssim!', '¡Buenísimo!', 'Delicious!'), hot: L('Crema!', '¡Pica!', 'Hot, hot!'), yuck: L('Ecs! Un calcetí!', '¡Puaj! ¡Un calcetín!', 'Yuck! A sock!'), sour: L('Que agre!', '¡Qué ácido!', 'So sour!'),
-    fridge: L('Aquí hi penjarem les vostres postals!', '¡Aquí colgaremos vuestras postales!', 'We will hang your postcards here!'), card: L('Una postal', 'Una postal', 'A postcard'),
+    fridge: L('Aquí hi penjarem les vostres postals!', '¡Aquí colgaremos vuestras postales!', 'We\'ll hang your postcards here!'), card: L('Una postal', 'Una postal', 'A postcard'),
   };
   const FOOD = [['🍅', '#ff6b57'], ['🥕', '#ffa43d'], ['🧀', '#ffe066'], ['🍓', '#ff7fa8'], ['🍫', '#a8683c'], ['🐟', '#8fd3f0'], ['🌶️', '#ff3b30'], ['🍋', '#fff05a'], ['🥦', '#7ed957'], ['🧦', '#a78bfa']];
   const mix = (all) => { const n = all.map((i) => FOOD[i][1].slice(1).match(/../g).map((x) => parseInt(x, 16))); return `rgb(${[0, 1, 2].map((i) => Math.round(n.reduce((s, c) => s + c[i], 0) / n.length)).join(',')})`; };

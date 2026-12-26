@@ -13,7 +13,7 @@
     ['duck', 'Quack, quack!'],
     ['horse', 'Neigh, neigh!'],
     ['dog', 'Woof, woof!'],
-    ['cat', 'Meow, meow!'],
+    ['cat', 'Miaow, miaow!'],
   ];
   const CLUES = [
     ['cow', 'It is black and white and gives us milk.'],
@@ -40,7 +40,7 @@
     poster: { from: '#5ccf7a', to: '#f4a261', props: '🐄🐷🐑🦆' },
     backdrop: { sky: '#a8e2ff', ground: '#63be62', props: '🚜 🌾 🌻' },
     costume: {
-      id: 'farmer', emoji: '👒', name: { ca: 'Capell de pagesa', es: 'Sombrero de granjera', en: 'Farmer hat' },
+      id: 'farmer', emoji: '👒', name: { ca: 'Capell de pagesa', es: 'Sombrero de granjera', en: 'Farmer\'s hat' },
       svg: `<ellipse cx="100" cy="24" rx="72" ry="12" fill="#f3c669" ${ink}/>
         <path d="M58 24 q4 -34 42 -34 q38 0 42 34 z" fill="#f8d88a" ${ink}/>
         <path d="M58 18 h84" stroke="#5ccf7a" stroke-width="7"/>
@@ -59,7 +59,7 @@
           interactive: 'tap',
           stage: A.farmyardTapSVG(list),
           q: `Tap the <b>${ans}</b> in the farmyard!`,
-          a: `Yes! That is the ${ans}!`,
+          a: `Yes! That's the ${ans}!`,
           line: `I can see a ${ans} on the farm.`,
         };
       },
@@ -79,7 +79,7 @@
       },
       animal: () => T.pickWord({
         list: ANIMALS, n: 4,
-        q: 'What animal is on the farm?',
+        q: 'What animal is this?',
         a: (v) => `It is a ${v}!`,
         stage: (v) => A.farmAnimalSVG(v),
         line: (v) => `I can see a ${v}.`,

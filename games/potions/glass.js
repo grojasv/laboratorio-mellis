@@ -185,10 +185,10 @@
     stir:L('Remena amb el dit!','¡Remueve con el dedo!','Stir with your finger!'),
     right:L('Ho has endevinat!','¡Lo has adivinado!','You guessed it!'),
     other:L('Ui! Mira què ha passat!','¡Uy! ¡Mira qué ha pasado!','Oh! Look what happened!'),
-    tool:L('Com ho separam?','¿Cómo lo separamos?','How can we take it apart?'),
-    fail:L('Això no ho separa! Prova una altra cosa!','¡Eso no lo separa! ¡Prueba otra cosa!',"That doesn't take it apart! Try something else!"),
+    tool:L('Com ho separam?','¿Cómo lo separamos?','How can we separate it?'),
+    fail:L('Això no ho separa! Prova una altra cosa!','¡Eso no lo separa! ¡Prueba otra cosa!',"That doesn't separate it! Try something else!"),
     again:L('Una altra mescla!','¡Otra mezcla!','Another mixture!'),
-    brew:L('Feim la poció!','¡Hagamos la poción!',"Let's make the potion!"),
+    brew:L('Feim la poció!','¡A hacer la poción!',"Let's make the potion!"),
   };
   const mini=body=>svg('0 0 100 84',`<path d="M16 8V70Q16 78 24 78H76Q84 78 84 70V8" fill="#effcff"/><path d="M18 26H82V70Q82 76 76 76H24Q18 76 18 70Z" fill="#62ceee" stroke="none"/>${body}`);
   const lump=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#ffb347" stroke-width="3"/>`;
@@ -278,7 +278,7 @@
   // ---------- the measuring jug ----------
   const volume=['','¼ L','½ L','¾ L','1 L'];
   const amount=[
-    null,L('Un quart de litre','Un cuarto de litro','A quarter litre'),
+    null,L('Un quart de litre','Un cuarto de litro','A quarter of a litre'),
     L('Mig litre','Medio litro','Half a litre'),
     L('Tres quarts de litre','Tres cuartos de litro','Three quarters of a litre'),
     L('Un litre','Un litro','One litre'),
@@ -298,7 +298,7 @@
   function prompt(q){
     if(q.line) return q.line;
     if(q.kind==='scale') return L('Quanta aigua hi ha?', '¿Cuánta agua hay?', 'How much water is there?');
-    if(q.kind==='topUp') return L("Quant hi falta per arribar a {v}?", "¿Cuánto falta para llegar a {v}?", "How much more to reach {v}?");
+    if(q.kind==='topUp') return L("Quant hi falta per arribar a {v}?", "¿Cuánto falta para llegar a {v}?", "How much more to get to {v}?");
     return L('Omple la gerra!', '¡Llena la jarra!', 'Fill the jug!');
   }
   let shown='';
@@ -315,7 +315,7 @@
     $('measure').disabled=$('less').disabled=n===0;
     $('more').disabled=n===4;
     $('jugs').classList.toggle('dry',n===0);
-    const pour=M.t(L('Aboca-ho!', '¡Viértelo!', 'Pour it in!'));
+    const pour=M.t(L('Aboca-ho!', '¡Échalo!', 'Pour it in!'));
     $('measure').innerHTML=`<i>${jug(3)}</i>${pour}`;
     $('measure').ariaLabel=`${pour} ${volume[n]}`;
   }

@@ -102,13 +102,13 @@
   }
 
   W.add({
-    id: 'radio', name: L('El far de la ràdio', 'El faro de la radio', 'The radio lighthouse'), landmark, prizes, mount: 'scene',
+    id: 'radio', name: L('El far de la ràdio', 'El faro de la radio', 'The Radio Lighthouse'), landmark, prizes, mount: 'scene',
     own: { INK, ART, BOX, RED, WHITE, GLASS, L },
     ground: ['#e9c98f', '#5a4a6e'],
     // Two visitors at the sides, in the sea or by the coast; the third on the doorstep of the lighthouse
     spots: { up: [[9.5, 63], [90.5, 63], [50, 65]], side: [[6, 41], [94, 41], [50, 84]] },
     words: {
-      next: [L('Fes un teatre a la ràdio i vendrà!', '¡Haz un teatro en la radio y vendrá!', 'Make a radio play and it will come!'), L('Un altre teatre i aprèn el seu truc!', '¡Otro teatro y aprende su truco!', 'One more play and it learns its trick!'), L('Llegiu-ne un entre dues i serà daurat!', '¡Leed uno entre dos y será dorado!', 'Read one with somebody and it turns golden!'), L('És daurat!', '¡Es dorado!', 'It is golden!')],
+      next: [L('Fes un teatre a la ràdio i vendrà!', '¡Haz un teatro en la radio y vendrá!', 'Make a radio play and it will come!'), L('Un altre teatre i aprèn el seu truc!', '¡Otro teatro y aprende su truco!', 'One more play and it learns its trick!'), L('Llegiu-ne un entre dues i serà daurat!', '¡Leed uno entre dos y será de oro!', 'Read one with somebody and it turns gold!'), L('És daurat!', '¡Es de oro!', 'It\'s golden!')],
       play: L('A la ràdio!', '¡A la radio!', 'To the radio!'),
       steps: ['📖', '🎙️', '🎁'],
     },

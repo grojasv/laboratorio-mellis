@@ -37,7 +37,7 @@
       opts: Object.keys(A.COLOURS).map((c) => ({ id: c, en: c, swatch: A.COLOURS[c] })) },
     { id: 'like', q: 'What food do you like?', sub: { ca: "Quin menjar t'agrada?", es: '¿Qué comida te gusta?', en: 'Pick one' }, opts: 'food' },
     { id: 'dislike', q: "What food don't you like?", sub: { ca: "Quin menjar no t'agrada?", es: '¿Qué comida no te gusta?', en: 'Pick one' }, opts: 'food' },
-    { id: 'pet', q: "What's your favourite pet?", sub: { ca: 'Quin és el teu animal preferit?', es: '¿Cuál es tu mascota favorita?', en: 'Pick one' },
+    { id: 'pet', q: "What's your favourite pet?", sub: { ca: 'Quin és el teu animal preferit?', es: '¿Cuál es tu animal favorito?', en: 'Pick one' },
       opts: [['dog', '🐶'], ['cat', '🐱'], ['fish', '🐠'], ['rabbit', '🐰'], ['bird', '🐦'], ['hamster', '🐹'], ['horse', '🐴'], ['turtle', '🐢'], ['snake', '🐍']].map(([en, icon]) => ({ id: en, en, icon })) },
     { id: 'can', q: 'What can you do?', sub: { ca: 'Què saps fer?', es: '¿Qué sabes hacer?', en: 'Pick one' },
       opts: [['swim', '🏊'], ['dance', '💃'], ['sing', '🎤'], ['draw', '🎨'], ['ride a bike', '🚲'], ['jump', '🤸'], ['read', '📖'], ['run', '🏃'], ['cook', '🍳'],
@@ -56,12 +56,12 @@
   const TEXT = {
     title: { ca: 'Teatre de titelles', es: 'Teatro de títeres', en: 'Puppet Show' },
     pick: { ca: 'Tria el teu titella', es: 'Elige tu títere', en: 'Choose your puppet' },
-    newP: { ca: 'Titella nou', es: 'Nuevo títere', en: 'New puppet' },
+    newP: { ca: 'Titella nou', es: 'Títere nuevo', en: 'New puppet' },
     build: { ca: 'Fes el teu titella!', es: '¡Haz tu títere!', en: 'Make your puppet!' },
     mic: { ca: 'Llegeix en veu alta!', es: '¡Lee en voz alta!', en: 'Read it out loud!' },
     listening: { ca: "T'escolt... toca quan acabis", es: 'Te escucho... toca al terminar', en: "I'm listening... tap when done" },
     more: { ca: 'Llegeix-ho tot en veu alta!', es: '¡Léelo todo en voz alta!', en: 'Read it all out loud!' },
-    noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I read it out loud!' },
+    noMic: { ca: 'Ja ho he llegit en veu alta!', es: '¡Ya lo he leído en voz alta!', en: 'I\'ve read it out loud!' },
     noMicNote: { ca: 'Sense micròfon: llegeix-ho en veu alta igualment!', es: 'Sin micrófono: ¡léelo en voz alta igualmente!', en: 'No microphone: read it out loud anyway!' },
     tapLine: { ca: 'Toca la frase per escoltar-la', es: 'Toca la frase para escucharla', en: 'Tap the sentence to hear it' },
     watch: { ca: "Mira l'espectacle!", es: '¡Mira el espectáculo!', en: 'Watch the show!' },
@@ -72,15 +72,15 @@
     saveP: { ca: '✅ Desa', es: '✅ Guardar', en: '✅ Save' },
     nou: { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' },
     newCostume: { ca: 'Vestit nou!', es: '¡Disfraz nuevo!', en: 'New costume!' },
-    stampsLeft: { ca: 'espectacles per al vestit', es: 'espectáculos para el disfraz', en: 'shows to the costume' },
+    stampsLeft: { ca: 'espectacles per al vestit', es: 'espectáculos para el disfraz', en: 'shows for a costume' },
     unit: { ca: 'Què feim avui?', es: '¿Qué hacemos hoy?', en: 'What shall we play?' },
-    freeCta: { ca: 'Juga amb els titelles de fil!', es: '¡Juega con los títeres de hilos!', en: 'Play with string puppets!' },
+    freeCta: { ca: 'Juga amb els titelles de fil!', es: '¡Juega con los títeres de hilo!', en: 'Play with string puppets!' },
     tabPlays: { ca: '🎬 Obres', es: '🎬 Obras', en: '🎬 Plays' },
     tabUnits: { ca: '🎒 Unitats', es: '🎒 Unidades', en: '🎒 Units' },
-    tabFree: { ca: '🧵 Fil', es: '🧵 Hilos', en: '🧵 Strings' },
+    tabFree: { ca: '🧵 Fil', es: '🧵 Hilo', en: '🧵 Strings' },
     extraHeading: { ca: '✨ Més temes en anglès', es: '✨ Más temas en inglés', en: '✨ More English topics' },
-    freeTag: { ca: '🧵 Titelles de fil', es: '🧵 Títeres de hilos', en: '🧵 String puppets' },
-    freeSwap: { ca: 'Canvia de parella', es: 'Cambiar pareja', en: 'Swap partner' },
+    freeTag: { ca: '🧵 Titelles de fil', es: '🧵 Títeres de hilo', en: '🧵 String puppets' },
+    freeSwap: { ca: 'Canvia de parella', es: 'Cambiar de pareja', en: 'Swap partner' },
     freeBow: { ca: 'Reverència!', es: '¡Reverencia!', en: 'Take a bow!' },
     freeRec: { ca: 'Grava', es: 'Grabar', en: 'Record' },
     freeStop: { ca: 'Atura', es: 'Parar', en: 'Stop' },
@@ -1274,7 +1274,7 @@
       el.classList.add('end-sneeze');
       M.sounds.sneeze();
       M.confetti();
-      await sayP('ACHOO!');
+      await sayP('Atishoo!');
       await wait(700);
       await sayP('Excuse me!');
     } else if (ending === 'spin') {

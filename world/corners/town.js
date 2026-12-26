@@ -107,7 +107,7 @@
 
   W.add({
     id: 'town',
-    name: L('El nostre poble', 'Nuestro pueblo', 'Our town'),
+    name: L('El nostre poble', 'Nuestro pueblo', 'Our Town'),
     landmark, prizes,
     mount: 'scene',
     own: { P, C, E, R, G, many, INK, star, heart, plane, spiral, sunflower, PLOTS },

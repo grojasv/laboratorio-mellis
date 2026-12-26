@@ -226,7 +226,7 @@ test('intro: covers the hub from the first frame, a tap skips it, no replay, ?in
 test('languages: English when the phone speaks none of the three (kit 1.5), CA by tap, remembered, also in the games', { locale: 'fr-FR' }, async (page) => {
   await hub(page);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'English when the phone speaks none of the three');
-  assert.equal((await page.locator('#world-label').innerText()).trim(), 'The Mellis island');
+  assert.equal((await page.locator('#world-label').innerText()).trim(), 'Mellis Island');
   await page.locator('#controls .langs [data-lang=ca]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca');
   assert.equal((await page.locator('#world-label').innerText()).trim(), "L'illa de les Mellis");
@@ -403,7 +403,7 @@ test('backup: export, wipe, import: every key and the Ràdio Mellis shows come b
   const facts = await page.locator('.kit-bk-facts').innerText();
   assert.match(facts, /Juegos jugados: 4/, facts);
   assert.match(facts, /Premios ganados: [1-9]\d*/, facts);
-  assert.match(facts, /Emisiones de la Radio Mellis: 1/, facts);
+  assert.match(facts, /Emisiones de Radio Mellis: 1/, facts);
   const reloaded = page.waitForEvent('load');
   await page.locator('.kit-bk-yes').click();
   await reloaded;

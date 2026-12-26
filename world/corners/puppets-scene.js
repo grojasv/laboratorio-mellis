@@ -13,12 +13,12 @@
   const T = {
     begin: L('Que comenci la funció!', '¡Que empiece la función!', 'Let the show begin!'),
     bravo: L('Bravo! Quina funció!', '¡Bravo! ¡Qué función!', 'Bravo! What a show!'),
-    all: L('Avui hi ha treballat tothom! Bravo!', '¡Hoy han trabajado todos! ¡Bravo!', 'Everybody worked tonight! Bravo!'),
+    all: L('Avui hi ha treballat tothom! Bravo!', '¡Hoy han actuado todos! ¡Bravo!', 'Everybody was on stage today! Bravo!'),
     rope: L('Teló!', '¡Telón!', 'Curtain!'),
-    who: L('Qui actua avui?', '¿Quién actúa hoy?', 'Who is on tonight?'),
+    who: L('Qui actua avui?', '¿Quién actúa hoy?', 'Who\'s on stage today?'),
     door: L('A la porta del teatre', 'En la puerta del teatro', 'At the theatre door'),
     nights: L('Les nostres funcions', 'Nuestras funciones', 'Our shows'),
-    none: L('Obriu el teló i jugau: el cartell de cada funció quedarà aquí!', '¡Abrid el telón y jugad: el cartel de cada función se quedará aquí!', 'Open the curtain and play: the poster of every show stays here!'),
+    none: L('Obriu el teló i jugau: el cartell de cada funció quedarà aquí!', '¡Abrid el telón y jugad: el cartel de cada función se quedará aquí!', 'Open the curtain and play! Every show leaves its poster here!'),
     film: L('Mira la pel·lícula', 'Ver la película', 'Watch the film'),
     here: L('Al nostre teatre', 'A nuestro teatro', 'On our stage'),
     learn: L("A assajar-la!", '¡A ensayarla!', "Let's rehearse it!"),
@@ -559,7 +559,7 @@
       const me = a.who.w.startsWith('p:') && (pups().find((x) => 'p:' + x.id === a.who.w) || {}).me;
       if (me) return [me.name && `Hello! My name is ${me.name}.`, me.like && `I like ${me.like}.`, me.can && `I can ${me.can}!`, me.colour && `My favourite colour is ${me.colour}.`, me.dislike && `I don't like ${me.dislike}.`].filter(Boolean);
       const own = window.PuppetPlaysData.PLAYS.flatMap((x) => x.lines).filter((x) => x.speaker === a.who.w).map((x) => x.line.replace(/<[^>]+>/g, ''));
-      return own.length ? own : ['Hello, everybody!', 'Let us play!'];
+      return own.length ? own : ['Hello, everybody!', "Let's play!"];
     }
     let hurry = false;
     async function talk() {

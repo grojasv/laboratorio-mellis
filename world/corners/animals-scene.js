@@ -14,7 +14,7 @@
   const { ART, INK, flower } = own;
   const T = {
     pull: L('Estira la terra amb el dit!', '¡Estira la tierra con el dedo!', 'Pull the land with your finger!'),
-    full: L('Tots tenen casa! Quin refugi!', '¡Todos tienen casa! ¡Qué refugio!', 'Everybody has a home! What a refuge!'),
+    full: L('Tots tenen casa! Quin refugi!', '¡Todos tienen casa! ¡Qué refugio!', 'Everybody has a home! What a great refuge!'),
   };
 
   // ---------- The rules: the land and its places ----------

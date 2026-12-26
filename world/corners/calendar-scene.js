@@ -22,12 +22,12 @@
   };
   // What each month is about: its sign says it
   const TELLS = [
-    L('Al gener, foguerons i dimonis per Sant Antoni!', '¡En enero, hogueras y demonios por Sant Antoni!', 'In January, bonfires and dancing devils!'),
+    L('Al gener, foguerons i dimonis per Sant Antoni!', '¡En enero, hogueras y dimonis por Sant Antoni!', 'In January, bonfires and dancing dimonis!'),
     L('Al febrer, floreixen els ametllers!', '¡En febrero florecen los almendros!', 'In February, the almond trees blossom!'),
-    L('Al març, fa vent i volen les milotxes!', '¡En marzo hace viento y vuelan las cometas!', 'In March, the wind blows and kites fly!'),
-    L("A l'abril, llibres i roses per Sant Jordi!", '¡En abril, libros y rosas por Sant Jordi!', "In April, books and roses for Saint George's Day!"),
+    L('Al març, fa vent i volen les milotxes!', '¡En marzo hace viento y vuelan las cometas!', 'In March, the wind blows and the kites fly!'),
+    L("A l'abril, llibres i roses per Sant Jordi!", '¡En abril, libros y rosas por Sant Jordi!', "In April, books and roses for Sant Jordi!"),
     L('Al maig, el camp és ple de flors!', '¡En mayo, el campo está lleno de flores!', 'In May, the fields are full of flowers!'),
-    L('Al juny, foc i mar la nit de Sant Joan!', '¡En junio, fuego y mar la noche de San Juan!', "In June, fires by the sea on Saint John's Night!"),
+    L('Al juny, foc i mar la nit de Sant Joan!', '¡En junio, fuego y mar la noche de San Juan!', "In June, bonfires by the sea on Sant Joan night!"),
     L('Al juliol, gelats i banys a la cala!', '¡En julio, helados y baños en la cala!', 'In July, ice cream and a swim in the cove!'),
     L("A l'agost, festa al poble!", '¡En agosto, fiesta en el pueblo!', 'In August, the village has a party!'),
     L('Al setembre, collim el raïm!', '¡En septiembre recogemos la uva!', 'In September, we pick the grapes!'),
@@ -36,7 +36,7 @@
     L('Al desembre, neu i Nadal!', '¡En diciembre, nieve y Navidad!', 'In December, snow and Christmas!'),
   ];
   const T = {
-    party: L("Festa al món de l'any!", '¡Fiesta en el mundo del año!', 'A party on the world of the year!'),
+    party: L("Festa al món de l'any!", '¡Fiesta en el mundo del año!', 'A party in the World of the Year!'),
     newYear: L('Una volta sencera! Bon any nou!', '¡Una vuelta entera! ¡Feliz año nuevo!', 'All the way round! Happy New Year!'),
   };
 
@@ -213,7 +213,7 @@
   // ---------- Two neighbours of the year, together: what they do (a on the left, b on the right) ----------
   const K = (x, y, rot = 0, sx = 1, sy = sx) => ({ transform: `translate(${x}%, ${y}%) rotate(${rot}deg) scale(${sx}, ${sy})` }), O = K(0, 0);
   const PAIRS = [
-    { say: L("En Dimoniet i n'Ametlleret torren ametlles!", '¡El Diablillo y el Almendrito tuestan almendras!', 'Little Dimoni and Almond Sprout roast almonds!'), ms: 2600, bits: ['petal', 'spark', 'date'],
+    { say: L("En Dimoniet i n'Ametlleret torren ametlles!", '¡El Dimoniet y el Almendrito tuestan almendras!', 'Little Dimoni and Almond Sprout roast almonds!'), ms: 2600, bits: ['petal', 'spark', 'date'],
       a: [O, K(10, -8, 10), O, K(10, -8, 10), K(26, -20, 14), K(14, 0, 8), O], b: [O, O, K(0, 0, -6), K(0, 0, 7), K(-4, 0, -12), K(4, -26, 12), O] },
     { say: L("Na Milotxa fa volar els pètals de n'Ametlleret!", '¡La Cometa hace volar los pétalos del Almendrito!', "Kitey blows Almond Sprout's petals sky high!"), ms: 2800, bits: ['petal', 'petal', 'petal'], many: 18,
       a: [O, K(0, 0, -8), K(0, 0, 9, 1.06), K(0, 0, -8), K(0, 0, 9, 1.06), O], b: [O, K(-60, -70, -20), K(-130, -40, -60), K(-90, 10, -180), K(-20, -60, -300), K(0, 0, -360)] },
@@ -227,15 +227,15 @@
       a: [O, K(0, 4, 0, 1.1, 0.9), K(14, -30, 12), K(18, -30, 8), K(14, -30, 14), O, K(0, -10, -6)], b: [O, O, K(0, 0, 4), K(0, 2, -3, 1.18, 0.78), K(0, 3, 3, 1.4, 0.5), K(0, 0, -4, 0.92, 1.1), O] },
     { say: L("En Gelatet navega damunt d'en Flamenc!", '¡El Heladito navega encima del Flamenco!', 'Scoopy Cone sails on Pool Flamingo!'), ms: 3200, bits: ['drop', 'drop', 'heart'], over: 'a',
       a: [O, K(40, -90, 20, 0.8), K(76, -52, 0, 0.8), K(70, -54, -10, 0.8), K(82, -50, 10, 0.8), K(70, -54, -10, 0.8), O], b: [O, O, K(0, 4, 0, 1.08, 0.94), K(-6, 0, -8), K(6, 0, 8), K(-6, 0, -8), O] },
-    { say: L('En Flamenc i en Raïmet trepitgen raïm!', '¡El Flamenco y el Racimito pisan la uva!', 'Flamingo and Grape Bunch stomp the grapes!'), ms: 2800, bits: ['grape', 'grape', 'note'],
+    { say: L('En Flamenc i en Raïmet trepitgen raïm!', '¡El Flamenco y el Racimito pisan la uva!', 'Pool Flamingo and Grapey stomp on the grapes!'), ms: 2800, bits: ['grape', 'grape', 'note'],
       a: [O, K(0, -34), K(0, 4, 0, 1.14, 0.82), K(0, -34), K(0, 4, 0, 1.14, 0.82), K(0, -34), K(0, 4, 0, 1.14, 0.82), O], b: [O, K(0, 4, 0, 1.14, 0.82), K(0, -34), K(0, 4, 0, 1.14, 0.82), K(0, -34), K(0, 4, 0, 1.14, 0.82), K(0, -34), O] },
-    { say: L('En Raïmet i en Bunyolet ballen en rodona!', '¡El Racimito y el Buñuelito bailan en corro!', 'Grape Bunch and Bouncy Bunyol dance in a ring!'), ms: 3200, bits: ['note', 'grape', 'bunyol'], ring: true,
+    { say: L('En Raïmet i en Bunyolet ballen en rodona!', '¡El Racimito y el Buñuelito bailan en corro!', 'Grapey and Bouncy Bunyol dance in a ring!'), ms: 3200, bits: ['note', 'grape', 'bunyol'], ring: true,
       a: [O, K(48, 10, 8, 1.08), K(96, 0, 0), K(48, -12, -8, 0.88), O, K(48, 10, 8, 1.08), K(96, 0, 0), K(48, -12, -8, 0.88), O], b: [O, K(-48, -12, 8, 0.88), K(-96, 0, 0), K(-48, 10, -8, 1.08), O, K(-48, -12, 8, 0.88), K(-96, 0, 0), K(-48, 10, -8, 1.08), O] },
     { say: L('En Bunyolet rodola i na Castanya fa un bot!', '¡El Buñuelito rueda y la Castaña pega un salto!', 'Bouncy Bunyol rolls and Poppy Chestnut jumps!'), ms: 2800, bits: ['chestnutbit', 'leafdry'],
       a: [O, K(-24, 0, -90), K(60, 0, 360), K(30, 0, 300), K(60, 0, 360), K(20, 0, 60), O], b: [O, O, K(6, -120, 160, 0.95), K(0, 4, 360, 1.12, 0.84), K(0, -60, 360), K(0, 0, 360), K(0, 0, 360)] },
-    { say: L("Na Castanya escalfa n'Estrelleta amb una abraçada!", '¡La Castaña calienta a la Estrellita con un abrazo!', 'Poppy Chestnut warms Nadal Star with a hug!'), ms: 3000, bits: ['heart', 'flake', 'heart'],
+    { say: L("Na Castanya escalfa n'Estrelleta amb una abraçada!", '¡La Castaña calienta a la Estrellita con un abrazo!', 'Poppy Chestnut warms Christmas Star with a hug!'), ms: 3000, bits: ['heart', 'flake', 'heart'],
       a: [O, K(16, 0, 8), K(26, 0, 12, 1.05), K(24, 0, 8, 1.05), K(26, 0, 12, 1.05), O], b: [O, K(3, 0, 3), K(-20, 0, -12, 1.05), K(-22, 0, -8, 1.05), K(-20, 0, -12, 1.05), O] },
-    { say: L("N'Estrelleta i en Dimoniet fan la festa d'any nou!", '¡La Estrellita y el Diablillo celebran el año nuevo!', "Nadal Star and Little Dimoni celebrate New Year!"), ms: 3200, bits: ['star', 'confetti', 'confetti2'], many: 18, boom: true,
+    { say: L("N'Estrelleta i en Dimoniet fan la festa d'any nou!", '¡La Estrellita y el Dimoniet celebran el año nuevo!', "Christmas Star and Little Dimoni celebrate New Year!"), ms: 3200, bits: ['star', 'confetti', 'confetti2'], many: 18, boom: true,
       a: [O, K(0, 4, 0, 1.1, 0.88), K(10, -150, 360, 0.9), K(10, -160, 380, 0.95), K(0, -90, 400), K(0, 0, 360), K(0, 0, 360)], b: [O, K(0, -14, -14), K(0, 0, 14), K(0, -14, -14), K(0, 0, 14), K(0, -40, 0), O] },
   ];
 
@@ -255,12 +255,12 @@
     heap: () => leaf(50, 78, 48, 26, 12, '#a8542e', '#d97a34', '#f3a64a') + [[20, 70], [40, 60], [62, 64], [80, 74], [50, 84], [30, 86]].map(([x, y], i) => p(`M${x - 8} ${y + 3} q1 -9 15 -8 q1 10 -15 8 Z`, ['#ffd05c', '#e4572e', '#ff9f3c'][i % 3], 2)).join(''),
   };
   const HAPPENS = {
-    brr: { wear: 'hat', say: L('Brrr, quin fred!', '¡Brrr, qué frío!', 'Brrr, how cold!'), bits: ['flake'], ms: 1500, to: [O, ...times(10).map((i) => (i % 2 ? K(-5, 0, -2.5, 0.97, 1) : K(5, 0, 2.5, 0.97, 1))), O], play: () => times(9).forEach((i) => W.note(i % 2 ? 460 : 520, i * 0.09, 0.05, 'square', 0.04)) },
+    brr: { wear: 'hat', say: L('Brrr, quin fred!', '¡Brrr, qué frío!', 'Brrr, it\'s freezing!'), bits: ['flake'], ms: 1500, to: [O, ...times(10).map((i) => (i % 2 ? K(-5, 0, -2.5, 0.97, 1) : K(5, 0, 2.5, 0.97, 1))), O], play: () => times(9).forEach((i) => W.note(i % 2 ? 460 : 520, i * 0.09, 0.05, 'square', 0.04)) },
     ice: { wear: 'hat', pop: 'ice', say: L("Ui, m'he fet de gel!", '¡Uy, me he hecho de hielo!', "Oh no, I'm an ice cube!"), bits: ['flake', 'spark'], ms: 2300, to: [O, K(0, 0, 0), K(4, 0, 3), K(-4, 0, -3), K(6, 0, 5), K(-6, 0, -5), K(0, -20, 0, 1.08), O], play: () => { W.note(1400, 0, 0.5, 'sine', 0.1, 2400); W.note(900, 1.7, 0.2, 'square', 0.06, 300); } },
     melt: { wear: 'puddle', say: L('Ai, que em fonc! Ha, ha, ha!', '¡Ay, que me derrito! ¡Ja, ja, ja!', "Oh, I'm melting! Ha, ha, ha!"), bits: ['drop'], ms: 2600, to: [O, K(0, 2, 3, 1.08, 0.88), K(0, 3, -3, 1.26, 0.6), K(0, 4, 0, 1.55, 0.26), K(0, 4, 2, 1.5, 0.32), K(0, 4, -2, 1.55, 0.27), K(0, -16, 0, 0.88, 1.16), O], play: () => { W.note(620, 0, 1.1, 'sine', 0.14, 170); [0, 1, 2].forEach((i) => W.note(520, 1.4 + i * 0.14, 0.1, 'triangle', 0.13, 660)); } },
     cool: { wear: 'glasses', say: L("Que bé que s'està al sol!", '¡Qué bien se está al sol!', "It's lovely in the sun!"), bits: ['spark'], ms: 1900, to: [O, K(0, 0, -12), K(0, -4, -12), K(0, 0, -12), K(0, -4, 12), K(0, 0, 12), O], play: () => [392, 494, 587, 740].forEach((h, i) => W.note(h, i * 0.18, 0.4, 'triangle', 0.12)) },
-    swim: { wear: 'ring', say: L("Tothom a l'aigua!", '¡Al agua, patos!', 'Everybody in the water!'), bits: ['drop'], ms: 1900, to: [O, K(0, 5, 0, 1.1, 0.88), K(0, -60, 200), K(0, -20, 350), K(0, 6, 360, 1.2, 0.74), K(0, -6, 360), K(0, 0, 360)], play: () => { W.note(500, 0, 0.3, 'sine', 0.14, 900); W.note(900, 0.95, 0.4, 'sine', 0.16, 160); } },
-    atxim: { wear: 'flower', say: L('Atxim! Quantes flors!', '¡Achís! ¡Cuántas flores!', 'Achoo! So many flowers!'), bits: ['petal'], many: 14, ms: 1700, to: [O, K(0, 0, -6, 1.02, 1.04), K(0, -4, -12, 1.04, 1.1), K(0, -4, -14, 1.05, 1.12), K(4, 4, 22, 1.16, 0.82), K(0, -8, 0), O], play: () => { W.note(420, 0, 0.7, 'sine', 0.1, 700); W.note(900, 0.95, 0.25, 'sawtooth', 0.08, 200); } },
+    swim: { wear: 'ring', say: L("Tothom a l'aigua!", '¡Al agua, patos!', 'Everybody into the water!'), bits: ['drop'], ms: 1900, to: [O, K(0, 5, 0, 1.1, 0.88), K(0, -60, 200), K(0, -20, 350), K(0, 6, 360, 1.2, 0.74), K(0, -6, 360), K(0, 0, 360)], play: () => { W.note(500, 0, 0.3, 'sine', 0.14, 900); W.note(900, 0.95, 0.4, 'sine', 0.16, 160); } },
+    atxim: { wear: 'flower', say: L('Atxim! Quantes flors!', '¡Achís! ¡Cuántas flores!', 'Atishoo! So many flowers!'), bits: ['petal'], many: 14, ms: 1700, to: [O, K(0, 0, -6, 1.02, 1.04), K(0, -4, -12, 1.04, 1.1), K(0, -4, -14, 1.05, 1.12), K(4, 4, 22, 1.16, 0.82), K(0, -8, 0), O], play: () => { W.note(420, 0, 0.7, 'sine', 0.1, 700); W.note(900, 0.95, 0.25, 'sawtooth', 0.08, 200); } },
     butter: { wear: 'butterfly', say: L('Ai, quines pessigolles!', '¡Ay, qué cosquillas!', 'Hee hee, that tickles!'), bits: ['butterfly'], ms: 1900, to: [O, K(-4, 0, -8), K(4, -4, 8), K(-4, 0, -8), K(4, -4, 8), K(-3, 0, -5), K(0, -14), O], play: () => times(7).forEach((i) => W.note(700 + (i % 3) * 120, i * 0.13, 0.1, 'triangle', 0.1, 900)) },
     wind: { wear: 'leaf', say: L('Ui, quin vent que fa!', '¡Uy, qué viento hace!', 'Whoosh, what a wind!'), bits: ['leafdry', 'leafred'], many: 12, ms: 2200, to: [O, K(-10, 0, -16), K(-30, -50, -120), K(20, -100, -260), K(40, -60, -340), K(0, 4, -360, 1.1, 0.88), K(0, 0, -360)], play: () => { W.note(300, 0, 1.2, 'sine', 0.12, 1000); W.note(1000, 0.9, 0.8, 'sine', 0.09, 340); } },
     rain: { wear: 'umbrella', say: L('Plou! Sort del paraigua!', '¡Llueve! ¡Menos mal que hay paraguas!', "It's raining! Hooray for umbrellas!"), bits: ['drop'], many: 14, ms: 2200, to: [O, K(0, 4, 0, 1.08, 0.9), K(4, -60, 8), K(-6, -74, -8), K(5, -40, 6), K(0, 3, 0, 1.06, 0.92), O], play: () => times(12).forEach((i) => W.note(1200 + ((i * 7) % 5) * 160, i * 0.11, 0.06, 'sine', 0.07)) },

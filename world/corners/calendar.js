@@ -37,7 +37,7 @@
   const MONTHS = [
     {
       id: 'dimoni', month: 0,
-      name: L('En Dimoniet', 'El Diablillo', 'Little Dimoni'),
+      name: L('En Dimoniet', 'El Dimoniet', 'Little Dimoni'),
       traits: ['walks', 'dances'],
       trick(el) {
         // Fire-belch jig with percussive drum beats!
@@ -170,7 +170,7 @@
     },
     {
       id: 'coet', month: 5,
-      name: L('En Coet', 'El Cohete', 'Sant Joan Rocket'),
+      name: L('En Coet', 'El Cohete', 'Rocket'),
       traits: ['flies', 'glows'],
       trick(el) {
         // Shakes on pad, blasts off with a whoosh & Sant Joan firework stars!
@@ -238,7 +238,7 @@
     },
     {
       id: 'raim', month: 8,
-      name: L('En Raïmet', 'El Racimito', 'Grape Bunch'),
+      name: L('En Raïmet', 'El Racimito', 'Grapey'),
       traits: ['walks', 'dances'],
       trick(el) {
         // Squishy grape stomp! Rapid left-right stomps with purple juice splashes!
@@ -316,7 +316,7 @@
     },
     {
       id: 'estrella', month: 11,
-      name: L("N'Estrelleta", 'La Estrellita', 'Nadal Star'),
+      name: L("N'Estrelleta", 'La Estrellita', 'Christmas Star'),
       traits: ['flies', 'glows'],
       trick(el) {
         // Snowglobe twirl with crisp jingle-bell notes & falling snowflakes!

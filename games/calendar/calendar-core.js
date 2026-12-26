@@ -118,7 +118,7 @@
     const l = langOf(lang);
     if (l === 'ca') return `${d} ${ofMonth(m, 'ca')}`;
     if (l === 'es') return `${d} de ${D.MONTHS.es[m]}`;
-    return `${D.MONTHS.en[m]} ${d}`;
+    return `${d} ${D.MONTHS.en[m]}`;
   };
   const fullDateLabel = (dt, lang) => {
     const l = langOf(lang);
@@ -126,7 +126,7 @@
     const d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
     if (l === 'ca') return `${cap(dayName(dow, 'ca'))}, ${d} ${ofMonth(m, 'ca')} de ${y}`;
     if (l === 'es') return `${cap(dayName(dow, 'es'))}, ${d} de ${D.MONTHS.es[m]} de ${y}`;
-    return `${dayName(dow, 'en')}, ${D.MONTHS.en[m]} ${d}, ${y}`;
+    return `${dayName(dow, 'en')} ${d} ${D.MONTHS.en[m]} ${y}`;
   };
   const pretend = (d, lang) => {
     const l = langOf(lang);
@@ -427,7 +427,7 @@
           const l = langOf(lang);
           if (l === 'ca') return 'Penja les dates per ordre, de la primera de l’any a la darrera!';
           if (l === 'es') return '¡Cuelga las fechas en orden, de la primera del año a la última!';
-          return 'Hang the dates in order, from the first of the year to the last!';
+          return 'Hang up the dates in order, from the first of the year to the last!';
         },
       };
     }
@@ -459,7 +459,7 @@
           const l = langOf(lang);
           if (l === 'ca') return 'Ordena aquestes festes de gener a desembre!';
           if (l === 'es') return '¡Ordena estas fiestas de enero a diciembre!';
-          return 'Order these feasts from January to December!';
+          return 'Put these festivals in order, from January to December!';
         },
       };
     }
@@ -482,7 +482,7 @@
         const l = langOf(lang);
         if (l === 'ca') return 'Ordena aquests mesos de gener a desembre!';
         if (l === 'es') return '¡Ordena estos meses de enero a diciembre!';
-        return 'Order these months from January to December!';
+        return 'Put these months in order, from January to December!';
       },
     };
   }
@@ -684,7 +684,7 @@
               const l = langOf(lang);
               if (l === 'ca') return `Cerca al calendari: ${ev.name.ca}.`;
               if (l === 'es') return `Busca en el calendario: ${ev.name.es}.`;
-              return `Find on the calendar: ${ev.name.en}.`;
+              return `Find ${ev.name.en} on the calendar.`;
             },
           };
         },
@@ -703,7 +703,7 @@
               const l = langOf(lang);
               const p = pretend(d, l);
               if (l === 'ca') return `${p} Toca el dia d'aquí a ${k} dies.`;
-              if (l === 'es') return `${p} Toca el día de dentro de ${k} días.`;
+              if (l === 'es') return `${p} Toca el día que será dentro de ${k} días.`;
               return `${p} Tap the day ${k} days from now.`;
             },
           };
@@ -719,7 +719,7 @@
               const l = langOf(lang);
               const p = pretend(d, l);
               if (l === 'ca') return `${p} Toca el dia de fa ${k} dies.`;
-              if (l === 'es') return `${p} Toca el día de hace ${k} días.`;
+              if (l === 'es') return `${p} Toca el día que fue hace ${k} días.`;
               return `${p} Tap the day ${k} days ago.`;
             },
           };
@@ -741,11 +741,11 @@
                 : (l === 'ca' ? 'dues setmanes' : l === 'es' ? 'dos semanas' : 'two weeks');
               if (fwd) {
                 if (l === 'ca') return `${p} Toca el dia d'aquí a ${ws}.`;
-                if (l === 'es') return `${p} Toca el día de dentro de ${ws}.`;
+                if (l === 'es') return `${p} Toca el día que será dentro de ${ws}.`;
                 return `${p} Tap the day ${ws} from now.`;
               }
               if (l === 'ca') return `${p} Toca el dia de fa ${ws}.`;
-              if (l === 'es') return `${p} Toca el día de hace ${ws}.`;
+              if (l === 'es') return `${p} Toca el día que fue hace ${ws}.`;
               return `${p} Tap the day ${ws} ago.`;
             },
           };
@@ -855,7 +855,7 @@
               const l = langOf(lang);
               if (l === 'ca') return `La data ${date} és de quin mes? Gira la roda!`;
               if (l === 'es') return `La fecha ${date}, ¿de qué mes es? ¡Gira la rueda!`;
-              return `Which month is ${date}? Turn the wheel!`;
+              return `Which month is ${date} in? Turn the wheel!`;
             },
           };
         },
@@ -871,7 +871,7 @@
               const l = langOf(lang);
               if (l === 'ca') return `${ev.e} En quin mes és ${ev.name.ca}? Gira la roda!`;
               if (l === 'es') return `${ev.e} ¿En qué mes es ${ev.name.es}? ¡Gira la rueda!`;
-              return `${ev.e} Which month is ${ev.name.en}? Turn the wheel!`;
+              return `${ev.e} Which month is ${ev.name.en} in? Turn the wheel!`;
             },
           };
         },
@@ -906,7 +906,7 @@
               const l = langOf(lang);
               if (l === 'ca') return `Quants dies té el mes ${ofMonth(m, 'ca')}?`;
               if (l === 'es') return `¿Cuántos días tiene el mes ${ofMonth(m, 'es')}?`;
-              return `How many days does ${ofMonth(m, 'en')} have?`;
+              return `How many days are there in ${ofMonth(m, 'en')}?`;
             },
           };
         },
@@ -923,7 +923,7 @@
               const l = langOf(lang);
               const p = pretend(d, l);
               if (l === 'ca') return `${p} Toca el dia d'aquí a ${k} dies.`;
-              if (l === 'es') return `${p} Toca el día de dentro de ${k} días.`;
+              if (l === 'es') return `${p} Toca el día que será dentro de ${k} días.`;
               return `${p} Tap the day ${k} days from now.`;
             },
           };

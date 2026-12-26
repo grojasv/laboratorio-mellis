@@ -14,8 +14,8 @@
   const L = (ca, es, en) => ({ ca, es, en });
   const { INK, SKIN, DARK, HAIR, STRAW } = own;
   const T = {
-    big: L('ATXIM!', '¡ACHÍS!', 'ACHOO!'), sorry: L('Ai, perdó!', '¡Uy, perdón!', 'Oops, sorry!'), soon: L('Ui, que esternud!', '¡Uy, que estornudo!', 'Uh-oh, I am going to sneeze!'),
-    tooth: L('Una dent nova!', '¡Un diente nuevo!', 'A new tooth!'), line: L('Els mocadors', 'Los pañuelos', 'The handkerchiefs'),
+    big: L('ATXIM!', '¡ACHÍS!', 'ATISHOO!'), sorry: L('Ai, perdó!', '¡Uy, perdón!', 'Oops, sorry!'), soon: L('Ui, que esternud!', '¡Uy, que estornudo!', 'Uh-oh, I\'m going to sneeze!'),
+    tooth: L('Una dent nova!', '¡Un diente nuevo!', 'A new tooth!'), line: L('Els mocadors', 'Los pañuelos', 'The hankies'),
     head: L('El cervell', 'El cerebro', 'The brain'), lungL: L('Un pulmó', 'Un pulmón', 'A lung'), lungR: L("L'altre pulmó", 'El otro pulmón', 'The other lung'), heart: L('El cor', 'El corazón', 'The heart'),
     belly: L("L'estómac", 'El estómago', 'The stomach'), gut: L('El budell', 'El intestino', 'The gut'), nose: L('El nas', 'La nariz', 'His nose'), foot: L('El peu', 'El pie', 'His foot'), bub: L('La Bombolla', 'La Burbuja', 'The Bubble'),
   };

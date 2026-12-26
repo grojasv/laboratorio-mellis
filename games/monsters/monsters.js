@@ -9,20 +9,20 @@
 
   const TEXT = {
     title: { ca: "L'escola dels monstres", es: 'La escuela de los monstruos', en: 'Monster School' },
-    ask: { ca: 'Què aprenen avui?', es: '¿Qué aprenden hoy?', en: 'What do they learn today?' },
+    ask: { ca: 'Què aprenen avui?', es: '¿Qué aprenden hoy?', en: 'What are they learning today?' },
     listen: { ca: 'Escolta bé!', es: '¡Escucha bien!', en: 'Listen carefully!' },
-    lamp: { ca: 'Toca la paraula que no entens!', es: '¡Toca la palabra que no entiendes!', en: "Tap the word you don't know!" },
+    lamp: { ca: 'Toca la paraula que no entens!', es: '¡Toca la palabra que no entiendas!', en: "Tap the word you don't know!" },
     win: { ca: 'La foto de la classe!', es: '¡La foto de la clase!', en: 'The class photo!' },
     album: { ca: 'Els meus monstres', es: 'Mis monstruos', en: 'My monsters' },
     empty: { ca: 'Encara no hi ha cap monstre. Fes el primer!', es: 'Todavía no hay monstruos. ¡Haz el primero!', en: 'No monsters yet. Make the first one!' },
     full: { ca: "L'escola és plena! Tria un monstre i digues-li adeu per fer lloc.", es: '¡La escuela está llena! Elige un monstruo y dile adiós para hacer sitio.', en: 'The school is full! Pick a monster and say goodbye to make room.' },
-    door: { ca: "L'escola és plena: els nous esperen a la porta. Toca aquí per fer-los lloc!", es: 'La escuela está llena: los nuevos esperan en la puerta. ¡Toca aquí para hacerles sitio!', en: 'The school is full: the new ones wait at the door. Tap here to make room!' },
-    bye: { ca: "Segur? Se'n va i no torna. Toca 👋 una altra vegada.", es: '¿Seguro? Se va y no vuelve. Toca 👋 otra vez.', en: 'Sure? It leaves for good. Tap 👋 again.' },
+    door: { ca: "L'escola és plena: els nous esperen a la porta. Toca aquí per fer-los lloc!", es: 'La escuela está llena: los nuevos esperan en la puerta. ¡Toca aquí para hacerles sitio!', en: 'The school is full: the new ones are waiting at the door. Tap here to make room!' },
+    bye: { ca: "Segur? Se'n va i no torna. Toca 👋 una altra vegada.", es: '¿Seguro? Se va y no vuelve. Toca 👋 otra vez.', en: 'Sure? It\'ll leave for good. Tap 👋 again.' },
     byeName: { ca: 'Digues adeu', es: 'Di adiós', en: 'Say goodbye' },
     next: { ca: 'Endavant', es: 'Adelante', en: 'Next' },
     slow: { ca: 'Més a poc a poc', es: 'Más despacio', en: 'Slower' },
     snap: { ca: 'Fes la foto', es: 'Haz la foto', en: 'Take the photo' },
-    noVoice: { ca: 'Per escoltar fa falta so en anglès! 🔊', es: '¡Para escuchar hace falta sonido en inglés! 🔊', en: 'This one needs English sound! 🔊' },
+    noVoice: { ca: 'Per escoltar fa falta so en anglès! 🔊', es: '¡Para escuchar hace falta sonido en inglés! 🔊', en: 'You need English sound to listen! 🔊' },
   };
   // The levels as she sees them: what each one adds, on a monster that shows it, and its words in English
   const B = { eyes: 2, arms: 2, size: 'normal' };
@@ -39,7 +39,7 @@
   const DR = {
     // the first time she plays a level: what is new in it
     how: {
-      1: { ca: 'Llegeix, escolta i fes el monstre!', es: '¡Lee, escucha y haz el monstruo!', en: 'Read, listen and make the monster!' },
+      1: { ca: 'Llegeix, escolta i fes el monstre!', es: '¡Lee, escucha y construye el monstruo!', en: 'Read, listen and make the monster!' },
       2: { ca: "Avui també l'has de vestir!", es: '¡Hoy también lo tienes que vestir!', en: 'Today you have to dress it too!' },
       3: { ca: 'Si diu NO, ho has de llevar!', es: '¡Si dice NO, lo tienes que quitar!', en: 'If it says NO, take it off!' },
       4: { ca: 'Tria què pot fer i què no pot fer!', es: '¡Elige qué puede hacer y qué no puede hacer!', en: "Choose what it can do and what it can't do!" },
@@ -47,8 +47,8 @@
       6: { ca: 'Ara, només amb les orelles!', es: '¡Ahora, solo con las orejas!', en: 'Now, with your ears only!' },
     },
     hello: [
-      { ca: 'Mwahaha! Un alumne nou!', es: '¡Mwahaha! ¡Un alumno nuevo!', en: 'Mwahaha! A new pupil!' },
-      { ca: 'Ring, ring! Comença la classe!', es: '¡Ring, ring! ¡Empieza la clase!', en: 'Ring, ring! Class begins!' },
+      { ca: 'Mwahaha! Un alumne nou!', es: '¡Muajajaja! ¡Un alumno nuevo!', en: 'Mwahaha! A new pupil!' },
+      { ca: 'Ring, ring! Comença la classe!', es: '¡Ring, ring! ¡Empieza la clase!', en: 'Ring, ring! Time for class!' },
       { ca: 'Som-hi, ajudanta!', es: '¡Vamos, ayudante!', en: "Let's go, helper!" },
       { ca: 'Bombolles i llamps!', es: '¡Burbujas y rayos!', en: 'Bubbles and lightning!' },
     ],
@@ -58,19 +58,19 @@
       teeth: { ca: 'Alerta, que mossega!', es: '¡Cuidado, que muerde!', en: 'Careful, it bites!' },
       tongue: { ca: 'Puaj, quina llepada!', es: '¡Puaj, qué lametón!', en: 'Yuck, what a lick!' },
       arms6: { ca: 'Sis braços per fer pessigolles!', es: '¡Seis brazos para hacer cosquillas!', en: 'Six arms for tickling!' },
-      wear: { ca: 'Que mudat que va!', es: '¡Qué elegante va!', en: 'So well dressed!' },
-      happy: { ca: 'Quina alegria que du!', es: '¡Qué alegría lleva!', en: 'So full of joy!' },
+      wear: { ca: 'Que mudat que va!', es: '¡Qué elegante va!', en: 'What smart clothes!' },
+      happy: { ca: 'Quina alegria que du!', es: '¡Qué alegría lleva!', en: 'It\'s so happy!' },
       sad: { ca: 'Vine, que et faré una abraçada!', es: '¡Ven, que te doy un abrazo!', en: 'Come here, have a hug!' },
-      angry: { ca: 'Uf! Treu fum per les orelles!', es: '¡Uf! ¡Echa humo por las orejas!', en: 'Phew! Steam from its ears!' },
+      angry: { ca: 'Uf! Treu fum per les orelles!', es: '¡Uf! ¡Echa humo por las orejas!', en: 'Phew! Steam is coming out of its ears!' },
       scared: { ca: 'No tenguis por, petitó!', es: '¡No tengas miedo, chiquitín!', en: "Don't be scared, little one!" },
       can: { ca: 'És el millor de la classe!', es: '¡Es el mejor de la clase!', en: 'Top of the class!' },
-      cant: { ca: "No passa res! Ja n'aprendrà!", es: '¡No pasa nada! ¡Ya aprenderá!', en: 'Never mind! It will learn!' },
+      cant: { ca: "No passa res! Ja n'aprendrà!", es: '¡No pasa nada! ¡Ya aprenderá!', en: 'Never mind! It\'ll learn!' },
       likes: { ca: 'Ara vol repetir!', es: '¡Ahora quiere repetir!', en: 'It wants some more!' },
       nolikes: { ca: 'Puaj! Quina cara que ha fet!', es: '¡Puaj! ¡Qué cara ha puesto!', en: 'Yuck! What a face!' },
-      any: { ca: 'Està viu! Mwahaha!', es: '¡Está vivo! ¡Mwahaha!', en: "It's alive! Mwahaha!" },
+      any: { ca: 'Està viu! Mwahaha!', es: '¡Está vivo! ¡Muajajaja!', en: "It's alive! Mwahaha!" },
     },
     cheese: { ca: 'Patata!', es: '¡Patata!', en: 'Say cheese!' },
-    photo: { ca: 'Quina classe més ben feta!', es: '¡Qué clase tan bien hecha!', en: 'What a fine class!' },
+    photo: { ca: 'Quina classe més ben feta!', es: '¡Qué clase tan bien hecha!', en: 'What a great class!' },
   };
 
   // a monster's first word, in its own silly voice: how it feels, or a greeting

@@ -8,14 +8,14 @@ window.Postcard = (() => {
   const M = window.Mellis, KEY = 'mellis.postcards', TWELVE = 12, ROOM = 60000, SMALL = 440;
   const L = (ca, es, en) => ({ ca, es, en });
   const T = {
-    name: L("L'illa de les Mellis", 'La isla de las Mellis', 'The Mellis island'),
-    got: L('Quina postal!', '¡Qué postal!', 'What a postcard!'),
+    name: L("L'illa de les Mellis", 'La isla de las Mellis', 'Mellis Island'),
+    got: L('Quina postal!', '¡Qué postal!', 'What a lovely postcard!'),
     send: L('Envia-la!', '¡Envíala!', 'Send it!'), keep: L('A la gelera!', '¡A la nevera!', 'On the fridge!'),
     kept: L('Ja és a la gelera de ca nostra!', '¡Ya está en la nevera de nuestra casa!', "It's on the fridge at our house!"),
     full: L('La gelera és plena! Quina llevam?', '¡La nevera está llena! ¿Cuál quitamos?', 'The fridge is full! Which one shall we take down?'),
     off: L('Lleva-la', 'Quítala', 'Take it down'), sure: L('Segur? Toca una altra vegada', '¿Seguro? Toca otra vez', 'Sure? Tap again'),
-    noRoom: L('No hi cap cap postal més en aquest telèfon.', 'No caben más postales en este teléfono.', 'There is no room for more postcards on this phone.'),
-    close: L('Tanca', 'Cierra', 'Close'), back: L('Enrere', 'Atrás', 'Back'),
+    noRoom: L('No hi cap cap postal més en aquest telèfon.', 'No caben más postales en este teléfono.', 'There\'s no room for more postcards on this phone.'),
+    close: L('Tanca', 'Cerrar', 'Close'), back: L('Enrere', 'Atrás', 'Back'),
   };
   const t = (x) => M.t(x), say = (line) => M.speak(M.spoken(t(line)), M.lang);
   const pcard = () => document.getElementById('pcard');

@@ -33,7 +33,7 @@
     { id: 'ten', e: '🥈', name: L('10 llibres', '10 libros', '10 books'), ok: (b) => b.length >= 10 },
     { id: 'twenty', e: '🥇', name: L('20 llibres', '20 libros', '20 books'), ok: (b) => b.length >= 20 },
     { id: 'family', e: '👨‍👩‍👧‍👧', name: L('Llibre de família', 'Libro de familia', 'Family book'), ok: (b) => b.some((x) => Object.keys(x.readers || {}).length >= 3) },
-    { id: 'polyglot', e: '🌍', name: L('Poliglotes', 'Políglotas', 'Polyglots'), ok: (b) => new Set(b.map((x) => x.lang).filter(Boolean)).size >= 3 },
+    { id: 'polyglot', e: '🌍', name: L('Poliglotes', 'Políglotas', 'Language stars'), ok: (b) => new Set(b.map((x) => x.lang).filter(Boolean)).size >= 3 },
     { id: 'feelings', e: '🎭', name: L('Totes les emocions', 'Todas las emociones', 'All the feelings'), ok: (b) => ['funny', 'scary', 'sad', 'sweet'].every((t) => b.some((x) => (x.tags || []).includes(t))) },
   ];
   // Whatever was saved, in the shape the rest reads. The books stay as they are: this is only how they are looked at

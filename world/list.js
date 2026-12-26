@@ -8,7 +8,7 @@
 (() => {
   const M = window.Mellis, W = M.world, t = (x) => M.t(x), esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const JOCS = { ca: 'Jocs', es: 'Juegos', en: 'Games' }, ALL = { ca: 'Tots els jocs', es: 'Todos los juegos', en: 'All the games' }, AGAIN = { ca: 'Un altre pic!', es: '¡Otra vez!', en: 'Again!' },
-    NEW = { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' }, CASA = { ca: 'La casa de les Mellis', es: 'La casa de las Mellis', en: "The Mellis' house" }, CLOSE = { ca: 'Tanca', es: 'Cierra', en: 'Close' }, PLAY = { ca: 'Juga', es: 'Juega', en: 'Play' };
+    NEW = { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' }, CASA = { ca: 'La casa de les Mellis', es: 'La casa de las Mellis', en: "The Mellis' house" }, CLOSE = { ca: 'Tanca', es: 'Cerrar', en: 'Close' }, PLAY = { ca: 'Juga', es: 'Juega', en: 'Play' };
   const TRIANGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19.4 12 7 19.4Z"/></svg>';
 
   // The small map: the coast of the land with the proportions of the real one (the land lies down: regions.js). The first one draws it, the others use it

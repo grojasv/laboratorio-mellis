@@ -9,10 +9,10 @@
   const state = () => { const s = M.store.get(KEY, null) || {}; return { stars: s.stars || {}, seen: s.seen || {}, won: s.won || {} }; };
   const TEXT = {
     title: L('Els animals', 'Los animales', 'Animals'),
-    hello: L('Soc en Ferreret! On anam avui?', '¡Soy Ferreret! ¿Adónde vamos hoy?', 'I am Ferreret! Where shall we go today?'),
+    hello: L('Soc en Ferreret! On anam avui?', '¡Soy Ferreret! ¿Adónde vamos hoy?', 'I\'m Ferreret! Where shall we go today?'),
     full: L('Tothom ha tornat. Quina festa!', '¡Todos han vuelto! ¡Qué fiesta!', 'Everybody is back. Hooray!'),
     win: L('Missió complida!', '¡Misión cumplida!', 'Mission complete!'),
-    unknown: L('Aquest encara no ha vengut.', 'Este todavía no ha venido.', 'This one has not come yet.'),
+    unknown: L('Aquest encara no ha vengut.', 'Este todavía no ha venido.', 'This one hasn\'t come yet.'),
   };
   const GROUPS = D.WRITTEN.groups, EX = D.EX;
   const ORDER = ['safari', 'beak', 'seed', 'birth', 'care', 'chain'];

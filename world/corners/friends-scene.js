@@ -45,8 +45,8 @@
   OWN.ribbons = { HANDS, tie, chain, ring, tier, pace };
 
   const T = {
-    ring: L('Quina rotllana més bona!', '¡Qué buen corro!', 'What a lovely ring!'),
-    all: L("Tots amics! L'ametler és ple de flors!", '¡Todos amigos! ¡El almendro está lleno de flores!', 'Friends, every one! The almond tree is full of flowers!'),
+    ring: L('Quina rotllana més bona!', '¡Qué buen corro!', 'What a lovely circle!'),
+    all: L("Tots amics! L'ametler és ple de flors!", '¡Todos amigos! ¡El almendro está lleno de flores!', 'Everyone\'s friends! The almond tree is full of flowers!'),
   };
 
   // ---------- Where everybody is ----------

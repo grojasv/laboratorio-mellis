@@ -28,7 +28,7 @@
     "text": {
       "ca": "Cercau la Serra, Palma i sa Dragonera.",
       "es": "Buscad la sierra, Palma y sa Dragonera.",
-      "en": "Find the mountains, Palma and sa Dragonera."
+      "en": "Find the mountains, Palma and Sa Dragonera."
     }
   },
   {
@@ -124,7 +124,7 @@
     "text": {
       "ca": "Gira la maneta i la plaça torna a ser com quan la padrina era petita.",
       "es": "Gira la manivela y la plaza vuelve a ser como cuando la abuela era pequeña.",
-      "en": "Turn the crank and the square goes back to when Granny was little."
+      "en": "Turn the handle and the square goes back to when Granny was little."
     }
   },
   {
@@ -135,7 +135,7 @@
     "title": {
       "ca": "El far de la ràdio",
       "es": "El faro de la radio",
-      "en": "The radio lighthouse"
+      "en": "The Radio Lighthouse"
     },
     "text": {
       "ca": "Digau-li una cosa i la cantarà amb els seus amics!",
@@ -167,7 +167,7 @@
     "title": {
       "ca": "El niu volador de la Pica",
       "es": "El nido volador de Pica",
-      "en": "Pip's flying nest"
+      "en": "Pip's Flying Nest"
     },
     "text": {
       "ca": "Guanya cromos, omple l'arbre d'amics i dibuixa camins pel cel!",
@@ -187,8 +187,8 @@
     },
     "text": {
       "ca": "Dos contes nous! Tirau un personatge dins el llibre i mesclau dos contes.",
-      "es": "¡Dos cuentos nuevos! Lanzad un personaje dentro del libro y mezclad dos cuentos.",
-      "en": "Two new stories! Throw somebody into the book and mix two stories."
+      "es": "¡Dos cuentos nuevos! Lanzad un personaje al libro y mezclad dos cuentos.",
+      "en": "Two new stories! Drop a character into the book and mix two stories."
     }
   },
   {
@@ -204,7 +204,7 @@
     "text": {
       "ca": "Una granota amb singlot, un moix que pesca una balena i un rei sense calçons.",
       "es": "Una rana con hipo, un gato que pesca una ballena y un rey sin pantalones.",
-      "en": "A frog with hiccups, a cat that fishes a whale and a king with no trousers."
+      "en": "A frog with hiccups, a cat who catches a whale and a king with no trousers."
     }
   },
   {
@@ -215,7 +215,7 @@
     "title": {
       "ca": "El taller de na Tinta",
       "es": "El taller de Tinta",
-      "en": "Inky's workshop"
+      "en": "Inky's Workshop"
     },
     "text": {
       "ca": "Estira la palanca i mira què en surt!",
@@ -231,12 +231,12 @@
     "title": {
       "ca": "La casa de les Mellis!",
       "es": "¡La casa de las Mellis!",
-      "en": "The twins' house!"
+      "en": "The Mellis' house!"
     },
     "text": {
       "ca": "Entrau a ca les Mellis: hi ha tot el que heu fet!",
       "es": "Entrad en casa de las Mellis: ¡está todo lo que habéis hecho!",
-      "en": "Go into the twins' house: everything you made is there!"
+      "en": "Go into the Mellis' house: everything you've made is there!"
     }
   },
   {
@@ -263,7 +263,7 @@
     "title": {
       "ca": "El gegant Atxim!",
       "es": "¡El gigante Achís!",
-      "en": "Achoo the giant!"
+      "en": "Atishoo the Giant!"
     },
     "text": {
       "ca": "Ha arribat a l'illa un gegant que s'ho empassa tot. Feis-lo esternudar!",
@@ -279,12 +279,12 @@
     "title": {
       "ca": "La Reserva dels animals!",
       "es": "¡La Reserva de los animales!",
-      "en": "The animal Reserve!"
+      "en": "The Animal Reserve!"
     },
     "text": {
       "ca": "Sis missions noves! Tocau els animals i salvau la platja.",
       "es": "¡Seis misiones nuevas! Tocad los animales y salvad la playa.",
-      "en": "Six new missions! Touch the animals and save the beach."
+      "en": "Six new missions! Tap the animals and save the beach."
     }
   },
   {
@@ -295,12 +295,12 @@
     "title": {
       "ca": "L'ametler dels amics!",
       "es": "¡El almendro de los amigos!",
-      "en": "The friends' almond tree!"
+      "en": "The Friends' Almond Tree!"
     },
     "text": {
       "ca": "Ajudau els amics i pujaran a l'ametler. Fermau-los amb cintes!",
       "es": "Ayudad a los amigos y subirán al almendro. ¡Unidlos con cintas!",
-      "en": "Help your friends and they'll climb the almond tree. Tie them with ribbons!"
+      "en": "Help your friends and they'll climb the almond tree. Tie them on with ribbons!"
     }
   },
   {
@@ -311,12 +311,12 @@
     "title": {
       "ca": "El templet de la plaça!",
       "es": "¡El templete de la plaza!",
-      "en": "The village bandstand!"
+      "en": "The Village Bandstand!"
     },
     "text": {
       "ca": "Feis una cançó i vendrà un músic. Dirigiu la banda amb el dit!",
       "es": "Haced una canción y vendrá un músico. ¡Dirigid la banda con el dedo!",
-      "en": "Make a song and a musician comes. Conduct the band with your finger!"
+      "en": "Make a song and a musician will come. Conduct the band with your finger!"
     }
   },
   {
@@ -332,7 +332,7 @@
     "text": {
       "ca": "Hi ha un tren, una balena i un far. Descobriu quins amics els desperten!",
       "es": "Hay un tren, una ballena y un faro. ¡Descubrid qué amigos los despiertan!",
-      "en": "There is a train, a whale and a lighthouse. Find out which friends wake them up!"
+      "en": "There's a train, a whale and a lighthouse. Find out which friends wake them up!"
     }
   },
   {
@@ -343,7 +343,7 @@
     "title": {
       "ca": "El vaixell dels llibres!",
       "es": "¡El barco de los libros!",
-      "en": "The book ship!"
+      "en": "The Book Ship!"
     },
     "text": {
       "ca": "Cada llibre que llegiu té una terra. Pujau al vaixell i anau-hi!",
@@ -359,7 +359,7 @@
     "title": {
       "ca": "La capelleria d'en Capell!",
       "es": "¡La sombrerería de Sombrerín!",
-      "en": "Hatty's hat shop!"
+      "en": "Hatty's Hat Shop!"
     },
     "text": {
       "ca": "Mesclau dos capells i mirau quin món surt!",
@@ -375,7 +375,7 @@
     "title": {
       "ca": "La casa de na Xiruca!",
       "es": "¡La casa de Xiruca!",
-      "en": "Xiruca's house!"
+      "en": "Xiruca's House!"
     },
     "text": {
       "ca": "Passejau un núvol màgic pel bosc encantat. Què passa quan dos encanteris es troben?",
@@ -391,7 +391,7 @@
     "title": {
       "ca": "El món de l'any!",
       "es": "¡El mundo del año!",
-      "en": "The world of the year!"
+      "en": "The World of the Year!"
     },
     "text": {
       "ca": "Girau el món amb el dit i jugau amb els amics de cada mes!",
@@ -423,7 +423,7 @@
     "title": {
       "ca": "La casa de l'arbre!",
       "es": "¡La casa del árbol!",
-      "en": "The tree house!"
+      "en": "The Tree House!"
     },
     "text": {
       "ca": "Estira la corda i mira què fan els animals del bosc!",
@@ -441,7 +441,7 @@
     "title": {
       "ca": "La botiga de na Xiruca!",
       "es": "¡La tienda de Xiruca!",
-      "en": "Xiruca's shop!"
+      "en": "Xiruca's Shop!"
     },
     "text": {
       "ca": "Fes pocions i mira què els passa als clients!",
@@ -462,7 +462,7 @@
     "text": {
       "ca": "Jugau a amagar a l'illa, a les fosques i amb llanterna!",
       "es": "¡Jugad al escondite en la isla, a oscuras y con linterna!",
-      "en": "Play hide and seek on the island, in the dark with a torch!"
+      "en": "Play hide-and-seek on the island, in the dark with a torch!"
     }
   },
   {
@@ -479,8 +479,8 @@
     },
     "text": {
       "ca": "Cerca rastres a les fosques i omple el llibre dels 36 casos!",
-      "es": "¡Busca rastros a oscuras y completa el libro de los 36 casos!",
-      "en": "Find traces in the dark and fill the book of 36 cases!"
+      "es": "¡Busca rastros a oscuras y completa el libro de los treinta y seis casos!",
+      "en": "Look for traces in the dark and fill the book of 36 cases!"
     }
   },
   {
@@ -491,7 +491,7 @@
     "title": {
       "ca": "L'illa de les Mellis!",
       "es": "¡La isla de las Mellis!",
-      "en": "The Mellis island!"
+      "en": "Mellis Island!"
     },
     "text": {
       "ca": "Els vostres premis hi viuen! Obriu el paquet del globus!",
@@ -508,7 +508,7 @@
     "game": "puppets",
     "title": {
       "ca": "Titelles amb fils!",
-      "es": "¡Títeres con hilos!",
+      "es": "¡Títeres de hilo!",
       "en": "Puppets on strings!"
     },
     "text": {
@@ -550,7 +550,7 @@
     "text": {
       "ca": "Ven coses, mira com les fan servir i estira el tiquet!",
       "es": "¡Vende cosas, mira cómo las usan y tira del tique!",
-      "en": "Sell things, watch them being used and pull the ticket!"
+      "en": "Sell things, watch them being used and pull out the receipt!"
     }
   },
   {
@@ -567,7 +567,7 @@
     },
     "text": {
       "ca": "Arrenca el full d'ahir, gira la roda i fes festa al poble!",
-      "es": "¡Arranca la hoja de ayer, gira la rueda y haz fiesta en el pueblo!",
+      "es": "¡Arranca la hoja de ayer, gira la rueda y monta una fiesta en el pueblo!",
       "en": "Tear off yesterday's page, spin the wheel and party in the village!"
     }
   },
@@ -594,13 +594,13 @@
     "emoji": "😈",
     "title": {
       "ca": "Dimoni xerraire!",
-      "es": "¡Diablillo parlanchín!",
-      "en": "Chatty little devil!"
+      "es": "¡Dimoni parlanchín!",
+      "en": "Chatty dimoni!"
     },
     "text": {
       "ca": "Un dimoni de paper que xerra amb la teva veu!",
-      "es": "¡Un diablo de papel que habla con tu voz!",
-      "en": "A paper devil that talks with your voice!"
+      "es": "¡Un dimoni de papel que habla con tu voz!",
+      "en": "A paper dimoni that talks with your voice!"
     }
   },
   {
@@ -716,7 +716,7 @@
     "text": {
       "ca": "El vent s'ha endut les pàgines! Arregla el llibre i mira com s'obre.",
       "es": "¡El viento se ha llevado las páginas! Arregla el libro y mira cómo se abre.",
-      "en": "The wind blew the pages away! Fix the book and watch it pop up."
+      "en": "The wind has blown the pages away! Fix the book and watch it pop up."
     }
   },
   {
@@ -734,7 +734,7 @@
     "text": {
       "ca": "Escriu un conte i estrena'l a la Ràdio Mellis. I hi ha quatre obres noves!",
       "es": "Escribe un cuento y estrénalo en Radio Mellis. ¡Y hay cuatro obras nuevas!",
-      "en": "Write a story and put it on Radio Mellis. And there are four new plays!"
+      "en": "Write a story for Radio Mellis. Four new plays too!"
     }
   },
   {
@@ -751,8 +751,8 @@
     },
     "text": {
       "ca": "Ordena el prestatge, completa sèries trencades i descobreix vuit criatures màgiques!",
-      "es": "¡Ordena el estante, completa series rotas y descubre 8 criaturas mágicas!",
-      "en": "Order the shelf, fix broken series and hatch 8 magical creatures!"
+      "es": "¡Ordena el estante, completa series rotas y descubre ocho criaturas mágicas!",
+      "en": "Tidy the shelf, fix broken patterns and hatch 8 magical creatures!"
     }
   },
   {
@@ -769,8 +769,8 @@
     },
     "text": {
       "ca": "Jugau a cartes en equip i obriu sobres de cromos de meravelles!",
-      "es": "¡Jugad cartas en equipo y abrid sobres de cromos de maravillas!",
-      "en": "Play card combos together and open Wonder Card packs!"
+      "es": "¡Jugad a las cartas en equipo y abrid sobres de cromos de maravillas!",
+      "en": "Play cards as a team and open packs of Wonder Cards!"
     }
   },
   {
@@ -856,7 +856,7 @@
     "text": {
       "ca": "Explorau sis llocs i resoleu misteris soles o en equip!",
       "es": "¡Explorad seis lugares y resolved misterios solas o en equipo!",
-      "en": "Explore six places and solve mysteries solo or together!"
+      "en": "Explore six places and solve mysteries alone or together!"
     }
   },
   {
@@ -894,7 +894,7 @@
     "text": {
       "ca": "La punta de cada bombolla assenyala qui parla. I el laboratori s'obre en l'idioma del mòbil",
       "es": "La punta de cada bocadillo señala quién habla. Y el laboratorio se abre en el idioma del móvil",
-      "en": "The tip of each bubble points at who is talking. And the lab opens in your phone's language"
+      "en": "Bubbles point to who's talking. The lab opens in your phone's language"
     },
     "type": "change"
   },
@@ -1046,8 +1046,8 @@
     },
     "text": {
       "ca": "3 espectacles d'una unitat i guanyes un vestit. Alerta, que el titella s'equivoca!",
-      "es": "3 espectáculos de una unidad = un disfraz. ¡Ojo, el títere falla!",
-      "en": "3 shows in a unit = a costume. Spot the puppet’s mistakes!"
+      "es": "Tres espectáculos de una unidad y ganas un disfraz. ¡Ojo, que el títere se equivoca!",
+      "en": "3 shows in a unit win a costume. Spot the puppet’s mistakes!"
     },
     "type": "change"
   },
@@ -1081,7 +1081,7 @@
     "text": {
       "ca": "Missions amb els dies, els mesos i les festes",
       "es": "Misiones con los días, los meses y las fiestas",
-      "en": "Missions with days, months and holidays"
+      "en": "Missions with days, months and festivals"
     },
     "type": "game",
     "game": "calendar"
@@ -1182,7 +1182,7 @@
     "title": {
       "ca": "La Chita ja no para!",
       "es": "¡Chita ya no para!",
-      "en": "Chita doesn't stop now!"
+      "en": "Chita never stops now!"
     },
     "text": {
       "ca": "Tria el carril correcte abans que arribi la porta",
@@ -1222,7 +1222,7 @@
     "text": {
       "ca": "Corre per la sabana, salta roques i encerta les portes",
       "es": "Corre por la sabana, salta rocas y acierta las puertas",
-      "en": "Race the savanna, jump rocks, pick the right gates"
+      "en": "Run through the savannah, jump over rocks and pick the right gates"
     },
     "type": "game",
     "game": "cheetah"
@@ -1276,7 +1276,7 @@
     "text": {
       "ca": "Al final surten els vostres noms, com al cine",
       "es": "Al final salen vuestros nombres, como en el cine",
-      "en": "Your names roll at the end, like at the movies"
+      "en": "Your names roll at the end, like at the cinema"
     },
     "type": "change",
     "game": "radio"
@@ -1294,7 +1294,7 @@
     "text": {
       "ca": "Dobles, salts màgics i un jardí de criatures",
       "es": "Dobles, saltos mágicos y un jardín de criaturas",
-      "en": "Doubles, magic hops and a creature garden"
+      "en": "Doubles, magic jumps and a creature garden"
     },
     "type": "change",
     "game": "potions"
@@ -1311,7 +1311,7 @@
     },
     "text": {
       "ca": "Dies de la setmana, 12 mesos i adhesius per al calendari",
-      "es": "Días de la semana, 12 meses y pegatinas para el calendario",
+      "es": "Días de la semana, doce meses y pegatinas para el calendario",
       "en": "Days of the week, 12 months and calendar stickers"
     },
     "type": "change",
@@ -1330,7 +1330,7 @@
     "text": {
       "ca": "Rellotgeria Tic-Tac: rellotges de pizza i cucuts bojos",
       "es": "Relojería Tic-Tac: relojes de pizza y cucos locos",
-      "en": "Tic-Tac Clock Shop: pizza clocks and silly cuckoos"
+      "en": "Tick-Tock Clock Shop: pizza clocks and silly cuckoos"
     },
     "type": "game",
     "game": "clock"
@@ -1379,7 +1379,7 @@
     "title": {
       "ca": "Nou: Passaport lector!",
       "es": "¡Nuevo: Pasaporte lector!",
-      "en": "New: Reading passport!"
+      "en": "New: Reading Passport!"
     },
     "text": {
       "ca": "Segella els llibres que llegiu",
@@ -1397,7 +1397,7 @@
     "title": {
       "ca": "Nou: bons amics!",
       "es": "¡Nuevo: buenos amigos!",
-      "en": "New: good friends!"
+      "en": "New: Good Friends!"
     },
     "text": {
       "ca": "Què faria un bon amic?",
@@ -1416,7 +1416,7 @@
     "title": {
       "ca": "Nou: el meu poble!",
       "es": "¡Nuevo: mi pueblo!",
-      "en": "New: my town!"
+      "en": "New: My Town!"
     },
     "text": {
       "ca": "Llocs i oficis del Poble Mellis",
@@ -1435,7 +1435,7 @@
     "title": {
       "ca": "Nou: el cos humà!",
       "es": "¡Nuevo: el cuerpo humano!",
-      "en": "New: the human body!"
+      "en": "New: The Human Body!"
     },
     "text": {
       "ca": "Sentits, esquelet, menjar i hàbits",
@@ -1453,7 +1453,7 @@
     "emoji": "🥚",
     "title": {
       "ca": "3 lliçons noves d'animals!",
-      "es": "¡3 lecciones nuevas de animales!",
+      "es": "¡Tres lecciones nuevas de animales!",
       "en": "3 new animal lessons!"
     },
     "text": {
@@ -1492,11 +1492,11 @@
     "title": {
       "ca": "Ara hi ha música!",
       "es": "¡Ahora hay música!",
-      "en": "Now there is music!"
+      "en": "Now there's music!"
     },
     "text": {
       "ca": "Toca 🎵 per apagar-la",
-      "es": "Toca 🎵 para apagarla",
+      "es": "Toca la nota 🎵 para apagarla",
       "en": "Tap 🎵 to turn it off"
     },
     "type": "change"
@@ -1532,7 +1532,7 @@
     "text": {
       "ca": "Ales, cues, ratlles i la Doctora Bombolles",
       "es": "Alas, colas, rayas y la Doctora Burbujas",
-      "en": "Wings, tails, stripes and Dr. Bubbles"
+      "en": "Wings, tails, stripes and Dr Bubbles"
     },
     "type": "change",
     "game": "monsters"
@@ -1578,8 +1578,8 @@
     "emoji": "⭐",
     "title": {
       "ca": "3 estrelles, premi daurat!",
-      "es": "¡3 estrellas = premio dorado!",
-      "en": "3 stars = golden prize!"
+      "es": "¡Tres estrellas, premio de oro!",
+      "en": "3 stars, golden prize!"
     },
     "text": {
       "ca": "Sense cap error",
@@ -1594,13 +1594,13 @@
     "emoji": "❤️",
     "title": {
       "ca": "Ara tens 3 cors!",
-      "es": "¡Ahora tienes 3 corazones!",
+      "es": "¡Ahora tienes tres corazones!",
       "en": "Now you have 3 hearts!"
     },
     "text": {
       "ca": "Alerta amb els errors!",
       "es": "¡Cuidado con los errores!",
-      "en": "Careful with mistakes!"
+      "en": "Watch out for mistakes!"
     },
     "type": "change"
   },
@@ -1648,7 +1648,7 @@
     "text": {
       "ca": "Contes en veu alta",
       "es": "Cuentos en voz alta",
-      "en": "Read-aloud Stories"
+      "en": "Read-Aloud Stories"
     },
     "type": "game",
     "game": "reading"

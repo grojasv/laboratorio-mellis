@@ -10,13 +10,13 @@
   const M = window.Mellis, W = M.world, { ids: HELPERS, gear } = W.def('press').own, N = W.note;
   const L = (ca, es, en) => ({ ca, es, en }), I = '#3a3a5c';
   const T = {
-    blank: L('Aquesta pàgina encara no està impresa.', 'Esta página aún no está impresa.', 'This page is not printed yet.'),
-    full: L('La tinta ha vessat! Tot el taller és nou!', '¡La tinta se ha desbordado! ¡Todo el taller es nuevo!', 'The ink has spilled over! The whole workshop is new!'),
+    blank: L('Aquesta pàgina encara no està impresa.', 'Esta página aún no está impresa.', 'This page isn\'t printed yet.'),
+    full: L('La tinta ha vessat! Tot el taller és nou!', '¡Se ha derramado la tinta! ¡Todo el taller es nuevo!', 'The ink has gone everywhere! The whole workshop looks new!'),
     lever: L('Imprimeix!', '¡Imprime!', 'Print!'),
   };
   const NAME = { dog: L('El ca', 'El perro', 'The dog'), cow: L('La vaca', 'La vaca', 'The cow'), ghost: L('El fantasma', 'El fantasma', 'The ghost'), penguin: L('El pingüí', 'El pingüino', 'The penguin'),
     snail: L('El caragol', 'El caracol', 'The snail'), dragon: L('El drac', 'El dragón', 'The dragon'), robot: L('El robot', 'El robot', 'The robot'), mouse: L('El ratolí', 'El ratón', 'The mouse'),
-    giraffe: L('La girafa', 'La jirafa', 'The giraffe'), pirate: L('El pirata', 'El pirata', 'The pirate'), croc: L('El cocodril', 'El cocodrilo', 'The crocodile'), gorilla: L('La goril·la', 'La gorila', 'The gorilla'), frog: L('La granota', 'La rana', 'The frog'), cat: L('El moix', 'El gato', 'The cat'), king: L('El rei', 'El rey', 'The king'), blot: L('La taca', 'La mancha', 'The blot') };
+    giraffe: L('La girafa', 'La jirafa', 'The giraffe'), pirate: L('El pirata', 'El pirata', 'The pirate'), croc: L('El cocodril', 'El cocodrilo', 'The crocodile'), gorilla: L('La goril·la', 'El gorila', 'The gorilla'), frog: L('La granota', 'La rana', 'The frog'), cat: L('El moix', 'El gato', 'The cat'), king: L('El rei', 'El rey', 'The king'), blot: L('La taca', 'La mancha', 'The blot') };
   const ALL = Object.keys(NAME).filter((id) => id !== 'blot');
   const COLOR = { pump: '#f0483e', copy: '#5d7fd6', flip: '#ff6fb5', roller: '#ffd23f', motor: '#ff7a2f', mixer: '#2ec4b6', stamp: '#ff6fb5', plane: '#3a9bff', scissors: '#f0483e', glue: '#7ddc8c', letters: '#ffd23f', rewind: '#ffb13d' };
   // The colours of the workshop, one after the other each time the ink spills over

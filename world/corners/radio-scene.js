@@ -17,9 +17,9 @@
   const M = window.Mellis, W = M.world, own = W.def('radio').own;
   const { INK, RED, WHITE, GLASS, L } = own;
   const T = {
-    mic: L('El micròfon', 'El micrófono', 'The microphone'), far: L('El far', 'El faro', 'The lighthouse'), air: L('La gran emissió', 'La gran emisión', 'The great broadcast'), boat: L('Un teatre vostre', 'Un teatro vuestro', 'One of your plays'), coast: L('Les cases de la costa', 'Las casas de la costa', 'The houses on the coast'), whale: L('La balena', 'La ballena', 'The whale'),
+    mic: L('El micròfon', 'El micrófono', 'The microphone'), far: L('El far', 'El faro', 'The lighthouse'), air: L('La gran emissió', 'La gran emisión', 'The big broadcast'), boat: L('Un teatre vostre', 'Un teatro vuestro', 'One of your plays'), coast: L('Les cases de la costa', 'Las casas de la costa', 'The houses on the coast'), whale: L('La balena', 'La ballena', 'The whale'),
     none: L("No t'he sentit. Acosta't i parla fort!", 'No te he oído. ¡Acércate y habla fuerte!', "I didn't hear you. Come closer and speak up!"),
-    noMic: L('Aquí no tenc micròfon. Avui pos jo la veu!', 'Aquí no tengo micrófono. ¡Hoy pongo yo la voz!', 'I have no microphone here. Today I do the voice!'),
+    noMic: L('Aquí no tenc micròfon. Avui pos jo la veu!', 'Aquí no tengo micrófono. ¡Hoy pongo yo la voz!', 'There\'s no microphone here. Today I\'ll do the voice!'),
   };
 
   // ---------- What happens to a voice. x: samples (Float32Array) at SR a second; everything gives a new one ----------

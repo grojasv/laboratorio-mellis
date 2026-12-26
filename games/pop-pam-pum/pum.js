@@ -46,9 +46,9 @@
       case 'bow': return L('Bravo, orquestra!', '¡Bravo, orquesta!', 'Bravo, orchestra!');
       case 'encore': return L('El vostre disc!', '¡Vuestro disco!', 'Your record!');
       case 'choose': return L('Triau una portada!', '¡Elegid una portada!', 'Pick a cover!');
-      case 'album': return !stored ? L('No hi ha espai per desar el disc.', 'No hay espacio para guardar el disco.', 'No room to save the record.') :
+      case 'album': return !stored ? L('No hi ha espai per desar el disc.', 'No hay espacio para guardar el disco.', 'There\'s no room to save the record.') :
         songs.length ? L('Els nostres discos', 'Nuestros discos', 'Our records') :
-          L('Vinga, a fer el primer disc!', '¡Hagamos el primer disco!', 'Let’s make our first record!');
+          L('Vinga, a fer el primer disc!', '¡Venga, a hacer el primer disco!', 'Let’s make our first record!');
       case 'replay': return L('Tornau a tocar!', '¡Tocad otra vez!', 'Play along again!');
     }
   }
@@ -66,7 +66,7 @@
       const how = [
         L('Pica de mans.', 'Da palmas.', 'Clap your hands.'),
         L('Pica els genolls.', 'Toca las rodillas.', 'Tap your knees.'),
-        L('Trepitja o fes bum.', 'Pisa o di bum.', 'Stomp or say boom.'),
+        L('Trepitja o fes bum.', 'Pisa o di ¡bum!', 'Stomp or say boom.'),
       ];
       line = [who[player(turn)], how[turn], line].join(' ');
     }
@@ -236,7 +236,7 @@
       case 'pass':
         return row(badge(turn) + '<strong>🎶 30 s</strong>') + prompt() +
           row(symbols.map((s, i) => `<span class="example">${s} ${cues()[i]}</span>`).join('')) +
-          btn('conduct', '▶ ' + L('Dirigesc!', '¡Dirijo!', 'My turn!'), 'go');
+          btn('conduct', '▶ ' + L('Dirigesc!', '¡Dirijo yo!', 'My turn!'), 'go');
       case 'conduct':
         return row(badge(turn) + '<strong id="signal" aria-live="polite"></strong><strong id="time">30 s</strong>') + bubbles(false) +
           row(symbols.map((s, i) => `<button class="cue" data-cue="${i}"><span>${s}</span>${cues()[i]}</button>`).join('')) +
@@ -277,7 +277,7 @@
     document.body.classList.toggle('paused', !!paused);
     $('pum').classList.remove('swing', 'point');
     if (timed()) {
-      $('pause')?.setAttribute('aria-label', paused ? L('Continua', 'Continúa', 'Resume') : L('Pausa', 'Pausa', 'Pause'));
+      $('pause')?.setAttribute('aria-label', paused ? L('Continua', 'Continuar', 'Resume') : L('Pausa', 'Pausa', 'Pause'));
       if (beat >= 0) light(score(beat));
     }
     dynamics();

@@ -5,8 +5,8 @@ Open [the workshop](../world/workshop.html?fixture=1#mallorca) and tap a picture
 ## La Seu de Palma (`seu`)
 
 - **CA · La Seu de Palma** — Dues vegades l'any, el sol dibuixa un vuit dins la Seu.
-- **ES · La Seu de Palma** — Dos veces al año, el sol dibuja un ocho en La Seu.
-- **EN · La Seu, Palma Cathedral** — Twice a year, sunlight draws an eight inside the cathedral.
+- **ES · La Seu de Palma** — Dos veces al año, el sol dibuja un ocho en la catedral.
+- **EN · La Seu, Palma Cathedral** — Twice a year, the sun draws a number eight inside the cathedral.
 
 On 2 February and 11 November, sunlight through the great rose falls below the opposite rose inside the cathedral. The colours on the water are part of the game. [Catedral de Mallorca](https://catedraldemallorca.org/noticias/la-fiesta-de-la-luz-en-la-catedral-de-mallorca/) · [Illes Balears Travel](https://www.illesbalears.travel/es/mallorca/fiesta-de-la-luz-de-la-catedral-de-mallorca)
 
@@ -14,7 +14,7 @@ On 2 February and 11 November, sunlight through the great rose falls below the o
 
 - **CA · Un molí del Pla de Mallorca** — Amb la força del vent, el gra es tornava farina.
 - **ES · Un molino del Pla de Mallorca** — Con la fuerza del viento, el grano se convertía en harina.
-- **EN · A windmill on the Mallorca plain** — Wind powered the mill that ground grain into flour.
+- **EN · A windmill on the plain of Mallorca** — The wind turned the mill, and the mill made grain into flour.
 
 The mill in the picture grinds grain. The Pla school guide distinguishes flour mills from the mills used to pump water. [Consell de Mallorca](https://www.conselldemallorca.es/-/molins-de-vent-fariners) · [GOB Mallorca, El Pla, p. 4](https://www.gobmallorca.com/wp-content/uploads/2013/09/leader_pla_2on_cicle_primaria_TGR.pdf#page=4)
 
@@ -61,8 +61,8 @@ The drawing shows the round form. Square examples also survive. The stones were 
 ## El santuari de Lluc (`lluc`)
 
 - **CA · El santuari de Lluc** — Els Blauets canten a Lluc, a la serra de Tramuntana.
-- **ES · El santuario de Lluc** — Los Blauets cantan en Lluc, en la sierra de Tramuntana.
-- **EN · Lluc Sanctuary** — The Blauets choir sings at Lluc in the Tramuntana mountains.
+- **ES · El santuario de Lluc** — El coro de los Blauets canta en Lluc, en la sierra de Tramuntana.
+- **EN · Lluc Sanctuary** — The Blauets, a children's choir, sing at Lluc, in the Tramuntana mountains.
 
 The Blauets are the singers of the children’s choir at the sanctuary. [Santuari de Lluc](https://www.lluc.net/ca/) · [Bisbat de Mallorca](https://www.bisbatdemallorca.org/ca/incorporacio-de-tres-nous-blauets-a-lescolania-de-lluc/)
 
@@ -78,7 +78,7 @@ The species is the Balearic lizard (*Podarcis lilfordi*). The sleeping dragon be
 
 - **CA · Els ocells de s'Albufera** — Quan viatgen, molts d'ocells fan aturada en aquest aiguamoll.
 - **ES · Las aves de s'Albufera** — Muchas aves paran en este humedal durante su viaje.
-- **EN · The birds of s'Albufera** — Many birds stop at this wetland on their journey.
+- **EN · The birds of s'Albufera** — Many birds stop for a rest at this wetland on their long journeys.
 
 This is the wetland by the bay of Alcúdia. The park guide names swallows among the birds making a short stop. [Govern de les Illes Balears, park guide](https://www.caib.es/sites/espaisnaturalsprotegits/es/parque_natural_de_se_albufera_de_mallorca/) · [Illes Balears Travel](https://illesbalears.travel/es/mallorca/parque-natural-s-albufera-de-mallorca)
 

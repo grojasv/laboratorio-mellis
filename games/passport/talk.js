@@ -23,12 +23,12 @@
       L("Què creus que passa després de la darrera pàgina?", '¿Qué crees que pasa después de la última página?', 'What do you think happens after the last page?'),
       L('Inventa un títol nou per al llibre!', '¡Inventa un título nuevo para el libro!', 'Make up a new title for the book!'),
     ] },
-    feel: { e: '💗', name: L('Com et sents', 'Cómo te sientes', 'Feelings & me'), list: [
+    feel: { e: '💗', name: L('Com et sents', 'Cómo te sientes', 'How you feel'), list: [
       L("Quina part t'ha fet riure més?", '¿Qué parte te ha hecho reír más?', 'Which part made you laugh the most?'),
       L("Hi ha alguna part que t'hagi fet por o pena?", '¿Hay alguna parte que te haya dado miedo o pena?', 'Was there a part that scared you or made you sad?'),
       L('Què hauries fet tu en el lloc del protagonista?', '¿Qué habrías hecho tú en el lugar del protagonista?', 'What would you have done in the main character\'s place?'),
-      L("T'ha recordat alguna cosa que t'ha passat a tu?", '¿Te ha recordado algo que te ha pasado a ti?', 'Did it remind you of something that happened to you?'),
-      L('Com se sentia el protagonista al final? I tu?', '¿Cómo se sentía el protagonista al final? ¿Y tú?', 'How did the main character feel at the end? And you?'),
+      L("T'ha recordat alguna cosa que t'ha passat a tu?", '¿Te ha recordado a algo que te haya pasado a ti?', 'Did it remind you of something that happened to you?'),
+      L('Com se sentia el protagonista al final? I tu?', '¿Cómo se sentía el protagonista al final? ¿Y tú?', 'How did the main character feel at the end? And how did you feel?'),
       L('A qui regalaries aquest llibre? Per què?', '¿A quién le regalarías este libro? ¿Por qué?', 'Who would you give this book to? Why?'),
     ] },
     place: { e: '🗺️', name: L('El lloc', 'El lugar', 'The place'), list: [
@@ -36,7 +36,7 @@
       L('Si poguessis entrar dins el llibre, on aniries primer?', 'Si pudieras entrar en el libro, ¿adónde irías primero?', 'If you could step into the book, where would you go first?'),
       L('Quines tres coses posaries dins la motxilla per anar-hi?', '¿Qué tres cosas meterías en la mochila para ir allí?', 'Which three things would you pack to go there?'),
       L('Quina olor fa dins aquest llibre?', '¿A qué huele dentro de este libro?', 'What does it smell like inside this book?'),
-      L('Quin temps fa a la història? Sol, pluja, neu?', '¿Qué tiempo hace en la historia? ¿Sol, lluvia, nieve?', 'What is the weather like in the story? Sun, rain, snow?'),
+      L('Quin temps fa a la història? Sol, pluja, neu?', '¿Qué tiempo hace en la historia? ¿Sol, lluvia, nieve?', 'What\'s the weather like in the story? Sun, rain, snow?'),
       L('Tanca els ulls. Quin dibuix del llibre veus encara?', 'Cierra los ojos. ¿Qué dibujo del libro ves todavía?', 'Close your eyes. Which picture from the book can you still see?'),
     ] },
     act: { e: '🎬', name: L('Fes teatre', 'Haz teatro', 'Act it out'), list: [
@@ -48,15 +48,15 @@
       L("Fes una estàtua d'un moment del llibre. Quin moment és?", 'Haz una estatua de un momento del libro. ¿Qué momento es?', 'Make a statue of a moment in the book. Which moment is it?'),
     ] },
     think: { e: '💬', name: L('Què en penses', 'Qué piensas', 'What you think'), list: [
-      L('Quina és la millor pàgina del llibre? Cerca-la i mostra-la!', '¿Cuál es la mejor página del libro? ¡Búscala y enséñala!', 'Which is the best page in the book? Find it and show it!'),
+      L('Quina és la millor pàgina del llibre? Cerca-la i mostra-la!', '¿Cuál es la mejor página del libro? ¡Búscala y enséñala!', 'What\'s the best page in the book? Find it and show everyone!'),
       L('Has après cap paraula nova? Què vol dir?', '¿Has aprendido alguna palabra nueva? ¿Qué quiere decir?', 'Did you learn a new word? What does it mean?'),
       L("Quin altre llibre s'assembla a aquest?", '¿Qué otro libro se parece a este?', 'Which other book is like this one?'),
-      L('Quina cosa del llibre no et creus?', '¿Qué cosa del libro no te crees?', 'What in the book do you not believe?'),
+      L('Quina cosa del llibre no et creus?', '¿Qué cosa del libro no te crees?', 'Is there anything in the book you don\'t believe?'),
       L('El tornaries a llegir? Per què?', '¿Lo volverías a leer? ¿Por qué?', 'Would you read it again? Why?'),
       L('Què canviaries de la coberta?', '¿Qué cambiarías de la portada?', 'What would you change on the cover?'),
     ] },
   };
-  const T = { told: L('Contat!', '¡Contado!', 'All told!') };
+  const T = { told: L('Contat!', '¡Contado!', 'Answered!') };
   // the die's six faces: the turn that brings each one to the front
   const FACES3D = [['chars', 0, 0], ['think', 0, 180], ['change', 0, -90], ['place', 0, 90], ['feel', -90, 0], ['act', 90, 0]];
   const HEARTS = 5, EACH = 1700;                                     // it listens for as long as an answer takes

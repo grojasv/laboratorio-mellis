@@ -46,7 +46,7 @@
         return { ans, opts: M.shuffle(opts), q: "What's the weather like today?", a: `Today, it is ${ans}!`, stage: A.windowSVG(ans),
           line: `Today, it is ${ans}.`, claim: (v) => `Today, it is ${v}!` };
       },
-      season: () => T.pickWord({ list: SEASONS, n: 4, q: "What's the season?", a: (v) => `It is ${v}!`, stage: (v) => A.windowSVG(v),
+      season: () => T.pickWord({ list: SEASONS, n: 4, q: "What season is it?", a: (v) => `It is ${v}!`, stage: (v) => A.windowSVG(v),
         line: (v) => `It is ${v}.`, claim: (v) => `It is ${v}!` }),
       bag() {
         const ids = Object.keys(THINGS), ans = M.pick(ids);
@@ -57,8 +57,8 @@
         const n = 6 + Math.floor(Math.random() * 15);           // 6..20
         const lo = Math.min(n - 1, 18);
         return { ans: n, opts: M.shuffle([lo, lo + 1, lo + 2]), label: (v) => NUMS[v], cols: 3, stage: A.pencilsSVG(n),
-          q: 'How many colour pencils have we got?', a: `We've got ${NUMS[n]} colour pencils!`,
-          claim: (v) => `We've got ${NUMS[v]} colour pencils!` };
+          q: 'How many coloured pencils have we got?', a: `We've got ${NUMS[n]} coloured pencils!`,
+          claim: (v) => `We've got ${NUMS[v]} coloured pencils!` };
       },
       food() {
         const [ans, , form, like] = M.pick(MEALS);

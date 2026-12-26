@@ -4,7 +4,7 @@
   const R = window.Reserve, M = window.Mellis, A = window.ReserveArt, D = window.RESERVE_DATA, L = R.L;
   const T = {
     seed: L('Posa la llavor dins la terra.', 'Mete la semilla en la tierra.', 'Put the seed in the ground.'),
-    rain: L('Té set. Duu-li el núvol!', 'Tiene sed. ¡Llévale la nube!', 'It is thirsty. Bring it the cloud!'),
+    rain: L('Té set. Duu-li el núvol!', 'Tiene sed. ¡Llévale la nube!', 'It\'s thirsty. Bring it the cloud!'),
     root: L("Mena l'arrel fins a l'aigua.", 'Lleva la raíz hasta el agua.', 'Lead the root to the water.'),
     sun: L('Mou el sol, i la planta el seguirà.', 'Mueve el sol, y la planta lo seguirá.', 'Move the sun, and the plant will follow it.'),
     bee: L("Una flor! Duu-hi l'abella.", '¡Una flor! Llévale la abeja.', 'A flower! Take the bee to it.'),

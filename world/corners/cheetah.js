@@ -88,7 +88,7 @@
   // The prizes use the very same silhouettes as the race, with no tile behind them.
   const M = window.Mellis, W = M.world;
   const L = (ca, es, en) => ({ ca, es, en });
-  const title = L('El circuit de na Chita', 'El circuito de Chita', "Chita’s Circuit");
+  const title = L('El circuit de na Chita', 'El circuito de Chita', "Chita's Circuit");
   const byId = Object.fromEntries(pieces.map(p => [p.id, p]));
   const icon = (shape, x, y, s) => group(art[shape], `translate(${x} ${y}) scale(${s})`);
   const rainbow = ['#fa5960','#ffae3c','#ffe44c','#77dc85','#54caff','#b67bef'].map((col,i) =>

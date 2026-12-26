@@ -13,11 +13,11 @@ window.WorldLife = (() => {
   const M = window.Mellis, W = M.world;
   const L = (ca, es, en) => ({ ca, es, en });
   const T = {
-    6: L('Ja en teniu sis! Mirau com creix!', '¡Ya tenéis seis! ¡Mirad cómo crece!', 'You have six! Look how it grows!'),
-    12: L('Ja en teniu dotze! Festa grossa!', '¡Ya tenéis doce! ¡Fiesta!', 'You have twelve! Party time!'),
-    here: L('Mirau qui ja ha arribat!', '¡Mirad quién ha llegado ya!', 'Look who is already here!'),
-    first: L('Jugau una partida i vendrà!', '¡Jugad una partida y vendrá!', 'Play a round and it will come!'),
-    all: L('Ja els teniu tots! Festa grossa!', '¡Ya los tenéis todos! ¡Fiesta!', 'You have them all! Party time!'),
+    6: L('Ja en teniu sis! Mirau com creix!', '¡Ya tenéis seis! ¡Mirad cómo crece!', 'You\'ve got six! Look how it\'s growing!'),
+    12: L('Ja en teniu dotze! Festa grossa!', '¡Ya tenéis doce! ¡Fiesta!', 'You\'ve got twelve! Party time!'),
+    here: L('Mirau qui ja ha arribat!', '¡Mirad quién ha llegado ya!', 'Look who\'s already here!'),
+    first: L('Jugau una partida i vendrà!', '¡Jugad una partida y vendrá!', 'Play a round and it\'ll come!'),
+    all: L('Ja els teniu tots! Festa grossa!', '¡Ya los tenéis todos! ¡Fiesta!', 'You\'ve got them all! Party time!'),
   };
   const nap = (ms) => new Promise((r) => setTimeout(r, ms));
   const body = (el) => el.firstElementChild;

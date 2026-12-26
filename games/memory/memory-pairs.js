@@ -39,7 +39,7 @@
       foxTook: L("La guineu ha pres una parella i l'ha tornada a amagar!", '¡El zorro ha cogido una pareja y la ha vuelto a esconder!', 'The fox took a pair and hid it again!'),
       foxNone: L('La guineu ha vengut i no ha trobat res!', '¡Ha venido el zorro y no ha encontrado nada!', 'The fox came and found nothing!'),
       match: [L('Ara me’n record!', '¡Ahora me acuerdo!', 'Now I remember!'), L('Quina memòria!', '¡Qué memoria!', 'What a memory!'), L('Cap al rebost!', '¡A la despensa!', 'Off to the pantry!'), L('Nyam, nyam!', '¡Ñam, ñam!', 'Yum, yum!')],
-      miss: [L('Hmm… no era aquí.', 'Hmm… aquí no era.', 'Hmm… not here.'), L('Ui, m’he despistat!', '¡Uy, me he despistado!', 'Oops, I forgot!'), L('On era, on era…?', '¿Dónde era, dónde era…?', 'Where was it…?')],
+      miss: [L('Hmm… no era aquí.', 'Mmm… aquí no era.', 'Hmm… not here.'), L('Ui, m’he despistat!', '¡Uy, me he despistado!', 'Oops, I forgot!'), L('On era, on era…?', '¿Dónde era, dónde era…?', 'Where was it…?')],
     };
 
     // ---------- The size of a word: measured, so the longest one always fits ----------

@@ -9,7 +9,7 @@
   const shuffle = (a) => M.shuffle(a.slice());
 
   const TEXT = {
-    title: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tic-Tac Clock Shop' },
+    title: { ca: 'Rellotgeria Tic-Tac', es: 'Relojería Tic-Tac', en: 'Tick-Tock Clock Shop' },
     ask: { ca: 'Tria un nivell!', es: '¡Elige un nivel!', en: 'Pick a level!' },
     l1: { ca: 'Fàcil', es: 'Fácil', en: 'Easy' },
     l2: { ca: 'Mitjà', es: 'Medio', en: 'Medium' },
@@ -25,11 +25,11 @@
     s6: { ca: 'Ordena i calcula', es: 'Ordena y calcula', en: 'Order & duration' },
     free: { ca: '🍕 Juga amb el rellotge', es: '🍕 Juega con el reloj', en: '🍕 Play with the clock' },
     now: { ca: 'Ara el rellotge marca {t}.', es: 'Ahora el reloj marca {t}.', en: 'The clock says {t} now.' },
-    when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it be done?' },
+    when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it finish?' },
     nowLabel: { ca: 'Ara', es: 'Ahora', en: 'Now' },
     win: { ca: 'Quina rellotgeria més feliç!', es: '¡Qué relojería más feliz!', en: 'What a happy clock shop!' },
     goldBanner: { ca: '👑 Festa daurada! 👑', es: '👑 ¡Fiesta dorada! 👑', en: '👑 Golden party! 👑' },
-    partyBanner: { ca: '🔔 Tots els rellotges sonen! 🔔', es: '🔔 ¡Suenan todos los relojes! 🔔', en: '🔔 Every clock chimes! 🔔' },
+    partyBanner: { ca: '🔔 Tots els rellotges sonen! 🔔', es: '🔔 ¡Suenan todos los relojes! 🔔', en: '🔔 All the clocks are chiming! 🔔' },
   };
   const TT = {
     yes: [

@@ -438,7 +438,7 @@
   const T = {
     playFor: L('Jugau per aquest premi!', '¡Jugáis por este premio!', "You're playing for this prize!"),
     better: L('Amb tres estrelles serà d\'or!', '¡Con tres estrellas será de oro!', 'Three stars will turn it gold!'),
-    all: L("Ja ho teniu tot d'or!", '¡Ya lo tenéis todo de oro!', 'You have everything in gold!'),
+    all: L("Ja ho teniu tot d'or!", '¡Ya lo tenéis todo de oro!', 'You\'ve got them all in gold!'),
     open: L('Obriu el paquet!', '¡Abrid el paquete!', 'Open the parcel!'),
   };
   // Drawn again when the language changes, as long as the element is still on the page

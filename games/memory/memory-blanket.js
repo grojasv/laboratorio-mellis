@@ -7,13 +7,13 @@
     const { M, D, A, S, L, $ } = G;
     const el = $('blanket');
     const TEXT = {
-      look: L('Mira-ho bé, tant com vulguis!', '¡Míralo bien, todo lo que quieras!', 'Take a good look, as long as you like!'),
+      look: L('Mira-ho bé, tant com vulguis!', '¡Míralo bien, el tiempo que quieras!', 'Take a good look, as long as you like!'),
       team: L("Mirau-ho bé! Després una tria i l'altra ho comprova.", '¡Miradlo bien! Después una elige y la otra lo comprueba.', 'Take a good look! Then one chooses and the other checks.'),
       ready: L('Ja ho tenc!', '¡Ya lo tengo!', "I've got it!"),
       one: L('Què ha pres la Pica?', '¿Qué se ha llevado Pica?', 'What did Pip take?'),
       two: L('Quines dues coses ha pres la Pica?', '¿Qué dos cosas se ha llevado Pica?', 'Which two things did Pip take?'),
       swap: L('Quines dues coses han canviat de lloc?', '¿Qué dos cosas han cambiado de sitio?', 'Which two things changed places?'),
-      caught: [L('Enxampada, Pica!', '¡Te pillé, Pica!', 'Caught you, Pip!'), L('Tot torna al seu lloc!', '¡Todo vuelve a su sitio!', 'Everything goes back!'), L('Quina memòria!', '¡Qué memoria!', 'What a memory!')],
+      caught: [L('Enxampada, Pica!', '¡Pillada, Pica!', 'Caught you, Pip!'), L('Tot torna al seu lloc!', '¡Todo vuelve a su sitio!', 'Everything back in its place!'), L('Quina memòria!', '¡Qué memoria!', 'What a memory!')],
       shown: L('Era això!', '¡Era esto!', 'This was it!'),
       // ways to remember: the owl says one before each look
       tips: [

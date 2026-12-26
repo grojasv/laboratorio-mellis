@@ -111,7 +111,7 @@
   }
 
   W.add({
-    id: 'animals', name: L('El refugi', 'El refugio', 'The refuge'), landmark, prizes, mount: 'scene',
+    id: 'animals', name: L('El refugi', 'El refugio', 'The Refuge'), landmark, prizes, mount: 'scene',
     own: { ART, INK, flower },
     ground: ['#7cc25f', '#24503f'],
     spots: { up: [[13, 99], [34, 99], [55, 99]], side: [[8, 99], [21, 99], [34, 99]] },

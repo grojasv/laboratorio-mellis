@@ -273,7 +273,7 @@
   }
 
   W.add({
-    id: 'friends', name: L("L'ametler dels amics", 'El almendro de los amigos', "The friends' almond tree"), landmark: (r) => tree(r), prizes, mount: 'scene',
+    id: 'friends', name: L("L'ametler dels amics", 'El almendro de los amigos', "The Friends' Almond Tree"), landmark: (r) => tree(r), prizes, mount: 'scene',
     own: { L, KIDS, NAMES, HAIR, MOODS, EYES, MOUTHS, EXTRAS, CHAIR, BROWS, CHEEKS, THINGS, FRIENDS, clothes, limb, cloth, shoe, freckles, specs, skull, clip, still, gesture, flower, tree, sang, pen: { P, line, O, G, svg, INK, both, range } },
     ground: ['#e0bd84', '#3c3a52'],
     spots: { up: [[34, 99], [55, 99], [76, 99]], side: [[35, 99], [65, 99], [79, 99]] },
