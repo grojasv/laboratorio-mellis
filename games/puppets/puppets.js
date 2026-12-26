@@ -177,6 +177,7 @@
   function talk(el, text, then) {
     clearInterval(flap);
     M.speak(plain(text), 'en', {
+      rate: 0.85,   // the phone's voice, whatever they say: the clips are the twins', never a puppet's
       onstart: () => {
         el.classList.add('talking');
         flap = setInterval(() => setJaw(el, Math.random() < 0.25 ? 0 : 0.35 + Math.random() * 0.65), 120);

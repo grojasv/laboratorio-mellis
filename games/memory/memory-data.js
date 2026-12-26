@@ -253,11 +253,11 @@
     DECKS, deckOf, deal, boardStars, foxSteps, coinsOf, HOMES, PLACES, homeOf, placeOf, OPPOSITES, RHYMES, NOISES, dealNoises,
     HAMPERS, blanketRound, solved, LANES, MOST, SONGS, newWalk, newPath, grown, mixed, pick, range,
   };
-  // What each deck asks for, and the rhymes, said aloud when they are found: the page's own recordings (speech/phrases.mjs)
+  // What each deck asks for, the rhymes, said aloud when they are found, and the English deck's words: the page's own recordings (speech/phrases.mjs)
   const rhymeLine = (a, b) => `${a}, ${b}`;
   window.NouData.rhymeLine = rhymeLine;
   window.MELLIS_LINES = () => {
     const { lang } = window.Mellis;
-    return [...DECKS.map((d) => d.task[lang]), ...(RHYMES[lang] || []).map(([, a, b]) => rhymeLine(a.split(' ')[1], b.split(' ')[1]))];
+    return [...DECKS.map((d) => d.task[lang]), ...(RHYMES[lang] || []).map(([, a, b]) => rhymeLine(a.split(' ')[1], b.split(' ')[1])), ...(lang === 'en' ? ENGLISH.map(([, w]) => w) : [])];
   };
 })();

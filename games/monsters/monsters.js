@@ -192,6 +192,7 @@
   // The Mellis rule: 3 hearts, "oh oh" + pause on mistakes, 0 hearts = new round
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
   let calling = 0;                                          // the order being read: any other line stops it (and its slow repeat)
+  // Always with a rate, so always the phone's voice: the orders are put together at run time, and one voice says the whole game
   const utter = (text, opts) => new Promise((done) => M.speak(text, 'en', { rate: 0.85, ...opts, onend: done }));
   function endCall() { calling++; $('order').classList.remove('talking'); }
   const say = (text, rate) => { endCall(); return utter(text, rate && { rate }); };

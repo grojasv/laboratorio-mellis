@@ -424,13 +424,12 @@
   })();
 
   // ---------- Speech: the twins' recorded voice (Kit.speech), else the phone's voice ----------
-  // A line whose every sentence was recorded (speech/manifest.json: Spanish by `npm run speech`, Catalan by `npm run speech:ca`, from
-  // speech/phrases.mjs) plays the clips; anything else (a Catalan line not recorded yet, English, texts built at run time, a name) is
-  // read whole by the phone's voice as before.
+  // A line whose every sentence was recorded, in Catalan, Spanish or English (speech/manifest.json, from speech/phrases.mjs) plays the
+  // clips; anything else (a line not recorded yet, texts built at run time, a name) is read whole by the phone's voice.
+  // An English word on a Catalan or a Spanish screen (M.speak(word, 'en')) plays its clip too, fetched when it is said.
   // Ràdio Mellis keeps the phone's voice only: it is the girls' own show and stops speech its own way (its page does not load
   // kit/speech.js, and would not play clips if it did).
   const Speech = window.Kit && Kit.speech;
-  const CLIP_LANGS = ['es', 'ca'];
   const clipsHere = !!Speech && gameId !== 'radio';
   if (Speech) {
     Speech.start({ id: ID, prefix: STORE, preload: false, more: false });
@@ -445,7 +444,7 @@
       m.clips[`${lang}-here`] = Object.fromEntries([...list.filter(([k]) => mine.has(k)), ...list.filter(([k]) => !mine.has(k))]); // this page's first
       return Speech.preload(`${lang}-here`);
     };
-    const fetchClips = () => { if (clipsHere && CLIP_LANGS.includes(L.lang)) setTimeout(() => whenQuiet(() => wanted(L.lang).catch(() => {})), 9000); };   // once the page has settled: to look through them stops a slow tablet for a tenth of a second
+    const fetchClips = () => { if (clipsHere) setTimeout(() => whenQuiet(() => wanted(L.lang).catch(() => {})), 9000); };   // once the page has settled: to look through them stops a slow tablet for a tenth of a second
     fetchClips();
     L.onChange(fetchClips);
   }
@@ -520,7 +519,7 @@
   }
   // True when the text would play recordings: the twins say it well whatever voices the phone has.
   function recorded(text, lang) {
-    return clipsHere && CLIP_LANGS.includes(lang) && Speech.has(spoken(text), lang);
+    return clipsHere && Speech.has(spoken(text), lang);
   }
   // Stops whatever is being said: a clip or the phone's voice.
   function hush() {
@@ -568,7 +567,7 @@
     const tag = VOICE_TAGS[voiceLang] || voiceLang || 'en-GB';
     const primary = lc(tag).split('-')[0];
     const line = spoken(text);
-    if (!muted && clipsHere && !o.rate && !o.pitch && CLIP_LANGS.includes(primary) && Speech.has(line, primary)) {
+    if (!muted && clipsHere && !o.rate && !o.pitch && Speech.has(line, primary)) {
       if (window.speechSynthesis) speechSynthesis.cancel();
       speakDone = done;
       music.duck(true);
