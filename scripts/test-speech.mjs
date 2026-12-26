@@ -6,7 +6,7 @@
 //    is: a recorded line plays its clips and the phone stays quiet, an English word on a Spanish screen too; a line with a sentence
 //    missing and a text built at run time are read whole by the phone's voice (rate 0.85, pitch 1.1, a Spanish voice for Catalan when
 //    the Catalan one fails); only the clips of the language in use come down; What's new reads its items from clips; mute stops a clip
-//    mid-line and keeps both quiet; Ràdio Mellis never plays clips; the voice picker on the families page chooses the phone's voice.
+//    mid-line and keeps both quiet; Ràdio Mellis never plays clips; each puppet of the theatre plays the clips of its own voice; the voice picker on the families page chooses the phone's voice.
 //    The phone's voices are faked (a headless Chrome has none) and every clip is a silent WAV, so the test makes no noise.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -19,6 +19,7 @@ import { judgeWith, pairs } from '../speech/recorder.mjs';
 import { judge } from '../speech/catalan/record.mjs';
 import { measure, norms, odd, pitch } from '../speech/odd.mjs';
 import * as lively from '../speech/lively/words.mjs';
+import { parts } from '../speech/puppets/lines.mjs';
 import phrases, { CARD_PAGES, cardLines, heardWords, texts } from '../speech/phrases.mjs';
 
 const Speech = createRequire(import.meta.url)(join(ROOT, 'kit/speech.js'));
@@ -318,6 +319,41 @@ await browserTest('mute stops a clip mid-line, is remembered, and keeps the reco
   await page.evaluate(() => Mellis.speak('Hola, Lola.', 'es'));
   await page.waitForTimeout(400);
   assert.deepEqual(await page.evaluate(() => [window.__played.length, window.__said.length]), [0, 0], `nothing said (${before} clip before the mute)`);
+});
+await browserTest('the puppets: each one plays the clips of its own voice, only those of the play she opened; a line with a sentence missing is the phone\'s, bent', async (ctx) => {
+  const all = parts(), names = [...new Set(Object.values(all).flatMap(Object.keys))], secs = (v) => 0.1 + 0.05 * names.indexOf(v), missing = Speech.key('My house is made of straw');
+  const clips = Object.fromEntries(names.map((v) => [v, Object.fromEntries(Object.values(all).flatMap((p) => p[v] || []).filter((k) => k !== missing).map((k) => [k, `puppets/${v}/${k}-abc123.m4a`]))]));
+  const fetched = new Set(), here = new Set(Object.entries(all.pigs).flatMap(([v, keys]) => keys.map((k) => clips[v][k])).filter(Boolean));
+  await ctx.route('**/speech/puppets/manifest.json', (r) => r.fulfill({ json: { clips } }));
+  await ctx.route(/\/speech\/puppets\/\w+\//, (r) => { const file = r.request().url().split('/speech/')[1]; fetched.add(file); return r.fulfill({ body: wav(secs(file.split('/')[1])), contentType: 'audio/wav' }); });
+  const page = await open(ctx, 'games/puppets/index.html?play=pigs&cast=0', { lang: 'en' });
+  // whose clips have been played: each voice's last a different time
+  const heard = async () => { const sizes = await page.evaluate(() => Promise.all(window.__played.map((u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength)))); return sizes.map((n) => names.find((v) => wav(secs(v)).length === n)); };
+  const fresh = async () => { await page.evaluate(() => { Mellis.hush(); window.__played.length = 0; window.__said.length = 0; }); };
+  await page.locator('#play-options .play-opt').first().waitFor();
+  for (const end = Date.now() + 30000; fetched.size < here.size && Date.now() < end;) await page.waitForTimeout(100);
+  assert.deepEqual([...fetched].sort(), [...here].sort(), 'the clips of this play, and no others');
+  await page.locator('#play-reh-stage').click({ position: { x: 5, y: 5 } }); // a tap, so sound may start
+  await page.waitForTimeout(300); await fresh();
+  await page.locator('#play-say').click();
+  await page.waitForFunction(() => window.__played.length === 1);
+  await idle(page);
+  assert.deepEqual([await heard(), await page.evaluate(() => window.__said)], [['narrator'], []], 'the cue: the narrator');
+  const options = await page.locator('#play-options .play-opt').allInnerTexts(), right = options.findIndex((x) => /made of straw/.test(x)), other = options.findIndex((_, i) => i !== right);
+  await fresh();
+  await page.locator('#play-options .opt-say').nth(other).click();
+  await page.waitForFunction((n) => window.__played.length === n, Speech.sentences(spoken(options[other])).length);
+  await idle(page);
+  assert.deepEqual([[...new Set(await heard())], await page.evaluate(() => window.__said)], [['small'], []], 'a line of the first pig: the first pig');
+  await fresh();
+  await page.locator('#play-options .opt-say').nth(right).click();
+  await page.waitForFunction(() => window.__said.length === 1);
+  assert.deepEqual(await page.evaluate(() => [window.__said[0], window.__played.length]), [{ text: 'Look! My house is made of straw!', voice: 'Daniel', lang: 'en-GB', pitch: 1.08, rate: 0.88 }, 0], 'all of it, in one voice');
+  await idle(page); await fresh();
+  const mouth = await page.evaluate(() => new Promise((ok) => { const v = []; PuppetVoices.say('wolf', 'Little pig, little pig, let me in!', { mouth: (x) => v.push(x), then: () => ok(v) }); }));
+  assert.deepEqual([await heard(), await page.evaluate(() => window.__said)], [['wolf'], []], 'the wolf\'s: the wolf');
+  assert.ok(mouth.length > 3 && mouth.slice(-3).every((x) => x === 0), `the mouth follows the clip, a silent one: ${mouth}`);
+  assert.deepEqual(page.errors, []);
 });
 await browserTest('Ràdio Mellis is left as it was: no recorded voice there, the phone\'s voice reads', async (ctx) => {
   const page = await open(ctx, 'games/radio/index.html');

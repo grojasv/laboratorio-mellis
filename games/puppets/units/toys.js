@@ -115,7 +115,7 @@
         const col = M.pick(COLS);
         const n = 2 + Math.floor(Math.random() * 4); // 2..5
         const lo = Math.max(1, n - 1);
-        const plural = toy + 's';
+        const plural = toy === 'teddy' ? 'teddies' : toy + 's';
         return {
           ans: n,
           opts: M.shuffle([lo, lo + 1, lo + 2]),
@@ -125,7 +125,7 @@
           q: `How many <b>${plural}</b> are on the shelf?`,
           a: `There are ${NUMS[n]} ${plural}!`,
           line: `I've got ${NUMS[n]} ${plural}.`,
-          claim: (v) => `There are ${NUMS[v]} ${plural}!`,
+          claim: (v) => (v === 1 ? `There is one ${toy}!` : `There are ${NUMS[v]} ${plural}!`),
         };
       },
     },

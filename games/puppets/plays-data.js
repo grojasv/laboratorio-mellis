@@ -153,6 +153,7 @@
     mouth: ['boca', 'boca', '👄'],
     arms: ['braços', 'brazos', '💪'],
     teddy: ['osset', 'osito', '🧸'],
+    teddies: ['ossets', 'ositos', '🧸'],
     ball: ['pilota', 'pelota', '⚽'],
     kite: ['estel', 'cometa', '🪁'],
     train: ['tren', 'tren', '🚂'],
@@ -180,28 +181,58 @@
     return { word: clean, ca: entry[0], es: entry[1], icon: entry[2] };
   }
 
-  // ---------- Voice per role (C11): recorded audio playbackRate + TTS pitch & rate ----------
+  // The text of a line (HTML allowed) with each phrase and word of the glossary ready to be tapped (D15 + E18)
+  function tappable(s) {
+    const tokens = [];
+    // 1. Match whole phrases first (e.g. "I'll huff and I'll puff")
+    for (const [phrase, key] of PHRASE_GLOSS) {
+      const re = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      s = s.replace(re, (m) => {
+        const idx = tokens.length;
+        tokens.push(`<span class="en-w en-phrase" data-w="${key}" role="button" tabindex="0">${m}</span>`);
+        return `@@PHRASE${idx}@@`;
+      });
+    }
+    // 2. Match remaining individual vocabulary words
+    s = s.replace(/@@PHRASE\d+@@|([A-Za-z][A-Za-z']*)/g, (full, word) => {
+      if (!word) return full;
+      const hit = lookupWord(word);
+      return hit ? `<span class="en-w" data-w="${hit.word}" role="button" tabindex="0">${word}</span>` : word;
+    });
+    // 3. Restore phrase tokens
+    return s.replace(/@@PHRASE(\d+)@@/g, (_, i) => tokens[+i]);
+  }
+  const tappableHTML = (html) => String(html || '').split(/(<[^>]+>)/g).map((part) => (part.startsWith('<') ? part : tappable(part))).join('');
+
+  // ---------- Who speaks with which voice (C11) ----------
+  // voice: the recorded one (speech/puppets/cast.json says how each sounds; two that act in the same play never share one). pitch, rate:
+  // how the phone's voice is bent for a line with no recording. recRate: how HER recorded voice is bent for that role, never a clip.
   const ROLE_VOICE = {
-    grandad:    { recRate: 0.90, pitch: 0.80, rate: 0.84 },
-    grandma:    { recRate: 1.04, pitch: 1.12, rate: 0.86 },
-    player:     { recRate: 1.14, pitch: 1.24, rate: 0.92 },
-    helper:     { recRate: 1.14, pitch: 1.24, rate: 0.92 },
-    dog:        { recRate: 0.94, pitch: 0.88, rate: 0.92 },
-    cat:        { recRate: 1.18, pitch: 1.32, rate: 0.92 },
-    mouse:      { recRate: 1.28, pitch: 1.58, rate: 0.98 },
-    pig1:       { recRate: 1.22, pitch: 1.38, rate: 0.95 },
-    pig2:       { recRate: 1.18, pitch: 1.28, rate: 0.92 },
-    pig3:       { recRate: 1.14, pitch: 1.22, rate: 0.90 },
-    wolf:       { recRate: 0.84, pitch: 0.65, rate: 0.80 },
-    goldilocks: { recRate: 1.16, pitch: 1.30, rate: 0.92 },
-    papaBear:   { recRate: 0.84, pitch: 0.62, rate: 0.78 },
-    mamaBear:   { recRate: 1.00, pitch: 1.02, rate: 0.88 },
-    babyBear:   { recRate: 1.28, pitch: 1.56, rate: 0.96 },
-    baker:      { recRate: 0.94, pitch: 0.92, rate: 0.88 },
-    gingerbread:{ recRate: 1.26, pitch: 1.48, rate: 0.98 },
-    cow:        { recRate: 0.88, pitch: 0.74, rate: 0.82 },
-    fox:        { recRate: 1.06, pitch: 1.10, rate: 0.92 },
+    narrator:   { voice: 'narrator', pitch: 1.06, rate: 0.90 },   // the cues of the plays, and any word she taps
+    puppet:     { voice: 'puppet', rate: 0.85 },                  // her own puppet in the units, All about me and its show
+    grandad:    { voice: 'grandad', recRate: 0.90, pitch: 0.80, rate: 0.84 },
+    grandma:    { voice: 'granny', recRate: 1.04, pitch: 1.12, rate: 0.86 },
+    player:     { voice: 'puppet', recRate: 1.14, pitch: 1.24, rate: 0.92 },
+    helper:     { voice: 'puppet', recRate: 1.14, pitch: 1.24, rate: 0.92 },
+    dog:        { voice: 'man', recRate: 0.94, pitch: 0.88, rate: 0.92 },
+    cat:        { voice: 'girl', recRate: 1.18, pitch: 1.32, rate: 0.92 },
+    mouse:      { voice: 'small', recRate: 1.28, pitch: 1.58, rate: 0.98 },
+    pig1:       { voice: 'small', recRate: 1.22, pitch: 1.38, rate: 0.95 },
+    pig2:       { voice: 'girl', recRate: 1.18, pitch: 1.28, rate: 0.92 },
+    pig3:       { voice: 'boy', recRate: 1.14, pitch: 1.22, rate: 0.90 },
+    wolf:       { voice: 'wolf', recRate: 0.84, pitch: 0.65, rate: 0.80 },
+    goldilocks: { voice: 'girl', recRate: 1.16, pitch: 1.30, rate: 0.92 },
+    papaBear:   { voice: 'bear', recRate: 0.84, pitch: 0.62, rate: 0.78 },
+    mamaBear:   { voice: 'woman', recRate: 1.00, pitch: 1.02, rate: 0.88 },
+    babyBear:   { voice: 'small', recRate: 1.28, pitch: 1.56, rate: 0.96 },
+    baker:      { voice: 'man', recRate: 0.94, pitch: 0.92, rate: 0.88 },
+    gingerbread:{ voice: 'boy', recRate: 1.26, pitch: 1.48, rate: 0.98 },
+    cow:        { voice: 'woman', recRate: 0.88, pitch: 0.74, rate: 0.82 },
+    fox:        { voice: 'fox', recRate: 1.06, pitch: 1.10, rate: 0.92 },
   };
+
+  // What a character with no line in any play says at the island's theatre (world/corners/puppets-scene.js)
+  const HELLO = ['Hello, everybody!', "Let's play!"];
 
   // ---------- Role labels for Casting Screen («Qui fa de qui?») ----------
   const ROLE_LABELS = {
@@ -633,5 +664,5 @@
     },
   ];
 
-  window.PuppetPlaysData = { PLAYS, GLOSSARY, PHRASE_GLOSS, ROLE_VOICE, ROLE_LABELS, lookupWord };
+  window.PuppetPlaysData = { PLAYS, GLOSSARY, PHRASE_GLOSS, ROLE_VOICE, HELLO, ROLE_LABELS, lookupWord, tappableHTML };
 })();

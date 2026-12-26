@@ -559,14 +559,14 @@
       const me = a.who.w.startsWith('p:') && (pups().find((x) => 'p:' + x.id === a.who.w) || {}).me;
       if (me) return [me.name && `Hello! My name is ${me.name}.`, me.like && `I like ${me.like}.`, me.can && `I can ${me.can}!`, me.colour && `My favourite colour is ${me.colour}.`, me.dislike && `I don't like ${me.dislike}.`].filter(Boolean);
       const own = window.PuppetPlaysData.PLAYS.flatMap((x) => x.lines).filter((x) => x.speaker === a.who.w).map((x) => x.line.replace(/<[^>]+>/g, ''));
-      return own.length ? own : ['Hello, everybody!', "Let's play!"];
+      return own.length ? own : window.PuppetPlaysData.HELLO;
     }
     let hurry = false;
     async function talk() {
       const me = ++run, all = actors(), n = Math.min(all.length, lv('prompter')), first = said++;
       on('prompter', true); hurry = false; watch('prompter', 700);
       for (let i = 0; i < n && !(i && hurry); i++) {   // somebody else waits to go on: the others will speak next time
-        const a = all[(first + i) % all.length], l = lines(a), text = l[(first + i) % l.length], v = window.PuppetPlaysData.ROLE_VOICE[a.who.w] || { pitch: 1.24, rate: .92 };
+        const a = all[(first + i) % all.length], l = lines(a), text = l[(first + i) % l.length], v = window.PuppetPlaysData.ROLE_VOICE[a.who.w] || window.PuppetPlaysData.ROLE_VOICE.player;
         $$('.puppets-say').forEach((x) => x.remove());
         const b = document.createElement('div'); b.className = 'puppets-say'; b.lang = 'en'; b.textContent = text; $('.puppets-talk').appendChild(b); root.dataset.talks = a.id;
         const follow = () => { const w = root.offsetWidth, half = b.offsetWidth / 2, x = a.x * w, at = Math.max(half + 5, Math.min(w - half - 5, x)), y = (a.y + a.jumpY) * box.offsetHeight - a.el.offsetHeight * a.scale * 1.02 - b.offsetHeight; b.style.transform = `translate(${(at - half).toFixed(1)}px, ${Math.max(6, y).toFixed(1)}px)`; b.style.setProperty('--tail', `${Math.max(16, Math.min(half * 2 - 16, x - at + half)).toFixed(0)}px`); }; follow();
@@ -574,7 +574,7 @@
           let flap = 0, over = false; const t0 = performance.now();
           const end = () => { if (over) return; const left = 1500 - (performance.now() - t0); if (left > 0) { setTimeout(end, left); return; } over = true; clearInterval(flap); if (S) S.setJaw(a.id, 0); ok(); };
           flap = setInterval(() => { if (gone || me !== run) { clearInterval(flap); return; } S.setJaw(a.id, Math.random() < .25 ? 0 : .4 + Math.random() * .6); follow(); }, 60);
-          M.speak(text, 'en', { pitch: v.pitch, rate: v.rate, onend: end });
+          M.speak(text, 'en', { voice: v.voice, pitch: v.pitch, rate: v.rate, onend: end });
         });
         if (gone || me !== run) return;
       }
@@ -722,6 +722,7 @@
       api.used(ev); work(id);                                         // it is for the show: no trip is offered (that is in 🎒)
     });
 
+    M.cast();                                                       // the puppets' own voices
     everything().then(() => {
       if (gone) return;
       const saved = api.get('cast', null), st = api.get('stage', {}) || {};

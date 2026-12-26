@@ -6,6 +6,8 @@
   const PM = window.PuppetMarionette;
   const PA = window.PuppetPlayArt;
   const PD = window.PuppetPlaysData;
+  const V = window.PuppetVoices;
+  const { tappableHTML } = PD;
   const PLAYS_STORE = 'mellis.puppets.plays';
   const DB_NAME = 'mellis-puppets-recordings';
   const DB_STORE = 'shows';
@@ -148,29 +150,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  // ---------- Whole-phrase & Word-tap gloss HTML + tooltip (D15 + E18) ----------
-  function tappableHTML(text) {
-    let s = String(text || '');
-    const tokens = [];
-    // 1. Match whole phrases first (e.g. "I'll huff and I'll puff")
-    for (const [phrase, key] of (PD.PHRASE_GLOSS || [])) {
-      const re = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-      s = s.replace(re, (m) => {
-        const idx = tokens.length;
-        tokens.push(`<span class="en-w en-phrase" data-w="${key}" role="button" tabindex="0">${m}</span>`);
-        return `@@PHRASE${idx}@@`;
-      });
-    }
-    // 2. Match remaining individual vocabulary words
-    s = s.replace(/@@PHRASE\d+@@|([A-Za-z][A-Za-z']*)/g, (full, word) => {
-      if (!word) return full;
-      const hit = PD.lookupWord(word);
-      return hit ? `<span class="en-w" data-w="${hit.word}" role="button" tabindex="0">${word}</span>` : word;
-    });
-    // 3. Restore phrase tokens
-    return s.replace(/@@PHRASE(\d+)@@/g, (_, i) => tokens[+i]);
-  }
-
+  // ---------- Word-tap gloss: the tooltip (the words themselves: PD.tappableHTML) ----------
   let glossTimer = 0;
   function showWordGloss(targetEl) {
     const word = targetEl && targetEl.dataset && targetEl.dataset.w;
@@ -196,7 +176,7 @@
     tip.style.top = top + 'px';
     clearTimeout(glossTimer);
     glossTimer = setTimeout(() => { tip.hidden = true; }, 2400);
-    M.speak(hit.word, 'en', { rate: 0.85 });   // the phone's voice, like the rest of the play
+    V.say('narrator', hit.word, { rate: 0.85, pitch: 1.1 });
     return true;
   }
 
@@ -287,7 +267,6 @@
     let micMode = 'unknown';
     let stream = null, actx = null, analyser = null, recorder = null, live = false, raf = 0, meterProgress = () => 0;
     let openingAbort = false;
-    let flapTimer = 0;
 
     function allProfiles() {
       return (api.getProfiles && api.getProfiles()) || [api.getProfile()].filter(Boolean);
@@ -334,40 +313,11 @@
       return all[k];
     }
 
-    function stopTalk() {
-      clearInterval(flapTimer);
-      M.hush();
-    }
-
     // A5: Narrator speaks without moving any puppet's jaw!
-    function speakNarrator(text, then) {
-      stopTalk();
-      M.speak(plain(text), 'en', {
-        rate: 0.90,
-        pitch: 1.06,
-        onend: () => { if (then) then(); },
-      });
-    }
+    const speakNarrator = (text, then) => V.say('narrator', text, { then });
 
-    // C11: Character speaks with their own role voice (pitch & rate) AND jaw movement!
-    function speakOnStage(stage, actorId, text, then) {
-      stopTalk();
-      const voice = (PD.ROLE_VOICE && PD.ROLE_VOICE[actorId]) || { pitch: 1.12, rate: 0.90 };
-      M.speak(plain(text), 'en', {
-        pitch: voice.pitch,
-        rate: voice.rate,
-        onstart: () => {
-          flapTimer = setInterval(() => {
-            if (stage) stage.setJaw(actorId, Math.random() < 0.25 ? 0 : 0.4 + Math.random() * 0.6);
-          }, 115);
-        },
-        onend: () => {
-          clearInterval(flapTimer);
-          if (stage) stage.setJaw(actorId, 0);
-          if (then) then();
-        },
-      });
-    }
+    // C11: Character speaks with their own role voice AND jaw movement!
+    const speakOnStage = (stage, actorId, text, then) => V.say(actorId, text, { mouth: (v) => { if (stage) stage.setJaw(actorId, v); }, then });
 
     function actorScale(id, castLen) {
       const crowd = castLen >= 5 ? 0.86 : castLen === 4 ? 0.92 : 1;
@@ -472,6 +422,7 @@
     function startPlay(playId, { skipCast = false } = {}) {
       play = PD.PLAYS.find((p) => p.id === playId) || PD.PLAYS[0];
       initDefaultCast();
+      M.cast(play.id);
       if (skipCast) { beginRehearsal(); return; }
       api.showScreen('play-cast');
       renderCastScreen();
@@ -584,7 +535,7 @@
         e.stopPropagation();
         M.sounds.pop();
         const txt = currentOpts[+sayBtn.dataset.sayIdx];
-        if (txt) M.speak(plain(txt), 'en', { rate: 0.88, pitch: 1.08 });
+        if (txt) V.say(play.lines[lineIdx].speaker, txt, { rate: 0.88, pitch: 1.08 });   // whose line it is reads the three
         return;
       }
       // D15: In word-help mode, tapping any underlined word inside an option shows its gloss without submitting!
@@ -639,7 +590,7 @@
 
     // ========== 2. PERFORM & RECORD (motion captured in ALL 3 modes!) ==========
     function startPerform() {
-      stopTalk();
+      V.hush();
       if (rehStage) { rehStage.destroy(); rehStage = null; }
       const p = api.getProfile();
       perfIdx = 0;
@@ -905,6 +856,7 @@
       if (perfStage) { perfStage.destroy(); perfStage = null; }
       if (playId) {
         play = PD.PLAYS.find((p) => p.id === playId) || play;
+        if (play) M.cast(play.id);
       }
       if (!play) return;
 
@@ -1078,7 +1030,7 @@
     }
 
     function finishOpening(isReplay, targetPid) {
-      stopTalk();
+      V.hush();
       if (openStage) { openStage.destroy(); openStage = null; }
       const p = allProfiles().find((pr) => String(pr.id) === String(targetPid)) || api.getProfile();
       const hasRec = takes.some((t) => t && t.blob);
@@ -1104,7 +1056,7 @@
 
     $('opening-skip').addEventListener('click', () => {
       openingAbort = true;
-      stopTalk();
+      V.hush();
     });
 
     $('poster-rewatch').addEventListener('click', () => {
@@ -1125,7 +1077,7 @@
 
     function cleanup() {
       openingAbort = true;
-      stopTalk();
+      V.hush();
       releaseMic();
       if (rehStage) { rehStage.destroy(); rehStage = null; }
       if (perfStage) { perfStage.destroy(); perfStage = null; }
@@ -1155,7 +1107,6 @@
       getSavedPlays,
       getPlayEntries,
       getPlayInfo,
-      tappableHTML,
       cleanup,
       refreshLang() {
         if (!play) return;
@@ -1182,7 +1133,6 @@
 
   window.PuppetPlays = {
     createController,
-    tappableHTML,
     saveShowRecord,
     loadShowRecord,
     deleteShowRecord,

@@ -8,6 +8,8 @@
   const PA = window.PuppetPlayArt;
   const PD = window.PuppetPlaysData;
   const PP = window.PuppetPlays;
+  const V = window.PuppetVoices;
+  const { ABOUT, NUMS, SAY } = V;
   const STORE = 'mellis.puppets';
   const SHOWS_STORE = 'mellis.puppets.shows';
   const DEMO_STORE = 'mellis.puppets.demoSeen';
@@ -17,9 +19,6 @@
   const STAMPS = 3;   // shows finished in a unit → its costume
   const MS_PER_WORD = 300;
 
-  const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
-    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-
   // ---------- Units: school units (order > 0) and extra topic packs (extra: true, order < 0) ----------
   const U = window.PuppetUnits;
   const ALL_UNITS = U.list().map((u) => ({ ...u, topics: Object.keys(u.scenes) }));
@@ -28,23 +27,6 @@
   const MIX = { id: 'mix', icon: '🎲', name: { ca: 'Sorpresa!', es: '¡Sorpresa!', en: 'Surprise!' }, mix: true,
     poster: { from: '#a86bea', to: '#ff6fb5', props: '🎲✨🎩🌟' }, costume: U.extraCostumes.magic,
     topics: ALL_UNITS.flatMap((u) => u.topics.map((t) => u.id + ':' + t)) };
-
-  const ABOUT = [
-    { id: 'name', q: "What's your name?", sub: { ca: 'Com et dius?', es: '¿Cómo te llamas?', en: 'Type your name' } },
-    { id: 'age', q: 'How old are you?', sub: { ca: 'Quants anys tens?', es: '¿Cuántos años tienes?', en: 'Pick a number' },
-      opts: [5, 6, 7, 8, 9, 10].map((n) => ({ id: n, en: NUMS[n] })) },
-    { id: 'colour', q: "What's your favourite colour?", sub: { ca: 'Quin és el teu color preferit?', es: '¿Cuál es tu color favorito?', en: 'Pick one' },
-      opts: Object.keys(A.COLOURS).map((c) => ({ id: c, en: c, swatch: A.COLOURS[c] })) },
-    { id: 'like', q: 'What food do you like?', sub: { ca: "Quin menjar t'agrada?", es: '¿Qué comida te gusta?', en: 'Pick one' }, opts: 'food' },
-    { id: 'dislike', q: "What food don't you like?", sub: { ca: "Quin menjar no t'agrada?", es: '¿Qué comida no te gusta?', en: 'Pick one' }, opts: 'food' },
-    { id: 'pet', q: "What's your favourite pet?", sub: { ca: 'Quin és el teu animal preferit?', es: '¿Cuál es tu animal favorito?', en: 'Pick one' },
-      opts: [['dog', '🐶'], ['cat', '🐱'], ['fish', '🐠'], ['rabbit', '🐰'], ['bird', '🐦'], ['hamster', '🐹'], ['horse', '🐴'], ['turtle', '🐢'], ['snake', '🐍']].map(([en, icon]) => ({ id: en, en, icon })) },
-    { id: 'can', q: 'What can you do?', sub: { ca: 'Què saps fer?', es: '¿Qué sabes hacer?', en: 'Pick one' },
-      opts: [['swim', '🏊'], ['dance', '💃'], ['sing', '🎤'], ['draw', '🎨'], ['ride a bike', '🚲'], ['jump', '🤸'], ['read', '📖'], ['run', '🏃'], ['cook', '🍳'],
-      ['catch', '🤾'], ['hop', '🦘'], ['climb', '🧗'], ['play football', '⚽'], ['write', '✍️']].map(([en, icon]) => ({ id: en, en, icon })) },
-  ];
-  const FOOD = [['pizza', '🍕'], ['ice cream', '🍦'], ['apples', '🍎'], ['chocolate', '🍫'], ['carrots', '🥕'], ['bananas', '🍌'],
-    ['broccoli', '🥦'], ['fish', '🐟'], ['tomatoes', '🍅'], ['cheese', '🧀'], ['pasta', '🍝'], ['onions', '🧅']].map(([en, icon]) => ({ id: en, en, icon }));
 
   const BUILD = [
     { id: 'colour', opts: Object.keys(A.COLOURS) },
@@ -173,21 +155,11 @@
     jaw.setAttribute('transform', `translate(0 ${(v * 18).toFixed(1)})`);
     cav.setAttribute('height', (4 + v * 18).toFixed(1));
   }
-  let flap = 0;
   function talk(el, text, then) {
-    clearInterval(flap);
-    M.speak(plain(text), 'en', {
-      rate: 0.85,   // the phone's voice, whatever they say: the clips are the twins', never a puppet's
-      onstart: () => {
-        el.classList.add('talking');
-        flap = setInterval(() => setJaw(el, Math.random() < 0.25 ? 0 : 0.35 + Math.random() * 0.65), 120);
-      },
-      onend: () => {
-        clearInterval(flap);
-        setJaw(el, 0);
-        el.classList.remove('talking');
-        if (then) then();
-      },
+    V.say('puppet', text, {
+      mouth: (v) => setJaw(el, v),
+      start: () => el.classList.add('talking'),
+      then: () => { el.classList.remove('talking'); if (then) then(); },
     });
   }
 
@@ -644,6 +616,7 @@
     if (!b) return;
     M.sounds.pop();
     unit = [...ALL_UNITS, MIX].find((u) => u.id === b.dataset.u);
+    M.cast(unit.id, 'me');
     startRound();
   });
 
@@ -691,6 +664,7 @@
   let aboutIdx = 0;
   function startAbout() {
     aboutIdx = 0;
+    M.cast('me');
     show('about');
     renderAbout();
   }
@@ -713,8 +687,7 @@
         <div class="keys">${letters.map((l) => `<button class="key" data-k="${l}">${l}</button>`).join('')}<button class="key wide" data-k="del">⌫</button></div>`;
     } else {
       body.className = 'about-body';
-      const opts = step.opts === 'food' ? FOOD : step.opts;
-      body.innerHTML = opts.map((o) => {
+      body.innerHTML = step.opts.map((o) => {
         const on = current.me[step.id] === o.id ? ' on' : '';
         if (step.id === 'age') return `<button class="pick num${on}" data-v="${o.id}">${o.id}</button>`;
         const icon = o.swatch ? `<span class="p-swatch" style="background:${o.swatch}"></span>` : `<span class="p-icon">${o.icon}</span>`;
@@ -799,12 +772,6 @@
     nextScene();
   }
 
-  function tappableQuestion(html) {
-    return String(html || '').split(/(<[^>]+>)/g).map((part) =>
-      part.startsWith('<') ? part : PP.tappableHTML(part)
-    ).join('');
-  }
-
   function nextScene() {
     document.querySelectorAll('.flying').forEach((f) => f.remove());
     scene = scenes[sceneIdx];
@@ -816,12 +783,12 @@
     if (scene.teachStep === 1) {
       $('stage').classList.remove('is-do');
       $('options').hidden = false;
-      $('question').innerHTML = `😜 ${tappableQuestion(scene.claim(scene.teach))}`;
+      $('question').innerHTML = `😜 ${PD.tappableHTML(scene.claim(scene.teach))}`;
       $('options').style.gridTemplateColumns = '';
       $('options').innerHTML = '<button class="opt teach-no" data-v="__no">✋ No!</button><button class="opt teach-yes" data-v="__yes">👍 Yes!</button>';
       speaker().classList.remove('talking');
       clearTimeout(askTimer);
-      askTimer = setTimeout(() => talk(speaker(), 'Look! ' + plain($('question').innerHTML.replace('😜 ', ''))), 250);
+      askTimer = setTimeout(() => talk(speaker(), `${SAY.look} ` + plain($('question').innerHTML.replace('😜 ', ''))), 250);
       return;
     }
     renderOptions();
@@ -832,7 +799,7 @@
   }
 
   function renderOptions() {
-    $('question').innerHTML = tappableQuestion(scene.q);
+    $('question').innerHTML = PD.tappableHTML(scene.q);
     const opts = $('options');
     const isDo = !!scene.interactive;
     $('stage').classList.toggle('is-do', isDo);
@@ -916,7 +883,7 @@
     const el = speaker();
     el.classList.add('move-squash');
     setTimeout(() => el.classList.remove('move-squash'), 760);
-    talk(el, revealed ? `No, I was wrong! ${plain(scene.q)}` : `Oops! Thank you! ${plain(scene.q)}`);
+    talk(el, `${revealed ? SAY.wrong : SAY.thanks} ${plain(scene.q)}`);
     renderOptions();
     if (scene.interactive === 'drag') wireDragScene();
     busy = false;
@@ -1028,13 +995,7 @@
   function makeLines() {
     const me = current.me;
     return [
-      `Hello! My name is <b>${me.name}</b>.`,
-      `I am <b>${NUMS[me.age]}</b> years old.`,
-      `My favourite colour is <b>${me.colour}</b>.`,
-      `I like <b>${me.like}</b>.`,
-      `I don't like <b>${me.dislike}</b>.`,
-      `My favourite pet is a <b>${me.pet}</b>.`,
-      `I can <b>${me.can}</b>.`,
+      ...V.aboutMe(me),
       ...shuffle(Object.values(heard)).slice(0, 2).map((l) => `<b>${l}</b>`),
     ];
   }
@@ -1262,22 +1223,22 @@
     window.__lastEnding = ending;
 
     if (ending === 'bow') {
-      await sayP('Thank you, thank you!');
+      await sayP(SAY.bow);
       el.classList.add('end-bow');
       M.sounds.boing();
       await wait(1300);
-      await sayP('Oops!');
+      await sayP(SAY.oops);
       await wait(400);
     } else if (ending === 'sneeze') {
       el.classList.add('end-sneeze-build');
-      await sayP('Aaah... aaah...');
+      await sayP(SAY.sneezing);
       el.classList.remove('end-sneeze-build');
       el.classList.add('end-sneeze');
       M.sounds.sneeze();
       M.confetti();
-      await sayP('Atishoo!');
+      await sayP(SAY.sneeze);
       await wait(700);
-      await sayP('Excuse me!');
+      await sayP(SAY.sneezed);
     } else if (ending === 'spin') {
       el.classList.add('end-spin');
       M.sounds.giggle();
@@ -1285,7 +1246,7 @@
       el.classList.remove('end-spin');
       el.innerHTML = A.puppetSVG(p, 'dizzy');
       el.classList.add('end-dizzy');
-      await sayP("Wheee! I'm so dizzy!");
+      await sayP(SAY.spin);
       await wait(600);
     } else if (ending === 'burp') {
       el.classList.add('end-burp');
@@ -1294,13 +1255,13 @@
       puff(el);
       await wait(900);
       setJaw(el, 0);
-      await sayP('Oh! Excuse me!');
+      await sayP(SAY.burp);
       await wait(300);
     } else {
       el.classList.add('end-jump');
       M.sounds.boing();
       await wait(1700);
-      await sayP('Ta-da!');
+      await sayP(SAY.jump);
     }
     await wait(300);
     ['end-bow', 'end-sneeze', 'end-dizzy', 'end-burp', 'end-jump'].forEach((c) => el.classList.remove(c));
@@ -1384,6 +1345,7 @@
     if (playsCtrl) playsCtrl.refreshLang();
     if (!$('win').hidden) renderWinStamps();
   }
+  M.cast();
   M.mountControls($('controls'));
   M.onLang(renderText);
   M.world.shadow($('for-prize'), 'puppets');

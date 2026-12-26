@@ -1,6 +1,7 @@
 # The Spanish and English voices' worker, started by speech/lively/record.mjs and never by hand: it says one text at a time and listens
 # to what it said. argv: the lively folder, the Catalan voice's folder, es or en, the settings (speech/config.json).
 #   in, one JSON a line:   { text, seed, out }   the text in words (no digits), where to write the WAV (24 kHz, 16-bit)
+#                          and voice, only for a puppet's (English): its entry in speech/puppets/cast.json, which says what each part does
 #   out, one JSON a line:  { seconds, took, heard, gap, flat, move, pitch }   as in speech/catalan/voice.py; flat: how many points of
 #                          the wave are at its very top (a cut wave crackles); move: how much the voice goes up and down, in semitones
 import json, os, sys, time
@@ -10,12 +11,13 @@ os.dup2(2, 1)
 os.environ.update(HF_HOME=f'{home}/hf', HF_HUB_OFFLINE='1')  # everything is on this computer: nothing is fetched and nothing is sent
 from pathlib import Path
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).resolve().parent)]
 import mlx.core as mx, numpy as np, soundfile as sf, soxr
 from huggingface_hub import snapshot_download
 from mlx_audio.stt.utils import load_model as load_ears
 from mlx_audio.tts.utils import load_model
 from trim import longest_gap, trim
+from shape import shape
 
 RATE = 24000
 folder = lambda repo: Path(snapshot_download(repo, local_files_only=True))
@@ -24,12 +26,20 @@ if lang == 'es':
     voice = load_model(Path(home, 'chatterbox-es-es'))
     x, sr = sf.read(f'{other}/model/ref.wav', dtype='float32')
     who = voice.prepare_conditionals(mx.array(x), sr, .7)
-    def say(text, seed):  # an exclamation gets more life than a fact
+    def say(text, seed, _):  # an exclamation gets more life than a fact
         return voice.generate(text, conds=who, exaggeration=cfg['lively'] if '!' in text else cfg['exaggeration'], cfg_weight=cfg['cfg'], lang_code='es', verbose=False)
 else:
+    from mlx_audio.tts.models.bailingmm.bailingmm import ming3_instruction
     voice = load_model(folder('mlx-community/Ming-3.0-tts-0.5B-bf16'))
-    def say(text, seed):  # the first take is always the same one
-        return voice.generate(text=text, voice='UK_Charlotte', temperature=0.0 if seed == 7 else cfg['temperature'])
+    def manner(who):  # what the model is told of a voice
+        name, how, ref = who.get('voice'), who.get('instruct'), who.get('ref')
+        if ref:
+            return {'ref_audio': f'{home}/cast/{ref}.wav', 'ref_text': Path(home, 'cast', f'{ref}.txt').read_text().strip(), 'instruct': how}
+        if isinstance(how, dict):
+            return {'instruct': ming3_instruction(ip=name, **how), 'use_zero_spk_emb': True}
+        return {'voice': name} if not how else {'instruct': how, 'use_zero_spk_emb': True}
+    def say(text, seed, who):  # the first take is always the same one
+        return voice.generate(text=text, **manner(who or {'voice': 'UK_Charlotte'}), temperature=0.0 if seed == 7 else cfg['temperature'])
 ears = load_ears(folder('mlx-community/whisper-large-v3-turbo-asr-fp16'))
 
 
@@ -55,8 +65,10 @@ for line in sys.stdin:
     try:
         t = time.time()
         mx.random.seed(job['seed'])
-        x = np.concatenate([np.array(g.audio, dtype='float32').reshape(-1) for g in say(job['text'], job['seed'])])
+        x = np.concatenate([np.array(g.audio, dtype='float32').reshape(-1) for g in say(job['text'], job['seed'], job.get('voice'))])
         x = trim(soxr.resample(x, voice.sample_rate, RATE).astype('float32'), RATE)
+        if job.get('voice'):
+            x = shape(x, RATE, job['voice'].get('pitch', 0), job['voice'].get('speed', 1))
         top = np.abs(x).max()
         flat = int((np.abs(x) > top * .995).sum())
         sf.write(job['out'], x if top < 1 else x / top * .99, RATE, 'PCM_16')

@@ -1,4 +1,4 @@
-# The Spanish and English recordings (speech/es/, speech/en/)
+# The Spanish and English recordings (speech/es/, speech/en/, speech/puppets/)
 
 Made by a computer, not read by a person.
 
@@ -8,4 +8,4 @@ Copyright 2018, 2019 Google, Inc., licensed under CC BY-SA 4.0. Modified: the cl
 These clips are shared under the same licence, Creative Commons Attribution-ShareAlike 4.0 International:
 https://creativecommons.org/licenses/by-sa/4.0/
 
-**English (speech/en/)**: Ming-3.0-tts-0.5B (inclusionAI, MIT, https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B), with one of the model's own voices.
+**English (speech/en/, speech/puppets/)**: Ming-3.0-tts-0.5B (inclusionAI, MIT, https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B), with one of the model's own voices.

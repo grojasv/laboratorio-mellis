@@ -23,6 +23,7 @@ import vm from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { corners as cornerDefs, housesFile } from './houses.mjs';
 import { NOW, OLD } from './house-saves.mjs';
+import * as theatre from '../speech/puppets/lines.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0, failed = 0;
@@ -118,6 +119,28 @@ test('puppets: extra topic packs are marked extra, have 6 distinct topics (>= 2 
     assert.ok(doCount >= 2, `extra pack ${u.id} needs >= 2 interactive DO scenes, got ${doCount}`);
   }
   assert.equal(units[0].id, 'u2', 'newest school unit stays first');
+});
+
+test('puppets: every role has a recorded voice of its own, and all they say is in the list to record', () => {
+  const list = theatre.lines(root), cast = JSON.parse(readFileSync(join(root, 'speech/puppets/cast.json'), 'utf8')).voices;
+  const box = vm.createContext({ window: { Mellis: { shuffle, pick }, PuppetArt: A } });
+  for (const f of ['plays-data', 'voices']) vm.runInContext(readFileSync(join(root, `games/puppets/${f}.js`), 'utf8'), box, { filename: f });
+  const { PuppetPlaysData: { PLAYS, ROLE_VOICE }, PuppetVoices: { SAY } } = box.window;
+  assert.deepEqual([...new Set(Object.values(ROLE_VOICE).map((r) => r.voice))].sort(), Object.keys(cast).sort(), 'the voices of ROLE_VOICE are the ones in cast.json');
+  for (const [name, v] of Object.entries(cast)) assert.ok(str(v.who) && (v.voice || v.instruct || v.ref), `cast.json, ${name}: who it is and a voice`);
+  const has = new Set(list.map((x) => `${x.voice}|${x.text}`)), said = (role, text) => assert.ok(has.has(`${ROLE_VOICE[role].voice}|${text.replace(/<[^>]+>/g, '')}`), `${role}: «${text}» is not in the list`);
+  for (const pl of PLAYS) {
+    const who = [...new Set(['narrator', ...pl.lines.map((l) => l.speaker)])];
+    assert.equal(new Set(who.map((r) => ROLE_VOICE[r].voice)).size, who.length, `${pl.id}: two who speak in it share a voice`);
+    for (const l of pl.lines) { said('narrator', l.prompt); for (const x of [l.line, ...l.decoys, ...l.decoysHard]) said(l.speaker, x); }
+  }
+  said('wolf', "I'll huff and I'll puff and I'll blow your house down!"); said('narrator', 'turnip'); said('puppet', 'I am seven years old.'); said('puppet', 'Atishoo!');
+  // the list is made by trying every way the dice can fall: whatever they give here has to be in it
+  for (const u of units) for (const make of Object.values(u.scenes)) for (let i = 0; i < 150; i++) {
+    const s = make({ puppet: { colour: 'pink', eyes: 'round', hair: 'tuft', extra: 'none' } });
+    for (const x of [s.q, s.a, s.line, `${SAY.thanks} ${s.q}`]) if (x) said('puppet', x);
+    if (s.claim && s.opts.length > 2) for (const v of s.opts) if (v !== s.ans) said('puppet', `${SAY.look} ${s.claim(v)}`);
+  }
 });
 
 test('puppets: folk-tale plays have 7 valid lines, hard decoys, role voices, castable roles, and whole-phrase + word glossary', () => {

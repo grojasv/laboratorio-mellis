@@ -431,13 +431,40 @@
   // kit/speech.js, and would not play clips if it did).
   const Speech = window.Kit && Kit.speech;
   const clipsHere = !!Speech && gameId !== 'radio';
+  // The puppets have voices of their own (speech/puppets/, npm run speech:puppets). For the kit each is one more language, puppet-wolf,
+  // puppet-granny…, so its clips play, stop, wait and are kept like the twins'. M.speak(text, 'en', { voice: 'wolf' }) says a line with one.
+  const json = (file) => fetch(Kit.url(file)).then((r) => r.json());
+  let puppetsP = null;
+  function puppets() {
+    puppetsP = puppetsP || Promise.all([Speech.load(), json('speech/puppets/manifest.json')]).then(([m, own]) => {
+      if (!Object.keys(m.clips).length) throw new Error('no list');   // it never came: to go on would take the twins' clips out of the cache
+      for (const [voice, clips] of Object.entries(own.clips)) {
+        m.clips[`puppet-${voice}`] = clips;
+        Speech.LOCALE[`puppet-${voice}`] = 'en-GB';   // the phone's voice for it, when a clip cannot be had
+      }
+      return m;
+    });
+    puppetsP.catch(() => { puppetsP = null; });       // no network: the next one asks again
+    return puppetsP;
+  }
+  // Gets the puppets' voices ready, and brings the clips of the plays or units named (speech/puppets/parts.json), never the whole theatre.
+  async function cast(...parts) {
+    if (!clipsHere) return;
+    try {
+      const [m, all] = await Promise.all([puppets(), parts.length ? json('speech/puppets/parts.json') : {}]);
+      const here = parts.flatMap((p) => Object.entries(all[p] || {})).flatMap(([voice, keys]) => keys.map((k) => (m.clips[`puppet-${voice}`] || {})[k])).filter(Boolean);
+      if (!here.length) return;
+      m.clips['puppets-here'] = here;
+      whenQuiet(() => Speech.preload('puppets-here').catch(() => {}));
+    } catch (e) { /* the phone's voice reads */ }
+  }
   if (Speech) {
     Speech.start({ id: ID, prefix: STORE, preload: false, more: false });
     // The clips of the language in use come down in the background (only that one: the other languages wait until they are used):
     // the hub's and the shared lines, and what a game or a lesson says (speech/cards.json) only once it is opened. Kit.speech.preload brings all that
     // the manifest lists under a name, so what is wanted here is listed under a name of its own.
     const wanted = async (lang) => {
-      const [m, cards] = await Promise.all([Speech.load(), fetch(Kit.url('speech/cards.json')).then((r) => r.json())]);
+      const [m, cards] = await Promise.all([puppets(), json('speech/cards.json')]);   // the puppets' too: the kit throws out of its cache what no list names
       const here = Object.keys(cards).find((dir) => location.pathname.includes(`/${dir}/`)), mine = new Set(cards[here] || []);
       const others = new Set(Object.values(cards).flat().filter((k) => !mine.has(k)));
       const list = Object.entries(m.clips[lang] || {}).filter(([k]) => !others.has(k));
@@ -537,9 +564,10 @@
     pendingOpts = null;
     if (o && o.onend) o.onend();         // onend still fires once for a line that never got said
   }
-  // opts (optional): { onstart, onend, rate, pitch } — onend always fires once, even when muted,
+  // opts (optional): { onstart, onend, rate, pitch, voice } — onend always fires once, even when muted,
   // when there is no voice, or when the engine forgets to report the end.
-  // A line said with its own rate or pitch (a cuckoo's call) is a character's voice: always the phone's.
+  // A line said with its own rate or pitch (a cuckoo's call) is a character's voice: always the phone's. With voice: 'wolf' too it
+  // is a puppet's: its own recordings, as they are, and the rate and the pitch only when the phone has to read it.
   let speakDone = null;
   function speak(text, voiceLang, opts) {
     dropPending();                       // a new line replaces one still waiting
@@ -567,13 +595,14 @@
     const tag = VOICE_TAGS[voiceLang] || voiceLang || 'en-GB';
     const primary = lc(tag).split('-')[0];
     const line = spoken(text);
-    if (!muted && clipsHere && !o.rate && !o.pitch && Speech.has(line, primary)) {
+    const from = o.voice ? `puppet-${o.voice}` : !o.rate && !o.pitch && primary;
+    if (!muted && clipsHere && from && Speech.has(line, from)) {
       if (window.speechSynthesis) speechSynthesis.cancel();
       speakDone = done;
       music.duck(true);
       if (o.onstart) o.onstart();
       timer = setTimeout(done, estimate * 3);  // a clip that never reports its end
-      Speech.say(line, { lang: primary, rate: 0.85, pitch: 1.1, onEnd: done }).catch(done);
+      Speech.say(line, { lang: from, rate: o.rate || 0.85, pitch: o.pitch || 1.1, onEnd: done }).catch(done);
       return;
     }
     if (Speech) Speech.stop();           // a clip still playing stops for the phone's voice
@@ -1186,7 +1215,7 @@
 
   window.Mellis = {
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
-    audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, recorded, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, face: setFace, confetti,
+    audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, recorded, cast, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, face: setFace, confetti,
     onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, host, buzz, calm, busy: setBusy,
   };
   document.documentElement.lang = L.lang;

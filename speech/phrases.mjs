@@ -14,7 +14,7 @@ import vm from 'node:vm';
 export const NOT_RECORDED = {
   radio: "Ràdio Mellis is the girls' own show: never clips",
   reading: 'Contes en veu alta says nothing of its own, in any language: the girls are the voice of its stories',
-  puppets: 'the puppets speak English with a voice for each one: the phone\'s today, recorded ones of their own in a later release',
+  puppets: 'the puppets speak English with a voice of their own for each one: speech/puppets/ (npm run speech:puppets)',
 };
 
 // The catalogue (games.js): every game (MELLIS_GAMES) and every Aprenem unit (MELLIS_LEARN), each by the folder of its page.
