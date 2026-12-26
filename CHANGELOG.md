@@ -4,6 +4,21 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.75.0] — 2026-12-26
+### Added
+- **▶️ on every house's name on the island**: one tap starts its game. The rest of the name, and the house, still open the home of its prizes.
+- **A Share button in the hub's footer**: the phone's own share sheet with a few words and the lab's address, or both copied where there is none (`M.share`, also used by the families page).
+
+### Changed
+- **A calmer island, with its games first** (`docs/WORLD.md`, "Games first"). In a region the camera looks from a little higher, each name stands at the foot of its house, the neighbours go pale and lose their signs, one prize waits at each door (the others, and the villagers, come out from close), and there are fewer plants, lamps and small houses. What she placed by hand is never hidden.
+- From high up the games' signs are bigger, and as bright at night as at noon; the places with no games have softer names.
+- **One invitation at a time**: the parcel that waits, or one house whose game she has not played lately. The visitor of the day, the surprise and the real places are there to be found and no longer call.
+- The pale neighbours are a colour in the shader the land already had: no extra pass for a weak graphics card.
+- Service worker cache `laboratorio-mellis-1.75.0`.
+
+### Removed
+- The line about new things in the bag, and the bag's hop: its number stays.
+
 ## [1.74.2] — 2026-12-24
 ### Fixed
 - The island on a Pixel 10 (PowerVR graphics): a drawing could come out shuffled in squares, and the phone could then take the canvas away. Its drawings now go up without a single copy inside the graphics card, the step that breaks its driver.

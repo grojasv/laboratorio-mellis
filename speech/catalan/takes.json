@@ -5070,7 +5070,7 @@
   "seed": 7
  },
  "0s12z9qs5hu": {
-  "say": "Una altra vegada!",
+  "say": "Una altra vegada.",
   "seed": 7
  },
  "0s18rbjiiyi": {
@@ -5401,6 +5401,10 @@
   "say": "Puja al globus!",
   "seed": 101
  },
+ "0txzu68k14i": {
+  "say": "Cada joc té el seu botó de jugar.",
+  "seed": 7
+ },
  "0ty49pnabnv": {
   "say": "Com se sentia el protagonista al final?",
   "seed": 7
@@ -5631,6 +5635,10 @@
  },
  "0va4eg3g7io": {
   "say": "Escolta.",
+  "seed": 7
+ },
+ "0vas0muzzju": {
+  "say": "Enllaç copiat!",
   "seed": 7
  },
  "0vc7sg3htdf": {
@@ -6755,6 +6763,10 @@
  },
  "117iqvbld6m": {
   "say": "La ratapinyada de la nit.",
+  "seed": 7
+ },
+ "117tw24wk8l": {
+  "say": "Comparteix-lo.",
   "seed": 7
  },
  "118c7acy0ob": {
@@ -11525,6 +11537,10 @@
   "say": "Prova.",
   "seed": 7
  },
+ "1qlcu9bnuf3": {
+  "say": "Tocau-lo, i a jugar!",
+  "seed": 7
+ },
  "1qn85xv8cgp": {
   "say": "Els auriculars.",
   "seed": 7
@@ -12539,10 +12555,6 @@
  },
  "1vy0rjf35bq": {
   "say": "Amb un globus arribaré a la Lluna?",
-  "seed": 7
- },
- "1vy915mtjep": {
-  "say": "Teniu coses noves a la motxilla!",
   "seed": 7
  },
  "1vyvgjh5jkx": {
@@ -14741,6 +14753,10 @@
  },
  "28q2b9jpce3": {
   "say": "Tortuga.",
+  "seed": 7
+ },
+ "28qa9xd7c7i": {
+  "say": "A l'illa, jugar és més fàcil!",
   "seed": 7
  },
  "28qdno1c74z": {
