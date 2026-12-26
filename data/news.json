@@ -1,7 +1,7 @@
 [
   {
-    "id": 103,
-    "version": "1.75.0",
+    "id": 104,
+    "version": "1.76.0",
     "date": "2026-12-27",
     "emoji": "🎭",
     "title": {
@@ -16,8 +16,8 @@
     }
   },
   {
-    "id": 102,
-    "version": "1.75.0",
+    "id": 103,
+    "version": "1.76.0",
     "date": "2026-12-27",
     "emoji": "🗣️",
     "title": {
@@ -29,6 +29,22 @@
       "ca": "Canviau de llengua i escoltau.",
       "es": "Cambiad de idioma y escuchad.",
       "en": "Change the language and listen."
+    }
+  },
+  {
+    "id": 102,
+    "version": "1.75.0",
+    "date": "2026-12-26",
+    "emoji": "▶️",
+    "title": {
+      "ca": "A l'illa, jugar és més fàcil!",
+      "es": "¡En la isla, jugar es más fácil!",
+      "en": "It's easier to play on the island!"
+    },
+    "text": {
+      "ca": "Cada joc té el seu botó de jugar. Tocau-lo, i a jugar!",
+      "es": "Cada juego tiene su botón de jugar. ¡Tocadlo y a jugar!",
+      "en": "Every game has its own play button. Tap it and play!"
     }
   },
   {

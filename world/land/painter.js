@@ -152,8 +152,8 @@ window.Painter = (canvas, opt = {}) => {
     vec3 c = t.rgb / t.a, lit = c * mix(uShade, uLight, min(vK.z, 1.));
     if (uNight > 0. || vC.w > .95) { float lamp = 1. - smoothstep(.05, .13, distance(c, vec3(1., .886, .478)));   // windows: glass by day, a lamp at night
       if (vC.w > .95) lit = mix(lit, mix(vec3(.66,.86,.95), vec3(.85,.95,1.), step(.5, fract((vK.x + vK.y) * 9.))) * mix(uShade, uLight, min(vK.z, 1.)), lamp); lit = mix(lit, vec3(1.,.87,.48), lamp * uNight); }
-    lit *= vC.rgb; lit += max(-vC.w, 0.) * (1. - lit);
-    o = vec4(mix(lit, uFog, vF), 1.) * t.a * vA; }`;
+    lit *= vC.rgb; lit += (vC.w < 0. && vC.w > -1. ? -vC.w : 0.) * (1. - lit);
+    o = vec4(mix(lit, uFog, max(vF, -vC.w - 1.)), 1.) * t.a * vA; }`;
   const SHD_V = `${IN} uniform sampler2D uH; uniform vec2 uCast; out vec3 vU; flat out float vA;
   void main() { vec2 l = shape() + a5; float up = a0.y; vec2 g = a0.xz + vec2(l.x, 0.) + uCast * l.y; float h = texture(uH, (g - ORG) / SIZ).r; float base = texture(uH, (a0.xz - ORG) / SIZ).r;
     g += uCast * max(0., up - base); h = max(texture(uH, (g - ORG) / SIZ).r, 0.);
@@ -376,7 +376,7 @@ window.Painter = (canvas, opt = {}) => {
     d[i + 4] = w; d[i + 5] = h; d[i + 6] = o.rot || 0; d[i + 7] = o.alpha == null ? 1 : o.alpha;
     if (o.flip) { d[i + 8] = a.u1; d[i + 10] = a.u0; } else { d[i + 8] = a.u0; d[i + 10] = a.u1; } d[i + 9] = a.v0; d[i + 11] = a.v1;
     d[i + 12] = a.layer; d[i + 13] = o.mid ? 1 : 0; d[i + 14] = o.sq || 0; d[i + 15] = o.shadow || 0;
-    d[i + 16] = o.r == null ? 1 : o.r; d[i + 17] = o.g == null ? 1 : o.g; d[i + 18] = o.b == null ? 1 : o.b; d[i + 19] = o.flash ? -o.flash : o.clear ? 0.8 : o.glass ? 1 : 0;
+    d[i + 16] = o.r == null ? 1 : o.r; d[i + 17] = o.g == null ? 1 : o.g; d[i + 18] = o.b == null ? 1 : o.b; d[i + 19] = o.flash ? (o.flash < 0 ? o.flash * 0.62 - 1 : -o.flash) : o.clear ? 0.8 : o.glass ? 1 : 0;
     d[i + 20] = o.ax || 0; d[i + 21] = o.ay || 0;
   }
   // something in the sky: at a place of the screen (0…1), h pixels high, behind everything
