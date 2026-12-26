@@ -1,6 +1,6 @@
-// Every Spanish and Catalan text the twins say with a recording: kit/tools/speech.mjs records the Spanish (npm run speech), and
-// speech/catalan/record.mjs the Catalan, on the family's Mac only (npm run speech:ca). A text that is not here is read by the phone's
-// voice: English, and what changes at run time (a name, a number, a time). Ràdio Mellis is never recorded (it is the girls' own show).
+// Every text the twins say with a recording, in Catalan, Spanish and English. The recorders run on the family's Mac only (npm run
+// speech:ca, speech:es, speech:en). A text that is not here is read by the phone's voice: what changes at run time (a name, a number,
+// a time) and what NOT_RECORDED leaves out, below.
 // The lab keeps its texts in its scripts as { ca, es, en } and L(ca, es, en), so this reads every fixed text of the hub, the trophy
 // room and every game and lesson of the catalogue (games.js; a new one is recorded with no change here), in the form the lab says it:
 // Mellis.spoken(), the function between the "spoken:" markers in shared/app.js. One with {n} or ${…} in it is built at run time: left
@@ -13,8 +13,8 @@ import vm from 'node:vm';
 // one needs no line here (scripts/validate.mjs fails if a name here is not in the catalogue any more).
 export const NOT_RECORDED = {
   radio: "Ràdio Mellis is the girls' own show: never clips",
-  reading: 'Contes en veu alta never speaks Spanish (the girls read the stories)',
-  puppets: 'the puppets speak English only',
+  reading: 'Contes en veu alta says nothing of its own, in any language: the girls are the voice of its stories',
+  puppets: 'the puppets speak English with a voice for each one: the phone\'s today, recorded ones of their own in a later release',
 };
 
 // The catalogue (games.js): every game (MELLIS_GAMES) and every Aprenem unit (MELLIS_LEARN), each by the folder of its page.
@@ -51,10 +51,11 @@ const STR = String.raw`(?:'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\
 const literal = (s) => (s[0] === '`' ? (s.includes('${') ? null : s.slice(1, -1)) : vm.runInNewContext(s));
 // The text in one language of every { ca: '…', es: '…', en: '…' } and L('ca', 'es', 'en') in a file.
 const ARG = { ca: 0, es: 1, en: 2 };
+const END = String.raw`(?=\s*[,)}\]])`;   // the text ends there: not the first part of 'a' + b, nor what follows an «en:» inside another text
 function fixed(src, lang) {
   const out = [];
-  for (const m of src.matchAll(new RegExp(String.raw`\b${lang}:\s*(${STR})`, 'g'))) out.push(literal(m[1]));
-  for (const m of src.matchAll(new RegExp(String.raw`\bL\(\s*${`${STR}\\s*,\\s*`.repeat(ARG[lang])}(${STR})`, 'g'))) out.push(literal(m[1]));
+  for (const m of src.matchAll(new RegExp(String.raw`\b${lang}:\s*(${STR})${END}`, 'g'))) out.push(literal(m[1]));
+  for (const m of src.matchAll(new RegExp(String.raw`\bL\(\s*${`${STR}\\s*,\\s*`.repeat(ARG[lang])}(${STR})${END}`, 'g'))) out.push(literal(m[1]));
   return out.filter((s) => s && !/\{\w*\}|<\w/.test(s) && !/^[A-Z]{2}$|^[a-z]{2}-[A-Z]{2}$/.test(s)); // not a language code
 }
 
@@ -90,7 +91,7 @@ export function spokenForm(root) {
   return new Function(`${app.slice(app.indexOf('// spoken:start'), app.indexOf('// spoken:end'))}\nreturn spoken;`)();
 }
 
-// Every text of a language as it is written, most heard first (the Catalan recorder wants its ! and …). only(dir): not every page.
+// Every text of a language as it is written, most heard first (the recorders want its ! and …). only(dir): not every page.
 export function texts(root, lang, { cards = false, only = () => true } = {}) {
   const read = (f) => readFileSync(join(root, f), 'utf8');
   const out = [
@@ -113,5 +114,5 @@ export default function phrases({ root }) {
   const spoken = spokenForm(root), { cards = [] } = JSON.parse(readFileSync(join(root, 'speech/config.json'), 'utf8'));
   const of = (lang) => texts(root, lang, { cards: cards.includes(lang) }).map(spoken).filter((s) => /\p{L}/u.test(s));
   // The words the Cheetah asks her to listen to: many phones have no Catalan voice, so there they are only heard when recorded.
-  return { es: of('es'), ca: [...of('ca'), ...heardWords(root)] };
+  return { ca: [...of('ca'), ...heardWords(root)], es: of('es'), en: of('en') };
 }

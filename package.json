@@ -8,13 +8,12 @@
     "start": "node scripts/serve.mjs 8769",
     "icons": "node scripts/make-icons.mjs",
     "costumes": "node kit/tools/costumes.mjs --out costumes.png",
-    "speech": "node speech/cards.mjs && node kit/tools/speech.mjs",
+    "speech": "node speech/cards.mjs",
     "speech:ca": "node speech/cards.mjs && node speech/catalan/record.mjs",
     "speech:es": "node speech/cards.mjs && node speech/lively/record.mjs es",
     "speech:en": "node speech/cards.mjs && node speech/lively/record.mjs en"
   },
   "devDependencies": {
-    "playwright-core": "1.58.2",
-    "sherpa-onnx-node": "1.13.8"
+    "playwright-core": "1.58.2"
   }
 }

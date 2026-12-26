@@ -196,7 +196,7 @@
     tip.style.top = top + 'px';
     clearTimeout(glossTimer);
     glossTimer = setTimeout(() => { tip.hidden = true; }, 2400);
-    M.speak(hit.word, 'en');
+    M.speak(hit.word, 'en', { rate: 0.85 });   // the phone's voice, like the rest of the play
     return true;
   }
 

@@ -83,7 +83,7 @@ export function judgeWith({ compare, usual }) {
   return (say, take) => {
     const { miss, lost, extra } = compare(say, take.heard), letters = (say.match(/\p{L}/gu) || []).length;
     const pace = take.seconds / usual(say);
-    const gap = take.gap > (/[,…!?.](?=\s)/.test(say) ? 0.9 : 0.35);
+    const gap = take.gap > (/[,:…!?.](?=\s)/.test(say) ? 0.9 : 0.35);
     const why = [];
     if (lost.length || miss > (letters < 12 ? 0.3 : 0.15)) why.push('words');
     if (extra) why.push('extra');
@@ -150,7 +150,8 @@ export async function recorder({ lang, takesFile, voiceText, compare, usual, wor
     save(TAKES, Object.fromEntries(Object.entries(takes).sort(([a], [b]) => (a < b ? -1 : 1))));
     const now = { ...json(MANIFEST, manifest).clips, [lang]: Object.fromEntries(Object.entries(clips).sort()) };
     manifest.clips = Object.fromEntries(['es', 'ca', 'en'].filter((l) => now[l] && Object.keys(now[l]).length).map((l) => [l, now[l]])); // the kit's order
-    writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+    writeFileSync(`${MANIFEST}.new`, `${JSON.stringify(manifest, null, 2)}\n`);
+    renameSync(`${MANIFEST}.new`, MANIFEST); // whole or not at all: it may be stopped at any moment
   };
   const keys = (n) => { const list = (opt(n) || '').split(',').filter(Boolean); for (const k of list) if (!takes[k]) throw new Error(`no clip with the key ${k}`); return list; };
   const text = (k) => all.get(k)?.text ?? takes[k].say;

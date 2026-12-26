@@ -144,7 +144,7 @@ for (const files of CONTENT) {
 }
 
 // ---------- the twins' recorded voice ----------
-// Every game and lesson of the catalogue has its Spanish recorded (speech/phrases.mjs reads them from games.js), unless it is
+// Every game and lesson of the catalogue has its lines in the list to record (speech/phrases.mjs reads them from games.js), unless it is
 // named in NOT_RECORDED with its reason; a name there must still be in the catalogue.
 const speech = await import(join(root, 'speech/phrases.mjs'));
 const recorded = new Set(speech.FILES(root));

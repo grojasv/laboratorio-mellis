@@ -2,7 +2,7 @@
 // Runs in the browser (window.PICA_ENGINE) and in Node without a DOM (scripts/test.mjs).
 (function () {
   const L = (ca, es, en) => ({ ca, es, en });
-  const UI = (ca, es, en) => ({ ca, es, en }); // visual-only labels (not spoken aloud, so not recorded as Spanish clips)
+  const UI = (ca, es, en) => ({ ca, es, en }); // visual-only labels (not spoken aloud, so not recorded)
   const M = () => window.Mellis || {};
   function shuffle(arr) {
     const a = arr.slice();
@@ -64,7 +64,7 @@
     ['🐶', 'dog', 'ca', 'perro', 'animal'],
     ['🐸', 'frog', 'granota', 'rana', 'animal'],
     ['🦆', 'duck', 'ànec', 'pato', 'animal'],
-    ['🐻', 'bear', 'os', 'oso', 'animal'],
+    ['🐻', 'bear', 'ós', 'oso', 'animal'],
     ['🦊', 'fox', 'guineu', 'zorro', 'animal'],
     ['🦉', 'owl', 'mussol', 'búho', 'animal'],
     ['🐘', 'elephant', 'elefant', 'elefante', 'animal'],

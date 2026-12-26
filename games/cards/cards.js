@@ -4,7 +4,7 @@
   const M = window.Mellis;
   const E = window.PICA_ENGINE;
   const L = (ca, es, en) => ({ ca, es, en });
-  const UI = (ca, es, en) => ({ ca, es, en }); // visual-only labels (not spoken aloud, keeps Spanish clip size lean)
+  const UI = (ca, es, en) => ({ ca, es, en }); // visual-only labels (not spoken aloud, so not recorded)
   const ALBUM_KEY = 'mellis.cards.album';
   const FAMILY_KEY = 'mellis.passport.family';
   const TOTAL_TARGETS = 5;
@@ -133,7 +133,8 @@
   }
   const cardSaid = (c) => `${M.t(c.name)}. ${M.t(c.fact)}`;
   // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
-  window.MELLIS_LINES = () => getWonders().map(cardSaid);
+  // The words' deck speaks English on every screen, so its words are English lines.
+  window.MELLIS_LINES = () => [...getWonders().map(cardSaid), ...(M.lang === 'en' ? E.WORD_TUPLES.map(([, en]) => en) : [])];
 
   function getAlbum() {
     return preview ? sampleAlbum : M.store.get(ALBUM_KEY, {});

@@ -1,12 +1,15 @@
 // Play a whole song by touch. Advance the shared audio clock between beats so
 // the four-minute performance can run in a few seconds without game test hooks.
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
-import { serve } from './serve.mjs';
+import { serve, ROOT } from './serve.mjs';
+import phrases from '../speech/phrases.mjs';
 
 const server = await serve();
 const browser = await chromium.launch({ channel: 'chrome' });
 const key = 'mellis.pop-pam-pum.records';
+const toRecord = new Set(phrases({ root: ROOT }).es.flatMap(createRequire(import.meta.url)('../kit/speech.js').sentences));
 
 async function play(width, height, font, locale, colorScheme, bpm) {
   const page = await browser.newPage({
@@ -26,12 +29,11 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   await page.goto(server.url + 'games/pop-pam-pum/index.html');
   assert.equal(await page.evaluate(() => Mellis.lang), locale);
   if (locale === 'es') {
-    await page.evaluate(async () => {
-      await Kit.speech.load();
+    await page.evaluate(() => {
       const speak = Mellis.speak;
-      window.unrecorded = [];
+      window.spoken = [];
       Mellis.speak = (line, ...args) => {
-        if (!Kit.speech.has(line, 'es')) unrecorded.push(line);
+        spoken.push(...Kit.speech.sentences(Mellis.spoken(line)));
         speak(line, ...args);
       };
     });
@@ -148,7 +150,7 @@ async function play(width, height, font, locale, colorScheme, bpm) {
   await check('album');
   assert.match(await page.locator('#total').innerText(), /1\/12/);
   assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), [{cover, patterns: [4,14,5], bpm}]);
-  if (locale === 'es') assert.deepEqual(await page.evaluate(() => unrecorded), [], 'Spanish prompts have clips');
+  if (locale === 'es') assert.deepEqual((await page.evaluate(() => spoken)).filter((s) => !toRecord.has(s)), [], 'every Spanish prompt is in the list to record');
   await page.reload();
   assert.equal(await page.locator('.person').first().getAttribute('class'), 'person p1');
   await tap('#album');

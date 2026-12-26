@@ -55,7 +55,7 @@
 
   function say() {
     let line = instruction();
-    // Each sentence keeps exactly the punctuation used for its Spanish recording.
+    // Each sentence keeps exactly the punctuation used for its recording: joined to another, one that ends in ! would be looked up with a full stop.
     const who = [
       L('Torn de la bessona rosa.', 'Turno de la gemela rosa.', 'Pink twin’s turn.'),
       L('Torn de la bessona lila.', 'Turno de la gemela lila.', 'Purple twin’s turn.'),
@@ -66,7 +66,7 @@
       const how = [
         L('Pica de mans.', 'Da palmas.', 'Clap your hands.'),
         L('Pica els genolls.', 'Toca las rodillas.', 'Tap your knees.'),
-        L('Trepitja o fes bum.', 'Pisa o di ¡bum!', 'Stomp or say boom.'),
+        L('Trepitja o fes bum.', 'Pisa o di «¡bum!».', 'Stomp or say boom.'),
       ];
       line = [who[player(turn)], how[turn], line].join(' ');
     }

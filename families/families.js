@@ -64,18 +64,19 @@
   // The voice (Kit.speech): the phone's voice for everything that is not recorded, in this page's words for the parents.
   Kit.strings({
     spHint: L(
-      "En català i en castellà, moltes frases de les Mellis estan gravades i sonen sempre igual. La resta (l'anglès i el que canvia, com els noms) la llegeix la veu del dispositiu: triau la que més us agradi. El botó 🔊 de dalt ho silencia tot.",
-      'En catalán y en castellano, muchas frases de las Mellis están grabadas y suenan siempre igual. El resto (el inglés y lo que cambia, como los nombres) lo lee la voz del dispositivo: elegid la que más os guste. El botón 🔊 de arriba lo silencia todo.',
-      "In Catalan and Spanish, many of the Mellis' lines are recorded and always sound the same. The device's voice reads the rest (English and whatever changes, like names): pick the one you like best. The 🔊 button at the top mutes everything."),
+      "Moltes frases de les Mellis estan gravades i sonen sempre igual. La resta (com el que canvia: noms, nombres...) la llegeix la veu del dispositiu: triau la que més us agradi. El botó 🔊 de dalt ho silencia tot.",
+      'Muchas frases de las Mellis están grabadas y suenan siempre igual. El resto (como lo que cambia: nombres, números...) lo lee la voz del dispositivo: elegid la que más os guste. El botón 🔊 de arriba lo silencia todo.',
+      "Many of the Mellis' lines are recorded and always sound the same. The device's voice reads the rest (such as whatever changes: names, numbers...): pick the one you like best. The 🔊 button at the top mutes everything."),
   });
-  // Who the recorded voices are: made by a computer (the voice model's licence asks to say so), and the credit the Catalan one's
-  // reference recordings ask for (CC BY-SA 4.0). docs/DEVELOPMENT.md, "The Catalan voice", has the why: do not drop a part of it.
+  // Who the recorded voices are: made by a computer (the Catalan model's licence asks to say so), and the credit that the public voice
+  // behind the Catalan and the Spanish one asks for (CC BY-SA 4.0). docs/DEVELOPMENT.md, "Licences", has the why: do not drop a part of it.
   const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
-  const F5 = A('https://huggingface.co/BSC-LT/F5-CaTTS', 'F5-CaTTS'), SLR = A('https://www.openslr.org/69/', 'OpenSLR 69'), BYSA = A('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0');
+  const F5 = A('https://huggingface.co/BSC-LT/F5-CaTTS', 'F5-CaTTS'), CHATTER = A('https://huggingface.co/ResembleAI/Chatterbox-Multilingual-es-es', 'Chatterbox Multilingual (es-es)'), MING = A('https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B', 'Ming-3.0-tts');
+  const SLR = A('https://www.openslr.org/69/', 'OpenSLR 69'), BYSA = A('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0');
   const VOICE_CREDIT = L(
-    `Les veus gravades estan fetes amb ordinador: no hi llegeix cap persona. La catalana surt del model ${F5}, del Barcelona Supercomputing Center, a partir d'una veu pública d'${SLR} (© 2018, 2019 Google, ${BYSA}), modificada. Les gravacions en català es comparteixen amb la mateixa llicència.`,
-    `Las voces grabadas están hechas con ordenador: no lee ninguna persona. La catalana sale del modelo ${F5}, del Barcelona Supercomputing Center, a partir de una voz pública de ${SLR} (© 2018, 2019 Google, ${BYSA}), modificada. Las grabaciones en catalán se comparten con la misma licencia.`,
-    `The recorded voices are made by a computer: nobody is reading. The Catalan one comes from the ${F5} model, by the Barcelona Supercomputing Center, based on a public voice from ${SLR} (© 2018, 2019 Google, ${BYSA}), modified. The Catalan recordings are shared under the same licence.`);
+    `Les veus gravades estan fetes amb ordinador: no hi llegeix cap persona. La catalana surt del model ${F5}, del Barcelona Supercomputing Center, i la castellana, del model ${CHATTER}, de Resemble AI (MIT). Totes dues parteixen d'una veu pública d'${SLR} (© 2018, 2019 Google, ${BYSA}), modificada, i les seves gravacions es comparteixen amb la mateixa llicència. L'anglesa és una de les veus que ja duu el model ${MING}, d'inclusionAI (MIT).`,
+    `Las voces grabadas están hechas con ordenador: no lee ninguna persona. La catalana sale del modelo ${F5}, del Barcelona Supercomputing Center, y la castellana, del modelo ${CHATTER}, de Resemble AI (MIT). Las dos parten de una voz pública de ${SLR} (© 2018, 2019 Google, ${BYSA}), modificada, y sus grabaciones se comparten con la misma licencia. La inglesa es una de las voces que ya trae el modelo ${MING}, de inclusionAI (MIT).`,
+    `The recorded voices are made by a computer: nobody is reading. The Catalan one comes from the ${F5} model, by the Barcelona Supercomputing Center, and the Spanish one from the ${CHATTER} model, by Resemble AI (MIT). Both are based on a public voice from ${SLR} (© 2018, 2019 Google, ${BYSA}), modified, and their recordings are shared under the same licence. The English one is one of the voices built into the ${MING} model, by inclusionAI (MIT).`);
   // The kit's short messages (a copy saved) show in the backup panel, like this page's own "Link copied".
   Kit.config({
     toast: (text) => {
