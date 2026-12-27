@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://mellis.rvlabs.app/">
   <meta property="og:title" content="Laboratorio Mellis">
   <meta property="og:description" content="Learning games for 7-year-olds, hosted by two twin scientists.">
-  <meta property="og:image" content="https://mellis.rvlabs.app/icons/og.png?v=2">
+  <meta property="og:image" content="https://mellis.rvlabs.app/icons/og.png?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -381,7 +381,7 @@
     const WELCOMES = [
       L('Hola! Som les Mellis. A què jugam avui?', '¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', "Hi! We're the Mellis. What shall we play today?"),
       L('Benvingudes al laboratori! Alerta, que les pocions fan bombolles! 🧪', '¡Bienvenidas al laboratorio! ¡Cuidado, que las pociones hacen burbujas! 🧪', 'Welcome to the lab! Careful, the potions are bubbling! 🧪'),
-      L("Hola, científiques! Toca'ns i farem cares divertides! 👆", '¡Hola, científicas! ¡Tocadnos y pondremos caras divertidas! 👆', "Hello, scientists! Tap us and we'll make funny faces! 👆"),
+      L("Hola, científiques! Tocau-nos i farem cares divertides! 👆", '¡Hola, científicas! ¡Tocadnos y pondremos caras divertidas! 👆', "Hello, scientists! Tap us and we'll make funny faces! 👆"),
     ];
     // Tapping the bubble: jokes, fun facts and silly challenges
     const FUNNY = [
@@ -661,8 +661,12 @@
       // what is not open yet, under the clouds the island has there
       const few = young() ? 1.5 : 1, off = GAMES.filter((g) => spot(g) && !W.isOpen(g.id)).map(spot);
       put('wd-veil', off.length ? [...off, ...W.isOpen('language') ? [] : [[40, -62]], ...W.isOpen('english') ? [] : [[10, 32]]] : [], ([x, y]) => `<use href="#wd-puff" transform="translate(${x - 17} ${y - 11}) scale(.58)"/>`);
-      put('wd-houses', GAMES.filter((g) => spot(g) && W.isOpen(g.id)).sort((a, b) => spot(a)[1] - spot(b)[1]), (g) => {
-        const [x, y] = spot(g), r = W.read(g.id), color = window.MELLIS_SHELVES.find((s) => s.id === g.shelf).color, full = r.total && r.have >= r.total;
+      const at = {}; for (const g of GAMES) if (spot(g) && W.isOpen(g.id)) at[g.id] = spot(g);
+      if (few > 1) for (let k = 0; k < 30; k++) for (const a of Object.values(at)) for (const b of Object.values(at)) { // so big, the first ones stand apart
+        const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy), p = d && Math.max(0, 20 - d) / d / 2; a[0] -= dx * p; a[1] -= dy * p; b[0] += dx * p; b[1] += dy * p;
+      }
+      put('wd-houses', GAMES.filter((g) => at[g.id]).sort((a, b) => at[a.id][1] - at[b.id][1]), (g) => {
+        const [x, y] = at[g.id], r = W.read(g.id), color = window.MELLIS_SHELVES.find((s) => s.id === g.shelf).color, full = r.total && r.have >= r.total;
         return `<g class="wd-pin" transform="translate(${x} ${y}) scale(${fresh.includes(g) ? 1.4 : few})"><circle class="night" r="9" fill="#ffd97a" fill-opacity=".45"/><circle r="6.2" fill="var(--ink)"/><circle r="5.5" fill="${full ? '#ffc21a' : color}"/><circle r="4.4" fill="${full ? '#fff3bf' : '#fff'}"/><text y="2.7" transform="scale(.8)">${g.icon}</text></g>`;
       });
       if (last) W.load(last.corner).then(() => { // its drawing is in the corner's file

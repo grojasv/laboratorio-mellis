@@ -12,9 +12,15 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ### Changed
 - While the island opens there are only games, prizes and clouds: no things to choose, bag, camera, visitors or wonders, and the houses wear only their round picture.
-- Who comes in by a shared link to a game is new too. Who had already played keeps the whole island, as before.
+- Who comes in by a shared link to a game is new too, and finds that game again among the first houses. Who had already played keeps the whole island, as before.
+- The families' guide says first what this is and what each game does; installing, the voice, the backup and sharing a prize come after.
+- The picture under a shared link (`icons/og.png`): the twins begging for "5 more minutes!", from the new trailer.
+- A parcel tapped while it still falls opens as it lands, and the twins speak to both girls ("Tocau-lo!", "Tocau-nos").
 - The corner's page (`world/room.js`) comes behind the land, so the island starts a little lighter.
 - Service worker cache `laboratorio-mellis-1.77.0`.
+
+### Fixed
+- Coming straight to a region of the island could show it too close, with a house cut off at the edge.
 
 ## [1.76.3] — 2026-12-27
 ### Changed

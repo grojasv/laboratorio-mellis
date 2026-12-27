@@ -46,7 +46,7 @@ const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (nam
   page.on('pageerror', (e) => { if (!browserNote(e.message)) errors.push(e.message); });
   page.on('console', (m) => { if (m.type() === 'error' && !browserNote(m.text())) errors.push(m.text()); });
   await page.addInitScript(({ standalone, ios }) => {
-    try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); } } catch (e) { /* ignore */ }
+    try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); localStorage.setItem('mellis.news.seen', '100'); localStorage.setItem('mellis.news.base', '100'); } } catch (e) { /* ignore */ }
     // Chrome cannot emulate an installed app's display mode: say what the phone would say (iOS: navigator.standalone).
     if (standalone) {
       if (ios) Object.defineProperty(navigator, 'standalone', { value: true });

@@ -349,7 +349,7 @@
     return { have: Math.min(all.length, total), total, gold: Math.min(all.filter((x) => p[x] === 3).length, total) };
   }
   // What is open: isOpen('clock'), a game · isOpen('maths'), a shelf: a house of it at least · whole(): all of it · ahead(): the clouds wait for her · reveal(): the next shelf to open, saved as seen
-  const isOpen = (id) => games().some((g) => (g.id === id || g.shelf === id) && rules.isOpen(look(), g.shelf, g.id)), whole = () => rules.isWhole(look()), ahead = () => rules.isAhead(look());
+  const isOpen = (id) => games().some((g) => (g.id === id || g.shelf === id) && (rules.isOpen(look(), g.shelf, g.id) || M.store.get('mellis.played', []).includes(g.id))), whole = () => rules.isWhole(look()), ahead = () => rules.isAhead(look());
   const reveal = () => { const s = state(), r = rules.reveal(s); return r && save(s) && r; }, openAll = () => { const s = state(); rules.openAll(s); return save(s); };
   // Her first time in a game that knows how to begin by itself (go, in games.js): straight to an easy round · play: where a game starts
   const first = (id) => !!look().u && !!(game(id) || {}).go && !read(id).have, play = (id) => `${BASE}${game(id).path}${first(id) ? '?go=1' : ''}`;

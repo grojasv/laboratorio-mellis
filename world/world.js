@@ -249,7 +249,7 @@
       next(id) { const t = W.def(id) && W.target(id); return t ? plain(W.svgOf(id, t.id, 1)) : ''; }, // who she plays for there: the land shows only the shadow
       faces: (n) => corners().flatMap((c) => c.out).sort((a, b) => b.newest - a.newest).slice(0, n).map((q) => q.svg),   // who sits at the wonder that is being built
       newest: () => (W.last() || {}).corner || '',
-      calling() { if (where.view === 'island') { const line = novice() ? T.three : T.who; say(line); if (land.note) land.note(line); } },   // with nothing won yet: before the first houses, or before the first one of all
+      calling() { if (where.view === 'island') { const line = novice() && byShelf().filter((g) => W.isOpen(g.id)).length === 3 ? T.three : T.who; say(line); if (land.note) land.note(line); } },   // with nothing won yet: before the first houses, or before the first one of all
       going(id) { if (window.WorldPlaces) window.WorldPlaces.hush(); W.enter(id).catch(() => {}); },
       house: true, enter, near, play, lately: () => M.store.get('mellis.recent', []),
       // behind the clouds: what a corner and a parcel need, and the corners waited for by name (the newest, the parcels)

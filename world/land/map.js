@@ -219,7 +219,7 @@
     // a place → [x, z, how near]
     const doorOf = (t) => (upright ? [t.x, t.z + 1.6, 16.5] : [t.x, t.z - 0.6, 24]), frontOf = (t) => [t.x, t.z + (upright ? 3.4 : 4.6), upright ? 25 : 19];
     function viewOf(g) { // a region is seen from where all the houses that have moved in fit, with none cut at an edge
-      const hs = [...homes.values()].filter((t) => t.region === g.id); if (!hs.length) return [g.at[0], g.at[1] + 1, upright ? g.view * 0.8 : g.view * 0.66];
+      const hs = corners.map((c) => c.joined && !c.shut && Land.plot(c.shelf, c.plot)).filter((p) => p && p.region === g.id); if (!hs.length) return [g.at[0], g.at[1] + 1, upright ? g.view * 0.8 : g.view * 0.66];
       const few = closed.size, xs = hs.map((t) => t.x), zs = hs.map((t) => t.z); if (!few) { xs.push(g.at[0]); zs.push(g.at[1]); } const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, deep = z1 - z0;
       const wide = Math.max(...hs.map((t) => 2 * (Math.abs(t.x - cx) + 7.5 + Math.max(0, t.z - cz) * 0.24)));   // what is nearer to her needs more room
       if (few) return [cx, cz - 2, upright ? Math.max(38, wide * 1.13, deep * 1.4) : Math.max(32, Math.min(64, Math.max(wide / 1.5, deep + 26)))];   // while it opens: its houses, whole, and little more
@@ -645,7 +645,7 @@
     const LATE = ['toys-art.js', 'toys.js', 'meetings.js', 'calls.js', 'doors.js', '../guests.js', 'visits-art.js', 'visits-scenes.js', 'visits.js', 'landmarks-art.js', 'landmarks.js', 'dragon.js', 'marks.js'], fetchLate = () => { Pieces.later(); if (!window.Drac) LATE.forEach((f) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = HERE + f; document.head.append(l); }); };
     const file1 = (f) => new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; s.src = HERE + f; s.onload = ok; s.onerror = no; document.head.append(s); });
     let more = null; const rest = () => (more = more || (Object.keys(Toys.list).length && window.Drac ? Promise.resolve() : Promise.all([canP, Pieces.later()]).then(() => Promise.all(LATE.map(file1))))
-      .then(() => { marks = marks || Marks(W, { hud, trip: watch, watched: () => !!face && face.wonder === 'mark', seat: (id) => landAt(...Toys.ROOMS[id]).id, drop: (f) => { still = still.filter((t) => !f(t)); } }); })
+      .then(() => { marks = marks || Marks(W, { hud, trip: watch, watched: () => !!face && face.wonder === 'mark', veiled: () => closed.size, seat: (id) => landAt(...Toys.ROOMS[id]).id, drop: (f) => { still = still.filter((t) => !f(t)); } }); })
       .then(() => { crowd.meets(); calls = Calls(W, { homes, next: (id) => (island.next ? island.next(id) : ''), hint, lately: () => (island.lately ? island.lately() : []), wonder: () => { const w = wonders.find((x) => !x.open && !x.team); return w && (w.id === 'lighthouse' ? still.find((t) => t.piece === 'lighthouse') : still.find((t) => t.wonder === w.id && t.piece !== 'raft')); } }); need(['peekWho', 'peekEyes', 'peekShut']); doors = Doors(W, { homes, named: (t) => !!t.named, top: () => (cam.top || 0) + 54, tint }); doors.dress(); asked2(); wonder(); dress(); labels(); dirty = true; }).catch((e) => { more = null; console.warn(e); }));
     // The corners she is near, or is flying to: their prizes come out of doors (island.near loads their files, once each)
     let calledAt = 0; const called = new Set();

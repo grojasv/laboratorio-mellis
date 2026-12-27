@@ -347,6 +347,10 @@
   "say": "Delicious!",
   "seed": 7
  },
+ "024vb5udlv4": {
+  "say": "Three houses, three games.",
+  "seed": 7
+ },
  "028o93oah3o": {
   "say": "This one hasn't come yet.",
   "seed": 7
@@ -744,6 +748,10 @@
  },
  "04a74u3uh85": {
   "say": "Sock, clock.",
+  "seed": 7
+ },
+ "04aam0s23fu": {
+  "say": "To the clouds!",
   "seed": 7
  },
  "04bp1i5h69o": {
@@ -1850,6 +1858,10 @@
   "say": "Some cheese.",
   "seed": 7
  },
+ "0a7fau0tqqo": {
+  "say": "You've got a parcel!",
+  "seed": 7
+ },
  "0a7tq9brblx": {
   "say": "Almost as elegant as me!",
   "seed": 7
@@ -2372,6 +2384,10 @@
  },
  "0dblr5ig855": {
   "say": "Half-past chime!",
+  "seed": 7
+ },
+ "0dbqo3jnn0c": {
+  "say": "There are more houses in Es Pla!",
   "seed": 7
  },
  "0dbvrom6tl2": {
@@ -6476,6 +6492,10 @@
   "say": "It makes no sound when she shakes it.",
   "seed": 7
  },
+ "10d3bgkw0pp": {
+  "say": "Here's Palma, and the whole island is yours!",
+  "seed": 42
+ },
  "10dk8moj0kk": {
   "say": "Put what doesn't belong on the beach in the sack.",
   "seed": 7
@@ -7026,6 +7046,10 @@
  },
  "13k260tmof2": {
   "say": "She can't stop jumping and laughing!",
+  "seed": 7
+ },
+ "13l5w8d91h7": {
+  "say": "Look what was under the clouds: Llevant!",
   "seed": 7
  },
  "13lu2jh0z2g": {
@@ -7592,6 +7616,10 @@
   "say": "Cut out the ghost.",
   "seed": 7
  },
+ "16v15bn9jsa": {
+  "say": "Tap the one you like best!",
+  "seed": 7
+ },
  "16w6ek7e58c": {
   "say": "Gumball machine.",
   "seed": 7
@@ -7714,6 +7742,10 @@
  },
  "17nyzv4ars0": {
   "say": "I'm scared: I heard loud thunder!",
+  "seed": 42
+ },
+ "17o2a5dannv": {
+  "say": "Now we can see the Santanyí coves!",
   "seed": 42
  },
  "17omctfxfsq": {
@@ -8074,10 +8106,6 @@
  },
  "19mzfy965to": {
   "say": "They wore glasses.",
-  "seed": 7
- },
- "19ncd77aw74": {
-  "say": "Uh-oh!",
   "seed": 7
  },
  "19nph5fapw8": {
@@ -10898,6 +10926,10 @@
   "say": "Guiem.",
   "seed": 7
  },
+ "1pabhk0wmdx": {
+  "say": "The clouds are going: here come the Tramuntana Mountains!",
+  "seed": 7
+ },
  "1pagizobwxd": {
   "say": "A new hat for the hat shop!",
   "seed": 7
@@ -11114,6 +11146,10 @@
   "say": "The soup is boiling over!",
   "seed": 7
  },
+ "1qjvfcf957z": {
+  "say": "Bye-bye, clouds!",
+  "seed": 7
+ },
  "1qkfv84rno2": {
   "say": "I've tried it!",
   "seed": 7
@@ -11124,10 +11160,6 @@
  },
  "1qmj00rkckj": {
   "say": "Pinchy the Crab.",
-  "seed": 7
- },
- "1qmm6theyqx": {
-  "say": "A parcel has come!",
   "seed": 7
  },
  "1qmwrg4dzf7": {
@@ -11908,6 +11940,10 @@
  },
  "1uz696moxm0": {
   "say": "Tap a house, or the Games button, and play!",
+  "seed": 7
+ },
+ "1uz920vj0m1": {
+  "say": "No more clouds!",
   "seed": 7
  },
  "1uzz3ko5d2s": {
@@ -14961,6 +14997,10 @@
   "say": "Jump, even though I'm scared.",
   "seed": 7
  },
+ "2bs2z2rnl18": {
+  "say": "Pick the bottle with the answer and tap the cauldron!",
+  "seed": 7
+ },
  "2btic4b6zr3": {
   "say": "Try.",
   "seed": 7
@@ -15727,10 +15767,6 @@
  },
  "2g6w3l08o92": {
   "say": "He didn't do it on purpose!",
-  "seed": 7
- },
- "2g79uyydplw": {
-  "say": "Uh-oh!",
   "seed": 7
  },
  "2g88y7ut0xq": {
