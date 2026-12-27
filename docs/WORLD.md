@@ -133,7 +133,7 @@ One of `corners()`:
 
 `root` is the whole screen, up to the top edge. The top bar, 🗺️ 🎒 📷 and ⬅️ are the island's and float over it: the land draws none, and leaves their room free (82 px at the bottom when upright, 66 px at each side when the phone lies down, and at the top what `.topbar` measures).
 
-Sideways, with bigger text, with "reduce motion", with a keyboard, with the pictures lost in the background or with no WebGL, the land finds its own way: the interface is the same.
+On a tablet lying down, with bigger text, with "reduce motion", with a keyboard, with the pictures lost in the background or with no WebGL, the land finds its own way: the interface is the same.
 
 ### Her own hand
 
@@ -445,7 +445,7 @@ A corner with a small scene, or with the yard, stays in one file.
 | `scene()` | Only for the yard: an SVG behind the prizes, `preserveAspectRatio="xMidYMax slice"` |
 | `sky`, `ground` | `[day, night]` colours of the background and of the bottom bar, by the hour of the island and not by the phone's dark theme. **With no `sky` the corner gets the island's own**, which is the best choice for a scene out of doors |
 | `light`, `orb`, `lamps` | What it takes of the island's light (see "The light") |
-| `spots` | Where the visitors stand: three `[x, y]` in % of the stage (their feet), or `{ up: […], side: […] }` when upright and sideways differ. They are up to 72 px wide at 360×640 and 61 px at 640×360. **Never on a prize or a button**: `npm test` puts three in every joined corner and checks it. The yard makes a row for them by itself |
+| `spots` | Where the visitors stand: three `[x, y]` in % of the stage (their feet), or `{ up: […], side: […] }` when upright and sideways (a tablet) differ. They are up to 72 px wide at 360×640. **Never on a prize or a button**: `npm test` puts three in every joined corner and checks it. The yard makes a row for them by itself |
 | `words` | The corner's own words, when its game has no rounds or no stars (see "Its own words") |
 | `gild: false` | `draw(3)` is already golden: the engine adds nothing to it (no gold, glow or crown) |
 
@@ -490,7 +490,7 @@ In the scene, `body[data-night="yes"]` is there for the CSS (lit windows), and `
 
 ### `mount(stage, api)`
 
-`stage` is an empty box, `position: relative`, between the top bar and the bottom bar (📒 and ▶️ are the island's). At 360×640 it is about 360×470; sideways (640×360) about 512×304. Place things in % and it works in both. Return:
+`stage` is an empty box, `position: relative`, between the top bar and the bottom bar (📒 and ▶️ are the island's). At 360×640 it is about 360×470; on a tablet lying down it is wider than tall. Place things in % and it works in both. Return:
 
 - `arrive(prizeId, level, from)`: the prize has just come out of its parcel (or has improved). Paint it in its place and **return its element**: the arrival flies there.
 - `destroy()`: stop everything of your own. Timers made with `api.after` and `api.every` stop by themselves.

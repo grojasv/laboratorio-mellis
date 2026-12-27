@@ -4,6 +4,12 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Changed
+- **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
+### Removed
+- The layouts for a phone on its side: 71 blocks of CSS and the code that chose between the two.
+
 ## [1.77.1] — 2026-12-27
 ### Fixed
 - On a slow phone or tablet the names of a region could be laid over its houses, and stay there: they were placed while the drawings of the houses were still leaving the screen, or before every house was drawn, and nothing placed them again. They now keep away only from what stays (`settle` in `world/land/map.js`). Seen by the tests on GitHub, and repeated here with the browser slowed down six times.

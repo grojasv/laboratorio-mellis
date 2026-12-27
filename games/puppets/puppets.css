@@ -750,6 +750,7 @@ body.theatre {
 .win .small-ones .big-btn { width: 54px; height: 50px; border-radius: 16px; font-size: 1.4rem; }
 @media (max-width: 560px) { .for-prize .w-for { padding: 2px; } .for-prize .w-for > :not(.w-seat) { display: none; } }
 @media (max-height: 700px) { .poster-note { display: none; } .poster-win-box .door-poster { width: min(224px, 28vh + 36px); } }
+@media (max-height: 34em) { .poster-win-box .door-poster { width: 27vh; } .poster-win-box .win-text { font-size: 1.25rem; margin: 4px 0; } }   /* bigger text: the three buttons stay whole on the screen */
 
 /* ---------- Dark theme ---------- */
 @media (prefers-color-scheme: dark) {

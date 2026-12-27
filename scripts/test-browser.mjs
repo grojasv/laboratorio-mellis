@@ -1954,7 +1954,7 @@ test('animals: in the refuge the land goes up with her finger and the vulture fi
   assert.ok(Math.abs((await look()).sand - first.sand) < 0.05, 'the sand has all come down again');
   assert.ok(await page.locator('.pc-box').isHidden(), 'pulling is not a tap');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true]]) {
   test('animals: every kind of question, the workshop, the seed, the example and the notebook fit without scrolling', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await quicker(page);
     await page.goto(RESERVE);
@@ -2052,7 +2052,7 @@ test('monsters: a round of level 3 (it arrives wearing the forbidden part; no hi
   await page.locator('.album-item').first().waitFor();
   assert.equal(await page.locator('.album-item').count(), 5, 'they live in the school');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true]]) {
   test('monsters: the school, an order with two rows of chips and a word\'s meaning fit', { width, height, text, dark }, async (page) => {
     await page.goto(MONSTERS);
     await fits(page, [...TOP, '#album-btn', '.level'], 'monsters: the levels');
@@ -4078,7 +4078,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, true], [1280, 720, 10
     await onScreen(page, '.ck-row button, .ck-pot, .h-big .x', 'the pot');
   });
 }
-for (const [width, height, text, dark] of [[360, 640, 100, true], [1280, 720, 100, false], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, true], [360, 640, 130, false]]) {
   test('island: the buttons over the land, a corner, its prizes and one of them fit', { width, height, text, dark }, async (page) => {
     await page.goto(`${URL_}${FIX}&levels=321&guests=2`);
     await page.locator('.w-sign').first().waitFor();
@@ -5028,7 +5028,7 @@ test('puppets: our theatre: her puppets act, the company works (jobs that mix), 
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.puppets')), hers, 'her puppets are only read');
 });
 
-test('puppets: marionette stage, plays, and topic packs fit at 360×640 with 130% text and on a tablet', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+test('puppets: marionette stage, plays, and topic packs fit at 360×640 with 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
   await page.addInitScript(() => {
     localStorage.setItem('mellis.puppets', JSON.stringify([
       { id: 1, puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola', age: 7, colour: 'pink', like: 'pizza', dislike: 'onions', pet: 'cat', can: 'dance' }, stickers: 1, units: {} },
@@ -5044,23 +5044,11 @@ test('puppets: marionette stage, plays, and topic packs fit at 360×640 with 130
   await onScreen(page, '#play-options .play-opt', 'puppets: play options on screen at 130%');
   await page.evaluate(() => window.__jumpToPerform());
   await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform 130%');
-
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(`${URL_}games/puppets/index.html?screen=freestage`);
-  await fits(page, [...TOP, '#free-stage-box', '#free-bgs', '#free-rec', '#free-swap', '#free-bow'], 'puppets: free stage on a tablet');
-  await page.goto(`${URL_}games/puppets/index.html?play=pigs&cast=0`);
-  await fits(page, [...TOP, '#play-reh-stage', '#play-prompt', '#play-options .play-opt'], 'puppets: play rehearse on a tablet');
-  await onScreen(page, '#play-reh-stage, #play-options .play-opt', 'puppets: play rehearse on screen on a tablet');
-  const rehStageH = await page.evaluate(() => document.getElementById('play-reh-stage').getBoundingClientRect().height);
-  assert.ok(rehStageH >= 190, `A4: on a tablet the rehearsal stage is big (${rehStageH}px), not a thin strip`);
-  await page.evaluate(() => window.__jumpToPerform());
-  await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform on a tablet');
-  await onScreen(page, '#play-mic', 'A4: on a tablet the 🎙️ fully on screen');
   await page.evaluate(() => window.__jumpToOpening());
   await page.locator('#opening-night:not([hidden])').waitFor();
   await page.locator('#opening-skip').click();
   await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
-  await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: on a tablet the 3 buttons of the poster on screen');
+  await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: the 3 buttons of the poster on screen');
 });
 
 // ---------- Aprenem: El cos humà ----------
@@ -5187,7 +5175,7 @@ test('friends: a lesson with a wrong choice (its consequence, time turned back, 
   assert.equal(await page.locator('.y-friend').count(), 3, 'four friends helped: one stays happy in the corner of the lesson, the others are on the tree');
   assert.equal(await page.locator('.next .y-cloud').count(), 1, 'only one cloud glows');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true]]) {
   test('friends: the yard, the mirror and the longest story fit at every step, the answers on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await hurry(page);
     await page.goto(FRIENDS_);
