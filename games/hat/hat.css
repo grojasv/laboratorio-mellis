@@ -499,3 +499,32 @@ html[data-theme="dark"] .win-box { background: rgba(45, 29, 64, .95); }
 @media (max-height: 700px) {
   #clue { font-size: 1.05rem; }
 }
+
+/* Now Capell wears the picture. His guess is in the bubble, hers to judge. */
+#clue[data-pic]:not([data-pic=""]) { font-size: 1.35rem; min-height: 3.2em; }
+#clue[data-pic]:not([data-pic=""])::first-letter { font-size: 1.65em; }
+#guesses .picked, #verdict .picked { transform: scale(.9); outline: 4px solid var(--yellow); }
+.swapped #solo-hat { width: 73%; top: auto; bottom: -3%; left: 13.5%; rotate: 0deg; }
+.swapped #secret {
+  left: 28%; top: 3%; width: 44%; aspect-ratio: 1.2; rotate: -5deg; border-radius: 20px;
+  font-size: 25cqh; cursor: default; opacity: 1; pointer-events: none;
+}
+#verdict {
+  width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;
+  height: clamp(102px, 18dvh, 156px); container-type: size;
+}
+#verdict #twin { position: relative; inset: auto; width: min(28%, 84cqh); }
+#verdict .judge { width: 32%; height: 90%; border-width: 4px; border-radius: 22px; box-shadow: 0 6px #1a1026; }
+#verdict.listening .judge { visibility: hidden; }
+#verdict.listening #twin::after {
+  content: ')))'; position: absolute; left: 98%; top: 27%; font-size: 1.6rem; color: var(--purple-text);
+  animation: talking .8s ease-in-out infinite alternate;
+}
+@keyframes talking { to { opacity: .35; translate: 10px; } }
+.shy #solo-hat { rotate: 14deg; }
+.shy #solo-hat svg > circle { fill: #ff5966; r: 9px; }
+.shy #secret { animation: peek 1.2s ease-in-out; }
+@keyframes peek { 50% { transform: translateY(55%) rotateY(180deg); } }
+.delighted #solo-hat { animation: gulp .38s ease-in-out infinite; }
+.delighted #solo-hat::after, .shy #solo-hat::after { position: absolute; top: 12%; left: 75%; font-size: 14cqh; content: '💧'; }
+.delighted #solo-hat::after { content: '✨'; animation: star-shine .65s infinite; }

@@ -6,7 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
-- **Què tenc al cap?** opens with three solo guesses. Capell gives the clues, then invites her to play with the family.
+- **Què tenc al cap?** opens with three solo guesses and a turn describing a card to Capell, who makes two silly guesses before he gets it.
 ### Changed
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
 ### Removed

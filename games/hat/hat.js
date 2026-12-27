@@ -60,7 +60,7 @@
   };
 
   // On her own, she wears Capell and he describes a card from each of three family decks.
-  // The first clue already tells her where to tap. The question mark asks for the other clue.
+  // The first clue already tells her where to tap. The question mark brings the other clue sooner.
   const riddles = [
     {
       '🦁': [
@@ -123,6 +123,17 @@
     L('Soc un capell ple de cartes!', '¡Soy un sombrero lleno de cartas!', "I'm a hat full of cards!"),
   ];
   const invite = L('Ara, amb la família, el mòbil al front!', '¡Ahora, en familia, el móvil en la frente!', 'Next time, put the phone on your forehead and play with your family!');
+  const describe = L('Ara tu! Explica’m com és sense dir-ne el nom!', '¡Ahora tú! Dime cómo es sin decir su nombre.', 'Your turn! Tell me what it’s like without saying its name!');
+  const hatGuesses = {
+    '🧦': L('Uns mitjons?', '¿Unos calcetines?', 'A pair of socks?'),
+    '🍕': L('Una pizza?', '¿Una pizza?', 'A pizza?'),
+    '🐸': L('Una granota?', '¿Una rana?', 'A frog?'),
+    '🐘': L('Un elefant!', '¡Un elefante!', 'An elephant!'),
+    '🦁': L('Un lleó!', '¡Un león!', 'A lion!'),
+    '🐇': L('Un conill!', '¡Un conejo!', 'A rabbit!'),
+  };
+  const blush = L('Ai, quina vergonya! Em taparé amb la ploma!', '¡Qué vergüenza! ¡Me escondo detrás de la pluma!', 'Oh dear! Let me hide behind my feather!');
+  const joy = L('Ho he endevinat! I sense despentinar-me!', '¡Lo he acertado sin despeinarme!', 'I got it! And my feather’s still perfect!');
 
   // Capell: a vain top hat with long lashes, a gold band and a feather
   const INK = '#3a3a5c';
@@ -283,7 +294,7 @@
   }
 
   // ---------- First visit: three guesses, no clock, ordinary hearts ----------
-  let soloCards = [], options, clue;
+  let soloCards = [], options, clue, secondTimer, speech, hatTurn, describeMs = 4000;
   function startSolo() {
     show('solo');
     round.start();
@@ -302,54 +313,94 @@
   function nextGuess() {
     current = soloCards[shown].answer;
     options = soloCards[shown].choices;
-    clue = riddles[shown][current.pic][0];
     locked = false;
     $('secret').hidden = false;
     $('secret').className = '';
     $('secret').textContent = '?';
     $('guesses').innerHTML = options.map(c =>
       `<button class="${!shown && c === current ? 'first-touch' : ''}">${picHTML(c)}</button>`).join('');
-    soloText();
+    tell(riddles[shown][current.pic][0]);
   }
 
   function soloText() {
-    options.forEach((c, i) => { $('guesses').children[i].ariaLabel = M.t(c.name); });
-    $('secret').ariaLabel = M.t(S('Una altra pista', 'Otra pista', 'Another clue'));
-    if (locked) $('clue').textContent = M.t(clue);
-    else say($('clue'), M.t(clue));
+    const pic = $('clue').dataset.pic;
+    $('clue').textContent = (pic ? pic + ' ' : '') + M.t(clue);
+    if (hatTurn) {
+      $('no').ariaLabel = M.t(S('No', 'No', 'No'));
+      $('yes').ariaLabel = M.t(S('Sí', 'Sí', 'Yes'));
+    } else {
+      options.forEach((c, i) => { $('guesses').children[i].ariaLabel = M.t(c.name); });
+      $('secret').ariaLabel = M.t(S('Una altra pista', 'Otra pista', 'Another clue'));
+    }
   }
-  $('clue').onclick = () => { if (!locked) soloText(); };
-  $('secret').onclick = () => {
-    if (locked) return;
-    const pair = riddles[shown][current.pic];
-    clue = pair[clue === pair[0] ? 1 : 0];
+
+  // A tap can come before the end of a line. Finish it before the next one starts.
+  function tell(line, pic = '') {
+    clue = line;
+    $('clue').dataset.pic = pic;
     soloText();
+    speech = new Promise(onend => M.speak(M.spoken(M.t(line)), M.lang, { onend }));
+    if (!locked && !hatTurn) offerSecondClue();
+    return speech;
+  }
+  async function offerSecondClue() {
+    clearTimeout(secondTimer);
+    const card = soloCards[shown];
+    if (card.tried || card.second) return;
+    const heard = speech;
+    await heard;
+    if (heard !== speech || locked || card.second || card.tried) return;
+    clearTimeout(secondTimer);
+    secondTimer = setTimeout(otherClue, 7000);
+  }
+  async function otherClue() {
+    if (locked || hatTurn) return;
+    const card = soloCards[shown], pair = riddles[shown][current.pic];
+    card.second = true;
+    clearTimeout(secondTimer);
+    const heard = speech;
+    await heard;
+    if (!locked && heard === speech) tell(pair[clue === pair[0] ? 1 : 0]);
+  }
+  $('secret').onclick = otherClue;
+  $('clue').onclick = async () => {
+    if (locked) return;
+    const heard = speech;
+    await heard;
+    if (!locked && heard === speech) tell(clue, $('clue').dataset.pic);
   };
 
   $('guesses').onclick = async e => {
     const button = e.target.closest('button');
     if (!button || locked) return;
     locked = true;
-    M.hush();
+    clearTimeout(secondTimer);
+    soloCards[shown].tried = true;
     $('guesses').querySelector('.first-touch')?.classList.remove('first-touch');
     const answer = $('guesses').children[options.indexOf(current)];
     const right = button === answer;
+    if (right && shown === soloCards.length - 1) savePrize(round.stars());
+    button.classList.add('picked');
+    await speech;
+    button.classList.remove('picked');
     if (!right) {
       const { reveal } = await round.wrong(current.k);
       if (!reveal) { locked = false; return; }
+      if (shown === soloCards.length - 1) savePrize(round.stars());
     }
 
-    const last = shown === soloCards.length - 1;
-    if (last) savePrize(round.stars());
     answer.classList.add('reveal');
     const secret = $('secret');
     secret.textContent = current.pic;
     secret.className = 'turned';
-    clue = right ? compliments[shown] : current.name;
-    $('clue').textContent = M.t(clue);
-    if (right) M.sounds.match();
-    const spoken = right && new Promise(onend => M.speak(M.spoken(M.t(clue)), M.lang, { onend }));
-    await wait(right ? (M.calm ? 450 : 1100) : 2000);
+    if (right) {
+      M.sounds.match();
+      tell(compliments[shown]);
+    } else {
+      clue = current.name;
+      soloText();
+    }
+    await wait(right ? (M.calm ? 300 : 1100) : 2000);
     if (right && !M.calm) {
       const flight = M.fly(secret, $('solo-hat'), { ms: 520, spin: -160, lift: 54, scale: .2 });
       secret.hidden = true;
@@ -359,9 +410,61 @@
       await wait(350);
       $('solo-hat').classList.remove('gulp');
     }
-    await spoken;
+    await speech;
     $('collection').children[shown++].textContent = current.pic;
-    if (last) celebrate(); else nextGuess();
+    if (shown === soloCards.length) swapRoles(); else nextGuess();
+  };
+
+  // His turn is for fun. She can speak or mime, and only she judges what he says.
+  async function swapRoles() {
+    const animal = pick(['🐘', '🦁', '🐇'].filter(pic => pic !== soloCards[0].answer.pic));
+    hatTurn = [...shuffle(['🧦', '🍕', '🐸']).slice(0, 2), animal];
+    $('solo').classList.add('swapped');
+    $('guesses').hidden = document.querySelector('.solo-score').hidden = true;
+    const secret = $('secret');
+    secret.hidden = false;
+    secret.disabled = true;
+    secret.removeAttribute('aria-label');
+    secret.textContent = animal;
+    $('no').after($('twin'));
+    $('yes').innerHTML = $('got').innerHTML;
+    $('verdict').hidden = false;
+    $('verdict').className = 'listening';
+    await tell(describe);
+    await wait(describeMs);
+    hatAsks();
+  }
+  function hatAsks() {
+    $('verdict').className = '';
+    $('solo').classList.remove('shy');
+    locked = false;
+    tell(hatGuesses[hatTurn[0]], hatTurn[0]);
+  }
+  $('verdict').onclick = async e => {
+    const button = e.target.closest('button');
+    if (locked || !button) return;
+    locked = true;
+    button.classList.add('picked');
+    await speech;
+    button.classList.remove('picked');
+    hatTurn.shift();
+    if (!hatTurn.length) {
+      $('solo').classList.add('delighted');
+      M.sounds.match();
+      M.confetti();
+      await Promise.all([tell(joy), wait(M.calm ? 250 : 1700)]);
+      celebrate();
+      return;
+    }
+    if (button === $('yes')) {
+      $('solo').classList.add('shy');
+      M.sounds.giggle();
+      await Promise.all([tell(blush), wait(M.calm ? 250 : 1900)]);
+    } else {
+      M.sounds.boing();
+      await wait(M.calm ? 40 : 450);
+    }
+    hatAsks();
   };
 
   // ---------- Setup ----------
@@ -812,7 +915,10 @@
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     if (first) {
-      if (screen === 'solo') soloText();
+      if (screen === 'solo') {
+        soloText();
+        if (!locked) $('clue').click();
+      }
       if (screen === 'win') renderWin();
       return;
     }
@@ -850,11 +956,19 @@
 
   // test hook & direct playtest addresses (?step=pass|play|summary|finale|win, &turn=2, &gold=1, &hat=witch)
   window.__hat = () => ({ screen, players, turn, total, current, got, missed, playing, out, won, hearts: round.hearts, decks: DECKS.map((d) => ({ id: d.id, cards: d.cards() })) });
-  window.__hat.speed = (turn, count, stop, fin) => { turnMs = turn; countMs = count; if (stop) stopMs = stop; if (fin != null) finaleMs = fin; };
+  window.__hat.speed = (turn, count, stop, fin, describe) => {
+    turnMs = turn; countMs = count;
+    if (stop) stopMs = stop;
+    if (fin != null) finaleMs = fin;
+    if (describe != null) describeMs = describe;
+  };
 
   const step = params.get('step');
   if (first) {
     document.body.classList.add('first');
+    document.addEventListener('pointerdown', () => {
+      if (screen === 'solo' && !locked && !hatTurn) offerSecondClue();
+    });
     $('twin').innerHTML = M.mascotsSVG('wave');
     const twin = $('twin').firstElementChild;
     twin.removeAttribute('class'); // she is wearing Capell, even in costume season
