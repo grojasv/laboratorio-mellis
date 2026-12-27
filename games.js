@@ -86,6 +86,7 @@ window.MELLIS_GAMES = [
     shelf: 'maths',
     plot: 7,
     corner: 12,
+    go: true,
     // every three things she had sold before the stall was on the island: one of its machines, golden for every three golden ones
     before(read, mine) {
       const sold = Object.values(read('mellis.shop.old', null) || read('mellis.shop.items', null) || {}).filter((x) => x === 1 || x === 2), got = {};

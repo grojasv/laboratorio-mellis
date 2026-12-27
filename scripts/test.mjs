@@ -1861,6 +1861,14 @@ test('market: every order is solvable and unambiguous, missed sums return, deali
       assert.equal(m.stock.map(i => i.e).join(''), items);
     }
   }
+  const intro = m.deal(1, [], '', true);
+  assert.equal(intro.length, 4);
+  assert.equal(new Set(intro.map(b => b.who)).size, 4);
+  assert.equal(new Set(intro.map(b => b.items[0].e)).size, 4);
+  assert.deepEqual([...intro.map(b => b.price)].sort((a, b) => a - b), [100, 200, 300, 400]);
+  assert.ok([100, 200].includes(intro[0].price) && [100, 200].includes(intro[1].price));
+  intro.forEach(b => dear(b.items, b.prices));
+  assert.notEqual(m.deal(1, [], intro[0].key, true)[0].key, intro[0].key);
 });
 
 // ---------- L'escola dels monstres ----------
