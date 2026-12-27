@@ -1,13 +1,5 @@
-// The island's painter: a very small WebGL 2 engine for one thing only, this land seen from the south.
-// The ground and the sea are real (heights, light, foam); everything that stands on them is a flat drawing that always faces her,
-// with its shadow lying on the ground. A few calls draw it all: land, rails, sea, sky, shadows, drawings.
-//
-// opt.level: 3 all of it · 2 a smaller album · 1 for the slowest phone: an album of half the size and rougher edges. album and art belong to who calls (map.js): with them the same island can be painted again
-// on a new canvas, when the phone has taken the old one away.
-// opt.care: for a card that breaks when it copies (the Pixel 10's): every drawing goes up from the phone's own memory (docs/WORLD.md).
-//
-//   const paint = Painter(canvas, opt); paint.add(…)…; paint.ground(built); paint.draw(light)
-// It starts with no land: the card gets the looks ready and the album is drawn while the ground is still being worked out (shape.js).
+// The island's painter: a very small WebGL 2 engine for one thing only, this land seen from the south. The ground and the sea are real; what stands on them is a flat drawing that always faces her.
+//   const paint = Painter(canvas, opt); paint.add(…)…; paint.ground(built); paint.draw(light)   (opt: docs/WORLD.md, "The painter")
 window.Painter = (canvas, opt = {}) => {
   const low = opt.level === 1; let built = null;
   const gl = canvas.getContext('webgl2', Painter.how(low, opt.keep));

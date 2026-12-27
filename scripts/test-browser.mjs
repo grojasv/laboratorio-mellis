@@ -3695,6 +3695,27 @@ test('island: on the painted land, a region is its games: each name at the foot 
   assert.deepEqual([seen.calls, seen.peeks], [0, 1], 'one house calls, no more');
   assert.equal(seen.out, `${'false,false '.repeat(4)}true,true`, 'one prize at the door, the newest; the others when she comes near');
   for (const p of seen.plates) assert.ok(p.go[2] - p.go[0] > 35.5 && p.all[3] - p.all[1] > 43.5 && p.all[0] >= 0 && p.all[2] <= 360 && p.all[3] <= 640, `${p.name}: big and whole: ${JSON.stringify(p)}`);
+  // in every region, upright, sideways and with big text: the houses first (no name covers more than a third of its own, two thirds of the upper part of each are seen) and no name on the ▶️ of another
+  const cdp = await page.context().newCDPSession(page);
+  for (const [width, height, text] of [[640, 360, 16], [360, 640, 21], [360, 640, 16]]) {
+    await page.setViewportSize({ width: 500, height: 500 }); await cdp.send('Page.setFontSizes', { fontSizes: { standard: text, fixed: 13 } }); await page.setViewportSize({ width, height }); await page.waitForFunction(([w, h]) => { const c = Mellis.island.land.test.cam(); return c.w === w && c.h === h; }, [width, height]);   // the land has seen its new size
+    for (const r of ['pla', 'serra', 'pinar', 'cala', 'poble']) {
+      await page.evaluate((region) => Mellis.island.land.flyTo({ region }), r); await page.waitForFunction((r) => [...Mellis.island.land.test.homes.values()].every((t) => t.region !== r || t.a), r); await stillAt(page, '.i-plate.on');
+      const bad = await page.evaluate((r) => {
+        const T = Mellis.island.land.test, R = document.getElementById('land').getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom]; }, words = (x) => x.replace(/\s+/g, ' ');
+        const part = (a, b) => (Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))) / ((a[2] - a[0]) * (a[3] - a[1]));   // how much of a is under b
+        const plates = [...document.querySelectorAll('.i-plate.on:not(.pin)')].map((e) => ({ name: words(e.querySelector('b').textContent), all: box(e), go: box(e.querySelector('em')) })), out = [];
+        for (const t of [...T.homes.values()].filter((t) => t.region === r)) {
+          const s = T.W.screen(t.x, t.y, t.z), k = T.W.scale(t) * s.s, x = R.x + s.x, y = R.y + s.y, w = t.a.w * k * 0.4, h = t.a.h * k, own = plates.find((p) => p.name === words(Mellis.t(t.c.game)));
+          if (!own) { out.push(`${t.corner}: no name`); continue; }
+          const under = part([x - w, y - h, x + w, y], own.all), seen = 1 - plates.reduce((n, p) => n + part([x - w, y - h, x + w, y - h / 3], p.all), 0); if (under > 0.34 || seen < 0.65) out.push(`${t.corner}: ${under.toFixed(2)} under its name, ${seen.toFixed(2)} seen`);
+        }
+        for (const a of plates) for (const b of plates) if (a !== b && part(a.go, b.all) > 0.05) out.push(`${b.name} on the ▶️ of ${a.name}`);
+        return out;
+      }, r);
+      assert.deepEqual(bad, [], `${r} at ${width}×${height}, text ${text}`);
+    }
+  }
   // a finger on the house opens its home; on ▶️, the game, though the land is still moving under it
   const free = seen.houses.find(([, x, y]) => !seen.plates.some((p) => x > p.all[0] - 8 && x < p.all[2] + 8 && y > p.all[1] - 8 && y < p.all[3] + 8));   // one with no name over it
   await page.touchscreen.tap(...free.slice(1));

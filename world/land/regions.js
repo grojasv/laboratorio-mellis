@@ -31,7 +31,7 @@ window.Land = (() => {
   const L = (ca, es, en) => ({ ca, es, en });
 
   const REGIONS = [
-    { id: 'poble', shelf: 'make', name: L('Palma', 'Palma', 'Palma'), at: [-20, 8], sign: [-38, 24], view: 50, north: 8,
+    { id: 'poble', shelf: 'make', name: L('Palma', 'Palma', 'Palma'), at: [-20, 8], sign: [-38, 24], view: 50, north: 8, east: 1.5,
       land: [[-20, -2, 13], [-42, -2, 9], [-50, 14, 13], [-10, 14, 12], [2, 14, 9], [18, 14, 7], [-9, 28, 11]], plots: [[-52.4, 12.6], [-44.6, 1.2], [18.4, 11.8], [-13.2, 33], [-13.6, 11.8], [-4.8, 22.6], [-3, 43.6]],
       square: [-18.6, -2.2, 5.8],
       tint: { base: '#9bd873', summer: '#c3d97c', autumn: '#a9cf72' },

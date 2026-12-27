@@ -25,7 +25,7 @@
 .i-plate em::before { content: ''; margin-left: 4px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
 .far .i-plate span:not(.i-hand), .i-plate.pin em { display: none; }
 /* many games in a region: narrow, each at the foot of its own house, with the drawing on a corner */
-.many .i-plate b { font-size: .76rem; padding: 5px 12px 6px 9px; border-width: 2.5px; box-shadow: 0 2px 0 #3a3a5c; } .many .i-plate em { width: 36px; height: 40px; border-width: 2.5px; }
+.many .i-plate b { font-size: .76rem; padding: 5px 12px 6px 7px; border-width: 2.5px; box-shadow: 0 2px 0 #3a3a5c; } .many .i-plate em { width: 36px; height: 40px; border-width: 2.5px; }
 .many .i-plate:not(.pin) i { position: absolute; left: -5px; top: -14px; width: 25px; height: 25px; font-size: .82rem; margin: 0; border-width: 2.5px; box-shadow: none; }
 @media (min-width: 900px) and (min-height: 600px) { .i-plate b { font-size: 1.1rem; } .i-plate em { width: 48px; height: 48px; } .many .i-plate b { font-size: .98rem; padding-left: 15px; } .many .i-plate em { width: 44px; height: 46px; } .many .i-plate:not(.pin) i { width: 32px; height: 32px; left: -12px; top: -21px; font-size: 1.05rem; } }
 .i-plate.pin { width: 44px; height: 44px; }

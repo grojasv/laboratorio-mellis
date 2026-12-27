@@ -1,8 +1,5 @@
-// The land she travels: the camera, the finger, the signs and one picture after another. The interface with the island (what it asks,
-// what it tells, what it offers) is docs/WORLD.md, "The land"; here is its other side:
-//   const land = IslandLand(root, island)
-// The data is in regions.js, the sums in shape.js, the drawings in pieces.js and folk.js, the hours and the answers in life.js, the year in
-// year.js, who lives there in crowd.js and the painting in painter.js. Without WebGL 2 it does not exist, and the island uses its double.
+// The land she travels: the camera, the finger, the signs and one picture after another. What the island asks and is told, and which file has what: docs/WORLD.md, "The land". Without WebGL 2 the island
+// uses its double.   const land = IslandLand(root, island)
 (() => {
   const HERE = document.currentScript.src.replace(/[^/]*$/, '');
   let probe = document.createElement('canvas').getContext('webgl2', Painter.how(false, /[?&]keep/.test(location.search))); if (!probe) return; const info = probe.getExtension('WEBGL_debug_renderer_info'), chip = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
@@ -186,7 +183,7 @@
     }
     function look(jump) {
       const f = far(), close = Math.max(0, Math.min(1, Math.log(HOME / v) / Math.log(HOME / NEAR)));
-      cam.pitch = mix(mix(upright ? 0.4 : 0.5, 0.24, close), upright ? high : 0.64, ss(0, 1, f * 1.08)) + (upright ? 0.2 : 0.24) * band() - tilt; cam.fov = upright ? mix(0.86, 0.46, f) : mix(0.66, 0.5, f);
+      cam.pitch = mix(mix(upright ? 0.4 : 0.5, 0.24, close), upright ? high : 0.64, ss(0, 1, f * 1.08)) + (upright ? 0.5 : 0.24) * band() - tilt; cam.fov = upright ? mix(0.86, 0.46, f) : mix(0.66, 0.5, f);
       const half = Math.tan(cam.fov / 2); cam.dist = upright ? (v * cam.h) / cam.w / (2 * half) : v / (2 * half);
       cam.curve = mix(0.0052, 0, ss(0.05, 0.85, f)); cam.off = upright ? mix(-0.1, 0, f) + (70 / cam.h) * mix(0.3, 1, f) - (cam.top / cam.h) * mix(0.3, 0.7, f) : mix(mix(-0.27, -0.1, close), -0.02, ss(0.3, 0.75, f)) - (cam.top / cam.h) * 0.5;
       cam.x = tx; cam.z = tz; const y = Math.max(0, built.height(tx, tz)) * mix(1, 0.2, f) + close * 1.25; cam.y += (y - cam.y) * (jump || calm() ? 1 : 0.12); paint.aim(); W.at[0] = tx; W.at[1] = tz; W.v = v; W.camY = cam.y;
@@ -220,7 +217,7 @@
       const hs = [...homes.values()].filter((t) => t.region === g.id); if (!hs.length) return [g.at[0], g.at[1] + 1, upright ? g.view * 0.8 : g.view * 0.66];
       const xs = [...hs.map((t) => t.x), g.at[0]], zs = [...hs.map((t) => t.z), g.at[1]], x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, deep = z1 - z0;
       const wide = Math.max(...hs.map((t) => 2 * (Math.abs(t.x - cx) + 7.5 + Math.max(0, t.z - cz) * 0.24)));   // what is nearer to her needs more room
-      return [cx, cz + 1 - (upright ? g.north || 0 : Math.min(0, g.north || 0) * 0.6 - Math.max(0, deep - 24) * 0.2), upright ? Math.max(g.view * 0.8, Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(44, Math.max(wide / 1.5, deep + 12)) - Math.min(0, g.north || 0))];
+      return [cx + (upright && g.east || 0), cz + 1 - (upright ? g.north || 0 : Math.min(0, g.north || 0) * 0.6 - Math.max(0, deep - 24) * 0.2), upright ? Math.max(g.view * 0.8, Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(44, Math.max(wide / 1.5, deep + 12)) - Math.min(0, g.north || 0))];
     }
     const casa = () => still.find((t) => t.piece === 'casa');   // the twins' own house: a place, but not a corner
     function spotOf(place) {
@@ -411,19 +408,20 @@
     function placeSigns() {
       if (bubble && W.now > bubble.till) hush();
       const over = under0().id; if (v < 60) [...homes.values()].map((t) => [t, Math.hypot(t.x - tx, t.z - tz)]).sort((a, b) => a[1] - b[1]).forEach(([t, d], i) => { t.near3 = v < 34 ? i < 3 : t.region === over; });   // near, three names of corners; from higher, those of the region under her
-      const high1 = v >= 34; if (high1 !== afar) { afar = high1; hud.classList.toggle('far', afar); for (const s of signs) if (s.corner) s.w = 0; settled = ''; } const many = high1 && [...homes.values()].filter((t) => t.region === over).length > 4; if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = ''; }   // a full region: smaller names, and more places for each
+      const high1 = v >= 34; if (high1 !== afar) { afar = high1; hud.classList.toggle('far', afar); for (const s of signs) if (s.corner) s.w = 0; settled = ''; } const many = high1 && [...homes.values()].filter((t) => t.region === over).length > (cam.w < 480 ? 3 : 4); if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = ''; }   // a full region: smaller names, and more places for each
       measure(); hud.classList.toggle('ask', clock() - touched > 4200 && !goal && !carry);
-      top0 = (cam.top || 0) + 4; const busy = toy || hands.held || (tale && !tale.idle), faces = v < 60 ? live.filter((t) => t.prize && t.a && !t.hidden && !t.sea).map((t) => { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; return [p.x - t.a.w * k * 0.42, p.y - t.a.h * k, p.x + t.a.w * k * 0.42, p.y]; }) : [];
+      top0 = (cam.top || 0) + 4; const busy = toy || hands.held || (tale && !tale.idle), boxOf = (t, w, up, down, much) => { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; return [p.x - t.a.w * k * w, p.y - t.a.h * k * up, p.x + t.a.w * k * w, p.y - t.a.h * k * down, much]; };
       // what a sign must not cover, and how much it matters: other signs, the faces of her prizes, the buildings
-      const taken = faces.map((b) => [...b, 3]); if (lens) taken.push(lens); if (doors) taken.push(...doors.boxes()); if (away()) for (const t of homes.values()) if (t.a) { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; taken.push([p.x - t.a.w * k * 0.44, p.y - t.a.h * k * 0.9, p.x + t.a.w * k * 0.44, p.y + 16, 1]); }
+      const taken = v < 60 ? live.filter((t) => t.prize && t.a && !t.hidden && !t.sea).map((t) => boxOf(t, 0.42, 1, 0, 3 - 2.9 * feet())) : []; if (lens) taken.push(lens); if (doors) taken.push(...doors.boxes()); if (away()) for (const t of homes.values()) if (t.a) { const b = boxOf(t, 0.44, 0.9, 0, 1); b[3] += 16; taken.push(b); }
       side = upright ? 6 : 68; foot = cam.h - (upright ? 82 : 6); for (const s of signs) if (s.gift) { if (busy && !(tale && s.gift === tale.t)) { s.on = false; s.el.classList.remove('on'); } else parcel(s, taken); }
-      if (many && !busy) settle(taken);
+      if (feet() && v < 60) for (const t of homes.values()) if (t.region === over && t.a) taken.push(boxOf(t, 0.4, 1, 0.3, 9));
+      if (high1 && !busy) settle(taken);
       const named = new Set(); for (const s of signs) {
         if (busy && !s.does && !s.gift && s !== bubble) { if (s.on !== false) { s.on = false; s.el.classList.remove('on'); s.el.tabIndex = -1; } continue; }
         let on = s.show(); const t = s.t, c = s.corner; if (s.gift) continue; if (s.here) { const h = s.here, q = paint.toScreen(h.x + 0.6, h.y + (h.a ? h.a.h * scale(h) * 0.34 : 3), h.z); on = on && q.d > 1; if (on !== s.on) { s.on = on; s.el.classList.toggle('on', on); } s.w = s.h = 1; s.px = s.py = -99; s.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; continue; } if (s.does) { const h = s.does.hand(W, mine[s.does.id], upright), q = paint.toScreen(h[0], h[1], h[2]); if (on !== s.on) { s.on = on; s.el.classList.toggle('on', on); } s.w = s.h = 1; s.px = -99; s.py = -99; s.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; continue; }
-        const p = !on ? null : t ? paint.toScreen(t.x, t.y, t.z, (t.a ? t.a.h * scale(t) : 3) * (t.mid ? 0.5 : 1)) : c ? paint.toScreen(c.x, c.y, c.z, (c.a ? c.a.h * scale(c) : 12) * (1 - feet())) : paint.toScreen(s.x, s.y, s.z);
+        const p = !on ? null : t ? paint.toScreen(t.x, t.y, t.z, (t.a ? t.a.h * scale(t) : 3) * (t.mid ? 0.5 : 1)) : c ? roofOf(c) : paint.toScreen(s.x, s.y, s.z);
         if (on && (s.g && (p.y > cam.h + 6 || p.y < -30) || s.cls.startsWith('i-found') && (p.x < 8 || p.x > cam.w - 8 || p.y < 40 || p.y > cam.h - 8))) on = false; const turn = () => { if (on !== s.on) { s.on = on; s.el.classList.toggle('on', on); s.el.tabIndex = on ? 0 : -1; } }; if (!on) { turn(); continue; }
-        const q = c && many && s.stay ? pinOf(s, p, taken) : nameOn(s, p, taken); if (q.lies) { if (many) Object.assign(q, pinOf(s, p, taken)); else on = false; }
+        const q = !c || !high1 ? nameOn(s, p, taken) : s.stay || !s.room ? pinOf(s, p, taken) : footOf(s, p, s.room);
         const { x, y, w, high } = q; s.room = q.room; if (c && !!q.pin !== !!s.pin) { s.pin = !!q.pin; s.el.classList.toggle('pin', s.pin); }
         turn(); if (!on) continue; if (c) named.add(c);
         taken.push([x - w / 2, y, x + w / 2, y + high, 14]); s.px = x; s.py = y; s.pw = w; s.ph = high; s.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 0)`;
@@ -432,7 +430,7 @@
     }
     const ROOM = [[0, 0], [0, 9], [0, -9], [-16, 0], [16, 0], [0, 18], [0, -18], [0, 34], [0, -34], [0, 52], [0, -52], [0, 60], [0, -60], [0, 74], [0, -74], [-28, 0], [28, 0], [-28, 34], [28, 34], [-28, -34], [28, -34], [0, 98], [0, -98], [-56, 0], [56, 0], [-56, 40], [56, 40], [-56, -40], [56, -40], [-56, 90], [56, 90], [-56, -90], [56, -90], [0, 130], [0, -130]];
 
-    const CROWD = [0, -12, 12, -24, 24, -36].flatMap((y) => [0, -18, 18, -36, 36].map((x) => [x, y])), PIN = 44, PINS = [0, 14, -14, 28, -28, 42].flatMap((y) => [0, -14, 14, -28, 28, -42, 42].map((x) => [x, y]));
+    const CROWD = [0, 10, -10, 20, 32, 44].flatMap((y) => [0, -18, 18, -36, 36, -56, 56, -76, 76, -100, 100].map((x) => [x, y])), PIN = 44, PINS = [0, 14, -14, 28, -28, 42].flatMap((y) => [0, -14, 14, -28, 28, -42, 42].map((x) => [x, y]));
     let lens = null, packed = false, afar = false, settled = '', top0 = 0, side = 0, foot = 0;
     const over2 = (b, x0, y0, x1, y1) => Math.max(0, Math.min(x1, b[2]) - Math.max(x0, b[0])) * Math.max(0, Math.min(y1, b[3]) - Math.max(y0, b[1]));   // how much of a sign lies on what is there
     // the nearest place that covers the least, and it does not jump for little
@@ -444,27 +442,31 @@
       }
       return { x: x + (best ? best[0] : 0), y: y + (best ? best[1] : 0), w, high, room: best };
     }
-    // where a sign would like to be; sideways the names of the edges step out over the sea. lies: a corner's name with no room of its own
+    // where a sign would like to be; sideways the names of the edges step out over the sea
     function nameOn(s, p, taken) {
-      if (!s.w) { if (s.pin) { s.pin = false; s.el.classList.remove('pin'); } s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; }
-      const t = s.t, c = s.corner, few = s.g || (c && !packed); let x = p.x;
-      if (!upright && s.g && !s.y) x += Math.max(-1, Math.min(1, (s.x + 2) / 14)) * s.w * 0.4;
-      const q = roomFor(s, x, t ? p.y - s.h : c ? p.y - mix(s.h * 0.8, 9, feet()) : s.cls.startsWith('i-found') ? p.y - 84 : p.y, s.w, s.h, s === bubble ? [] : c && packed ? CROWD : ROOM, few ? 30 : 99, s.g && away() && (upright || s.y) ? 20 : few ? (c && !upright && feet() ? 30 : 60) : 130, taken);   // from high up the name of a region stays by it
-      if (c && v >= 34) { let lies = 0; for (const b of taken) if (b[4] > 7 && b[4] < 99) lies += over2(b, q.x - s.w / 2, q.y, q.x + s.w / 2, q.y + s.h); q.lies = lies > s.w * s.h * (!s.on || s.pin ? 0.03 : packed ? 0.06 : 0.14); }
-      return q;
+      const t = s.t, c = s.corner, few = s.g || c; let x = p.x; if (!upright && s.g && !s.y) x += Math.max(-1, Math.min(1, (s.x + 2) / 14)) * s.w * 0.4;
+      return roomFor(s, x, t ? p.y - s.h : c ? p.y - s.h * 0.8 : s.cls.startsWith('i-found') ? p.y - 84 : p.y, s.w, s.h, s === bubble ? [] : ROOM, few ? 30 : 99, s.g && away() && (upright || s.y) ? 20 : few ? 60 : 130, taken);   // from high up the name of a region stays by it
     }
     // the round plate with the game's drawing, on its house
-    const pinOf = (s, p, taken) => Object.assign(roomFor(s, p.x, p.y - PIN * 0.4, PIN, PIN, PINS, 99, 99, taken), { pin: true, lies: false });
-    // A full region: the one with no room for its name chooses first, or is a round plate. Once for each place she looks from
+    const pinOf = (s, p, taken) => Object.assign(roomFor(s, p.x, p.y - PIN * 0.4, PIN, PIN, PINS, 99, 99, taken), { pin: true });
+    // a name in a region: at the foot of its house, and from there where settle says
+    const roofOf = (c) => paint.toScreen(c.x, c.y, c.z, (c.a ? c.a.h * scale(c) : 12) * (1 - feet()));
+    const footOf = (s, p, d) => ({ x: Math.max(s.w / 2 + side, Math.min(cam.w - s.w / 2 - side, p.x)) + d[0] * Math.max(1, s.w / 104), y: Math.max(top0, Math.min(foot - s.h, p.y - mix(s.h * 0.8, 9, feet()))) + d[1], w: s.w, high: s.h, room: d });
+    // The names of a region, all at once, once for each place she looks from (docs/WORLD.md, "Each house is a game")
     function settle(base) {
-      const mine = signs.filter((s) => s.corner && s.show()), key = [cam.w, cam.h, Math.round(v / 3), Math.round(tx / 3), Math.round(tz / 3), mine.map((s) => s.corner.c.id).sort().join()].join('|'); if (key === settled || goal) return; settled = key;
-      const at = new Map(mine.map((s) => { const c = s.corner; return [s, paint.toScreen(c.x, c.y, c.z, (c.a ? c.a.h * scale(c) : 12) * (1 - feet()))]; })), turns = new Map(); let names = mine.slice(); const pins = []; for (const s of mine) s.room = null;
-      for (let i = 0; i < 24; i++) {
-        const taken = base.slice(), put = (s, q) => { s.room = q.room; taken.push([q.x - q.w / 2, q.y, q.x + q.w / 2, q.y + q.high, 14]); }; for (const s of pins) put(s, pinOf(s, at.get(s), taken));
-        const bad = names.find((s) => { const q = nameOn(s, at.get(s), taken); if (q.lies) return true; put(s, q); return false; }); if (!bad) break;
-        names = names.filter((s) => s !== bad); turns.set(bad, (turns.get(bad) || 0) + 1); if (turns.get(bad) > 2) pins.push(bad); else names.unshift(bad);
-      }
-      for (const s of mine) { s.stay = pins.includes(s); signs.splice(signs.indexOf(s), 1); } signs.unshift(...pins, ...names);
+      const mine = signs.filter((s) => s.corner && s.show()), key = [goal ? '' : [cam.w, cam.h, Math.round(v / 3), Math.round(tx / 3), Math.round(tz / 3)], mine.map((s) => [s.corner.c.id, s.corner.a && s.corner.a.h])].join('|'); if (key === settled) return; const come = settled[0] === '|'; settled = key;
+      const lie = (a, b) => over2(b, a[0] - 3, a[1], a[2] + 3, a[3]) * 14 + (over2(b, a[2] - 46, a[1], a[2], a[3]) + over2(a, b[2] - 46, b[1], b[2], b[3])) * 60, doors = mine.map((s) => paint.toScreen(s.corner.x, s.corner.y, s.corner.z));
+      const all = mine.map((s, i) => { const p = roofOf(s.corner); return CROWD.map((d) => {
+        const { x, y } = footOf(s, p, d), b = [x - s.w / 2, y, x + s.w / 2, y + s.h], far1 = doors.map((q) => Math.hypot(q.x - x, q.y - y)), own = far1.splice(i, 1)[0];
+        return { d, b, bad: Math.hypot(d[0], d[1] * 1.3) * 14 + Math.max(0, own + 12 - Math.min(...far1)) * 300 + base.reduce((n, q) => n + over2(q, ...b) * q[4], b[0] < side || b[2] > cam.w - side || b[1] < top0 || b[3] > foot ? 1e6 : 0) };
+      }); });
+      const way = (pick, back, hold = 1) => {
+        const now = all.map(pick), bad = (k, j) => now.reduce((n, o, i) => (i === j ? n : n + lie(k.b, o.b)), k.bad);
+        for (let i = all.length * 12; i--;) { const j = back ? i % all.length : all.length - 1 - (i % all.length); for (const k of all[j]) if (bad(k, j) < bad(now[j], j) - hold) now[j] = k; }
+        return { now, sum: now.reduce((n, k, j) => n + k.bad + bad(k, j), 0) };
+      };
+      const least = (at) => at.reduce((a, b) => (b.bad < a.bad ? b : a)), was = way((at, i) => at.find((k) => k.d === mine[i].room) || at[0], 0, 600), fresh = [way(least), way(least, 1), way((at) => at[0], 1)].sort((a, b) => a.sum - b.sum)[0], { now } = fresh.sum * (come ? 1 : 1.5) < was.sum ? fresh : was;
+      mine.forEach((s, i) => { s.room = now[i].d; s.stay = mine.some((q, j) => j < i && !q.stay && over2(now[j].b, ...now[i].b) > s.w * s.h * 0.06); });
     }
 
     // The parcel, over everything; when its door is out of sight it waits at that edge of the screen
