@@ -4,6 +4,15 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.76.1] — 2026-12-27
+### Fixed
+- **On upright phones a name on the island could stand over its own house and hide it.** The names of a region are now placed all at once, at the foot of their houses, and every house is seen; the camera looks from a little higher, and Palma is framed a little to the east.
+- A name finds its place again when the drawing of a house arrives late.
+
+### Changed
+- The island's test also checks, in the five regions, upright, sideways and with bigger text, that no name covers its house or another name's ▶️. It taps a house with no name over it, so it passes on a slow machine too.
+- Service worker cache `laboratorio-mellis-1.76.1`.
+
 ## [1.76.0] — 2026-12-27
 ### Added
 - **English is recorded too**, in a lively British voice, and an English word plays its clip on a Catalan or Spanish screen as well.
