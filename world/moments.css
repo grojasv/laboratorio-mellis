@@ -66,15 +66,12 @@
 .c-moment > .a-rays { top: 44%; width: 108vmax; height: 108vmax; margin: -54vmax; opacity: 1; animation: a-rays 26s linear infinite; }
 .m-land { position: relative; width: min(72vw, 44dvh, 380px); line-height: 0; transform-origin: 50% 100%; --nw: min(72vw, 44dvh); } .m-land svg { display: block; width: 100%; height: auto; overflow: visible; } .m-land em { display: block; font-style: normal; font-size: calc(var(--nw) * .6); line-height: 1; text-align: center; }
 .m-word { position: relative; margin: 0; max-width: 92%; text-align: center; background: var(--board); color: var(--board-ink); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 6px 18px; font-size: clamp(1.3rem, 6vw, 2.1rem); font-weight: 700; line-height: 1.15; } .m-word b { display: block; font-size: 1.5em; line-height: 1; }
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-moment { flex-direction: row; gap: 26px; } .m-word { max-width: 44%; } }
 
 .c-here { gap: 22px; } .h-all { flex: none; position: relative; display: flex; flex-wrap: wrap; justify-content: center; row-gap: calc(var(--h) * .1); } .h-all > span { width: var(--h); padding: calc(var(--h) * .07); }
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-here .m-word { flex: 0 1 auto; max-width: 29vw; padding: 6px 10px; font-size: clamp(1.1rem, 3.6vw, 2.1rem); } }
 body:has(.c-moment) .title { color: #fff !important; text-shadow: none !important; }
 
 /* The way to the clouds, where ▶️ is: while a step of the island waits to open (room.js) */
 .c-play.clouds { background: linear-gradient(#4aa8ec, #2b7fd0); } .c-play.clouds i { font-size: 1.25em; }
 .c-play.clouds .w-finger { right: auto; left: 20px; bottom: -16px; } /* on the cloud: the words stay whole */
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-play.clouds .w-finger { left: 58%; bottom: auto; top: -8px; font-size: 1.8rem; } }
 /* …and that hand is the only one: the scene points at nothing of its own until she has been there */
 #corner:has(.c-play.clouds) :is([class$="-hand"]:not(.dh-hand), .po-finger, .cards-cue) { display: none; }

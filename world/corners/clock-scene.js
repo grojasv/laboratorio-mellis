@@ -126,7 +126,7 @@
     <rect x="60" y="102" width="38" height="38" fill="#d99a6c" stroke="${INK}" stroke-width="3"/>
     <polygon points="55,102 79,84 103,102" fill="#b84a39" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
     <rect x="74" y="112" width="10" height="12" rx="2" class="ct-win"/>
-    <!-- Mid-left village cottages: visible in the open horizon gap in sideways (640x360) view! -->
+    <!-- Mid-left village cottages: visible in the open horizon gap on a wide screen -->
     <g class="ct-mid-village">
       <rect x="198" y="88" width="38" height="44" fill="#e8c39e" stroke="${INK}" stroke-width="3"/>
       <polygon points="192,88 217,68 242,88" fill="#c75b39" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
@@ -429,51 +429,6 @@
     }
     .ct-door .w-prize.w-lv0 .w-pic > svg { filter: brightness(0) invert(1); opacity: .34; }
 
-    /* Landscape (640×360): complete stone clock belfry standing to the ground on the left, village visible between, gallery right! */
-    @media (min-aspect-ratio: 1/1) and (max-height: 560px) {
-      .ct-panorama { height: 64%; }
-      .ct-wrap {
-        display: grid; grid-template-columns: 162px minmax(0, 1fr);
-        align-items: stretch; gap: 46px; padding: 0 8px 4px 10px;
-      }
-      .ct-dial-area {
-        width: 100%; height: 100%; justify-content: flex-end; gap: 0;
-      }
-      .ct-belfry {
-        width: 100%; flex: 1 1 auto; min-height: 0;
-      }
-      .ct-roof { width: 112%; margin-top: -10px; margin-bottom: -4px; flex: none; }
-      .ct-bell { font-size: 1.2rem; margin-bottom: 3px; }
-      .ct-belfry-wall {
-        flex: 1 1 auto; justify-content: flex-start; gap: 4px;
-        border-bottom: 4px solid var(--ink); border-radius: 6px 6px 10px 10px;
-        padding: 4px 6px 38px;
-      }
-      .ct-clock-btn { width: min(22vw, 41dvh, 132px); }
-      .ct-side-btns {
-        position: static; transform: none; flex-direction: row; gap: 10px; margin-top: 2px;
-      }
-      .ct-icon-btn { width: 44px; height: 44px; font-size: 1.15rem; }
-      .ct-cameo { left: auto; right: -38px; top: 8px; font-size: 1.65rem; }
-      .ct-stroke { left: auto; right: -42px; top: 44px; bottom: auto; min-width: 38px; height: 38px; font-size: 1.1rem; }
-      .ct-info-slot {
-        margin-top: 0; margin-bottom: 0; min-height: 26px; width: 100%;
-        position: absolute; left: 0; right: 0; bottom: 5px; padding: 0 4px;
-      }
-      .ct-readout { padding: 2px 6px; gap: 4px; flex-wrap: wrap; }
-      .ct-dig { font-size: 0.78rem; }
-      .ct-words { font-size: 0.74rem; }
-      .ct-banner { font-size: 0.76rem; padding: 2px 7px; }
-      .ct-tower { width: auto; margin-top: 10px; padding: 6px 6px 5px; gap: 4px; }
-      .ct-nav button { min-width: 44px; height: 44px; }
-      .ct-floor-title { font-size: 0.8rem; padding: 3px 6px; }
-      .ct-doors { gap: 5px; }
-      .ct-door { padding: 2px 2px 2px; }
-      .ct-door .w-prize { width: clamp(60px, 11.5vw, 76px); }
-      .ct-root ~ .w-guest { width: 56px; }
-      /* the sun going down and the moon show in the same gap */
-      .ct-root[data-sky="dusk"] .ct-orb, .ct-root[data-sky="night"] .ct-orb { transform: translate(-80px, 30px); }
-    }
 
     @media (prefers-reduced-motion: reduce) {
       .ct-bell.ringing, .ct-doors.lift-up, .ct-doors.lift-down, .ct-cameo, .ct-banner, .ct-stroke.pop { animation: none !important; }

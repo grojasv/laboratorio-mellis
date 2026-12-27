@@ -132,22 +132,21 @@ window.MellisPopup = function (api) {
     const top = $('repair').getBoundingClientRect().top + window.scrollY;
     $('repair').style.setProperty('--top', `${Math.round(top)}px`);
     // Her words as big as they fit, the same size and the same room on every page, so that the book stays where it is.
-    // Upright the card takes up to a quarter of the screen; sideways it is a tall box beside the book.
-    const cap = $('cap'), now = cap.innerHTML, sideways = getComputedStyle(t).position === 'absolute', rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    // The card takes up to a quarter of the screen.
+    const cap = $('cap'), now = cap.innerHTML, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     cap.style.minHeight = '';
-    const room = sideways ? cap.clientHeight : window.innerHeight * .245;
-    const most = Math.round((sideways ? 22 : Math.max(20, Math.min(25, window.innerWidth * .061))) * Math.max(1, rem / 16));
+    const room = window.innerHeight * .245;
+    const most = Math.round(Math.max(20, Math.min(25, window.innerWidth * .061)) * Math.max(1, rem / 16));
     let tall = 0;
     for (let px = most; px >= 16; px--) {
       cap.style.fontSize = `${px}px`;
-      tall = Math.max(...pages.map((pg) => { cap.innerHTML = words(pg); return cap.scrollWidth > cap.clientWidth ? Infinity : sideways ? cap.scrollHeight : cap.offsetHeight; }));
+      tall = Math.max(...pages.map((pg) => { cap.innerHTML = words(pg); return cap.scrollWidth > cap.clientWidth ? Infinity : cap.offsetHeight; }));
       if (tall <= room) break;
     }
-    if (!sideways && tall < Infinity) cap.style.minHeight = `${tall}px`;
+    if (tall < Infinity) cap.style.minHeight = `${tall}px`;
     cap.innerHTML = now;
-    const wide = sideways ? 1.2 : 1.13;   // sideways it has neighbours
-    const FLOOR = sideways ? .31 : .37;                                              // what the floor takes on the screen, in widths of the book
-    const w = Math.max(150, Math.min((t.clientWidth - 4) / wide, t.clientHeight / (.62 + FLOOR), 560)), ph = Math.max(.62, Math.min(1.08, t.clientHeight / w - FLOOR - .03));
+    const FLOOR = .37;   // what the floor takes on the screen, in widths of the book
+    const w = Math.max(150, Math.min((t.clientWidth - 4) / 1.13, t.clientHeight / (.62 + FLOOR), 560)), ph = Math.max(.62, Math.min(1.08, t.clientHeight / w - FLOOR - .03));
     t.style.setProperty('--w', `${w.toFixed(1)}px`);
     t.style.setProperty('--ph', ph.toFixed(3));
     t.style.setProperty('--up', `${(FLOOR * w + Math.max(0, t.clientHeight - (ph + FLOOR + .03) * w) * .45).toFixed(1)}px`);

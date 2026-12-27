@@ -182,7 +182,7 @@ progress { accent-color: var(--teal); min-width: 0; flex: 1; height: 18px; }
 [data-screen="replay"] .row { justify-content: center; }
 [data-screen="choose"] #panel { padding-block: 28px; gap: 28px; }
 
-/* Island shadow on home & hero parcel gift on win, sized to fit 360x640, 390x844@26px and 640x360 */
+/* Island shadow on home & hero parcel gift on win, sized to fit 360x640 and 390x844@26px */
 #shadow-slot { display: flex; justify-content: center; }
 #shadow-slot .w-for { padding: 3px 10px 3px 4px; gap: 8px; font-size: .86rem; border-radius: 16px; width: 100%; }
 #shadow-slot .w-for .w-seat { width: 42px; height: 42px; border-radius: 11px; }
@@ -219,39 +219,6 @@ main .again { flex: 1; background: var(--cream); color: var(--text); min-height:
   #shadow-slot .w-for .w-pic { width: 30px; }
   #gift-slot .w-gift { min-height: 54px; font-size: 1.12rem; }
   #gift-slot .w-gift i { font-size: 1.8rem; }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  body { --gap: 5px; }
-  .topbar { padding-top: max(4px, env(safe-area-inset-top)); }
-  .home, .mute { height: 44px; width: 44px; }
-  main {
-    width: min(100%, 920px);
-    grid-template-columns: minmax(0, 2fr) minmax(360px, 3fr);
-    grid-template-rows: auto;
-    align-items: center;
-    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
-    padding-bottom: max(9px, env(safe-area-inset-bottom));
-  }
-  #stage { height: 100%; max-height: 280px; }
-  #panel { padding: 7px 10px; }
-  h2 { font-size: 1.42rem; }
-  h3, [data-screen="home"] h3 { font-size: .9rem; }
-  .person { padding: 3px; }
-  main button, main .go { min-height: 38px; }
-  #shadow-slot .w-for { font-size: .78rem; padding: 2px 8px 2px 3px; }
-  #shadow-slot .w-for .w-seat { width: 30px; height: 30px; }
-  #shadow-slot .w-for .w-pic { width: 24px; }
-  #gift-slot .w-gift { min-height: 46px; font-size: 1rem; padding: 4px 10px; }
-  #gift-slot .w-gift i { font-size: 1.5rem; }
-  .beats, .chart, .edit-others { width: min(100%, 262px); justify-self: center; }
-  .track { padding-block: 1px; }
-  .track span { width: 13px; height: 13px; }
-  .cue { min-height: 68px; }
-  .cue span { font-size: 1.6rem; }
-  .records { width: min(100%, 255px); justify-self: center; gap: 6px 12px; }
-  .row .vinyl { width: 14%; }
-  [data-screen="play"] #panel { grid-template-columns: 1fr 1fr; }
-  [data-screen="play"] #panel > :is(h3, .beats, .chart) { grid-column: 1/-1; }
 }
 @media (prefers-reduced-motion: reduce) {
   #pum * { animation: none !important; transition: none !important; }
@@ -430,17 +397,6 @@ main .again { flex: 1; background: var(--cream); color: var(--text); min-height:
 #label .sleeve { width: 31%; margin-bottom: 3px; border-width: 2px; }
 #label .person { width: 74%; padding: 1px; font-size: min(4vw, .93rem); line-height: 1.1; }
 .dropping #label { visibility: hidden; }
-@media (max-height: 540px) and (orientation: landscape) {
-  #hits { --diam: min(9vw, 16dvh); }
-  [data-screen="finale"] #prompt { font-size: 1.55rem; }
-  [data-phase="live"] #prompt { font-size: 2rem; }
-  [data-screen="encore"] main { grid-template-columns: 1fr 1fr; }
-  #deck { width: min(96%, 68dvh); }
-  #label .person { font-size: .79rem; }
-  :is([data-screen="play"], [data-screen="finale"], [data-screen="replay"], [data-screen="edit"], [data-screen="conduct"]) #say { bottom: 24%; }
-  #stage #gesture { top: 36%; }
-  span.beat.lit { font-size: 2.7rem; }
-}
 @media (prefers-reduced-motion: no-preference) {
   #hits span { animation: callout var(--beat) ease-out both; }
   #edge { animation: edge-light var(--beat) ease-out both; }

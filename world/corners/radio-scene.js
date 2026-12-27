@@ -618,6 +618,8 @@
     }
     function noMic() { gone = true; look('up'); api.say(T.noMic, head); api.after(M.isMuted() ? 600 : 2600, () => { if (!rec && !live) speak(); }); }
     mic.addEventListener('pointerdown', (e) => { touch(); if (live) return; if (rec) { finish(); return; } if (gone) { act(mic, [T0, { transform: 'rotate(8deg)' }, { transform: 'rotate(-8deg)' }, T0], 400); speak(); return; } try { mic.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ } listen(); });
+    const laid = (e) => { if (e.detail.up && rec) { rec.held = false; finish(); } };   // the phone on its side: what she has said is enough
+    document.addEventListener('kit-turn', laid);
     ['pointerup', 'pointercancel'].forEach((k) => mic.addEventListener(k, () => { if (!rec) return; if (rec.on && performance.now() - rec.on > 350) finish(); else rec.held = false; }));
     mic.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (e.repeat) return; if (rec) finish(); else if (gone) speak(); else { listen(); if (rec) rec.held = false; } });
     head.addEventListener('click', () => { touch(); if (live) { act(head, [T0, { transform: 'scale(1.1, .9)' }, T0], 240); return; } if (!rec) speak(); });
@@ -831,7 +833,7 @@
     return {
       // The newcomer lands at home, then goes up to a balcony and the lighthouse speaks its way, so she hears at once what it does
       arrive(id) { const el = api.paint(btn[id]); api.after(2700, () => { if (!stand.includes(id) && !live && !rec) tap(id); else if (!live && !rec) speak(id); }); return el; },
-      destroy() { dead = true; hush(); if (rec) { clearInterval(rec.tick); stopStream(rec.stream); rec = null; } watch.disconnect(); flow.forEach((a) => a.cancel()); urls.forEach((u) => URL.revokeObjectURL(u)); own.look = null; },
+      destroy() { dead = true; hush(); document.removeEventListener('kit-turn', laid); if (rec) { clearInterval(rec.tick); stopStream(rec.stream); rec = null; } watch.disconnect(); flow.forEach((a) => a.cancel()); urls.forEach((u) => URL.revokeObjectURL(u)); own.look = null; },
     };
   }
   W.mount('radio', mount);

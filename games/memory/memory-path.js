@@ -81,7 +81,6 @@
     function layout() {
       if (el.hidden || !walk) return;
       const W = el.clientWidth, H = el.clientHeight, side = W > H * 1.25, n = size();
-      el.classList.toggle('sideways', side);
       el.classList.toggle('last', last());
       const long = side ? W : H, wide = side ? H : W, near = side ? 84 : 78, far = side ? 78 : 66;
       // every other row lies a third of a step to the side, as stones do in a river (each is still nearest its own lane)

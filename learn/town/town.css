@@ -187,7 +187,7 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 @keyframes inn { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(100% at 50% 50%); } }
 .room { width: 100%; height: 100%; display: block; }
 .room .frown { display: none; } .room .ill .frown { display: inline; } .room .ill .smile { display: none; } .room.done .ill .frown { display: none; } .room.done .ill .smile { display: inline; }
-.inside .close { position: absolute; top: calc(var(--pt, 60px) + 6px); right: calc(var(--pr, 0px) + 10px); }
+.inside .close { position: absolute; top: calc(var(--pt, 60px) + 6px); right: 10px; }
 [data-at]:not([data-at=home]) .inside .close { display: none; }
 .act { cursor: pointer; } .ring { transform-box: fill-box; transform-origin: 50% 50%; animation: ringp 1.100s ease-in-out infinite; } @keyframes ringp { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.300); opacity: 0; } }
 .act.look { animation: shake .45s; }
@@ -240,7 +240,6 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .scene.through { pointer-events: none; } .through > button { pointer-events: auto; } .through .stars-n { position: absolute; left: 0; right: 0; top: 0; height: 130px; }
 .stars-n i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: twinkle 1.600s var(--d) ease-in-out infinite alternate; } @keyframes twinkle { from { opacity: .25; } }
 .fest-say { position: absolute; z-index: 10; left: 10px; right: 10px; top: 62px; margin: 0 auto; max-width: 520px; padding: 7px 12px; border: 3px solid var(--ink); border-radius: 16px; background: var(--surface); color: var(--text); font-size: 1.050rem; font-weight: 700; line-height: 1.200; box-shadow: 0 3px 0 var(--ink); }
-@media (orientation: landscape) and (max-height: 560px) { .fest-say { top: 50px; font-size: .95rem; padding: 4px 12px; } }
 
 .finger { position: fixed; left: 0; top: 0; z-index: 40; font-size: 44px; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
 
@@ -279,19 +278,6 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
   .ask-text { font-size: 1.020rem; }
   .win .win-twins { width: 90px; }
 }
-/* sideways: the town fills it all the same; what is said and her tools float at the right */
-@media (orientation: landscape) and (max-height: 560px) {
-  .town-bg .topbar { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 2px; }
-  .town-bg .topbar .home, .town-bg .topbar .mute { width: 42px; height: 42px; }
-  .for-prize { top: calc(max(4px, env(safe-area-inset-top)) + 54px); } .for-prize .w-for { padding: 2px; } .for-prize .w-for > span:last-child { position: absolute; opacity: 0; pointer-events: none; width: 1px; overflow: hidden; white-space: nowrap; }
-  .bar { left: auto; right: max(8px, env(safe-area-inset-right)); width: 41%; top: calc(max(4px, env(safe-area-inset-top)) + 48px); min-height: 42px; gap: 5px; } .bar .sq { width: 42px; height: 42px; } .bar .hearts { font-size: 1rem; } .bar #hearts { padding: 2px 6px; } .dots { padding: 4px 5px; gap: 3px; } .dots i { flex-basis: 9px; }
-  .panel { left: auto; right: max(8px, env(safe-area-inset-right)); width: 41%; bottom: 8px; max-height: calc(100% - 100px); }
-  [data-at=home] .panel { max-height: calc(100% - 56px); }
-  .ask { min-height: 0; padding: 4px 6px; } .ask-text { font-size: .98rem; } .ask-face { width: 34px; height: 44px; } .ask-face svg { width: 34px; }
-  .go { height: 48px; font-size: 1.350rem; }
-  .tm-far { height: 130px; } .far-hills { height: 86px; bottom: 6px; } .sun { width: 38px; height: 38px; }
-  .mission { height: 42px; border-radius: 12px; border-width: 2px; font-size: 1.150rem; } .quick { gap: 4px; } .mission svg { height: 28px; }
-}
 @media (prefers-color-scheme: dark) {
   body.town-bg { background: linear-gradient(#16204a, #1f3340); }
   .stage { filter: brightness(.9); }
@@ -304,7 +290,7 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 
 /* ---------- 3. the balloon and the plan ---------- */
 .bln { display: block; }
-.rider { position: absolute; right: calc(var(--pr, 0px) + 14px); bottom: calc(var(--pb, 80px) + 10px); width: 84px; z-index: 7; pointer-events: none; animation: float 1.600s ease-in-out infinite alternate; }
+.rider { position: absolute; right: 14px; bottom: calc(var(--pb, 80px) + 10px); width: 84px; z-index: 7; pointer-events: none; animation: float 1.600s ease-in-out infinite alternate; }
 .balloon { width: calc(42 * var(--u)); pointer-events: none; animation: float 2.400s ease-in-out infinite alternate; translate: -50% -78%; }
 .balloon.pin { font-size: 0; }
 .flybtn { display: flex; flex-direction: column; align-items: center; width: 58px; padding: 3px 0 4px; border: 3px solid #3a3a5c; border-radius: 16px; background: #bfe6ff; color: var(--on-light); font-weight: 700; font-size: .85rem; line-height: 1.100; box-shadow: 0 4px 0 #3a3a5c; }
@@ -352,15 +338,11 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .flags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .flagb { height: 60px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 18px; background: var(--surface); box-shadow: 0 4px 0 var(--ink); }
 .flagb .flg { width: 38px; }
-.demo { position: absolute; left: 8px; right: calc(var(--pr, 0px) + 8px); bottom: calc(var(--pb, 0px) + 8px); z-index: 12; background: var(--surface); border: 3px solid var(--ink); border-radius: 18px; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.demo { position: absolute; left: 8px; right: 8px; bottom: calc(var(--pb, 0px) + 8px); z-index: 12; background: var(--surface); border: 3px solid var(--ink); border-radius: 18px; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 14px; }
 .demo .strip { margin: 0; flex-wrap: nowrap; }
 .demo b { align-self: flex-start; font-size: 1rem; }
 .demo-g { position: relative; width: 140px; height: 94px; background: linear-gradient(#cfc4b0, #cfc4b0) 0 0 / 46px 100% no-repeat, linear-gradient(#cfc4b0, #cfc4b0) 0 0 / 100% 46px no-repeat, #a5d98a; border-radius: 10px; }
 .dg-bot { position: absolute; left: 3px; top: 3px; width: 40px; transition: transform .45s ease-in-out; } .dg-bot svg { width: 100%; display: block; }
-@media (orientation: landscape) and (max-height: 560px) {
-  .order { height: 54px; font-size: .85rem; } .order .arr { width: 26px; height: 26px; } .strip { margin-bottom: 5px; min-height: 36px; }
-  .ord { width: 26px; height: 28px; } .flagb { height: 50px; } .flagb .flg { width: 30px; } .signb { width: 44px; height: 44px; } .flybtn { width: 54px; font-size: .75rem; } .flybtn .bln { height: 26px; width: 19px; } .rail { gap: 4px; } .signs { gap: 3px; } .signb { width: 42px; height: 42px; }
-}
 
 /* ---------- 5. her own plan ---------- */
 [data-at=l5] #hearts, [data-at=l5] #hint { display: none; }
@@ -390,7 +372,6 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .flybtn.wide { flex-direction: row; width: auto; height: 52px; padding: 2px 16px 2px 10px; gap: 8px; font-size: 1.050rem; border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
 .flybtn.wide .bln { height: 42px; width: 30px; }
 .go.small { min-width: 84px; }
-@media (orientation: landscape) and (max-height: 560px) { .piece { height: 42px; } .piece svg { height: 30px; } .pieces { gap: 4px; margin-bottom: 5px; } .flybtn.wide { height: 42px; } .flybtn.wide .bln { height: 34px; width: 24px; } .whichb svg { width: 80px; } }
 
 /* ---------- 6. abans i ara ---------- */
 /* the other two times stand where today's things stand; the crank swaps them one by one (town-era.js) */
@@ -422,7 +403,7 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .finds { display: flex; justify-content: center; gap: 10px; }
 .finds span { width: 54px; height: 54px; display: grid; place-items: center; font-weight: 700; font-size: 1.500rem; border: 3px dashed var(--ink); border-radius: 14px; background: var(--surface); padding: 4px; }
 .finds .got { border-style: solid; background: #fff7d6; } .finds svg { width: 100%; }
-.line { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #8a6a4a; gap: 3px; padding-right: var(--pr, 0); }
+.line { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #8a6a4a; gap: 3px; }
 .slot { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: #3a3a5c; overflow: hidden; }
 .street { position: absolute; left: 0; width: 100%; top: 0; height: calc(100% - var(--pb, 240px) - 66px); overflow: visible; } 
 .slot-p { position: absolute; left: 5px; right: 5px; bottom: calc(var(--pb, 240px) + 76px); aspect-ratio: 1; max-height: 40cqh; margin: auto; display: grid; place-items: center; border: 3px dashed #3a3a5c; border-radius: 18px; background: rgba(255, 255, 255, .55); } .slot-p svg { width: 90%; height: 90%; animation: pops .3s cubic-bezier(.3, 1.700, .6, 1); } .slot-p.on { border-style: solid; background: #fff; }
@@ -435,10 +416,9 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .card3.used { opacity: .3; }
 [data-at=l6] .dragging { width: 74px; } [data-at=l6] .dragging span { display: none; }
 .ages span { position: absolute; left: calc(-19 * var(--u)); bottom: 0; width: calc(37 * var(--u)); opacity: 0; transition: opacity .5s; } .ages .on { opacity: 1; } .ages svg { width: 100%; display: block; }
-.askcard { position: absolute; left: 14px; right: calc(var(--pr, 0px) + 14px); bottom: calc(var(--pb, 0px) + 14px); max-width: 520px; min-height: 76px; margin: 0 auto; background: #fffdf4; color: #3a3a5c; border: 3px solid #3a3a5c; border-radius: 20px; padding: 10px 98px 10px 12px; display: flex; align-items: center; gap: 10px; animation: pops .5s cubic-bezier(.3, 1.700, .6, 1); box-shadow: 0 6px 0 rgba(58, 58, 92, .4); }
+.askcard { position: absolute; left: 14px; right: 14px; bottom: calc(var(--pb, 0px) + 14px); max-width: 520px; min-height: 76px; margin: 0 auto; background: #fffdf4; color: #3a3a5c; border: 3px solid #3a3a5c; border-radius: 20px; padding: 10px 98px 10px 12px; display: flex; align-items: center; gap: 10px; animation: pops .5s cubic-bezier(.3, 1.700, .6, 1); box-shadow: 0 6px 0 rgba(58, 58, 92, .4); }
 .askcard b { font-size: 1.350rem; line-height: 1.200; } .askcard svg { width: 70px; flex: none; }
 @media (max-height: 700px) { .card3 svg { width: 50px; height: 50px; } }
-@media (orientation: landscape) and (max-height: 560px) { .erab { min-height: 30px; font-size: .75rem; padding: 2px 3px; } .street { height: 100%; } .slot small { top: auto; bottom: 128px; min-height: 0; font-size: .75rem; border-radius: 9px; } .slot-p { bottom: 10px; max-height: 110px; } .card3 svg { width: 42px; height: 42px; } .card3 { font-size: .75rem; } .finds span { width: 44px; height: 44px; } .askcard b { font-size: 1.100rem; } .askcard svg { width: 50px; } }
 .nb { white-space: nowrap; }
 
 /* ---------- 7. everybody's town ---------- */
@@ -477,11 +457,3 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .jam { cursor: pointer; } .jam .car > g { animation: idle .3s ease-in-out infinite alternate; } @keyframes idle { to { transform: translateY(-1.200px); } } .jam.off { transition: transform .5s ease-in, opacity .5s; transform: translateX(420px); opacity: 0; pointer-events: none; }
 .seat { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; } .seat.on { opacity: 1; animation: pops .35s cubic-bezier(.3, 1.700, .6, 1); }
 .green .busg { animation: busgo 2.600s 1.400s ease-in both; } @keyframes busgo { to { transform: translateX(430px); } }
-@media (orientation: landscape) and (max-height: 560px) { .binb svg { height: 50px; } .binb span { min-height: 0; } .rs { gap: 6px; } .rb { min-height: 46px; font-size: .92rem; padding: 3px 5px; gap: 5px; } .rb svg { width: 28px; height: 28px; } .lookb { min-height: 56px; font-size: .85rem; } }
-@media (orientation: landscape) and (max-height: 560px) {
-  .wishes .rb { padding: 2px 4px; gap: 3px; } .wishes .rb span { font-size: min(.78rem, 1.850vw); overflow-wrap: normal; } .wishes .rb svg { width: 24px; }
-  .win .win-box { width: min(500px, 94vw); max-width: none; padding: 8px 14px 12px; }
-  .win .win-twins { width: 62px; margin: 0 auto; } .win .win-text { margin: 0; font-size: 1.500rem; } .win .stars { margin: 0; font-size: 1.700rem; }
-  .win-new { margin: 2px 0; } .win-cards { margin-bottom: 8px; gap: 4px; } .win .mini-card { width: 38px; height: 42px; } .win .mini-card svg { width: 28px; max-height: 34px; }
-  .binb { font-size: min(.64rem, 1.700vw); }
-}

@@ -128,7 +128,6 @@
 
 /* the five rooms on the bar */
 .h-nav { gap: 6px; padding: 7px 8px max(10px, env(safe-area-inset-bottom)); } .c-bar.h-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 0; background: var(--surface); border-width: 3px; border-radius: 16px; box-shadow: 0 4px 0 var(--ink); line-height: 0; } .h-nav button.on { background: var(--yellow) !important; transform: translateY(-4px); } .h-nav svg { height: 34px; width: 100%; }
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-bar.h-nav { width: 70px; justify-content: space-between; padding: 6px max(8px, env(safe-area-inset-right)) 10px 6px; gap: 4px; } .c-bar.h-nav button { min-height: 44px; } .h-nav button.on { transform: translateX(-4px); } .h-nav svg { height: 30px; } }
 
 /* a shelf with all there are of a kind, that slides up from below */
 .h-rack { position: absolute; left: 0; right: 0; bottom: 0; z-index: 24; padding: 12px 0 8px; background: #a9603c; border-top: 5px solid var(--ink); box-shadow: inset 0 6px 0 #c77d4f; animation: h-rise .3s cubic-bezier(.2, 1.2, .5, 1); } @keyframes h-rise { from { transform: translateY(100%); } }
@@ -173,7 +172,6 @@
 .hb-ear { position: absolute; left: 50%; bottom: 7px; width: 50px; height: 50px; margin-left: -25px; font-size: 1.4rem; padding: 0; background: var(--yellow); border: 3px solid var(--ink); border-radius: 50%; }
 .b-book .hb-now > .h-tag { right: 6px; top: -30px; bottom: auto; }
 .hb-corner { position: absolute; bottom: 5px; width: 74px; height: 60px; padding: 0; z-index: 4; background: linear-gradient(225deg, transparent 50%, #ffd23f 51%); border: 0; border-bottom: 0; } .hb-corner.l { left: 5px; background: linear-gradient(45deg, #ffe9a6 48%, var(--ink) 49% 53%, transparent 54%); } .hb-corner.r { right: 5px; background: linear-gradient(-45deg, #ffd23f 48%, var(--ink) 49% 53%, transparent 54%); border-radius: 0 0 12px 0; } .hb-corner::after { content: '◀'; position: absolute; left: 9px; bottom: 7px; font-size: 1.05rem; line-height: 1; color: var(--ink); } .hb-corner.r::after { content: '▶'; left: auto; right: 9px; animation: h-page 1.4s ease-in-out infinite; } .hb-corner.last::after { content: '★'; } .hb-corner[hidden] { display: none; } @keyframes h-page { 50% { transform: translateX(4px) scale(1.2); } }
-@media (min-aspect-ratio: 1/1) and (max-height: 500px) { .hb-book .hb-text { max-height: min(9.6em, calc(88cqh - 112px)); min-height: 3em; font-size: 1rem; } .hb-book p { font-size: 1.12rem; min-height: 1.6em; } .b-book .hb-now > .h-tag { top: -4px; right: -26px; } .rk { width: 74px; height: 74px; } .k-hats .rk { width: 76px; height: 64px; } .h-rack { padding: 8px 0 2px; } }
 /* what jumps out of its flower */
 .h-pop { position: absolute; z-index: 14; width: 104px; height: 104px; margin: -52px 0 0 -52px; padding: 0; background: none; } .h-pop .hb-e { font-size: 5.2rem; line-height: 1.1; }
 

@@ -775,6 +775,7 @@
       }
     }
 
+    document.addEventListener('kit-turn', (e) => { if (e.detail.up) stopListening(false); });   // the phone on its side: the same line again
     $('play-mic').addEventListener('click', () => {
       if (!play || perfIdx >= play.lines.length) return;
       if (micMode === 'none') {

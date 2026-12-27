@@ -441,6 +441,17 @@
   };
   mic.addEventListener('pointerup', release);
   mic.addEventListener('pointercancel', release);
+  // The phone on its side: half a sentence is dropped and read again; the ones before it are kept
+  document.addEventListener('kit-turn', (e) => {
+    if (!e.detail.up || !recorder) return;
+    const rec = recorder;
+    holding = false;
+    recorder = rec.onstop = null;
+    if (rec.state !== 'inactive') rec.stop();
+    cancelAnimationFrame(raf);
+    mic.classList.remove('rec');
+    renderLine();
+  });
   $('l-next').addEventListener('click', () => { if (recorder) return; M.sounds.pop(); nextLine(); });
   $('l-back').addEventListener('click', () => {
     if (recorder) return;

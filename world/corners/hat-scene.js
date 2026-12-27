@@ -1426,7 +1426,7 @@
       }
       @keyframes hat-conf-fall { to { transform: translate(var(--dx, 24px), 108cqh) rotate(520deg); } }
 
-      /* ==================== SIDEWAYS (640 x 360) ==================== */
+      /* ==================== SIDEWAYS ==================== */
       @media (min-aspect-ratio: 1/1) {
         .hat-shop-model { left: 30%; top: 24%; width: min(26cqw, 62cqh); height: min(26cqw, 62cqh); }
         .hat-shop-keeper { left: 41%; right: auto; top: 34%; width: 14%; height: 34%; }

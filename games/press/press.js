@@ -75,15 +75,16 @@
     return true;
   }
 
-  // tip: one more sentence, always spoken with it; the bubble shows it only sideways (upright it is under the letters)
+  // tip: one more sentence, spoken with it (it is written under the letters)
   function say(key, quiet, tip) {
     sayKey = key;
     sayTip = tip || '';
     drawSay();
-    if (!quiet) M.speak($('say').textContent, M.lang);
+    if (!quiet) speakSay();
   }
-  const drawSay = () => { $('say').innerHTML = esc(t(TEXT[sayKey])) + (sayTip ? ` <span class="say-tip">${esc(t(TEXT[sayTip]))}</span>` : ''); };
-  $('say').onclick = () => { M.sounds.pop(); M.speak($('say').textContent, M.lang); };
+  const drawSay = () => { $('say').textContent = t(TEXT[sayKey]); };
+  const speakSay = () => M.speak(t(TEXT[sayKey]) + (sayTip ? ` ${t(TEXT[sayTip])}` : ''), M.lang);
+  $('say').onclick = () => { M.sounds.pop(); speakSay(); };
 
   function show(name) {
     phase = name;
@@ -244,7 +245,7 @@
   function keepRows(l, el) {
     // smaller tiles where the phone is short and they would need three rows (the few longest lines)
     el.classList.remove('snug', 'tight');
-    for (const c of ['snug', 'tight']) if (rowsFor(l, el) > (innerHeight < 500 ? 1 : 2)) el.classList.add(c);
+    for (const c of ['snug', 'tight']) if (rowsFor(l, el) > 2) el.classList.add(c);
     const box = el.querySelector('.compose'), css = getComputedStyle(box), px = (k) => parseFloat(css[k]), rows = rowsFor(l, el);
     box.style.minHeight = `${rows * el.querySelector('.tray .tile').offsetHeight + (rows - 1) * px('rowGap') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') * 2}px`;
   }
@@ -337,7 +338,6 @@
   }
   // The biggest letters (px) with which everything is still on screen: these lines are what she reads aloud
   const vw = () => innerWidth / 100, rem = (n) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const sideways = () => innerWidth > innerHeight && innerHeight <= 500;
   function biggest(el, big, small, fits) {
     let px = Math.floor(big);
     for (; px > small; px--) { el.style.setProperty('--line', `${px}px`); if (fits()) return; }
@@ -350,7 +350,7 @@
   // whatever happens in the press
   function fitPaper() {
     const paper = $('paper'), rows = [...paper.children], lever = $('lever'), blocked = lever.classList.contains('blocked'), stuck = paper.querySelector('.stuck');
-    const fits = () => $('machine').offsetTop + $('machine').offsetHeight + (sideways() ? 10 : 20) <= innerHeight;
+    const fits = () => $('machine').offsetTop + $('machine').offsetHeight + 20 <= innerHeight;
     // the bubble keeps the height of the longest thing she says here: the press never moves under a new instruction
     const say = $('say'), said = say.innerHTML;
     say.style.minHeight = '';
@@ -360,8 +360,8 @@
     lever.classList.remove('blocked');
     if (stuck) stuck.classList.remove('stuck');
     rows.forEach((r) => r.style.removeProperty('--row'));
-    const wide = sideways(), tall = innerHeight >= 760;
-    biggest(paper, wide ? rem(1.6) : Math.min(rem(tall ? 1.9 : 1.65), (tall ? 7.7 : 7.4) * vw()), wide ? rem(1.15) : Math.min(rem(1.2), 5.2 * vw()), () => both(paper, 'paper', () => {
+    const tall = innerHeight >= 760;
+    biggest(paper, Math.min(rem(tall ? 1.9 : 1.65), (tall ? 7.7 : 7.4) * vw()), Math.min(rem(1.2), 5.2 * vw()), () => both(paper, 'paper', () => {
       if (!fits()) return false;
       lever.classList.add('blocked');
       const ok = rows.every((r) => { r.classList.add('stuck'); const f = fits(); r.classList.remove('stuck'); return f; });
@@ -602,11 +602,11 @@
   }
   // The biggest letters for the lines of the finished page (in bold, as when they are read)
   function fitTale() {
-    const tale = $('tale'), lines = [...tale.children], box = $('living'), css = getComputedStyle(box), wide = sideways();
+    const tale = $('tale'), lines = [...tale.children], box = $('living'), css = getComputedStyle(box);
     const room = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - 2;
     keepPrize();
     lines.forEach((b) => { b.style.flexBasis = ''; });
-    biggest(tale, wide ? rem(1.9) : Math.min(rem(2), 8 * vw()), wide ? rem(1.08) : Math.min(rem(1.2), 5.7 * vw()), () => both(tale, 'tale', () => $('sheet').offsetHeight <= room).every(Boolean));
+    biggest(tale, Math.min(rem(2), 8 * vw()), Math.min(rem(1.2), 5.7 * vw()), () => both(tale, 'tale', () => $('sheet').offsetHeight <= room).every(Boolean));
     const [bold, thin] = both(tale, 'tale', () => lines.map((b) => b.offsetHeight));
     lines.forEach((b, i) => { b.style.flexBasis = `${Math.max(bold[i], thin[i])}px`; });   // and they share the room that is left
   }

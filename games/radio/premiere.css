@@ -207,32 +207,30 @@
   #premiere .go-btn, .writing .go-btn { font-size: 1rem; padding: 8px 12px; }
   .writing .end-btns .go-btn { font-size: .9rem; }
 }
-@media (min-height:501px) {
-  #premiere { justify-content:space-evenly; gap:12px; min-height:calc(100dvh - 81px); }
-  #premiere[data-step=write] .paper, #premiere[data-step=check] .paper {
-    display:flex; flex-direction:column; justify-content:space-evenly; flex:1; max-height:610px;
-  }
-  .line { flex:1; font-size:1.32rem; }
-  .line i { font-size:2.15rem; }
-  #premiere[data-step=check] .paper { padding:20px 10px 12px; }
-  #premiere .paper p { font-size:min(1.75rem,3.75dvh); line-height:1.22; }
-  .demo { margin:4px 0 10px; padding-top:4px; padding-bottom:12px; }
-  .demo[data-demo="0"] { padding-bottom:1.95em; }
-  #read.writing .l-card { flex:1; max-height:560px; display:grid; grid-template-columns:minmax(0,1fr) 33%; align-content:space-evenly; justify-items:start; gap:8px; }
-  #read.writing #studio-host { grid-area:1 / 2; width:100%; margin:0; }
-  #read.writing .l-head { grid-area:1 / 1; }
-  #read.writing .l-char { flex:0 0 100%; font-size:min(4.6rem,20vw); }
-  #read.writing :is(.l-who,.l-text,#l-prompt) { grid-column:1 / 3; margin:0; }
-  #read.writing .l-text { font-size:min(1.75rem,4dvh); line-height:1.22; text-wrap:balance; }
-  #read.writing #l-prompt { font-size:min(2.1rem,4.9dvh); line-height:1.15; text-wrap:balance; }
-  .audience { font-size: min(5.5rem,21vw); }
-  #premiere[data-step=robot] > p { background:#fffae5; color:var(--on-light); border-radius:24px; padding:1em .65em; }
-  #premiere .book .poster,#premiere .book .page-photo { height: 29dvh; }
-  #premiere .go-btn:not(.back) { min-height:56px; font-size:1.18rem; }
-  #premiere #answers .go-btn { font-size:1rem; padding:5px; }
-  #premiere .nav .go-btn { padding-inline:10px; }
+#premiere { justify-content:space-evenly; gap:12px; min-height:calc(100dvh - 81px); }
+#premiere[data-step=write] .paper, #premiere[data-step=check] .paper {
+  display:flex; flex-direction:column; justify-content:space-evenly; flex:1; max-height:610px;
 }
-@media (min-height:501px) and (max-height:700px) {
+.line { flex:1; font-size:1.32rem; }
+.line i { font-size:2.15rem; }
+#premiere[data-step=check] .paper { padding:20px 10px 12px; }
+#premiere .paper p { font-size:min(1.75rem,3.75dvh); line-height:1.22; }
+.demo { margin:4px 0 10px; padding-top:4px; padding-bottom:12px; }
+.demo[data-demo="0"] { padding-bottom:1.95em; }
+#read.writing .l-card { flex:1; max-height:560px; display:grid; grid-template-columns:minmax(0,1fr) 33%; align-content:space-evenly; justify-items:start; gap:8px; }
+#read.writing #studio-host { grid-area:1 / 2; width:100%; margin:0; }
+#read.writing .l-head { grid-area:1 / 1; }
+#read.writing .l-char { flex:0 0 100%; font-size:min(4.6rem,20vw); }
+#read.writing :is(.l-who,.l-text,#l-prompt) { grid-column:1 / 3; margin:0; }
+#read.writing .l-text { font-size:min(1.75rem,4dvh); line-height:1.22; text-wrap:balance; }
+#read.writing #l-prompt { font-size:min(2.1rem,4.9dvh); line-height:1.15; text-wrap:balance; }
+.audience { font-size: min(5.5rem,21vw); }
+#premiere[data-step=robot] > p { background:#fffae5; color:var(--on-light); border-radius:24px; padding:1em .65em; }
+#premiere .book .poster,#premiere .book .page-photo { height: 29dvh; }
+#premiere .go-btn:not(.back) { min-height:56px; font-size:1.18rem; }
+#premiere #answers .go-btn { font-size:1rem; padding:5px; }
+#premiere .nav .go-btn { padding-inline:10px; }
+@media (max-height:700px) {
   #premiere { gap:10px; padding:0 10px 12px; }
   #premiere h2 { font-size:1.3rem; }
   .demo { --big:2.6rem; }
@@ -242,75 +240,12 @@
   #premiere .book .poster,#premiere .book .page-photo { height:24dvh; }
   .paper .reel { padding:4px 0; }
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  #premiere, #who.writing, #read.writing, #show.writing { min-height: calc(100dvh - 81px); gap: 8px; padding-bottom: 10px; }
-  #premiere h2 { font-size: 1.25rem; }
-  #premiere p { font-size: 1rem; }
-  #premiere .go-btn, .writing .go-btn { min-height: 44px; padding: 5px 12px; }
-  #premiere:not([data-step=robot]), #read.writing, #who.writing { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-content: center; column-gap: 16px; }
-  #premiere[data-step=spin] .machine, #premiere[data-step=tell] .strip, #premiere[data-step=cover] .book, #premiere[data-step=check] .paper,
-  #who.writing .members, #read.writing .l-card { grid-area: 1 / 1 / 5 / 2; justify-self: center; }
-  .machine .reel { min-height: 156px; font-size: .85rem; }
-  .reel { font-size: .87rem; }
-  .audience { font-size: 2.6rem; }
-  #premiere .nav { gap: 6px; }
-  #premiere .nav .go-btn { padding: 6px; }
-  #premiere[data-step=write] { display: flex; }
-  [data-step=write] .paper { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); column-gap: 10px; padding: 22px 10px 8px; }
-  .paper .strip { grid-row: span 3; align-self: center; margin: 0; }
-  .line { font-size: 1rem; padding: 2px; }
-  .line i { font-size: 1.5rem; }
-  .demo { --big:2.3rem; margin: 0 0 8px; padding: 0 0 12px; }
-  #premiere .paper p { font-size: 1.2rem; line-height: 1.25; }
-  .lens { margin-bottom: 6px; }
-  .lens b { font-size: .92em; }
-  #premiere .praise { min-height: 44px; font-size: 1.15rem; }
-  [data-step=check] .paper { padding: 26px 10px 10px; }
-  #who.writing .member { padding: 5px; }
-  /* The stage takes the width: only the two controls stand in the wings. */
-  .writing .radio-box { display: grid; grid-template: minmax(0,1fr) auto / minmax(0,1fr) auto; position: relative; text-align: center; padding: 6px; gap: 6px; }
-  #scene { grid-area: 1 / 1 / 2 / 2; min-height: 200px; align-self: stretch; font-size: 1rem; }
-  .live #scene { grid-column: 1 / 3; min-height: 150px; }
-  .writing .on-air { position: absolute; z-index: 9; left: 14px; top: 14px; }
-  .writing .show-title { display: none; }
-  .writing .show-ctrl { grid-area: 1 / 2; flex-direction: column; justify-content: center; }
-  .writing .show-ctrl .go-btn { padding: 5px 0; width: 50px; }
-  #live-line { align-self: center; }
-  .writing .making { grid-column: 1 / 3; align-self: center; }
-  .writing.ended .radio-box { grid-template: 1fr / minmax(0,1.5fr) minmax(0,1fr); align-items: center; gap: 12px; }
-  .writing .credits-roll .book > b { font-size: 1.05rem; margin-bottom: 4px; }
-  .credit-art { flex-basis: calc(100dvh - 206px); }
-  .credit-art button { width: 60px; height: 74px; }
-  #encore { font-size: 1.05rem; min-height: 46px; gap: 4px; }
-  .writing .end-text { font-size: 1.05rem; }
-  .writing .end-btns .go-btn { font-size: .84rem; padding: 2px 3px; }
-  #premiere .p-head h2 { font-size:1.07rem; }
-  #coaches, #peek + #coaches, #authors-host { width:54px; }
-  #premiere .p-head { gap:3px; }
-  #premiere[data-step=check] { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
-  .ticks button { font-size:1rem; min-height:45px; }
-  #premiere .check-list p { font-size:.9rem; }
-  .drum { font-size:2.7rem; }
-  [data-step=write] .paper { width:100%; }
-  #premiere[data-step=write] { justify-content:center; }
-  #premiere[data-step=write] #coaches { width:60px; }
-  #premiere[data-step=write] .p-head h2 { font-size:1.35rem; }
-  .book { width:100%; font-size:1rem; padding:6px; }
-  .book .poster,.book .page-photo { height:117px; }
-  #read.writing .l-head { flex-wrap:nowrap; }
-  #read.writing .l-char { font-size:2.3rem; }
-  #read.writing .l-name { font-size:1.1rem; }
-  #read.writing .l-text { font-size:1.2rem; }
-  #l-prompt { font-size:1.4rem; }
-  #read.writing .l-nav { flex-wrap:wrap; }
-  #who.writing .members, #read.writing .l-card { grid-row:1/6; }
-}
 @media (prefers-reduced-motion: reduce) {
   #premiere *, .writing *, .door-art i { animation: none !important; }
 }
 
 /* On a small phone with large system text keep captions and controls clear. */
-@media (min-height:501px) and (max-height:34em) {
+@media (max-height:34em) {
   #premiere[data-step=write] .p-head h2, #premiere[data-step=cover] .p-head h2 { font-size:1.13rem; }
   [data-step=write] #coaches, [data-step=cover] #coaches { width:62px; }
   #premiere[data-step=write] .paper { padding:22px 6px 6px; }
@@ -323,7 +258,7 @@
   #premiere .book .poster,#premiere .book .page-photo { height:21dvh; }
 }
 
-@media (min-height:501px) and (max-width:18em) {
+@media (max-width:18em) {
   #premiere[data-step=check] h2 { font-size:1.16rem; }
   #premiere .paper p { font-size:min(1.12rem,3.5dvh); }
   #premiere .paper { padding-block:18px 8px; }

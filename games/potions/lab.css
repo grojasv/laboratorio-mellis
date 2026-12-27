@@ -111,21 +111,4 @@
 #my-potions .bits button { font-size:min(1.6rem,6.6vw); min-height:54px; background:#c9b4ff; } .bits small { font-size:.7rem; margin-left:6px; vertical-align:middle; }
 #my-potions #keep { background:#ffd23f; flex:1; } #my-potions #keep:disabled { opacity:.6; } #my-potions #try { flex:1.2; color:#fff; background:linear-gradient(#ff6fae,#e02a7f); font-size:min(1.25rem,5.2vw); }
 
-@media (orientation:landscape) and (max-height:520px) {
-  #lab-book { max-width:860px; grid-template:"asks glass" auto "materials glass" minmax(0,1fr) "paths glass" auto / minmax(0,1.15fr) minmax(0,1fr); column-gap:16px; }
-  .asks { grid-area:asks; grid-template-columns:48px minmax(0,1fr); } #glass { grid-area:glass; } #materials { grid-area:materials; align-content:center; min-height:0; } #lab-book .paths { grid-area:paths; }
-  #observation { font-size:min(1.05rem,2.7vw); min-height:2.6em; }
-  #materials button { font-size:min(.98rem,2.4vw); min-height:44px; } #materials i { height:min(9dvh,44px); } #materials.is-guess i, #materials.is-tool i { height:min(24dvh,90px); }
-  #materials [data-again], #lab-book #use-mixture { font-size:min(1.1rem,2.8vw); }
-  #jugs { grid-area:2/2; } #dose { height:min(36dvh,170px); } #jugs #measure { font-size:min(1.3rem,3.4vw); }
-  .science .bottle { height:min(38dvh,140px); } .science .bottle b { font-size:min(1rem,2.4vw); }
-  #play.inventing #stages { grid-area:3/2; } #play.inventing #studio button { font-size:min(1rem,2.4vw); }
-  .inventing #answers .bottle { width:min(10.5vw,20dvh); }
-  #just-one { font-size:min(1rem,2.2vw); }
-  .naming { max-width:860px; grid-template:"desk plank" minmax(0,1fr) "desk bits" auto "desk paths" auto / 54% minmax(0,1fr); column-gap:16px; }
-  .desk { grid-area:desk; } .naming .plank { grid-area:plank; align-self:center; height:min(26dvh,110px); } .bits { grid-area:bits; } .naming .paths { grid-area:paths; }
-  #my-potions button { font-size:min(1rem,2.4vw); padding:3px 7px; } #my-potions .bits button { font-size:min(1.4rem,3.4vw); } #my-potions #try { font-size:min(1.15rem,2.7vw); }
-  #saved-note { font-size:min(1.6rem,3.8vw); }
-  #taster { width:min(100%,36dvh); }
-}
 @media (prefers-reduced-motion:reduce) { .writing span { animation:none; opacity:1; } .fill { transition:none; } }

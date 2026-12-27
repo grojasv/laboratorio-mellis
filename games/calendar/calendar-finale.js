@@ -1,5 +1,5 @@
 // 12 bespoke close-up storybook Feast Finales (day & golden night) for La roda de l'any.
-// viewBox="0 -100 360 500" + preserveAspectRatio="xMidYMax slice" fills 100% of the stage at 360x640, 390x844, and 640x360!
+// viewBox="0 -100 360 500" + preserveAspectRatio="xMidYMax slice" fills 100% of the stage from the smallest phone to a wide screen
 // 3-5 big expressive characters (>= 95u tall) with varied poses, clear spot for Full, two-beat 6-8s stories, and tap reactions.
 (function () {
   const INK = '#3a3a5c';

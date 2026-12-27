@@ -97,9 +97,6 @@
 
     // ---------- going from one place to another ----------
     const screens = ['levels', 'book', 'shelf-room'];
-    const sideways = matchMedia('(orientation:landscape) and (max-height:520px)');    // the customer's bubble is then beside, not above
-    const tail = () => { $('wish').dataset.tail = sideways.matches ? 'right' : 'bottom'; };
-    sideways.addEventListener?.('change', tail); tail();
     function open(id) {
       screens.forEach(s => { $(s).hidden = s !== id; });
       $('songs').hidden = !id;

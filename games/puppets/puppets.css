@@ -1,4 +1,4 @@
-/* Theatre: red curtains, big marionette stage, giant props, below-stage Lab Audience, casting & sideways layout */
+/* Theatre: red curtains, big marionette stage, giant props, below-stage Lab Audience, casting */
 body.theatre {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 230, 160, .5) 0 30%, transparent 60%),
@@ -136,7 +136,7 @@ body.theatre {
   overflow: hidden;
 }
 
-/* ---------- Split layout (vertical in portrait, two-column in landscape 640x360!) ---------- */
+/* ---------- The stage above, the words and buttons below ---------- */
 .theatre-split { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
 .split-stage { flex: 1; min-height: 162px; display: flex; flex-direction: column; }
 .split-side { flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -222,7 +222,7 @@ body.theatre {
 .prop-soil { right: 0; bottom: 2%; height: 22%; aspect-ratio: 210 / 68; }
 @keyframes turnip-heave { 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(4deg); } }
 
-/* 2. HUGE Walk-In Houses on left 60% (taller than puppets on both 360x640 and 640x360; wolf stands clear on right!) */
+/* 2. HUGE Walk-In Houses on left 60% (taller than puppets at 360x640; wolf stands clear on right!) */
 .prop-big-house { left: 2%; bottom: 4%; width: 60%; height: 82%; }
 .prop-big-house.is-wiggle { animation: house-shake .28s ease-in-out infinite; }
 @keyframes house-shake { 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
@@ -742,90 +742,6 @@ body.theatre {
   .watch { padding: 8px 20px; font-size: 1.2rem; }
 }
 
-/* ---------- Sideways phones (640×360 — A4: true two-column layout, stage left, controls right!) ---------- */
-@media (max-height: 500px) and (orientation: landscape) {
-  .screen { max-width: 100%; padding-bottom: 4px; }
-  .stage { gap: 4px; }
-  .lead { font-size: 1.05rem; margin: 0 0 4px; }
-  .round-btn.small-btn { width: 34px; height: 34px; font-size: .96rem; }
-  .card .c-puppet { height: 92px; }
-  .card.new { min-height: 144px; }
-  .stage-cta { margin-top: 6px; padding: 7px 12px; font-size: .96rem; }
-  .compact-mode, .help-hint { display: none; }
-  #freestage:not([hidden]),
-  #play-rehearse:not([hidden]),
-  #play-perform:not([hidden]),
-  #opening-night:not([hidden]) {
-    height: calc(100dvh - 50px);
-    overflow: hidden;
-  }
-
-  /* Two-column split for Rehearsal, Perform, and Free Stage */
-  .theatre-split {
-    display: grid; grid-template-columns: 1.02fr 1fr; gap: 8px; align-items: stretch;
-  }
-  .theatre-split.free-split { grid-template-columns: 1.32fr 1fr; }
-  .split-stage { min-height: 0; height: 100%; }
-  .play-curtains, .free-curtains { height: 100%; min-height: 196px; }
-  .m-actor, .play-curtains .m-actor { width: 64px; margin-left: -32px; margin-top: -108px; }
-  .free-bar { justify-content: center; height: 100%; gap: 6px; }
-  .free-bgs { flex-wrap: wrap; gap: 5px; }
-  .bg-chip { width: 38px; height: 34px; font-size: 1.1rem; }
-  .free-actions { flex-direction: column; align-items: stretch; gap: 5px; }
-  .free-actions .pill-btn { justify-content: center; min-height: 34px; padding: 3px 10px; font-size: .84rem; }
-
-  /* Rehearsal & Perform right column fits cleanly inside 360px height even at 130% text! */
-  .split-side { justify-content: center; gap: 4px; min-height: 0; }
-  .play-cue { gap: 4px; }
-  .play-cue .bubble { --kit-bubble-pad-y: 3px; --kit-bubble-pad-x: 8px; --kit-bubble-edge-width: 3px; --kit-bubble-radius: 14px; }
-  .play-cue .q-en { font-size: .78rem; line-height: 1.14; }
-  .options.play-options { gap: 4px; }
-  .opt.play-opt { min-height: 30px; font-size: .76rem; line-height: 1.12; padding: 3px 6px; border-width: 3px; border-radius: 14px; box-shadow: 0 3px 0 #2a0e1b; }
-  .opt-say { width: 34px; font-size: .92rem; border-radius: 12px; box-shadow: 0 3px 0 #2a0e1b; }
-  .play-line-box { padding: 5px 8px; border-width: 3px; border-radius: 16px; }
-  .line-row .line { font-size: .88rem; line-height: 1.15; }
-  .line-sub { font-size: .72rem; }
-  .turn-pill, .chorus-pill { padding: 1px 10px; font-size: .76rem; border-width: 2px; }
-  .mic-panel { gap: 4px; }
-  .mic { padding: 3px 12px 3px 5px; font-size: .86rem; border-width: 3px; box-shadow: 0 3px 0 #2a0e1b; }
-  .mic .mic-icon { width: 32px; height: 32px; font-size: 1.15rem; }
-  .link-btn { padding: 3px 10px; font-size: .78rem; }
-  .watch { padding: 6px 16px; font-size: 1rem; }
-
-  /* Item 8: Opening night landscape — full-height stage on left, big Lab Audience + line on right! */
-  .opening-split {
-    display: grid; grid-template-columns: 1.42fr 1fr; gap: 10px; align-items: stretch;
-  }
-  .opening-curtains { height: 100%; min-height: 210px; border-radius: 22px; border-bottom: 4px solid #2a0e1b; }
-  .opening-side { justify-content: space-between; gap: 8px; }
-  .audience-pit {
-    height: 112px; margin-top: 0; border-radius: 20px; border: 4px solid #2a0e1b;
-  }
-  .opening-sub { flex: 1; display: grid; place-items: center; padding: 8px 10px; }
-  .opening-sub .line { font-size: 1rem; }
-
-  /* Casting screen landscape */
-  .cast-sub { margin: 2px 0 6px; font-size: .88rem; }
-  .cast-puppet { width: 62px; }
-  .cast-card { padding: 6px 4px; gap: 3px; }
-  .cast-go { margin-top: 8px; padding: 6px 26px; font-size: 1.1rem; }
-
-  /* Poster win overlay: side-by-side so ALL 3 buttons fit 100% on screen! */
-  .poster-win-box { padding: 10px 14px; max-height: calc(100dvh - 16px); }
-  .poster-win-grid { flex-direction: row; align-items: center; gap: 14px; }
-  .door-poster { width: 178px; padding: 6px; margin: 0; }
-  .dp-top { font-size: .92rem; }
-  .dp-art { height: 78px; }
-  .dp-foot { font-size: .82rem; margin-top: 3px; }
-  .poster-win-meta .win-text { font-size: 1.25rem; margin: 0; }
-  .poster-note { margin: 2px 0 6px; font-size: .86rem; }
-  .poster-win-meta .big-btn { width: 54px; height: 48px; font-size: 1.45rem; }
-
-  #build { padding-right: 112px; }
-  #build-next { width: 84px; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
-  .build-puppet { width: 26%; }
-}
-
 /* ---------- The island: the shadow she plays for, and the gift, the one big button of both win boxes ---------- */
 .for-prize { flex: none; margin-left: auto; }
 .for-prize .w-for { padding: 2px 10px 2px 3px; font-size: min(.95rem, 4.6vw); } .for-prize .w-seat { width: 44px; height: 44px; } .for-prize .w-pic { width: 38px; }
@@ -834,11 +750,6 @@ body.theatre {
 .win .small-ones .big-btn { width: 54px; height: 50px; border-radius: 16px; font-size: 1.4rem; }
 @media (max-width: 560px) { .for-prize .w-for { padding: 2px; } .for-prize .w-for > :not(.w-seat) { display: none; } }
 @media (max-height: 700px) { .poster-note { display: none; } .poster-win-box .door-poster { width: min(224px, 28vh + 36px); } }
-@media (max-height: 480px) {
-  #win .win-box { display: grid; grid-template-columns: 34% minmax(0, 1fr); column-gap: 16px; align-items: center; width: min(94vw, 600px); max-width: none; padding: 10px 16px; }
-  #win .win-box > * { grid-column: 2; margin-top: 2px; margin-bottom: 4px; } #win .win-puppet { grid-column: 1; grid-row: 1 / 7; width: 100%; height: 240px; }
-  #win #win-text { font-size: 1.3rem; }
-}
 
 /* ---------- Dark theme ---------- */
 @media (prefers-color-scheme: dark) {

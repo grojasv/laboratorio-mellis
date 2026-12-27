@@ -363,23 +363,6 @@ html[data-theme="dark"] .win-box { background: rgba(45, 29, 64, .95); }
 .gift-row .w-gift i { font-size: 2rem; }
 .gift-row .small-again { flex: none; width: 54px; height: 54px; padding: 0; margin: 0; display: grid; place-items: center; background: var(--surface); }
 
-/* Landscape finale & win: crisp 2-column win card so stars + button ALWAYS fit inside 360px height! */
-@media (orientation: landscape) and (max-height: 500px) {
-  .finale { padding: 8px 12px; }
-  .fin-prize { width: 124px; height: 124px; }
-  .fin-cast { padding: 4px 10px; gap: 10px; }
-  .fin-hat { width: 42px; height: 42px; margin-bottom: -12px; }
-  .fin-face { font-size: 1.9rem; }
-  .win-box { width: min(590px, 96vw); flex-direction: row; gap: 16px; padding: 12px 18px; }
-  .win-hero { flex: 0 0 42%; }
-  .win-info { flex: 1; }
-  .crowned .capell { width: 56px; margin-top: -1rem; }
-  .new-hat { width: 64px; height: 64px; }
-  .fam-face { font-size: 1.5rem; }
-  .gift-row .w-gift { min-height: 48px; font-size: 1.05rem; }
-  .gift-row .small-again { width: 48px; height: 48px; }
-}
-
 /* Short phones (360 × 640): everything on setup and pass screens without scrolling */
 @media (max-height: 700px) {
   .screen { gap: 6px; }
@@ -395,8 +378,11 @@ html[data-theme="dark"] .win-box { background: rgba(45, 29, 64, .95); }
   .steps li { padding: 4px 10px; font-size: .9rem; }
 }
 
-/* Sideways before a turn */
+/* Sideways before a turn: the family goes round with the phone already on its side */
 @media (orientation: landscape) and (max-height: 500px) {
+  .topbar { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .topbar .home, .topbar .mute { width: 44px; height: 44px; border-radius: 14px; font-size: 1.35rem; }
+  .title { font-size: clamp(1.1rem, 3.4vw, 1.5rem); }
   #pass {
     width: min(820px, 100%); display: grid; grid-template-columns: 11rem 1fr; column-gap: 12px; row-gap: 4px; align-items: center; justify-items: center;
     grid-template-areas: "count count" "wearer steps" "name steps" "tellers ready";
@@ -411,54 +397,6 @@ html[data-theme="dark"] .win-box { background: rgba(45, 29, 64, .95); }
   #pass .steps li { padding: 3px 10px; font-size: .9rem; }
   .wearer-hat { font-size: 1.9rem; margin-bottom: -.7rem; }
   .wearer-face { font-size: 2.8rem; }
-}
-
-/* Sideways setup: players + shadow on the left, 8 decks + go on the right */
-@media (orientation: landscape) and (max-height: 500px) {
-  #setup {
-    width: min(860px, 100%); display: grid; grid-template-columns: 1fr 1.35fr; column-gap: 14px; row-gap: 5px; align-items: center;
-    grid-template-areas: "host dask" "wask decks" "members decks" "prize nav";
-  }
-  #setup .host-row { grid-area: host; }
-  #who-ask { grid-area: wask; }
-  #members { grid-area: members; align-self: start; gap: 4px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 50px), 1fr)); }
-  #setup .member { padding: 3px 2px; border-width: 3px; font-size: .82rem; }
-  #setup .m-e { font-size: 1.5rem; }
-  #deck-ask { grid-area: dask; align-self: end; }
-  #decks { grid-area: decks; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #for-prize { grid-area: prize; }
-  #for-prize .w-for { padding: 2px 10px 2px 4px; font-size: .84rem; }
-  #for-prize .w-seat { width: 38px; height: 38px; }
-  #for-prize .w-pic { width: 32px; }
-  #setup .setup-nav { grid-area: nav; position: static; margin: 0; }
-  #setup .capell { width: 54px; }
-  #setup .say { font-size: .82rem; --kit-bubble-pad-y: 5px; --kit-bubble-pad-x: 9px; }
-  #setup .round-btn { width: 38px; height: 38px; font-size: 1.05rem; }
-  #setup .ask { font-size: 1rem; }
-  #setup .deck { padding: 4px 2px; font-size: .84rem; }
-  #setup .d-e { font-size: 1.35rem; }
-  #setup .go-btn { padding: 6px 18px; font-size: 1.1rem; }
-
-  #win .win-box {
-    width: min(640px, 100%); padding: 10px 16px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: center; justify-items: center;
-    grid-template-areas: "hat text" "hat total" "hat stars" "hat fam" "name btns";
-  }
-  #win .win-text { grid-area: text; margin: 0; font-size: 1.35rem; line-height: 1.15; }
-  #win .win-total { grid-area: total; font-size: 1.15rem; }
-  #win #win-stars { grid-area: stars; }
-  #win .crowned { grid-area: hat; margin: 0; }
-  #win .new-hat { width: 64px; height: 64px; }
-  #win .crowned .capell { width: 64px; margin-top: -1.1rem; }
-  #win .new-hat-name { grid-area: name; margin: 0; font-size: 1rem; }
-  #win .fam { grid-area: fam; margin: 0; }
-  #win .win-buttons { grid-area: btns; }
-  #win .fam-face { font-size: 1.6rem; }
-  #win .fam-hat { width: 24px; height: 24px; }
-  #win .stars { font-size: 1.8rem; }
-  .fin-hatbox { width: 84px; height: 84px; }
-  .fin-prize { width: 98px; height: 98px; }
-  .fin-hat { width: 44px; height: 44px; margin-bottom: -12px; }
-  .fin-face { font-size: 2.2rem; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -490,13 +428,4 @@ html[data-theme="dark"] .win-box { background: rgba(45, 29, 64, .95); }
   #summary .mini { padding: 2px 4px 3px; font-size: min(.85rem, 2.5vw); }
   #summary .mini-pic { font-size: min(1.8rem, 4.9vw); }
   #sum-next { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: 50%; translate: 0 50%; padding: 12px 20px; }
-
-  /* bigger text before a round: it grows only as far as 360 px of height let it */
-  #setup .say { font-size: min(.82rem, 2.2vw); }
-  #setup .ask { font-size: min(1rem, 2.6vw); }
-  #setup .deck, #for-prize .w-for { font-size: min(.84rem, 2.2vw); }
-  #setup .member { font-size: min(.82rem, 2.2vw); }
-  #setup .m-e { font-size: min(1.5rem, 3.9vw); }
-  #setup .d-e { font-size: min(1.35rem, 3.5vw); }
-  #setup .go-btn { font-size: min(1.1rem, 3vw); }
 }

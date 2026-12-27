@@ -1,5 +1,5 @@
 // El cos humà: the stage every place inside na Bruna plays on. The scene fills the screen; each place is drawn in a box of 360 × 400 units
-// that always stays free between the top bar and the desk (what the twins say, the answers), upright or sideways.
+// that always stays free between the top bar and the desk (what the twins say, the answers).
 // A place is { draw(S), explore(S), mission(S), wow(S, stars) }: one place she never leaves, from playing to the mission.
 (function () {
   const M = window.Mellis, A = window.BODY_ART, U = window.BODY_UNIT;
@@ -15,13 +15,12 @@
   const cam = { k: 1, x: 0, y: 0 };
   function fit() {
     if ($('place').hidden) return;
-    const w = innerWidth, h = innerHeight, side = w > h && h < 620;
+    const w = innerWidth, h = innerHeight;
     const top = $('bar').getBoundingClientRect().bottom, d = desk.getBoundingClientRect();
-    const film = side && document.body.classList.contains('show'); // a finale, sideways: all the width
-    const area = film ? { x: 0, y: top, w, h: h - top - 34 } : side ? { x: 0, y: top, w: d.left - 6, h: h - top - 4 } : { x: 0, y: top, w, h: d.top - top - 4 };
-    cam.k = Math.max(0.3, Math.min(area.w / 360, area.h / 400));
-    cam.x = area.x + (area.w - 360 * cam.k) / 2;
-    cam.y = area.y + (area.h - 400 * cam.k) / 2;
+    const free = d.top - top - 4;
+    cam.k = Math.max(0.3, Math.min(w / 360, free / 400));
+    cam.x = (w - 360 * cam.k) / 2;
+    cam.y = top + (free - 400 * cam.k) / 2;
     scene.setAttribute('viewBox', `0 0 ${w} ${h}`);
     world.setAttribute('transform', `translate(${cam.x.toFixed(1)} ${cam.y.toFixed(1)}) scale(${cam.k.toFixed(4)})`);
     scene.style.setProperty('--k', cam.k.toFixed(4)); // the labels keep the phone's text size whatever the scale

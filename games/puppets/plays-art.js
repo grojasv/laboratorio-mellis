@@ -565,7 +565,7 @@
           ? `<path d="M10 74 L190 78 M10 112 L34 110 M166 110 L190 114 M10 156 L34 160 M166 160 L190 154 M10 204 L34 200 M166 200 L190 206" stroke="#6b3f2a" stroke-width="6" stroke-linecap="round"/>`
           : `<path d="M18 70 V256 M28 70 V256 M172 70 V256 M182 70 V256" stroke="#d99a1e" stroke-width="4" stroke-linecap="round"/>`;
       const shake = mode === 'shake' ? ' is-wiggle' : '';
-      // Back: tall cosy house interior + peaked roof towering cleanly ABOVE the pig's hat on BOTH 360x640 and 640x360!
+      // Back: tall cosy house interior + peaked roof towering cleanly ABOVE the pig's hat
       const back = `<div class="play-prop prop-big-house${shake}">
         <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet">
           <rect x="8" y="60" width="184" height="196" rx="8" fill="${inside}" ${S}/>

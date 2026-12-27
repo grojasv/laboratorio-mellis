@@ -179,7 +179,7 @@
         R.say(q.lift);
         await lift(q.gone);
         return R.solve(q, {
-          ask: () => R.choose(q.options.map((id) => ({ id, pic: PIC(id, q.of), label: D.FATE[id] })), { cls: 'fate' }),
+          ask: () => R.choose(q.options.map((id) => ({ id, pic: PIC(id, q.of), label: D.FATE[id] }))),
           right: async () => { await timeRuns(q.gone, q.of); kin(q.of).slice(0, 4).forEach((s) => R.touch(s)); await opened(); await bringBack(false); },
         });
       }

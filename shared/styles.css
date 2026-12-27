@@ -33,6 +33,10 @@
     radial-gradient(circle at 80% 85%, #fff3c4 0 20%, transparent 21%),
     linear-gradient(160deg, #ffe9f5 0%, #fdf1ff 45%, #e6f9ff 100%);
   color-scheme: light dark;
+  /* "Turn your phone" (kit/turn.js) is a page of the lab */
+  --kit-turn-bg: var(--page);
+  --kit-turn-ink: var(--text);
+  --kit-turn-accent: var(--pink);
 }
 /* Dark (follows the phone): a night-time lab. Outlines go near-black, text goes light, white
    surfaces become deep violet; the bright game colours stay as they are. */
@@ -294,13 +298,6 @@ button:active { transform: scale(.92); }
   background: var(--orange); color: #fff;
   border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
   padding: 12px 26px; font-size: 1.5rem; font-weight: 700;
-}
-/* sideways phones: smaller twins, so the button shows */
-@media (max-height: 500px) and (orientation: landscape) {
-  #mellis-rule .out-box { padding: 14px 20px 18px; }
-  #mellis-rule .out-twins { width: 40%; padding-top: 14px; }
-  #mellis-rule .out-text { font-size: 1.4rem; margin: 4px 0 10px; }
-  #mellis-rule .out-btn { padding: 8px 24px; }
 }
 #mellis-rule .out-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 

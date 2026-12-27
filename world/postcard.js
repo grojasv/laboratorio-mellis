@@ -157,7 +157,7 @@ window.Postcard = (() => {
   }
   // Twelve already: she says which one comes down, with two taps, or none
   function choose(one, all) {
-    const b = box(`<h2>${esc(t(T.full))}</h2><div class="pt-grid">${all.map((c, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}"><img src="${c.img}" alt=""></button>`).join('')}</div>${button('off', '🧲', T.off)}`, 'pt-full'), go = b.querySelector('[data-pt="off"]');
+    const b = box(`<h2>${esc(t(T.full))}</h2><div class="pt-grid">${all.map((c, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}"><img src="${c.img}" alt=""></button>`).join('')}</div>${button('off', '🧲', T.off)}`), go = b.querySelector('[data-pt="off"]');
     let at = -1;
     go.disabled = true;
     say(T.full);

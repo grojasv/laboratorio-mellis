@@ -340,6 +340,8 @@
     if (done) paragraphRead();
   }
 
+  // The phone on its side: the recording waits, and she goes on from the same word
+  document.addEventListener('kit-turn', (e) => { if (e.detail.up) stopListening(false, true); });
   $('mic').addEventListener('click', () => {
     if (micMode === 'none') { paragraphRead(); return; }
     if (!live) { M.sounds.pop(); startListening(); return; }

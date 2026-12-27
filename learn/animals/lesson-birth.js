@@ -94,7 +94,7 @@
     if (place === 'pond') R.put('stone', { x: 42, y: 99, s: 66, how: 'still', in: false, z: 20 });
     const a = R.put(q.who, { x: 48, y: sea ? 74 : fly ? 62 : place === 'pond' ? 66 : 90, s: 50 * (['oliba', 'ratpenat'].includes(q.who) ? 0.8 : 1), how: sea ? 'swim' : fly ? 'fly' : 'breathe', in: false });
     return R.solve(q, {
-      ask: () => R.choose(q.options.map((id) => ({ id, pic: WAYPIC[id], label: D.WAYS[id] })), { cls: 'ways' }),
+      ask: () => R.choose(q.options.map((id) => ({ id, pic: WAYPIC[id], label: D.WAYS[id] }))),
       right: async (w) => {
         a.go(36, a.y, 500, { turn: false });
         if (w !== 'belly') { const o = R.put(q.who === 'careta' || w === 'water' ? 'ous' : 'ou', { x: 76, y: sea ? 88 : 94, s: w === 'water' ? 26 : 15, how: 'still', z: 95 }); await R.wait(900); o.act('nope', 500); await R.wait(500); o.gone(300); }

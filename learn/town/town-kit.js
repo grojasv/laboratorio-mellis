@@ -37,19 +37,18 @@
   function rail(html, wire) { railNow = html ? { html, wire } : null; drawRail(); }
   function drawRail() { const r = $('rail'); r.hidden = !railNow; r.innerHTML = railNow ? railNow.html() : ''; if (railNow && railNow.wire) railNow.wire(r); pads(); }
   // what floats over the place, measured: the camera keeps people out from under it, and so do the insides and the scenes
-  const isSide = () => window.innerWidth > window.innerHeight && window.innerHeight <= 560;
   function measure() {
-    const side = isSide(), W = window.innerWidth, H = window.innerHeight, bar = $('bar').hidden ? null : $('bar').getBoundingClientRect(), pn = $('panel').getBoundingClientRect();
+    const H = window.innerHeight, bar = $('bar').hidden ? null : $('bar').getBoundingClientRect();
     const top = document.querySelector('.topbar').getBoundingClientRect().bottom, ask = $('ask').hidden && !$('tray').innerHTML;
     if ($('app').classList.contains('whole')) return { top, bottom: 0, left: 0, right: 0 };
     // the ▶️ over the sentence is not counted: it comes and goes, and the town must not jump with it
     const y = $('ask').hidden ? ($('tray').innerHTML ? $('tray').getBoundingClientRect().top : H) : $('ask').getBoundingClientRect().top;
-    return { top: side ? top : bar ? bar.bottom : top, bottom: side || ask ? 0 : Math.max(0, H - y + 4), left: railNow ? 66 : 0, right: side && !ask ? W - pn.left : 0 };
+    return { top: bar ? bar.bottom : top, bottom: ask ? 0 : Math.max(0, H - y + 4), left: railNow ? 66 : 0, right: 0 };
   }
   function pads() {
     if (!TK.map) return;
     const v = measure(), e = $('stage').style;
-    e.setProperty('--pt', v.top + 'px'); e.setProperty('--pb', v.bottom + 'px'); e.setProperty('--pr', v.right + 'px');
+    e.setProperty('--pt', v.top + 'px'); e.setProperty('--pb', v.bottom + 'px');
     if (mode === 'home' || !cur || !cur.stillPad) TK.map.setPad(v);
     reroom();
     if (TK.onPads) TK.onPads(v);
@@ -304,7 +303,7 @@
     el.style.transform = `translate(${x}px, ${y}px)`; el.style.setProperty('--turn', Math.atan2(q.y - y, q.x - x) + 'rad');
   }
 
-  const TK = window.TK = { $, cap, LESSONS, on, wait, after, say, said, ask, tray, drawTray, rail, drawRail, go, tell, button, dots, round, wrong, free, note, noise, sfx, visit, within, doIt, leave, openInside, closeInside, learned, best, weak, missed, begin, stop, keep, finish, renderText, hint, wire, pads, measure, isSide, edge, whole,
+  const TK = window.TK = { $, cap, LESSONS, on, wait, after, say, said, ask, tray, drawTray, rail, drawRail, go, tell, button, dots, round, wrong, free, note, noise, sfx, visit, within, doIt, leave, openInside, closeInside, learned, best, weak, missed, begin, stop, keep, finish, renderText, hint, wire, pads, measure, edge, whole,
     lesson(id, def) { LESSONS[id] = { id, ...def }; }, get cur() { return mode === 'lesson' ? cur : null; }, get run() { return run; }, get mode() { return mode; }, set mode(m) { mode = m; if (m === 'home') cur = null; },
     place: (id) => T.PLACES.find((x) => x.id === id), lock: (y) => { locked = y ? 1 : 0; },
     // the finger shows the way: from one point of the screen to another

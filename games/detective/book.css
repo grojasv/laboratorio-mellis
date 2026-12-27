@@ -31,7 +31,3 @@
   .thing.train { animation: shuttle 16s ease-in-out infinite; } @keyframes shuttle { 0%, 100% { margin-left: -13%; } 50% { margin-left: 13%; } } .thing.disco { transform-origin: 50% 0; animation: hang 4s ease-in-out infinite; } @keyframes hang { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } } .thing.tent { animation: bob 5s ease-in-out infinite; } @keyframes bob { 50% { margin-bottom: 2.5%; } }
   .stars { animation: starry 3s ease-in-out infinite; } @keyframes starry { 50% { opacity: .5; } }
 }
-@media (orientation: landscape) and (max-height: 520px) {
-  .casebook { grid-template-columns: 31% minmax(0, 1fr); align-content: start; } .tabs { grid-template-columns: 1fr 1fr; } #view .tab { height: 38px; min-height: 0; } .tab .tally { line-height: 1.25; } .stickers .legacy { font-size: 1rem; } .file > span { font-size: .74rem; } .casebook h2 { font-size: 1rem !important; } .casebook > .tabs, .casebook > h2, .casebook > .row { grid-column: 1; min-width: 0; } .files { grid-column: 2; grid-row: 1 / 6; grid-template-columns: repeat(3, minmax(0, 1fr)); align-self: start; } #view .file { height: calc((100dvh - 130px) / 2); }
-  #view.office { display: flex; align-items: center; } .toolbar .row { margin-bottom: 5px; } #view .decor, #view .suit { width: 43px; min-height: 38px; } .toolbar { padding: 4px 6px; } .room { min-width: 0 !important; } .office-art { width: 50%; flex: none; }
-}

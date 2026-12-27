@@ -46,9 +46,6 @@
 .tapped { position:absolute; z-index:5; width:44px; height:44px; translate:-50% -50%; pointer-events:none; animation:tapped .5s ease-out forwards; }
 .tapped svg { width:100%; height:100%; }
 @keyframes tapped { from { scale:.3; } to { scale:1.5; rotate:70deg; opacity:0; } }
-/* the win card is below (upright) or beside it (sideways): the square moves into what is left */
+/* the win card is below: the square moves into what is left */
 .theatre.over .cam { top:calc((100dvh - var(--room, 0px)) * .52); }
-@media (orientation:landscape) and (max-height:520px) {
-  .theatre.over .cam { top:52%; left:calc((100vw - var(--room, 0px)) / 2); }
-}
 @media (prefers-reduced-motion:reduce) { .touch i, .touch i::before { animation:none; } .theatre .cam { transition:none; } }

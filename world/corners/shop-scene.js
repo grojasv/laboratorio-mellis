@@ -175,7 +175,7 @@
     .shop-all { grid-template-columns: repeat(9, minmax(0, 1fr)); } .shop-all.shop-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .shop-desk button { height: 58px; } .shop-pig > span { width: 50px; } .shop-till i { width: 42px; }
   }
-  @media (orientation: landscape) and (max-width: 700px) { .shop-desk { gap: 5px; padding-inline: 5px; } .shop-desk button { font-size: min(1.05rem, 20px); } .shop-till b { font-size: min(1.1rem, 20px); } .shop-till i { width: 34px; } .shop-pig small { font-size: min(.85rem, 15px); } .shop-basket small { font-size: min(.8rem, 15px); } }`;
+  `;
 
   const bring = (name) => new Promise((ok, no) => {
     const s = document.createElement('script');

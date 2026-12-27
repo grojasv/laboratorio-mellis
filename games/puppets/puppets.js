@@ -1117,6 +1117,8 @@
     move($('final-puppet'), 0, 0);
     if (done) lineRead(); else renderLine();
   }
+  // The phone on its side: a line is read again; a free show ends there, is kept, and she watches it afterwards
+  document.addEventListener('kit-turn', (e) => { if (e.detail.up) { stopListening(false); stopFreeShowRecording(true); } });
   $('mic').addEventListener('click', () => {
     if (micMode === 'none') { lineRead(); return; }
     if (!live) { M.sounds.pop(); startListening(); return; }

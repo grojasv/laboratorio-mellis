@@ -208,34 +208,3 @@ body.passport-bg {
   .b-meta { color: #b8b4d6; }
   .title-in { background: var(--surface); color: var(--text); }
 }
-
-/* ---------- Sideways phones: the passport lower, so its button covers nothing ---------- */
-@media (max-height: 500px) and (orientation: landscape) {
-  .screen { gap: 8px; }
-  .pass { padding: 4px 74px 4px 14px; } .pass-head { font-size: min(1.5rem, 3.8vw); }
-  #home { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } #home > .stamps, #home > .add-btn { grid-column: 1 / -1; justify-self: center; }
-  .w-body[data-step=tags] { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; gap: 10px; } .w-land { width: 100%; }
-  .tag { flex-direction: row; justify-content: center; gap: 6px; padding: 2px 4px; min-height: 48px; font-size: min(.9rem, 2.35vw); } .t-e { font-size: 1.4rem; line-height: 1.1; }
-  .w-dots { min-height: 0; line-height: 1; } .face-name { min-height: 0; } .r-who { width: 42px; }
-  #same .book-box, #gold .book-box { display: grid; grid-template-columns: auto 1fr; justify-items: center; gap: 8px 16px; } #same-cover { grid-row: 1 / 4; } .gold-pic { width: 120px; margin: 10px; grid-row: 1 / 4; }
-  .f-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .w-body[data-step=title] { display: grid; grid-template-columns: 90px 1fr; gap: 6px 16px; align-items: center; justify-items: center; } .w-body[data-step=title] .w-cover { grid-row: 1 / 4; }
-  .faces .face { height: 44px; }
-  .stamp-box, .dice-box, .book-box { max-width: 610px; }
-  #stamp[data-phase=land] .stamp-box { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } #stamp[data-phase=land] .stamp-stage { min-height: 0; }
-  .stamp-stage { height: 230px; } .stamp-page .cover.big { width: 84px; } .stamp-hit { width: 92px; margin-left: -46px; } #stamp[data-phase=down] .stamp-hit { transform: translateY(76px); }
-  .dice-box { display: grid; grid-template-columns: 200px 1fr; gap: 2px 14px; padding: 8px 12px; } .q-card { min-height: 88px; padding: 6px 12px; } .dice-book, .dice-box > .w-dots { grid-column: 1 / -1; justify-self: center; } .dice-stage { grid-row: 3 / 5; } .dice-go { grid-column: 1 / -1; }
-  #book .book-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; justify-items: center; } #b-land { grid-row: 1 / 6; }
-  .empty { margin: 0; font-size: 1.05rem; } .stamps > .empty { grid-column: 1 / -3; grid-row: 1; align-self: center; } .stamps > .next-land { grid-column: -3 / -1; grid-row: 1; width: 160px; } .stamps > .next-land.more { display: none; }
-  .go-btn { padding: 7px 20px; font-size: 1.25rem; }
-  .w-body[data-step=cover] { display: grid; grid-template-columns: 27% 1fr; gap: 5px 12px; align-items: center; justify-items: center; } .w-body[data-step=cover] .w-top { grid-row: 1 / 4; grid-template-columns: 1fr; justify-items: center; gap: 8px; } .w-top .cover { width: 78px; } .w-top .photo-btn { min-height: 46px; padding: 4px 10px; font-size: 1.1rem; } .w-top .photo-btn i { display: inline; font-size: 1.4rem; margin-right: 6px; }
-  .pick-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); } .pick { height: 44px; font-size: clamp(1.1rem, 24px, 1.4rem); }
-  #wizard { gap: 6px; }
-  #wizard .task { padding: 2px 14px; font-size: min(1.1rem, 20px); }
-  /* bigger text grows here only as far as 360 px of height let it */
-  .w-help { margin: 0; font-size: min(1rem, 17px); line-height: 1.2; } .w-top .photo-btn { font-size: min(1.1rem, 18px); } .w-top .photo-btn i { font-size: min(1.4rem, 24px); } .w-nav .go-btn { font-size: min(1.25rem, 22px); }
-  .faces { grid-template-columns: repeat(5, minmax(0, 1fr)); } .face { font-size: min(1.8rem, 30px); } .r-e { font-size: min(2.1rem, 35px); } .face-name { font-size: min(1.1rem, 19px); line-height: 1.2; }
-  .tag { gap: 3px; font-size: min(.9rem, 2.2vw); } .t-e { font-size: min(1.4rem, 23px); }
-  .q-text { font-size: min(1.25rem, 22px); line-height: 1.2; } .q-cat { font-size: min(1rem, 17px); line-height: 1.2; } .dice-box > .w-dots { font-size: 10px; } .dice-book { margin: 0; }
-  .b-title { font-size: min(1.3rem, 22px); } .b-tags { margin: 0; } #book .go-btn { font-size: min(1.2rem, 20px); padding: 6px 14px; } .b-buttons { flex-wrap: nowrap; }
-}

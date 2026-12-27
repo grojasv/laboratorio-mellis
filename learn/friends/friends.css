@@ -143,13 +143,6 @@ body.friends-bg { min-height: 100dvh; overflow-x: hidden; background: #a9dca0; }
   .panel { gap: 6px; } .ask { padding: 4px 7px; } .app { padding-bottom: 7px; }
   .ask-text { font-size: 1rem; } .ask-face, .round-btn { width: 38px; height: 38px; } .choices { gap: 5px; } .choice { min-height: 46px; font-size: .96rem; } .panel .big-btn { min-height: 50px; }
 }
-@media (orientation: landscape) and (max-height: 560px) {
-  .friends-bg .topbar { padding-top: 4px; padding-bottom: 4px; } .app { padding-top: 54px; padding-bottom: 8px; }
-  .panel { width: 46%; margin: auto 0 auto auto; gap: 6px; } .ask { padding: 4px 7px; }
-  .ask-text { font-size: .98rem; line-height: 1.2; } .ask-face, .round-btn { width: 36px; height: 36px; } .choices, .nine { gap: 4px; } .choice { min-height: 44px; font-size: .93rem; padding: 2px 8px; } .panel .big-btn { min-height: 46px; }
-  .face span:last-child { font-size: min(1em, 20.5vw / var(--l)); } .face.small .portrait { width: 38px; } .face.small span:last-child { font-size: min(1em, 1.8vw); }
-  .skip, .hedgehog { right: auto; left: calc(var(--f-width) - 60px); } .hedgehog { width: 52px; height: 52px; }
-}
 
 /* ---------- dark: the same yard at the end of the afternoon ---------- */
 @media (prefers-color-scheme: dark) {
@@ -160,4 +153,3 @@ body.friends-bg { min-height: 100dvh; overflow-x: hidden; background: #a9dca0; }
 @media (prefers-reduced-motion: reduce) { .friends-bg *, .friends-bg *::before { animation: none !important; } .fs-world { transition: none; } .fs-hand.carry i { translate: calc(var(--dx) * 1cqw) calc(var(--dy) * 1cqw); } }
 
 .friends-bg .win-twins { padding-top: 14px; } .friends-bg .win-twins svg { height: auto; max-height: min(200px, 19dvh); }
-@media (orientation: landscape) and (max-height: 560px) { .friends-bg .win-buttons { flex-wrap: nowrap; } #gift { flex-basis: auto; } .friends-bg .win-twins { padding-top: 6px; } .friends-bg .win-twins svg { max-height: 62px; } .win-cards { margin: 8px 0 6px; } .win-cards .w-pic { width: 44px; } .friends-bg .win .w-gift { min-height: 62px; } .friends-bg .win-text { margin: 0; } }

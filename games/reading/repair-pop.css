@@ -107,14 +107,3 @@ body:has(.repair[data-stage="pop"]:not([hidden])) .topbar { position: relative; 
 .r-dots i { width: 13px; height: 13px; border-radius: 50%; border: 2.500px solid var(--ink); background: #d9d2ee; } .r-dots .done { background: var(--teal); } .r-dots .now { background: var(--yellow); transform: scale(1.2); }
 .r-dots .star { width: 18px; height: 18px; border: 0; border-radius: 0; background: #a79bd0; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 38% 35%); } .r-dots .star.now { background: var(--orange); }
 @media (max-height: 700px) and (orientation: portrait) { .repair[data-stage="pop"] .r-go { min-height: 50px; } }
-
-/* ---------- Sideways: the theatre takes the whole height, up beside the 🏠; her words and ➡️ on the right ---------- */
-@media (max-height: 500px) and (orientation: landscape) {
-  body:has(.repair[data-stage="pop"]:not([hidden])) .topbar .title { visibility: hidden; }
-  .repair[data-stage="pop"] { max-width: none; display: block; position: relative; }
-  .repair[data-stage="pop"] .r-body { display: block; height: 100%; min-height: 0; }
-  .theatre { --tx: -18deg; position: absolute; left: 62px; right: max(228px, calc(30vw + 24px)); top: calc(8px - var(--top, 88px)); bottom: -4px; width: auto; }
-  .sur, .friend { right: -1%; font-size: calc(var(--w) * .135); }
-  .cap { position: absolute; right: 14px; top: 0; bottom: 62px; width: max(204px, 30vw); padding: 5px 8px; line-height: 1.22; }
-  .repair[data-stage="pop"] .r-foot { position: absolute; right: 14px; bottom: 0; z-index: 2; width: max(204px, 30vw); padding-left: 24px; }
-}

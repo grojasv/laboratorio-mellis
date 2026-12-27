@@ -1628,8 +1628,7 @@
     $('other').innerHTML = actor(next.who)+'<i>▶</i>';
     renderText();
     $('win').hidden = false;
-    const room = matchMedia('(orientation:landscape) and (max-height:520px)').matches ? box.offsetWidth : box.offsetHeight;
-    $('effect').style.setProperty('--room', room+'px');
+    $('effect').style.setProperty('--room', box.offsetHeight+'px');
     M.speak(M.spoken(M.t(order.after)), M.lang);
     if (replay) return;
     M.sounds.win();

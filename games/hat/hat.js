@@ -201,6 +201,8 @@
     $('play').hidden = name !== 'play';
     $('finale').hidden = name !== 'finale';
     $('win').hidden = name !== 'win';
+    // The phone is on a forehead, sideways, and goes round the family like that: only the rounds may be played on their side (kit/turn.js)
+    document.documentElement.toggleAttribute('data-sideways', ['pass', 'play', 'summary'].includes(name));
     window.scrollTo(0, 0);
   }
   function say(el, line, speak) {

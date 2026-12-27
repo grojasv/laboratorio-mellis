@@ -197,42 +197,6 @@ body.savanna {
   .item.on { background: #5a4a22; }
 }
 
-/* ---------- Sideways (640 × 360): the three races beside Chita; in the race, the question and the button beside the track ---------- */
-@media (max-height: 500px) and (orientation: landscape) {
-  .screen { max-width: 860px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-  .host-row { --cw: 80px; }
-  .route { grid-column: 1; }
-  .route > svg { max-height: 24dvh; }
-  #play-for { grid-column: 1; }
-  #play-for .w-for { font-size: min(1rem, 2.8vw); }
-  #play-for .w-seat { width:44px; height:44px; }
-  #play-for .w-pic { width:40px; }
-  .modes { grid-column: 2; grid-row: 1 / 4; }
-  .mode { min-width: 0; gap: 8px; padding: 4px 8px; border-left-width: 10px; }
-  .m-text b { font-size: 1.2rem; }
-  .q-big, .question.reveal .q-big { font-size: min(1.6rem, 3.65vw); }
-  .race {
-    max-width: 860px; height: calc(100dvh - 60px); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows: auto 1fr auto; gap: 8px 14px;
-    grid-template-areas: "hud track" "question track" "dash track";
-  }
-  .hud { grid-area: hud; flex-wrap: wrap; justify-content: space-between; }
-  .gates { flex: 1 0 100%; order: 3; }
-  .question { grid-area: question; align-self: center; flex-wrap: wrap; text-align: center; }
-  .lanes { --lw: min(17vw, 150px); }
-  .track { grid-area: track; min-height: 0; max-height: none; height: 100%; }
-  .dash { grid-area: dash; margin-bottom: 6px; }
-  #win .win-box {
-    width: min(600px, 100%); display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: center; justify-items: center;
-    grid-template-areas: "chita text" "chita stars" "chita time" "chita record" "chita btns";
-  }
-  #win .chita-host.big { grid-area: chita; width: 130px; }
-  #win .win-text { grid-area: text; margin: 0; }
-  #win #win-stars { grid-area: stars; }
-  #win .win-time { grid-area: time; margin: 0; font-size: 1.3rem; }
-  #win .win-record { grid-area: record; margin: 0; font-size: 1.1rem; }
-  #win .win-buttons { grid-area: btns; }
-}
 @media (prefers-reduced-motion: reduce) {
   .race *, .runner .runner-body { animation: none !important; transition: none !important; }
   .runner.jump .runner-body { transform: translateY(-30%); }

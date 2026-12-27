@@ -92,12 +92,9 @@
   // two pale shoe prints (the emoji is lost on a dark button)
   const step = art.pen.oval(24, 28, 15, 22, '#ffe9a8', 5, '#8a5a1e') + art.pen.oval(26, 66, 11, 12, '#ffe9a8', 5, '#8a5a1e');
   const steps = `<span class="steps">${art.pen.svg('0 0 104 104', art.pen.group('translate(0 22) rotate(-6 24 40)', step) + art.pen.group('translate(104 2) scale(-1 1) rotate(-6 24 40)', step))}</span>`;
-  const sideways = matchMedia('(orientation: landscape) and (max-height: 520px)');
-  sideways.addEventListener('change', () => { $('owl-lobby-say').dataset.tail = sideways.matches ? 'top' : 'left'; });
   function lobby() {
     const greeting = L('Tria un lloc per investigar.', 'Elige un lugar para investigar.', 'Pick a place to investigate.');
     $('owl-lobby-say').textContent = greeting;
-    $('owl-lobby-say').dataset.tail = sideways.matches ? 'top' : 'left';   // sideways the bubble is under the owl
     on('owl-lobby-say', () => say(greeting));
     on('owl', () => say(greeting));
     paintOwl();

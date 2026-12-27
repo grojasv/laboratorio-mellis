@@ -127,12 +127,6 @@ body.w-body { background: var(--sky2); min-height: 100dvh; }
 @media (min-aspect-ratio: 1/1) { .c-name { display: none; } }
 [data-view="corner"] .title { color: #fff; text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 1.5px 1.5px var(--line), -1.5px 1.5px var(--line), 1.5px -1.5px var(--line), -1.5px -1.5px var(--line), 0 4px var(--line); --line: #2b2550; } /* over any sky, day or night, even over the moon */
 .c-lost { margin: 24vh 24px 0; text-align: center; font-size: 1.4rem; font-weight: 700; }
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
-  #corner { flex-direction: row; }
-  .c-bar { flex-direction: column; justify-content: flex-end; width: 124px; padding: 8px max(12px, env(safe-area-inset-right)) 14px 8px; border-left: 4px solid var(--ink); }
-  .c-trip { width: auto; min-height: 69px; } .with-trip .c-play { min-height: 104px; }
-  .c-tray { min-height: 60px; min-width: 0; } .c-play { flex-direction: column; gap: 2px; padding: 4px; line-height: 1.12; font-size: min(1.35rem, 3.2vw); min-height: 128px; flex: 0 1 auto; }
-}
 
 /* The light of the land inside a corner (light.js) */
 .wl { position: absolute; pointer-events: none; }
@@ -198,9 +192,3 @@ body.w-body { background: var(--sky2); min-height: 100dvh; }
 .trip-box { width: min(520px, 100%); padding-top: 12px; } .trip-head { display: flex; align-items: center; gap: 10px; padding-right: 54px; text-align: left; } .trip-head span:first-child { width: 72px; flex: none; }
 .dests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr)); gap: 12px; margin-top: 12px; }
 .dest { --nw: 112px; background: var(--surface); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); padding: 8px 8px 10px; min-width: 0; } .dest .n-art { max-width: 150px; margin: 0 auto; } .dest b { display: block; margin-top: 6px; font-size: 1.05rem; line-height: 1.1; overflow-wrap: break-word; }
-@media (max-height: 500px) and (orientation: landscape) {
-  .pcard { padding: 8px 14px; }
-  .pc-box:not(.trip-box) { width: min(560px, 100%); display: grid; grid-template-columns: 40% 1fr; column-gap: 14px; align-items: center; padding: 10px 16px 16px; }
-  .pc-box:not(.trip-box) .pc-pic { grid-row: 1 / 7; width: min(100%, 54dvh); } .pc-box h2 { padding: 0 48px 0 0; font-size: 1.4rem; } .pc-line { margin: 4px 0 8px; }
-  .tray-box { max-height: 92dvh; }
-}

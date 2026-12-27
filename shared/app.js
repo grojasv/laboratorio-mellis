@@ -15,7 +15,45 @@
   const gameId = gameMatch ? gameMatch[1] : '';
   // "Reduce motion" on the device: no flying things, no confetti, no buzz
   const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
+  Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE, mascot: () => mascotsSVG('wave') });
+
+  // ---------- A phone on its side (kit/turn.js shows the twins and "turn your phone"): time stands still ----------
+  // The clocks of the page, everything that waits, moves or sounds, all stop at the same moment and go on from there when the phone is upright
+  // again, so no game has to know. Only a recording is each game's own business: it stops ('kit-turn'). A tablet or a computer keeps the browser's own.
+  const turned = () => !!(Kit.turn && Kit.turn.up);
+  if (Math.min(screen.width, screen.height) < 600) (() => {
+    const w = window, now = performance.now.bind(performance), frame = w.requestAnimationFrame.bind(w), wait = w.setTimeout.bind(w), drop = w.clearTimeout.bind(w);
+    const every = w.setInterval.bind(w), media = HTMLMediaElement.prototype, play = media.play, timers = new Map(), playing = new Set(), contexts = new Set();
+    let since = 0, lost = 0, id = 1e9, still = [];   // since: when it was turned (0: upright). lost: how long it has been on its side in all
+    performance.now = () => (since || now()) - lost;
+    w.requestAnimationFrame = (fn) => frame((t) => fn(t - lost));
+    const wind = (k, q) => { q.end = now() + q.ms; q.raw = q.again ? every(q.fn, q.ms) : wait(() => { timers.delete(k); q.fn(); }, q.ms); };
+    const timer = (again) => (fn, ms, ...args) => { const q = { fn: () => fn(...args), ms: +ms || 0, again }; timers.set(++id, q); if (!since) wind(id, q); return id; };
+    w.setTimeout = timer(false);
+    w.setInterval = timer(true);
+    w.clearTimeout = w.clearInterval = (k) => { const q = timers.get(k); timers.delete(k); drop(q ? q.raw : k); };
+    media.play = function () { for (const a of playing) if (a.paused) playing.delete(a); playing.add(this); return since ? Promise.resolve() : play.call(this); };
+    for (const name of ['AudioContext', 'webkitAudioContext']) if (w[name]) w[name] = class extends w[name] { constructor(...a) { super(...a); contexts.add(this); } };
+    const devices = navigator.mediaDevices, mic = devices && devices.getUserMedia;   // a microphone allowed under the screen is given afterwards
+    if (mic) devices.getUserMedia = (what) => mic.call(devices, what).then((s) => new Promise((ok) => w.setTimeout(ok, 0, s)));
+    document.addEventListener('kit-turn', ({ detail: { up } }) => {
+      if (up) {
+        since = now();
+        for (const q of timers.values()) { drop(q.raw); if (!q.again) q.ms = Math.max(0, q.end - since); }
+        for (const a of playing) if (a.paused) playing.delete(a); else a.pause();
+        for (const c of contexts) if (c.state === 'closed') contexts.delete(c); else c.suspend();
+        still = document.getAnimations().filter((a) => a.playState === 'running' && !/^::view/.test(a.effect.pseudoElement));
+        still.forEach((a) => a.pause());
+      } else {
+        lost += now() - since;
+        since = 0;
+        for (const [k, q] of timers) wind(k, q);
+        for (const a of playing) play.call(a).catch(() => { /* its page has let it go */ });
+        for (const c of contexts) if (c.state === 'suspended') c.resume();
+        still.forEach((a) => { if (a.playState === 'paused') a.play(); });
+      }
+    });
+  })();
 
   function load(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -85,7 +123,7 @@
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !turned()) ctx.resume();
     return ctx;
   }
   // iOS only allows audio after a user gesture
@@ -105,7 +143,7 @@
 
   function tone(freq, start, dur, type, vol, slideTo) {
     const ac = audio();
-    if (!ac || muted) return;
+    if (!ac || muted || turned()) return;
     const t0 = ac.currentTime + start;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
@@ -556,6 +594,7 @@
   // Stops whatever is being said: a clip or the phone's voice.
   function hush() {
     dropPending();
+    if (phone && turned()) speakDone();
     if (Speech) Speech.stop();
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
@@ -574,6 +613,10 @@
   // A line said with its own rate or pitch (a cuckoo's call) is a character's voice: always the phone's. With voice: 'wolf' too it
   // is a puppet's: its own recordings, as they are, and the rate and the pitch only when the phone has to read it.
   let speakDone = null;
+  let phone = null;                      // { u, say }: the line the phone's voice is on. With the phone on its side it waits, as Kit.speech's clips do
+  document.addEventListener('kit-turn', ({ detail: { up } }) => {
+    if (phone && !up) phone.say(); else if (phone && phone.u) phone.u.onend = phone.u.onerror = null;   // cut, not said: it is said again from its start
+  });
   function speak(text, voiceLang, opts) {
     dropPending();                       // a new line replaces one still waiting
     const wait = KS && !muted ? KS.left() : 0;
@@ -592,7 +635,7 @@
       if (finished) return;
       finished = true;
       clearTimeout(timer);
-      if (speakDone === done) speakDone = null;
+      if (speakDone === done) speakDone = phone = null;
       music.duck(false);
       if (o.onend) o.onend();
     };
@@ -620,7 +663,11 @@
     }
     speechSynthesis.cancel();
     const say = (v, retry) => {
-      const u = new SpeechSynthesisUtterance(text);
+      phone = { say: () => say(v, retry) };
+      if (turned()) return;
+      clearTimeout(timer);
+      timer = setTimeout(done, estimate * 1.6);
+      const u = phone.u = new SpeechSynthesisUtterance(text);
       // A voice and a lang that disagree make some Android engines refuse the line.
       u.lang = v ? v.lang.replace(/_/g, '-') : tag;
       if (v) u.voice = v;
@@ -642,7 +689,6 @@
     speakDone = done;
     music.duck(true);
     if (o.onstart) o.onstart();
-    timer = setTimeout(done, estimate * 1.6);
     say(voice, primary === 'ca' && !caBroken && (!voice || lc(voice.lang).startsWith('ca')));
   }
   // iOS only speaks after a tap: say nothing once inside the first tap to unlock it.

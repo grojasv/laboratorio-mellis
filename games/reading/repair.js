@@ -142,7 +142,6 @@ window.MellisRepair = function (api) {
   function render() {
     const root = $('repair');
     root.dataset.stage = stage;
-    tailSide();
     if (stage === 'pop') { popup.render(); return; }
     if (said) say(said);
     $('r-hearts').hidden = stage === 'pick';
@@ -165,10 +164,6 @@ window.MellisRepair = function (api) {
     fits(lo);
     grabbable();
   }
-  // Sideways, Fil sits above the bubble instead of beside it
-  const sideways = matchMedia('(max-height: 500px) and (orientation: landscape)');
-  function tailSide() { $('r-say').dataset.tail = sideways.matches ? 'top' : 'left'; }
-  if (sideways.addEventListener) sideways.addEventListener('change', tailSide);
   const go = (id, label, icon) => `<button class="r-go" id="${id}"><span>${M.t(label)}</span> ${icon}</button>`;
 
   function drawPick() {

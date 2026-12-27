@@ -128,15 +128,6 @@
 #scene.paused * { animation-play-state: paused; }
 #live-nav { display:flex; gap:8px; justify-content:center; }
 #live-line { color: white; font-weight:700; font-size:1.04rem; text-align:center; overflow-wrap:anywhere; }
-@media (orientation: landscape) and (max-height: 500px) {
-  .writing .radio-box { min-height: calc(100dvh - 92px); }
-  #scene { min-height: 210px; height: 100%; }
-  .actor { bottom: 29%; }
-  .crowd aside { width:27cqh; left:45%; }
-  .crowd > div { width:min(14%,25cqh); }
-  .live .actor { bottom:36%; }
-  .announcement strong { font-size: 1rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   #scene * { transition:none; animation:none !important; }
   #scene .actor b { transform:none; }

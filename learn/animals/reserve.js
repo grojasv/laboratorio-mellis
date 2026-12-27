@@ -49,7 +49,7 @@
   let asked = new Set();
   const deal = (id) => { const les = R.lessons[id], no = (x) => asked.has(x); return (les.deal || D.DEAL[id])(Math.random, seenBy(), no); };
   R.count = (t) => { $('count').textContent = t; };
-  const screen = (name) => { $('unit').hidden = name !== 'unit'; document.body.classList.toggle('unit-on', name === 'unit'); $('play').hidden = name !== 'play'; $('win').hidden = $('example').hidden = $('book').hidden = true; if (M.busy) M.busy(name === 'play'); scrollTo(0, 0); };
+  const screen = (name) => { $('unit').hidden = name !== 'unit'; $('play').hidden = name !== 'play'; $('win').hidden = $('example').hidden = $('book').hidden = true; if (M.busy) M.busy(name === 'play'); scrollTo(0, 0); };
   function home() { R.stop(); cur = null; R.clear(); $('field').innerHTML = ''; $('play').classList.remove('lampy', 'moonlit', 'damp'); screen('unit'); map(); }
 
   async function play(id, from) {

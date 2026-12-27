@@ -122,7 +122,6 @@
 @keyframes snip { 0% { transform: translateY(-20px) rotate(90deg); opacity: 0; } 40% { transform: translateY(4px) rotate(90deg) scale(1.2); opacity: 1; } 100% { transform: translateY(34px) rotate(90deg); opacity: 0; } }
 .tip { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 1.1rem; line-height: 1.15; font-weight: 500; color: var(--text); }
 .tip b { flex: none; display: grid; place-items: center; width: 34px; height: 34px; font-size: 30px; line-height: 1; color: #3a3a5c; background: #ffd23f; border: 3px solid var(--ink); border-radius: 10px; }
-.say-tip { display: none; }
 
 /* build */
 .compose { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px 6px; margin: 0 6px; padding: 10px 8px; background: var(--paper); color: var(--paper-ink); border-radius: 16px; border: 2px dashed #c9c2e2; }
@@ -199,8 +198,6 @@
 .machine.done { animation: ta-da .55s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes ta-da { 30% { scale: 1.03 .94; } 60% { scale: .97 1.05; translate: 0 -10px; } }
 .jammed { animation: jam .5s 3; }
-@keyframes jam-flat { 20% { translate: -7px 0; } 50% { translate: 8px -2px; } 80% { translate: -4px 0; } }
-@keyframes rock-flat { 25% { translate: calc(var(--power, 0) * -.8px) 0; } 75% { translate: calc(var(--power, 0) * .8px) 0; } }
 @keyframes jam { 20% { rotate: -1.6deg; translate: -5px 0; } 50% { rotate: 1.4deg; translate: 6px 2px; } 80% { rotate: -.8deg; } }
 .splat { position: absolute; animation: splat 1.8s cubic-bezier(.2, 1.6, .5, 1) both; }
 @keyframes splat { 0% { transform: translate(-50%, -50%) scale(0); } 18%, 75% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, 10%) scale(.9, 1.5); opacity: 0; } }
@@ -347,82 +344,6 @@
   .panel.blocked { height: 70px; }
   .slot { height: 104px; }
   .gears { scale: 1.2; }
-}
-/* sideways: two columns */
-@media (orientation: landscape) and (max-height: 500px) {
-  .topbar { padding-top: 6px; padding-bottom: 4px; }
-  .host-row { width: min(840px, 100%); padding-bottom: 2px; }
-  .tinta { width: 60px; }
-  .screen { width: min(840px, 100%); padding-bottom: 8px; }
-  .levels3 { flex-direction: row; }
-  .lvl { padding: 6px 8px 10px; }
-  .lvl-books { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .lvl .cover { aspect-ratio: auto; height: clamp(40px, calc((100dvh - 272px) / 2), 96px); }
-  .strip { min-height: 0; }
-  #play { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
-  #play[hidden] { display: none; }
-  .strip { flex-direction: column; width: 40px; gap: 10px; }
-  #hearts { flex-direction: column; }
-  .mini { width: 40px; }
-  /* the drawing over the button: the letters keep their width */
-  .work { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr); gap: 8px 10px; }
-  .press { --side: 92px; }
-  .peek { grid-area: 1 / 2; flex: none; margin: 4px 0 0; height: auto; max-height: none; aspect-ratio: 320 / 210; }
-  .peek::after { width: 34px; height: 12px; margin-left: -17px; }
-  .bench { grid-area: 1 / 1 / 3 / 2; }
-  .bench { flex: 1; min-width: 0; min-height: 200px; gap: 8px; padding: 8px 2px; }
-  .work .go-btn { grid-area: 2 / 2; width: 100%; min-width: 0; align-self: center; padding: 12px 2px; }
-  .go-btn span { display: block; font-size: 1.05rem; }
-  .letters { grid-template-columns: repeat(10, minmax(0, 1fr)); row-gap: 5px; }
-  .strip-read { height: 2.3rem; padding: 1px 8px; font-size: 1.6rem; }
-  .cell { height: 45px; }
-  .tip { display: none; }
-  .say { font-size: 1.25rem; line-height: 1.12; --kit-bubble-pad-y: 3px; }
-  .say-tip { display: block; }
-  /* nothing goes down when the press shakes: there is no room under it */
-  .running { animation-name: rock-flat; }
-  .jammed { animation-name: jam-flat; }
-  .compose { padding: 6px; }
-  .tray { padding: 5px 6px 8px; }
-  .tile { min-height: 46px; font-size: 1.4rem; }
-  .hole { height: 46px; }
-  .bench.snug .tile { font-size: 1.25rem; padding: 3px 8px 6px; }
-  .bench.tight .tile { font-size: 1.1rem; padding: 3px 6px 6px; }
-  .broken { padding: 6px; }
-  .chip { min-height: 54px; }
-  .machine { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 0 8px; padding: 4px; }
-  .beam { display: none; }
-  .machine:not(.jammed) .pl.stuck { --least: 48px; padding-top: 1px; padding-bottom: 1px; }
-  .machine:not(.jammed) .pl.stuck .pl-pen { width: 46px; height: 46px; font-size: 1.5rem; }
-  .panel.blocked { height: 100%; }
-  .bed { padding: 3px; }
-  .paper { padding: 1px 4px; gap: 0; }
-  .pl { --least: 44px; }
-  .bed { display: grid; }
-  .gears { display: none; }
-  .panel { flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px 14px; height: 100%; margin: 0; padding: 6px; }
-  .lever-label { flex-basis: 100%; font-size: 1.3rem; }
-  /* the drawing as big as the phone's height lets it, its title and its prize over and under it; the lines have the other side */
-  .sheet { width: min(940px, 100%); display: grid; grid-template-columns: min(56%, (100dvh - 82px - 3.4rem) * 1.52) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-content: center; gap: 0 14px; padding: 4px 12px 8px; }
-  .sheet-title { grid-area: 1 / 1; font-size: 1.2rem; margin-bottom: 3px; }
-  .pic { grid-area: 2 / 1; }
-  .from-shelf .pic { grid-row: 2 / 4; align-self: start; }
-  .side { display: contents; }
-  .tale { grid-area: 1 / 2 / 3 / 3; }
-  .prize { grid-area: 3 / 1; }
-  .prize .stars { font-size: min(1.9rem, 28px); gap: 1px; } .prize-text { font-size: min(1.15rem, 3vw); } .prize.asks .prize-text { font-size: min(1.1rem, 2.6vw); }
-  .living .win-buttons { grid-area: 3 / 2; align-self: center; }
-  .tale { margin: 0; }
-  .living .win-buttons { margin-top: 4px; min-height: 52px; }
-  #gift .w-gift { min-height: 50px; font-size: min(1.2rem, 3.2vw); padding: 0 14px 2px 8px; } #gift .w-gift i { font-size: 1.8rem; }
-  .living .small-again { width: 50px; height: 48px; font-size: 1.4rem; }
-  .books { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .book { padding: 3px 4px 5px; }
-}
-
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {
-  .press { --side: 132px; }
-  .letters { grid-template-columns: repeat(11, minmax(0, 1fr)); }
 }
 
 /* Dark: the paper stays paper; the press and the bench are the lab's own dark surfaces */
