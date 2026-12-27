@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **El meu poble: first round (`?go=1`, `go: true`).** Straight into leading three neighbours along the streets to the door that helps them (finger on the first walk, the Mellis rule on wrong doors, a fire-truck rescue on the third), lighting the square at night and winning her first parcel without touching saved progress.
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
 - **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
 ### Fixed

@@ -128,6 +128,33 @@
     return pick(NODES.filter((n) => { const [x, y] = xy(n), w = way(n, d); return y % 2 === 0 && x % 2 === 0 && n !== not && w.length >= 4 && w.length <= 9; }));
   }
 
+  // First visit (?go=1): three neighbours — first right beside an unmistakable door, second one corner away, third a fire call.
+  const FIRST_OPEN = ['bakery', 'market', 'post', 'health', 'library', 'school'];
+  const FIRST_MID = ['bakery', 'market', 'post', 'health', 'library', 'school', 'park', 'station', 'police'];
+  function cornerNear(place, min, max, not, inner) {
+    const d = door(place);
+    const fits = (n, mustInner) => { const [x, y] = xy(n), w = way(n, d); return y % 2 === 0 && x % 2 === 0 && (!mustInner || (x > 0 && x < NX - 1)) && n !== not && w.length >= min && w.length <= max; };
+    const list = NODES.filter((n) => fits(n, inner));
+    return pick(list.length ? list : NODES.filter((n) => fits(n, false)));
+  }
+  function firstDeal(prev) {
+    const pickNeed = (place, avoidWho, avoidId) => {
+      const all = T.NEEDS.filter((x) => x.place === place);
+      const best = all.filter((x) => !avoidWho.includes(x.who) && x.id !== avoidId);
+      const ok = best.length ? best : all.filter((x) => !avoidWho.includes(x.who));
+      return pick(ok.length ? ok : all);
+    };
+    const n3 = pickNeed('fire', [], prev?.[2]?.id);
+    const p1 = pick(FIRST_OPEN.filter((id) => !prev || id !== prev[0]?.place));
+    const n1 = pickNeed(p1, [n3.who], prev?.[0]?.id);
+    const p2 = pick(FIRST_MID.filter((id) => id !== p1 && (!prev || id !== prev[1]?.place) && T.NEEDS.some((x) => x.place === id && x.who !== n1.who && x.who !== n3.who)));
+    const n2 = pickNeed(p2, [n1.who, n3.who], prev?.[1]?.id);
+    const a1 = cornerNear(p1, 2, 2, null, true);
+    const a2 = cornerNear(p2, 4, 4, a1, true);
+    const a3 = cornerNear('fire', 4, 4, a2, true);
+    return [{ ...n1, at: a1 }, { ...n2, at: a2 }, { ...n3, at: a3 }];
+  }
+
   // ---------- Els oficis ----------
   function jobsDeal(n, m, weak) {
     const ids = shuffle(T.PLACES.map((p) => p.id));
@@ -175,5 +202,5 @@
     return { waste: shuffle([...waste, ...more]).map((w) => w.id), cases: cases.map((c) => c.id) };
   }
 
-  window.TOWN_CORE = { BIP, ROADS, BLOCKS, AT, NODES, DIR, NX, NY, door, xy, next, near, placeAt, way, bends, run, program, mirror, turns, botDeal, readDeal, dayDeal, waitAt, jobsDeal, planDeal, MAPPED, timeDeal, careDeal };
+  window.TOWN_CORE = { BIP, ROADS, BLOCKS, AT, NODES, DIR, NX, NY, door, xy, next, near, placeAt, way, bends, run, program, mirror, turns, botDeal, readDeal, dayDeal, waitAt, firstDeal, jobsDeal, planDeal, MAPPED, timeDeal, careDeal };
 })();

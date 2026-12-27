@@ -53,6 +53,25 @@ test('town: a day has eight neighbours with eight different doors, one rush that
   }
 });
 
+test('town: first visit deals three distinct neighbours ending with fire, near their doors, and varies on restart', () => {
+  let prev = null;
+  for (let i = 0; i < NB; i++) {
+    const deal = C.firstDeal(prev);
+    assert.equal(deal.length, 3);
+    unique(deal.map((x) => x.place), 'first-visit places');
+    unique(deal.map((x) => x.who), 'first-visit neighbours');
+    assert.equal(deal[2].place, 'fire');
+    assert.equal(C.way(deal[0].at, C.door(deal[0].place)).length, 2, 'first neighbour stands right beside the door');
+    assert.equal(C.way(deal[1].at, C.door(deal[1].place)).length, 4, 'second neighbour stands around the corner');
+    assert.equal(C.way(deal[2].at, C.door(deal[2].place)).length, 4, 'third neighbour stands near the fire station');
+    if (prev) {
+      assert.notEqual(deal[0].place, prev[0].place, 'restart changes the first neighbour');
+      assert.notEqual(deal[2].id, prev[2].id, 'restart changes the fire call');
+    }
+    prev = deal;
+  }
+});
+
 test('town: the plan takes four signs that nothing else tells, and the dog\'s three ways turn at least once', () => {
   C.MAPPED.forEach((id) => drawn(A.sign(id), id));
   for (let i = 0; i < NB; i++) {
