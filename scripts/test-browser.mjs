@@ -3810,7 +3810,8 @@ test('island: on the painted land, a region is its games: each name at the foot 
   await page.waitForFunction(() => window.Mellis && Mellis.island && Mellis.island.land && Mellis.island.land.test.doors().length === 21);
   await page.evaluate(() => Mellis.island.land.flyTo({ region: 'poble' }));
   await stillAt(page, '.i-plate.on');
-  const look = () => page.evaluate(() => {
+  const look = () => page.evaluate(async () => {
+    while ([...Mellis.island.land.test.homes.values()].some((t) => t.region === 'poble' && !t.a)) await new Promise(requestAnimationFrame);   // on a slow machine a house may still be on its way
     const T = Mellis.island.land.test, R = document.getElementById('land').getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom]; };
     const mine = [...T.homes.values()].filter((t) => t.region === 'poble');
     return { here: T.W.here, homes: mine.length, doors: T.doors().map((d) => T.homes.get(d[0]).region), plates: [...document.querySelectorAll('.i-plate.on')].map((e) => ({ name: e.querySelector('b').textContent, all: box(e), go: box(e.querySelector('em')) })),
@@ -3829,7 +3830,8 @@ test('island: on the painted land, a region is its games: each name at the foot 
     await page.setViewportSize({ width: 500, height: 500 }); await cdp.send('Page.setFontSizes', { fontSizes: { standard: text, fixed: 13 } }); await page.setViewportSize({ width, height }); await page.waitForFunction(([w, h]) => { const c = Mellis.island.land.test.cam(); return c.w === w && c.h === h; }, [width, height]);   // the land has seen its new size
     for (const r of ['pla', 'serra', 'pinar', 'cala', 'poble']) {
       await page.evaluate((region) => Mellis.island.land.flyTo({ region }), r); await page.waitForFunction((r) => [...Mellis.island.land.test.homes.values()].every((t) => t.region !== r || t.a), r); await stillAt(page, '.i-plate.on');
-      const bad = await page.evaluate((r) => {
+      const bad = await page.evaluate(async (r) => {
+        while ([...Mellis.island.land.test.homes.values()].some((t) => t.region === r && !t.a)) await new Promise(requestAnimationFrame);   // a house just asked for again
         const T = Mellis.island.land.test, R = document.getElementById('land').getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom]; }, words = (x) => x.replace(/\s+/g, ' ');
         const part = (a, b) => (Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))) / ((a[2] - a[0]) * (a[3] - a[1]));   // how much of a is under b
         const plates = [...document.querySelectorAll('.i-plate.on:not(.pin)')].map((e) => ({ name: words(e.querySelector('b').textContent), all: box(e), go: box(e.querySelector('em')) })), out = [];

@@ -184,7 +184,7 @@
     function shape() {
       const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight), was = away() || !cam.w || cam.w < 2, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((STEPS[level].dots * ease) / (w * h))), cv = paint.gl.canvas;
       cv.width = Math.round(w * k); cv.height = Math.round(h * k); cam.w = w; cam.h = h; cam.k = k; cam.top = cover(); const b = document.getElementById('snap'), q = b && b.getClientRects()[0], r = root.getBoundingClientRect(); lens = q ? [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top, 40] : null; upright = h >= w; high = +Q.get('high') || mix(0.98, 1.1, ss(1.35, 1.65, h / w));   // a long phone looks from a little higher, and the island fills more of it
-      whole = upright ? Math.max(164, (160 * w) / (h - 96 - cam.top * 0.6)) : Math.max((160 * h) / Math.max(200, w - 140), (124 * h) / Math.max(160, h - 20 - cam.top)); if ((was && !goal) || v > whole) v = whole; signs.forEach((s) => { s.w = 0; }); settled = ''; dirty = true;
+      whole = upright ? Math.max(164, (160 * w) / (h - 96 - cam.top * 0.6)) : Math.max((160 * h) / Math.max(200, w - 140), (124 * h) / Math.max(160, h - 20 - cam.top)); if ((was && !goal) || v > whole) v = whole; signs.forEach((s) => { s.w = 0; }); settled = '|'; dirty = true;
     }
     function look(jump) {
       const f = far(), close = Math.max(0, Math.min(1, Math.log(HOME / v) / Math.log(HOME / NEAR)));
@@ -417,14 +417,14 @@
     function placeSigns() {
       if (bubble && W.now > bubble.till) hush();
       const over = under0().id; if (v < 60) [...homes.values()].map((t) => [t, Math.hypot(t.x - tx, t.z - tz)]).sort((a, b) => a[1] - b[1]).forEach(([t, d], i) => { t.near3 = v < 34 ? i < (closed.size ? 1 : 3) : !closed.size && t.region === over; });   // near, three names of corners; from higher, those of the region under her. With clouds, only the one of the house she is before
-      const high1 = v >= 34; if (high1 !== afar) { afar = high1; hud.classList.toggle('far', afar); for (const s of signs) if (s.corner) s.w = 0; settled = ''; } const many = high1 && [...homes.values()].filter((t) => t.region === over).length > (cam.w < 480 ? 3 : 4); if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = ''; }   // a full region: smaller names, and more places for each
+      const high1 = v >= 34; if (high1 !== afar) { afar = high1; hud.classList.toggle('far', afar); for (const s of signs) if (s.corner) s.w = 0; settled = '|'; } const many = high1 && [...homes.values()].filter((t) => t.region === over).length > (cam.w < 480 ? 3 : 4); if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = '|'; }   // a full region: smaller names, and more places for each
       measure(); hud.classList.toggle('ask', clock() - touched > 4200 && !goal && !carry);
       top0 = (cam.top || 0) + 4; const busy = toy || hands.held || (tale && !tale.idle), boxOf = (t, w, up, down, much) => { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; return [p.x - t.a.w * k * w, p.y - t.a.h * k * up, p.x + t.a.w * k * w, p.y - t.a.h * k * down, much]; };
       // what a sign must not cover, and how much it matters: other signs, the faces of her prizes, the buildings
-      const taken = v < 60 ? live.filter((t) => t.prize && t.a && !t.hidden && !t.sea).map((t) => boxOf(t, 0.42, 1, 0, 3 - 2.9 * feet())) : []; if (lens) taken.push(lens); if (doors) taken.push(...doors.boxes()); if (away()) for (const t of homes.values()) if (t.a) { const b = boxOf(t, 0.44, 0.9, 0, 1); b[3] += 16; taken.push(b); }
+      const taken = v < 60 ? live.filter((t) => t.prize && t.a && !t.hidden && !t.sea).map((t) => boxOf(t, 0.42, 1, 0, 3 - 2.9 * feet())) : []; if (lens) taken.push(lens); if (away()) for (const t of homes.values()) if (t.a) { const b = boxOf(t, 0.44, 0.9, 0, 1); b[3] += 16; taken.push(b); }
       side = upright ? 6 : 68; foot = cam.h - (upright ? 82 : 6); for (const s of signs) if (s.gift) { if (busy && !(tale && s.gift === tale.t)) { s.on = false; s.el.classList.remove('on'); } else parcel(s, taken); }
       if (feet() && v < 60) for (const t of homes.values()) if (t.region === over && t.a) taken.push(boxOf(t, 0.4, 1, 0.3, 9));
-      if (high1 && !busy) settle(taken);
+      if (high1 && !busy) settle(taken); if (doors) taken.push(...doors.boxes());   // the drawings come after: a house with its name on has none, but on a slow phone they are still leaving
       const named = new Set(); for (const s of signs) {
         if (busy && !s.does && !s.gift && s !== bubble) { if (s.on !== false) { s.on = false; s.el.classList.remove('on'); s.el.tabIndex = -1; } continue; }
         let on = s.show(); const t = s.t, c = s.corner; if (s.gift) continue; if (s.here) { const h = s.here, q = paint.toScreen(h.x + 0.6, h.y + (h.a ? h.a.h * scale(h) * 0.34 : 3), h.z); on = on && q.d > 1; if (on !== s.on) { s.on = on; s.el.classList.toggle('on', on); } s.w = s.h = 1; s.px = s.py = -99; s.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; continue; } if (s.does) { const h = s.does.hand(W, mine[s.does.id], upright), q = paint.toScreen(h[0], h[1], h[2]); if (on !== s.on) { s.on = on; s.el.classList.toggle('on', on); } s.w = s.h = 1; s.px = -99; s.py = -99; s.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; continue; }
@@ -440,7 +440,7 @@
     const ROOM = [[0, 0], [0, 9], [0, -9], [-16, 0], [16, 0], [0, 18], [0, -18], [0, 34], [0, -34], [0, 52], [0, -52], [0, 60], [0, -60], [0, 74], [0, -74], [-28, 0], [28, 0], [-28, 34], [28, 34], [-28, -34], [28, -34], [0, 98], [0, -98], [-56, 0], [56, 0], [-56, 40], [56, 40], [-56, -40], [56, -40], [-56, 90], [56, 90], [-56, -90], [56, -90], [0, 130], [0, -130]];
 
     const CROWD = [0, 10, -10, 20, 32, 44].flatMap((y) => [0, -18, 18, -36, 36, -56, 56, -76, 76, -100, 100].map((x) => [x, y])), PIN = 44, PINS = [0, 14, -14, 28, -28, 42].flatMap((y) => [0, -14, 14, -28, 28, -42, 42].map((x) => [x, y]));
-    let lens = null, packed = false, afar = false, settled = '', top0 = 0, side = 0, foot = 0;
+    let lens = null, packed = false, afar = false, settled = '', raw1 = false, top0 = 0, side = 0, foot = 0;
     const over2 = (b, x0, y0, x1, y1) => Math.max(0, Math.min(x1, b[2]) - Math.max(x0, b[0])) * Math.max(0, Math.min(y1, b[3]) - Math.max(y0, b[1]));   // how much of a sign lies on what is there
     // the nearest place that covers the least, and it does not jump for little
     function roomFor(s, x, y, w, high, list, wide, down, taken) {
@@ -463,7 +463,8 @@
     const footOf = (s, p, d) => ({ x: Math.max(s.w / 2 + side, Math.min(cam.w - s.w / 2 - side, p.x)) + d[0] * Math.max(1, s.w / 104), y: Math.max(top0, Math.min(foot - s.h, p.y - mix(s.h * 0.8, 9, feet()))) + d[1], w: s.w, high: s.h, room: d });
     // The names of a region, all at once, once for each place she looks from (docs/WORLD.md, "Each house is a game")
     function settle(base) {
-      const mine = signs.filter((s) => s.corner && s.show()), key = [goal ? '' : [cam.w, cam.h, Math.round(v / 3), Math.round(tx / 3), Math.round(tz / 3)], mine.map((s) => [s.corner.c.id, s.corner.a && s.corner.a.h])].join('|'); if (key === settled) return; const come = settled[0] === '|'; settled = key;
+      const mine = signs.filter((s) => s.corner && s.show()), key = [goal ? '' : [cam.w, cam.h, Math.round(v / 3), Math.round(tx / 3), Math.round(tz / 3)], mine.map((s) => [s.corner.c.id, s.corner.a && s.corner.a.h])].join('|'); if (key === settled) return; const come = settled[0] === '|' || raw1; settled = key;   // come: she has just arrived, or the names have another size: where they stood before does not count
+      raw1 = mine.some((s) => !s.corner.a);   // …nor where they are put before every house is drawn
       const lie = (a, b) => over2(b, a[0] - 3, a[1], a[2] + 3, a[3]) * 14 + (over2(b, a[2] - 46, a[1], a[2], a[3]) + over2(a, b[2] - 46, b[1], b[2], b[3])) * 60, doors = mine.map((s) => paint.toScreen(s.corner.x, s.corner.y, s.corner.z));
       const all = mine.map((s, i) => { const p = roofOf(s.corner); return CROWD.map((d) => {
         const { x, y } = footOf(s, p, d), b = [x - s.w / 2, y, x + s.w / 2, y + s.h], far1 = doors.map((q) => Math.hypot(q.x - x, q.y - y)), own = far1.splice(i, 1)[0];

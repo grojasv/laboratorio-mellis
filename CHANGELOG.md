@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.77.1] — 2026-12-27
+### Fixed
+- On a slow phone or tablet the names of a region could be laid over its houses, and stay there: they were placed while the drawings of the houses were still leaving the screen, or before every house was drawn, and nothing placed them again. They now keep away only from what stays (`settle` in `world/land/map.js`). Seen by the tests on GitHub, and repeated here with the browser slowed down six times.
+
 ## [1.77.0] — 2026-12-27
 ### Added
 - **A calmer first visit.** Who has never played finds three houses on the island (El bosc de la Nou, Laboratori de pocions, El circuit de na Chita) and soft clouds over the rest, instead of twenty-one houses at once. Every finished round opens one region more, five in all; a button in the list of games opens everything at any time. Families told us the whole island was too much at first.
