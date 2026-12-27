@@ -3444,6 +3444,8 @@ test('island: the first minute with no land painted: a finger to the place and t
   await hub(page);
   assert.ok(await page.locator('#world-finger').isVisible() && await page.locator('#world-last').isHidden(), 'a finger on ▶, and no prize yet');
   await page.goto(`${URL_}world/index.html?land=double`);
+  const starts = (world) => page.evaluate((w) => { const was = localStorage.getItem('mellis.world'); localStorage.setItem('mellis.world', JSON.stringify(w)); const go = Mellis.world.play('memory').endsWith('?go=1'); if (was === null) localStorage.removeItem('mellis.world'); else localStorage.setItem('mellis.world', was); return go; }, world);
+  assert.deepEqual([await starts({}), await starts({ c: { memory: { p: { frog: 1 } } } })], [true, false], 'the first round is for who has no prize of the game, also with the whole island open');
   const click = async (sel) => { await page.locator(`${sel}:has(.w-finger)`).waitFor(); assert.equal(await page.locator('.view:not([hidden]) .w-finger:visible').count(), 1, 'one finger'); await page.locator(`${sel}:has(.w-finger)`).click(); };
   await click('.w-sign');
   await click('.w-plate');

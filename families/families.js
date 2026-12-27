@@ -13,6 +13,7 @@
       'El Laboratorio Mellis es una colección de juegos para que los niños y niñas de 6 a 8 años aprendan, en catalán, castellano e inglés. Aquí tenéis, en pocas palabras, qué hace cada juego.',
       'Laboratorio Mellis is a collection of learning games for children aged 6 to 8, in Catalan, Spanish and English. Here is, in a few words, what each game does.'),
     open: L('Obre el laboratori', 'Abre el laboratorio', 'Open the lab'),
+    first: L('La primera partida: un minut, i s’aprèn jugant', 'La primera partida: un minuto, y se aprende jugando', 'The first round: one minute, and you learn by playing'),
     share: L('Comparteix el laboratori', 'Comparte el laboratorio', 'Share the lab'),
     copied: L('Enllaç copiat! ✅', '¡Enlace copiado! ✅', 'Link copied! ✅'),
     shareText: L(
@@ -145,14 +146,18 @@
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const points = (list) => list.map(([icon, text]) =>
     `<li><span class="pi">${icon}</span><span>${esc(M.t(text))}</span></li>`).join('');
+  // A game that knows how to begin by itself (go): its first round, the one that teaches it, again
   const card = (g) => `
-    <a class="card" href="../${g.path}" style="border-left-color:${g.color}">
-      <span class="icon">${g.icon}</span>
-      <div>
-        <h4>${esc(M.t(g.name))}</h4>
-        <p>${esc(M.t(g.guide || g.tagline))}</p>
-      </div>
-    </a>`;
+    <div class="card" style="border-left-color:${g.color}">
+      <a class="game" href="../${g.path}">
+        <span class="icon">${g.icon}</span>
+        <div>
+          <h4>${esc(M.t(g.name))}</h4>
+          <p>${esc(M.t(g.guide || g.tagline))}</p>
+        </div>
+      </a>
+      ${g.go ? `<a class="first" href="../${g.path}?go=1">▶️ ${esc(M.t(T.first))}</a>` : ''}
+    </div>`;
 
   function render() {
     document.title = `${M.t(T.title)} · Laboratorio Mellis`;
