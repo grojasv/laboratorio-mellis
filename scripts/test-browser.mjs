@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pool } from './pool.mjs';
+import { faster, pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
 import { NOW, OLD } from './house-saves.mjs';
 
@@ -25,10 +25,12 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsa
 
 // first: a child who has never been here, with the island still under its clouds; without it, all of the island is open, as for who played before.
 // text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a phone's text-size setting sets it.
-const { test, run } = pool('test-browser', async (name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, text = 100, first = false } = {}, fn) => {
+const { test, run } = pool('test-browser', async (name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, text = 100, first = false, pace = +process.env.PACE || (/^first visit/.test(name) ? 1 : 3) } = {}, fn) => {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
+  if (pace !== 1) await faster(ctx, page, pace);
+  if (process.env.CPU) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU });
   const errors = [];
   // Chrome's own report when it skips a page-to-page view transition (the page still navigates; no app code takes part)
   // is not an app error: emulated phones resize the viewport mid-navigation.
@@ -1174,8 +1176,8 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 13
     await fits(page, [...TOP, '#sum-say', '.mini', '#sum-next'], 'hat: after a turn');
     if (oneScreen) await inTheClear(page, '.mini, #sum-next', 'hat: after a turn');
 
-    // turns 2 and 3: guessed cards until the time runs out
-    await page.evaluate(() => window.__hat.speed(15000, 40));
+    // turns 2 and 3: guessed cards until the time runs out (the clock jumps to its end: nobody waits for it, and a busy machine has time for its seven cards)
+    await page.evaluate(() => window.__hat.speed(60000, 40));
     for (const turn of [1, 2]) {
       await page.locator('#sum-next').click();
       assert.equal((await state()).turn, turn, 'the next one wears the hat');
@@ -1183,6 +1185,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 13
       await page.locator('#ready').click();
       await page.waitForFunction(() => window.__hat().playing);
       for (let i = 0; i < 7; i++) { await page.locator('#got').click(); await page.waitForTimeout(380); }
+      await page.evaluate(() => { const now = performance.now; performance.now = () => now.call(performance) + 60000; setTimeout(() => { performance.now = now; }, 900); });
       await page.locator('#summary:not([hidden])').waitFor({ timeout: 20000 });
       assert.match(await page.locator('#sum-say').innerText(), /^Temps!/, 'time is up');
     }
@@ -2055,7 +2058,7 @@ test('animals: a mission of beaks (a miss gives no hint, the 2nd shows it, 0 hea
   assert.equal(await page.locator('.lives.gold').count(), Object.keys(won).length, 'they live in the reserve');
 });
 // The refuge: the land is hers (its rules: scripts/test.mjs). Only a browser sees that a finger moves it, who comes home, and the burst.
-test('animals: in the refuge the land goes up with her finger and the vulture finds its top, a mountain up to the sky bursts and throws everybody, and her land stays', { width: 360, height: 640 }, async (page) => {
+test('animals: in the refuge the land goes up with her finger and the vulture finds its top, a mountain up to the sky bursts and throws everybody, and her land stays', { width: 360, height: 640, pace: 1 }, async (page) => {
   const door = `${URL_}world/index.html?fixture=1&corner=animals&all=1&land=double`, look = () => page.evaluate(() => { const { land, g, x, ...l } = Mellis.world.def('animals').own.look(); return { ...l, land, g }; });
   await page.goto(`${door}#animals`);
   await page.locator('.animals-w').waitFor();
@@ -4046,7 +4049,7 @@ test('island: every game is one tap away with no land painted: the last one firs
   await page.locator('.g').first().waitFor();
   assert.match(await page.locator('.tray a.x').getAttribute('href'), /index\.html$/);
 });
-test('island: the phone\'s back and ⬅️ take the same steps: prize, album, house, the list where she was, whole island, hub; also after a game', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
+test('island: the phone\'s back and ⬅️ take the same steps: prize, album, house, the list where she was, whole island, hub; also after a game', { width: 360, height: 640, motion: 'reduce', pace: 1 }, async (page) => {
   await page.goto(URL_);
   await page.evaluate(() => localStorage.setItem('mellis.world', JSON.stringify({ c: { clock: { p: { owl: 2 } } }, y: { circle: 1 } })));
   const at = () => page.evaluate(() => (window.Mellis && Mellis.island ? [document.getElementById('pcard').hidden ? '' : 'prize', document.getElementById('tray').hidden ? '' : document.querySelector('.places') ? 'list' : 'album', location.hash, document.querySelector('.places') ? (WorldList.place(document.getElementById('tray')) || []).join() : ''].join(' ').replace(/ +/g, ' ').trim() : 'hub'));
@@ -4808,14 +4811,13 @@ test('town: on the island a finger that moves brings the giants wherever it star
     for (let k = 0; k < 160; k++) { const l = await look(); if (l.line.includes(id)) break; assert.ok(k < 159, `${id} joins in`); await page.mouse.move(...at(l, [l.doors[id][0], l.doors[id][1] + 3])); await page.waitForTimeout(60); }
   }
   await page.mouse.up(); await state('tower');
-  await page.waitForTimeout(1900);
-  const people = await page.locator('.town-p.walk').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height));
-  assert.ok(people.length >= 2 && people.every((h) => h > 150), `they fill the screen: ${people}`);
-  await state('idle');
+  const people = () => page.locator('.town-p.walk').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height)));
+  await page.waitForFunction(() => { const l = [...document.querySelectorAll('.town-p.walk')]; return l.length >= 2 && l.every((e) => e.getBoundingClientRect().height > 150); }).catch(async () => assert.fail(`they fill the screen: ${await people()}`));
+  await state('idle'); await page.waitForTimeout(700);
   const end = await look();
   assert.ok(end.last.people >= 2 && end.paved > 0 && end.seen.z === 1, 'they climbed, the streets they walked are paved, and the whole village is back');
   await page.mouse.move(...at(end, [end.doors.baker[0], end.doors.baker[1] - 25])); await page.mouse.down();
-  await page.locator('.town-mark').first().waitFor();             // a finger that stays picks the house up: every plot says so
+  await page.locator('.town-mark').first().waitFor();                        // a finger that stays picks the house up: every plot says so
   await page.mouse.move(...at(end, [end.doors.gardener[0], end.doors.gardener[1] - 20]), { steps: 12 }); await page.mouse.up();
   await page.waitForFunction(([a, b]) => { const q = Mellis.world.def('town').own.look().order; return q[a] === 'gardener' && q[b] === 'baker'; }, [end.order.indexOf('baker'), end.order.indexOf('gardener')]);
 });

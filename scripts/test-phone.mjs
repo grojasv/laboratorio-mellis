@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pool } from './pool.mjs';
+import { faster, pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
 
 let chromium;
@@ -35,10 +35,12 @@ const server = live ? null : await serve();
 const URL_ = live || server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
-const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (name, phone, { sw = false, standalone = false } = {}, fn) => {
-  const { viewport, deviceScaleFactor, userAgent } = phone;
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor, userAgent, isMobile: true, hasTouch: true, locale: 'ca-ES', serviceWorkers: sw ? 'allow' : 'block' });
+const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (name, phone, { sw = false, standalone = false, pace = live ? 1 : 3 } = {}, fn) => {
+  const { viewport, userAgent } = phone;
+  // a phone's dots (9 for each one of the page) change no size and no place, and GitHub's computer paints them all by hand: only the live check has them
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: live ? phone.deviceScaleFactor : 1, userAgent, isMobile: true, hasTouch: true, locale: 'ca-ES', serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
+  if (pace !== 1) await faster(ctx, page, pace);
   const errors = [];
   // Chrome's own report when it skips a page-to-page view transition (the page still navigates; no app code takes part)
   // is not an app error: emulated phones resize the viewport mid-navigation.
@@ -258,7 +260,7 @@ for (const phone of PHONES) {
 
 // ---------- the phone on its side ----------
 // The screen itself is the kit's and has its tests there. Here, what is the lab's: the twins on it, and time that stands still under it.
-test('on its side: the twins ask to turn the phone, no time goes by and a recording waits; upright again the same question, hearts and line', PHONES[1], {}, async (page) => {
+test('on its side: the twins ask to turn the phone, no time goes by and a recording waits; upright again the same question, hearts and line', PHONES[1], { pace: 1 }, async (page) => {
   const { width, height } = PHONES[1].viewport;
   const turn = async (rest) => {
     await page.setViewportSize({ width: height, height: width });

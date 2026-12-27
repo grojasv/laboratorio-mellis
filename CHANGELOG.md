@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Changed
+- The browser tests take about half the time: the page's own time goes three times as quick in them (`pace`, `scripts/pool.mjs`), and the tests of the voice share one browser and get their clips from the test server.
+
 ## [1.78.0] — 2026-12-27
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).

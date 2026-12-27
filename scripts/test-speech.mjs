@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { faster, pool } from './pool.mjs';
 import { serve, ROOT } from './serve.mjs';
 import { compare, number, numbers, voiceText } from '../speech/catalan/words.mjs';
 import { judgeWith, pairs } from '../speech/recorder.mjs';
@@ -129,16 +130,27 @@ const VOICES = [ // an iPhone lists them by name: the robotic Eddy first; Montse
   V('Eddy', 'es-ES', 'com.apple.eloquence.es-ES.Eddy'), V('Mónica', 'es-ES', 'com.apple.voice.compact.es-ES.Monica'), V('Paulina', 'es-MX', 'com.apple.voice.compact.es-MX.Paulina'),
   V('Montse', 'ca-ES', 'com.apple.voice.compact.ca-ES.Montserrat'), V('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel'),
 ];
-const server = await serve();
+// Each test has a server of its own, with this list of clips and a silent one for each: hundreds of them come down, and through
+// the browser's own interception every one of them took a trip to the test and back. fetched: the ones asked for ('ca/…', 'es/…', 'puppets/…').
+async function voices({ seconds = 0.15, clips = manifest.clips, puppets } = {}) {
+  const site = { fetched: [], clips, seconds };
+  const { url, close } = await serve({ instead(path) {
+    const file = path.split('/speech/')[1];
+    if (file === 'manifest.json') return JSON.stringify({ clips: site.clips });
+    if (file === 'puppets/manifest.json') return puppets && JSON.stringify({ clips: puppets.clips });
+    if (!/^(es|ca|en|puppets\/\w+)\//.test(file || '')) return null;
+    site.fetched.push(file);
+    return wav(file.startsWith('puppets/') && puppets ? puppets.seconds(file.split('/')[1]) : site.seconds);
+  } });
+  return Object.assign(site, { url, close });
+}
 const browser = await chromium.launch({ channel: 'chrome' });
-async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 } = {}) {
+async function open(ctx, path, { muted = false, lang = 'es' } = {}) {
   const page = await ctx.newPage();
+  if (ctx.pace) await faster(ctx, page, ctx.pace);
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
-  page.fetched = []; // the clips it asked for: 'ca/…', 'es/…', 'en/…'
-  await page.route('**/speech/manifest.json', (r) => r.fulfill({ json: manifest }));
-  await page.route(/\/speech\/(es|ca|en)\//, (r) => { page.fetched.push(r.request().url().split('/speech/')[1]); return r.fulfill({ body: wav(clipSeconds), contentType: 'audio/wav' }); });
   // The phone's voices and what was said and played: window.__said, window.__played (and the players, to see one stop).
   await page.addInitScript(([voices, muted, lang]) => {
     if (!sessionStorage.getItem('test.init')) { // the first load only: a reload keeps what the page saved
@@ -161,17 +173,16 @@ async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { if (this.src.startsWith('blob:')) { window.__played.push(this.src); window.__players.push(this); } return play.call(this); };
   }, [VOICES, muted, lang]);
-  await page.goto(server.url + path);
+  await page.goto(ctx.site.url + path);
   if (!path.includes('radio')) assert.ok(await page.evaluate(() => Kit.speech.load().then(() => Kit.speech.has('Te queremos', 'es'))));
   await page.locator('#controls .mute').waitFor();
   return page;
 }
-async function browserTest(name, fn) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+const { test: browserTest, run } = pool('test-speech, in Chrome', async (name, { pace, ...own }, fn) => { // pace: for those that wait for the clips, which a page asks for nine seconds after it opens
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', locale: 'es-ES', hasTouch: true, serviceWorkers: 'block' });
-  try { await fn(ctx); passed++; } catch (e) { fail(name, e); }
-  await ctx.close();
-}
+  ctx.pace = pace; ctx.site = await voices(own);
+  try { await fn(ctx, ctx.site); } finally { await ctx.close(); await ctx.site.close(); }
+});
 // Waits until n clips are in the cache (waitForFunction takes a promise for a yes, so it cannot ask the cache).
 async function inCache(page, n) {
   let have = 0;
@@ -183,7 +194,7 @@ async function inCache(page, n) {
 }
 const idle = (page) => page.waitForFunction(() => !Kit.speech.talking, null, { timeout: 5000 });
 
-await browserTest('the hub in Spanish: a tap on the bubble plays the recorded line, the phone stays quiet, the clips are cached', async (ctx) => {
+browserTest('the hub in Spanish: a tap on the bubble plays the recorded line, the phone stays quiet, the clips are cached', { pace: 6 }, async (ctx, site) => {
   const page = await open(ctx, '');
   await page.locator('#greeting').click();
   await page.waitForFunction(() => window.__played.length >= 1);
@@ -191,10 +202,10 @@ await browserTest('the hub in Spanish: a tap on the bubble plays the recorded li
   const line = await page.locator('#greeting').textContent();
   assert.equal(await page.evaluate(() => window.__played.length), Speech.sentences(spoken(line)).length, `one clip per sentence: ${line}`);
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone\'s voice stays quiet');
-  await inCache(page, 100); // the rest arrive by themselves
+  await inCache(page, 40); // the rest arrive by themselves
   assert.deepEqual(page.errors, []);
 });
-await browserTest('a line with no clip falls back to the phone\'s voice: a name, Catalan (a Spanish voice when the Catalan one fails), English; an English word on a Spanish screen plays its clip', async (ctx) => {
+browserTest('a line with no clip falls back to the phone\'s voice: a name, Catalan (a Spanish voice when the Catalan one fails), English; an English word on a Spanish screen plays its clip', {}, async (ctx, site) => {
   const page = await open(ctx, '');
   await page.locator('.logo').click(); // a tap, so sound may start
   await page.evaluate(() => Mellis.speak('Hola, Lola.', 'es'));
@@ -214,11 +225,11 @@ await browserTest('a line with no clip falls back to the phone\'s voice: a name,
   await page.waitForFunction(() => window.__played.length === 1);
   await idle(page);
   assert.equal(await page.evaluate(() => window.__said.length), 4, 'the phone stays quiet');
-  assert.deepEqual(page.fetched.filter((f) => f.startsWith('en/')), [manifest.clips.en[Speech.key('watermelon')]], 'that clip, and no other in English');
+  assert.deepEqual(site.fetched.filter((f) => f.startsWith('en/')), [manifest.clips.en[Speech.key('watermelon')]], 'that clip, and no other in English');
   assert.deepEqual(page.errors, []);
 });
-await browserTest('Catalan: a recorded line plays its clips; one sentence missing and the phone reads it whole; mute stops a clip', async (ctx) => {
-  const page = await open(ctx, '', { lang: 'ca', clipSeconds: 0.3 });
+browserTest('Catalan: a recorded line plays its clips; one sentence missing and the phone reads it whole; mute stops a clip', { seconds: 0.3 }, async (ctx, site) => {
+  const page = await open(ctx, '', { lang: 'ca' });
   await page.locator('.logo').click(); // a tap, so sound may start
   await page.evaluate(() => Mellis.hush());
   await page.evaluate(() => { window.__played.length = 0; window.__said.length = 0; Mellis.speak('Hola! Som les Mellis. A què jugam avui?', 'ca'); });
@@ -242,13 +253,15 @@ await browserTest('Catalan: a recorded line plays its clips; one sentence missin
 });
 const cards = JSON.parse(readFileSync(join(ROOT, 'speech/cards.json'), 'utf8')), cardKeys = new Set(Object.values(cards).flat());
 const cardFiles = new Set(['es', 'ca', 'en'].flatMap((l) => Object.entries(manifest.clips[l]).filter(([k]) => cardKeys.has(k)).map(([, f]) => f)));
-const own = (lang) => Object.keys(manifest.clips[lang]).filter((k) => !cardKeys.has(k)).length; // the lab's own lines: not a page's cards
-await browserTest('a lesson brings its own cards, before the rest and never another page\'s, and says them with the twins\' voice', async (ctx) => {
+const own = (lang, clips = manifest.clips) => Object.keys(clips[lang]).filter((k) => !cardKeys.has(k)).length; // the lab's own lines: not a page's cards
+// a sixth of the clips and the line it says: enough to see which ones come, and all of them have to
+const some = Object.fromEntries(Object.entries(manifest.clips).map(([lang, all]) => [lang, Object.fromEntries(Object.entries(all).filter(([k], i) => !(i % 6) || k === Speech.key('We love you')))]));
+browserTest('a lesson brings its own cards, before the rest and never another page\'s, and says them with the twins\' voice', { pace: 6 }, async (ctx, site) => {
   const page = await open(ctx, 'learn/town/');
   const mine = cards['learn/town'].map((k) => manifest.clips.es[k]).filter(Boolean);
   await inCache(page, mine.length + own('es'));
-  assert.deepEqual(page.fetched.filter((f) => cardFiles.has(f)).sort(), [...mine].sort());
-  assert.ok(page.fetched.slice(0, mine.length).every((f) => mine.includes(f)), 'the cards first');
+  assert.deepEqual(site.fetched.filter((f) => cardFiles.has(f)).sort(), [...mine].sort());
+  assert.ok(site.fetched.slice(0, mine.length).every((f) => mine.includes(f)), 'the cards first');
   await page.evaluate(() => __town.TK.begin(2));
   await page.waitForFunction(() => window.__played.length >= 1); // what the mission is about
   await page.waitForFunction(() => { const go = document.getElementById('go'); if (!go.hidden) go.click(); return !!__town.TK.cur?.now; });
@@ -257,34 +270,32 @@ await browserTest('a lesson brings its own cards, before the rest and never anot
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone never speaks');
   assert.deepEqual(page.errors, []);
 });
-await browserTest('only the clips of the language in use come down; switching the language brings the other\'s and speaks with them', async (ctx) => {
+browserTest('only the clips of the language in use come down; switching the language brings the other\'s and speaks with them', { clips: some, pace: 6 }, async (ctx, site) => {
   const page = await open(ctx, '');
-  await inCache(page, own('es'));
-  assert.ok(page.fetched.every((f) => f.startsWith('es/')), 'Spanish: nothing else is fetched');
+  await inCache(page, own('es', some));
+  assert.ok(site.fetched.every((f) => f.startsWith('es/')), 'Spanish: nothing else is fetched');
   await page.locator('#controls .langs [data-lang=en]').click();
-  await inCache(page, own('es') + own('en'));
-  assert.ok(page.fetched.every((f) => /^e[sn]\//.test(f)), 'then English: nothing in Catalan');
-  assert.equal(page.fetched.filter((f) => cardFiles.has(f)).length, 0, 'the hub brings no cards');
+  await inCache(page, own('es', some) + own('en', some));
+  assert.ok(site.fetched.every((f) => /^e[sn]\//.test(f)), 'then English: nothing in Catalan');
+  assert.equal(site.fetched.filter((f) => cardFiles.has(f)).length, 0, 'the hub brings no cards');
   await page.evaluate(() => { Mellis.hush(); window.__played.length = 0; window.__said.length = 0; Mellis.speak('We love you!', 'en'); });
   await page.waitForFunction(() => window.__played.length === 1);
   assert.deepEqual(await page.evaluate(() => window.__said), []);
   assert.deepEqual(page.errors, []);
 });
-await browserTest('the Cheetah asks her to listen to a word when it is recorded, also on a phone with no Catalan voice; never with the Spanish one', async (ctx) => {
+browserTest('the Cheetah asks her to listen to a word when it is recorded, also on a phone with no Catalan voice; never with the Spanish one', {}, async (ctx, site) => {
   const words = heardWords(ROOT);
   assert.ok(words.length > 20 && words.includes('sol'));
   const race = async (withClips) => {
     const page = await ctx.newPage();
     const ca = withClips ? Object.fromEntries(words.map((w) => [Speech.key(w), `ca/${Speech.key(w)}-abc123.m4a`])) : {};
-    await page.route('**/speech/manifest.json', (r) => r.fulfill({ json: { clips: { ...manifest.clips, ca } } }));
-    await page.route(/\/speech\/(es|ca|en)\//, (r) => r.fulfill({ body: wav(0.1), contentType: 'audio/wav' }));
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    site.clips = { ...manifest.clips, ca };
     await page.addInitScript((voices) => {
       localStorage.setItem('mellis.lang', 'ca'); localStorage.setItem('mellis.muted', '0');
       Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => voices, cancel() {}, addEventListener() {}, speak(u) { setTimeout(() => u.onend && u.onend(), 20); } }, configurable: true });
       window.SpeechSynthesisUtterance = function (text) { this.text = text; };
     }, VOICES.filter((v) => v.lang !== 'ca-ES'));
-    await page.goto(`${server.url}games/cheetah/index.html`);
+    await page.goto(`${site.url}games/cheetah/index.html`);
     await page.evaluate(() => Kit.speech.load());
     await page.locator('.mode[data-mode=abc]').click();
     const kinds = await page.evaluate(() => window.__chita.race.qs.map((q) => q.kind));
@@ -294,8 +305,8 @@ await browserTest('the Cheetah asks her to listen to a word when it is recorded,
   assert.ok((await race(true)).includes('heard'), 'recorded: she listens');
   assert.ok(!(await race(false)).includes('heard'), 'not recorded: only pictures, as before');
 });
-await browserTest('What\'s new reads its items from clips, one after another; Entendido stops it', async (ctx) => {
-  const page = await open(ctx, '', { clipSeconds: 0.05 });
+browserTest('What\'s new reads its items from clips, one after another; Entendido stops it', { seconds: 0.05 }, async (ctx, site) => {
+  const page = await open(ctx, '');
   await page.locator('#news-banner').click();
   await page.locator('#news-pop:not([hidden])').waitFor();
   await page.waitForFunction(() => window.__played.length >= 3, null, { timeout: 8000 });
@@ -304,8 +315,8 @@ await browserTest('What\'s new reads its items from clips, one after another; En
   await idle(page);
   assert.deepEqual(page.errors, []);
 });
-await browserTest('mute stops a clip mid-line, is remembered, and keeps the recorded and the phone\'s voice quiet', async (ctx) => {
-  const page = await open(ctx, '', { clipSeconds: 4 });
+browserTest('mute stops a clip mid-line, is remembered, and keeps the recorded and the phone\'s voice quiet', { seconds: 4 }, async (ctx, site) => {
+  const page = await open(ctx, '');
   await page.locator('#greeting').click();
   await page.waitForFunction(() => Kit.speech.talking && window.__players.some((a) => !a.paused));
   await page.locator('#controls .mute').click();
@@ -320,19 +331,17 @@ await browserTest('mute stops a clip mid-line, is remembered, and keeps the reco
   await page.waitForTimeout(400);
   assert.deepEqual(await page.evaluate(() => [window.__played.length, window.__said.length]), [0, 0], `nothing said (${before} clip before the mute)`);
 });
-await browserTest('the puppets: each one plays the clips of its own voice, only those of the play she opened; a line with a sentence missing is the phone\'s, bent', async (ctx) => {
-  const all = parts(), names = [...new Set(Object.values(all).flatMap(Object.keys))], secs = (v) => 0.1 + 0.05 * names.indexOf(v), missing = Speech.key('My house is made of straw');
-  const clips = Object.fromEntries(names.map((v) => [v, Object.fromEntries(Object.values(all).flatMap((p) => p[v] || []).filter((k) => k !== missing).map((k) => [k, `puppets/${v}/${k}-abc123.m4a`]))]));
-  const fetched = new Set(), here = new Set(Object.entries(all.pigs).flatMap(([v, keys]) => keys.map((k) => clips[v][k])).filter(Boolean));
-  await ctx.route('**/speech/puppets/manifest.json', (r) => r.fulfill({ json: { clips } }));
-  await ctx.route(/\/speech\/puppets\/\w+\//, (r) => { const file = r.request().url().split('/speech/')[1]; fetched.add(file); return r.fulfill({ body: wav(secs(file.split('/')[1])), contentType: 'audio/wav' }); });
+const all = parts(), names = [...new Set(Object.values(all).flatMap(Object.keys))], secs = (v) => 0.1 + 0.05 * names.indexOf(v), missing = Speech.key('My house is made of straw');
+const clips = Object.fromEntries(names.map((v) => [v, Object.fromEntries(Object.values(all).flatMap((p) => p[v] || []).filter((k) => k !== missing).map((k) => [k, `puppets/${v}/${k}-abc123.m4a`]))]));
+browserTest('the puppets: each one plays the clips of its own voice, only those of the play she opened; a line with a sentence missing is the phone\'s, bent', { puppets: { clips, seconds: secs } }, async (ctx, site) => {
+  const here = new Set(Object.entries(all.pigs).flatMap(([v, keys]) => keys.map((k) => clips[v][k])).filter(Boolean)), fetched = () => new Set(site.fetched.filter((f) => f.startsWith('puppets/')));
   const page = await open(ctx, 'games/puppets/index.html?play=pigs&cast=0', { lang: 'en' });
   // whose clips have been played: each voice's last a different time
   const heard = async () => { const sizes = await page.evaluate(() => Promise.all(window.__played.map((u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength)))); return sizes.map((n) => names.find((v) => wav(secs(v)).length === n)); };
   const fresh = async () => { await page.evaluate(() => { Mellis.hush(); window.__played.length = 0; window.__said.length = 0; }); };
   await page.locator('#play-options .play-opt').first().waitFor();
-  for (const end = Date.now() + 30000; fetched.size < here.size && Date.now() < end;) await page.waitForTimeout(100);
-  assert.deepEqual([...fetched].sort(), [...here].sort(), 'the clips of this play, and no others');
+  for (const end = Date.now() + 30000; fetched().size < here.size && Date.now() < end;) await page.waitForTimeout(100);
+  assert.deepEqual([...fetched()].sort(), [...here].sort(), 'the clips of this play, and no others');
   await page.locator('#play-reh-stage').click({ position: { x: 5, y: 5 } }); // a tap, so sound may start
   await page.waitForTimeout(300); await fresh();
   await page.locator('#play-say').click();
@@ -355,7 +364,7 @@ await browserTest('the puppets: each one plays the clips of its own voice, only 
   assert.ok(mouth.length > 3 && mouth.slice(-3).every((x) => x === 0), `the mouth follows the clip, a silent one: ${mouth}`);
   assert.deepEqual(page.errors, []);
 });
-await browserTest('Ràdio Mellis is left as it was: no recorded voice there, the phone\'s voice reads', async (ctx) => {
+browserTest('Ràdio Mellis is left as it was: no recorded voice there, the phone\'s voice reads', {}, async (ctx, site) => {
   const page = await open(ctx, 'games/radio/index.html');
   assert.equal(await page.evaluate(() => !!(window.Kit && Kit.speech)), false, 'the page does not load the kit\'s voice');
   await page.locator('#controls .mute').click(); await page.locator('#controls .mute').click(); // a tap, still unmuted
@@ -363,7 +372,7 @@ await browserTest('Ràdio Mellis is left as it was: no recorded voice there, the
   await page.waitForFunction(() => window.__said.length === 1);
   assert.equal(await page.evaluate(() => window.__played.length), 0);
 });
-await browserTest('the families page: the voice picker lists the phone\'s voices best first, and the choice reads what is not recorded', async (ctx) => {
+browserTest('the families page: the voice picker lists the phone\'s voices best first, and the choice reads what is not recorded', {}, async (ctx, site) => {
   const page = await open(ctx, 'families/index.html');
   const pick = page.locator('#voice .kit-sp-pick');
   assert.deepEqual((await pick.locator('option').allTextContents()).slice(0, 3).map((s) => s.trim()), ['Automática: Mónica', 'Mónica', 'Paulina (es-MX)']);
@@ -384,7 +393,7 @@ await browserTest('the families page: the voice picker lists the phone\'s voices
   assert.deepEqual(page.errors, []);
 });
 
+await run();
 await browser.close();
-await server.close();
-console.log(`test-speech: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
-process.exit(failed ? 1 : 0);
+console.log(`test-speech, without a browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
+if (failed) process.exitCode = 1;

@@ -12,13 +12,14 @@ const TYPES = {
   '.md': 'text/markdown; charset=utf-8', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 
-// rewrite(path, body) can change a file on its way out (the update test serves a newer sw.js this way).
-export async function serve({ root = ROOT, port = 0, host = '127.0.0.1', rewrite } = {}) {
+// rewrite(path, body) can change a file on its way out (the update test serves a newer sw.js this way); instead(path) gives a body
+// of its own for a file, also one that is not there (the test of the voice serves its clips this way), or nothing: the file.
+export async function serve({ root = ROOT, port = 0, host = '127.0.0.1', rewrite, instead } = {}) {
   const server = createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = path.endsWith('/') ? `${path}index.html` : path;
     try {
-      let body = await readFile(join(root, file));
+      let body = (instead && instead(file)) || await readFile(join(root, file));
       if (rewrite) body = rewrite(file, body) ?? body;
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }).end(body);
     } catch { res.writeHead(404).end('not found'); }
