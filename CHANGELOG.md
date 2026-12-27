@@ -4,6 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.76.2] — 2026-12-27
+### Fixed
+- **On the first visit to the island, a tap where the hand points opens the house.** The children with kites who walk behind the tree took the tap, although nobody could see them there, and nothing opened. While the hand is on a house, all of it is its door; and at any time a child or an animal behind a building no longer takes the finger from it.
+
+### Changed
+- The island's test puts somebody behind and before that house and touches all around the hand.
+- Service worker cache `laboratorio-mellis-1.76.2`.
+
 ## [1.76.1] — 2026-12-27
 ### Fixed
 - **On upright phones a name on the island could stand over its own house and hide it.** The names of a region are now placed all at once, at the foot of their houses, and every house is seen; the camera looks from a little higher, and Palma is framed a little to the east.
