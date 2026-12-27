@@ -635,6 +635,14 @@ test('potions: every ingredient has just one measure, real slips, a complete rec
       default: assert.fail(q.kind);
     }
   };
+  const short = deal(1, [], '', true);
+  const retry = deal(1, short.map(q => q.key), short[0].key, true);
+  assert.notEqual(short[0].key, retry[0].key);
+  for (const cards of [short, retry]) {
+    assert.equal(cards.map(q => q.parts[1]).join(''), '+−+−');
+    assert.equal(new Set(cards.map(q => q.key)).size, 4);
+    for (const q of cards) assert.ok(Math.max(q.parts[0], q.parts[2], q.answer) <= 10 && solves(q, q.answer));
+  }
   for (const level of [1,2,3,4,5,6,9,10,11,12]) {
     const all = level === 12 ? [] : pool(level);
     if (level === 9) assert.equal(Math.max(...all.map(q => q.answer)), 999);
@@ -1385,6 +1393,11 @@ test('cheetah: complete spelling families, sums, mixed gates and fresh practice 
   for (const file of ['data', 'quiz']) vm.runInContext(readFileSync(join(root, 'games/cheetah/cheetah-' + file + '.js'), 'utf8'), box);
   vm.runInContext(readFileSync(join(root, 'world/corners/cheetah.js'), 'utf8'), box);
   const { CHITA_WORDS: words, CHITA_QUIZ: quiz, CHITA_TRACK: track } = box.window;
+  weak = [{ skill: 'num:hundred', value: '10 + ? = 100' }];
+  const short = quiz.makeRace('num', [], true);
+  const retry = quiz.makeRace('num', short, true);
+  assert.equal(new Set([...short, ...retry].map(q => q.show)).size, 10);
+  for (const q of [...short, ...retry]) assert.ok(q.skill === 'num:add' && +q.answer <= 10);
   assert.equal(new Set(track.pieces.map(p => p.id)).size, 12);
   const lap = track.readLap(['whale', 'bridge', 'whale', null, 'orbit', 'unknown'], { whale:1, orbit:3, unknown:1 });
   assert.equal(lap.length, 12);

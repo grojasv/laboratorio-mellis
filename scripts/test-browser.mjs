@@ -1649,6 +1649,93 @@ const hidden = (page) => page.evaluate(() => {
   const a = left[0], b = left.find((i) => i !== a && cards[i].pairId === cards[a].pairId);
   return { a, b, other: left.find((i) => i !== a && i !== b) };
 });
+// The island's first three doors. The ordinary rounds, including misses and reveals, have their own tests.
+async function firstGift(page, id) {
+  const gift = page.locator('#win .w-gift');
+  await gift.waitFor();
+  await inTheClear(page, '#win .w-gift', id + ': the way to the parcel');
+  assert.equal(await page.locator('#win :is(a,button):visible').count(), 1);
+  assert.equal(await gift.getAttribute('href'), URL_ + 'world/index.html#' + id);
+  assert.equal(await page.evaluate(id => Mellis.world.parcels(id).length, id), 1);
+}
+
+test('first visit: memory opens on pictures and finishes without the feast arrow', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(WOOD + '?go=1');
+  const { deck, cards } = await wood(page);
+  assert.equal(deck, 'classic');
+  assert.equal(cards.length, 8);
+  assert.equal(await page.locator('.card.first-touch').count(), 1);
+  await inTheClear(page, '.card', 'the little board');
+  for (let i = 0; i < cards.length / 2; i++) {
+    await page.waitForFunction(() => !__memory().locked);
+    const { a, b } = await hidden(page);
+    await page.locator('.card').nth(a).tap();
+    if (!i) {
+      await page.locator('[data-lang=es]').tap();
+      assert.equal(await page.locator('.first-touch').count(), 0);
+    }
+    await page.locator('.card').nth(b).tap();
+    await page.locator('#show').waitFor();
+    await page.waitForTimeout(500);
+    await page.locator('#show').tap();
+  }
+  await firstGift(page, 'memory');
+});
+
+test('first visit: potions from the first bottle to the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/potions/index.html?go=1');
+  assert.equal(await page.locator('.bottle.first-touch').count(), 1);
+  await inTheClear(page, '#answers .bottle', 'the first dose');
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction(i => __potions().done === i && !__potions().busy, i);
+    const task = await page.evaluate(() => __potions().task);
+    if (task) {
+      await page.locator('#' + task).tap();
+      await page.waitForFunction(() => !__potions().busy && !__potions().task);
+    }
+    const n = answerOf(await page.locator('#question').innerText());
+    await page.locator('#answers [data-n="' + n + '"]').tap();
+    if (!i) await page.locator('[data-lang=en]').tap();
+    assert.equal(await page.locator('.first-touch').count(), 0);
+    await page.locator('#mix').tap();
+  }
+  for (let i = 0; i < 3; i++) await page.locator('#shaker').tap();
+  await firstGift(page, 'potions');
+});
+
+test('first visit: Chita waits for a lane and keeps the full race record separate', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/cheetah/index.html?go=1');
+  await page.locator('#lanes span').first().waitFor();
+  assert.equal(await page.locator('#lanes .first-touch').count(), 1);
+  assert.ok(await page.locator('#dash').isHidden());
+  assert.ok(await page.evaluate(() => __chita.race.gate.waiting));
+  await onScreen(page, '#lanes span, #question', 'the first gate');
+  for (let i = 0; i < 5; i++) {
+    await page.waitForFunction(i => {
+      const r = __chita.race;
+      if (r.showT) r.showT = .999;
+      if (r.gate?.result === 'right') r.gate.d = -10;
+      return r.qi === i && r.gate && !r.gate.result;
+    }, i);
+    const lane = await page.evaluate(() => {
+      const g = __chita.race.gate;
+      return g.opts.indexOf(g.q.answer);
+    });
+    const sign = await page.locator('#lanes span').nth(lane).boundingBox();
+    await page.touchscreen.tap(sign.x + sign.width / 2, sign.y + sign.height / 2);
+    if (!i) await page.locator('[data-lang=es]').tap();
+    assert.equal(await page.locator('.first-touch').count(), 0);
+    await page.evaluate(() => { __chita.race.gate.d = 2; });
+  }
+  await page.waitForFunction(() => {
+    const r = __chita.race;
+    if (r.gate?.result === 'right') r.gate.d = -10;
+    return r.phase === 'arrival';
+  });
+  await firstGift(page, 'cheetah');
+  assert.equal(await page.evaluate(() => Mellis.store.get('mellis.cheetah', {}).best?.num), undefined);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

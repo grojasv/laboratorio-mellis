@@ -6,7 +6,8 @@
   const FOUND='mellis.potions.discovered', STARS='mellis.potions.stars', LAST='mellis.potions.last', EFFECTS='mellis.potions.effects';
   const discovered=()=>M.store.get(FOUND,[]).filter(key=>orders.some(o=>o.trick===key));
   const SHELF = window.POTIONS_SHELF;
-  const ROUND = 6;                       // doses in a recipe outside the two shelf levels
+  const params=new URLSearchParams(location.search);
+  const firstVisit=params.get('go')==='1';
   const STORE_KEY = 'mellis.potions.creatures';
   const GOLD_KEY = 'mellis.potions.gold';      // creatures won with ⭐⭐⭐
 
@@ -335,7 +336,7 @@
   let suppressClickUntil = 0;
 
   const isShelfLevel = () => level === 7 || level === 8;
-  const roundTotal = () => (isShelfLevel() ? SHELF.SHELF_ROUND : ROUND);
+  const roundTotal = () => (isShelfLevel() ? SHELF.SHELF_ROUND : deck.length || 6);
 
   // ---------- Text ----------
   function renderText() {
@@ -384,6 +385,10 @@
     active: () => !busy && !$('play').hidden,
     onPick(btn, from) {
       if (busy || task) return;
+      if (current?.guide) {
+        current.guide=false;
+        $('answers').querySelector('.first-touch').classList.remove('first-touch');
+      }
       if (!level || from) {
         release();
         choose(btn, from);
@@ -827,7 +832,7 @@
     round.start();
     done = 0;
     const weak = M.store.get(WEAK, []);
-    deck = lvl && !isShelfLevel() ? deal(lvl, weak, deck[0]?.key) : [];
+    deck = lvl && !isShelfLevel() ? deal(lvl, weak, deck[0]?.key, firstVisit) : [];
     $('jugs').hidden=true;
     $('play').classList.remove('science','measuring');
     selectedSlot = null;
@@ -840,7 +845,8 @@
 
     closeStage();
     home.open(null);
-    if (lvl) M.store.set(LAST, lvl);
+    // Completing the short recipe must not send her straight to sums up to 100.
+    if (lvl && !firstVisit) M.store.set(LAST, lvl);
     $('my-potions').hidden = $('lab-book').hidden = true;
     $('play').classList.remove('shaking');
     $('shaker').hidden = true;
@@ -890,13 +896,16 @@
     $('play').classList.remove('waiting-for-stir');
     $('answers').classList.remove('rest');
     $('jugs').classList.remove('rest');
-    current={...deck[done]};
+    current={...deck[done],guide:firstVisit && !done};
     measure=0;
     missed=false;
     busy=false;
     current.opts=options(current);
     drawDose();
-    requestDose();
+    if (current.guide) {
+      xiSay(instructions.first);
+      setTimeout(() => { if (current.guide) M.speak(M.t(instructions.first),M.lang); },450);
+    } else requestDose();
   }
 
   function drawDose() {
@@ -913,6 +922,7 @@
       if(science) glass.ask(q); else $('question').innerHTML=questionHTML(q);
       if(!q.rack) q.rack=bottles(q.opts);
       $('answers').innerHTML=q.rack;
+      if(q.guide) $('answers').querySelector('[data-n="'+q.answer+'"]').classList.add('first-touch');
       if(science) for(const btn of $('answers').children) btn.querySelector('b').textContent=M.t(materials[btn.dataset.n]);
     }
     const ingredient=$('progress').children[done].dataset.symbol;
@@ -942,6 +952,7 @@
     $('cauldron').classList.remove('confirm');
   }
   const instructions = {
+    first: {ca:'Tria l’ampolla amb el resultat i toca el calder!',es:'¡Elige la botella con el resultado y toca el caldero!',en:'Pick the bottle with the answer and tap the cauldron!'},
     confirm:{ca:'Ara toca el calder!',es:'¡Ahora toca el caldero!',en:'Now tap the cauldron!'},
     drops: {ca:'Quantes gotes hi posam?',es:'¿Cuántas gotas echamos?',en:'How many drops go in?'},
     mix: {ca:'Remena amb el dit!',es:'¡Remueve con el dedo!',en:'Stir with your finger!'},
@@ -980,7 +991,7 @@
   // shaking the customer's bottle.
   const GESTURES = [['mix','pinch'],['fan','mix'],['pinch','fan']];
   function afterDose() {
-    if (done===ROUND) { fillBottle(); return; }
+    if (done===roundTotal()) { fillBottle(); return; }
     task=done===2 || done===4 ? GESTURES[orderIndex%3][done/2-1] : '';
     if (!task) {next();return;}
     $('question').hidden=true;
@@ -1564,7 +1575,7 @@
   }
 
   async function pour(btn, from) {
-    const color=done===ROUND-1 ? order.color : level===10 || level===11 ? COLORS[(done+orderIndex)%COLORS.length] : btn.dataset.color;
+    const color=done===roundTotal()-1 ? order.color : level===10 || level===11 ? COLORS[(done+orderIndex)%COLORS.length] : btn.dataset.color;
     if(!missed) remember(false);
     if (level===11) {
       await glass.prove(current);
@@ -1765,7 +1776,6 @@
       window.PotionOrders.watch($('effect'),by(trick),{gold:M.store.get(EFFECTS,[]).includes(trick),leave:()=>home.open('shelf-room')});
     },
   });
-  const params=new URLSearchParams(location.search);
   const requested=Number(params.get('order'));
   orderIndex=-1;
   guest(Number.isInteger(requested) && requested>0 && requested<=orders.length ? requested-1 : nextOrder());
@@ -1779,9 +1789,12 @@
   $('open-garden').addEventListener('click', () => { M.sounds.pop(); openGarden(); });
   $('close-garden').addEventListener('click', () => { M.sounds.pop(); $('garden').hidden = true; });
 
-  home.open('levels');
+  if (!firstVisit) home.open('levels');
   const directLevel=Number(params.get('level'));
-  if(params.has('effect')) { home.open(null); window.__stage=show($('effect'),{...order,...(params.get('who')&&{who:params.get('who')}),...(params.get('twist')&&{trick2:params.get('twist')})},{gold:params.has('gold'),finish(){}}); }
+  if(firstVisit) {
+    $('win').querySelector('.win-buttons').hidden=true;
+    start(1);
+  } else if(params.has('effect')) { home.open(null); window.__stage=show($('effect'),{...order,...(params.get('who')&&{who:params.get('who')}),...(params.get('twist')&&{trick2:params.get('twist')})},{gold:params.has('gold'),finish(){}}); }
   else if(Number.isInteger(directLevel) && directLevel>0 && directLevel<=12) play(directLevel,true);
   else if(params.has('bench')) start(0);
   else if(params.has('book')) home.open('book');

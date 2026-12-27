@@ -7,6 +7,7 @@
 (function () {
   const M = window.Mellis, D = window.NouData, A = window.NouArt, S = window.NouSounds, Scene = window.NouScene;
   const { pick } = M;
+  const first = location.search && new URLSearchParams(location.search).get('go') === '1';
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
   const PANTRY_KEY = 'mellis.memory.pantry', OPTS_KEY = 'mellis.memory.opts', BEST_KEY = 'mellis.memory.best', GROW_KEY = 'mellis.memory.grow', OLD_KEY = 'mellis.memory.old';
@@ -33,10 +34,11 @@
   const opts = Object.assign({ size: 6, players: 1 }, book(OPTS_KEY));
   if (![6, 8, 10].includes(opts.size)) opts.size = 6;
   if (opts.players !== 2) opts.players = 1;
+  if (first) Object.assign(opts, { size: 4, players: 1 }); // leave her saved board alone
   let run = 0, mode = null, line = TEXT.hello, sayIn = 'home-say', counting = null, result = null;
   const replay = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const G = {
-    M, D, A, S, L, $, opts, replay, Scene,
+    M, D, A, S, L, $, opts, replay, Scene, first,
     get team() { return opts.players === 2; },
     // later() and mine() belong to the round she is in: leaving it stops them
     later(ms, fn) { const r = run; return setTimeout(() => { if (r === run) fn(); }, ms); },
@@ -85,6 +87,7 @@
       M.store.set(BEST_KEY, best);
       M.world.win('memory', r.stars);
       result = { ...r, food: award(r.mode, r.stars === 3) };
+      if (first) { win(); return; }
       show('feast');
       feast.start(result);
     },
@@ -233,7 +236,10 @@
   M.music.button($('music-home'));
   addEventListener('mellis-mute', places);
   addEventListener('resize', () => { if (mode) { mode.layout(); fitSay(); } });
-  home();
+  if (first) {
+    $('back').hidden = $('again').hidden = true;
+    enter('classic');
+  } else home();
   renderText();
 
   // test hook: where she is, and a way straight to any place (__memory.enter('path'), .feast(3))
