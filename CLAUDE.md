@@ -18,7 +18,7 @@ Guessing must never pay. Use the shared `Mellis.round()` from `shared/app.js`; d
 10. **Checking before handing in**: a game may collect several unmarked answers (La impremta boja's page). Before she submits it offers a review, but never says whether, or how many, are wrong; each answer is then marked under the normal rule.
 
 ## The first round teaches (every game and lesson, current and future)
-The first time she opens a game she is already playing: a tiny easy round is its tutorial. Decided by the family on 27 December 2026. Live in El bosc de la Nou, Laboratori de pocions and El circuit de na Chita; the other 18 are getting theirs. A new game has it from its first release.
+The first time she opens a game she is already playing: a tiny easy round is its tutorial. Decided by the family on 27 December 2026. The games that have it say `go: true` in `games.js`; the others are getting theirs. A new game has it from its first release.
 
 1. **Straight into play**: no menu, no choice, no reading. The menu, the levels and the decks appear from the second time.
 2. **One spoken sentence and a finger** on the first thing to touch, then nothing explains: she learns by doing.

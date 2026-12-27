@@ -6,7 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [1.78.0] — 2026-12-27
 ### Added
-- The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (El bosc de la Nou, Laboratori de pocions and El circuit de na Chita for now).
+- The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).
 - **Bons amics** opens on Jan's scraped knee on a first visit. She can see what laughing does, wipe his tears and put on the plaster for her first parcel.
 - **El mercat de la Guardiola: first round (`?go=1`, `go: true`).** Straight into four customers on a simpler counter with 1 € and 2 € coins (one coin, another coin, 2 + 1, 2 + 2), a finger on the first coin and on Pay, and a short *Tot venut!* with those four straight to the parcel, with no long ticket.
 - **Què tenc al cap?** opens with three solo guesses and a turn describing a card to Capell, who makes two silly guesses before he gets it.
