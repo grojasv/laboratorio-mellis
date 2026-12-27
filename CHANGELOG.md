@@ -5,6 +5,8 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
 ## [Unreleased]
+### Added
+- **El mercat de la Guardiola: first round (`?go=1`, `go: true`).** Straight into four customers on a simpler counter with 1 € and 2 € coins (one coin, another coin, 2 + 1, 2 + 2), a finger on the first coin and on Pay, and a short *Tot venut!* with those four straight to the parcel, with no long ticket.
 ### Changed
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
 ### Removed

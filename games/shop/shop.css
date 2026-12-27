@@ -240,6 +240,26 @@ body.shop {
 #win-pig { cursor: pointer; position: relative; }
 #win-pig::after { content: '🎉'; position: absolute; right: -9px; bottom: -4px; font-size: 24px; }
 
+/* ---------- The first round: fewer things on screen, finger on the first coin then on Pay ---------- */
+.first-visit #line, .first-visit #till, .first-visit #slip { display: none; }
+.first-visit #order { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+.first-visit #order .goods svg { width: 68px; height: 68px; }
+.first-visit #order .price { font-size: min(1.65rem, 7vw); padding: 2px 10px; }
+.first-visit .keeper { justify-content: center; }
+.first-visit #task { flex: 0 1 auto; cursor: pointer; }
+.first-visit #wallet { gap: 24px; --mm: 2.55; min-height: 70px; }
+.first-visit #win .win-box { height: auto; min-height: 0; margin: min(9vh, 64px) auto auto; gap: 14px; }
+.first-visit .win-top { border-radius: 24px; padding: 14px 18px; }
+.first-visit .win-top::after, .first-visit #win-pig::after { display: none; }
+.first-visit #win-pig { cursor: default; }
+#wallet .money.first-touch, #pay.first-touch { position: relative; }
+#wallet .money.first-touch::after, #pay.first-touch::after {
+  content: '👆'; position: absolute; z-index: 6; font-size: min(11vw, 42px); line-height: 1;
+  pointer-events: none; filter: drop-shadow(0 2px 3px #0009);
+}
+#wallet .money.first-touch::after { left: 52%; top: 44%; }
+#pay.first-touch::after { right: 12%; top: 28%; }
+
 @media (max-height: 720px) {
   .shop { --mm: 2.2; --nm: .48; }
   #tray { --mm: 2.1; }
@@ -252,6 +272,7 @@ body.shop {
   #show { background: linear-gradient(#1d1a45, #7a4f8c 60%); --sun: #fdf6d0; --hill: #3d5a72; --grass: #3f7f62; --road: #b98f78; --glass: #ffe07a; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #wallet .money.first-touch::after, #pay.first-touch::after { animation: tap-hint .65s ease-in-out infinite alternate; }
   .drawer { transition: transform .2s cubic-bezier(.3, 1.8, .6, 1); }
   .cashbox { transform-box: fill-box; }
   .sold .drawer { transform: translateY(16px); }
@@ -292,6 +313,7 @@ body.shop {
   .oops.melt { animation: melt 2.4s both; }
   .oops.jump { animation: startle .5s ease-out 2, shiver .09s 1s linear infinite alternate; }
 }
+@keyframes tap-hint { from { translate: 0 7px; } }
 @keyframes print { from { transform: translateY(100%); } 40%, 50% { transform: translateY(55%); } }
 @keyframes tread { 0%, 100% { transform: rotate(-5deg); } 25%, 75% { transform: translateY(-7%); } 50% { transform: rotate(5deg); } }
 @keyframes step { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }

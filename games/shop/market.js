@@ -123,7 +123,23 @@
   }
   const goodsOf = (owner) => [...owner].sort((a, b) => a[1].at - b[1].at).map(([item]) => item);
 
-  function deal(level, weak, lastFirst) {
+  function dealFirst(lastFirst) {
+    const firstTwo = lastFirst === '1:0:100:0' ? [200, 100] : lastFirst === '1:0:200:0' ? [100, 200] : shuffle([100, 200]);
+    const prices = [...firstTwo, 300, 400];
+    const fitting = shuffle(stock.filter(item => item.min <= 400 && item.max >= 100));
+    const seen = new Set(), varied = [], rest = [];
+    for (const item of fitting) {
+      if (seen.has(item.action)) rest.push(item);
+      else { seen.add(item.action); varied.push(item); }
+    }
+    const sold = goodsOf(assign(prices, new Map(), [...varied, ...rest]));
+    const queue = shuffle(customers.slice());
+    const pool = orders(1);
+    return prices.map((p, i) => ({ ...pool.find(q => q.price === p), items: [sold[i]], who: queue[i] }));
+  }
+
+  function deal(level, weak, lastFirst, first) {
+    if (first) return dealFirst(lastFirst);
     const pool = shuffle(orders(level)), deck = [], goods = shuffle(stock.slice());
     let owner = new Map();
     function take(q) {

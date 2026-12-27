@@ -4,6 +4,7 @@
   const { stock, customers, wallet, fewest, review, sum } = window.Market;
   const { pig, till, friend, pal, product, cash, mm } = window.MarketArt;
   const $ = id => document.getElementById(id);
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';
   const L = (ca, es, en) => ({ ca, es, en });
   const t = M.t;
   const ALBUM = 'mellis.shop.items', WEAK = 'mellis.shop.weak';
@@ -37,6 +38,7 @@
   const list = L('Ho vull tot, però el meu moneder és petit!', '¡Lo quiero todo, pero mi monedero es pequeño!', 'I want it all, but my purse is tiny!');
   const thanks = L('Gràcies!', '¡Gracias!', 'Thank you!');
   const nextUp = L('Següent!', '¡Siguiente!', 'Next!');
+  const firstLine = L('Toca les monedes i paga!', '¡Toca las monedas y paga!', 'Tap the coins and pay!');
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
   const album = () => M.store.get(ALBUM, {});
@@ -44,7 +46,7 @@
     const keys = M.store.get(WEAK, []);
     return Array.isArray(keys) ? keys.filter(k => typeof k === 'string').slice(-24) : [];
   };
-  let level, deck, done, current, tray, choice, verdict, busy, selling, missed, showing, previous, slips = 0;
+  let level, deck, done, current, tray, choice, verdict, busy, selling, missed, showing, previous, guide = '', slips = 0;
   const change = () => level === 4 || level === 7;
   const line = () => t(level === 6 ? list : current.items[0].line);
   const instruction = () => t(task[level] || task[1]);
@@ -89,9 +91,9 @@
   }, true);
 
   function start(n) {
-    const last = current?.key;
+    const last = firstVisit ? deck?.[0]?.key : current?.key;
     level = n;
-    deck = window.Market.deal(level, weak(), last);
+    deck = window.Market.deal(level, firstVisit ? [] : weak(), last, firstVisit);
     done = eaten = 0;
     round.start();
     leaveWin();
@@ -108,6 +110,7 @@
     choice = -1;
     verdict = previous = '';
     busy = selling = showing = missed = false;
+    guide = firstVisit && !done ? 'coin' : '';
     $('play').dataset.level = level;
     $('slip').hidden = true;
     $('play').classList.remove('sold', 'using');
@@ -126,7 +129,12 @@
         { transform: 'none' },
       ], 620);
     }
-    repeat();
+    if (firstVisit) {
+      if (guide) {
+        const req = current;
+        setTimeout(() => { if (current === req && guide && !busy && !$('play').hidden) M.speak(M.spoken(t(firstLine)), M.lang); }, 450);
+      }
+    } else repeat();
   }
   function renderQuestion() {
     const q = current;
@@ -136,7 +144,7 @@
     $('order').innerHTML = level === 6 ? `<span class="purse">👛 ${t(purse)} <b class="price">${price(q.paid)}</b></span>` :
       tags(q.items, q.prices) + tender + (level === 8 ? `<span class="purse">${price(q.paid)} + ?</span>` : '');
     $('order').querySelector('.price').id = 'price';
-    $('wallet').innerHTML = wallet[level].map(v => money(v)).join('');
+    $('wallet').innerHTML = (firstVisit ? [100, 200] : wallet[level]).map(v => money(v)).join('');
     $('choices').hidden = level !== 6;
     $('choices').innerHTML = (q.options || []).map((o, i) => `<button data-index="${i}">${tags(o.items, o.prices)}</button>`).join('');
     $('verdict').hidden = level !== 7;
@@ -152,7 +160,8 @@
       change() ? price(current.paid) + ' − ' + price(current.price) + ' = ' + price(current.target) :
       level === 8 ? price(current.paid) + ' + ' + price(current.target) + ' = ' + price(100) :
       level === 5 ? current.prices.map(price).join(' + ') + ' = ' + price(current.price) : price(current.price);
-    $('task').textContent = showing ? '💡 ' + solution : verdict === 'fix' ? t(task[4]) : instruction() + proposed;
+    $('task').textContent = showing ? '💡 ' + solution : verdict === 'fix' ? t(task[4]) : firstVisit ? (guide ? t(firstLine) : '') : instruction() + proposed;
+    $('task').hidden = firstVisit && !guide && !selling && !showing;
     for (const b of $('choices').children) b.setAttribute('aria-pressed', Number(b.dataset.index) === choice);
     for (const b of $('verdict').children) b.setAttribute('aria-pressed', verdict === b.dataset.answer);
     $('tray').hidden = $('wallet').hidden = !build;
@@ -169,6 +178,8 @@
     $('pay').hidden = showing;
     $('next').hidden = !showing;
     $('pay').disabled = busy || previous === answer() || (build ? !tray.length : detective ? !verdict : choice < 0);
+    for (const b of $('wallet').children) b.classList.toggle('first-touch', guide === 'coin' && Number(b.dataset.v) === current.target);
+    $('pay').classList.toggle('first-touch', guide === 'pay');
   }
   $('choices').onclick = e => {
     const b = e.target.closest('button');
@@ -190,6 +201,7 @@
     if (tray.length >= 10) { M.sounds.miss(); return; }
     const v = Number(b.dataset.v);
     tray.push(v);
+    if (guide) guide = guide === 'coin' && tray.length === 1 && v === current.target ? 'pay' : '';
     renderAnswer();
     drop(b, $('tray').lastElementChild, v);
   };
@@ -225,6 +237,7 @@
     if (!b || busy) return;
     tray.splice([...$('tray').children].indexOf(b), 1);
     b.remove();
+    guide = '';
     M.sounds.pop();
     renderAnswer();
   };
@@ -236,15 +249,17 @@
   $('pay').onclick = async () => {
     if (busy || $('pay').disabled) return;
     busy = true;
+    guide = '';
     $('pay').disabled = true;
+    $('pay').classList.remove('first-touch');
     M.hush();
     if (correct()) {
-      if (!missed) M.store.set(WEAK, review(weak(), current.key, false));
+      if (!missed && !firstVisit) M.store.set(WEAK, review(weak(), current.key, false));
       sold();
       return;
     }
     missed = true;
-    M.store.set(WEAK, review(weak(), current.key, true));
+    if (!firstVisit) M.store.set(WEAK, review(weak(), current.key, true));
     previous = answer();
     // a silly fright, never the same twice in a row; it says nothing about the amount
     $('who').innerHTML = `<span class="pal oops ${['faint', 'spin', 'melt', 'jump'][slips++ % 4]}">${friend(current.who, 'oops')}</span>`;
@@ -323,6 +338,7 @@
     for (let i = 0; i < 9; i++) setTimeout(() => ring([10, 20, 50, 100, 200][i % 5], .7), i * 75);
     if (M.calm) return;
     $('pig').animate([0, 1, -1, 1, -1, 1, -1, 0].map(n => ({ transform: `translateY(${n && -4}px) rotate(${n * 13}deg)` })), 720);
+    if (firstVisit) return;
     for (let i = 0; i < 6; i++) setTimeout(() => {
       if ($('play').hidden) return;
       M.fly($('pig'), $('till'), { html: `<i class="spill">${cash([10, 20, 50, 100, 200][i % 5])}</i>`, ms: 420, lift: 46, spin: 360, scale: .6 });
@@ -344,14 +360,17 @@
     const last = ++done === deck.length;
     selling = true;
     if (last) {
-      const saved = album();
-      if (!M.store.get('mellis.shop.old', null)) M.store.set('mellis.shop.old', { ...saved });   // from before the island: `before` in games.js
-      for (const { items } of deck) for (const { e } of items) saved[e] = Math.max(saved[e] || 0, round.stars() === 3 ? 2 : 1);
-      M.store.set(ALBUM, saved);                    // the 🧺 of her stall on the island
+      if (!firstVisit) {
+        const saved = album();
+        if (!M.store.get('mellis.shop.old', null)) M.store.set('mellis.shop.old', { ...saved });   // from before the island: `before` in games.js
+        for (const { items } of deck) for (const { e } of items) saved[e] = Math.max(saved[e] || 0, round.stars() === 3 ? 2 : 1);
+        M.store.set(ALBUM, saved);                    // the 🧺 of her stall on the island
+      }
       M.world.win('shop', round.stars());
     }
     ding();
     $('play').classList.add('sold');
+    $('task').hidden = false;
     $('task').textContent = t(thanks);   // the task is done: Guardiola has something else to say
     M.speak(M.spoken(t(thanks)), M.lang);
     const place = v => (v >= 500 ? $('till') : $('pig'));
@@ -376,8 +395,8 @@
     noise[sale.items[0].action]();
     slot.className = 'done';
     slot.innerHTML = product(sale.items[0].e);
-    printSale(q, sale);
-    await wait(M.calm ? 700 : 1750);
+    if (!firstVisit) printSale(q, sale);
+    await wait(M.calm ? (firstVisit ? 400 : 700) : 1750);
     if (!last) {
       $('task').textContent = t(nextUp);
       M.speak(M.spoken(t(nextUp)), M.lang);
@@ -441,17 +460,20 @@
   }
   const still = ({ x, y, size }) => `translate(${x - size / 2}px, ${y - size}px)`;
   function settle() {   // everybody in their final place (also after turning the phone)
-    const W = innerWidth, H = innerHeight, at = spots(W, H);
+    const W = innerWidth, H = innerHeight, at = spots(W, H), wide = W > H;
+    const stand = firstVisit && !wide
+      ? [[.95, W * .35, 0], [.725, W * .31, 1]].flatMap(([y, size, row]) => [.27, .73].map(x => ({ x: W * x, y: H * y, size, row })))
+      : at;
     $('street').innerHTML = street(W, H);
     [...$('queue').children].forEach((el, i) => {
-      el.style.width = el.style.height = at[i].size + 'px';
-      el.style.zIndex = 9 - at[i].row;
-      el.style.transform = still(at[i]);
+      el.style.width = el.style.height = stand[i].size + 'px';
+      el.style.zIndex = 9 - stand[i].row;
+      el.style.transform = still(stand[i]);
     });
-    return { W, H, at };
+    return { W, H, at, stand };
   }
-  function walk(el, i, { W, at }) {
-    const me = at[i], back = at[7], wide = innerWidth > innerHeight, points = [{ x: W * 1.2, y: back.y, size: back.size }];
+  function walk(el, i, { W, at, stand }) {
+    const me = stand[i], back = at[7], wide = innerWidth > innerHeight, points = [{ x: W * 1.2, y: back.y, size: back.size }];
     if (me.row > 0 || wide) points.push(...(me.row === 2 || (wide && me.row === 1) ? [] : [{ x: W * .1, y: back.y, size: back.size }]));
     else points.push({ x: W * .1, y: back.y, size: back.size }, { x: W * .88, y: at[3].y, size: at[3].size });
     points.push(me);
@@ -462,7 +484,7 @@
       gone += far[j];
       return { transform: `translate(${p.x - me.size / 2}px, ${p.y - me.size}px) scale(${p.size / me.size})`, offset: Math.min(1, gone / all) };
     });
-    return el.animate(frames, { duration: all / (wide ? 290 : 235) * 1000 * (wide ? 1 : 390 / Math.max(W, 390)), delay: i * 620, fill: 'both' });
+    return el.animate(frames, { duration: all / (wide || firstVisit ? 290 : 235) * 1000 * (wide ? 1 : 390 / Math.max(W, 390)), delay: i * (firstVisit ? 380 : 620), fill: 'both' });
   }
   async function parade(id) {
     $('win').hidden = true;
@@ -486,7 +508,7 @@
     $('show').classList.add('party');
     M.sounds.win();
     M.speak(M.spoken(t(win)), M.lang);
-    await wait(M.calm ? 1500 : 1000);
+    await wait(M.calm ? (firstVisit ? 500 : 1500) : 1000);
     if (M.calm) return;
     // one by one, so she can look at each; and as long as she keeps tapping them, the party goes on
     for (const el of [...$('queue').children]) {
@@ -591,13 +613,14 @@
   function ticket() {
     boundary();
     $('rain')?.remove();
-    $('queue').replaceChildren();
+    if (!firstVisit) $('queue').replaceChildren();
     $('show').classList.remove('party');
     $('show').classList.add('over');
     $('show').hidden = false;
     $('win').hidden = false;
     $('win-stars').innerHTML = M.starsHTML(round.stars());
     M.world.gift($('gift'), 'shop');
+    if (firstVisit) return;
     Object.assign(reel, { out: 0, up: 0, line: 0, rest: 0, last: 0, y: null });
     if (M.calm) printed = true;
     receipt();
@@ -632,7 +655,7 @@
     if ($('show').hidden) return;
     for (const el of $('queue').children) el.getAnimations().forEach(a => a.finish());
     settle();
-    if (!$('win').hidden) { receipt(); drawRoll(); }
+    if (!$('win').hidden && !firstVisit) { receipt(); drawRoll(); }
   });
 
   function renderText() {
@@ -646,7 +669,7 @@
     $('win-pig').ariaLabel = $('again').ariaLabel = t(again);
     M.world.shadow($('for-prize'), 'shop');
     if (!$('play').hidden) renderQuestion();
-    if (!$('win').hidden) { receipt(); drawRoll(); }
+    if (!$('win').hidden && !firstVisit) { receipt(); drawRoll(); }
   }
   $('pig-levels').innerHTML = $('pig').innerHTML = $('win-pig').innerHTML = pig;
   $('till').innerHTML = till;
@@ -655,15 +678,22 @@
     const b = e.target.closest('.level');
     if (b) { M.sounds.pop(); start(Number(b.dataset.level)); }
   };
-  $('win-pig').onclick = () => { M.sounds.pop(); finish(true); };   // the parade again
+  $('win-pig').onclick = () => { if (firstVisit) return; M.sounds.pop(); finish(true); };   // the parade again
   $('skip').onclick = () => { M.sounds.pop(); M.hush(); run++; ticket(); };
   $('line').onclick = repeat;
+  $('task').onclick = () => { if (firstVisit && guide && !busy) M.speak(M.spoken(t(firstLine)), M.lang); };
   $('again').onclick = () => { M.sounds.pop(); start(level); };
   M.mountControls($('controls'));
   M.onLang(renderText);
   M.music.button($('music'));
   M.music.play('spring');
+  if (firstVisit) {
+    document.body.classList.add('first-visit');
+    $('again').hidden = $('reel').hidden = true;
+    $('win-pig').removeAttribute('role');
+  }
   renderText();
+  if (firstVisit) start(1);
   window.__shop = () => ({ current, level, done, busy, tray, choice, verdict, showing, fewest, stock, pal });
   window.__shop.finale = () => finish();   // the parade and the ticket of the round being played; saves nothing
 })();

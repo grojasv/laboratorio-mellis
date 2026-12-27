@@ -1729,6 +1729,46 @@ test('first visit: Chita waits for a lane and keeps the full race record separat
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.cheetah', {}).best?.num), undefined);
 });
 
+test('first visit: shop serves four customers with whole-euro coins to the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/shop/index.html?go=1');
+  const coin = v => page.locator('#wallet [data-v="' + v + '"]');
+  const pay = page.locator('#pay');
+  await page.locator('#wallet .money.first-touch').waitFor();
+  assert.equal(await page.locator('#progress span').count(), 4);
+  assert.deepEqual(await page.locator('#wallet .money').evaluateAll(els => els.map(e => Number(e.dataset.v))), [100, 200]);
+  assert.ok(await page.locator('#line').isHidden() && await page.locator('#till').isHidden());
+  await inTheClear(page, '#wallet .money, #pay', 'shop: the first customer');
+  const first = await page.evaluate(() => __shop().current);
+  assert.equal(await page.locator(`#wallet [data-v="${first.target}"].first-touch`).count(), 1);
+  await coin(first.target).tap();
+  assert.equal(await page.locator('#wallet .first-touch').count(), 0);
+  assert.equal(await page.locator('#pay.first-touch').count(), 1);
+  await pay.tap();
+  await page.locator('[data-lang=es]').tap();
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  for (let i = 1; i < 4; i++) {
+    await page.waitForFunction(n => __shop().done === n && !__shop().busy, i);
+    const q = await page.evaluate(() => __shop().current);
+    if (i === 1) {
+      await coin(q.target === 100 ? 200 : 100).tap();
+      await pay.tap();
+      await page.waitForFunction(() => !__shop().busy && document.querySelectorAll('#hearts .lost').length === 1);
+      assert.ok(await pay.isDisabled(), 'change the coins before trying again');
+      assert.equal(await page.locator('.first-touch').count(), 0);
+      await page.locator('#tray .money').first().tap();
+    }
+    for (const v of await page.evaluate(() => __shop().fewest(__shop().current.target, 1))) await coin(v).tap();
+    await pay.tap();
+  }
+  await page.locator('#show.party').waitFor();
+  assert.equal(await page.locator('#queue .walker').count(), 4);
+  await firstGift(page, 'shop');
+  assert.ok(await page.locator('#reel').isHidden(), 'no long ticket on the first visit');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.shop.items')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.shop.weak')), null);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
