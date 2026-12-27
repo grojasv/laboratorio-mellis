@@ -9,7 +9,8 @@
  },
  "0ysj82ccoz1": {
   "say": "Pull, pull, pull!",
-  "seed": 23
+  "seed": 23,
+  "doubt": "slow"
  },
  "1j19q2qzex3": {
   "say": "Push it down into the garden!",
@@ -17,7 +18,9 @@
  },
  "1mtqtxkv3r5": {
   "say": "Oh no, it's too big!",
-  "seed": 7
+  "seed": 1007,
+  "doubt": "slow",
+  "heard": "Oh no, it's too big."
  },
  "20s5jb3k6ld": {
   "say": "It's too small!",

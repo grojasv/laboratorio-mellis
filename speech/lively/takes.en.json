@@ -9,7 +9,7 @@
  },
  "002vsb8gbhr": {
   "say": "Bookworm.",
-  "seed": 7
+  "seed": 5007
  },
  "002xlud7wqm": {
   "say": "She hears music and moves her feet.",
@@ -301,7 +301,7 @@
  },
  "01vluiik92b": {
   "say": "Everyone's friends!",
-  "seed": 7
+  "seed": 1007
  },
  "01wlbzssrja": {
   "say": "The robot teacher.",
@@ -505,7 +505,7 @@
  },
  "02ya9mwuy6n": {
   "say": "Home.",
-  "seed": 7
+  "seed": 2007
  },
  "02yiujwrnf5": {
   "say": "Lin.",
@@ -569,7 +569,7 @@
  },
  "03de08ne57e": {
   "say": "I want a tree house.",
-  "seed": 7
+  "seed": 1007
  },
  "03dj0mywetr": {
   "say": "I was too shy to say hello!",
@@ -624,7 +624,7 @@
  },
  "03klan3w3jl": {
   "say": "Bubble-bubble!",
-  "seed": 7
+  "seed": 1007
  },
  "03m8scwvgsg": {
   "say": "Give it a tap and it rocks!",
@@ -756,7 +756,7 @@
  },
  "04d6v0qroyf": {
   "say": "What did Pip take?",
-  "seed": 7
+  "seed": 1007
  },
  "04dnjkykuyz": {
   "say": "Say: It's a surprise, you'll see tomorrow!",
@@ -900,7 +900,7 @@
  },
  "04ywu5j20yx": {
   "say": "Song.",
-  "seed": 7
+  "seed": 4007
  },
  "04z2gdv635f": {
   "say": "Each house is a game Look at the picture on each house and go in to play!",
@@ -1020,7 +1020,7 @@
  },
  "05kc2mal13n": {
   "say": "Hooray for umbrellas!",
-  "seed": 42
+  "seed": 1042
  },
  "05n6wffz1an": {
   "say": "Think carefully: what's the best thing to do?",
@@ -1332,7 +1332,7 @@
  },
  "07bzymg6gcp": {
   "say": "Backwards now!",
-  "seed": 7
+  "seed": 1007
  },
  "07e7xumag0r": {
   "say": "Which two things changed places?",
@@ -1388,13 +1388,11 @@
  },
  "07mzl94podb": {
   "say": "What's two plus two?",
-  "seed": 7
+  "seed": 1007
  },
  "07n6z8a1t5e": {
-  "say": "Surprise case.",
-  "seed": 1042,
-  "doubt": "words",
-  "heard": "Surprise!"
+  "say": "A surprise case.",
+  "seed": 7
  },
  "07nlp43eobz": {
   "say": "Talk about a book and it turns gold!",
@@ -1630,7 +1628,7 @@
  },
  "094alm20lcw": {
   "say": "Space Station.",
-  "seed": 7
+  "seed": 2007
  },
  "094envabljc": {
   "say": "The stomach stirs it all with its juices.",
@@ -1642,7 +1640,7 @@
  },
  "09513qfptnx": {
   "say": "Potion Lab.",
-  "seed": 7
+  "seed": 1007
  },
  "0961i55gib0": {
   "say": "The Silly Press Make silly pages with Inky and watch them come alive!",
@@ -1710,7 +1708,7 @@
  },
  "09iwwx64vfv": {
   "say": "Play with the clock.",
-  "seed": 7
+  "seed": 2007
  },
  "09j22ic25q4": {
   "say": "Two steps right take me to the ball.",
@@ -2074,7 +2072,7 @@
  },
  "0behuz2825r": {
   "say": "What comes first?",
-  "seed": 7
+  "seed": 2007
  },
  "0bevj1t0ozp": {
   "say": "Margalida practised a new song.",
@@ -2210,7 +2208,7 @@
  },
  "0c5o6vee5ya": {
   "say": "Tap them!",
-  "seed": 7
+  "seed": 1007
  },
  "0c8ny7w48st": {
   "say": "The crossbill.",
@@ -2866,7 +2864,7 @@
  },
  "0fskedj9klk": {
   "say": "Stones.",
-  "seed": 7
+  "seed": 1007
  },
  "0fsq9niohie": {
   "say": "It's lunchtime.",
@@ -4353,7 +4351,7 @@
  },
  "0nxu5ao5g2h": {
   "say": "Measuring jugs.",
-  "seed": 7
+  "seed": 1007
  },
  "0nyamq3s352": {
   "say": "The barn owl eats mice.",
@@ -4669,7 +4667,7 @@
  },
  "0pko2lp25p5": {
   "say": "Pool Flamingo.",
-  "seed": 7
+  "seed": 1007
  },
  "0pn37gl5o4g": {
   "say": "I was teaching the mice to tap dance!",
@@ -4757,11 +4755,11 @@
  },
  "0q4om5viorw": {
   "say": "Stars.",
-  "seed": 7
+  "seed": 4007
  },
  "0q787vb5iac": {
   "say": "Paper Town.",
-  "seed": 7
+  "seed": 1007
  },
  "0q7wicwsgm5": {
   "say": "Your prizes live there!",
@@ -5085,7 +5083,7 @@
  },
  "0s1bd3xt1sv": {
   "say": "What were they wearing?",
-  "seed": 7
+  "seed": 2007
  },
  "0s2779yp9uj": {
   "say": "School.",
@@ -6244,7 +6242,7 @@
  },
  "0z8fvmgl4jy": {
   "say": "Make the first one!",
-  "seed": 7
+  "seed": 1007
  },
  "0z8xbhuv9b0": {
   "say": "And today there's a party, so there's cake too!",
@@ -6264,7 +6262,7 @@
  },
  "0zb4m5k3g3l": {
   "say": "Christmas Star.",
-  "seed": 7
+  "seed": 1007
  },
  "0zbqi1uwoph": {
   "say": "Great Barrier Reef.",
@@ -6344,7 +6342,7 @@
  },
  "0zmyxgdn9eu": {
   "say": "Star, car.",
-  "seed": 7
+  "seed": 1007
  },
  "0znu4vrs5cf": {
   "say": "Say a sentence in a character's voice.",
@@ -6396,7 +6394,7 @@
  },
  "0zufw3vmmjr": {
   "say": "What are you doing?",
-  "seed": 7
+  "seed": 1007
  },
  "0zutrlvt6ad": {
   "say": "Before that, people wrote on clay, stone or silk!",
@@ -6732,7 +6730,7 @@
  },
  "11wloq4h9sd": {
   "say": "Hard.",
-  "seed": 7
+  "seed": 1007
  },
  "11xcv564amg": {
   "say": "Tyrannosaurus rex had teeth as big as bananas!",
@@ -6964,7 +6962,7 @@
  },
  "13816g3zmjj": {
   "say": "The snail.",
-  "seed": 7
+  "seed": 1007
  },
  "139ikfmiyof": {
   "say": "Numbers, words, English, our world and family time.",
@@ -7084,7 +7082,7 @@
  },
  "13vx193s37m": {
   "say": "What shall we play?",
-  "seed": 7
+  "seed": 1007
  },
  "13zcwj14nlc": {
   "say": "Cuckoo!",
@@ -7148,7 +7146,7 @@
  },
  "147uik9tibh": {
   "say": "What's the job here?",
-  "seed": 7
+  "seed": 1007
  },
  "147whi2erkg": {
   "say": "I'm leading the moths on a night hike!",
@@ -7620,7 +7618,7 @@
  },
  "1710tcd40ye": {
   "say": "Pantry.",
-  "seed": 7
+  "seed": 1007
  },
  "172h23n0lvq": {
   "say": "The bones in our feet hold us up.",
@@ -8583,7 +8581,7 @@
  },
  "1cjilcksnxh": {
   "say": "How can we separate it?",
-  "seed": 7
+  "seed": 1007
  },
  "1cjm2h6531t": {
   "say": "Turn it over and fold it in half: the box picture ends up inside.",
@@ -8651,7 +8649,7 @@
  },
  "1cw2rk7gkcf": {
   "say": "Draw their faces: boooo!",
-  "seed": 7
+  "seed": 1007
  },
  "1cwytwzee9t": {
   "say": "He doesn't want to play any more.",
@@ -8854,7 +8852,7 @@
  },
  "1dyf8d7ysu6": {
   "say": "Play again.",
-  "seed": 7
+  "seed": 1007
  },
  "1dyj0clbky4": {
   "say": "What you need.",
@@ -8986,7 +8984,7 @@
  },
  "1eqsiwlz9dx": {
   "say": "Train, rain.",
-  "seed": 7
+  "seed": 1007
  },
  "1eqyca1n7rm": {
   "say": "The almond tree is full of flowers!",
@@ -9062,7 +9060,7 @@
  },
  "1f7jrs7y7q6": {
   "say": "Spin.",
-  "seed": 7
+  "seed": 1007
  },
  "1f85lfzb8ee": {
   "say": "Who can make some light?",
@@ -9089,11 +9087,8 @@
   "seed": 7
  },
  "1fd1a77lz2i": {
-  "say": "Bzzz!",
-  "seed": 42,
-  "doubt": "words",
-  "heard": "BDS",
-  "ear": true
+  "say": "Buzz!",
+  "seed": 7
  },
  "1fd60m3fnpn": {
   "say": "The rope didn't break.",
@@ -9641,7 +9636,7 @@
  },
  "1i6nqz95e8x": {
   "say": "Sand.",
-  "seed": 7
+  "seed": 1007
  },
  "1i8ky0c3rm6": {
   "say": "Who filled the train with ducks?",
@@ -9712,11 +9707,8 @@
   "seed": 7
  },
  "1inam2lejg7": {
-  "say": "Cuck… oo… zzz.",
-  "seed": 2101,
-  "doubt": "slow",
-  "heard": "Cuck. Ooh. Z Z Z.",
-  "ear": true
+  "say": "Cuck… oo… zizz.",
+  "seed": 7
  },
  "1ioac2no7yh": {
   "say": "Run through the savannah, jump over rocks and pick the right gates.",
@@ -9724,7 +9716,7 @@
  },
  "1iooj93fmm6": {
   "say": "Cuckoo, ladies!",
-  "seed": 7
+  "seed": 1007
  },
  "1ip1lcywp5t": {
   "say": "Make a tube, colours outside, and glue one edge over the other.",
@@ -10028,7 +10020,7 @@
  },
  "1kd6smtkfa5": {
   "say": "Usher penguin.",
-  "seed": 7
+  "seed": 1007
  },
  "1kdxpu3n09k": {
   "say": "What happens first?",
@@ -10432,7 +10424,7 @@
  },
  "1mhs9crndv3": {
   "say": "Bubble-bubble!",
-  "seed": 7
+  "seed": 1007
  },
  "1migsp1zqum": {
   "say": "Sugar.",
@@ -10680,7 +10672,7 @@
  },
  "1nvufbncaav": {
   "say": "Torrent toad.",
-  "seed": 7
+  "seed": 1007
  },
  "1nwcv5x3glm": {
   "say": "The owl is looking!",
@@ -11148,7 +11140,7 @@
  },
  "1qoymur12jq": {
   "say": "Sun.",
-  "seed": 7
+  "seed": 3007
  },
  "1qpgalv1t05": {
   "say": "Rocket melts Scoopy Cone a little!",
@@ -11444,7 +11436,7 @@
  },
  "1s3xwr1py4l": {
   "say": "Puppet Show.",
-  "seed": 7
+  "seed": 5007
  },
  "1s44vpnuqh7": {
   "say": "They have orange fur.",
@@ -11536,7 +11528,7 @@
  },
  "1sprfbkpg41": {
   "say": "Off to the pantry!",
-  "seed": 7
+  "seed": 1007
  },
  "1sq4u5rjoc1": {
   "say": "Only listening.",
@@ -11756,7 +11748,7 @@
  },
  "1u050idfjqr": {
   "say": "It sinks.",
-  "seed": 7
+  "seed": 1007
  },
  "1u3y5qsi2ud": {
   "say": "That's the day!",
@@ -12139,7 +12131,7 @@
   "seed": 7
  },
  "1w4a0jfio1q": {
-  "say": "Xylo.",
+  "say": "Zylo.",
   "seed": 7
  },
  "1w4ymmmn7jp": {
@@ -13104,7 +13096,7 @@
  },
  "21sebmak5h1": {
   "say": "The kitchen.",
-  "seed": 7
+  "seed": 1007
  },
  "21spoy1v61l": {
   "say": "An octopus will be your friend.",
@@ -13312,7 +13304,7 @@
  },
  "236a431y48b": {
   "say": "Ha, ha!",
-  "seed": 42
+  "seed": 3042
  },
  "236czb4e1t2": {
   "say": "Sleepy cuckoo.",
@@ -13620,7 +13612,7 @@
  },
  "24mc6hz9wxn": {
   "say": "Sun, rain, snow?",
-  "seed": 7
+  "seed": 1007
  },
  "24mc6no5mop": {
   "say": "Cut a sheet in half the long way.",
@@ -13672,7 +13664,7 @@
  },
  "24xhi287suq": {
   "say": "Who wants to play with me?",
-  "seed": 7
+  "seed": 1007
  },
  "24y2yrb546l": {
   "say": "You haven't invented any yet!",
@@ -13772,7 +13764,7 @@
  },
  "25izom5fe0f": {
   "say": "Storm.",
-  "seed": 7
+  "seed": 2007
  },
  "25k891lr0ix": {
   "say": "I write secrets in invisible ink!",
@@ -13824,7 +13816,7 @@
  },
  "25sc375j167": {
   "say": "Xylophone bone.",
-  "seed": 7
+  "seed": 1007
  },
  "25t7t1vhisw": {
   "say": "Five minutes, twenty-one.",
@@ -14296,7 +14288,7 @@
  },
  "27y4djp84ky": {
   "say": "The submarine.",
-  "seed": 7
+  "seed": 1007
  },
  "27yf1eobva3": {
   "say": "Look how much life there is.",
@@ -14444,7 +14436,7 @@
  },
  "28ohdt4r0uj": {
   "say": "Sound.",
-  "seed": 7
+  "seed": 2007
  },
  "28omhsobzuh": {
   "say": "All the same colour!",
@@ -14676,7 +14668,7 @@
  },
  "29yqlogq925": {
   "say": "Surprise!",
-  "seed": 7
+  "seed": 1007
  },
  "29z5y1ew5tm": {
   "say": "Near the Sun, it grows a bright glowing tail!",
@@ -14864,7 +14856,7 @@
  },
  "2b83zwcz4qc": {
   "say": "The headphones.",
-  "seed": 7
+  "seed": 3007
  },
  "2b85f9dq28v": {
   "say": "Your songs.",
@@ -14979,7 +14971,7 @@
  },
  "2bxnvrse8wx": {
   "say": "Cuck-oo.",
-  "seed": 7
+  "seed": 1007
  },
  "2by3kexqgyu": {
   "say": "Three new animal lessons!",
@@ -15047,7 +15039,7 @@
  },
  "2c31cat0afn": {
   "say": "The other lung.",
-  "seed": 7
+  "seed": 1007
  },
  "2c369d4yvqc": {
   "say": "The drum.",
@@ -15203,7 +15195,7 @@
  },
  "2cs5eoimwyp": {
   "say": "Share your clues!",
-  "seed": 7
+  "seed": 4007
  },
  "2cvreei894k": {
   "say": "Bel goes off to play with Jan.",
@@ -15395,7 +15387,7 @@
  },
  "2duse1bl4pf": {
   "say": "Butterfly.",
-  "seed": 7
+  "seed": 2007
  },
  "2dv7114dpet": {
   "say": "Don't cut the hands!",
@@ -15535,7 +15527,7 @@
  },
  "2eyld6fy7s3": {
   "say": "The Mellis drop in!",
-  "seed": 7
+  "seed": 1007
  },
  "2f3madvwyni": {
   "say": "Look what was buried here!",
@@ -15567,7 +15559,7 @@
  },
  "2f9iow6j03x": {
   "say": "What shall we cook?",
-  "seed": 7
+  "seed": 1007
  },
  "2f9zga2jwda": {
   "say": "Pick up to three.",
@@ -15699,7 +15691,7 @@
  },
  "2fyxww7qwgs": {
   "say": "Sun.",
-  "seed": 7
+  "seed": 3007
  },
  "2g0ur4utduj": {
   "say": "The Mellis have a tune!",

@@ -32,10 +32,12 @@ const SAY = {
   es: {
     'Unit 2 At the school': 'Iúnit tú, at de escúl', '3D': 'tres de', LED: 'led', Drach: 'Drac', xeremies: 'xeremíes', Xeremies: 'Xeremíes', siurell: 'siurél', siurells: 'siuréls', Siurell: 'Siurél',
     dimoni: 'dimóni', dimonis: 'dimónis', Dimoni: 'Dimóni', Dimonis: 'Dimónis', Dimoniet: 'Dimoniét', dimoniet: 'dimoniét', Antoni: 'Antóni', Guiem: 'Guiém', Tomeu: 'Toméu', talaiot: 'talayót', talaiots: 'talayóts', Talaiot: 'Talayót',
+    Bzzz: 'Bisss', bzzz: 'bisss', Bzz: 'Biss', zzz: 'fuuu', // or they say the names of the letters
     Pteranodon: 'Teranodón', Parasaurolophus: 'Parasaurólofus', Picchu: 'Pichu', 'Taj Mahal': 'Tash Majal', 'Rock and roll': 'Rocanról', "s'Albufera": 'Salbufera', "S'Albufera": 'Salbufera',
   },
   en: {
     '3D': 'three D', mins: 'minutes', '&': 'and', Xiruca: 'Shee-rooka', Chita: 'Cheeta', Mixa: 'Meesha', Lluc: 'Lyook', 'Sant Joan': 'Sant Zhoo-ahn', 'Sant Jordi': 'Sant Zhordy', ensaimada: 'en-sye-mahda', ensaimadas: 'en-sye-mahdas',
+    Bzzz: 'Buzz', bzzz: 'buzz', zzz: 'zizz', Xylo: 'Zylo', 'Surprise case': 'A surprise case', // letters said by their names; a last word swallowed
     bunyols: 'boon-yolls', dimoni: 'dee-mohny', dimonis: 'dee-mohnees', Dimoni: 'Dee-mohny', Dimonis: 'Dee-mohnees', talaiot: 'talla-yot', 'La Seu': 'La Seh-oo', Sóller: 'Soh-yer', Atishoo: 'Ah-tishoo', ATISHOO: 'Ah-tishoo',
   },
 };

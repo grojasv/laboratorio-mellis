@@ -4,6 +4,25 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.76.0] — 2026-12-27
+### Added
+- **English is recorded too**, in a lively British voice, and an English word plays its clip on a Catalan or Spanish screen as well.
+- **The puppets of the English theatre have voices of their own**, one for each kind of character (`speech/puppets/`, `PuppetVoices.say`): British lines with the colour of invented characters, nobody's real voice. A line with no clip is still the phone's voice, bent for its role.
+- One recorder for all of them (`speech/recorder.mjs`), run by hand on the family's Mac: `npm run speech:ca`, `speech:es`, `speech:en`, `speech:puppets`. Each clip is listened to by a recogniser and checked for missing words, pace, silences and clipping (`docs/DEVELOPMENT.md`, "The Spanish and English voices").
+
+### Changed
+- **Spanish has a new, livelier voice**, the same one as in Catalan.
+- Every Spanish and English line was reviewed one by one before it was recorded.
+- A line with no clip is a warning in `npm test`, never an error: the phone reads it.
+- The voices' credits on the families page.
+- Service worker cache `laboratorio-mellis-1.76.0`.
+
+### Removed
+- The GitHub workflow that recorded Spanish, and its old voice. GitHub records nothing any more.
+
+### Fixed
+- English counting: "There is one ball", never "There are one balls!", and "teddies".
+
 ## [1.75.0] — 2026-12-26
 ### Added
 - **▶️ on every house's name on the island**: one tap starts its game. The rest of the name, and the house, still open the home of its prizes.
