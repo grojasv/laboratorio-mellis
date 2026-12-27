@@ -4,7 +4,8 @@
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
   const { shuffle, pick } = M;
-  const { GATES, seconds, makeRace, canHear, mark } = window.CHITA_QUIZ;
+  const { seconds, makeRace, canHear, mark } = window.CHITA_QUIZ;
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';
   const { pieces, land, readLap } = window.CHITA_TRACK;
   const { places, backdrop, paint, perform } = window.CHITA_SCENE;
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -73,7 +74,7 @@
   function tour() {
     const slots = world.get('cheetah', 'track', []), levels = world.levels('cheetah');
     const chosen = readLap(slots, levels).filter(Boolean).map(id => pieces.find(p => p.id === id));
-    const trip = chosen.length ? chosen : shuffle(Object.keys(land)).map(id => pick(pieces.filter(p => p.landscape === id)));
+    const trip = !firstVisit && chosen.length ? chosen : shuffle(Object.keys(land)).map(id => pick(pieces.filter(p => p.landscape === id)));
     return trip.map(p => ({ ...p, golden: levels[p.id] === 3 }));
   }
   let route = tour();
@@ -124,9 +125,12 @@
       <text x="311" y="75" font-size="40">🏁</text>
     </svg>`;
   }
-  function renderHome() {
+  function title() {
     $('title').textContent = M.t(TEXT.title);
     document.title = `${M.t(TEXT.title)} · Laboratorio Mellis`;
+  }
+  function renderHome() {
+    title();
     $('home-chita').innerHTML = CHITA.front(S.wear, 'happy');
     $('home-say').textContent = M.t(TEXT.hello);
     $('route').innerHTML = itinerary();
@@ -453,20 +457,19 @@
 
   function startRace(mode) {
     show('race');
-    $('title').textContent = M.t(TEXT.title);
-    document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
+    title();
     $('count-down').textContent = '';
     $('runner').style.translate = '';
     $('runner-body').style.rotate = '';
     $('runner-body').style.transform = '';
     const previous = R?.qs || [];
     R = {
-      mode, qs: makeRace(mode, previous), route, played: 0, section: route[0], bend: 0, hill: 0, showT: 0, qi: 0, pace: 11.5, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
+      mode, qs: makeRace(mode, previous, firstVisit), route, played: 0, section: route[0], bend: 0, hill: 0, showT: 0, qi: 0, pace: firstVisit ? PACE_MIN : 11.5, lane: 0, dist: 0, speed: 0, target: 0, turboT: 0,
       gate: null, rocks: [], finishLine: null, sceneCount: 0, scenery: [], nextScene: 0, parts: [], partT: 0,
       time: 0, phase: 'count', frozen: false, jumpT: 0, tripT: 0, queuedLane: null, results: [], done: false,
     };
     round.start();
-    $('gates').innerHTML = Array.from({ length: GATES }, () => '<span></span>').join('');
+    $('gates').innerHTML = R.qs.map(() => '<span></span>').join('');
     $('question').textContent = M.t(R.section.name);
     $('lanes').innerHTML = '';
     $('question').className = 'question';
@@ -474,7 +477,10 @@
     $('runner').className = 'runner idle';
     renderDash();
     resize();
-    countdown();
+    if (firstVisit) {
+      R.phase = 'run';
+      spawnGate();
+    } else countdown();
     cancelAnimationFrame(raf);
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -515,14 +521,15 @@
     el.innerHTML = g.opts.map((o, i) => {
       const lane = i - 1;
       let c = lane === R.lane ? 'me' : '';
-      if (g.result && o === g.q.answer && (g.result === 'right' || g.reveal)) c = 'ok';
+      if (firstVisit && g.waiting) c = o === g.q.answer ? 'first-touch' : '';
+      else if (g.result && o === g.q.answer && (g.result === 'right' || g.reveal)) c = 'ok';
       else if (g.result === 'wrong' && lane === g.picked) c = 'bad';
       return `<span class="${c}">${o}</span>`;
     }).join('');
   }
   function renderDash() {
     const g = R && R.gate;
-    const ok = R.showT || R.rocks.length || (g && !g.result && !g.committed && !R.frozen);
+    const ok = R.showT || R.rocks.length || (g && !g.result && !g.committed && !R.frozen && !(firstVisit && g.waiting));
     const resting = !!(ok && g && (g.restUntil || g.waiting));
     $('dash').disabled = !ok;
     // Keep receiving taps while dimmed so each one postpones the sprint.
@@ -535,11 +542,16 @@
     q.opts = shuffle(q.opts.slice());
     // A word is never audio-only unless the clip is available and sound is on.
     if (q.kind === 'heard' && !canHear(q.say())) q.kind = 'pic';
-    R.gate = { q, opts: q.opts, d: FAR, speed: (FAR - CH) / seconds(q, R.pace), restUntil: R.time + 1500, committed: false, waiting: false, result: null, picked: null };
+    const waitForTap = firstVisit && R.qi === 0 && !q.tried;
+    R.gate = { q, opts: q.opts, d: FAR, speed: (FAR - CH) / seconds(q, R.pace), restUntil: R.time + 1500, committed: false, waiting: waitForTap, result: null, picked: null };
     renderQuestion(q);
     renderLanes();
     renderProgress();
-    if (q.kind === 'heard') {
+    if (waitForTap) {
+      // No countdown or moving deadline while she finds the signs.
+      const g = R.gate;
+      setTimeout(() => { if (R.gate === g && g.waiting) say(TEXT.hello); }, 450);
+    } else if (q.kind === 'heard') {
       R.gate.waiting = true;
       const g = R.gate;
       say(q.say(), { onend: () => { if (R?.gate === g) { g.waiting = false; renderDash(); } } });
@@ -577,6 +589,12 @@
     const n = Math.max(-1, Math.min(1, l));
     if (R.tripT > 0 || R.showT || R.frozen) { R.queuedLane = n; return; }
     R.queuedLane = null;
+    if (firstVisit && R.gate?.waiting) {
+      R.gate.waiting = false;
+      R.target = RUN();
+      $('runner').className = 'runner';
+      renderLanes();
+    }
     if (R.gate?.restUntil) { R.gate.restUntil = 0; renderDash(); }
     if (n === R.lane) { jump(); return; }
     R.lane = n;
@@ -607,7 +625,7 @@
       g.result = 'right';
       R.results[R.qi] = R.results[R.qi] || 'on';
       M.sounds.match();
-      R.pace = Math.min(PACE_MAX, R.pace + 0.8);
+      if (!firstVisit) R.pace = Math.min(PACE_MAX, R.pace + 0.8);
       R.turboT = 1.2;
       R.target = TURBO();
       $('question').className = 'question good';
@@ -649,12 +667,12 @@
     $('question').textContent = '';
     if (R.transition) {
       R.transition = false;
-      // Ten questions leave nine gaps. On a long custom route, two consecutive
+      // The short race has one surprise per gap. On a long custom route, two consecutive
       // surprises can share a gap. Each piece still plays once, in track order.
       const n = R.route.length;
-      const gap = i => Math.max(1, Math.min(GATES - 1, Math.floor((i + .5) * GATES/n)));
+      const gap = i => firstVisit ? i + 1 : Math.max(1, Math.min(R.qs.length - 1, Math.floor((i + .5) * R.qs.length/n)));
       const show = R.played < n && gap(R.played) === R.qi;
-      const index = show ? R.played : Math.floor(R.qi * n / GATES);
+      const index = show ? R.played : Math.floor(R.qi * n / R.qs.length);
       if (R.section !== R.route[index]) {
         R.section = R.route[index]; loadScene();
         R.scenery = []; R.nextScene = R.dist;
@@ -718,7 +736,7 @@
     last = now;
     if (hidden) return;
     if (R.phase === 'arrival') { arrivalStep(dt); return; }
-    if (R.phase === 'run') R.time += elapsed;
+    if (R.phase === 'run' && !(firstVisit && R.gate?.waiting)) R.time += elapsed;
     // speed
     if (R.turboT > 0) { R.turboT -= dt; if (R.turboT <= 0 && !(R.gate && R.gate.committed)) R.target = RUN(); }
     if (R.tripT > 0) {
@@ -743,7 +761,7 @@
 
     if (R.phase === 'run' && !R.frozen) {
       if (R.showT) performanceStep(dt);
-      else if (!R.gate && !R.rocks.length && R.qi < GATES) betweenGates();
+      else if (!R.gate && !R.rocks.length && R.qi < R.qs.length) betweenGates();
       R.rocks.forEach((k) => {
         k.d -= move;
         if (!k.hit && k.d <= CH + 0.4 && k.d > CH - 1.2 && k.lane === R.lane && R.jumpT <= 0) {
@@ -766,7 +784,7 @@
           if (g.d < -9) { R.gate = null; renderLanes(); $('question').textContent = ''; }
         }
       }
-      if (!R.gate && R.qi === GATES) { arrive(); return; }
+      if (!R.gate && R.qi === R.qs.length) { arrive(); return; }
     }
     // trail
     R.partT -= dt;
@@ -835,17 +853,21 @@
     world.win('cheetah', stars);
     world.gift($('gift'), 'cheetah');
     const prev = S.best[R.mode];
-    const rec = !prev || R.time < prev;
+    const rec = !firstVisit && (!prev || R.time < prev);
     if (rec) S.best[R.mode] = Math.round(R.time);
     persist();
-    $('win-text').textContent = stars === 3 ? `🥇 ${M.t(TEXT.gold)}` : `🏁 ${M.t(TEXT.finish)}`;
     $('win-stars').innerHTML = M.starsHTML(stars);
     $('win-chita').innerHTML = CHITA.front(Object.assign({}, S.wear, stars === 3 ? { coat: 'gold' } : {}), 'wow');
     $('win-chita').classList.toggle('gold', stars === 3);
     $('win-time').textContent = `⏱️ ${fmt(R.time)}`;
     $('win-record').hidden = !rec;
+    winWords();
+  }
+  function winWords() {
+    const stars = R.finishLine.stars;
+    $('win-text').textContent = stars === 3 ? `🥇 ${M.t(TEXT.gold)}` : `🏁 ${M.t(TEXT.finish)}`;
     $('win-record').textContent = `🏆 ${M.t(TEXT.record)}`;
-    R.finishLine.message = M.t(stars === 3 ? TEXT.gold : TEXT.finish) + (rec ? ' ' + M.t(TEXT.record) : '');
+    R.finishLine.message = M.t(stars === 3 ? TEXT.gold : TEXT.finish) + ($('win-record').hidden ? '' : ' ' + M.t(TEXT.record));
   }
   function finish() {
     if (R?.phase !== 'arrival') return;
@@ -926,14 +948,28 @@
   // ---------- Start ----------
   M.mountControls($('controls'));
   M.onLang(() => {
+    if (firstVisit) {
+      // Digits stay the same. Keep her lane, hearts and position in the race.
+      title();
+      if (R.showT) $('question').textContent = M.t(R.section.name);
+      if (R.phase === 'arrival') $('question').textContent = '🏁 ' + M.t(TEXT.finish);
+      if (R.finishLine) winWords();
+      renderDash();
+      return;
+    }
     if (!$('race').hidden && R && !R.done) { startRace(R.mode); return; } // fresh questions in the new language
     if (!$('home').hidden) renderHome();
     if (!$('wardrobe').hidden) renderWardrobe();
   });
   M.music.button($('music'));
   M.music.play('savanna');
-  show('home');
-  renderHome();
+  if (firstVisit) {
+    $('again').hidden = true;
+    startRace('num');
+  } else {
+    show('home');
+    renderHome();
+  }
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (R) draw(); });
 
   // Test hook: answer the current gate (true = right lane) and sprint.

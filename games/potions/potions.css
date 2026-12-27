@@ -695,6 +695,7 @@
 .bottle b { position:absolute; top:69%; left:50%; transform:translate(-50%,-50%); background:#fff7d9; color:var(--on-light); border:2px solid #573548; border-radius:14px; padding:0 6px; font-size:min(7vw,4dvh,2rem); line-height:1.2; }
 .bottle:active { scale:.94; }
 .bottle.lifted { opacity:.26; }
+#answers .first-touch:not(.lifted)::after { content:'👇'; position:absolute; top:-8%; left:4%; font-size:min(11vw,2.7rem); line-height:1; pointer-events:none; filter:drop-shadow(0 2px 3px #0009); animation:beckon .6s infinite alternate; }
 .carried,.decant { pointer-events:none; z-index:71; width:76px; }
 .carried { transition:none; }
 .tipped .juice { animation:empty-vial .38s linear forwards; transform-origin:50px 35px; }

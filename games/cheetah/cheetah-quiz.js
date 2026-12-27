@@ -25,14 +25,15 @@
     if (b < 0) b = -b;
     const missing = type === 'missing' || type === 'hundred';
     const op = sub ? '−' : '+';
-    const word = M.t(sub ? L('menys', 'menos', 'minus') : L('més', 'más', 'plus'));
-    const makes = M.t(L('fan', 'son', 'is'));
+    const word = sub ? L('menys', 'menos', 'minus') : L('més', 'más', 'plus');
+    const makes = L('fan', 'son', 'is');
     const c = sub ? a - b : a + b;
     let ans = missing ? b : c;
     let show = missing ? `${a} + ? = ${c}` : `${a} ${op} ${b} = ?`;
     let full = `${a} ${op} ${b} = ${c}`;
-    let line = missing ? M.t(L(`${a} més quants fan ${c}?`, `¿${a} más cuántos son ${c}?`, `${a} plus what makes ${c}?`)) : `${a} ${word} ${b}`;
-    let solution = `${a} ${word} ${b} ${makes} ${c}`;
+    const sum = () => `${a} ${M.t(word)} ${b}`;
+    let line = missing ? M.t(L(`${a} més quants fan ${c}?`, `¿${a} más cuántos son ${c}?`, `${a} plus what makes ${c}?`)) : null;
+    let solution;
     if (type === 'half') {
       ans = a / 2;
       line = M.t(L(`La meitat de ${a}`, `La mitad de ${a}`, `Half of ${a}`));
@@ -63,7 +64,7 @@
     };
     const choices = [...slips[type], ...shuffle([ans - 1, ans + 1, ans + 2])];
     const opts = [...new Set([ans, ...choices.filter(n => n >= 0 && n <= 100)])].slice(0, 3).map(String);
-    return { kind: 'num', skill, show, full, opts, answer: opts[0], say: () => line, fullSay: () => solution };
+    return { kind: 'num', skill, show, full, opts, answer: opts[0], say: () => line || sum(), fullSay: () => solution || `${sum()} ${M.t(makes)} ${c}` };
   }
   const canHear = word => !M.isMuted() && M.recorded(word, M.lang);
   function words() {
@@ -85,17 +86,17 @@
     if (!right) list.push({ skill: q.skill, value: value(q) });
     M.store.set(WEAK, list.slice(-10));
   }
-  function makeRace(mode, previous = []) {
-    const weak = queue();
+  function makeRace(mode, previous = [], firstVisit = false) {
+    const weak = queue().filter(x => !firstVisit || x.skill === 'num:add');
     const reviews = weak.filter(x => x.skill.startsWith('num:') ? mode !== 'abc' && Object.hasOwn(sums, x.skill.slice(4))
       : mode !== 'num' && x.skill.startsWith(M.lang + ':') && Object.hasOwn(window.CHITA_WORDS[M.lang], x.skill.slice(3))).slice(0, 2);
     const used = new Set([...previous.map(value), ...weak.map(x => x.value)]);
-    const deck = shuffle(words());
-    const types = ['add', ...shuffle(['double', 'near', 'ten', 'half']), ...shuffle(['missing', 'cross', 'minus', 'series', 'hundred'])];
+    const deck = firstVisit ? [] : shuffle(words());
+    const types = firstVisit ? Array(5).fill('add') : ['add', ...shuffle(['double', 'near', 'ten', 'half']), ...shuffle(['missing', 'cross', 'minus', 'series', 'hundred'])];
     if (mode === 'mix') types.splice(0, types.length, 'add', ...shuffle(types.slice(1)).slice(0, 4));
     let letters = 0;
     const seen = new Set();
-    return Array.from({ length: GATES }, (_, i) => {
+    return Array.from({ length: firstVisit ? types.length : GATES }, (_, i) => {
       const num = mode === 'num' || (mode === 'mix' && i % 2 === 0);
       const review = reviews.find(x => x.skill.startsWith('num:') === num);
       let q;
