@@ -159,7 +159,7 @@
     await visit(id);
     ask(text, { face: id, quiet: true });
     const words = askNow.text(); let told = false;
-    const talk = Promise.all([said(words), wait(M.calm && firstVisit ? 120 : 700 + words.length * 48)]).then(() => { told = true; });
+    const talk = Promise.all([said(words), wait(700 + words.length * 48)]).then(() => { told = true; });
     const room = $('inside').querySelector('svg.room'), hot = room.querySelector('.hitme');
     let f = null;
     const show = () => { if (room.classList.contains('done') || !room.isConnected) return; const b = hot.getBoundingClientRect(); f = TK.finger(b.left + b.width / 2 - 10, b.bottom + 26, b.left + b.width / 2 - 10, b.top + b.height / 2, { times: 2, ms: 1300 }); after(6000, show); };
@@ -167,10 +167,10 @@
     await on(new Promise((ok) => { TK.onRoom = (e) => { if (near(e, hot)) { TK.onRoom = null; ok(); } else { const a = room.querySelector('.act'); a.classList.remove('look'); void a.getBoundingClientRect(); a.classList.add('look'); } }; }));
     if (f) f.stop();
     room.classList.add('done'); (DID[id] || sfx.good)();
-    await wait(M.calm && firstVisit ? 200 : 1700);
+    await wait(1700);
     if (!told) await Promise.race([talk, button()]);
     go(null); M.hush();
-    await wait(M.calm && firstVisit ? 50 : 250);
+    await wait(250);
   }
 
   // at home she may do it as often as she likes

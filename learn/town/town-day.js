@@ -57,8 +57,7 @@
     TK.waiting = w; map.stay(w);
     return on(new Promise((ok) => {
       let gone = false, steps = 0, finger = null, timer = 0, tries = 0;
-      const fast = M.calm && TK.firstVisit;
-      const since = o.immediate || fast ? 0 : performance.now(), high = () => o.low && (map.tilt > .02 || TK.flying), able = () => !gone && TK.free();
+      const since = o.immediate ? 0 : performance.now(), high = () => o.low && (map.tilt > .02 || TK.flying), able = () => !gone && TK.free();
       const hot = (id) => { map.flag(id, 'hot'); map.name(id, id ? placeName(id) : ''); };
       const place = (id) => id && (o.any || !(id === 'square' || /^home/.test(id))); // somebody works there: it can be an answer
       const over = (n, q) => { const id = C.placeAt(n); if (!id) return null; const a = map.screen(map.at(n).x, map.at(n).y); return Math.abs(q.x - a.x) < 34 * map.u && q.y - a.y < 26 * map.u && q.y - a.y > -72 * map.u ? id : null; }; // the finger is on its door
@@ -72,10 +71,10 @@
       async function knock(id) {
         const my = ++tries;
         hot(id);
-        const there = await w.goTo(C.door(id), fast ? 900 : Math.max(240, Math.min(430, w.pathLen ? w.pathLen / 2.600 : 300)));
+        const there = await w.goTo(C.door(id), Math.max(240, Math.min(430, w.pathLen ? w.pathLen / 2.600 : 300)));
         if (!there || my !== tries || gone) return;
         map.flag(id, 'knock'); [0, .16, .32].forEach((t) => TK.noise(.06, { t, f: 420, v: .2, kind: 'lowpass' }));
-        await new Promise((r2) => setTimeout(r2, fast ? 100 : 620));
+        await new Promise((r2) => setTimeout(r2, 620));
         map.flag(null, 'knock');
         if (my !== tries || !able()) return;
         gone = true; clearInterval(timer); TK.touch = null; TK.waiting = null; ok(id);
@@ -160,14 +159,13 @@
     map.flag(to, 'rush');
     const a = map.at(C.door(to)), cry = map.pin(cat ? map.spot('park', 10, -38) : { x: a.x + 20, y: a.y - 62 }, need.e, 'cry');
     map.host.classList.add('alarm');
-    const fast = M.calm && TK.firstVisit;
     map.follow(w); sfx.siren(); TK.after(1300, () => sfx.siren());
-    await on(w.goTo(C.door(to), fast ? 900 : 260));
+    await on(w.goTo(C.door(to), 260));
     map.host.classList.remove('alarm');
     w.pop('💦', 1500); sfx.splash();
-    await wait(fast ? 150 : 1000);
+    await wait(1000);
     cry.textContent = cat ? '😺' : '👏'; map.flag(null, 'rush'); sfx.good();
-    await wait(fast ? 150 : 1100);
+    await wait(1100);
     cry.remove();
     w.goTo(C.door('fire'), 330).then(() => w.remove()); map.follow(null);
   }
@@ -366,7 +364,7 @@
         await TK.within(right, () => M.t(TK.place(right).fact));
         await TK.leave();
         if (right === 'fire') { await rush(need); w.remove(); }
-        else { await comeOut(w, right); w.act('joy', 900); sfx.step(); await wait(M.calm ? 80 : 450); w.goTo(C.door('square'), 90).then(() => w.remove()); }
+        else { await comeOut(w, right); w.act('joy', 900); sfx.step(); await wait(450); w.goTo(C.door('square'), 90).then(() => w.remove()); }
       }
       this.now = null;
       TK.dots(N, N); TK.keep();

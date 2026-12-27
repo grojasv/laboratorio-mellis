@@ -174,7 +174,7 @@
       w.remove = () => { walkers.delete(w); if (fol === w) fol = null; if (rest === w) rest = null; if (w.done) w.done(false); el.remove(); };
       w.step = (dt) => {
         if (!w.path.length) return false;
-        const q = at(w.path[0]), dx = q.x - w.x, dy = q.y - w.y, d = Math.hypot(dx, dy), m = w.speed * dt * (M.calm ? 2 : 1);
+        const q = at(w.path[0]), dx = q.x - w.x, dy = q.y - w.y, d = Math.hypot(dx, dy), m = w.speed * dt * (M.calm ? 2 : 1) * (map.fast || 1);
         if (Math.abs(dx) > 2) face(dx > 0 ? 1 : -1);
         el.classList.toggle('up-down', Math.abs(dy) > Math.abs(dx));
         if (d <= m) { w.node = w.path.shift(); w.x = q.x; w.y = q.y; if (!w.path.length) { el.classList.remove('walking'); const ok = w.done; w.done = null; put(); if (ok) ok(true); return false; } } else { w.x += dx / d * m; w.y += dy / d * m; }

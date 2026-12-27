@@ -75,11 +75,10 @@
     const show = () => { const from = [...lit].reverse().find((id) => seen[id]); if (!left().length || !say.isConnected) return; const a = seen[from], z = left().map((id) => seen[id]).sort((x, y) => Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y))[0]; fg = TK.finger(a.x - 16, a.y - 8, z.x - 16, z.y - 8, { times: 2, ms: 1500 }); };
     TK.after(500, function again() { if (!left().length) return; if (performance.now() - idle > 3500) show(); TK.after(3600, again); });
     await on(new Promise((ok) => {
-      const doneMs = M.calm && o.short ? 100 : 450;
-      const go = (q) => { idle = performance.now(); if (fg) { fg.stop(); fg = null; } near(q); if (!left().length) { TK.touch = null; setTimeout(ok, doneMs); } return true; };
+      const go = (q) => { idle = performance.now(); if (fg) { fg.stop(); fg = null; } near(q); if (!left().length) { TK.touch = null; setTimeout(ok, 450); } return true; };
       TK.touch = { grab(q) { last = null; return go(q); }, move: go, up() {}, tap() {} };
       // nobody waits for ever: after a while the neighbours turn on by themselves the lights that are still off
-      TK.after(12500, function own() { if (!TK.touch) return; const id = left()[0]; if (id) light(id); if (left().length) { TK.after(420, own); return; } TK.touch = null; if (fg) { fg.stop(); fg = null; } setTimeout(ok, doneMs); });
+      TK.after(12500, function own() { if (!TK.touch) return; const id = left()[0]; if (id) light(id); if (left().length) { TK.after(420, own); return; } TK.touch = null; if (fg) { fg.stop(); fg = null; } setTimeout(ok, 450); });
     }));
     if (TK.cur) TK.cur.now = { step: 'dance' };
     // music! The camera comes down among them, and they dance round the fountain
@@ -90,7 +89,7 @@
     if (!M.calm) requestAnimationFrame(function turn(now) { if (!say.isConnected || !folk[0].el.isConnected) return; const k = Math.max(0, now - t0) / 14000; folk.forEach((w) => { const q = place(w.k + k); w.face(q.y > w.y ? -1 : 1); w.put(q.x, q.y); }); requestAnimationFrame(turn); });
     sfx.party(); TK.after(2600, () => sfx.party()); TK.fireworks(o.short ? 8 : 12);
     say.textContent = M.t(X.fest);
-    await Promise.all([TK.said(M.t(X.fest)), wait(M.calm && o.short ? 200 : o.short ? 3800 : 6200)]);
+    await Promise.all([TK.said(M.t(X.fest)), wait(o.short ? 3800 : 6200)]);
   }
   TK.party = party;
 })();

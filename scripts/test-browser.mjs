@@ -1948,11 +1948,12 @@ test('first visit: monsters: one pupil after a wrong try, then a friend for it, 
 });
 
 test('first visit: town leads three neighbours, visits a wrong door once, lights the village and wins a parcel without touching saved progress', { width: 360, height: 640, motion: 'reduce' }, async page => {
-  await hurry(page);
+  await hurry(page, 200);
   const had = { learned: '{"places":{"bakery":1},"jobs":{}}', lessons: '{"2":2}' };
   await page.addInitScript(s => { localStorage.setItem('mellis.town.learned', s.learned); localStorage.setItem('mellis.town.lessons', s.lessons); }, had);
   await page.goto(`${URL_}learn/town/index.html?go=1`);
   await page.locator('.finger').waitFor();
+  await page.evaluate(() => { __town.map.fast = 5; });
   assert.ok(await page.locator('#back').isHidden() && await page.locator('#hint').isHidden());
   assert.equal(await page.locator('#dots i').count(), 3);
   await inTheClear(page, 'a.home, #ask', 'town: first neighbour');
@@ -1961,11 +1962,13 @@ test('first visit: town leads three neighbours, visits a wrong door once, lights
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(k => __town.TK.cur?.now?.i === k && __town.TK.touch && __town.TK.free(), i, { timeout: 10000, polling: 50 });
     const right = await page.evaluate(() => __town.TK.cur.now.right);
+    if (i > 0) await page.waitForTimeout(470);
     if (i === 1) {
       await page.touchscreen.tap(...await townDoor(page, right === 'bakery' ? 'market' : 'bakery'));
       await page.waitForFunction(() => __town.TK.round.hearts === 2);
       assert.equal(await page.locator('.bl.good').count(), 0, 'no hint on first miss');
       await page.waitForFunction(() => __town.TK.free() && __town.TK.touch);
+      await page.waitForTimeout(470);
     }
     await page.touchscreen.tap(...await townDoor(page, right));
     if (!i) assert.equal(await page.locator('.finger').count(), 0, 'finger leaves on first touch');
@@ -5400,7 +5403,7 @@ test('body: the giant swallows an inhabitant, another one is taken to the organ 
 });
 // ---------- Bons amics (learn/friends/): a whole lesson with a wrong answer and time turned back; what every step shows, in one size check ----------
 const FRIENDS_ = `${URL_}learn/friends/index.html`;
-const hurry = (page) => page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > 900 ? ms / 8 : ms, ...a); }); // what is said takes its time
+const hurry = (page, over = 900) => page.addInitScript((over) => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > over ? ms / 8 : ms, ...a); }, over); // what is said takes its time
 const kindOf = (page) => page.evaluate(() => (document.getElementById('win').hidden ? document.getElementById('panel').dataset.kind : 'win'));
 // one step of a story or a mission, answered well (bad: the first choice is the wrong one)
 async function friendly(page, { bad, kind } = {}) {
