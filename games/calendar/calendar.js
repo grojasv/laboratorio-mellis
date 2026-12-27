@@ -853,7 +853,7 @@
       if (slot) slot.classList.add('full');
       renderPlayVillage(done + 1, undefined, undefined, done + 1);
     });
-    scheduleTimer(advance, 1020);
+    scheduleTimer(advance, firstVisit && M.calm ? 250 : 1020);
   }
 
   function handleWrong(el, onReveal) {
@@ -1094,11 +1094,11 @@
     say(q.text(M.lang));
     Promise.all([
       new Promise((r) => M.speak(M.spoken(q.text(M.lang)), M.lang, { onend: r })),
-      new Promise((r) => scheduleTimer(r, M.calm ? 300 : 1900)),   // she sees today's page before it goes
+      new Promise((r) => scheduleTimer(r, M.calm ? 200 : 1900)),   // she sees today's page before it goes
     ]).then(() => toCar($('today-sheet'), 1)).then(() => {
       getsOn(1);
       M.sounds.match();
-      scheduleTimer(advance, M.calm ? 200 : 700);
+      scheduleTimer(advance, M.calm ? 100 : 700);
     });
   }
 
@@ -1130,7 +1130,7 @@
       const gift = cars.lastElementChild;
       go(`translateX(${wide}px)`, wide / 2 - gift.offsetLeft - gift.offsetWidth / 2, 3700, 'cubic-bezier(.3, .3, .4, 1)');
     }, M.calm ? 0 : 950);
-    scheduleTimer(showWinBox, M.calm ? 500 : 5300);
+    scheduleTimer(showWinBox, M.calm ? 250 : 5300);
   }
   function chug(n) {
     for (let i = 0; i < n; i++) M.world.note(i % 2 ? 105 : 130, i * 0.3, 0.09, 'sawtooth', 0.05, 60);
