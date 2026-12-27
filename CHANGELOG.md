@@ -4,6 +4,9 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+
 ## [1.79.0] — 2026-12-28
 ### Added
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
