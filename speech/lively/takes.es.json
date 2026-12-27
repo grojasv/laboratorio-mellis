@@ -1809,6 +1809,10 @@
   "say": "Coge el móvil.",
   "seed": 7
  },
+ "09rkv7ue59y": {
+  "say": "Ayer.",
+  "seed": 7
+ },
  "09sisxb4qo1": {
   "say": "Tiene pelo y da leche: es un mamífero.",
   "seed": 7
@@ -2830,8 +2834,16 @@
   "say": "El bosque de Nou.",
   "seed": 7
  },
+ "0em3ox3djbb": {
+  "say": "¡Hoy es lunes!",
+  "seed": 7
+ },
  "0emcpvp11o2": {
   "say": "Sol, caracol.",
+  "seed": 7
+ },
+ "0emhl99aqjs": {
+  "say": "¿Y después del miércoles?",
   "seed": 7
  },
  "0eoqx58bgtd": {
@@ -2840,6 +2852,10 @@
  },
  "0eq51nsvni2": {
   "say": "¡Que adivinen quién es!",
+  "seed": 7
+ },
+ "0er0e513s30": {
+  "say": "¿Y después del sábado?",
   "seed": 7
  },
  "0er5k7tv2vc": {
@@ -4269,6 +4285,10 @@
   "say": "¿Quién tiene miedo?",
   "seed": 7
  },
+ "0n6y38ogp1d": {
+  "say": "¡Hoy es jueves!",
+  "seed": 42
+ },
  "0n7eialo4kx": {
   "say": "Le da miedo la oscuridad.",
   "seed": 7
@@ -4390,6 +4410,10 @@
  },
  "0nq52ffgga6": {
   "say": "Una barra de pan.",
+  "seed": 7
+ },
+ "0nrptfxxbve": {
+  "say": "¡Hoy es domingo!",
   "seed": 7
  },
  "0nssxnp21lx": {
@@ -5088,6 +5112,10 @@
  },
  "0rlak08und9": {
   "say": "¡Primero juegan las niñas!",
+  "seed": 7
+ },
+ "0rlvcvvnihd": {
+  "say": "¿Y después del viernes?",
   "seed": 7
  },
  "0rlz17g3p7b": {
@@ -6193,6 +6221,10 @@
  },
  "0xs080zketx": {
   "say": "Cambia lo que quieras.",
+  "seed": 7
+ },
+ "0xsw9k4w6ny": {
+  "say": "¿Y después del jueves?",
   "seed": 7
  },
  "0xukrod6d4p": {
@@ -8343,6 +8375,10 @@
   "say": "Paga con euros y devuelve el cambio.",
   "seed": 7
  },
+ "1a176pvo7os": {
+  "say": "¡Hoy es miércoles!",
+  "seed": 7
+ },
  "1a2fjvp6w4q": {
   "say": "¡Aquí no hace nada de frío!",
   "seed": 7
@@ -8565,6 +8601,10 @@
  },
  "1b2j0j0qp4i": {
   "say": "¡Alguien ha perdido esto!",
+  "seed": 7
+ },
+ "1b3pvtji2ag": {
+  "say": "¡Hoy es viernes!",
   "seed": 7
  },
  "1b3z08y0nbv": {
@@ -8824,6 +8864,10 @@
  },
  "1ca5j537s49": {
   "say": "¿Quién no podía llegar al tesoro?",
+  "seed": 7
+ },
+ "1caijnehbc9": {
+  "say": "¡Hoy es sábado!",
   "seed": 7
  },
  "1cbe9cjuelb": {
@@ -9437,6 +9481,10 @@
   "say": "¡Un helado antes de que se derrita el sol!",
   "seed": 7
  },
+ "1fkobrxanyl": {
+  "say": "Hoy.",
+  "seed": 7
+ },
  "1fm9eyizqvp": {
   "say": "¡Una galleta para cada diente!",
   "seed": 7
@@ -9611,6 +9659,10 @@
  },
  "1ght15uqw6p": {
   "say": "¡Tengo ganas de bailar!",
+  "seed": 7
+ },
+ "1gi8pcvgb3w": {
+  "say": "¿Y después del lunes?",
   "seed": 7
  },
  "1gidud9tu3k": {
@@ -10844,6 +10896,10 @@
  },
  "1n9fi9uiwsh": {
   "say": "El cohete espacial.",
+  "seed": 7
+ },
+ "1nb0rrrszhb": {
+  "say": "¡El tren trae un regalo para ti!",
   "seed": 7
  },
  "1nckcnjkcmk": {
@@ -12225,6 +12281,10 @@
   "say": "La gente iba a pie o en carro.",
   "seed": 7
  },
+ "1uvn4cypul8": {
+  "say": "¿Y mañana?",
+  "seed": 7
+ },
  "1uw1twdfcsk": {
   "say": "Da palmas.",
   "seed": 7
@@ -13117,6 +13177,10 @@
   "say": "¡Aquí sonarán vuestros discos!",
   "seed": 7
  },
+ "20bh1pl134u": {
+  "say": "¿Y después del martes?",
+  "seed": 7
+ },
  "20e0rj5i6x6": {
   "say": "¿Cuánta luz da ahora?",
   "seed": 7
@@ -13478,6 +13542,10 @@
  },
  "22nin6c9g80": {
   "say": "¿Dónde ponemos la toalla?",
+  "seed": 7
+ },
+ "22onum7m6il": {
+  "say": "¡Hoy es martes!",
   "seed": 7
  },
  "22opohbmvau": {
@@ -15408,6 +15476,10 @@
  },
  "2df0e6l53vu": {
   "say": "¡Te queremos!",
+  "seed": 7
+ },
+ "2dg84z7bvvh": {
+  "say": "¿Y después del domingo?",
   "seed": 7
  },
  "2dhk7pmj3l9": {
