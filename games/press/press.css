@@ -351,4 +351,20 @@
   .press { --paper: #f6f1e2; --press: #6548c9; --press-dark: #452f9c; }
   .sheet { background: #f6f1e2; }
 }
+/* ---------- The first round (?go=1): two short cut lines, two lamps, finger on the first cut and on the red lever ---------- */
+.first-visit #leave { display: none; }
+.first-visit .beam i:nth-of-type(2), .first-visit .beam i:nth-of-type(4) { display: none; }
+.cell.first-touch::after, .panel.first-touch::after {
+  content: '👆'; position: absolute; z-index: 4; font-size: min(11vw, 44px); line-height: 1;
+  pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+}
+.cell.first-touch::after { left: 50%; top: 54%; translate: -46% 0; }
+.panel.first-touch::after { right: 8px; top: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cell.first-touch::after { animation: first-cut .65s ease-in-out infinite alternate; }
+  .panel.first-touch::after { animation: first-pull 1.2s ease-in-out infinite; }
+}
+@keyframes first-cut { from { translate: -46% 8px; } to { translate: -46% -2px; } }
+@keyframes first-pull { 0%, 100% { translate: 0 0; } 55% { translate: 0 34px; } }
+
 @media (prefers-reduced-motion: reduce) { .stamp span { display: none; } .outlet { display: none; } .colour.in { clip-path: none; } }

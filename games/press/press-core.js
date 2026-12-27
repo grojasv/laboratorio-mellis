@@ -84,6 +84,11 @@
     const pages = pagesOf(book, lang), page = times % pages.length;
     return { book, lang, times, page, lines: pages[page].map((src) => makeLine(src, kindOf(src, Math.floor(times / pages.length)))) };
   };
+  const firstJob = (page, lang) => ({
+    book: page, lang, times: 0, page: 0,
+    lines: page.lines[lang].map((text, i) => ({ ...makeLine({ text }, 'c'), act: page.acts[i], peek: page.peeks[i] })),
+  });
+  const nextFirst = (list, not) => shuffle(list.filter((b) => b.id !== not))[0] || list[0];
 
   // The next page of a level: a book she does not have, then a page not printed in this language, then the one printed least.
   // Never the page she has just had (`last`).
@@ -172,5 +177,5 @@
 
   const permutations = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r])));
 
-  window.PRESS_CORE = { MAX_CELLS, LINES, VISITS, gapParts, plain, cellsOf, tilesOf, fixedOf, marks, makeLine, printed, complete, isRight, solve, pagesOf, kindOf, job, next, reward, permutations, cap, pack, unpack, cleanBooks };
+  window.PRESS_CORE = { MAX_CELLS, LINES, VISITS, gapParts, plain, cellsOf, tilesOf, fixedOf, marks, makeLine, printed, complete, isRight, solve, pagesOf, kindOf, job, firstJob, nextFirst, next, reward, permutations, cap, pack, unpack, cleanBooks };
 })();

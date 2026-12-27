@@ -227,6 +227,7 @@ window.MELLIS_GAMES = [
   },
   {
     id: 'press',
+    go: true,
     shelf: 'language',
     plot: 3,
     corner: 12,

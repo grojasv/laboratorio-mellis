@@ -70,7 +70,7 @@
   function doorstep() {
     const id = decodeURIComponent(location.hash.slice(1));
     const shut = gameOf(id) && !W.isOpen(id);                        // …or under the clouds, by the link of a game: then the three houses
-    if (!shut && !W.first(id)) return Promise.resolve();
+    if (W.FIXTURE || (!shut && !W.first(id))) return Promise.resolve();
     front = shut ? '' : id;
     if (before() === null) { instead(home(id)); return Promise.resolve(); }
     return new Promise((ok) => { window.addEventListener('popstate', ok, { once: true }); history.back(); });
