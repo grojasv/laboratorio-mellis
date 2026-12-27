@@ -110,7 +110,6 @@
     words: {
       next: [L('Fes un teatre a la ràdio i vendrà!', '¡Haz un teatro en la radio y vendrá!', 'Make a radio play and it will come!'), L('Un altre teatre i aprèn el seu truc!', '¡Otro teatro y aprende su truco!', 'One more play and it learns its trick!'), L('Llegiu-ne un entre dues i serà daurat!', '¡Leed uno entre dos y será de oro!', 'Read one with somebody and it turns gold!'), L('És daurat!', '¡Es de oro!', 'It\'s golden!')],
       play: L('A la ràdio!', '¡A la radio!', 'To the radio!'),
-      steps: ['📖', '🎙️', '🎁'],
     },
   });
 })();

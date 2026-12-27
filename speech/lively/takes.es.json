@@ -2356,10 +2356,6 @@
   "say": "¡Cuidado, que muerde!",
   "seed": 7
  },
- "0chwa1ju8og": {
-  "say": "¡Oh, oh!",
-  "seed": 7
- },
  "0cigtzjm8xi": {
   "say": "¡Jugad al escondite en la isla, a oscuras y con linterna!",
   "seed": 7
@@ -2615,6 +2611,10 @@
   "say": "¡Qué tostadas tan ricas!",
   "seed": 7
  },
+ "0dqohd1o595": {
+  "say": "¡A las nubes!",
+  "seed": 7
+ },
  "0dubjvz5sly": {
   "say": "Arrastra cada uno a su sitio.",
   "seed": 7
@@ -2700,6 +2700,10 @@
  },
  "0eb9f58261p": {
   "say": "El jardincito.",
+  "seed": 7
+ },
+ "0ecbfpkex0p": {
+  "say": "¡Tocadlo!",
   "seed": 7
  },
  "0edgkz4acqa": {
@@ -2900,6 +2904,10 @@
  },
  "0fkybegon8x": {
   "say": "Para dar noticias, escribían cartas.",
+  "seed": 7
+ },
+ "0fl86ex76td": {
+  "say": "¡Elige la botella con el resultado y toca el caldero!",
   "seed": 7
  },
  "0fmf1aanlu7": {
@@ -3245,6 +3253,10 @@
  "0hgft38lj1z": {
   "say": "¡Hala!",
   "seed": 7
+ },
+ "0hghppkrdrp": {
+  "say": "¡Ya se ven las Calas de Santanyí!",
+  "seed": 42
  },
  "0hh4itl38jx": {
   "say": "Día de Reyes.",
@@ -5790,6 +5802,10 @@
  },
  "0vzv5igetvm": {
   "say": "¿Quién juega conmigo?",
+  "seed": 7
+ },
+ "0w08etxel1k": {
+  "say": "¡Mirad qué había debajo de las nubes: Llevant!",
   "seed": 7
  },
  "0w0wsln65dr": {
@@ -9245,6 +9261,10 @@
   "say": "¡Tuuut!",
   "seed": 1023
  },
+ "1fgm2a41vto": {
+  "say": "¡Ya no quedan nubes!",
+  "seed": 7
+ },
  "1fh8t1zj5cs": {
   "say": "Después una elige y la otra lo comprueba.",
   "seed": 7
@@ -10866,6 +10886,10 @@
   "say": "Hay demasiados saltamontes.",
   "seed": 7
  },
+ "1og8rzex4km": {
+  "say": "Tres casas, tres juegos.",
+  "seed": 7
+ },
  "1ohew94hxqa": {
   "say": "Hay agua en el suelo y se puede resbalar.",
   "seed": 7
@@ -11555,6 +11579,10 @@
  },
  "1sl30kf4nto": {
   "say": "¡Un libro nuevo!",
+  "seed": 7
+ },
+ "1sl7n2iaeqa": {
+  "say": "¡Tocad la que más os guste!",
   "seed": 7
  },
  "1slnrioh2zm": {
@@ -12369,6 +12397,10 @@
   "say": "¡A ensayarla!",
   "seed": 7
  },
+ "1x0xl02yfwt": {
+  "say": "¡En Es Pla hay más casas!",
+  "seed": 7
+ },
  "1x2v6bphhd0": {
   "say": "¡Pum!",
   "seed": 7
@@ -12463,6 +12495,10 @@
  },
  "1xkofpdhl4i": {
   "say": "Todavía no hay nada colgado.",
+  "seed": 7
+ },
+ "1xoxgvdajwg": {
+  "say": "¡Aquí está Palma, y toda la isla es vuestra!",
   "seed": 7
  },
  "1xqeowz3l91": {
@@ -12687,10 +12723,6 @@
  },
  "1z0wa4x00ke": {
   "say": "¿Qué puede hacer?",
-  "seed": 7
- },
- "1z1ons2w4le": {
-  "say": "¡Oh, oh!",
   "seed": 7
  },
  "1z2sc6s4bpu": {
@@ -13502,6 +13534,10 @@
  },
  "24bttdhg9rm": {
   "say": "Le digo: No te equivoques, ¿eh?",
+  "seed": 7
+ },
+ "24dy96x7gyi": {
+  "say": "¡Adiós, nubes!",
   "seed": 7
  },
  "24gsevejp2e": {
@@ -14584,6 +14620,10 @@
  },
  "2a4dwiuibf7": {
   "say": "¡Los anillos son muchísimos trozos de hielo y roca!",
+  "seed": 7
+ },
+ "2a51l5u8a3w": {
+  "say": "¡Las nubes se van: ya se ve la Sierra de Tramuntana!",
   "seed": 7
  },
  "2a54b6qpag1": {

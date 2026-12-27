@@ -635,6 +635,14 @@ test('potions: every ingredient has just one measure, real slips, a complete rec
       default: assert.fail(q.kind);
     }
   };
+  const short = deal(1, [], '', true);
+  const retry = deal(1, short.map(q => q.key), short[0].key, true);
+  assert.notEqual(short[0].key, retry[0].key);
+  for (const cards of [short, retry]) {
+    assert.equal(cards.map(q => q.parts[1]).join(''), '+−+−');
+    assert.equal(new Set(cards.map(q => q.key)).size, 4);
+    for (const q of cards) assert.ok(Math.max(q.parts[0], q.parts[2], q.answer) <= 10 && solves(q, q.answer));
+  }
   for (const level of [1,2,3,4,5,6,9,10,11,12]) {
     const all = level === 12 ? [] : pool(level);
     if (level === 9) assert.equal(Math.max(...all.map(q => q.answer)), 999);
@@ -955,6 +963,25 @@ test('island: what was saved opens without loss, and what this version does not 
   later.c = { ...was.c, clock: { ...was.c.clock, w: [{ ...was.c.clock.w[0], gold: 1 }], hat: 'red' }, tomorrow: { p: { x: 1 }, t: null, w: [], s: {}, z: [1] } };
   assert.deepEqual(rules.clean(JSON.parse(JSON.stringify(later))), later, 'a newer one goes through this version and comes out the same');
   assert.ok(!Object.keys(rules.clean(JSON.parse('{"__proto__":{"x":1},"a b":2}'))).some((k) => !'fcv'.includes(k)));
+});
+test('island: a new child finds three houses, every round opens a step more, and nothing changes for who had played', () => {
+  const g0 = {}; new Function('window', readFileSync(join(root, 'games.js'), 'utf8'))(g0); const GAMES = [...g0.MELLIS_GAMES, ...g0.MELLIS_LEARN];
+  const shelves = rules.STEPS, open = (s) => shelves.filter((x) => rules.isOpen(s, x)).length, fresh = () => rules.clean(null), prize = (id) => ({ [id]: { p: { x: 1 }, t: null, w: [], s: {} } });
+  assert.deepEqual([...shelves].sort(), [...new Set(GAMES.filter((g) => g.plot).map((g) => g.shelf))].sort(), 'every shelf with a house has its step');
+  for (const id of rules.FIRST) { const g = GAMES.find((x) => x.id === id); assert.ok(g && g.go && g.shelf === shelves[0], `${id} is of the first shelf, and begins by itself`); }
+  // who had played: all of it, for ever, and nothing is written down
+  for (const s of [{ ...fresh(), c: prize('clock') }, rules.clean(JSON.parse(WORLD_1))]) { assert.ok(!rules.begin(s) && !s.u && rules.isWhole(s) && open(s) === 5); rules.further(s); assert.ok(!s.u && !rules.reveal(s)); }
+  // a new one: three houses; a prize opens its own house too
+  let s = fresh(); assert.ok(rules.begin(s) && !rules.begin(s) && !rules.isWhole(s)); assert.equal(open(s), 0);
+  assert.ok(rules.isOpen(s, 'maths', rules.FIRST[0]) && !rules.isOpen(s, 'maths', 'clock')); s.c = prize('clock'); assert.ok(rules.isOpen(s, 'maths', 'clock'));
+  // two rounds in a row: both are kept, seen one after the other, also from what was saved
+  assert.ok(!rules.isAhead(s)); rules.further(s); rules.further(s); assert.ok(rules.isAhead(s) && open(s) === 0, 'not before she sees the clouds go'); s = rules.clean(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([rules.reveal(s), rules.reveal(s), rules.reveal(s)], ['maths', 'language', '']); assert.equal(open(s), 2);
+  for (let i = 0; i < 9; i++) rules.further(s); assert.deepEqual([rules.reveal(s), rules.reveal(s), rules.reveal(s), rules.reveal(s)], ['world', 'english', 'make', '']); assert.ok(rules.isWhole(s));
+  // the button of the list, and odd data: never a door that stays shut
+  const all = fresh(); rules.begin(all); rules.openAll(all); assert.ok(rules.isWhole(all) && !rules.reveal(all));
+  for (const u of [{}, { n: 'x', s: null }, { n: -1, s: 2.5 }, { n: 99, s: 99 }]) assert.ok(rules.isWhole(rules.clean({ u })), JSON.stringify(u)); assert.ok(!rules.clean({ u: 3 }).u);
+  assert.deepEqual(rules.clean({ u: { n: 1, s: 4, later: 1 } }).u, { n: 1, s: 1, later: 1 });
 });
 test('island: who comes to visit, one each day she opens it, and nothing is lost if she does not come', () => {
   assert.equal(rules.guest(null, '2026-06-10', 2), null, 'not before the third prize');
@@ -1385,6 +1412,11 @@ test('cheetah: complete spelling families, sums, mixed gates and fresh practice 
   for (const file of ['data', 'quiz']) vm.runInContext(readFileSync(join(root, 'games/cheetah/cheetah-' + file + '.js'), 'utf8'), box);
   vm.runInContext(readFileSync(join(root, 'world/corners/cheetah.js'), 'utf8'), box);
   const { CHITA_WORDS: words, CHITA_QUIZ: quiz, CHITA_TRACK: track } = box.window;
+  weak = [{ skill: 'num:hundred', value: '10 + ? = 100' }];
+  const short = quiz.makeRace('num', [], true);
+  const retry = quiz.makeRace('num', short, true);
+  assert.equal(new Set([...short, ...retry].map(q => q.show)).size, 10);
+  for (const q of [...short, ...retry]) assert.ok(q.skill === 'num:add' && +q.answer <= 10);
   assert.equal(new Set(track.pieces.map(p => p.id)).size, 12);
   const lap = track.readLap(['whale', 'bridge', 'whale', null, 'orbit', 'unknown'], { whale:1, orbit:3, unknown:1 });
   assert.equal(lap.length, 12);

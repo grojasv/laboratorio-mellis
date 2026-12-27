@@ -1015,6 +1015,10 @@
   "say": "Mira!",
   "seed": 7
  },
+ "05h8d7zmnox": {
+  "say": "Tres cases, tres jocs.",
+  "seed": 7
+ },
  "05iskypz9p8": {
   "say": "Una capsa plena d'ossos!",
   "seed": 7
@@ -2335,10 +2339,6 @@
   "say": "Dues cartes iguals!",
   "seed": 7
  },
- "0chwa1ju8og": {
-  "say": "Oh, oh!",
-  "seed": 6042
- },
  "0cibyz2v4n4": {
   "say": "Dins el cos hi ha tres màquines.",
   "seed": 7
@@ -2663,6 +2663,10 @@
  },
  "0eglu8ay6vc": {
   "say": "El coixí és blan o dur?",
+  "seed": 7
+ },
+ "0egowptp236": {
+  "say": "Tocau-nos i farem cares divertides!",
   "seed": 7
  },
  "0ehqmh48h66": {
@@ -5641,6 +5645,10 @@
   "say": "Enllaç copiat!",
   "seed": 7
  },
+ "0vay2atuher": {
+  "say": "Cap als núvols!",
+  "seed": 7
+ },
  "0vc7sg3htdf": {
   "say": "Un croissant.",
   "seed": 7
@@ -6113,6 +6121,10 @@
  },
  "0xzgmpxix6t": {
   "say": "És la selva tropical més gran del món.",
+  "seed": 7
+ },
+ "0xzinkuv2an": {
+  "say": "Mirau què hi havia davall els núvols, Llevant!",
   "seed": 7
  },
  "0y04vqp2xkw": {
@@ -7273,6 +7285,10 @@
  },
  "13uuqm7sh42": {
   "say": "L'endemà torna a passar.",
+  "seed": 7
+ },
+ "13v2o765p2r": {
+  "say": "Tocau la que més vos agradi!",
   "seed": 7
  },
  "13wxa3bzca9": {
@@ -9699,6 +9715,10 @@
   "say": "Posa cola per tot el rotllo.",
   "seed": 42
  },
+ "1h00lonf5vw": {
+  "say": "Ja es veuen les Cales de Santanyí!",
+  "seed": 7
+ },
  "1h0mkz3ferk": {
   "say": "Na Cola.",
   "seed": 101
@@ -10429,10 +10449,6 @@
   "say": "Com ha d'estar l'aixeta?",
   "seed": 7
  },
- "1kt2ylu4pzv": {
-  "say": "Toca'l!",
-  "seed": 7
- },
  "1kuxws3ht7e": {
   "say": "El berenar.",
   "seed": 7
@@ -10579,6 +10595,10 @@
  },
  "1lhcqgdj6wa": {
   "say": "Què passa quan dos encanteris es troben?",
+  "seed": 7
+ },
+ "1lhj4lxsawf": {
+  "say": "Tria l'ampolla amb el resultat i toca el calder!",
   "seed": 7
  },
  "1lhma1cjv3f": {
@@ -10821,6 +10841,10 @@
  },
  "1mjc4738u06": {
   "say": "Teniu sis galetes per a tres, n'Aina, en Pol i tu.",
+  "seed": 7
+ },
+ "1mjgv3z8kxi": {
+  "say": "Adéu, núvols!",
   "seed": 7
  },
  "1mjjkk6p1d6": {
@@ -12117,6 +12141,10 @@
   "say": "Tot nombres senars!",
   "seed": 7
  },
+ "1tshbiaei4a": {
+  "say": "Els núvols se'n van, ja es veu la Serra de Tramuntana!",
+  "seed": 7
+ },
  "1tt1oe8xtfp": {
   "say": "El farmacèutic!",
   "seed": 7
@@ -12456,6 +12484,10 @@
  "1vkjjqavd0y": {
   "say": "El moix.",
   "seed": 42
+ },
+ "1vkz179t1i3": {
+  "say": "Aquí hi ha Palma, i tota l'illa és vostra!",
+  "seed": 7
  },
  "1vl4nbch0k0": {
   "say": "Tenim un submarí!",
@@ -13057,10 +13089,6 @@
   "say": "El nas!",
   "seed": 1007
  },
- "1z1ons2w4le": {
-  "say": "Oh, oh!",
-  "seed": 6042
- },
  "1z1vi4xbfvg": {
   "say": "En Corró.",
   "seed": 7
@@ -13469,6 +13497,10 @@
   "say": "És fosc i no es veu res.",
   "seed": 7
  },
+ "21cuj273smu": {
+  "say": "A Es Pla hi ha més cases!",
+  "seed": 7
+ },
  "21d4zy10sz1": {
   "say": "Cucut robot.",
   "seed": 1007
@@ -13543,10 +13575,6 @@
  },
  "21roqtnr67c": {
   "say": "Cas daurat.",
-  "seed": 7
- },
- "21skouh8uqb": {
-  "say": "Toca'ns i farem cares divertides!",
   "seed": 7
  },
  "21sz3uau62z": {
@@ -15277,6 +15305,10 @@
   "say": "Bum!",
   "seed": 7
  },
+ "2bgvvckuqa4": {
+  "say": "Ja no queden núvols!",
+  "seed": 7
+ },
  "2bhd3wlz31w": {
   "say": "Fes la foto.",
   "seed": 7
@@ -16111,6 +16143,10 @@
  },
  "2gd2m7s04rm": {
   "say": "Quin és el teu personatge preferit?",
+  "seed": 7
+ },
+ "2gdn6s2y45d": {
+  "say": "Tocau-lo!",
   "seed": 7
  },
  "2geteefurd6": {

@@ -915,7 +915,7 @@
     // The first time, a finger shows how the cloud is taken for a walk
     function told() { if (tip) { tip.remove(); tip = null; } if (tipN < 9) { tipN = 9; api.set('did', 1); } }
     function hint() {
-      if (tipN || api.get('did', 0)) return;
+      if (tipN || api.get('did', 0) || M.world.ahead()) return; // the clouds of the island go first
       tipN = 1;
       tip = document.createElement('div'); tip.className = 'po-finger'; tip.textContent = '👆'; tip.setAttribute('aria-hidden', 'true');
       root.appendChild(tip); api.say(cloud.spells.length || !DEF.prizes.some((x) => has(x.id)) ? T.drag : T.tap);

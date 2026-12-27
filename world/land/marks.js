@@ -55,7 +55,8 @@
     const words = (d) => { const el = document.createElement('div'); el.className = 'i-mark'; el.innerHTML = '<b></b><p></p>'; el.firstChild.textContent = Mellis.t(d.name); el.lastChild.textContent = Mellis.t(d.says); G.hud.append(el); requestAnimationFrame(() => el.classList.add('on')); return el; };
     async function go(id, seek) {
       const d = by.get(id), t = thing(id); if (!d || !t) return false; if (seek && !W.island.marked(id)) { close(); if (await G.trip(t.x + (hash(id) % 2 ? 4 : -4), t.z + 3, 27, WIDE, G.seat(id), t.z)) for (const ms of [0, 900, 1800]) W.after(ms, () => call(id)); return true; }
-      W.voice('pop'); if (open && open.id === id) { play(); return true; }
+      W.voice('pop'); if (G.veiled()) { call(id); return true; }     // while the island opens, only a hop
+      if (open && open.id === id) { play(); return true; }
       close(); W.move(t, 'hop'); W.island.marking(id); const [x, z, v, wide] = spot(id, t); if (!(await G.trip(x, z, v, wide, G.seat(id), t.z))) return false;
       close(); const sign = words(d);
       open = { id, t, sign, big: null, w: 0, h: 0, box: null }; play(); return true;

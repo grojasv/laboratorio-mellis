@@ -143,7 +143,7 @@ async function open(ctx, path, { muted = false, lang = 'es', clipSeconds = 0.15 
   await page.addInitScript(([voices, muted, lang]) => {
     if (!sessionStorage.getItem('test.init')) { // the first load only: a reload keeps what the page saved
       sessionStorage.setItem('test.init', '1');
-      localStorage.setItem('mellis.muted', muted ? '1' : '0');
+      localStorage.setItem('mellis.muted', muted ? '1' : '0'); localStorage.setItem('mellis.played', '["-"]'); // she has been here before
       localStorage.setItem('mellis.lang', lang);
     }
     window.__said = []; window.__played = []; window.__players = [];

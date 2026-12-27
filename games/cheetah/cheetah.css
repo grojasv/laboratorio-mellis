@@ -182,6 +182,9 @@ body.savanna {
 .lanes span.me { border-color: #ff9f1c; box-shadow: 0 0 0 3px #ffb400; transform: scale(1.06); }
 .lanes span.ok { background: #8be08b; }
 .lanes span.bad { background: #ff8f8f; }
+.lanes .first-touch { position: relative; }
+.lanes .first-touch::after { content: '👆'; position: absolute; top: 72%; left: 36%; font-size: min(12vw, 46px); filter: drop-shadow(0 2px 3px #0009); animation: tap-lane .65s ease-in-out infinite alternate; }
+@keyframes tap-lane { from { translate: 0 24%; } }
 
 /* ---------- Dark theme: the savanna at sunset ---------- */
 @media (prefers-color-scheme: dark) {

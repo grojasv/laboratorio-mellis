@@ -141,7 +141,13 @@
         </button>`).join('');
       drawFox();
       layout();
-      G.say(id === 'sounds' ? (M.isMuted() ? TEXT.mute : TEXT.sounds) : D.deckOf(id).task, true);
+      if (G.first) {
+        board.firstElementChild.classList.add('first-touch');
+        const task = D.deckOf(id).task;
+        G.say(task);
+        // Let the cards land and the voice catalogue arrive before asking for the clip.
+        G.later(450, () => { if (board.querySelector('.first-touch')) M.speak(M.t(task), M.lang); });
+      } else G.say(id === 'sounds' ? (M.isMuted() ? TEXT.mute : TEXT.sounds) : D.deckOf(id).task, true);
       if (G.team) G.later(3600, () => { if (!found.length && open.length < 2) G.say(id === 'sounds' ? TEXT.doors : TEXT.team, true); });
       turns();
     }
@@ -187,6 +193,7 @@
       if (!el || locked || el.classList.contains('open') || el.classList.contains('found')) return;
       if (deck === 'sounds' && M.isMuted()) { G.say(TEXT.mute); G.nudge(document.querySelector('#controls .mute')); return; }
       const i = +el.dataset.i, f = cards[i].face;
+      board.firstElementChild.classList.remove('first-touch');
       el.classList.add('open');
       S.rustle(cards[i].lid);
       if (f.t === 'english') M.speak(f.v, 'en');                  // English words are always read in English

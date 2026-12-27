@@ -158,6 +158,8 @@ body.warm .title { color: #fff; text-shadow: 0 2px 0 #3a3a5c, 0 0 6px #3a3a5c; }
 .card { position: relative; width: var(--cw); height: var(--ch); padding: 0; background: none; border: 0; animation: lay .4s calc(var(--n) * 28ms) backwards cubic-bezier(.3, 1.5, .6, 1); }
 @keyframes lay { from { transform: translateY(-40px) scale(.4); opacity: 0; } }
 .card > span { position: absolute; pointer-events: none; }
+.card.first-touch::after { content: '👆'; position: absolute; left: 44%; top: 54%; font-size: min(48px, var(--cw) * .46); line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px #0009); animation: tap-card .65s ease-in-out infinite alternate; }
+@keyframes tap-card { from { translate: 0 24%; } }
 .hole { left: 4%; right: 4%; bottom: 0; height: 26%; border-radius: 50%; background: #3b2a24; box-shadow: inset 0 4px 0 #241813; opacity: .75; }
 .lid { left: 0; width: 100%; bottom: 0; height: var(--cw); }
 .lid svg { width: 100%; height: 100%; display: block; overflow: visible; }

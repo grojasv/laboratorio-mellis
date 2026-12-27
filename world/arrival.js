@@ -11,7 +11,7 @@ window.WorldArrival = (() => {
   const M = window.Mellis, W = M.world, Art = window.WorldArt;
   const L = (ca, es, en) => ({ ca, es, en });
   const T = {
-    parcel: L("Ha arribat un paquet! Toca'l!", '¡Ha llegado un paquete! ¡Tócalo!', 'A parcel has come! Tap it!'),
+    parcel: L('Ha arribat un paquet! Tocau-lo!', '¡Ha llegado un paquete! ¡Tocadlo!', "You've got a parcel! Tap it!"),
     1: L('Ja és aquí!', '¡Ya está aquí!', "It's here!"),
     2: L('I sap fer un truc!', '¡Y sabe hacer un truco!', 'And it can do a trick!'),
     3: L("Visca! És d'or!", '¡Viva! ¡Es de oro!', 'Hooray! It\'s golden!'),
@@ -153,8 +153,8 @@ window.WorldArrival = (() => {
         shelf.classList.remove('took');
         if (W.things.due()) { shelf.classList.remove('here'); peep(); } else { shelf.classList.add('done'); if (state === 'end') timers.push(setTimeout(shut, 450)); }
       };
-      layer.onclick = () => {
-        if (state === 'drop') hurry();
+      layer.onclick = (e) => {
+        if (state === 'drop') { if (e.target.closest('.a-parcel')) tapped(); hurry(); }   // tapped while it falls: it opens as it lands
         else if (state === 'wait') { state = 'show'; tapped(); }
         else if (state === 'show') hurry();
         else if (offers().length && !shelf.matches('.ask, .took, .done')) ask(); // one tap beside them does not take them away
@@ -174,7 +174,7 @@ window.WorldArrival = (() => {
         layer.classList.add('landed');
         state = 'wait'; fast = false; wake = []; // from the very moment it lands, a tap opens it
         move(pack, [{ transform: 'scale(1.25, .7)' }, { transform: 'scale(.9, 1.14)', offset: 0.4 }, { transform: 'scale(1.05, .95)', offset: 0.7 }, { transform: 'none' }], 460);
-        await tap;
+        await tap; state = 'show';
         } else { layer.classList.add('landed'); state = 'show'; }
 
         // 2. She pops it: it swells, and out it comes

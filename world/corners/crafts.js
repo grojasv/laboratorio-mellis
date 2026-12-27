@@ -82,7 +82,7 @@
   // It has no rounds and no stars: she makes one, tries it and changes one thing
   const words = {
     next: [L('Feis una manualitat i vendrà!', '¡Haced una manualidad y vendrá!', 'Make a craft and it will come!'), L('Provau-la i farà un truc!', '¡Probadla y hará un truco!', 'Try it and it learns a trick!'), L("Canviau-ne una cosa i tornarà d'or!", '¡Cambiadle una cosa y será de oro!', 'Change one thing and it turns gold!')],
-    play: L('A fer-ne una!', '¡A hacer una!', "Let's make one!"), steps: ['▶️', '✂️', '🎁'],
+    play: L('A fer-ne una!', '¡A hacer una!', "Let's make one!"),
   };
   W.add({ id: 'crafts', name: L('El poble de paper', 'El pueblo de papel', 'Paper Town'), words, orb: false, lamps: { up: [[7, 70], [93, 70]], side: [[4, 77], [96, 77]] }, ground: ['#2f9fd0', '#1b5f86'], landmark: book, prizes, spots: { up: spotsFor(0, 1), side: spotsFor(2, 3) }, mount: 'scene', own: { O, INK, ROW, prizes } });
 })();

@@ -115,7 +115,7 @@
   // It has no stars: a stamped book brings somebody who already does its trick; talking about the book turns it golden
   const words = {
     next: [L('Segellau un llibre i vendrà!', '¡Sellad un libro y vendrá!', 'Stamp a book and it will come!'), L('Parlau del llibre i farà un truc!', '¡Hablad del libro y hará un truco!', 'Talk about a book and it learns a trick!'), L("Parlau del llibre i serà d'or!", '¡Hablad del libro y será de oro!', 'Talk about a book and it turns gold!')],
-    play: L('Un llibre nou!', '¡Un libro nuevo!', 'A new book!'), steps: ['📖', '🛂', '🎁'],
+    play: L('Un llibre nou!', '¡Un libro nuevo!', 'A new book!'),
   };
   W.add({
     id: 'passport', name: L('El vaixell dels llibres', 'El barco de los libros', 'The Book Ship'), words, landmark, prizes, orb: false, lamps: [], ground: ['#a8683c', '#54362c'],

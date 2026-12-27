@@ -89,7 +89,7 @@
   scienceCard('separate','iron',L("Com treim el ferro de l’arena?",'¿Cómo sacamos el hierro de la arena?','How can we get iron out of sand?'),'magnet',['sun','filter']);
   function pool(level) {return level===11?science:[...banks[level].values()];}
   function options(q) { return shuffle([q.answer,...shuffle(q.choices.slice()).slice(0,2)]); }
-  function deal(level,weak=[],previous='') {
+  function deal(level,weak=[],previous='',firstVisit=false) {
     const plan={
       1:['+','−','+','−','+','−'],2:['+','−','+','−','+','−'],3:['+','−','+','−','+','−'],
       4:['+','−','+','−','+','−'],5:['double','half','quarter','half','quarter','double'],
@@ -99,10 +99,11 @@
       12:[2,4,5,6,9,3],
     }[level];
     const deck=[];
-    for(const skill of plan){
+    // The short order uses the same linked doses, all countable on two hands.
+    for(const skill of firstVisit ? plan.slice(0,4) : plan){
       const src=pool(level===12?skill:level);
       const possible=src.filter(q=>(level===12 || (q.kind===skill && !(skill==='sum' && q.parts[1]==='−')) || q.step===skill || typeof skill==='string' && q.parts[1]===skill)
-        && !deck.includes(q));
+        && (!firstVisit || (q.parts[0]<=10 && q.answer<=10)) && !deck.includes(q));
       const first=possible.filter(q=>q.key!==previous);
       const choices=first.length?first:possible;
       const review=weak.map(key=>choices.find(q=>q.key===key)).find(Boolean);
