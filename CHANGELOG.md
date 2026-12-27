@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+### Fixed
+- Passaport lector: on a tablet with bigger text a child's fifth face could lie under the next child's row, where the faces are wider than the Mac's (seen by GitHub's test).
+
 ## [1.78.0] — 2026-12-27
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).

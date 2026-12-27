@@ -4881,7 +4881,7 @@ test('calendar corner: she turns the year with a finger, takes a friend to anoth
   const turn = () => page.evaluate(() => +document.querySelector('.yw-back').style.transform.match(/rotate\((.*?)deg/)[1]), still = (n) => page.waitForFunction((m) => Math.abs(+document.querySelector('.yw-back').style.transform.match(/rotate\((.*?)deg/)[1] + m * 30) < 0.01, n);
   const at = async (id) => { const b = await page.locator(`#stage [data-prize=${id}]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
   await still(0);
-  assert.ok((await at('dimoni'))[2] >= 110, 'big at the top');
+  await page.waitForFunction(() => document.querySelector('#stage [data-prize=dimoni]').getBoundingClientRect().width >= 110);   // big at the top (it grows as it arrives)
   // a slow drag to the left: the next month, and it stops in it
   await page.mouse.move(250, 470); await page.mouse.down(); await page.mouse.move(150, 470, { steps: 12 }); await page.waitForTimeout(160); await page.mouse.up();
   await still(1);

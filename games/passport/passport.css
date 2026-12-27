@@ -79,8 +79,8 @@ body.passport-bg {
 .rate-row { width: 100%; box-sizing: border-box; background: var(--surface); border: 3px solid var(--ink); border-radius: 16px; padding: 5px 6px; display: flex; align-items: center; gap: 6px; }
 .rate-row.on { background: #e3f7f3; }
 .rate-row:not(.on) .r-e { filter: grayscale(.7); opacity: .75; }
-.faces { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-.face { height: 46px; font-size: clamp(1.5rem, 7.5vw, 2rem); background: #f5f5f5; border: 3px solid transparent; border-radius: 12px; padding: 0; }
+.faces { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; container-type: inline-size; }   /* two rows side by side on a tablet: a wide face never lies under the other row */
+.face { height: 46px; font-size: min(clamp(1.5rem, 7.5vw, 2rem), 13.5cqi); background: #f5f5f5; border: 3px solid transparent; border-radius: 12px; padding: 0; }
 .rate-row.on .face:not(.on) { filter: grayscale(.7); opacity: .6; }
 .face.on { filter: none; background: #fff3c4; border-color: var(--orange); transform: scale(1.12); }
 .face-name { margin: 0; font-size: 1.2rem; font-weight: 700; min-height: 1.4em; }
