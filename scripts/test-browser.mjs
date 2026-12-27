@@ -1872,6 +1872,47 @@ test('first visit: the detective finds two traces with the torch, names somebody
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.detective'))), []);
 });
 
+test('first visit: press cuts two short lines, jams once on the lever, fixes it and prints to the parcel without touching saved books', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  const half = { v: 1, id: 'cow', lang: 'ca', jobs: {} };
+  await page.addInitScript(s => localStorage.setItem('mellis.press.page', JSON.stringify(s)), half);
+  await page.goto(URL_ + 'games/press/index.html?go=1');
+  await page.waitForFunction(() => window.__press && window.__press.state.phase === 'work');
+  await page.evaluate(() => window.__press.speed(0.05));
+  assert.equal(await page.locator('.cell.first-touch').count(), 1);
+  assert.ok(await page.locator('#leave').isHidden());
+  await inTheClear(page, '.cell, #done', 'press: first line to cut');
+  const firstCut = await page.evaluate(() => [...window.__press.state.lines[0].right][1]);
+  await page.locator(`.cell[data-i="${firstCut}"]`).tap();
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  await page.locator('[data-lang=es]').tap();
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  // cut line 1 wrongly (only one wrong cut) and line 2 rightly, so the lever jams on line 1
+  await page.locator('.cell[data-i="1"]').tap();
+  await page.locator('#done').tap();
+  await page.waitForFunction(() => window.__press.state.phase === 'work' && window.__press.state.at === 1);
+  for (const i of await page.evaluate(() => [...window.__press.state.lines[1].right].slice(1))) await page.locator(`.cell[data-i="${i}"]`).tap();
+  await page.locator('#done').tap();
+  await page.waitForFunction(() => window.__press.state.phase === 'proof');
+  assert.equal(await page.locator('#paper .pl').count(), 2);
+  assert.equal(await page.locator('#lever.first-touch').count(), 1);
+  await inTheClear(page, '#paper .pl, #lever', 'press: proof with red lever');
+  await page.locator('#lever').tap();
+  await page.waitForFunction(() => !window.__press.state.busy && document.querySelectorAll('#hearts .lost').length === 1);
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  assert.ok(await page.locator('#lever').evaluate(el => el.classList.contains('blocked')));
+  await page.locator('#paper .pl.stuck').tap();
+  await page.waitForFunction(() => window.__press.state.phase === 'work' && window.__press.state.at === 0);
+  await page.locator('.cell[data-i="1"]').tap(); // undo wrong cut
+  for (const i of await page.evaluate(() => [...window.__press.state.lines[0].right].slice(1))) await page.locator(`.cell[data-i="${i}"]`).tap();
+  await page.locator('#done').tap();
+  await page.waitForFunction(() => window.__press.state.phase === 'proof');
+  await page.locator('#lever').tap();
+  await firstGift(page, 'press');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.ok(await page.locator('#replay').isHidden());
+  assert.deepEqual(await page.evaluate(() => ['books', 'setup', 'old', 'page'].map(k => Mellis.store.get('mellis.press.' + k, null))), [null, null, null, half]);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
@@ -4048,7 +4089,7 @@ test('island: every game is one tap away with no land painted: the last one firs
 });
 test('island: the phone\'s back and ⬅️ take the same steps: prize, album, house, the list where she was, whole island, hub; also after a game', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(URL_);
-  await page.evaluate(() => localStorage.setItem('mellis.world', JSON.stringify({ c: { clock: { p: { owl: 2 } } }, y: { circle: 1 } })));
+  await page.evaluate(() => localStorage.setItem('mellis.world', JSON.stringify({ c: { clock: { p: { owl: 2 } }, press: { p: { pump: 1 } } }, y: { circle: 1 } })));
   const at = () => page.evaluate(() => (window.Mellis && Mellis.island ? [document.getElementById('pcard').hidden ? '' : 'prize', document.getElementById('tray').hidden ? '' : document.querySelector('.places') ? 'list' : 'album', location.hash, document.querySelector('.places') ? (WorldList.place(document.getElementById('tray')) || []).join() : ''].join(' ').replace(/ +/g, ' ').trim() : 'hub'));
   const until = async (want) => { for (let i = 0, now; ; i++) { now = await at().catch(() => ''); if (now === want) return; assert.ok(i < 100, `${want}, and it is: ${now}`); await page.waitForTimeout(100); } };
   const ways = { 'the phone': () => page.evaluate(() => history.back()), '⬅️': () => page.evaluate(() => { const x = [...document.querySelectorAll('.pcard:not([hidden]) .x, .tray:not([hidden]) .x')].pop(); (x || document.getElementById('back')).click(); }) };

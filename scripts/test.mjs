@@ -420,7 +420,7 @@ test('reading: three different questions per story, each with three different an
 // ---------- La impremta boja: the pages, the checks and what a printed page brings ----------
 const pressCtx = vm.createContext({ window: {} });
 for (const f of ['games/press/press-data.js', 'games/press/press-core.js', 'games/press/press-art.js']) vm.runInContext(readFileSync(join(root, f), 'utf8'), pressCtx, { filename: f });
-const { PRESS_BOOKS: PRESS, PRESS_CORE: PC, PressArt: PA } = pressCtx.window;
+const { PRESS_BOOKS: PRESS, PRESS_FIRST, PRESS_CORE: PC, PressArt: PA } = pressCtx.window;
 
 test('press: 15 books in 3 levels, four-line pages in each language (two in Catalan), a drawing each', () => {
   assert.equal(PRESS.length, 15);
@@ -544,6 +544,28 @@ test('press: fifteen new books first, never the same page twice running, then a 
   for (const b of PRESS.filter((x) => x.level === 1)) assert.ok(saved[b.id].v === PC.VISITS && saved[b.id].g === 1, `${b.id} is full and golden`);
   assert.equal(PC.reward(saved, 'dog', 'ca', 1, false).next.dog.g, 1, 'gold is never lost');
   for (const id of PA.ids) assert.equal(new Set(PA.guestsOf(id)).size, 3, `${id}: three different gatecrashers`);
+});
+test('press: first-round mini-pages are two short cut lines ending on act 4, with no apostrophes or hyphens, and restart picks another', () => {
+  assert.ok(PRESS_FIRST.length >= 4);
+  for (const p of PRESS_FIRST) {
+    assert.ok(PA.ids.includes(p.id), `${p.id} has a drawing`);
+    assert.equal(p.acts.length, 2);
+    assert.equal(p.acts[1], 4, `${p.id} ends on act 4 for the hero leap`);
+    for (const l of LANGS) {
+      const j = PC.firstJob(p, l);
+      assert.equal(j.lines.length, 2, `${p.id} ${l}: two lines`);
+      for (const x of j.lines) {
+        assert.equal(x.kind, 'c');
+        assert.ok(!/[’'-]/.test(x.text), `${p.id} ${l}: no apostrophe or hyphen in "${x.text}"`);
+        assert.ok(x.cells.length <= 12, `${p.id} ${l}: "${x.text}" fits in two rows (${x.cells.length})`);
+        assert.ok(x.right.size >= 2 && x.right.size <= 4, `${p.id} ${l}: 2–4 words in "${x.text}"`);
+        if (l === 'ca') assert.ok(!/[¡¿]/.test(x.text), `${p.id}: no opening ¡/¿ in Catalan`);
+        PC.solve(x);
+        assert.ok(PC.isRight(x) && PC.printed(x) === x.text);
+      }
+    }
+    for (let i = 0; i < 20; i++) assert.notEqual(PC.nextFirst(PRESS_FIRST, p.id).id, p.id, 'restart brings another page');
+  }
 });
 
 // ---------- Taller Mellis: the crafts of these days, the cork board that never drops a photo, paper that does not stretch ----------

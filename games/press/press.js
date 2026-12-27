@@ -5,7 +5,8 @@
 // The lines and their checks: press-core.js. The texts of the pages: press-data.js. The drawings: press-art.js, press-scenes.css. How
 // Tinta and the press move (never a sign of right or wrong): press-life.js.
 (function () {
-  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, T = window.PressLife, Cast = window.PressCast, BOOKS = window.PRESS_BOOKS;
+  const M = window.Mellis, C = window.PRESS_CORE, A = window.PressArt, T = window.PressLife, Cast = window.PressCast, BOOKS = window.PRESS_BOOKS, FIRST = window.PRESS_FIRST;
+  const firstVisit = /[?&]go=1\b/.test(location.search);
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,6 +28,8 @@
     b: L('Toca les paraules en ordre.', 'Toca las palabras en orden.', 'Tap the words in order.'),
     g: L('Quines lletres hi falten?', '¿Qué letras faltan?', 'Which letters are missing?'),
     proof: L('Llegeix la pàgina en veu alta. Vols canviar res?', 'Lee la página en voz alta. ¿Quieres cambiar algo?', 'Read the page out loud. Do you want to change anything?'),
+    firstProof: L('Llegeix la teva pàgina i estira la palanca!', '¡Lee tu página y tira de la palanca!', 'Read your page and pull the lever!'),
+    firstPage: L('La teva primera pàgina!', '¡Tu primera página!', 'Your very first page!'),
     edit: L('Canvia el que vulguis.', 'Cambia lo que quieras.', 'Change whatever you like.'),
     printing: L('Imprimim!', '¡A imprimir!', "Let's print!"),
     jam: L("La premsa s'ha encallat! Repassa tot el que falta.", '¡La prensa se ha atascado! Repasa todo lo que falta.', 'The press is jammed! Check everything that\'s left.'),
@@ -52,17 +55,17 @@
 
   // ---------- State ----------
   let phase = 'setup', level = 1, book = null, jobs = {}, lang = M.lang, busy = false, run = 0;
-  let sayKey = 'intro', sayTip = '', pageLang = M.lang, spokenKinds = {};
+  let sayKey = 'intro', sayTip = '', pageLang = M.lang, spokenKinds = {}, guidedCut = false, guidedLever = false;
   const saved = () => C.cleanBooks(BOOKS, M.store.get(BOOKS_KEY, {}));
   const setup = () => { const s = M.store.get(SETUP_KEY, {}); return s && typeof s === 'object' ? s : {}; };
-  const job = () => jobs[lang] || (jobs[lang] = { ...C.job(book, lang, ((saved()[book.id] || {})[lang]) || 0), at: 0, step: 'work', editing: false });
+  const job = () => jobs[lang] || (jobs[lang] = { ...(firstVisit ? C.firstJob(book, lang) : C.job(book, lang, ((saved()[book.id] || {})[lang]) || 0)), at: 0, step: 'work', editing: false });
   const line = () => job().lines[job().at];
   const round = M.round({ heartsEl: $('hearts'), onOut: () => newPage(book.id) });
 
-  // Kept after every tap; nothing to keep once the page is printed or the hearts have run out
+  // Kept after every tap; nothing to keep once the page is printed or the hearts have run out (the first round touches no saved page)
   let alive = false;
-  const keep = () => { if (alive) M.store.set(PAGE_KEY, C.pack({ book, lang, jobs })); };
-  const drop = () => { alive = false; M.store.set(PAGE_KEY, null); };
+  const keep = () => { if (alive && !firstVisit) M.store.set(PAGE_KEY, C.pack({ book, lang, jobs })); };
+  const drop = () => { alive = false; if (!firstVisit) M.store.set(PAGE_KEY, null); };
   function comeBack() {
     const was = C.unpack(BOOKS, M.store.get(PAGE_KEY, null));
     if (!was) return false;
@@ -115,11 +118,15 @@
     T.stop();
     busy = false;
     lang = M.lang;
-    book = id ? BOOKS.find((b) => b.id === id) : C.next(BOOKS, level, lang, saved(), not || setup().last);
-    level = book.level;
-    M.store.set(SETUP_KEY, { ...setup(), level, last: book.id });
+    if (firstVisit) {
+      book = id ? FIRST.find((b) => b.id === id) || FIRST[0] : C.nextFirst(FIRST, not);
+    } else {
+      book = id ? BOOKS.find((b) => b.id === id) : C.next(BOOKS, level, lang, saved(), not || setup().last);
+      level = book.level;
+      M.store.set(SETUP_KEY, { ...setup(), level, last: book.id });
+    }
     jobs = {};
-    alive = true;
+    alive = !firstVisit;
     round.start();
     $('living').hidden = $('shelf').hidden = true;
     openStep();
@@ -130,7 +137,7 @@
     openProof(j.pulling ? 'printing' : proofKey(j));
     if (j.pulling) { const me = run; setTimeout(() => { if (me === run && phase === 'proof' && job() === j) pull(); }, 500 * speed); }
   }
-  const proofKey = (j) => (j.lines.some((x) => x.jams && !x.printed) ? 'jam' : 'proof');
+  const proofKey = (j) => (j.lines.some((x) => x.jams && !x.printed) ? 'jam' : (firstVisit ? 'firstProof' : 'proof'));
 
   // ---------- One line at a time ----------
   function openLine() {
@@ -138,7 +145,7 @@
     show('work');
     drawMini();
     T.dress(j.editing ? 4 : j.at + 1);
-    $('peek').innerHTML = A.scene(book.id, { act: j.at + 1, still: true });
+    $('peek').innerHTML = A.scene(book.id, { act: l.peek || l.act || j.at + 1, still: true });
     drawBench(true);
     const tip = l.kind === 'c' && !j.editing ? signOf(l) : '';
     say(j.editing ? 'edit' : l.kind, !j.editing && spokenKinds[l.kind + lang] && (!tip || spokenKinds[tip + lang]), tip);
@@ -175,10 +182,12 @@
       el.querySelectorAll('.cell').forEach((b) => { b.onclick = () => cutAt(+b.dataset.i, b); });
     }
     let w = -1;
+    const j = job(), guideAt = firstVisit && !guidedCut && j.at === 0 && !j.editing && l.ans.size === 1 ? [...l.right][1] : -1;
     el.querySelectorAll('.cell').forEach((b, i) => {
       if (l.ans.has(i)) w++;
       b.classList.toggle('starts', l.ans.has(i));
       b.classList.toggle('ends', i + 1 === l.cells.length || l.ans.has(i + 1));
+      b.classList.toggle('first-touch', i === guideAt);
       b.dataset.w = l.ans.size < 2 ? 'x' : w % 3;
     });
     fitStrip(l);
@@ -198,6 +207,7 @@
     const l = line();
     bump(b);
     if (!i) { M.sounds.boing(); return; }                 // the first letter always starts a word
+    guidedCut = true;
     if (l.ans.has(i)) { l.ans.delete(i); M.sounds.flip(); T.did('back'); } else { l.ans.add(i); M.sounds.clink(); M.buzz(12); snip(b); T.did('cut'); }
     drawCut(l, $('bench'));
     ready();
@@ -315,9 +325,9 @@
     M.sounds.whoosh();
     if (j.editing) { j.editing = false; j.step = 'proof'; openProof(proofKey(j), true); T.carry(j.at, C.printed(l), from, $('paper').children[j.at]); return; }
     const at = j.at;
-    if (at < C.LINES - 1) { j.at++; openLine(); T.carry(at, C.printed(l), from, $('mini')); return; }
+    if (at < j.lines.length - 1) { j.at++; openLine(); T.carry(at, C.printed(l), from, $('mini')); return; }
     j.step = 'proof';
-    openProof('proof');
+    openProof(proofKey(j));
     T.carry(at, C.printed(l), from, $('paper').children[at]);
   };
 
@@ -354,7 +364,7 @@
     // the bubble keeps the height of the longest thing she says here: the press never moves under a new instruction
     const say = $('say'), said = say.innerHTML;
     say.style.minHeight = '';
-    const tallest = Math.max(...['proof', 'jam', 'stuck', 'printing', 'reveal'].map((k) => { say.textContent = t(TEXT[k]); return say.offsetHeight; }));
+    const tallest = Math.max(...(firstVisit ? ['firstProof', 'jam', 'stuck', 'printing', 'reveal'] : ['proof', 'jam', 'stuck', 'printing', 'reveal']).map((k) => { say.textContent = t(TEXT[k]); return say.offsetHeight; }));
     say.innerHTML = said;
     say.style.minHeight = `${tallest}px`;
     lever.classList.remove('blocked');
@@ -388,12 +398,16 @@
     }; });
     $('lever-label').textContent = t(LABEL.print);
     $('lever').classList.toggle('blocked', !!stuck);
+    $('lever').classList.toggle('first-touch', firstVisit && !guidedLever && !stuck);
     $('machine').classList.remove('running', 'jammed', 'done');
     $('machine').classList.toggle('asleep', !!stuck);
     fitPaper();
     lamps();
   }
-  const lamps = () => { const j = job(); [...$('beam').querySelectorAll('i')].forEach((x, i) => x.classList.toggle('lit', j.lines[i].printed)); };
+  const lamps = () => {
+    const j = job(), dots = firstVisit ? [$('beam').querySelector('i:first-of-type'), $('beam').querySelector('i:last-of-type')] : [...$('beam').querySelectorAll('i')];
+    dots.forEach((x, i) => x.classList.toggle('lit', !!(j.lines[i] && j.lines[i].printed)));
+  };
 
   // The lever: pull the ball down, or just tap
   let drag = null;
@@ -427,6 +441,8 @@
       return;
     }
     busy = true;
+    guidedLever = true;
+    $('lever').classList.remove('first-touch');
     j.pulling = true; keep();                              // from here a reload goes on printing
     pageLang = lang;
     M.hush();
@@ -522,6 +538,11 @@
   let sheet = null;                                       // { book, lang, lines, guests, fresh, from: 'press' | 'shelf' }
   function finish() {
     const j = job(), stars = round.stars();
+    if (firstVisit) {
+      M.world.win('press', stars);                          // the parcel is hers from now on, before anything moves; no book or save touched
+      openSheet({ book, lang, lines: j.lines.map(C.printed), acts: j.lines.map((l) => l.act), guests: 0, visitor: null, stars, caught: false, first: false, prize: 'firstPage', gold: stars === 3, from: 'press' });
+      return;
+    }
     const caught = j.lines.some((l) => l.wasWrong && !l.jams);
     const was = saved(), r = C.reward(was, book.id, lang, stars, caught);
     if (!M.store.get(OLD_KEY, null)) M.store.set(OLD_KEY, was);
@@ -561,16 +582,17 @@
     if (press) M.world.gift($('gift'), 'press');
     $('again').textContent = press ? '🔁' : '↩️';
     $('again').setAttribute('aria-label', press ? 'again' : 'back');
+    $('again').hidden = $('replay').hidden = firstVisit;
     $('living').hidden = false;
     $('living').scrollTop = 0;
     fitTale();
     if (press) {
       M.sounds.whoosh();
-      await wait(1500);                                   // the paper rolls out of the press
+      await wait(M.calm ? 300 : 1500);                      // the paper rolls out of the press
       if (!go()) return;
       M.sounds.boing();
-      $('colour').classList.add('in');                    // one drop of ink, and the sketch fills with colour
-      await wait(1100);
+      $('colour').classList.add('in');                      // one drop of ink, and the sketch fills with colour
+      await wait(M.calm ? 300 : 1100);
       if (!go()) return;
     } else await wait(350);
     await tell(go);
@@ -611,11 +633,11 @@
     lines.forEach((b, i) => { b.style.flexBasis = `${Math.max(bold[i], thin[i])}px`; });   // and they share the room that is left
   }
   const scene = () => $('colour').querySelector('.sc');
-  function act(n) {
-    const s = scene();
+  function act(n, at) {
+    const s = scene(), idx = at == null ? n - 1 : at;
     s.dataset.act = n;
     [1, 2, 3, 4].forEach((k) => s.classList.toggle(`on${k}`, k <= n));
-    [...$('tale').children].forEach((b, i) => { b.classList.toggle('now', i === n - 1); b.classList.toggle('told', i < n); });
+    [...$('tale').children].forEach((b, i) => { b.classList.toggle('now', i === idx); b.classList.toggle('told', i < idx); });
   }
   // A tap on the page goes on to the next line (not in its first second: she sees something of each)
   let hurry = null;
@@ -624,18 +646,19 @@
   const NOISE = ['pop', 'boing', 'giggle', 'match'];
   async function tell(go) {
     for (let i = 0; i < sheet.lines.length; i++) {
-      act(i + 1);
-      M.sounds[NOISE[i]]();
+      const step = sheet.acts ? sheet.acts[i] : i + 1;
+      act(step, i);
+      M.sounds[NOISE[step - 1]]();
       await read(sheet.lines[i], 2100 + sheet.lines[i].length * 38);
       if (!go()) return;
       await wait(260);
       if (!go()) return;
     }
-    [...$('tale').children].forEach((b) => b.classList.remove('now'));
+    [...$('tale').children].forEach((b) => { b.classList.remove('now'); b.classList.add('told'); });
   }
   function tellOne(i) {
     if (busy) return;
-    act(i + 1);
+    act(sheet.acts ? sheet.acts[i] : i + 1, i);
     M.sounds.pop();
     M.speak(sheet.lines[i], sheet.lang);
   }
@@ -838,12 +861,18 @@
   $('tinta').innerHTML = A.tinta();
   M.world.shadow($('for-prize'), 'press');
   M.onLang(words);
-  goSetup(true);
-  words();
-  comeBack();
+  if (firstVisit) {
+    document.body.classList.add('first-visit');
+    words();
+    newPage();
+  } else {
+    goSetup(true);
+    words();
+    comeBack();
+  }
 
   // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
-  window.MELLIS_LINES = () => BOOKS.flatMap((b) => C.pagesOf(b, M.lang).flatMap((p) => p.map((l) => C.plain(l.text))));
+  window.MELLIS_LINES = () => [...BOOKS.flatMap((b) => C.pagesOf(b, M.lang).flatMap((p) => p.map((l) => C.plain(l.text)))), ...FIRST.flatMap((b) => b.lines[M.lang])];
 
   // For the tests and a quick look, in the console: __press.play('cow') a page (add a number: printed that often before), .answer(true)
   // fills the line on screen (false: wrongly), .solve() the whole page, .pull() the lever, .show('cow', 3) the living page with
