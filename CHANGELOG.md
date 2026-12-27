@@ -6,9 +6,9 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 
 ## [1.79.0] — 2026-12-28
-- **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 ### Added
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
 - **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
