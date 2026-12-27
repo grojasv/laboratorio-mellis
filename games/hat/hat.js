@@ -42,7 +42,7 @@
       L('Temps! Soc un capell ple de cartes!', '¡Tiempo! ¡Soy un sombrero lleno de cartas!', "Time's up! I'm a hat full of cards!"),
     ],
     empty: L('Temps! Estic buit, però elegant com sempre.', '¡Tiempo! Estoy vacío, pero sigo siendo elegante.', "Time's up! I'm empty, but as elegant as ever."),
-    out: L('Oh, oh! No queden cors!', '¡Oh, oh! ¡No quedan corazones!', 'Uh-oh! No hearts left!'),
+    out: L('No queden cors!', '¡No quedan corazones!', 'No hearts left!'),
     win: L('Bona feina, família!', '¡Buen trabajo, familia!', 'Well done, family!'),
     newHat: L('Un capell nou per a la capelleria!', '¡Un sombrero nuevo para la sombrerería!', 'A new hat for the hat shop!'),
     goldHat: L("Un capell d'or! Quasi tan elegant com jo!", '¡Un sombrero de oro! ¡Casi tan elegante como yo!', 'A golden hat! Almost as elegant as me!'),

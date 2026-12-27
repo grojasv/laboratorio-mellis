@@ -36,7 +36,7 @@ export const FILES = (root) => {
   const { games, lessons } = catalogue(root);
   return [
     'index.html',                     // the hub: greetings, jokes and facts, the twins' reactions, secrets
-    'shared/app.js',                  // the Mellis rule: "oh, oh", no hearts left
+    'shared/app.js',                  // the Mellis rule: no hearts left
     // L'illa de les Mellis: what the twins say there, and the names of the prizes and of the things (world/fixture.js is only for the tests)
     'world/world.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/guests.js', 'world/things.js', 'world/postcard.js', 'world/places.js', 'world/land/landmarks.js', ...scripts(root, 'world/house'),
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),

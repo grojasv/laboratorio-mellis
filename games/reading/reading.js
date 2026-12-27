@@ -377,7 +377,7 @@
   $('listen-all').addEventListener('click', () => { M.sounds.pop(); play(path.map((id) => recordings[id])); });
 
   // ---------- Quiz & finish ----------
-  // The Mellis rule: hearts on the questions, "oh oh" + pause, the 2nd miss shows the answer. A shown answer does not earn the
+  // The Mellis rule: hearts on the questions, the sound + pause, the 2nd miss shows the answer. A shown answer does not earn the
   // book: another question about the same story comes, with the hearts she has left. With no hearts left the round starts
   // again with a question she has not just had. She never has to read the story aloud again for it.
   const round = M.round({ heartsEl: $('hearts'), onOut: () => { round.start(); ask(true); } });

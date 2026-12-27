@@ -189,7 +189,7 @@
   new MutationObserver(dress).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'] });
 
   // ---------- Game ----------
-  // The Mellis rule: 3 hearts, "oh oh" + pause on mistakes, 0 hearts = new round
+  // The Mellis rule: 3 hearts, the sound + pause on mistakes, 0 hearts = new round
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
   let calling = 0;                                          // the order being read: any other line stops it (and its slow repeat)
   // Always with a rate, so always the phone's voice: the orders are put together at run time, and one voice says the whole game

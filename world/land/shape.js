@@ -22,7 +22,7 @@ Object.assign(window.Land, (() => {
   function plot(shelf, n) { const g = regionOf(shelf), p = g && g.plots[n - 1]; return p ? { x: p[0], z: p[1], region: g.id, n } : null; }
   // Where a real place of Mallorca is on this land (regions.js says how)
   const where = (lon, lat) => [((lon - 2.35) * 85.8 - 48) * 1.5, ((39.97 - lat) * 111 - 43) * 2.05];
-  // How far each point is from the coast (COAST, a closed line), positive inland: worked out every two units the first time the land is wanted
+  // How far each point is from the coast (COAST, a closed line), positive inland, every two units
   // (never for who only comes to a corner), and in between it melts
   const S2 = 2, nx2 = W / S2 + 1, nz2 = D / S2 + 1; let F2 = null;
   function* coastline() {
@@ -161,7 +161,7 @@ Object.assign(window.Land, (() => {
     const nearRails = (x, z, f) => (byCell[key(x, z)] || []).some(f);
     const clear = (x, z) => seen.some((p) => p.joined && Math.hypot((x - p.x) * 0.9, (z - p.z - 4.4) * 0.8) < 8.4) || Math.hypot(x - RAILS.station[0], z - RAILS.station[1] - 1) < 4.4 || Math.hypot(x - RAILS.pile[0], z - RAILS.pile[1]) < 2 || nearRails(x, z, (q) => Math.abs(q[0] - x) < 1.7 && Math.abs(q[1] - z) < 1.7);
     for (const p of seen) if (p.joined) { const r = rng(hash(`${p.x},${p.z}`)); for (let i = 0; i < 22; i++) { const a = -0.5 + (i / 21) * 4.14, x = p.x + Math.cos(a) * (8.1 + r() * 0.7), z = p.z + 2.6 + Math.sin(a) * (5 + r() * 0.6); if (mask(x, z, 0) < 0.1 && height(x, z) > 0.7 && !nearRails(x, z, (q) => Math.hypot(q[0] - x, q[1] - z) < 2) && Math.abs(a - 1.57) > 0.3) put(['daisies', 'lavender', 'poppies', 'daisies', 'tuft'][i % 5], x, z, { size: 0.9 + r() * 0.3 }, 0.5); } for (const s of [-1, 1]) put('lamp', p.x + s * 6.4, p.z + 3.4, { near: true }, 1.2); }
-    // the roads that join the regions have their lamps, now on one side and now on the other: from high up, at night, one sees where they go
+    // lamps along the roads between regions, now on one side and now on the other
     for (const p of paths) if (p.road) { let run = 4, side = 1; for (let i = 1; i < p.pts.length; i++) { const [ax, az] = p.pts[i - 1], [x, z] = p.pts[i], l = Math.hypot(x - ax, z - az); run += l; if (run < 7.5 || !l) continue; const X = x - ((z - az) / l) * 1.9 * side, Z = z + ((x - ax) / l) * 1.9 * side; if (height(X, Z) < 0.7 || mask(X, Z, 0) > 0.3 || mask(X, Z, 1) > 0.2 || clear(X, Z) || !free(X, Z, 2.2)) continue; put('lamp', X, Z, { still: true }, 1); run = 0; side = -side; } }
     for (const g of REGIONS) for (const line of g.walls || []) for (let i = 0; i < line.length - 1; i++) {
       const [a, b] = [line[i], line[i + 1]], n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.86);

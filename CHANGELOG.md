@@ -4,6 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.76.3] — 2026-12-27
+### Changed
+- **A mistake has a new sound, and nobody says "oh oh" any more.** Three knocks on the twins' wood that stumble down, the right-answer sound upside down (`sounds.oops`), in every game and lesson and the same in the three languages; five when no hearts are left (`sounds.noHearts`), and then the voice says only that. Chosen by ear among the ideas of three agents, after families said that the spoken "oh oh" sounded bad and could not be translated. The broken heart is bigger, with no text under it.
+- Choosing the wrong feeling in *Bons amics* has the same sound.
+- Shorter comments in the island's files: it was over its weight limit on GitHub, whose gzip makes them a little heavier.
+- Service worker cache `laboratorio-mellis-1.76.3`.
+
 ## [1.76.2] — 2026-12-27
 ### Fixed
 - **On the first visit to the island, a tap where the hand points opens the house.** The children with kites who walk behind the tree took the tap, although nobody could see them there, and nothing opened. While the hand is on a house, all of it is its door; and at any time a child or an animal behind a building no longer takes the finger from it.

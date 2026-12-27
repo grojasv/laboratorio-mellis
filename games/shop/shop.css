@@ -93,7 +93,7 @@ body.shop {
   background: var(--yellow); color: var(--on-light); border: 2px solid var(--ink); position: relative;
   border-radius: 9px; padding: 1px 6px; white-space: nowrap; font-size: min(1.4rem, 6vw); line-height: 1.12;
 }
-/* a fright is worth seeing: the customer stands in front of the "oh, oh" */
+/* a fright is worth seeing: the customer stands in front of the broken heart */
 #who:has(.oops) { z-index: 61; }
 #order .purse { font-size: min(1.3rem, 5.6vw); flex-wrap: wrap; gap: 2px 6px; }
 .tender { font-size: min(1rem, 4.3vw); white-space: nowrap; }

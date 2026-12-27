@@ -261,7 +261,7 @@
       visits++;
       row.style.setProperty('--at', 1);
       row.classList.add('here');
-      M.sounds.ohoh();
+      M.sounds.oops();
       G.say(took ? TEXT.foxTook : TEXT.foxNone, true);
       G.later(1100, () => {
         if (!took) return;

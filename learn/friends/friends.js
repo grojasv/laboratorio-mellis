@@ -213,7 +213,7 @@
       const m = b.dataset.a;
       if (done || tried.has(m) || stage.playing) return;
       if (m === q.mood) { done = true; draw(); M.sounds.match(); await Promise.race([say(feelIs(who, m)), pause(6000)]); resolve(); return; }
-      tried.add(m); hint = true; miss(); draw(); M.sounds.miss(); say(t(SAY.feelWrong));
+      tried.add(m); hint = true; miss(); draw(); M.sounds.oops(); say(t(SAY.feelWrong));
       stage.perform((s) => { s.feel(friend, m, 0); s.no(friend, 420, 2); s.feel(friend, q.mood, 1350); return 1700; }, true);
     });
     check(id);

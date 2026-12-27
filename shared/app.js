@@ -4,7 +4,7 @@
 // loads this file loads kit/core.js and the kit modules before it (see docs/DEVELOPMENT.md). This file configures the kit
 // once for every page and keeps the lab's own parts.
 (function () {
-  const VERSION = '1.76.2'; // bump on every release (shown in the hub footer), with CACHE in sw.js
+  const VERSION = '1.76.3'; // bump on every release (shown in the hub footer), with CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks them).
   const ID = 'laboratorio-mellis'; // the repo: intro key, cache name, URL
   const STORE = 'mellis'; // the localStorage prefix: older than the RV Labs standard, kept (moving it would need a migration)
@@ -120,6 +120,9 @@
     osc.stop(t0 + dur + 0.05);
   }
 
+  // Knocks on wood: [Hz, when, how loud, how long]. Each one more muffled than the one before (less of the bar's 3.9 partial)
+  const wood = (knocks) => knocks.forEach(([f, at, vol, dur = 0.22], i) => { tone(f, at, dur, 'sine', vol); tone(f * 3.9, at, 0.06, 'sine', vol * Math.max(0.05, 0.24 - i * 0.04)); });
+
   const sounds = {
     pop() { tone(500, 0, 0.12, 'sine', 0.3, 900); },
     flip() { tone(700, 0, 0.08, 'triangle', 0.2, 1100); },
@@ -129,7 +132,9 @@
     },
     miss() { tone(330, 0, 0.25, 'sine', 0.18, 200); },
     giggle() { [880, 1047, 880, 1175, 988].forEach((f, i) => tone(f, i * 0.07, 0.07, 'sine', 0.2)); },
-    ohoh() { tone(520, 0, 0.2, 'triangle', 0.25, 500); tone(380, 0.24, 0.35, 'triangle', 0.25, 330); },
+    // A mistake, in every game and language, with no word: the jingle's wood stumbles down, `match` upside down. The family chose it by ear
+    oops() { wood([[587, 0, 0.185], [523, 0.11, 0.17], [392, 0.23, 0.19, 0.4]]); },
+    noHearts() { wood([[587, 0, 0.185], [523, 0.11, 0.17], [440, 0.23, 0.17], [392, 0.38, 0.17, 0.28], [330, 0.57, 0.19, 0.55]]); },
     raspberry() { tone(140, 0, 0.45, 'sawtooth', 0.12, 90); },
     sneeze() { tone(600, 0, 0.25, 'sine', 0.12, 900); tone(1400, 0.3, 0.12, 'square', 0.1, 300); },
     cuckoo() { tone(784, 0, 0.22, 'triangle', 0.3); tone(622, 0.28, 0.34, 'triangle', 0.3); },
@@ -154,7 +159,7 @@
   // ---------- The twins' sound identity (Kit.sound): their jingle and the shared moments ----------
   // The jingle is in app.json "sound" (two voices in thirds on a xylophone). Moments only: the jingle when the twins are tapped
   // on the hub, `win` at the end of a game or lesson, `notice` when What's new opens or the sound comes back on. Ordinary taps
-  // stay silent; the games keep their own effects (right answers, the Mellis rule's "oh oh", each game's own noises).
+  // stay silent; the games keep their own effects (right answers, the Mellis rule's stumble, each game's own noises).
   // One mute for everything (🔇 silences the kit's sounds and its vibration too), nothing before the first tap, never over the
   // voice: a line asked for while a kit sound plays waits for it (speak, below), and a moment never starts under a line.
   // One AudioContext: the kit plays through the lab's own (audio()), and the music ducks while a kit sound plays.
@@ -791,15 +796,14 @@
     sneeze: () => sounds.sneeze(), love: () => sounds.match(), starry: () => sounds.match(),
   };
 
-  // ---------- The Mellis rule: hearts, "oh oh", stars ----------
+  // ---------- The Mellis rule: hearts, mistakes, stars ----------
   // Every interactive game uses this so guessing never pays:
-  //  * 3 hearts per round; a wrong answer breaks one, says "oh oh!" and pauses 2 s
+  //  * 3 hearts per round; a wrong answer breaks one, with its sound and no words, and pauses 2 s
   //  * the 2nd miss on the same question reveals the answer (the game decides how)
   //  * hearts left at the end = stars; 3 stars = golden reward
   //  * 0 hearts: silly-sad twins, then the whole round restarts with new questions
   const RULE_TEXT = {
-    ohoh: { ca: 'Oh, oh!', es: '¡Oh, oh!', en: 'Uh-oh!' },
-    out: { ca: 'Oh, oh! No queden cors!', es: '¡Oh, oh! ¡No quedan corazones!', en: 'Uh-oh! No hearts left!' },
+    out: { ca: 'No queden cors!', es: '¡No quedan corazones!', en: 'No hearts left!' },
     again: { ca: 'Tornem-hi!', es: '¡Otra vez!', en: 'Try again!' },
   };
   const HEARTS = 3;
@@ -811,7 +815,7 @@
     el = document.createElement('div');
     el.id = 'mellis-rule';
     el.innerHTML = `
-      <div class="ohoh" hidden><span class="ohoh-heart">💔</span><span class="ohoh-text"></span></div>
+      <div class="ohoh" hidden><span class="ohoh-heart">💔</span></div>
       <div class="out" hidden><div class="out-box">
         <div class="out-twins"></div><p class="out-text"></p>
         <button class="out-btn">🔁 <span></span></button>
@@ -848,7 +852,7 @@
         if (hearts <= 0) return Promise.resolve({ reveal: false, out: true });
         hearts--;
         draw(hearts);
-        sounds.ohoh();
+        sounds.oops();
         buzz([30, 50, 30]);
         hostsDo('m-oops', 700);
         return Promise.resolve({ reveal: false, out: hearts <= 0 });
@@ -859,13 +863,11 @@
       draw(hearts);
       const layer = ruleLayer();
       const oh = layer.querySelector('.ohoh');
-      layer.querySelector('.ohoh-text').textContent = t(RULE_TEXT.ohoh);
       oh.hidden = false;
       oh.style.animation = 'none'; void oh.offsetWidth; oh.style.animation = '';
-      sounds.ohoh();
+      sounds.oops();
       buzz([30, 50, 30]);
       hostsDo('m-oops', 700);
-      speak(spoken(t(RULE_TEXT.ohoh)), L.lang);
       return new Promise((resolve) => {
         setTimeout(() => {
           oh.hidden = true;
@@ -882,8 +884,8 @@
       layer.querySelector('.out-text').textContent = t(RULE_TEXT.out);
       layer.querySelector('.out-btn span').textContent = t(RULE_TEXT.again);
       out.hidden = false;
-      sounds.boing();
-      speak(spoken(t(RULE_TEXT.out)), L.lang);
+      sounds.noHearts();
+      setTimeout(() => { if (!out.hidden) speak(spoken(t(RULE_TEXT.out)), L.lang); }, 950); // after the last knock
       layer.querySelector('.out-btn').onclick = () => {
         sounds.pop();
         out.hidden = true;

@@ -3489,7 +3489,7 @@ test('island: on the painted land, the first visit goes down to one house; a vis
   assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.i-do.on').length, document.querySelectorAll('.i-plate.on, .i-found.on').length, !!window.Drac]), [1, 0, true], 'only the house that calls');
   // all of that house is its door, whoever is behind it or before it: a child with a kite behind the tree took the tap under the hand
   assert.deepEqual(await page.evaluate(([x, y]) => {
-    const T = Mellis.island.land.test, home = [...T.homes.values()].find((t) => t.corner === Mellis.island.land.test.hinted()), folk = T.live.filter((t) => t.folk && !t.hidden).slice(0, 2), r = document.getElementById('land').getBoundingClientRect();
+    const T = Mellis.island.land.test, home = [...T.homes.values()].find((t) => t.corner === T.hint()), folk = T.live.filter((t) => t.folk && !t.hidden).slice(0, 2), r = document.getElementById('land').getBoundingClientRect();
     folk.forEach((t, i) => { t.x = home.x; t.z = home.z + (i ? 1.5 : -1.5); t.y = home.y; });
     const out = []; for (const dx of [-22, 0, 22]) for (const dy of [-40, -20, 0, 20]) out.push((T.under(x - r.x + dx, y - r.y + dy) || {}).corner);
     return [folk.length, [...new Set(out)], home.corner];

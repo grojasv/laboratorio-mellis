@@ -38,9 +38,9 @@ await test('the clips there are are sound, and the list to record covers the hub
   const listed = (text, lang) => Speech.sentences(spoken(text)).every((s) => manifest.clips[lang][Speech.key(s)]);
   const news = JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'));
   for (const [lang, lines] of Object.entries({
-    ca: ['Hola! Som les Mellis. A què jugam avui?', 'Oh, oh! No queden cors!', "T'estimam!", 'Molt bé!'],
-    es: ['¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', '¿Sabes qué? ¡Los pulpos tienen tres corazones! 🐙', '¡Oh, oh! ¡No quedan corazones!'],
-    en: ["Hi! We're the Mellis. What shall we play today?", 'Uh-oh! No hearts left!', 'We love you!', 'watermelon', 'schoolbag'], // the last two: the English words of the games
+    ca: ['Hola! Som les Mellis. A què jugam avui?', 'No queden cors!', "T'estimam!", 'Molt bé!'],
+    es: ['¡Hola! Somos las Mellis. ¿A qué jugamos hoy?', '¿Sabes qué? ¡Los pulpos tienen tres corazones! 🐙', '¡No quedan corazones!'],
+    en: ["Hi! We're the Mellis. What shall we play today?", 'No hearts left!', 'We love you!', 'watermelon', 'schoolbag'], // the last two: the English words of the games
   })) {
     for (const line of lines) assert.ok(listed(line, lang), `${lang}: ${line}`);
     for (const n of news) assert.ok(listed(`${n.title[lang]} ${(n.say || n.text)[lang]}`, lang), `What's new ${n.id}, ${lang}`);
@@ -221,14 +221,14 @@ await browserTest('Catalan: a recorded line plays its clips; one sentence missin
   const page = await open(ctx, '', { lang: 'ca', clipSeconds: 0.3 });
   await page.locator('.logo').click(); // a tap, so sound may start
   await page.evaluate(() => Mellis.hush());
-  await page.evaluate(() => { window.__played.length = 0; window.__said.length = 0; Mellis.speak('Oh, oh! No queden cors!', 'ca'); });
-  await page.waitForFunction(() => window.__played.length === 2);
+  await page.evaluate(() => { window.__played.length = 0; window.__said.length = 0; Mellis.speak('Hola! Som les Mellis. A què jugam avui?', 'ca'); });
+  await page.waitForFunction(() => window.__played.length === 3);
   await idle(page);
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone\'s voice stays quiet');
-  assert.equal(await page.evaluate(() => Mellis.recorded('Oh, oh! No queden cors!', 'ca') && !Mellis.recorded('Oh, oh! Aquesta frase no hi és.', 'ca')), true);
-  await page.evaluate(() => Mellis.speak('Oh, oh! Aquesta frase no hi és.', 'ca'));
+  assert.equal(await page.evaluate(() => Mellis.recorded('Hola! Som les Mellis. A què jugam avui?', 'ca') && !Mellis.recorded('Hola! Aquesta frase no hi és.', 'ca')), true);
+  await page.evaluate(() => Mellis.speak('Hola! Aquesta frase no hi és.', 'ca'));
   await page.waitForFunction(() => window.__said.length === 1);
-  assert.deepEqual(await page.evaluate(() => [window.__said[0].text, window.__played.length]), ['Oh, oh! Aquesta frase no hi és.', 2], 'all of it, in one voice');
+  assert.deepEqual(await page.evaluate(() => [window.__said[0].text, window.__played.length]), ['Hola! Aquesta frase no hi és.', 3], 'all of it, in one voice');
   await idle(page);
   await page.evaluate(() => Mellis.speak('Hola! Som les Mellis. A què jugam avui?', 'ca'));
   await page.waitForFunction(() => window.__players.some((a) => !a.paused && a.src.startsWith('blob:')));

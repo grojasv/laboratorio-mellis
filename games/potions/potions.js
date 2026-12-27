@@ -815,7 +815,7 @@
     if (finishFinaleCb) finishFinaleCb();
   });
 
-  // ---------- The Mellis rule: 3 hearts, "oh oh" + pause on mistakes, 0 hearts = new round ----------
+  // ---------- The Mellis rule: 3 hearts, the sound + pause on mistakes, 0 hearts = new round ----------
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level) });
 
   function start(lvl) {

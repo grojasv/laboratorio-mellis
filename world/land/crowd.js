@@ -93,7 +93,7 @@ window.Crowd = (W) => {
   }
 
   // ---------- Her prizes out of doors ----------
-  // Three play together in front of their house, always in sight of the door; the others stroll, fly round it or swim in the nearest cove
+  // Three play together in sight of their door; the others stroll, fly round it or swim in the nearest cove
   const groups = [], GO = ['walks', 'flies', 'swims'], goes = (q) => GO.find((g) => (q.traits || []).includes(g)) || 'walks';
   const TALL = 4.2;
   function cove(x, z, k) { let b = null, d = 1e9; for (let j = 0; j < Land.NZ; j += 3) for (let i = 0; i < Land.NX; i += 3) { const c = built.coast[j * Land.NX + i]; if (c > -4 || c < -7) continue; const X = Land.X0 + i * Land.STEP, Z = Land.Z0 + j * Land.STEP, e = Math.hypot(X - x, (Z - z) * 1.1) + (Z < z ? 9 : 0) + ((hash(`${i},${j}`) + k * 7919) % 100) * 0.05; if (e < d) { d = e; b = [X, Z]; } } return b; }
@@ -113,7 +113,7 @@ window.Crowd = (W) => {
     });
     if (group.members.length) groups.push(group);
   }
-  // The plays: where each one stands (n of how many, k seconds since it began) → [x, z, up, turn]. The ball and the notes come with them
+  // The plays: each one's place (n of how many, k seconds in) → [x, z, up, turn], with the ball and the notes
   const place = (g, n, k) => PLAYS[g.play].at(n, g.members.length || 3, k).map((v, i) => (i === 0 ? g.x + v : i === 1 ? g.z + v : v));
   const row = (n, of, w) => (n - (of - 1) / 2) * w, hop = (v) => Math.abs(Math.sin(v));
   const PLAYS = [

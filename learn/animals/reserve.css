@@ -44,7 +44,7 @@ body.reserve { background: linear-gradient(var(--skyA), var(--skyB)) fixed; disp
 .bob, .flip { display: block; }
 
 /* ---------- the stage ---------- */
-/* its own stack: nothing alive ever stands in front of the "oh, oh!" and its 🔁 */
+/* its own stack: nothing alive ever stands in front of the broken heart and the 🔁 */
 .play { isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: linear-gradient(var(--skyA), var(--skyB)); margin-top: -76px; padding-top: 76px; transition: background .6s; }
 .status { position: absolute; left: 10px; right: 10px; top: 72px; z-index: 210; display: flex; align-items: center; gap: 8px; pointer-events: none; }
 .status > button { pointer-events: auto; }

@@ -272,12 +272,7 @@ button:active { transform: scale(.92); }
   background: rgba(255, 255, 255, .35);
   animation: ohoh-in .35s cubic-bezier(.3, 1.6, .6, 1);
 }
-#mellis-rule .ohoh-heart { font-size: 5rem; animation: ohoh-wobble 1s ease-in-out infinite; }
-#mellis-rule .ohoh-text {
-  font-size: 2.6rem; font-weight: 700; color: #e03131;
-  background: var(--surface); border: 4px solid var(--ink); border-radius: 22px;
-  padding: 4px 22px; box-shadow: var(--shadow);
-}
+#mellis-rule .ohoh-heart { font-size: 6.5rem; animation: ohoh-wobble 1s ease-in-out infinite; }
 @keyframes ohoh-in { from { transform: scale(.4); opacity: 0; } }
 @keyframes ohoh-wobble { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 
@@ -345,7 +340,7 @@ button:active { transform: scale(.92); }
   .mascots, .mini-twins { filter: var(--halo); }        /* the twins' ink outline would vanish on the night sky */
   .mini-twins .mascots, .news-twins .mascots, .intro-twins .mascots { filter: none; } /* their box wears the rim: one thin line, not two */
   #mellis-rule .ohoh { background: rgba(10, 8, 26, .4); }
-  #mellis-rule .ohoh-text, #mellis-rule .out-text { color: #ff6b6b; }
+  #mellis-rule .out-text { color: #ff6b6b; }
   #mellis-rule .out { background: var(--scrim); }
   .music-btn.off::after { background: #ff6b6b; }
   /* round tool buttons (🎵, 🔈, albums) keep a light face: several of their emoji are dark glyphs */

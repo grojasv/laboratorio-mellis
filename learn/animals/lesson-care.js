@@ -79,7 +79,7 @@
     // nothing stops it now: it runs over the sand and takes the nest and the beach with it
     M.sounds.whoosh(); water.go(110, 0.12); water.spray(92, 12);
     nest.go(62, 90, 700, { turn: false, z: 160 }).then(() => nest.go(-34, 74, 1700, { turn: false, z: 160 }));
-    await R.wait(900); M.sounds.ohoh();
+    await R.wait(900); M.sounds.oops();
     water.go(94, 0.03);
     await R.say(T.lost);
     // and back it goes, by itself: the bank, and with it the sand

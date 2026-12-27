@@ -1,4 +1,4 @@
-// The island's painter: a very small WebGL 2 engine for one thing only, this land seen from the south. The ground and the sea are real; what stands on them is a flat drawing that always faces her.
+// The island's painter: a small WebGL 2 engine for this land only. The ground and the sea are real; what stands on them is a flat drawing that faces her.
 //   const paint = Painter(canvas, opt); paint.add(…)…; paint.ground(built); paint.draw(light)   (opt: docs/WORLD.md, "The painter")
 window.Painter = (canvas, opt = {}) => {
   const low = opt.level === 1; let built = null;
@@ -19,7 +19,7 @@ window.Painter = (canvas, opt = {}) => {
   vec3 mist(vec3 c, float d) { return mix(c, uFog, far(d)); }
   `;
   // ---------- The land ----------
-  // Its heavy sums (EARTH_F) are done once for each tile; each picture only reads them (LAND_F). The ink round the hills is the net again, fatter and behind
+  // Heavy sums once for each tile (EARTH_F), read by each picture (LAND_F). The ink of the hills is the net again, fatter and behind
   const LAND_V = `layout(location=0) in vec3 p; uniform vec4 uTile; out highp vec4 vT; out highp vec2 vN; out float vF;
   void main() { vT = vec4((p.xz - uTile.xy) * uTile.z + .5, (p.xz - uTile.xy) * uTile.w + .5); vN = p.xz; vec3 P = p; P.y -= roll(P.z); gl_Position = proj(P); vF = far(gl_Position.w); }`;
   const LAND_F = `in highp vec4 vT; in highp vec2 vN; in float vF; out vec4 o; uniform sampler2D uT0, uT1, uN, uZ1; uniform float uMix;
@@ -35,7 +35,7 @@ window.Painter = (canvas, opt = {}) => {
     { vec2 n = texture(uN, (p.xz - ORG) / SIZ).xy * 2. - 1.; float ny = sqrt(max(0., 1. - dot(n, n))); vec2 s = vec2(n.x, ny * uU.x - n.y * uU.y); s /= max(length(s), .05); c.xy += s * uInk * c.w * vec2(uS.x / uS.y, 1.); c.z += .012 * c.w; }
     gl_Position = c; }`;
   const INK_F = `in float vF; out vec4 o; void main() { o = vec4(mix(mix(vec3(.228,.228,.36), vec3(.09,.09,.24), uNight), uFog, vF), 1.); }`;
-  // uAt: the corner of the piece and its side · uSee: how much is seen of what is only for near, and of what is only for very near; how thick a line is
+  // uAt: the corner of the piece and its side · uSee: how much is seen of what is for near and for very near; the line's width
   const FLAT_V = `layout(location=0) in vec2 p; out vec2 v; void main() { v = p; gl_Position = vec4(p * 2. - 1., .9999, 1.); }`;
   const EARTH_F = `in vec2 v; out vec4 o; uniform sampler2D uH, uN, uM, uG, uZ1; uniform float uSnow, uBloom; uniform vec3 uGrass, uAt, uSee;
   float ink(float v, float e, float w) { return line(v, e, w * uSee.z); }
@@ -205,7 +205,7 @@ window.Painter = (canvas, opt = {}) => {
     tex(3, gl.TEXTURE_2D, NX, NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, built.M);
     tintTex = tex(4, gl.TEXTURE_2D, NX, NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
     tex(5, gl.TEXTURE_2D, 256, 256, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, noise || noiseTile(), gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); await nap();
-    // the land's net: only where there is land, in tiles, so that only those on the screen are drawn; and once more twice as coarse, for the whole island
+    // the land's net, in tiles (only those on the screen are drawn); and once more twice as coarse, for the whole island
     const v = new Float32Array(NX * NZ * 3), idx = new Uint32Array(NX * NZ * 8), H = built.H; let at = 0;
     for (let j = 0, i = 0; j < NZ; j++) for (let k = 0; k < NX; k++, i++) { v[i * 3] = X0 + k * STEP; v[i * 3 + 1] = H[i]; v[i * 3 + 2] = Z0 + j * STEP; }
     nets = [1, 2].map((q) => { const rows = []; for (let J = 0; J < NZ; J += TILE) { const row = []; for (let K = 0; K < NX; K += TILE) { const from = at;
@@ -257,7 +257,7 @@ window.Painter = (canvas, opt = {}) => {
       const end = shelves.filter((r) => r.h >= h && (q.any || r.h < h * 1.7) && r.x + w + GAP <= (r.end || SIZE)).sort((a, b) => a.h - b.h)[0];
       if (end) { if (same) free.push(same); keep(q, { x: end.x, y: end.y, w, h, layer: end.layer }); art[q.id].on = gl; if (!ends.has(end)) ends.set(end, []); ends.get(end).push({ id: q.id, svg: q.svg, x: end.x, y: end.y, w, h, gold: q.gold }); left(end.layer, end.x, end.y, h, w, end.h); end.x += w + GAP; continue; }
       if (x + w + GAP > SIZE) { shut(); if (y + row - (place[0] || { y }).y > 200) await flush(); x = GAP; y += row + GAP; row = 0; }
-      // the next page takes what is left at the foot of this one as one more row; and with no page left: any row where it fits, or else smaller
+      // what is left at the foot of a page is one more row; with no page left: any row where it fits, or else smaller
       if (y + h + GAP > SIZE) { if (layer + 1 >= LAYERS) { if (!q.any) { shelves.push(...under.splice(0)); todo.push({ ...q, any: 1 }); } else if (h > 60) todo.push({ ...q, pw: Math.ceil(w * 0.7), ph: Math.ceil(h * 0.7) }); else console.warn('The album is full', q.id); continue; } shut(); await flush(); if (!row && SIZE - y > 60) shelves.push({ layer, y, h: SIZE - GAP - y, x: GAP }); layer++; cy = 0; x = GAP; y = GAP; row = 0; }
       if (same) free.push(same);
       place.push({ id: q.id, svg: q.svg, x, y, w, h, gold: q.gold }); keep(q, { x, y, w, h, layer }); art[q.id].on = gl;
@@ -269,7 +269,7 @@ window.Painter = (canvas, opt = {}) => {
     return { layer, used: cy };
   }
   function drop(id) { const a = art[id]; if (a && a.on === gl) free.push(a.spot); delete art[id]; album.delete(id); }
-  // A canvas goes to its page without leaving the card, and its smaller copies are made for that piece only (docs/WORLD.md, "The album")
+  // A canvas goes to its page inside the card, with smaller copies of that piece only (docs/WORLD.md, "The album")
   function upload(c, L0, top, left = 0) {
     if (gl.isContextLost()) return; while (L0 >= pages) page(); const T2 = gl.TEXTURE_2D, T3 = gl.TEXTURE_2D_ARRAY, FB = gl.READ_FRAMEBUFFER, B = 16, x0 = Math.floor(left / B) * B, y0 = Math.floor(top / B) * B, w = Math.min(SIZE, Math.ceil((left + c.width) / B) * B) - x0, h = Math.min(SIZE, Math.ceil((top + c.height) / B) * B) - y0;
     if (opt.care) { byHand(c, L0, top, left, x0, y0, w, h); return; }
@@ -290,7 +290,7 @@ window.Painter = (canvas, opt = {}) => {
   function tint(t) { ver++; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tintTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NZ, gl.RGBA, gl.UNSIGNED_BYTE, t); }
 
   // ---------- The ground, painted once ----------
-  // A small leaf always (base) and a finer one while she is near (fine), for each tile: docs/WORLD.md, "The ground is painted once". ROOM: bytes
+  // Each tile: a small leaf always (base), a finer one from near (fine): docs/WORLD.md, "The ground is painted once". ROOM: bytes
   const SIDE = TILE * STEP, BASE = 128, EDGE = 4, SIZES = [BASE, 256, 512, 1024], SEE = { 128: [0, 0, 0.8], 256: [0.4, 0, 0.9], 512: [0.75, 0.3, 1.2], 1024: [1, 1, 2.4] }, ROOM = (opt.level === 3 ? 80 : 46) * 1e6, PIECE = 256, spare = {}, fb = gl.createFramebuffer();
   let tiles = [], turn = 0, held = 0, job = null, ver = 0, wasTone = '', sunAt = [0, 0, 0];
   const bytes = (n) => n * n * 5.4, onto = (t) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); };
