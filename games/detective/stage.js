@@ -248,7 +248,7 @@
         timers.push(setTimeout(finish, scene.end + 700));
       }, open + 150));
     }
-    const hidden = () => { if (document.hidden && !over) finish(); };   // put away in the middle: the ending waits for her
+    const hidden = (e) => { if (document.hidden && !e.kitTurn && !over) finish(); };   // put away in the middle: the ending waits for her (a turned phone stops the scene where it is)
     document.addEventListener('visibilitychange', hidden);
     function close() {
       if (closed) return;

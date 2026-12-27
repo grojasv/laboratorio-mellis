@@ -108,7 +108,7 @@ const answerOf = (text) => {
   return Function(`return (${left.replace(/[^\d+\- ]/g, '')})`)();
 };
 
-// ---------- every screen we cover, at every test size (the RV Labs floor: 360×640 portrait, 640×360 landscape) ----------
+// ---------- every screen we cover, at every test size (phones are upright only: the RV Labs floor, 360×640; and a tablet lying down) ----------
 // oneScreen: the main action is on screen without scrolling (portrait, normal text: CONVENTIONS.md § 10).
 async function everyScreen(page, oneScreen) {
   await hub(page);
@@ -155,8 +155,8 @@ async function everyScreen(page, oneScreen) {
   await fits(page, [...TOP, '#install-help'], 'families: install help');
 
 }
-// The floor upright and sideways, and bigger text at both ends: sizes in between never failed alone.
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, true], [390, 844, 160, false]]) {
+// The floor, a tablet lying down, and bigger text at both ends: sizes in between never failed alone.
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, true], [390, 844, 160, false]]) {
   test('screens fit: hub, What\'s new, potions, memory, reading, puppets, animals, families', { width, height, text, dark }, (page) => everyScreen(page, height > width && text === 100));
 }
 
@@ -482,7 +482,7 @@ async function resumeRadio(page, selector) {
 }
 
 // Whoever reads sees the line and the microphone together, without scrolling.
-for (const [width, height, text] of [[640, 360, 100], [360, 640, 130]]) {
+for (const [width, height, text] of [[412, 915, 100], [360, 640, 130]]) {
   test('radio: every line of the family plays fits beside the microphone', { width, height, text }, async page => {
     await page.addInitScript(() => {
       navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
@@ -601,7 +601,7 @@ async function paperStory(page) {
 }
 
 
-test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 640, height: 360, locale: 'ca-ES' }, async page => {
+test('radio: record a pair, share WAV and replay from a restored photo cover beside an older play', { width: 360, height: 640, locale: 'ca-ES' }, async page => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     // Real MediaRecorder, an oscillator instead of a physical microphone.
@@ -650,7 +650,7 @@ test('radio: record a pair, share WAV and replay from a restored photo cover bes
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.radio.draft', null)), null);
   assert.ok(await page.evaluate(() => __radio().timeline.length === 3 && __radio().timeline.every(t => t.dur > 0 && t.levels.some(v => v > 0)) && __radio().wavBlob.size > 10000));
   // The hero follows the recording itself: big on her loud words, small on the soft ones, still when she is silent.
-  assert.ok((await page.locator('#scene').boundingBox()).width > 520, 'sideways the stage takes nearly the whole width');
+  assert.ok((await page.locator('#scene').boundingBox()).width > 300, 'the stage takes nearly the whole width');
   assert.match(await page.locator('#on-air').textContent(), /Estrena/, 'a recording is a premiere, not live');
   const seen = await page.evaluate(async () => {
     const out = [], hero = document.querySelector('.actor b'), ev = __radio().timeline[0];
@@ -671,7 +671,7 @@ test('radio: record a pair, share WAV and replay from a restored photo cover bes
   await page.locator('#stop').tap();
   assert.ok(await page.locator('#on-air').isHidden());
   assert.ok((await page.locator('.credits .poster b').boundingBox()).width > 60, 'the poster keeps its hero when there is a photo');
-  await onScreen(page, '.credits .book, #encore, #share, #to-passport, #replay, #again', 'end of the show sideways');
+  await onScreen(page, '.credits .book, #encore, #share, #to-passport, #replay, #again', 'end of the show');
   await page.locator('.credit-art button').tap();
   await page.locator('#page-zoom').tap();
   await page.locator('#page-close').tap();
@@ -1067,7 +1067,7 @@ test('market: what she had sold is already her stall, a parcel opens there, and 
   await page.locator('.shop-wall').click();
   await onScreen(page, '.shop-x, .shop-photos button', 'the photos');
 });
-for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+for (const [width, height, text] of [[360, 640, 100], [1280, 720, 100], [360, 640, 130]]) {
   test('market: basket, change and cents fit the counter', { width, height, text }, async page => {
     for (const n of [5, 6, 7, 8]) {
       await page.goto(URL_ + 'games/shop/');
@@ -1081,9 +1081,9 @@ for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640
   });
 }
 
-// ---------- Sideways on the smallest phone: the older games show their whole play screen ----------
+// ---------- The smallest phone: the older games show their whole play screen ----------
 // Everything she needs to answer (the clock face, the last day of the month, the button) is on screen without scrolling.
-test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen at 640 × 360', { width: 640, height: 360 }, async (page) => {
+test('clock, calendar, cheetah, shop and monsters fit the play screen at 360 × 640', { width: 360, height: 640 }, async (page) => {
   for (const [game, start, parts] of [
     ['clock', '.level[data-level="1"]', ['#clock', '#done']],
     ['clock', '.level[data-level="4"]', ['#clock', '#done']],
@@ -1104,9 +1104,9 @@ test('sideways: clock, calendar, cheetah, shop and monsters fit the play screen 
 });
 
 // ---------- Què tenc al cap?: the family judges (the Mellis rule's exception 9) ----------
-// Every screen of a round at the floor, upright (the turn turns itself sideways) and sideways, with bigger text and dark.
+// Every screen of a round at the floor, upright (the turn turns itself sideways) and on its side from "pass the phone" on, with bigger text and dark.
 for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 130, true], [360, 640, 130, false]]) {
-  test('hat: a round of Què tenc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the parade finale and island parcel)', { width, height, text, dark }, async (page) => {
+  test('hat: a round of Què tenc al cap? (setup, pass the phone, the sideways turn, a pass breaks a heart at once, no hearts ends the turn, the parade finale and island parcel)', { width: 360, height: 640, text, dark }, async (page) => {
     const upright = height > width, oneScreen = upright && text === 100;
     const state = () => page.evaluate(() => { const s = window.__hat(); return { screen: s.screen, turn: s.turn, total: s.total, playing: s.playing, out: s.out, hearts: s.hearts, got: s.got.length, card: s.current && s.current.k, won: s.won }; });
     await page.goto(`${URL_}games/hat/index.html`);
@@ -1120,17 +1120,9 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 13
     for (const [id, n, unique, whole] of decks) assert.ok(n >= 20 && unique === n && whole, `the ${id} deck: ${n} cards, each once, with a picture and CA/ES/EN`);
     await page.locator('.deck[data-id=animals]').click();
     if (oneScreen) await onScreen(page, '#go', 'hat: setup');
-    if (!upright) { // sideways: the start row is on screen and never sits on a deck or a player
-      await onScreen(page, '#go, #for-prize, .deck, .member', 'hat: setup sideways');
-      const covered = await page.evaluate(() => {
-        const r = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-        const nav = [...document.querySelectorAll('#go')].map(r);
-        return [...document.querySelectorAll('.deck, .member')].filter((e) => nav.some((n) => hit(n, r(e)))).length;
-      });
-      assert.equal(covered, 0, 'hat: no deck or player under the start row');
-    }
     await page.evaluate(() => window.__hat.speed(60000, 40, 1000, 600)); // the first turn ends by its hearts: a busy machine must not run out of time in it
     await page.locator('#go').click();
+    if (!upright) { await page.setViewportSize({ width, height }); assert.equal(await page.evaluate(() => Kit.turn.up), false, 'the only game played on its side'); }
     await fits(page, [...TOP, '.wearer', '.steps li', '.teller', '#ready'], 'hat: pass the phone');
     if (oneScreen) await onScreen(page, '#ready', 'hat: pass the phone');
     assert.equal(await page.locator('.teller').count(), 2, 'the two others describe');
@@ -1180,7 +1172,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 13
     assert.equal(await page.locator('#pile .mini').count(), 1, 'the guessed card');
     assert.equal(await page.locator('#missed .mini').count(), 3, 'and the three passed ones, so she sees what they were');
     await fits(page, [...TOP, '#sum-say', '.mini', '#sum-next'], 'hat: after a turn');
-    if (oneScreen || !upright) await inTheClear(page, '.mini, #sum-next', 'hat: after a turn');
+    if (oneScreen) await inTheClear(page, '.mini, #sum-next', 'hat: after a turn');
 
     // turns 2 and 3: guessed cards until the time runs out
     await page.evaluate(() => window.__hat.speed(15000, 40));
@@ -1205,7 +1197,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 13
     assert.deepEqual(await page.evaluate(() => Mellis.world.read('hat')), { have: 1, total: 12, gold: 1 }, 'the golden hat is saved on the island');
     assert.ok(await page.locator('#gift .w-gift').isVisible(), 'the parcel button leads to the island');
     await fits(page, ['.win-box', '#win-text', '#gift .w-gift', '#again'], 'hat: the family total');
-    if (oneScreen || (!upright && text === 100)) await onScreen(page, '#gift .w-gift, #again, #win-text, .fam, .crowned', 'hat: the family total');
+    if (oneScreen) await onScreen(page, '#gift .w-gift, #again, #win-text, .fam, .crowned', 'hat: the family total');
   });
 }
 test('hat: two players (one describes every card), a slow round gives one star and a plain hat; the timed turn keeps the Mellis rule\'s own layers away', { width: 360, height: 640 }, async (page) => {
@@ -1314,7 +1306,7 @@ test('hat corner: La capelleria d\'en Capell opens 12 worlds, mixes all layers, 
 // ---------- what the polish pass of 1.45.2 fixed (each stays fixed) ----------
 const box = (page, sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
 const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-test('L\'escola dels monstres sideways: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 640, height: 360 }, async (page) => {
+test('L\'escola dels monstres: Doctor Bubbles and It\'s alive! keep clear of the order', { width: 360, height: 640 }, async (page) => {
   await page.goto(`${URL_}games/monsters/index.html`);
   await page.locator('.level').first().click();
   await page.locator('#order-en .w').first().waitFor();
@@ -1398,7 +1390,7 @@ test('service worker: an update never reloads a game mid-play, even in the first
   bumped = false;
 });
 
-// ---------- La baralla de la Pica: setup, adult-plays-last, table, album, sideways (640×360 & 844×390) & Mellis rule ----------
+// ---------- La baralla de la Pica: setup, adult-plays-last, table, album & Mellis rule ----------
 const inViewport = (page, sels, where) => page.evaluate(([sels, where]) => {
   const bad = [], H = innerHeight, W = innerWidth;
   for (const sel of sels) {
@@ -1413,7 +1405,7 @@ const inViewport = (page, sels, where) => page.evaluate(([sels, where]) => {
 }, [sels, where]).then(({ bad, where }) => assert.deepEqual(bad, [], where));
 
 for (const [width, height, text, dark] of [
-  [360, 640, 130, true], [640, 360, 100, false],
+  [360, 640, 130, true], [1280, 720, 100, false],
 ]) {
   test('cards: setup, table and album fit on phone sizes in light and dark', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await page.goto(`${URL_}games/cards/index.html`);
@@ -1445,7 +1437,7 @@ for (const [width, height, text, dark] of [
     await page.locator('#album-grid .album-cell:not([disabled])').first().click();
     await page.locator('#card-modal:not([hidden])').waitFor();
     await fits(page, ['#modal-close'], 'cards detail modal');
-    if (height <= 500) await inViewport(page, ['#modal-name', '#modal-fact', '#modal-close'], 'cards modal sideways above fold');
+    await inViewport(page, ['#modal-name', '#modal-fact', '#modal-close'], 'cards modal above fold');
     await page.locator('#modal-close').click();
     await page.locator('#album-back').click();
     // Start a 3-player game with adult-plays-last ON
@@ -1840,7 +1832,7 @@ test('memory: as a team the fox hides a pair again after four slips; on the path
   await page.locator('.stone.guide').click();
   await page.waitForFunction(() => window.__memory().step === 1);
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
   test('memory: the decks, the biggest board, the fox, the blanket, the river and the feast fit without scrolling', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     const one = async (sel, where) => { await fits(page, [...TOP, ...sel], where); await onScreen(page, sel.join(', '), where); };
     await page.goto(WOOD);
@@ -1962,7 +1954,7 @@ test('animals: in the refuge the land goes up with her finger and the vulture fi
   assert.ok(Math.abs((await look()).sand - first.sand) < 0.05, 'the sand has all come down again');
   assert.ok(await page.locator('.pc-box').isHidden(), 'pulling is not a tap');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 130, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
   test('animals: every kind of question, the workshop, the seed, the example and the notebook fit without scrolling', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await quicker(page);
     await page.goto(RESERVE);
@@ -2060,12 +2052,12 @@ test('monsters: a round of level 3 (it arrives wearing the forbidden part; no hi
   await page.locator('.album-item').first().waitFor();
   assert.equal(await page.locator('.album-item').count(), 5, 'they live in the school');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
   test('monsters: the school, an order with two rows of chips and a word\'s meaning fit', { width, height, text, dark }, async (page) => {
     await page.goto(MONSTERS);
     await fits(page, [...TOP, '#album-btn', '.level'], 'monsters: the levels');
     if (text === 100) await onScreen(page, '.level', 'monsters: the levels');
-    // the longest order there is (four lines sideways), never the one that luck brings
+    // the longest order there is, never the one that luck brings
     await page.evaluate(() => {
       const need = { color: 'orange', pattern: 'stripes', pcolor: 'purple', mouth: 'tongue', likes: 'bananas', nolikes: 'cheese' };
       window.MonsterSchool.newOrder = () => ({ level: 5, then: 'food', need, never: {}, tray: { food: ['bananas', 'cheese', 'cake', 'soup', 'eggs'] },
@@ -2443,7 +2435,7 @@ test('reading: a shown answer or no hearts left brings another question, and nev
   assert.equal(await page.locator('#books .book[data-id="sock"] .b-done').count(), 1);
 });
 
-for (const [width, height, dark, text, lang, id, path] of [[360, 640, true, 130, 'es', 'fridge', 'start-p2-a1-a2-e1'], [390, 844, false, 160, 'ca', 'dragon', 'start-a-e2'], [640, 360, false, 100, 'ca', 'alien', 'start-a-e1']]) {
+for (const [width, height, dark, text, lang, id, path] of [[360, 640, true, 130, 'es', 'fridge', 'start-p2-a1-a2-e1'], [390, 844, false, 160, 'ca', 'dragon', 'start-a-e2'], [1280, 720, false, 100, 'ca', 'alien', 'start-a-e1']]) {
   test('repair: every screen fits, with its main action in sight', { width, height, dark, text, motion: 'reduce' }, async (page) => {
     await shelfWith(page, { [id]: { path: path.split('-'), sheet: 'B' } }, { done: ['dragon', 'sock', 'fridge', id], lang });
     await page.goto(READING);
@@ -2542,7 +2534,7 @@ const pressPage = async (page, wrong = []) => {
   await page.locator('#paper .pl').nth(3).waitFor();
 };
 for (const [width, height, text, dark, lang] of [
-  [360, 640, 130, true, 'es'], [390, 844, 160, false, 'ca'], [640, 360, 100, false, 'en'],
+  [360, 640, 130, true, 'es'], [390, 844, 160, false, 'ca'], [1280, 720, 100, false, 'en'],
 ]) {
   test('press: every step fits, its main action on screen, in light and dark', { width, height, text, dark, motion: 'reduce', locale: `${lang}-ES` }, async (page) => {
     const main = (sel, where) => text <= 130 ? onScreen(page, sel, where) : Promise.resolve();
@@ -2661,7 +2653,7 @@ test('press: the proof never says what is wrong; the press jams at the first wro
   assert.ok(await page.locator('#stamp').isVisible(), 'she caught line 3 herself');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mellis.press.books'))), { dog: { ca: 1, c: 1 } });
 });
-for (const [width, height] of [[640, 360]]) {
+for (const [width, height] of [[360, 640]]) {
   test('press: a closed book shows who is inside, all in shadow, with a "?"; the start, the shelf and the jammed press do not scroll', { width, height, motion: 'reduce' }, async (page) => {
     await press(page, null);
     const still = (where) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight).then((n) => assert.ok(n <= 0, `${where} scrolls by ${n} px`));
@@ -2886,7 +2878,7 @@ test('press: no hearts left is another page, never the same one; a gatecrasher t
 });
 
 // ---------- Laboratori de pocions: Levels 7 (El prestatge) & 8 (La sèrie trencada) ----------
-for (const [width, height, text, dark] of [[640, 360, 100, false], [360, 640, 130, true]]) {
+for (const [width, height, text, dark] of [[1280, 720, 100, false], [360, 640, 130, true]]) {
   test('potions: the shop, the book, the shelf, levels 7 & 8, the jug, the glass and the bench fit cleanly with main action on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     const oneScreen = text === 100;
     await page.goto(`${URL_}games/potions/index.html`);
@@ -3824,9 +3816,9 @@ test('island: on the painted land, a region is its games: each name at the foot 
   assert.deepEqual([seen.calls, seen.peeks], [0, 1], 'one house calls, no more');
   assert.equal(seen.out, `${'false,false '.repeat(4)}true,true`, 'one prize at the door, the newest; the others when she comes near');
   for (const p of seen.plates) assert.ok(p.go[2] - p.go[0] > 35.5 && p.all[3] - p.all[1] > 43.5 && p.all[0] >= 0 && p.all[2] <= 360 && p.all[3] <= 640, `${p.name}: big and whole: ${JSON.stringify(p)}`);
-  // in every region, upright, sideways and with big text: the houses first (no name covers more than a third of its own, two thirds of the upper part of each are seen) and no name on the ▶️ of another
+  // in every region, upright, on a tablet lying down and with big text: the houses first (no name covers more than a third of its own, two thirds of the upper part of each are seen) and no name on the ▶️ of another
   const cdp = await page.context().newCDPSession(page);
-  for (const [width, height, text] of [[640, 360, 16], [360, 640, 21], [360, 640, 16]]) {
+  for (const [width, height, text] of [[1280, 720, 16], [360, 640, 21], [360, 640, 16]]) {
     await page.setViewportSize({ width: 500, height: 500 }); await cdp.send('Page.setFontSizes', { fontSizes: { standard: text, fixed: 13 } }); await page.setViewportSize({ width, height }); await page.waitForFunction(([w, h]) => { const c = Mellis.island.land.test.cam(); return c.w === w && c.h === h; }, [width, height]);   // the land has seen its new size
     for (const r of ['pla', 'serra', 'pinar', 'cala', 'poble']) {
       await page.evaluate((region) => Mellis.island.land.flyTo({ region }), r); await page.waitForFunction((r) => [...Mellis.island.land.test.homes.values()].every((t) => t.region !== r || t.a), r); await stillAt(page, '.i-plate.on');
@@ -4056,7 +4048,7 @@ for (const [when, save, holds] of [['as the games keep it today', NOW, { wall: 6
     assert.equal(await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith('mellis.') && !/^mellis\.(house|world)/.test(k)).sort().map((k) => [k, localStorage.getItem(k)]))), before, 'the house only reads');
   });
 }
-for (const [width, height, text, dark] of [[360, 640, 100, true], [640, 360, 100, false], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, true], [1280, 720, 100, false], [360, 640, 130, false]]) {
   test("house: every room, what she looks at and a postcard fit", { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await atHome(page, HOME);
     await page.locator('#snap').click();
@@ -4086,7 +4078,7 @@ for (const [width, height, text, dark] of [[360, 640, 100, true], [640, 360, 100
     await onScreen(page, '.ck-row button, .ck-pot, .h-big .x', 'the pot');
   });
 }
-for (const [width, height, text, dark] of [[360, 640, 100, true], [640, 360, 100, false], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, true], [1280, 720, 100, false], [360, 640, 130, false]]) {
   test('island: the buttons over the land, a corner, its prizes and one of them fit', { width, height, text, dark }, async (page) => {
     await page.goto(`${URL_}${FIX}&levels=321&guests=2`);
     await page.locator('.w-sign').first().waitFor();
@@ -4210,9 +4202,9 @@ test('passport: the ship sails to the land of every book, a friend ashore sets o
   assert.equal(await land(3), 'scary,sad,wow');
   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('mellis.passport.books'), localStorage.getItem('mellis.passport.family')]), [PASSPORT_1, FAMILY_1]);
 });
-test('passport: every step, the stamp, every question in the three languages and the ship\'s log fit at 360×640 with 130 % text and at 640×360', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+test('passport: every step, the stamp, every question in the three languages and the ship\'s log fit at 360×640 with 130 % text and on a tablet lying down', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
   await passport(page);
-  for (const [width, height] of [[360, 640], [640, 360]]) {
+  for (const [width, height] of [[360, 640], [1280, 720]]) {
     const at = `${width}×${height}`;
     await page.setViewportSize({ width, height });
     await page.goto(`${URL_}games/passport/index.html`);
@@ -4359,7 +4351,7 @@ test('crafts: her photo goes through the window, comes alive, is tried and chang
 });
 test('crafts: in the paper town her own crafts keep to their places in the wind, and the devil\'s bubble leaves', { width: 360, height: 640 }, async (page) => {
   await page.addInitScript(() => { localStorage.setItem('mellis.muted', '1'); localStorage.setItem('mellis.crafts.board', JSON.stringify(['camel', 'dimoni', 'ghosts', 'snow', 'star', 'lantern'].map((craft, i) => ({ id: `c${i}`, craft, date: '2026-12-20', photo: null })))); });
-  for (const size of [{ width: 360, height: 640 }, { width: 640, height: 360 }]) {
+  for (const size of [{ width: 360, height: 640 }, { width: 1280, height: 720 }]) {
     await page.setViewportSize(size);
     await page.goto(`${URL_}world/index.html?fixture=1&corner=crafts&all=2&w=${size.width}#crafts`);
     await page.waitForFunction(() => document.querySelectorAll('.crafts-mine').length === 4);
@@ -4416,7 +4408,7 @@ test('crafts: a drawing moves as soon as its step opens (these two stood still f
     assert.ok(seen >= 4, `crafts: ${id}, step ${step + 1}: ${seen} different pictures in 3 seconds`);
   }
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
   test('crafts: the season, a craft, its longest step, the end and the light fit, the button in sight', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await page.goto(CRAFTS);
     await fits(page, [...TOP, '.craft', '#drawer-btn', '.tiso-say'], 'crafts: home');
@@ -4555,7 +4547,7 @@ test('clock: Taller dels quarts (2nd-miss hour-hand reveal, weak kept after roun
   await page.waitForFunction(() => window.__clock().served === 2 && !window.__clock().busy, null, { timeout: 6000 });
 });
 
-test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+test('clock: 6-level picker and new levels fit at 360×640 with 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/clock/index.html`);
   await onScreen(page, '#levels .level', 'picker 130%');
   await onScreen(page, '#free-btn', 'picker 130%');
@@ -4566,13 +4558,8 @@ test('clock: 6-level picker and new levels fit at 360×640, 640×360 and 130% te
   // the days are drawn at random: 25 of them, so a long one cannot hide
   const low = await page.evaluate(() => Math.max(...Array.from({ length: 25 }, () => { window.__clock().start(6); return document.querySelector('#done').getBoundingClientRect().bottom; })));
   assert.ok(low <= 640, `day-order 130%: ✅ reaches ${Math.round(low)} of 640 on the longest day`);
-  await page.setViewportSize({ width: 640, height: 360 });
-  await onScreen(page, '#day-slots .day-slot', 'day-strip sideways');
-  await onScreen(page, '#day-tray .day-tile', 'day-tray sideways');
-  await onScreen(page, '#done', 'day-order sideways');
   await page.evaluate(() => { window.__clock().start(5); });
-  await onScreen(page, '#clock', 'quarts sideways');
-  await onScreen(page, '#done', 'quarts sideways');
+  await onScreen(page, '#clock, #done', 'quarts 130%');
 });
 
 // ---------- Aprenem: El meu poble ----------
@@ -4624,7 +4611,7 @@ test('town: a day in town, a wrong door, everybody helped, and the town keeps wh
   const kept = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('mellis.town.learned')), l: JSON.parse(localStorage.getItem('mellis.town.lessons')) }));
   assert.deepEqual([Object.keys(kept.s.places).sort(), kept.s.jobs, kept.l], [[...new Set(['bakery', ...helped])].sort(), { post: 1 }, { 1: 2 }]);
 });
-for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+for (const [width, height, text] of [[360, 640, 100], [1280, 720, 100], [360, 640, 130]]) {
   test('town: every mission and every text of it leaves her buttons on the screen', { width, height, text, motion: 'reduce' }, async (page) => {
     await page.goto(`${URL_}learn/town/index.html`);
     await fits(page, ['.mission', '#ask'], 'town: home');
@@ -4780,7 +4767,7 @@ test('calendar corner: she turns the year with a finger, takes a friend to anoth
   await page.waitForFunction(() => document.querySelectorAll('.yw-f:not(.off)').length < 8);
 });
 
-test('calendar: tear-off, wheel picker and all 5 levels fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+test('calendar: tear-off, wheel picker, all 5 levels and the finales fit at 360×640 with 130% text and on a tablet', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}games/calendar/index.html?today=2028-02-29&tear=1`);
   await fits(page, [...TOP, '#yest-sheet', '#tear-bubble'], 'calendar tear 130%');
   await page.locator('#yest-sheet').click();
@@ -4790,22 +4777,13 @@ test('calendar: tear-off, wheel picker and all 5 levels fit at 360×640, 640×36
   await page.locator('#tear-go').click();
   await fits(page, [...TOP, '#year-wheel', '#levels .level'], 'calendar picker 130%');
 
-  // Check every level toy fits without horizontal overflow at 360×640 130% text and 640×360 sideways
+  // Check every level toy fits without horizontal overflow at 360×640 130% text
   for (const lvl of [1, 2, 3, 4, 5]) {
     await page.evaluate((l) => window.__calendar().start(l), lvl);
     await fits(page, [...TOP, '#bubble'], `calendar L${lvl} 130%`);
   }
-  await page.setViewportSize({ width: 640, height: 360 });
-  await page.evaluate(() => window.__calendar().showLevels());
-  await fits(page, [...TOP, '#year-wheel', '#levels .level'], 'calendar picker sideways');
-  await inTheClear(page, '#levels .level', 'calendar picker sideways');
-  for (const lvl of [1, 3, 4, 5]) {
-    await page.evaluate((l) => window.__calendar().start(l), lvl);
-    await fits(page, [...TOP, '#bubble'], `calendar L${lvl} sideways`);
-  }
-
-  // Every month finale covers 100% of #finale-stage at 360x640, 390x844, and 640x360 with zero height jump when #finale-go appears!
-  for (const [w, h] of [[360, 640], [390, 844], [640, 360]]) {
+  // Every month finale covers 100% of #finale-stage at 360x640, 390x844 and 1280x720 with zero height jump when #finale-go appears!
+  for (const [w, h] of [[360, 640], [390, 844], [1280, 720]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(() => { const c = window.__calendar(); c.start(1); c.setMonth(0); c.openFinale(); });
     const hBefore = await page.locator('#finale-stage').evaluate((el) => Math.round(el.getBoundingClientRect().height));
@@ -5050,7 +5028,7 @@ test('puppets: our theatre: her puppets act, the company works (jobs that mix), 
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.puppets')), hers, 'her puppets are only read');
 });
 
-test('puppets: marionette stage, plays, and topic packs fit at 360×640, 640×360 and 130% text', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
+test('puppets: marionette stage, plays, and topic packs fit at 360×640 with 130% text and on a tablet', { width: 360, height: 640, text: 130, motion: 'reduce' }, async (page) => {
   await page.addInitScript(() => {
     localStorage.setItem('mellis.puppets', JSON.stringify([
       { id: 1, puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola', age: 7, colour: 'pink', like: 'pizza', dislike: 'onions', pet: 'cat', can: 'dance' }, stickers: 1, units: {} },
@@ -5067,22 +5045,22 @@ test('puppets: marionette stage, plays, and topic packs fit at 360×640, 640×36
   await page.evaluate(() => window.__jumpToPerform());
   await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform 130%');
 
-  await page.setViewportSize({ width: 640, height: 360 });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`${URL_}games/puppets/index.html?screen=freestage`);
-  await fits(page, [...TOP, '#free-stage-box', '#free-bgs', '#free-rec', '#free-swap', '#free-bow'], 'puppets: free stage sideways');
+  await fits(page, [...TOP, '#free-stage-box', '#free-bgs', '#free-rec', '#free-swap', '#free-bow'], 'puppets: free stage on a tablet');
   await page.goto(`${URL_}games/puppets/index.html?play=pigs&cast=0`);
-  await fits(page, [...TOP, '#play-reh-stage', '#play-prompt', '#play-options .play-opt'], 'puppets: play rehearse sideways');
-  await onScreen(page, '#play-reh-stage, #play-options .play-opt', 'puppets: play rehearse on screen sideways');
+  await fits(page, [...TOP, '#play-reh-stage', '#play-prompt', '#play-options .play-opt'], 'puppets: play rehearse on a tablet');
+  await onScreen(page, '#play-reh-stage, #play-options .play-opt', 'puppets: play rehearse on screen on a tablet');
   const rehStageH = await page.evaluate(() => document.getElementById('play-reh-stage').getBoundingClientRect().height);
-  assert.ok(rehStageH >= 190, `A4: sideways rehearsal stage is big (${rehStageH}px), not a thin strip`);
+  assert.ok(rehStageH >= 190, `A4: on a tablet the rehearsal stage is big (${rehStageH}px), not a thin strip`);
   await page.evaluate(() => window.__jumpToPerform());
-  await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform sideways');
-  await onScreen(page, '#play-mic', 'A4: sideways Perform 🎙️ button fully on screen');
+  await fits(page, [...TOP, '#play-perf-stage', '#play-perf-line', '#play-mic'], 'puppets: play perform on a tablet');
+  await onScreen(page, '#play-mic', 'A4: on a tablet the 🎙️ fully on screen');
   await page.evaluate(() => window.__jumpToOpening());
   await page.locator('#opening-night:not([hidden])').waitFor();
   await page.locator('#opening-skip').click();
   await page.locator('#poster-win:not([hidden])').waitFor({ timeout: 5000 });
-  await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: sideways poster win 3 buttons on screen');
+  await onScreen(page, '#poster-rewatch, #poster-again, #poster-lobby', 'A4: on a tablet the 3 buttons of the poster on screen');
 });
 
 // ---------- Aprenem: El cos humà ----------
@@ -5129,7 +5107,7 @@ test('body: from the map into the machines; a food dragged to the wrong one twic
 });
 test('body: the map, and every question and line of the unit on the desk, fit at every size', { width: 360, height: 640, motion: 'reduce' }, async (page, ctx) => {
   const size = await ctx.newCDPSession(page);
-  for (const [width, height, text, lang] of [[360, 640, 130, 'ca'], [640, 360, 100, 'es'], [360, 640, 100, 'en']]) {
+  for (const [width, height, text, lang] of [[360, 640, 130, 'ca'], [1280, 720, 100, 'es'], [360, 640, 100, 'en']]) {
     await page.setViewportSize({ width, height });
     await size.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: 13 } });
     await page.goto(`${URL_}learn/body/index.html`);
@@ -5209,7 +5187,7 @@ test('friends: a lesson with a wrong choice (its consequence, time turned back, 
   assert.equal(await page.locator('.y-friend').count(), 3, 'four friends helped: one stays happy in the corner of the lesson, the others are on the tree');
   assert.equal(await page.locator('.next .y-cloud').count(), 1, 'only one cloud glows');
 });
-for (const [width, height, text, dark] of [[360, 640, 100, false], [640, 360, 100, true], [360, 640, 130, false]]) {
+for (const [width, height, text, dark] of [[360, 640, 100, false], [1280, 720, 100, true], [360, 640, 130, false]]) {
   test('friends: the yard, the mirror and the longest story fit at every step, the answers on screen', { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await hurry(page);
     await page.goto(FRIENDS_);

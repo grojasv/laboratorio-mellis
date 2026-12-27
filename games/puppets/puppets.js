@@ -321,6 +321,7 @@
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
       try {
         freeRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, autoGainControl: true } });
+        if (!freeRecActive) { freeRecStream.getTracks().forEach((t) => t.stop()); freeRecStream = null; return; }   // it ended while the phone was asking
         freeRecRecorder = new MediaRecorder(freeRecStream);
         freeRecRecorder.ondataavailable = (e) => { if (e.data.size) freeRecChunks.push(e.data); };
         freeRecRecorder.start();

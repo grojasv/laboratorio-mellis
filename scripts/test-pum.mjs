@@ -165,8 +165,8 @@ async function play(width, height, font, locale, colorScheme, bpm) {
 }
 
 try {
-  // the floor, the biggest text, sideways; the three languages, light and dark
-  await Promise.all([[360,640,16,'ca','light',72], [390,844,26,'es','light',90], [640,360,16,'en','dark',72]].map(args => play(...args)));
+  // the floor, the biggest text, a tablet lying down; the three languages, light and dark
+  await Promise.all([[360,640,16,'ca','light',72], [390,844,26,'es','light',90], [1280,720,16,'en','dark',72]].map(args => play(...args)));
   console.log('Pop, pam, pum! Touch, clock, finale, collection and replay passed.');
 } finally {
   await browser.close();

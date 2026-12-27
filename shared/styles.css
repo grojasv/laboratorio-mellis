@@ -33,10 +33,6 @@
     radial-gradient(circle at 80% 85%, #fff3c4 0 20%, transparent 21%),
     linear-gradient(160deg, #ffe9f5 0%, #fdf1ff 45%, #e6f9ff 100%);
   color-scheme: light dark;
-  /* "Turn your phone" (kit/turn.js) is a page of the lab */
-  --kit-turn-bg: var(--page);
-  --kit-turn-ink: var(--text);
-  --kit-turn-accent: var(--pink);
 }
 /* Dark (follows the phone): a night-time lab. Outlines go near-black, text goes light, white
    surfaces become deep violet; the bright game colours stay as they are. */
@@ -212,6 +208,14 @@ button:active { transform: scale(.92); }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
 /* Mascots */
+/* "Turn your phone" (kit/turn.js) is a page of the lab. The twins rise from the bottom edge, as big with a hat as without:
+   --u is a unit of their drawing (220 × 175 of them), the last 23 are under the edge, and a hat has room over their heads. */
+.kit-turn {
+  --kit-turn-bg: var(--page); --kit-turn-ink: var(--text); --kit-turn-accent: var(--pink); --kit-card: var(--surface);
+  --u: min(.45vh, .24vw);
+}
+.kit-turn-mascot { justify-self: center; translate: 1.5vw; margin-bottom: calc(-23 * var(--u) - max(3vh, env(safe-area-inset-bottom))); filter: none; }
+.kit-turn-mascot svg { width: calc(220 * var(--u)); height: calc(175 * var(--u)); }
 .mascots { width: 100%; height: auto; overflow: visible; }
 .mascots .arm-o { fill: none; stroke: var(--ink); stroke-width: 20; stroke-linecap: round; }
 .mascots .arm { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: round; }

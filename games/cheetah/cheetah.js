@@ -803,7 +803,9 @@
     $('runner').classList.toggle('fast', R.speed > RUN() + 6);
     draw();
   }
-  document.addEventListener('visibilitychange', () => { hidden = document.hidden; last = performance.now(); });
+  const wake = () => { hidden = document.hidden; last = performance.now(); };
+  // The phone upright again: a second to look at the track before it moves, so that no lane is lost by the turn
+  document.addEventListener('visibilitychange', (e) => { if (e.kitTurn && !document.hidden) setTimeout(wake, 1000); else wake(); });
 
   function arrive() {
     R.phase = 'arrival';

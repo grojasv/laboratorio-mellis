@@ -8,7 +8,7 @@
 // - the install help each phone gets on the families page (the iPhone's Share steps; the browser's own prompt on Android)
 // - the notch and the home bar: viewport-fit=cover with simulated safe-area insets, nothing to tap under them
 // - the app installed (display-mode standalone; iOS's navigator.standalone): no install offers left
-// - turning the phone sideways (the manifest allows any orientation)
+// - the phone on its side: the twins ask to turn it (kit/turn.js), and upright again everything goes on where it was
 // Bigger text, updates and offline are in test-browser.mjs.
 // What only a real phone can confirm is in docs/PHONE-CHECK.md.
 import assert from 'node:assert/strict';
@@ -25,9 +25,9 @@ const VERSION = readFileSync(join(ROOT, 'shared/app.js'), 'utf8').match(/const V
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const PHONES = [
-  { name: 'iPhone 390×844', ios: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 47, bottom: 34, left: 0, right: 0 }, side: { top: 0, bottom: 21, left: 47, right: 47 } },
-  // the RV Labs floor: the smallest common Android, 360×640 upright and 640×360 sideways (smaller screens are not supported)
-  { name: 'Android 360×640', ios: false, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, userAgent: ANDROID_UA, insets: { top: 24, bottom: 0, left: 0, right: 0 }, side: { top: 0, bottom: 0, left: 24, right: 0 } },
+  { name: 'iPhone 390×844', ios: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: IOS_UA, insets: { top: 47, bottom: 34, left: 0, right: 0 } },
+  // the RV Labs floor: the smallest common Android, 360×640 (smaller screens are not supported)
+  { name: 'Android 360×640', ios: false, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, userAgent: ANDROID_UA, insets: { top: 24, bottom: 0, left: 0, right: 0 } },
 ];
 
 const live = process.argv.includes('--live') ? process.argv[process.argv.indexOf('--live') + 1] : null;
@@ -95,7 +95,8 @@ async function fits(page, selectors, where) {
 }
 // Nothing to tap under the notch, the rounded corners or the home bar (the page at its top; what stays put, at any time).
 // Entrance animations end first; the endless ones (the twins bobbing) are left alone.
-const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
+// What comes and goes by itself (ants that take half a minute to cross the reserve) is not waited for.
+const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime < 5000).map((a) => a.finished.catch(() => {}))));
 async function clearOfInsets(page, ins, where, root = 'body') {
   await settle(page);
   const bad = await page.evaluate(([ins, root]) => {
@@ -255,24 +256,54 @@ for (const phone of PHONES) {
   });
 }
 
-// ---------- sideways and the notch ----------
-for (const phone of PHONES) {
-  test('sideways: the hub, a game, a lesson and the families page fit, clear of the notch', phone, {}, async (page, { cdp }) => {
-    await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
-    await insets(cdp, phone.side);
-    for (const [path, sels] of [['', ['#mascots', '#greeting', '.wd-play', '.wd-sign']], ['games/potions/index.html', ['#brew', '#open-book']], ['learn/animals/index.html', ['#map .lesson']], ['learn/animals/index.html?m=beak&at=mission', ['#back', '#done']], ['families/index.html', ['#install-btn', '#backup-panel']]]) {
-      if (path) await page.goto(URL_ + path); else await hub(page);
-      await page.locator(sels.at(-1)).first().waitFor();
-      await fits(page, [...TOP, ...sels], `sideways: ${path || 'hub'}`);
-      await clearOfInsets(page, phone.side, `sideways: ${path || 'hub'}`);
-    }
-    // turned back upright mid-game
-    await page.locator('#install-btn').tap();
-    await page.setViewportSize(phone.viewport);
-    await insets(cdp, phone.insets);
-    await fits(page, [...TOP, '#install-btn', '#backup-panel'], 'upright again');
+// ---------- the phone on its side ----------
+// The screen itself is the kit's and has its tests there. Here, what is the lab's: the twins on it, and time that stands still under it.
+test('on its side: the twins ask to turn the phone, no time goes by and a recording waits; upright again the same question, hearts and line', PHONES[1], {}, async (page) => {
+  const { width, height } = PHONES[1].viewport;
+  const turn = async (rest) => {
+    await page.setViewportSize({ width: height, height: width });
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => [Kit.turn.up, document.querySelectorAll('dialog.kit-turn .kid').length]), [true, 2], 'the twins ask to turn it');
+    await page.waitForTimeout(rest);
+  };
+  const back = async () => { await page.setViewportSize({ width, height }); await page.waitForTimeout(200); assert.equal(await page.locator('.kit-turn').count(), 0, 'upright: the screen is gone'); };
+  await page.addInitScript(() => {
+    window.spoken = []; speechSynthesis.speak = (u) => spoken.push(u.text);   // a voice that never ends its line
+    window.recs = []; window.MediaRecorder = class extends MediaRecorder { constructor(...a) { super(...a); recs.push(this); } };
+    navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; };
   });
-}
+  // a miss just given: its 2 s pause is not over when the phone is upright again, however long it was on its side
+  await page.goto(`${URL_}games/potions/index.html`);
+  await page.locator('#brew').tap();
+  await page.locator('#answers .bottle').first().waitFor();
+  const look = () => page.evaluate(() => ({ q: document.getElementById('question').textContent, lost: document.querySelectorAll('#hearts .lost').length, busy: __potions().busy, answers: [...document.querySelectorAll('#answers .bottle')].map((b) => b.dataset.n).join() }));
+  const right = (await page.evaluate(() => document.getElementById('question').textContent)).split('=')[0].match(/\d+/g).reduce((a, b) => +a + +b);
+  await page.locator(`#answers .bottle:not([data-n="${right}"])`).first().tap();
+  await page.locator('#mix').tap();
+  await page.locator('#hearts .lost').waitFor();
+  const missed = await look();
+  assert.deepEqual([missed.lost, missed.busy], [1, true]);
+  await turn(2500);
+  assert.deepEqual(await look(), missed, 'nothing moves under it');
+  await back();
+  assert.deepEqual(await look(), missed, 'the same question, the same hearts, and the pause goes on');
+  await page.waitForFunction(() => !__potions().busy, null, { timeout: 5000 });
+  assert.equal((await look()).lost, 1);
+  // a line only the phone can say (a name in it) is said again from its start
+  await page.evaluate(() => { Mellis.setMuted(false); spoken.length = 0; Mellis.speak('Hola, Ona!', 'ca'); });
+  await turn(0); await back();
+  assert.deepEqual(await page.evaluate(() => spoken), ['Hola, Ona!', 'Hola, Ona!']);
+  // reading aloud: the recording waits, and she goes on
+  await page.goto(`${URL_}games/reading/index.html`);
+  await page.locator('.book[data-id="dragon"]').tap();
+  await page.locator('#mic').tap();
+  await page.waitForFunction(() => window.recs[0]?.state === 'recording');
+  await turn(0);
+  assert.deepEqual(await page.evaluate(() => recs.map((r) => r.state)), ['paused'], 'nothing is recorded under it');
+  await back();
+  await page.locator('#mic').tap();
+  await page.waitForFunction(() => recs.length === 1 && recs[0].state === 'recording');
+});
 await run();
 await browser.close();
 await server.close();
