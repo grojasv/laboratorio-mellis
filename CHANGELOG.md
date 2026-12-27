@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+- **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
+
 ## [1.78.0] — 2026-12-27
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).

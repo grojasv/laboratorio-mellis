@@ -4,6 +4,7 @@
 //   { color, eyes: 1–5, arms: 2|4|6, size, pattern?, pcolor?, top?, mouth?, back?,            since the first version
 //     feel?, wear?: [ids], can?, cant?, likes?, nolikes? }                                    new: one id each, wear is a list
 // An order: { level, need: the same fields, never: { part: id }, tabs: [tab ids], tray: { can: [ids], food: [ids] }, start: monster }
+//   (the first round's orders have `rows: { part: [ids] }` instead: every choice on one panel, with no tabs)
 //   A field in neither need nor never is free. `start` is the monster as it walks in: it WEARS what `never` forbids.
 // A word has a key, 'part:id' ('eyes:3', 'can:climb', 'food:soup'); a pattern's colour is a 'color:' word like any other.
 //   mellis.monsters.words { key: times built right }   a colour built right 3 times loses its coloured backing
@@ -229,6 +230,23 @@
     return order;
   }
 
+  // The first round (?go=1): a pupil, and then a friend for it. Words any 7-year-old knows, and three things to choose from in each row.
+  const FIRST = [
+    { color: ['green', 'blue', 'pink'], eyes: [1, 3] },
+    { color: ['orange', 'purple', 'yellow'], top: ['hat', 'ears'], can: ['dance', 'fly'] },
+  ];
+  const FIRST_ROWS = { eyes: [1, 2, 3], top: ['hat', 'ears', 'horns'], can: ['dance', 'fly', 'football'] };
+  // prev: the last order of all, so a new start never asks for the same again
+  function firstOrder(step, prev) {
+    const need = {}, rows = {}, not = prev ? prev.need : {};
+    Object.entries(FIRST[step]).forEach(([p, ids]) => {
+      need[p] = M.pick(ids.filter((id) => id !== not[p]));
+      rows[p] = p === 'color' ? M.shuffle([need[p], ...M.shuffle(FIRST.flatMap((f) => f.color).filter((id) => id !== need[p])).slice(0, 2)])
+        : p === 'eyes' ? FIRST_ROWS[p] : M.shuffle(FIRST_ROWS[p].slice());
+    });
+    return { level: 0, need, never: {}, rows, tabs: Object.keys(rows), tray: rows.can ? { can: rows.can } : {}, start: { ...DEFAULTS } };
+  }
+
   // The monster as it walks in. "NO horns" means something only if it has them on: it arrives wearing every forbidden part, and
   // one more that may stay (one the order asks for, or one it says nothing about), so taking everything off is not the answer.
   function startOf({ need, never, tabs }) {
@@ -363,7 +381,7 @@
 
   window.MonsterSchool = {
     COLORS, LISTS, SMALL, TABS, TAB_INFO, NONE, DEFAULTS, CLASH, LEVELS, NEGATABLE, ALBUM_MAX, KNOWN, COMES_BACK,
-    find, wordOf, keyOf, newOrder, startOf, wrongWords, wrongParts, keysOf, missed, learned, knows,
+    find, wordOf, keyOf, newOrder, firstOrder, startOf, wrongWords, wrongParts, keysOf, missed, learned, knows,
     sentences, plain, textOf, say, describe, add, has, able, clone, rand,
   };
 })();

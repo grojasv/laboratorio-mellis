@@ -1872,6 +1872,39 @@ test('first visit: the detective finds two traces with the torch, names somebody
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.detective'))), []);
 });
 
+test('first visit: monsters: one pupil after a wrong try, then a friend for it, the photo of the two and the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page);
+  await page.goto(MONSTERS + '?go=1');
+  const pot = page.locator('#panel .opt.first-touch'), alive = page.locator('#alive');
+  await pot.waitFor();
+  await inTheClear(page, '.home, #order-en, #monster, #panel .row:not(.later) .opt', 'the first pupil');
+  assert.ok(await page.locator('#tabs, #hint, #levels').evaluateAll(els => els.every(e => !e.offsetWidth)), 'nothing but the monster');
+  await pot.tap();
+  assert.ok(await alive.isDisabled(), 'something is still missing');
+  for (let i = 0; i < 2; i++) {
+    await page.waitForFunction(i => __order().made === i && !__order().busy, i);
+    const { need, rows } = await page.evaluate(() => __order().order);
+    const choose = (p, id) => page.locator(`#panel [data-part="${p}"][data-id="${id}"]`).tap();
+    if (!i) {
+      await choose('eyes', rows.eyes.find(n => n !== need.eyes));
+      await alive.tap();
+      await page.waitForFunction(() => !__order().busy);
+      assert.equal(await page.locator('#hearts .lost').count(), 1);
+      assert.ok(await alive.isDisabled() && !await page.locator('.w.wrong, .row.wrong').count(), 'no hint, and not the same one again');
+    }
+    for (const p in need) await choose(p, need[p]);
+    await inTheClear(page, '#alive, #panel .opt', 'a whole monster');
+    await alive.tap();
+  }
+  await page.locator('#snap').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('monsters').length), 1, 'saved before the photo');
+  await page.locator('#snap').tap();
+  await firstGift(page, 'monsters');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.deepEqual(await page.evaluate(() => ['words', 'weak', 'best'].map(k => localStorage.getItem('mellis.monsters.' + k))), [null, null, null]);
+  assert.equal(await page.evaluate(() => Mellis.store.get('mellis.monsters.album', []).length), 2, 'the two friends live in her school');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
