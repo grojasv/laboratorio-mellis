@@ -3712,8 +3712,8 @@ test('island: the first visit: three houses among the clouds, one tap into a gam
   await page.locator('.list .x').click(); await page.waitForFunction(() => Mellis.island.land.test.homes.size === 21 && !Mellis.island.land.test.shown().some((t) => t.puff));
   // by the link of a game: she is as new, and she finds that game again, with its own house
   await page.goto(`${URL_}families/index.html`); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mellis.muted', '1'); });
-  await page.goto(`${URL_}games/shop/index.html`); await page.locator('a.home').first().click(); await page.waitForURL(/world\/index\.html#shop$/); await page.locator('#play:visible').waitFor();
-  await page.locator('#back').click(); await ready(); assert.deepEqual(await homes(), [...three, 'shop']);
+  await page.goto(`${URL_}games/shop/index.html`); await page.locator('a.home').first().click(); await page.waitForURL(/world\/index\.html(#(?!shop$)|$)/); await ready();
+  assert.deepEqual([await homes(), await page.locator('#corner').isHidden()], [[...three, 'shop'], true], 'before its house, as from any first round');
   await page.evaluate(async () => { await Mellis.world.load('shop'); Mellis.world.win('shop', 2); });
   await hub(page); assert.deepEqual([await page.locator('.wd-pin').count(), await page.locator('#news-banner').isVisible()], [4, false], 'four houses, and nothing from before her first day is new');
 });
