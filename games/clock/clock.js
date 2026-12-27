@@ -3,6 +3,7 @@
   const C = window.CLOCK_CORE;
   const { ROUND, LEVELS, PHRASES, durWords, mod, pad, words, digital, ART_24, SPOKEN_24, SPOKEN_12, key, fromKey, skyOf, skyIcon, dayIcon, isChronological } = C;
   const INK = '#3a3a5c';
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';   // the round that teaches: a day of her cuckoo
 
   const $ = (id) => document.getElementById(id);
   const { pick } = M;
@@ -28,6 +29,7 @@
     when: { ca: 'A quina hora acabarà?', es: '¿A qué hora terminará?', en: 'What time will it finish?' },
     nowLabel: { ca: 'Ara', es: 'Ahora', en: 'Now' },
     win: { ca: 'Quina rellotgeria més feliç!', es: '¡Qué relojería más feliz!', en: 'What a happy clock shop!' },
+    home: { ca: 'El cucut vol viure amb tu!', es: '¡El cuco quiere vivir contigo!', en: 'The cuckoo wants to live with you!' },
     goldBanner: { ca: '👑 Festa daurada! 👑', es: '👑 ¡Fiesta dorada! 👑', en: '👑 Golden party! 👑' },
     partyBanner: { ca: '🔔 Tots els rellotges sonen! 🔔', es: '🔔 ¡Suenan todos los relojes! 🔔', en: '🔔 All the clocks are chiming! 🔔' },
   };
@@ -123,7 +125,7 @@
     }
     const hourFill = o.quartArc ? '#1f8579' : INK;
     s += `<g transform="rotate(${hourDeg.toFixed(2)})"><path d="M-7 12 L-6 -46 Q0 -58 6 -46 L7 12 Z" fill="${hourFill}" stroke="#fff" stroke-width="2.5"/>${o.knobs ? `<circle cy="-50" r="11" fill="#3a86ff" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
-    s += `<g transform="rotate(${minDeg.toFixed(2)})"><path d="M-3.5 16 L-3 -80 Q0 -88 3 -80 L3.5 16 Z" fill="#e63946" stroke="${INK}" stroke-width="1.5"/>${o.knobs ? `<circle cy="-82" r="11" fill="#e63946" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
+    s += `<g transform="rotate(${minDeg.toFixed(2)})"><path d="M-3.5 16 L-3 -80 Q0 -88 3 -80 L3.5 16 Z" fill="#e63946" stroke="${INK}" stroke-width="1.5"/>${o.knobs === true ? `<circle cy="-82" r="11" fill="#e63946" stroke="${INK}" stroke-width="3"/>` : ''}</g>`;
     s += o.style === 'pizza'
       ? `<circle r="10" fill="#333" stroke="${INK}" stroke-width="2"/><circle r="4" fill="#c0392b"/>`
       : `<circle r="8" fill="${INK}"/>`;
@@ -133,7 +135,7 @@
 
   function makeClock(svg, o) {
     let raw = 0, drag = null, prevA = 0;
-    const st = { style: o.style, step: o.step, labels: o.labels, knobs: !!o.interactive, quartArc: null };
+    const st = { style: o.style, step: o.step, labels: o.labels, knobs: o.interactive, quartArc: null };
     const snapped = () => mod(Math.round(raw / st.step) * st.step, 720);
     const draw = (exact) => { svg.innerHTML = clockInner(exact !== undefined ? exact : snapped(), st); };
     function angleOf(e) {
@@ -146,9 +148,12 @@
       if (!st.knobs || (o.locked && o.locked())) return;
       const { a, d } = angleOf(e), t = snapped();
       if (!(d >= 14)) return;
-      const gm = gap(a, mod(t, 60) * 6), gh = gap(a, t / 2);
-      drag = gm + 12 < gh ? 'min' : gh + 12 < gm ? 'hour' : d > 62 ? 'min' : 'hour';
-      prevA = a;
+      if (st.knobs === 'hour') { drag = 'day'; prevA = t / 2; }
+      else {
+        const gm = gap(a, mod(t, 60) * 6), gh = gap(a, t / 2);
+        drag = gm + 12 < gh ? 'min' : gh + 12 < gm ? 'hour' : d > 62 ? 'min' : 'hour';
+        prevA = a;
+      }
       try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic event */ }
       move(e);
       e.preventDefault();
@@ -157,25 +162,27 @@
       if (!drag) return;
       const { a } = angleOf(e), before = snapped();
       if (!Number.isFinite(a)) return;
-      if (drag === 'min') {
+      if (drag !== 'hour') {
         let delta = a - prevA;
         if (delta > 180) delta -= 360;
         if (delta < -180) delta += 360;
-        raw += delta / 6;
+        raw += drag === 'day' ? delta * 2 : delta / 6;
         prevA = a;
       } else {
         const mm = mod(snapped(), 60);
         raw = mod(Math.round(a / 30 - mm / 60), 12) * 60 + mm;
       }
       if (snapped() !== before) { M.sounds.tick(); draw(); if (o.onChange) o.onChange(); }
+      // the short hand alone, as in a real clock: the long one runs round by itself and the day goes by
+      if (drag === 'day') { if (!M.calm) draw(raw); o.onDay(raw / 60); }
     }
     svg.addEventListener('pointermove', move);
-    const up = () => { if (!drag) return; drag = null; raw = snapped(); if (o.onRelease) o.onRelease(); };
+    const up = () => { if (!drag) return; drag = null; raw = Math.round(raw / st.step) * st.step; draw(); if (o.onRelease) o.onRelease(); };
     svg.addEventListener('pointerup', up);
     svg.addEventListener('pointercancel', up);
     return {
-      set(t) { raw = mod(t, 720); draw(); },
-      setExact(t) { raw = mod(t, 720); draw(raw); },
+      set(t) { raw = t; draw(); },
+      setExact(t) { raw = t; draw(raw); },
       get: snapped,
       config(c) { Object.assign(st, c); draw(); },
     };
@@ -185,6 +192,7 @@
   let level = 1, lv = LEVELS[1], served = 0, lastWon = null, roundQs = [], q = null, busy = false, missedThisQ = false;
   let missedThisRound = new Set(), creditedThisRound = new Set(), lastFirstId = null, lastCurrentId = null;
   let daySel = null, dayRevealed = false, dayPlaying = false, dayStopIdx = 0;
+  let tried = null;   // the first round: where the hand was when the question came, or at her last answer
   let timers = [], rafId = 0, dragState = null;
 
   function clearAsync() {
@@ -200,7 +208,11 @@
   }
 
   const round = M.round({ heartsEl: $('hearts'), onOut: () => start(level, true) });
-  const clock = makeClock($('clock'), { style: 'pizza', step: 30, interactive: true, locked: () => busy });
+  const clock = makeClock($('clock'), {
+    style: 'pizza', step: 30, interactive: true, locked: () => busy,
+    onDay: (H) => { guide(''); sky(H); },
+    onRelease: () => { if (firstVisit) moved(); },
+  });
 
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
@@ -210,7 +222,7 @@
       $(`l${i}-sub`).textContent = M.t(TEXT['s' + i]);
     });
     $('free-btn').textContent = M.t(TEXT.free);
-    $('win-text').textContent = M.t(TEXT.win);
+    $('win-text').textContent = M.t(firstVisit ? TEXT.home : TEXT.win);
     if (q && !$('play').hidden && !busy) {
       renderRequest();
       if (!$('now-label').hidden) nowLabel();
@@ -267,15 +279,37 @@
       return { show: s, say: s };
     }
     const tpl = T(q.who.say);
+    if (firstVisit) return { show: tpl.replace(C.HOURS[lang][q.ans.h], '<b>$&</b>'), say: M.spoken(tpl) };
     const t = reqTime(lang);
     return { show: tpl.replace('{t}', t.show), say: tpl.replace('{t}', t.say) };
   }
   function renderRequest() { $('req').innerHTML = requestText(M.lang).show; }
   function sayRequest() { M.speak(requestText(M.lang).say, M.lang); }
 
-  function sky(H) {
+  function sky(hour) {
+    const H = mod(hour, 24), moon = skyOf(H) === 'night', way = moon ? mod(H - 21, 24) / 9 : (H - 6) / 15;
     $('window').className = 'window ' + skyOf(H);
     $('sky-body').textContent = skyIcon(H);
+    $('window').style.setProperty('--x', way);                          // the first round's big sky: from one side to the other
+    $('window').style.setProperty('--y', Math.pow(2 * way - 1, 2));
+  }
+
+  // ---------- The first round ----------
+  // The finger: on the short hand, going where it has to go ('turn'), or on ✅ ('done'); only for the first o'clock.
+  function guide(what) {
+    $('clock-wrap').classList.toggle('first-touch', what === 'turn');
+    $('done').classList.toggle('first-touch', what === 'done');
+    if (what === 'turn') {
+      const from = clock.get() / 2, way = mod(key(q.ans) / 2 - from, 360);
+      $('clock-wrap').style.setProperty('--from', from + 'deg');
+      $('clock-wrap').style.setProperty('--to', from + (way > 180 ? way - 360 : way) + 'deg');
+    }
+  }
+  // ✅ waits until the hand is somewhere else than where it was
+  function moved() {
+    const there = clock.get();
+    $('done').disabled = there === tried;
+    if (!served && !missedThisQ) guide(there === key(q.ans) ? 'done' : 'turn');
   }
 
   // ---------- Round flow ----------
@@ -292,7 +326,11 @@
     lastWon = null;
     missedThisRound = new Set();
     creditedThisRound = new Set();
-    roundQs = C.makeRound(level, C.readWeak(), { avoidIds });
+    if (firstVisit) {
+      const next = M.world.target('clock');
+      lv = { ...lv, style: 'classic', step: 60 };
+      roundQs = C.firstRound(M.world.svgOf('clock', next ? next.id : 'classic', 1), roundQs[0] && roundQs[0].ans.H);
+    } else roundQs = C.makeRound(level, C.readWeak(), { avoidIds });
     lastFirstId = roundQs[0] && roundQs[0].who ? roundQs[0].who.id : null;
     clock.config({ style: lv.style, step: lv.step, labels: !!lv.h24 || !!lv.expert, quartArc: null });
     $('play').classList.remove('party-on');
@@ -300,7 +338,7 @@
     $('levels').hidden = true;
     $('win').hidden = true;
     $('play').hidden = false;
-    $('progress').innerHTML = '<span>🕰️</span>'.repeat(ROUND);
+    $('progress').innerHTML = roundQs.map((x) => `<span>${firstVisit ? x.who.thing : '🕰️'}</span>`).join('');
     next();
   }
 
@@ -320,16 +358,21 @@
     $('right-words').hidden = true;
     $('house').classList.remove('yay', 'oops');
     const cust = $('customer');
-    $('who').textContent = q.who.e;
+    $('who').innerHTML = q.who.e;
     $('thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
     cust.className = 'customer';
     void cust.offsetWidth;
     cust.classList.add('arrive');
     const skyH = lv.expert || q.mode === 'elapsed' ? q.now.H : q.ans.H;
-    sky(skyH);
+    sky(firstVisit ? q.from / 60 : skyH);
     renderRequest();
     renderWork();
-    M.sounds.boing();
+    if (firstVisit) {
+      tried = clock.get();
+      $('done').disabled = true;
+      cust.classList.toggle('asleep', !served);
+      guide(served ? '' : 'turn');
+    } else M.sounds.boing();
     later(sayRequest, 350);
   }
 
@@ -383,8 +426,8 @@
     if (q.mode === 'set') {
       wrap.hidden = false;
       $('done').hidden = false;
-      clock.config({ knobs: true });
-      let startT = lv.expert ? key(q.now) : key(pick(q.decoys));
+      clock.config({ knobs: firstVisit ? 'hour' : true });
+      let startT = firstVisit ? q.from : lv.expert ? key(q.now) : key(pick(q.decoys));
       if (startT === key(q.ans)) startT = key(q.ans) + lv.step * 2;
       clock.set(startT);
       if (lv.expert) nowLabel();
@@ -722,7 +765,8 @@
 
   function answer(ok, btn) {
     busy = true;
-    const wk = C.weakKeyOf(q);
+    if (firstVisit) guide('');
+    const wk = firstVisit ? null : C.weakKeyOf(q);
     if (ok) {
       if (!missedThisQ && wk) {
         C.saveWeak(C.recordWeakRight(C.readWeak(), wk, { missedThisRound, creditedThisRound }));
@@ -744,7 +788,11 @@
     round.wrong('c' + served).then(({ reveal }) => {
       $('house').classList.remove('oops');
       if (btn) btn.classList.remove('wrong');
-      if (!reveal) { busy = false; return; }
+      if (!reveal) {
+        busy = false;
+        if (firstVisit) { tried = clock.get(); $('done').disabled = true; }
+        return;
+      }
 
       if (lv.quarts) {
         runQuartsReveal();
@@ -772,6 +820,7 @@
       $('opts').querySelectorAll('button').forEach((b) => { if (+b.dataset.k === key(q.ans)) b.classList.add('right'); });
       $('req').innerHTML = `${M.t(TT.reveal)} <b>${lv.h24 ? `${q.ans.H}:${pad(q.ans.m)} · ` : ''}${words(q.ans, !!lv.h24)}</b>`;
       M.speak(M.t(TT.reveal), M.lang);
+      if (firstVisit) { sky(q.ans.H); later(() => { cuckoo(); later(() => leave(false), 2300); }, 1700); return; }   // the day goes on all the same
       later(() => leave(false), 3200);
     });
   }
@@ -779,7 +828,7 @@
   function showCustomerStepForward(act) {
     const stage = $('act-stage'), card = $('act-card');
     $('customer').classList.add('stepped');
-    $('act-who').textContent = q.who.e;
+    $('act-who').innerHTML = q.who.e;
     $('act-thing').textContent = (q.mode === 'elapsed' && q.act ? q.act.e : q.who.thing) || '';
     $('act-fx').textContent = PROP_FX[act] || '✨';
     card.className = `act-card act-${act}`;
@@ -805,7 +854,23 @@
     el.hidden = false;
   }
 
+  // The first round's right answer: the door opens, the cuckoo sings the hour and does what that hour is for.
+  function cuckoo() {
+    M.sounds.cuckoo();
+    $('req').innerHTML = `<b class="hour">${words(q.ans)}</b>`;
+    $('customer').classList.toggle('asleep', q.who.act === 'snooze');
+    showCustomerStepForward(q.who.act);
+  }
+
   function happy() {
+    if (firstVisit) {
+      sky(q.ans.H);
+      $('house').classList.add('yay');
+      $('progress').children[served].classList.add('done');
+      cuckoo();
+      later(() => leave(true), 2300);
+      return;
+    }
     M.sounds.match();
     const act = (q.mode === 'elapsed' && q.act && q.act.act) || q.who.act || 'sparkle';
     const cheer = pick(TT.yes);
@@ -831,7 +896,7 @@
     $('act-stage').hidden = true;
     if (!won) $('progress').children[served].classList.add('done', 'missed');
     served++;
-    if (served === ROUND) party(); else next();
+    if (served === roundQs.length) party(); else next();
   }
 
   // Grand Shop Party: save the island parcel FIRST, then all 5 round clocks chime + big 🎁 opens La torre del rellotge!
@@ -845,7 +910,7 @@
     const box = $('win-box');
     box.className = `win-box tier-${stars}`;
     const banner = $('party-banner');
-    if (stars >= 2) {
+    if (stars >= 2 && !firstVisit) {
       banner.hidden = false;
       banner.textContent = M.t(stars === 3 ? TEXT.goldBanner : TEXT.partyBanner);
     } else {
@@ -853,7 +918,8 @@
     }
     const clockStyle = lv.style === 'pizza' ? 'pizza' : 'classic';
     $('party-clocks').innerHTML = roundQs.map((rq) =>
-      `<div class="party-clock-item">${clockSVG(key(rq.ans), { style: clockStyle, labels: false })}</div>`).join('');
+      `<div class="party-clock-item">${clockSVG(key(rq.ans), { style: clockStyle, labels: false })}${firstVisit ? `<i>${rq.who.thing}</i>` : ''}</div>`).join('');
+    if (firstVisit) $('win-tt').innerHTML = q.who.e;   // the one in the parcel
 
     $('win-stars').innerHTML = M.starsHTML(stars);
     $('win-tt').classList.add('dance');
@@ -870,7 +936,7 @@
     } else {
       M.confetti();
     }
-    M.speak(M.spoken(M.t(TEXT.win)), M.lang);
+    M.speak(M.spoken(M.t(firstVisit ? TEXT.home : TEXT.win)), M.lang);
   }
 
   // ---------- Free play ----------
@@ -930,6 +996,13 @@
   }
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
   $('other').addEventListener('click', () => { M.sounds.pop(); toLevels(); });
+
+  if (firstVisit) {
+    document.body.classList.add('first-visit');
+    $('bubble').dataset.tail = 'left';
+    $('again').hidden = $('other').hidden = true;
+    start(1);
+  }
 
   // Test & playtest hook
   window.__clock = () => ({

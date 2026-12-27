@@ -1492,6 +1492,18 @@ vm.runInContext(readFileSync(join(root, 'world/corners/clock.js'), 'utf8'), cloc
 vm.runInContext(readFileSync(join(root, 'games/clock/clock-core.js'), 'utf8'), clockCtx, { filename: 'games/clock/clock-core.js' });
 const { CLOCK_CORE: CLK } = clockCtx.window;
 
+test('clock: the first round is a day in four o\'clocks: later each time, and every line says its hour in the three languages', () => {
+  const first = CLK.firstRound('', 0)[0].ans.H;
+  for (const avoid of [first, CLK.firstRound('', first)[0].ans.H]) {   // no hearts left: another day
+    const day = CLK.firstRound('', avoid);
+    assert.ok(day.length === 4 && day[0].ans.H !== avoid);
+    day.forEach((q, i) => {
+      assert.ok(q.ans.m === 0 && q.from < q.ans.H * 60 && (!i || q.from === day[i - 1].ans.H * 60) && CLK.key(q.ans) !== q.from % 720);
+      for (const l of ['ca', 'es', 'en']) assert.ok(new RegExp(`\\b${CLK.HOURS[l][q.ans.h]}\\b`).test(q.who.say[l]), q.who.say[l]);
+    });
+  }
+});
+
 test('clock: 24 distinct tower cuckoos, 24 customers with reasons & actions, 16 duration stories, 8 day plans, old reader removed', () => {
   const tower = clockCorner[0];
   assert.ok(tower && tower.prizes.length === 24, '24 tower cuckoos');

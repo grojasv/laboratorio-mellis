@@ -1872,6 +1872,45 @@ test('first visit: the detective finds two traces with the torch, names somebody
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.detective'))), []);
 });
 
+test('first visit: clock: the short hand takes her cuckoo through a day, with one o\'clock wrong, and he is the one in the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page);
+  await page.goto(URL_ + 'games/clock/index.html?go=1');
+  const now = () => page.evaluate(() => { const c = __clock(); return { at: c.t / 60, to: c.q.ans.h }; });
+  const turn = async to => {   // she drags the short hand, never past half a turn at a time
+    const { at } = await now(), r = await page.locator('#clock').boundingBox(), way = ((to - at) % 12 + 12) % 12;
+    const go = h => [r.x + r.width / 2 + Math.sin(h * Math.PI / 6) * r.width / 5, r.y + r.height / 2 - Math.cos(h * Math.PI / 6) * r.width / 5];
+    await page.mouse.move(...go(at)); await page.mouse.down();
+    for (let i = 1; i <= 4; i++) await page.mouse.move(...go(at + way * i / 4));
+    await page.mouse.up();
+  };
+  const done = page.locator('#done'), sun = () => page.evaluate(() => document.getElementById('window').className);
+  assert.equal(await page.locator('#clock-wrap.first-touch').count(), 1);
+  assert.ok(await done.isDisabled(), 'the hand first');
+  await inTheClear(page, '#clock, #done, #req', 'clock: the first o\'clock');
+  assert.equal(await sun(), 'window night');
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction(i => __clock().served === i && !__clock().busy, i);
+    const { to } = await now();
+    if (i === 1) {
+      await turn(to + 2);
+      assert.equal(await page.locator('.first-touch').count(), 0);
+      await done.tap();
+      await page.waitForFunction(() => !__clock().busy && document.querySelectorAll('#hearts .lost').length === 1);
+      assert.ok(await done.isDisabled(), 'she turns the hand again');
+      assert.equal((await now()).at, to + 2, 'no hint');
+    }
+    await turn(to);
+    assert.equal((await now()).at, to % 12);
+    if (!i) { assert.equal(await sun(), 'window d' + (to === 7 ? 'awn' : 'ay')); assert.equal(await page.locator('#done.first-touch').count(), 1); await page.locator('[data-lang=es]').tap(); }
+    await done.tap();
+    await page.locator('#act-who svg').waitFor();
+  }
+  await firstGift(page, 'clock');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.equal(await page.locator('#win-tt').innerHTML(), await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = Mellis.world.svgOf('clock', Mellis.world.parcels('clock')[0].prize, 1); return d.innerHTML; }));
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.clock.weak')), null);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

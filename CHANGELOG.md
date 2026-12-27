@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+- **The first round of Rellotgeria Tic-Tac** (`?go=1`): a day of a cuckoo in four o'clocks. She turns only the short hand, the sun and the moon go with it, and at each hour the cuckoo comes out of the house and does what that hour is for. That same cuckoo is in her first parcel.
+
 ## [1.78.0] — 2026-12-27
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).
