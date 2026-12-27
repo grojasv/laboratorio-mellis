@@ -71,3 +71,10 @@
 .c-here { gap: 22px; } .h-all { flex: none; position: relative; display: flex; flex-wrap: wrap; justify-content: center; row-gap: calc(var(--h) * .1); } .h-all > span { width: var(--h); padding: calc(var(--h) * .07); }
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-here .m-word { flex: 0 1 auto; max-width: 29vw; padding: 6px 10px; font-size: clamp(1.1rem, 3.6vw, 2.1rem); } }
 body:has(.c-moment) .title { color: #fff !important; text-shadow: none !important; }
+
+/* The way to the clouds, where ▶️ is: while a step of the island waits to open (room.js) */
+.c-play.clouds { background: linear-gradient(#4aa8ec, #2b7fd0); } .c-play.clouds i { font-size: 1.25em; }
+.c-play.clouds .w-finger { right: auto; left: 20px; bottom: -16px; } /* on the cloud: the words stay whole */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .c-play.clouds .w-finger { left: 58%; bottom: auto; top: -8px; font-size: 1.8rem; } }
+/* …and that hand is the only one: the scene points at nothing of its own until she has been there */
+#corner:has(.c-play.clouds) :is([class$="-hand"]:not(.dh-hand), .po-finger, .cards-cue) { display: none; }

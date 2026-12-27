@@ -970,16 +970,16 @@ test('island: a new child finds three houses, every round opens a step more, and
   assert.deepEqual([...shelves].sort(), [...new Set(GAMES.filter((g) => g.plot).map((g) => g.shelf))].sort(), 'every shelf with a house has its step');
   for (const id of rules.FIRST) { const g = GAMES.find((x) => x.id === id); assert.ok(g && g.go && g.shelf === shelves[0], `${id} is of the first shelf, and begins by itself`); }
   // who had played: all of it, for ever, and nothing is written down
-  for (const [s, played] of [[fresh(), true], [{ ...fresh(), c: prize('clock') }, false], [rules.clean(JSON.parse(WORLD_1)), false]]) { assert.ok(!rules.begin(s, played) && !s.u && rules.isWhole(s) && open(s) === 5); rules.further(s); assert.ok(!s.u && !rules.reveal(s)); }
+  for (const s of [{ ...fresh(), c: prize('clock') }, rules.clean(JSON.parse(WORLD_1))]) { assert.ok(!rules.begin(s) && !s.u && rules.isWhole(s) && open(s) === 5); rules.further(s); assert.ok(!s.u && !rules.reveal(s)); }
   // a new one: three houses; a prize opens its own house too
-  let s = fresh(); assert.ok(rules.begin(s, false) && !rules.begin(s, false) && !rules.isWhole(s)); assert.equal(open(s), 0);
+  let s = fresh(); assert.ok(rules.begin(s) && !rules.begin(s) && !rules.isWhole(s)); assert.equal(open(s), 0);
   assert.ok(rules.isOpen(s, 'maths', rules.FIRST[0]) && !rules.isOpen(s, 'maths', 'clock')); s.c = prize('clock'); assert.ok(rules.isOpen(s, 'maths', 'clock'));
   // two rounds in a row: both are kept, seen one after the other, also from what was saved
-  rules.further(s); rules.further(s); assert.equal(open(s), 0, 'not before she sees the clouds go'); s = rules.clean(JSON.parse(JSON.stringify(s)));
+  assert.ok(!rules.isAhead(s)); rules.further(s); rules.further(s); assert.ok(rules.isAhead(s) && open(s) === 0, 'not before she sees the clouds go'); s = rules.clean(JSON.parse(JSON.stringify(s)));
   assert.deepEqual([rules.reveal(s), rules.reveal(s), rules.reveal(s)], ['maths', 'language', '']); assert.equal(open(s), 2);
   for (let i = 0; i < 9; i++) rules.further(s); assert.deepEqual([rules.reveal(s), rules.reveal(s), rules.reveal(s), rules.reveal(s)], ['world', 'english', 'make', '']); assert.ok(rules.isWhole(s));
   // the button of the list, and odd data: never a door that stays shut
-  const all = fresh(); rules.begin(all, false); rules.openAll(all); assert.ok(rules.isWhole(all) && !rules.reveal(all));
+  const all = fresh(); rules.begin(all); rules.openAll(all); assert.ok(rules.isWhole(all) && !rules.reveal(all));
   for (const u of [{}, { n: 'x', s: null }, { n: -1, s: 2.5 }, { n: 99, s: 99 }]) assert.ok(rules.isWhole(rules.clean({ u })), JSON.stringify(u)); assert.ok(!rules.clean({ u: 3 }).u);
   assert.deepEqual(rules.clean({ u: { n: 1, s: 4, later: 1 } }).u, { n: 1, s: 1, later: 1 });
 });

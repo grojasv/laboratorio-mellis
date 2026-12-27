@@ -513,7 +513,7 @@
     function startNews() {
       if (store.get('mellis.news.seen') === null && LAST_ID) {
         let returning = false;
-        try { returning = !young() && Object.keys(localStorage).some((k) => k.startsWith('mellis.') && !k.startsWith('mellis.news') && k !== 'mellis.played' && k !== 'mellis.recent'); } catch (e) { /* ignore */ }
+        try { returning = !Mellis.world.state().u && Object.keys(localStorage).some((k) => k.startsWith('mellis.') && !k.startsWith('mellis.news') && k !== 'mellis.played' && k !== 'mellis.recent'); } catch (e) { /* ignore */ }
         const start = returning ? Math.max(0, LAST_ID - 3) : LAST_ID;
         store.set('mellis.news.seen', String(start));
         store.set('mellis.news.base', String(start));

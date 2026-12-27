@@ -127,14 +127,16 @@
     // u: { n: the steps she has won, s: the ones she has seen open }. No u: all of it is open, as for anyone who played before the clouds
     const FIRST = ['memory', 'potions', 'cheetah'], STEPS = ['maths', 'language', 'world', 'english', 'make'];
     const step = (n) => (Number.isInteger(n) && n >= 0 ? Math.min(n, STEPS.length) : STEPS.length);
-    // The first time ever, with nothing won and nothing played. true = there is something to save
-    function begin(s, played) { if (s.u || played || Object.keys(s.c).length) return false; s.u = { n: 0, s: 0 }; return true; }
+    // The first time ever, for who has played nothing and won nothing. true = there is something to save
+    function begin(s) { if (s.u || Object.keys(s.c).length) return false; s.u = { n: 0, s: 0 }; return true; }
     const isWhole = (s) => !s.u || s.u.s >= STEPS.length;
+    // A step she has won and not seen yet: the clouds wait for her
+    const isAhead = (s) => !!s.u && s.u.s < s.u.n;
     // A shelf, or a game of it (id): a house with a prize in it is always seen
     const isOpen = (s, shelf, id) => isWhole(s) || STEPS.indexOf(shelf) < s.u.s || FIRST.includes(id) || !!(id && own(s.c, id) && Object.keys(s.c[id].p).length);
     const further = (s) => { if (s.u) s.u.n = step(s.u.n + 1); };
     // The next step she has won and not seen: it counts as seen from now on. → its shelf, or '' when there is none
-    const reveal = (s) => (s.u && s.u.s < s.u.n ? STEPS[s.u.s++] : '');
+    const reveal = (s) => (isAhead(s) ? STEPS[s.u.s++] : '');
     const openAll = (s) => { s.u = { n: STEPS.length, s: STEPS.length }; };
     // A golden prize goes to visit a corner (to = null: back home). In one place at a time; a full corner says goodbye to the oldest.
     function visit(visits, c, p, to) {
@@ -173,7 +175,7 @@
     }
     // One more for her, in the bag. → its number
     function give(h, t) { const i = h.l.reduce((n, x) => Math.max(n, x.i), 0) + 1; h.l.push({ i, t }); return i; }
-    // A parcel is open: a thing to choose for each round that was in it
+    // A parcel is open: a thing to choose for each round that was in it. Only with all of the island open: before, there are games, prizes and clouds
     const due = (h, x) => { h.d += rounds(x); };
     // She takes one of the two. → its number, or nothing when there is none to choose
     const pick = (h, t) => { if (!h.d) return 0; h.d -= 1; return give(h, t); };
@@ -210,7 +212,7 @@
       return have < VISITS && !n ? null : { i: done ? n - 1 : n, n, done };
     }
     const helped = (g, day) => { const was = isObj(g) ? g : {}; return was.d === day && whole(was.n) ? was : { ...was, n: whole(was.n) + 1, d: day }; };
-    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, LAND, elsewhere, moved, wonders, wonderAt, FIRST, STEPS, begin, isWhole, isOpen, further, reveal, openAll, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
+    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, LAND, elsewhere, moved, wonders, wonderAt, FIRST, STEPS, begin, isWhole, isAhead, isOpen, further, reveal, openAll, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
   })();
   // rules:end
 
@@ -346,8 +348,8 @@
     const total = (game(id) || {}).corner || 0, all = Object.keys(p);
     return { have: Math.min(all.length, total), total, gold: Math.min(all.filter((x) => p[x] === 3).length, total) };
   }
-  // What is open: isOpen('clock'), a game · isOpen('maths'), a shelf: a house of it at least · whole(): all of it · reveal(): the next shelf to open, saved as seen
-  const isOpen = (id) => games().some((g) => (g.id === id || g.shelf === id) && rules.isOpen(look(), g.shelf, g.id)), whole = () => rules.isWhole(look());
+  // What is open: isOpen('clock'), a game · isOpen('maths'), a shelf: a house of it at least · whole(): all of it · ahead(): the clouds wait for her · reveal(): the next shelf to open, saved as seen
+  const isOpen = (id) => games().some((g) => (g.id === id || g.shelf === id) && rules.isOpen(look(), g.shelf, g.id)), whole = () => rules.isWhole(look()), ahead = () => rules.isAhead(look());
   const reveal = () => { const s = state(), r = rules.reveal(s); return r && save(s) && r; }, openAll = () => { const s = state(); rules.openAll(s); return save(s); };
   // Her first time in a game that knows how to begin by itself (go, in games.js): straight to an easy round · play: where a game starts
   const first = (id) => !!look().u && !!(game(id) || {}).go && !read(id).have, play = (id) => `${BASE}${game(id).path}${first(id) ? '?go=1' : ''}`;
@@ -391,7 +393,7 @@
     const s = state(), c = corner(s, id), x = c.w.find((y) => y.p === prize);
     c.w = c.w.filter((y) => y.p !== prize);
     s.l = { c: id, p: prize };
-    if (x) rules.due(s.h = rules.hand(s.h), x);
+    if (x && rules.isWhole(s)) rules.due(s.h = rules.hand(s.h), x);
     return save(s);
   }
   // The last prize that came out of its parcel (the hub's door shows it), or null
@@ -566,10 +568,10 @@
 
   M.world = {
     add, target, shadow, win, gift, read, set, get, make,                              // the games and the corners
-    isOpen, whole, reveal, openAll, first, play, guest, helped, on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
+    isOpen, whole, ahead, reveal, openAll, first, play, guest, helped, on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
     css, held, already, greeted, parcels, waiting, opened, wonders, wonder, knows, once, things, last, visit, visiting, away, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
   };
   bring();
-  // Somebody new: said here, before she plays, by the hub or the island, and never by a game's own page (it has written down that it was played)
-  if (!FIXTURE && !/\/(games|learn|families)\//.test(location.pathname)) { const s = state(); if (rules.begin(s, ['recent', 'played'].some((k) => M.store.get(`mellis.${k}`, []).length))) save(s); }
+  // Somebody new (shared/app.js says so), by whatever page she comes in: the hub, the island or the link of a game
+  if (!FIXTURE && M.newHere && !/\/families\//.test(location.pathname)) { const s = state(); if (rules.begin(s)) save(s); }
 })();

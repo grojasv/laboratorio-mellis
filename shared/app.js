@@ -1062,6 +1062,8 @@
   }, { passive: true });
 
   // ---------- Remember which games were played (removes the "NOU!" stickers) ----------
+  // Who has never been in a game, whatever page she comes in by: said before this very page is written down (shared/world.js: her island opens little by little)
+  const newHere = !store.get('mellis.played', []).length && !store.get('mellis.recent', []).length;
   if (gameMatch) {
     const played = store.get('mellis.played', []);
     if (!played.includes(gameMatch[1])) { played.push(gameMatch[1]); store.set('mellis.played', played); }
@@ -1225,6 +1227,7 @@
   }
 
   window.Mellis = {
+    newHere,
     VERSION, ID, STORE, NAME, LANGS, get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
     audio, sounds, moment, music, speak, spoken, hush, canSpeak, ownVoice, recorded, cast, isMuted, setMuted, mountControls, mascotsSVG, playfulMascots, face: setFace, confetti,
     onInstallable, install: () => Kit.install.prompt(), installHelp: () => Kit.install.help(), standalone: () => Kit.install.standalone(), round, starsHTML, store, pick, shuffle, fly, share, host, buzz, calm, busy: setBusy,

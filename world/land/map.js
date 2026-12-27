@@ -220,9 +220,10 @@
     const doorOf = (t) => (upright ? [t.x, t.z + 1.6, 16.5] : [t.x, t.z - 0.6, 24]), frontOf = (t) => [t.x, t.z + (upright ? 3.4 : 4.6), upright ? 25 : 19];
     function viewOf(g) { // a region is seen from where all the houses that have moved in fit, with none cut at an edge
       const hs = [...homes.values()].filter((t) => t.region === g.id); if (!hs.length) return [g.at[0], g.at[1] + 1, upright ? g.view * 0.8 : g.view * 0.66];
-      const xs = [...hs.map((t) => t.x), g.at[0]], zs = [...hs.map((t) => t.z), g.at[1]], x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, deep = z1 - z0;
-      const wide = Math.max(...hs.map((t) => 2 * (Math.abs(t.x - cx) + 7.5 + Math.max(0, t.z - cz) * 0.24))), few = closed.size && hs.length < 4;   // what is nearer to her needs more room · few: the first houses of all, whole, whatever they look like
-      return [cx + (upright && g.east || 0), cz + 1 - (few ? 3 : 0) - (upright ? g.north || 0 : Math.min(0, g.north || 0) * 0.6 - Math.max(0, deep - 24) * 0.2), upright ? Math.max(g.view * 0.8, few ? wide * 1.13 : Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(few ? 50 : 44, Math.max(wide / 1.5, deep + (few ? 26 : 12))) - Math.min(0, g.north || 0))];
+      const few = closed.size, xs = hs.map((t) => t.x), zs = hs.map((t) => t.z); if (!few) { xs.push(g.at[0]); zs.push(g.at[1]); } const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, deep = z1 - z0;
+      const wide = Math.max(...hs.map((t) => 2 * (Math.abs(t.x - cx) + 7.5 + Math.max(0, t.z - cz) * 0.24)));   // what is nearer to her needs more room
+      if (few) return [cx, cz - 2, upright ? Math.max(38, wide * 1.13, deep * 1.4) : Math.max(32, Math.min(64, Math.max(wide / 1.5, deep + 26)))];   // while it opens: its houses, whole, and little more
+      return [cx + (upright && g.east || 0), cz + 1 - (upright ? g.north || 0 : Math.min(0, g.north || 0) * 0.6 - Math.max(0, deep - 24) * 0.2), upright ? Math.max(g.view * 0.8, Math.min(56, wide)) : Math.max(g.view * 0.66, Math.min(44, Math.max(wide / 1.5, deep + 12)) - Math.min(0, g.north || 0))];
     }
     const casa = () => still.find((t) => t.piece === 'casa');   // the twins' own house: a place, but not a corner
     function spotOf(place) {
@@ -415,7 +416,7 @@
     function measure() { const raw = signs.filter((s) => !s.w && !s.here && !s.does && !s.gift); for (const s of raw) if (s.pin) { s.pin = false; s.el.classList.remove('pin'); } for (const s of raw) { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; } }
     function placeSigns() {
       if (bubble && W.now > bubble.till) hush();
-      const over = under0().id; if (v < 60) [...homes.values()].map((t) => [t, Math.hypot(t.x - tx, t.z - tz)]).sort((a, b) => a[1] - b[1]).forEach(([t, d], i) => { t.near3 = v < 34 ? i < 3 : t.region === over; });   // near, three names of corners; from higher, those of the region under her
+      const over = under0().id; if (v < 60) [...homes.values()].map((t) => [t, Math.hypot(t.x - tx, t.z - tz)]).sort((a, b) => a[1] - b[1]).forEach(([t, d], i) => { t.near3 = v < 34 ? i < (closed.size ? 1 : 3) : !closed.size && t.region === over; });   // near, three names of corners; from higher, those of the region under her. With clouds, only the one of the house she is before
       const high1 = v >= 34; if (high1 !== afar) { afar = high1; hud.classList.toggle('far', afar); for (const s of signs) if (s.corner) s.w = 0; settled = ''; } const many = high1 && [...homes.values()].filter((t) => t.region === over).length > (cam.w < 480 ? 3 : 4); if (many !== packed) { packed = many; hud.classList.toggle('many', many); for (const s of signs) if (s.corner) s.w = 0; settled = ''; }   // a full region: smaller names, and more places for each
       measure(); hud.classList.toggle('ask', clock() - touched > 4200 && !goal && !carry);
       top0 = (cam.top || 0) + 4; const busy = toy || hands.held || (tale && !tale.idle), boxOf = (t, w, up, down, much) => { const p = paint.toScreen(t.x, t.y, t.z), k = scale(t) * p.s; return [p.x - t.a.w * k * w, p.y - t.a.h * k * up, p.x + t.a.w * k * w, p.y - t.a.h * k * down, much]; };

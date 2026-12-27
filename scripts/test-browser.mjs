@@ -41,7 +41,7 @@ const { test, run } = pool('test-browser', async (name, { width = 390, height = 
   await page.addInitScript((whole) => {
     // the recorded voice keeps its clips in a cache of its own (`<id>-speech`), across releases: the app's shell caches are the others
     window.shellCaches = () => caches.keys().then((k) => k.filter((n) => !n.endsWith('-speech')));
-    try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); if (whole) localStorage.setItem('mellis.world', '{"u":{"n":5,"s":5}}'); } } catch (e) { /* ignore */ }
+    try { if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem('mellis.muted', '1'); if (whole) localStorage.setItem('mellis.played', '["-"]'); } } catch (e) { /* ignore */ }
     requestAnimationFrame(() => {
       const top = document.querySelector('.topbar');
       const covered = document.documentElement.classList.contains('kit-intro') || !!document.querySelector('.intro');
@@ -3446,7 +3446,7 @@ test('island: a round won, the parcel saved and waiting, popped, the golden priz
   await page.locator('#back').click();                                  // out of the door, and she is where she was
   await page.locator('.w-plate[data-corner=fixture36]').waitFor();
   assert.ok(await page.locator('#corner').isHidden() || await page.locator('#corner').waitFor({ state: 'hidden' }).then(() => true));
-  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.world')), '{"u":{"n":5,"s":5}}', 'the test corners never touch real prizes');
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.world')), null, 'the test corners never touch real prizes');
 });
 test('island: the first minute with no land painted: a finger to the place and to the house, and straight into its game; the first corner', { width: 360, height: 640, first: true }, async (page) => {
   await hub(page);
@@ -3588,10 +3588,17 @@ test('island: the first visit: three houses among the clouds, one tap into a gam
   await page.touchscreen.tap(...hand); await page.waitForURL(/games\/memory\/index\.html\?go=1$/);
   await page.locator('a.home').first().click(); await page.waitForURL(/world\/index\.html#pla$/); await ready();
   assert.deepEqual([await homes(), await page.locator('#corner').isHidden()], [three, true], 'she left it: back on the land, and nothing has changed');
-  // two rounds before she comes back, their parcels open: both steps, one after the other
-  await page.evaluate(async () => { for (const id of ['memory', 'potions']) await Mellis.world.load(id); for (const id of ['memory', 'potions']) Mellis.world.opened(id, Mellis.world.win(id, 3).prize); });
-  await page.goto(`${URL_}world/index.html?2`);
+  // the first prize: only the prize in its parcel, and the one big button of her corner is the way to the clouds
+  await page.evaluate(async () => { await Mellis.world.load('memory'); Mellis.world.win('memory', 3); });
+  await page.goto(`${URL_}families/index.html`); await page.goto(`${URL_}world/index.html#memory`);
+  await page.locator('.landed .a-parcel').click(); await page.locator('.arrival.popped').waitFor();
+  assert.equal(await page.locator('.a-thing').count(), 0, 'nothing to choose yet');
+  for (let i = 0; i < 40 && await page.locator('#arrival').isVisible(); i++) { await page.evaluate(() => document.getElementById('arrival').click()); await page.waitForTimeout(250); }
+  await page.locator('#play.clouds:has(.w-finger)').waitFor(); await fits(page, ['#play em', '#tray-btn'], 'the way to the clouds'); await onScreen(page, '#play', 'the way to the clouds');
+  await page.evaluate(async () => { await Mellis.world.load('potions'); Mellis.world.opened('potions', Mellis.world.win('potions', 3).prize); });   // and a second round: both steps, one after the other
+  await page.locator('#play').click();
   await page.waitForFunction(() => Mellis.world.state().u.s === 2, null, { timeout: 60000 }); await ready();
+  assert.deepEqual(await page.evaluate(() => [Mellis.world.things.due(), ...['bag', 'snap'].map((id) => { const e = document.getElementById(id); return !!e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; }), document.querySelectorAll('.i-plate.on').length]), [0, false, false, 0], 'only games, prizes and clouds');
   const seen = await page.evaluate(() => [[...Mellis.island.land.test.homes.values()].map((t) => t.region), MELLIS_GAMES.concat(MELLIS_LEARN).filter((g) => ['maths', 'language'].includes(g.shelf)).length]);
   assert.deepEqual([[...new Set(seen[0])].sort(), seen[0].length], [['pla', 'serra'], seen[1]], 'two regions, whole');
   // the list: what is open, and a button for the rest
@@ -3600,6 +3607,11 @@ test('island: the first visit: three houses among the clouds, one tap into a gam
   await page.locator('.g-more').click(); await page.waitForFunction((n) => document.querySelectorAll('.g-play').length >= n, 21);
   assert.deepEqual([await page.locator('.g-more').count(), await page.evaluate(() => Mellis.world.whole())], [0, true]);
   await page.locator('.list .x').click(); await page.waitForFunction(() => Mellis.island.land.test.homes.size === 21 && !Mellis.island.land.test.shown().some((t) => t.puff));
+  // by the link of a game: she is as new, and what she wins there is seen
+  await page.goto(`${URL_}families/index.html`); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mellis.muted', '1'); });
+  await page.goto(`${URL_}games/shop/index.html`); await page.locator('a.home').first().click(); await page.waitForURL(/world\/index\.html$/); await ready(); assert.deepEqual(await homes(), three);
+  await page.evaluate(async () => { await Mellis.world.load('shop'); Mellis.world.win('shop', 2); });
+  await hub(page); assert.deepEqual([await page.locator('.wd-pin').count(), await page.locator('#news-banner').isVisible()], [4, false], 'her prize has its house, and nothing from before her first day is new');
 });
 test('island: on the painted land, a visitor is helped with a tap and is not lost; the dragon has a scale for each game', { width: 360, height: 640 }, async (page) => {
   await quick(page);
@@ -3672,7 +3684,7 @@ test('island: on the painted land, a card that breaks when it copies (Pixel 10) 
   await page.waitForFunction(() => !window.before && document.querySelectorAll('#island a[href*="games/"], #tray a[href*="games/"]').length > 10);
   assert.equal(await page.locator('.i-veil:visible').count(), 0, 'no clouds before the list');
 });
-test('island: on the painted land, the balloon brings the parcel and she opens it; the four corners open in two taps and close at their door, with what was saved before', { width: 360, height: 640, first: true }, async (page) => {
+test('island: on the painted land, the balloon brings the parcel and she opens it; the four corners open in two taps and close at their door, with what was saved before', { width: 360, height: 640 }, async (page) => {
   await quick(page);
   // What 1.59 left on a phone: no format number, no wonders
   const saved = { c: { clock: { p: { classic: 3, king: 1 }, t: 'king' }, cheetah: { p: { whale: 1, mill: 2 }, w: [{ p: 'mill', l: 2, f: 0 }] }, monsters: { p: { bell: 2 } }, crafts: { p: { boat: 2 } } }, l: { c: 'clock', p: 'king' }, o: ['lighthouse', 'train'] };

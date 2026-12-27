@@ -5,9 +5,10 @@
 //   withdraw(): the offer of a trip ends · room: { id, def, api, inst, levels, timers, stage, busy }, or null
 window.WorldRoom = (P) => {
   const M = window.Mellis, W = M.world, Life = window.WorldLife, L = (ca, es, en) => ({ ca, es, en }), $ = (id) => document.getElementById(id), corner = $('corner'), tray = $('tray'), pcard = $('pcard');
-  const { esc, say, anim, script, now, tone, title, landmark, gameOf, play, show, go, shut, closeCard, fresh, brought, toLand } = P;
+  const { esc, say, anim, script, now, tone, title, landmark, gameOf, play, show, go, shut, closeCard, fresh, brought, toLand, toClouds } = P;
   const T = {
     play: L('A jugar!', '¡A jugar!', 'Play!'),
+    clouds: L('Cap als núvols!', '¡A las nubes!', 'To the clouds!'),
     prizes: L('Premis', 'Premios', 'Prizes'),
     want: L('Volem aquest!', '¡Queremos este!', 'We want this one!'),
     go: L('De visita!', '¡De visita!', 'Go visiting!'),
@@ -67,6 +68,14 @@ window.WorldRoom = (P) => {
     back.classList.toggle('own', own);
     if (own) tint(back, def.sky, day, night); else light(def);
   }
+  // The one big button: ▶️, and while the clouds wait to go (W.ahead) the way to them
+  function big(id, line) {
+    const b = $('play'), ahead = W.ahead(); b.classList.toggle('clouds', ahead);
+    b.onclick = ahead ? toClouds : () => play(id);
+    b.firstElementChild.textContent = ahead ? '☁️' : '▶️';
+    b.querySelector('span').innerHTML = M.t(ahead ? T.clouds : line).split(' ').map((x) => `<em>${x}</em>`).join(' ');
+  }
+  const hand = () => $('play').insertAdjacentHTML('beforeend', '<span class="w-finger" aria-hidden="true">👆</span>');
   let relang = false;
   let draws = 0; // asked for twice while its file is on its way: only the last one stands
   async function draw() {
@@ -77,15 +86,15 @@ window.WorldRoom = (P) => {
       <div class="c-bar">
         <button class="c-tray" id="tray-btn"><i aria-hidden="true">📒</i><b id="tray-n"></b></button>
         <button class="c-trip" id="trip" hidden></button>
-        <button class="c-play" id="play"><i aria-hidden="true">▶️</i><span>${M.t(T.play)}</span><u id="play-for"></u></button>
+        <button class="c-play" id="play"><i aria-hidden="true"></i><span></span><u id="play-for"></u></button>
       </div>`;
-    $('play').onclick = () => play(id);
+    big(id, T.play);
     $('tray-btn').onclick = () => { if (room) Cards.openTray(); };
     let def;
     try { def = await W.enter(id); } catch (e) { console.error(e); if (P.where.id === id) $('stage').innerHTML = `<p class="c-lost">${M.t(P.T.lost)}</p>`; return; }
     if (turn !== draws || P.where.id !== id || P.where.view !== 'corner') return;
     title();
-    $('play').querySelector('span').innerHTML = M.t(words(def).play || T.play).split(' ').map((x) => `<em>${x}</em>`).join(' ');
+    big(id, words(def).play || T.play);
     tint(corner.querySelector('.c-bar'), def.ground);
 
     const parcels = W.parcels(id), levels = W.levels(id);
@@ -104,7 +113,7 @@ window.WorldRoom = (P) => {
     welcome(M.t(def.name));
     await new Promise((ok) => setTimeout(ok, M.calm ? 0 : 350));
     if (r.dead) return;
-    if (!parcels.length && fresh() && !relang) $('play').insertAdjacentHTML('beforeend', '<span class="w-finger" aria-hidden="true">👆</span>');
+    if (!parcels.length && (fresh() || W.ahead()) && !relang) hand();
     let mine = 0;                                                   // the last thing she chose
     for (const x of parcels) {
       if (r.dead) return;
@@ -128,7 +137,7 @@ window.WorldRoom = (P) => {
       await Life.grew(r, had, count(r)); // 6, 12, all of them: the corner grows, a party
     }
     if (parcels.length || fresh()) $('play').classList.add('ready');
-    if (mine && P.land.hold) placeIt(mine); else if (parcels.length && W.waiting().length) more();
+    if (W.ahead()) { if (parcels.length) { hand(); say(T.clouds); } } else if (mine && P.land.hold) placeIt(mine); else if (parcels.length && W.waiting().length) more();
     if (relang) { relang = false; show(); } // the language changed in the middle of it
   }
   // The thing she has just chosen: ✋ takes it to the land in her hand, or it waits in her bag
@@ -217,7 +226,7 @@ window.WorldRoom = (P) => {
     $('tray-n').textContent = `${have}/${total}`;
     $('tray-btn').setAttribute('aria-label', `${M.t(T.prizes)}: ${have}/${total}`);
     const t = W.target(room.id);
-    $('play-for').innerHTML = t ? W.pic(room.id, t.id, Math.min(t.level, room.levels[t.id] || 0)) : '';
+    $('play-for').innerHTML = t && !W.ahead() ? W.pic(room.id, t.id, Math.min(t.level, room.levels[t.id] || 0)) : '';
     const away = room.api.away;
     room.stage.querySelectorAll('[data-prize]').forEach((el) => { if (!el.dataset.from) el.classList.toggle('w-away', away.includes(el.dataset.prize)); });
   }
@@ -287,7 +296,7 @@ window.WorldRoom = (P) => {
     }).catch(() => {}));
   }
   function guestsDance() { if (room) room.stage.querySelectorAll('.w-guest').forEach((g, i) => setTimeout(() => { if (g.isConnected) W.make('hop', g.firstElementChild); }, 260 + i * 160)); }
-  const others = () => W.joined().filter((g) => g.id !== room.id);
+  const others = () => (W.whole() ? W.joined().filter((g) => g.id !== room.id) : []);   // nobody goes visiting while there are clouds
   function bringHome(from, id) {
     W.visit(from, id, null);
     W.note(400, 0, 0.4, 'sine', 0.12, 1000);

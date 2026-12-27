@@ -31,7 +31,7 @@ The island is the one rewards world of the lab. Every game has a **corner** in o
 - **A level never goes down.**
 - **What she plays for** (`target`): the prize she chose, while it can still improve; if she chose none, the next shadow in the corner's order; with no shadows left, the lowest prize; when all are golden, nothing.
 - **What a round brings** (`win`): the prize she plays for, if these stars improve it. If not, the next shadow. With no shadows left, the lowest prize goes up: any round takes it from 1 to 2, and only three stars make it golden. If nothing can go up, a prize she already has comes to celebrate (`again: true`), so a finished round is never empty-handed.
-- **And a thing for the land**, every finished round, also when all is golden: two peep out beside the prize and one tap takes one to her 🎒 (see "The things"). If she goes without choosing, the choice waits: with the next parcel, and in her bag.
+- **And a thing for the land**, every finished round once the island is whole, also when all is golden: two peep out beside the prize and one tap takes one to her 🎒 (see "The things"). If she goes without choosing, the choice waits: with the next parcel, and in her bag.
 - It is **saved before anything moves**. A parcel she has not opened waits: 🎁 on the hub's door and in 🗺️, and the twins' balloon brings it to meet her on the land (see "When she arrives"). Two parcels for the same prize become one, with a thing for each round in it (`n`).
 - Creative activities have no stars: the game decides 1, 2 or 3 by what she did, and says so in `docs/GAMES.md`.
 - Visitors: only golden prizes, each in one place at a time, three at most per corner (the oldest goes home).
@@ -175,7 +175,7 @@ What a prize does when she drags it next to another one is the land's alone: it 
 
 ### The first look, and who calls her
 
-The first visit has three houses to choose from (`opening0` in `map.js`), and one line, said and written over «Jocs» for a few seconds («Tres cases, tres jocs…»): the whole island under its clouds for a moment, and down to the region of the three, seen whole at every size (`few` in `viewOf`). The only hand of the screen is on one of them (`hint`), nobody peeks out nor sleeps, and **a tap on any part of a house goes to its door and straight into an easy round** (`enter` in `world.js`, `W.first`, `?go=1`): no corner yet and no menu. If she leaves the game with no prize, 🏠 brings her back before that house, and from there up to the three again (`doorstep`). Until her first prize (`novice`) there is no visitor, no 📷, no landmark that calls and no progress. With prizes, the camera starts at the house of the newest one and goes up.
+The first visit has three houses to choose from (`opening0` in `map.js`), and one line, said and written over «Jocs» for a few seconds («Tres cases, tres jocs…»): the whole island under its clouds for a moment, and down to the region of the three, seen whole at every size (`few` in `viewOf`). The only hand of the screen is on one of them (`hint`), nobody peeks out nor sleeps, and **a tap on any part of a house goes to its door and straight into an easy round** (`enter` in `world.js`, `W.first`, `?go=1`): no corner yet and no menu. If she leaves the game with no prize, 🏠 brings her back before that house, and from there up to the three again (`doorstep`). With prizes, the camera starts at the house of the newest one and goes up.
 
 ### It opens little by little
 
@@ -188,10 +188,13 @@ A new child does not find twenty-one houses. She finds three, and the rest of th
 | 2 · 3 · 4 | The Serra · Llevant · the Cales de Santanyí |
 | 5 | Palma: all of it, for ever |
 
-- **Only for who is new**: no prize, nothing in `mellis.recent` nor `mellis.played`, the first time she opens the hub or the island (`begin`). Anybody else, and who brings a copy from before, has no `u` in what is saved, and that means all open. So does odd data. A child whose first page ever is a game's own address counts as somebody who played.
+- **Only for who is new** (`begin`): no prize, and nothing in `mellis.recent` nor `mellis.played` when the page opens. `shared/app.js` looks before it writes down the game of that very page (`M.newHere`), so who comes in by the link of a game is new too: she gets the three houses, and the one where she has won something. Under the clouds, 🏠 of that game brings her to the three. Anybody else, and who brings a copy from before, has no `u` in what is saved, and that means all open. So does odd data. Nothing from before her first day is announced as new.
+- **While it opens there are only games, prizes and clouds**: nothing to choose in a parcel, no 🎒, no 📷, no trips, no visitors, no wonders (`novice` in `world.js`, `W.whole()`). They begin with the first parcel after it is whole, and nothing is owed for the earlier ones.
+- **The way to the clouds is the big button of her corner**: while a step waits to be seen (`W.ahead()`) it is in the place of ▶️, with a cloud and the hand («Cap als núvols!»). That hand is the only one: a corner's own (`…-hand` in its scene) waits. ▶️ comes back once they have gone.
+- **The houses wear only their round picture**, and each region is seen from where its houses are whole and near (`viewOf`). A name with its ▶️ is there only when she is before that house.
 - **What a round wins is saved with its prize** (`u.n`, in `win`), and seen when she comes back to the land with no parcel waiting (`u.s`, `reveal`, saved before anything moves): the camera goes there, the clouds leave from the middle outwards, the new houses jump and one line says what has appeared (`part` in `map.js`). About three seconds; a tap ends it. Two rounds before she comes back: one step after the other.
 - **A button in 🗺️ opens it all** («Mostra’ls tots», `openAll`), whenever she wants, with no question.
-- **Under the clouds there is nothing**: no sign, house, prize, animal, villager, real place nor wonder is painted, asked for or said (`hid` in `map.js`, `isOpen` in the list), so the clouds cost less than what they hide. The wonders, the visitors and the calls of the real places begin when all of it is open. A tap on a cloud makes it laugh.
+- **Under the clouds there is nothing**: no sign, house, prize, animal, villager, real place nor wonder is painted, asked for or said (`hid` in `map.js`, `isOpen` in the list), so the clouds cost less than what they hide. A tap on a cloud makes it laugh.
 - **Nothing is refused**: a game's address always opens it, and a house with a prize in it is always seen, with its own hole in the clouds.
 - `world/land/clouds.js` comes only for who has clouds. A region with no shelf says with whose it opens (`with` in `regions.js`). With no WebGL there are no clouds to see leave: the list has each step at once.
 - **For a game to be one of the first**, it needs `go: true` in `games.js` and to begin by itself with `?go=1`: an easy round with no menu, `M.world.win` at its end and 🏠 as always.
@@ -559,7 +562,7 @@ What was learnt on a real, weak one (2.5 GB, lying down: 1280 × 680 at 1.5), wh
 | `make(trick, el, quiet)` | `hop`, `spin`, `fly`, `sing`, `dance`, `wave`, `glow`, `splash` → Promise. `quiet`: with no sound |
 | `last()` | `{ corner, id, level }` of the last prize she opened, or `null` (it waves from the hub's door) |
 | `SCALE`, `CROWN` | The notes the prizes sing · the crown's SVG |
-| `isOpen(id)`, `whole()` | Can this game, or a house of this shelf, be seen? · all of the island is open (see "It opens little by little") |
+| `isOpen(id)`, `whole()`, `ahead()` | Can this game, or a house of this shelf, be seen? · all of the island is open · a step she has won waits to be seen (see "It opens little by little") |
 | `reveal()`, `openAll()` | The next shelf her rounds have opened, saved as seen, or `''` · all of it from now on |
 | `first(id)`, `play(id)` | Her first time in a game that begins by itself · the address where a game starts |
 | `on(id)`, `joined()` | Has this game joined? · the games that have |

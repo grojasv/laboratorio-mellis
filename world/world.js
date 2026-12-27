@@ -35,7 +35,7 @@
   const anim = (el, frames, ms, opts) => (M.calm || !el.animate ? Promise.resolve() : new Promise((r) => { const a = el.animate(frames, { duration: ms, easing: 'ease-out', ...opts }); a.onfinish = a.oncancel = r; setTimeout(r, ms + 250); }));
   const byShelf = () => shelves.flatMap((s) => W.joined().filter((g) => g.shelf === s.id));
   // Nothing won yet anywhere on the island: a finger shows the way. A new child has it under the clouds too, all but a few houses
-  const fresh = () => !W.joined().some((g) => W.read(g.id).have), novice = () => !W.whole() && fresh();
+  const fresh = () => !W.joined().some((g) => W.read(g.id).have), novice = () => !W.whole();   // novice: only games, prizes and clouds
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
   // ---------- One screen at a time, with the phone's back button working too ----------
@@ -66,11 +66,12 @@
   // A game starts. Her first time in one that begins by itself (W.first) there is no corner to see yet: its address is left behind for the way back,
   // and if she comes back with no prize she is before its house (doorstep)
   const play = (id) => { if (W.first(id) && location.hash !== `#${id}`) follow(id); location.href = W.play(id); };
-  let front = '';                                                   // that house
+  let front = '', straight = false;                                 // that house · from her corner straight to the clouds (toClouds)
   function doorstep() {
     const id = decodeURIComponent(location.hash.slice(1));
-    if (!W.first(id)) return Promise.resolve();
-    front = id;
+    const shut = gameOf(id) && !W.isOpen(id);                        // …or under the clouds, by the link of a game: then the three houses
+    if (!shut && !W.first(id)) return Promise.resolve();
+    front = shut ? '' : id;
     if (before() === null) { instead(home(id)); return Promise.resolve(); }
     return new Promise((ok) => { window.addEventListener('popstate', ok, { once: true }); history.back(); });
   }
@@ -122,6 +123,7 @@
     if (!r.id) follow(id); else if (id || before() !== '') instead(id); else history.back();
   }
   const toLand = () => settle(() => { history.go(before() === 'list' && before(2) !== null ? -2 : -1); });
+  const toClouds = () => { straight = true; toLand(); };
   function out(e) {
     const u = behind(), hub = new URL(`${W.BASE}index.html`, location.href);
     if (e) e.preventDefault();
@@ -233,7 +235,7 @@
   // what she puts with her own hand (things.js) comes right behind the first picture
   let bag1 = null;
   const things = () => (bag1 = bag1 || (window.WorldThings ? Promise.resolve() : Promise.all([script('things.js'), window.Pieces.later()])).then(() => (W.things.elsewhere() ? script('land/moved.js').then(() => window.Moved.all(W.things)) : 0)).then(() => { if (!window.Fixture) W.things.start(window.WorldThings.list); hands(); land.change(); }).catch((e) => { bag1 = null; throw e; }));
-  const extras = () => (more1 = more1 || Promise.all([...['room.js', 'life.js', 'arrival.js', 'cool.js', 'cards.js', 'moments.css', 'places.css', 'places.js'].map(script), things()]).then(() => { Room = window.WorldRoom({ get where() { return where; }, get land() { return land; }, T, esc, say, anim, script, now, tone, title, landmark, gameOf, play, show, go, shut, closeCard, fresh, brought, toLand, place(key) { toHold = key; toLand(); } }); extras.come = true; window.WorldPlaces.start({ land, say, esc, hands, T, busy, at: () => where }); if (where.list) window.WorldPlaces.marks(tray); window.WorldCool.start(() => where.view !== 'island' && !(Room.room && Room.room.busy)); }).catch((e) => { more1 = null; throw e; }));
+  const extras = () => (more1 = more1 || Promise.all([...['room.js', 'life.js', 'arrival.js', 'cool.js', 'cards.js', 'moments.css', 'places.css', 'places.js'].map(script), things()]).then(() => { Room = window.WorldRoom({ get where() { return where; }, get land() { return land; }, T, esc, say, anim, script, now, tone, title, landmark, gameOf, play, show, go, shut, closeCard, fresh, brought, toLand, toClouds, place(key) { toHold = key; toLand(); } }); extras.come = true; window.WorldPlaces.start({ land, say, esc, hands, T, busy, at: () => where }); if (where.list) window.WorldPlaces.marks(tray); window.WorldCool.start(() => where.view !== 'island' && !(Room.room && Room.room.busy)); }).catch((e) => { more1 = null; throw e; }));
   let pointed = '';                                                 // the corner a finger points at
   function openLand() {
     island.insertAdjacentHTML('beforeend', `<nav class="w-nav"><button id="all"><i aria-hidden="true">🗺️</i><b></b></button><button id="bag" aria-label="${esc(M.t(T.mine))}" hidden>🎒</button><button id="snap" aria-label="${esc(M.t(T.snap))}">📷</button></nav>`);
@@ -289,8 +291,8 @@
   // While a thing is in her hand 🗺️ 🎒 are 🎒 (back in the bag) and ✅ (it stays). The land does the rest: the shadow, the free ground, the finger
   let held = null, toy = '', lifted = 0;                              // lifted: the one she has just touched, and ✋ offers to move
   function hands() {
-    const nav = island.querySelector('.w-nav'), news = land.hold ? W.things.due() + W.things.news().length : 0;
-    $('bag').hidden = !land.hold || !(news || W.things.bag().length); // it is there when there is something in it
+    const nav = island.querySelector('.w-nav'), news = land.hold && W.whole() ? W.things.due() + W.things.news().length : 0;
+    $('bag').hidden = !land.hold || novice() || !(news || W.things.bag().length); // it is there when there is something in it
     $('bag').innerHTML = `🎒${news ? `<b class="n">${news}</b>` : ''}`;
     island.dataset.novice = novice() ? 'yes' : '';
     island.dataset.hand = toy ? 'toy' : held ? 'yes' : '';
@@ -335,8 +337,8 @@
     if (thing) { hold(thing); return; }
     await nap(M.calm ? 100 : 900);                                  // first the land
     if (turn !== arrivals || where.view !== 'island' || flat || !tray.hidden || held || toy) return;
-    const gift = W.waiting().find((id) => !brought.has(id));
-    if (gift) { bring(gift); return; }
+    const gift = W.waiting().find((id) => !brought.has(id)), now1 = straight; straight = false;
+    if (gift && !now1) { bring(gift); return; }
     // What her last round has opened: saved before anything moves, and one shelf after the other
     let more = land.part && W.reveal();
     if (more) {                                                     // …and nothing else calls until she comes back
