@@ -86,6 +86,10 @@
   "heard": "Beep.",
   "ear": true
  },
+ "00cy7hdzscy": {
+  "say": "¡Qué vergüenza!",
+  "seed": 7
+ },
  "00depw2pxm4": {
   "say": "Viene de África cada primavera.",
   "seed": 7
@@ -298,6 +302,10 @@
  },
  "01leeuld6cx": {
   "say": "Las casas de la costa.",
+  "seed": 7
+ },
+ "01m7s8h85se": {
+  "say": "¡Verde por fuera y roja por dentro!",
   "seed": 7
  },
  "01mjss9f53p": {
@@ -954,6 +962,10 @@
   "say": "Cambia una cosa.",
   "seed": 7
  },
+ "0530uw3u1r4": {
+  "say": "¡Toca al que da saltos y tiene orejas largas!",
+  "seed": 7
+ },
  "053cpa63cuj": {
   "say": "¿Quién ha cambiado las maletas?",
   "seed": 7
@@ -1301,6 +1313,10 @@
   "say": "¡Qué ruido hace el secador!",
   "seed": 7
  },
+ "073z8831b8l": {
+  "say": "¡Toca las monedas y paga!",
+  "seed": 7
+ },
  "0743orlvhev": {
   "say": "Con comida de todo tipo, ¡todas las máquinas trabajan!",
   "seed": 7
@@ -1645,6 +1661,10 @@
   "say": "Aventura.",
   "seed": 7
  },
+ "08z7nn9d60b": {
+  "say": "¡Toca al animal que tiene una trompa larguísima!",
+  "seed": 7
+ },
  "090l4qwwpog": {
   "say": "Ya no quiere jugar más.",
   "seed": 7
@@ -1701,8 +1721,16 @@
   "say": "El este está a la derecha.",
   "seed": 7
  },
+ "0998pcyefrc": {
+  "say": "Tiene dos orejas como dos abanicos.",
+  "seed": 7
+ },
  "09akf2m9xzf": {
   "say": "¡Un mapa del cielo con una cruz!",
+  "seed": 7
+ },
+ "09c01twzqwf": {
+  "say": "¡Para montarte, ponte un casco en vez de llevarme a mí!",
   "seed": 7
  },
  "09e39luvr7c": {
@@ -2137,6 +2165,10 @@
   "say": "Ya no quiere volver a hablar.",
   "seed": 7
  },
+ "0bffy0hrxym": {
+  "say": "¡Toca al animal que tiene una melena enorme!",
+  "seed": 7
+ },
  "0bgd3v9bkyd": {
   "say": "Pero hoy Laia sigue teniendo hambre.",
   "seed": 7
@@ -2147,6 +2179,10 @@
  },
  "0bguh2buq6c": {
   "say": "El camino solo se ve desde el globo.",
+  "seed": 7
+ },
+ "0bgxplg3w3g": {
+  "say": "Va por el mar con las velas al viento.",
   "seed": 7
  },
  "0bh0z5vedw1": {
@@ -2215,6 +2251,10 @@
  },
  "0bpc7829o0q": {
   "say": "Cuco muy guay.",
+  "seed": 7
+ },
+ "0bpkc3pu2tv": {
+  "say": "¡Mueve la linterna y descubre quién ha escondido el regalo!",
   "seed": 7
  },
  "0bpo8zgs4vf": {
@@ -2634,6 +2674,10 @@
   "say": "Salta lejos con las patas de atrás.",
   "seed": 7
  },
+ "0dygd6oiob0": {
+  "say": "Tiene cuatro ruedas y un volante.",
+  "seed": 7
+ },
  "0e0afn1vddy": {
   "say": "Me dan una bolsa de plástico para una sola manzana.",
   "seed": 7
@@ -2754,6 +2798,10 @@
   "say": "Gigante.",
   "seed": 7
  },
+ "0elo34hg2de": {
+  "say": "¡Ahora tú!",
+  "seed": 7
+ },
  "0elt4bot79w": {
   "say": "El barquito.",
   "seed": 7
@@ -2872,6 +2920,10 @@
  },
  "0fefkumkzej": {
   "say": "¡Un dimóni de papel que habla con tu voz!",
+  "seed": 7
+ },
+ "0fgmjakabcg": {
+  "say": "¡Ahora, en familia, el móvil en la frente!",
   "seed": 7
  },
  "0fgo70woj1q": {
@@ -3355,6 +3407,10 @@
  },
  "0i3oywekkv2": {
   "say": "Digo: ¡Lo he visto yo primero!",
+  "seed": 7
+ },
+ "0i3ueh5vqfy": {
+  "say": "Son granos de maíz que han explotado.",
   "seed": 7
  },
  "0i3xaehe6ty": {
@@ -4587,6 +4643,10 @@
   "say": "Mixa.",
   "seed": 11
  },
+ "0pe7jykxuo6": {
+  "say": "¡Pide un deseo y sopla las velas!",
+  "seed": 7
+ },
  "0pf17q84u21": {
   "say": "¿Cómo se escribe?",
   "seed": 7
@@ -4642,6 +4702,10 @@
   "say": "¡De una semilla, un bosque entero!",
   "seed": 7
  },
+ "0prctgk82gt": {
+  "say": "Cuando subes, las olas te mecen.",
+  "seed": 7
+ },
  "0ptibgkztqe": {
   "say": "Veinte libros.",
   "seed": 7
@@ -4653,6 +4717,10 @@
  "0pve3asx1z2": {
   "say": "¿Qué trabajo se hace aquí?",
   "seed": 1007
+ },
+ "0pvnrdjtt6y": {
+  "say": "¿Unos calcetines?",
+  "seed": 7
  },
  "0pwqbs79f2x": {
   "say": "¡Hablo tres idiomas y un poco de gato!",
@@ -5404,6 +5472,10 @@
   "say": "El genio de la tetera.",
   "seed": 7
  },
+ "0tze0h1aryw": {
+  "say": "¡Me escondo detrás de la pluma!",
+  "seed": 7
+ },
  "0u0gve9lz3v": {
   "say": "El coro de gaviotas.",
   "seed": 7
@@ -6015,6 +6087,10 @@
   "say": "Te explican la carta sin decir la palabra.",
   "seed": 7
  },
+ "0xbw6819j62": {
+  "say": "¡En un cucurucho te mancha la nariz!",
+  "seed": 7
+ },
  "0xd6cpwh3x9": {
   "say": "¡Dale un buen empujón!",
   "seed": 7
@@ -6022,6 +6098,10 @@
  "0xg5bqy7lcy": {
   "say": "¡Miiiau!",
   "seed": 42
+ },
+ "0xhimajxtmt": {
+  "say": "¿Una rana?",
+  "seed": 7
  },
  "0xis79u68ur": {
   "say": "¡Ahora somos dos y nos reímos el doble!",
@@ -6485,6 +6565,10 @@
  },
  "100yc8vgzpb": {
   "say": "¡Tengo un calcetín para cada día!",
+  "seed": 7
+ },
+ "100yizwt7u9": {
+  "say": "Dime cómo es sin decir su nombre.",
   "seed": 7
  },
  "1020bv4hmvt": {
@@ -7540,6 +7624,10 @@
   "say": "Cierra las solapas y dale la vuelta.",
   "seed": 7
  },
+ "162se8t8mi1": {
+  "say": "¿A que me queda bien?",
+  "seed": 7
+ },
  "164eb9qqv7d": {
   "say": "Tres dedos delante y uno detrás.",
   "seed": 7
@@ -7836,6 +7924,10 @@
   "say": "Cada casa es un juego ¡Mirad el dibujo de cada casa y entrad a jugar!",
   "seed": 7
  },
+ "17we8abz709": {
+  "say": "Tiene pepitas negras que puedes escupir.",
+  "seed": 7
+ },
  "17x75drqrgj": {
   "say": "¡Así el sol no me reconocerá!",
   "seed": 7
@@ -8109,6 +8201,10 @@
  },
  "19kxs5cqksc": {
   "say": "El viaje de la comida.",
+  "seed": 7
+ },
+ "19ohxh8scux": {
+  "say": "La cortas en trozos el día de tu cumple.",
   "seed": 7
  },
  "19p16sf1dpt": {
@@ -8525,6 +8621,10 @@
  "1bivyv9gxeo": {
   "say": "Comida, ropa y familia en inglés.",
   "seed": 7
+ },
+ "1bj0mujc83u": {
+  "say": "¡Tres, dos, uno… rumbo a la Luna!",
+  "seed": 42
  },
  "1bjacd3vemy": {
   "say": "¡Son de un conejo!",
@@ -9389,6 +9489,10 @@
   "say": "Pon el teléfono de pie, con un calcetín a cada lado, y tápalo con el farolillo.",
   "seed": 7
  },
+ "1g4nsv20n0z": {
+  "say": "Tiene manchas y llega a las hojas más altas.",
+  "seed": 7
+ },
  "1g4z3rkwzqz": {
   "say": "Hoy gana Pol.",
   "seed": 7
@@ -10030,6 +10134,10 @@
  },
  "1jnudyhzmwl": {
   "say": "Toca una carpeta cerrada para investigarla.",
+  "seed": 7
+ },
+ "1joklf0sh7w": {
+  "say": "¡Lo he acertado sin despeinarme!",
   "seed": 7
  },
  "1jpg6iie192": {
@@ -11025,6 +11133,10 @@
   "say": "Un rollo de papel higiénico, ¡vacío!",
   "seed": 7
  },
+ "1p7xe1wui26": {
+  "say": "Al despegar le sale fuego por debajo.",
+  "seed": 7
+ },
  "1p9m3eqh4ga": {
   "say": "Guiém.",
   "seed": 23
@@ -11327,6 +11439,10 @@
  },
  "1r0r1liqp6q": {
   "say": "¡Las Mellis tienen canción!",
+  "seed": 7
+ },
+ "1r0wjmedu6c": {
+  "say": "Tiene una colita de pompón.",
   "seed": 7
  },
  "1r262p90upm": {
@@ -11699,6 +11815,10 @@
  },
  "1tag3tjt1p1": {
   "say": "Alas, colas, rayas y la Doctora Burbujas.",
+  "seed": 7
+ },
+ "1taq5hie6na": {
+  "say": "¡Era una sorpresa para ti!",
   "seed": 7
  },
  "1tat8xugbr9": {
@@ -12645,6 +12765,10 @@
   "say": "¡Pez!",
   "seed": 7
  },
+ "1ylzm0884pg": {
+  "say": "¡Toca al animal con el cuello más largo!",
+  "seed": 7
+ },
  "1ym3eij9olv": {
   "say": "¡Uy, perdón!",
   "seed": 7
@@ -12735,6 +12859,10 @@
  },
  "1z53p0ir0kh": {
   "say": "Lee la página en voz alta.",
+  "seed": 7
+ },
+ "1z5xzuz6ue6": {
+  "say": "¡Está muy frío y se derrite si tardas en comértelo!",
   "seed": 7
  },
  "1z66noh5v0g": {
@@ -13344,6 +13472,10 @@
   "say": "El ratón del tambor.",
   "seed": 7
  },
+ "22zbw3zcdqp": {
+  "say": "¿Una pizza?",
+  "seed": 7
+ },
  "22zm3jpvx6w": {
   "say": "¡Gracias!",
   "seed": 7
@@ -13915,6 +14047,10 @@
  "26fazj1lqpu": {
   "say": "La abuela también fue pequeña, en esta misma plaza.",
   "seed": 7
+ },
+ "26fs7cyvbmc": {
+  "say": "¡Un elefante!",
+  "seed": 42
  },
  "26gbe5joj21": {
   "say": "¡El mío va más rápido!",
@@ -14547,6 +14683,10 @@
   "say": "¡Hacedlo estornudar!",
   "seed": 7
  },
+ "29p9f49s5ik": {
+  "say": "Tiene dos ruedas y dos pedales.",
+  "seed": 7
+ },
  "29ph4siawkh": {
   "say": "La cometa.",
   "seed": 7
@@ -14693,6 +14833,10 @@
  "2aqb6mf2kx6": {
   "say": "¿Quién va a buscar la comida?",
   "seed": 7
+ },
+ "2aqg6uq81sk": {
+  "say": "¡Un león!",
+  "seed": 42
  },
  "2arbv9duafo": {
   "say": "¡Me bailan los bigotes!",
@@ -14877,6 +15021,10 @@
  "2bq831tycsu": {
   "say": "Fuji.",
   "seed": 1007
+ },
+ "2bqohc1w2bl": {
+  "say": "¡Un conejo!",
+  "seed": 7
  },
  "2bsy2ygi4ru": {
   "say": "Solo hay un columpio.",
@@ -15234,6 +15382,10 @@
   "say": "¡Chita dorada!",
   "seed": 7
  },
+ "2drb6lmad1c": {
+  "say": "¿Cómo ayudamos a Jan, que se ha hecho daño en la rodilla?",
+  "seed": 7
+ },
  "2drhb5xddm0": {
   "say": "Que tu hermana no mire.",
   "seed": 7
@@ -15277,6 +15429,10 @@
  "2e0fbeuhho3": {
   "say": "¡La noria ya gira!",
   "seed": 42
+ },
+ "2e0mienkh1f": {
+  "say": "¡Hacen pop, pop, pop y te las comes en el cine!",
+  "seed": 7
  },
  "2e2auezfeve": {
   "say": "Pol se da cuenta: ¡Has hecho trampa!",
@@ -15336,6 +15492,10 @@
  },
  "2ecyqjhfda6": {
   "say": "Bomberos.",
+  "seed": 7
+ },
+ "2edv6sz6bs3": {
+  "say": "¡Va por la carretera y hace pi, pi!",
   "seed": 7
  },
  "2ef0ubzdkbn": {
@@ -15680,6 +15840,10 @@
  },
  "2gl62pm9877": {
   "say": "¡Ordena el día de Biel, el cartero!",
+  "seed": 7
+ },
+ "2gm4f4125d2": {
+  "say": "¡Cuando ruge, me tiembla la pluma!",
   "seed": 7
  },
  "2gmicmbuls8": {

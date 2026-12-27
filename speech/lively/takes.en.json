@@ -159,6 +159,10 @@
   "say": "Done!",
   "seed": 7
  },
+ "014lv05eftm": {
+  "say": "Climb aboard and the waves will rock you.",
+  "seed": 7
+ },
  "014ypj8a3u8": {
   "say": "Is the soup spicy?",
   "seed": 7
@@ -221,6 +225,10 @@
  },
  "01f9c3xdv6y": {
   "say": "The early train puffs by!",
+  "seed": 7
+ },
+ "01g4ahk9k1u": {
+  "say": "It goes down the road and beeps its horn!",
   "seed": 7
  },
  "01hyal6xll2": {
@@ -613,6 +621,10 @@
  },
  "03hwf50upia": {
   "say": "Turn them off!",
+  "seed": 7
+ },
+ "03icp4lmkjd": {
+  "say": "Next time, put the phone on your forehead and play with your family!",
   "seed": 7
  },
  "03ityn5o6ot": {
@@ -1026,9 +1038,17 @@
   "say": "Back to the square.",
   "seed": 7
  },
+ "05jrk6m3osr": {
+  "say": "A pair of socks?",
+  "seed": 7
+ },
  "05kc2mal13n": {
   "say": "Hooray for umbrellas!",
   "seed": 1042
+ },
+ "05mgbpm749k": {
+  "say": "Its roar makes my feather shake!",
+  "seed": 7
  },
  "05n6wffz1an": {
   "say": "Think carefully: what's the best thing to do?",
@@ -1254,6 +1274,10 @@
   "say": "The square belongs to everybody, and look at it!",
   "seed": 7
  },
+ "06t0v9rwzxf": {
+  "say": "Tap the one that hops and has long ears!",
+  "seed": 7
+ },
  "06tdfxorptb": {
   "say": "It needs monsters!",
   "seed": 7
@@ -1472,6 +1496,10 @@
  },
  "082kxu2dmoo": {
   "say": "Look closely at faces and bodies!",
+  "seed": 7
+ },
+ "084ztjd279e": {
+  "say": "It comes in a cone and gets on your nose!",
   "seed": 7
  },
  "085lutqdqaz": {
@@ -1758,8 +1786,16 @@
   "say": "Skating alone is boring!",
   "seed": 7
  },
+ "09ntrdjn55u": {
+  "say": "It's crunchy and comes in a tub at the cinema!",
+  "seed": 7
+ },
  "09ogdzde0cu": {
   "say": "Water to rescue the cat!",
+  "seed": 7
+ },
+ "09pp5sl5ivc": {
+  "say": "You cut it into slices on your birthday.",
   "seed": 7
  },
  "09quoxp2lqf": {
@@ -2164,6 +2200,10 @@
  },
  "0bv8omq7ykz": {
   "say": "Tick-tock, job well done!",
+  "seed": 7
+ },
+ "0bvzvosidem": {
+  "say": "Its ears are like two big fans.",
   "seed": 7
  },
  "0bw5jfw6iev": {
@@ -2734,6 +2774,10 @@
   "say": "The sleepy puppy.",
   "seed": 7
  },
+ "0f40spxs8d4": {
+  "say": "It's cold and it melts if you eat it too slowly!",
+  "seed": 11
+ },
  "0f4ccywi3hq": {
   "say": "Put the plate on the plain side of the card and draw around it.",
   "seed": 7
@@ -3064,6 +3108,10 @@
  },
  "0gug8wljzlh": {
   "say": "A horse would fit inside!",
+  "seed": 7
+ },
+ "0gvj8tu9dgj": {
+  "say": "Green on the outside, red on the inside!",
   "seed": 7
  },
  "0gvoxm2c0z7": {
@@ -3644,6 +3692,10 @@
  },
  "0k0vubg861z": {
   "say": "Who put wheels on the throne?",
+  "seed": 7
+ },
+ "0k17j2w8nx4": {
+  "say": "How can we help Jan with his sore knee?",
   "seed": 7
  },
  "0k17sn92x0o": {
@@ -4289,6 +4341,10 @@
   "say": "Tomeu understands!",
   "seed": 7
  },
+ "0niqa3bxzqa": {
+  "say": "Tell me what it's like without saying its name!",
+  "seed": 7
+ },
  "0nkjvmu1por": {
   "say": "All senses!",
   "seed": 7
@@ -4784,6 +4840,10 @@
  "0q924dntz8r": {
   "say": "What clever hands!",
   "seed": 7
+ },
+ "0q94ghkooee": {
+  "say": "Three, two, one… off to the moon!",
+  "seed": 42
  },
  "0qajfujc8kf": {
   "say": "Easy.",
@@ -5516,6 +5576,10 @@
   "say": "The class photo!",
   "seed": 7
  },
+ "0ugpvxy1uo7": {
+  "say": "And my feather's still perfect!",
+  "seed": 7
+ },
  "0uh19gqqquu": {
   "say": "Evening and night.",
   "seed": 7
@@ -5558,6 +5622,10 @@
  },
  "0umr8yrgsaj": {
   "say": "They close like a hook.",
+  "seed": 7
+ },
+ "0uny0sw9n9k": {
+  "say": "Your turn!",
   "seed": 7
  },
  "0uo8e4i7u5b": {
@@ -5674,6 +5742,10 @@
  },
  "0vkzyz3mrn3": {
   "say": "Scarf.",
+  "seed": 7
+ },
+ "0vm1hzhyk3o": {
+  "say": "Make a wish and blow out the candles!",
   "seed": 7
  },
  "0vmpzerlgsy": {
@@ -6104,6 +6176,10 @@
   "say": "Who climbed into the rocket?",
   "seed": 7
  },
+ "0yco90jwmbn": {
+  "say": "The wind fills its sails out at sea.",
+  "seed": 7
+ },
  "0ydf0dcubvm": {
   "say": "The penguin is too hot.",
   "seed": 7
@@ -6470,6 +6546,10 @@
  },
  "104odsbpa0v": {
   "say": "The pot.",
+  "seed": 7
+ },
+ "10566ub0h7u": {
+  "say": "Let me hide behind my feather!",
   "seed": 7
  },
  "105qb6rha8a": {
@@ -6952,8 +7032,16 @@
   "say": "The police officer helps people and keeps them safe.",
   "seed": 7
  },
+ "130bq1z18xs": {
+  "say": "It has two wheels and two pedals.",
+  "seed": 7
+ },
  "1313kscgqq9": {
   "say": "What dissolves in water?",
+  "seed": 7
+ },
+ "131d1pw8nkd": {
+  "say": "Wear a helmet to ride it, even if I look better!",
   "seed": 7
  },
  "131hxwr9559": {
@@ -7416,6 +7504,10 @@
   "say": "A brand new page!",
   "seed": 7
  },
+ "15nii8kk0mk": {
+  "say": "Flames shoot out of the bottom as it blasts off.",
+  "seed": 7
+ },
  "15o4zre4pns": {
   "say": "They went to the phone box.",
   "seed": 7
@@ -7708,8 +7800,16 @@
   "say": "Yummy!",
   "seed": 7
  },
+ "17gpxvkvz8n": {
+  "say": "Tap the animal with a great big mane!",
+  "seed": 7
+ },
  "17hvzia4ilu": {
   "say": "Abbie Cee.",
+  "seed": 7
+ },
+ "17ihe0k353b": {
+  "say": "A rabbit!",
   "seed": 7
  },
  "17imsn06csy": {
@@ -8206,6 +8306,10 @@
  },
  "1a9tdusu398": {
   "say": "The witch's hat.",
+  "seed": 7
+ },
+ "1aa26muen71": {
+  "say": "A frog?",
   "seed": 7
  },
  "1aa9nouaaef": {
@@ -9002,6 +9106,10 @@
   "say": "I learnt to whistle today!",
   "seed": 7
  },
+ "1eohfe0ympx": {
+  "say": "Tap the coins and pay!",
+  "seed": 7
+ },
  "1ep15tuvb1d": {
   "say": "Mission complete!",
   "seed": 7
@@ -9318,6 +9426,10 @@
   "say": "Ready?",
   "seed": 7
  },
+ "1gcku6maqt4": {
+  "say": "It was a surprise for you!",
+  "seed": 7
+ },
  "1gdcjwnhjqe": {
   "say": "Luka is left alone.",
   "seed": 7
@@ -9480,6 +9592,10 @@
  },
  "1h4y78dshu7": {
   "say": "The Es Trenc salt flats.",
+  "seed": 7
+ },
+ "1h5fv735rny": {
+  "say": "Doesn't it suit me?",
   "seed": 7
  },
  "1h64yz7g4ph": {
@@ -10390,6 +10506,10 @@
   "say": "Listen to the wolf at the theatre.",
   "seed": 7
  },
+ "1ma08dgmi8b": {
+  "say": "Tap the animal with a long trunk!",
+  "seed": 11
+ },
  "1mavghblceg": {
   "say": "Mosquitoes.",
   "seed": 7
@@ -10404,6 +10524,10 @@
  },
  "1mbabp5gf2g": {
   "say": "Watch out for sneaky labels!",
+  "seed": 7
+ },
+ "1mc4nway8nq": {
+  "say": "Its tail looks like a pompom.",
   "seed": 7
  },
  "1mc5ryaz3y6": {
@@ -10544,6 +10668,10 @@
  },
  "1n2hnlut9io": {
   "say": "She's so hungry!",
+  "seed": 7
+ },
+ "1n2iyci88jo": {
+  "say": "A pizza?",
   "seed": 7
  },
  "1n342xwg6tl": {
@@ -11210,6 +11338,10 @@
   "say": "What jumps are these numbers making?",
   "seed": 7
  },
+ "1qtxagka33j": {
+  "say": "Move the torch and find out who hid the present!",
+  "seed": 7
+ },
  "1qu0z8hjm3p": {
   "say": "They have pointed ears.",
   "seed": 7
@@ -11410,6 +11542,10 @@
   "say": "Now, with your ears only!",
   "seed": 7
  },
+ "1rrtphvkudd": {
+  "say": "It's made from little yellow kernels that burst open.",
+  "seed": 7
+ },
  "1rsjtzbqnxu": {
   "say": "Watch the hour hand travel.",
   "seed": 7
@@ -11556,6 +11692,10 @@
  },
  "1smm56og68i": {
   "say": "Stampy.",
+  "seed": 7
+ },
+ "1spr7x7q0w4": {
+  "say": "A lion!",
   "seed": 7
  },
  "1sprfbkpg41": {
@@ -12824,6 +12964,10 @@
  },
  "1zxyiihseqe": {
   "say": "A wet ball.",
+  "seed": 7
+ },
+ "1zym2ayosdq": {
+  "say": "Tap the animal with the longest neck!",
   "seed": 7
  },
  "1zyqncfixj7": {
@@ -14134,6 +14278,10 @@
   "say": "Bruna is climbing the stairs, taking her time.",
   "seed": 7
  },
+ "272yv71okom": {
+  "say": "Oh dear!",
+  "seed": 7
+ },
  "2743hjkwj9j": {
   "say": "Miiiaow!",
   "seed": 7
@@ -14390,6 +14538,10 @@
   "say": "The swallow.",
   "seed": 7
  },
+ "28bdfbdz2w5": {
+  "say": "It has spots and eats leaves right up in the treetops.",
+  "seed": 7
+ },
  "28bgt92zdru": {
   "say": "The Mellis' house.",
   "seed": 7
@@ -14512,6 +14664,10 @@
  },
  "28vbgcilqrd": {
   "say": "I'm hunting for treasure!",
+  "seed": 7
+ },
+ "28xfdr24qey": {
+  "say": "An elephant!",
   "seed": 7
  },
  "28xp7gu1c0g": {
@@ -14676,6 +14832,10 @@
  },
  "29t8cg1omgo": {
   "say": "A cricket.",
+  "seed": 7
+ },
+ "29tq6d66zs0": {
+  "say": "You can spit out the little black seeds.",
   "seed": 7
  },
  "29vlfnanhk8": {
@@ -15401,6 +15561,10 @@
   "say": "Seagull choir.",
   "seed": 7
  },
+ "2dqj2t0u48v": {
+  "say": "It has four wheels and a steering wheel.",
+  "seed": 7
+ },
  "2drv4h158x1": {
   "say": "I'm a hat full of cards!",
   "seed": 7
@@ -15531,6 +15695,10 @@
  },
  "2ejn6i4fe8l": {
   "say": "Read one with somebody and it turns gold!",
+  "seed": 7
+ },
+ "2ek4p8wkehq": {
+  "say": "I got it!",
   "seed": 7
  },
  "2ek8td2v0ul": {
