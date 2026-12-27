@@ -4163,6 +4163,8 @@ test('island: a real place of Mallorca is found from the list, does its act wher
   await page.locator('#back').click();                                  // away: the land is as it was
   await page.waitForFunction(() => !document.querySelector('.i-big, .i-mark') && !Mellis.island.land.test.live.some((t) => t.alpha === 0), null, { timeout: 25000 });
 });
+// She has a prize of this game already, so the island opens its corner and not its first round
+const owns = (page, id) => page.evaluate(async (g) => { await Mellis.world.load(g); Mellis.world.opened(g, Mellis.world.win(g, 3).prize); }, id);
 test('island: home from a game, the land is made ready under the corner, so ⬅️ shows it at once; the twins\' house is in Palma', { width: 360, height: 640 }, async (page) => {
   await page.goto(`${URL_}world/index.html#casa`);
   await page.locator('.h-stage').waitFor();
@@ -4171,6 +4173,7 @@ test('island: home from a game, the land is made ready under the corner, so ⬅�
   await page.waitForTimeout(300);
   assert.equal(new URL(page.url()).hash, '#poble');
   const day = await page.context().newPage();                          // a tab of its own: ⬅️ goes back over the steps of the first
+  await owns(page, 'calendar');
   await day.goto(`${URL_}world/index.html#calendar`);                  // the corner with the most drawings of the land, also the ones that come late
   await day.waitForFunction(() => document.querySelector('.yw-t[data-t="xmas"] svg') && document.querySelector('.isle.full') && document.getElementById('island').hidden, null, { timeout: 25000 });
   const up = await day.evaluate(async () => { document.getElementById('back').click(); let n = 0; const T = Mellis.island.land.test; while (!(T.W.at && T.cam().w > 2 && getComputedStyle(document.querySelector('.i-veil')).display === 'none') && n < 60) { n++; await new Promise(requestAnimationFrame); } const h = T.homes.get('calendar'); return [n < 20, Math.hypot(T.at[0] - h.x, T.at[1] - h.z) < 6]; });
@@ -4180,6 +4183,7 @@ test('island: every game is one tap away with no land painted: the last one firs
   await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k === 'webgl2' ? null : get.call(this, k, ...a); }; });
   await page.goto(`${URL_}families/index.html`);
   await page.evaluate(() => { localStorage.setItem('mellis.recent', '["shop"]'); localStorage.setItem('mellis.news.base', '1'); localStorage.setItem('mellis.played', '["shop","press"]'); });
+  await owns(page, 'clock');
   await page.goto(`${URL_}world/index.html`);
   await page.locator('.g-new').first().waitFor();
   const seen = await page.evaluate(async () => { await Promise.all(document.querySelector('.tray-box').getAnimations().map((x) => x.finished)); const box = document.querySelector('.places').getBoundingClientRect(), rows = [...document.querySelectorAll('.g')].map((g) => g.getBoundingClientRect()); return [document.querySelector('.places .g').querySelector('.g-play').pathname.includes('/shop/'), rows.filter((r) => r.bottom <= Math.min(box.bottom, innerHeight)).length >= 4, !!document.querySelector('[data-g="press"] .g-new')]; });
