@@ -296,9 +296,25 @@
     const round = deal(level, { who, look, kinds });
     return { ...find(id), location, ...round, spots: lay(location, round.clues) };
   }
+
+  // The first round (?go=1) has a little mystery of its own, so none of the 36 is spent or told. Two traces that are read at a glance:
+  // a thing that fell and a tuft of fur. Each rules out one suspect, and everybody wears one thing, so nobody stands out before them.
+  const CLEAR = { orange: [0, 5, 18], brown: [3, 17], grey: [8, 12, 14], white: [2] };   // nobody whose colour could be argued about
+  const UNLIKE = { orange: ['grey', 'white'], brown: ['grey', 'white'], grey: ['orange', 'brown', 'white'] };
+  function first() {
+    const is = pick(Object.keys(UNLIKE)), [who, alike] = shuffle([...CLEAR[is]]), [bit, other] = shuffle(range(3));
+    const person = (id, b) => ({ id, name: characters[id].name, look: 1 << b }), culprit = person(who, bit);
+    const people = shuffle([culprit, person(alike, other), person(pick(CLEAR[pick(UNLIKE[is])]), bit)]);
+    // the first trace about the middle of the painting, the other one a walk away
+    const { id: location, spots } = pick(locations), free = [...spots.floor, ...spots.top];
+    const near = pick(free.filter(([x, y]) => Math.abs(x - 50) <= 18 && y <= 76));
+    const far = pick(free.filter(([x, y]) => y <= 88 && Math.hypot((x - near[0]) * 1.5, y - near[1]) > 38));
+    return { id: 'gift', item: '🎁', ending: L('Era una sorpresa per a tu!', '¡Era una sorpresa para ti!', 'It was a surprise for you!'), location, spots: [near, far],
+      clues: shuffle([{ kind: 'photo', bit, on: true }, { kind: 'tuft', is }]), people, answer: people.indexOf(culprit) };
+  }
   const all = Object.values(stories).flat();
   const find = id => all.find(s => s.id === id), placeOf = id => Object.keys(stories).find(p => stories[p].some(s => s.id === id));
   const characterName = id => characters[id].name;
 
-  window.DCases = { locations, characters, make, deal, lay, find, placeOf, allowed, mended, from, review, weak, characterName, byPlace: stories, stories: all };
+  window.DCases = { locations, characters, make, first, deal, lay, find, placeOf, allowed, mended, from, review, weak, characterName, byPlace: stories, stories: all };
 })();

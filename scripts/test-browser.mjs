@@ -1729,6 +1729,39 @@ test('first visit: Chita waits for a lane and keeps the full race record separat
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.cheetah', {}).best?.num), undefined);
 });
 
+test('first visit: the detective finds two traces with the torch, names somebody wrong once, and her casebook stays shut', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/detective/index.html?go=1');
+  await page.locator('.hand').waitFor();
+  await onScreen(page, '#question, .corners i', 'the dark scene');
+  for (let i = 0; i < 2; i++) {
+    const at = await page.evaluate(i => { const r = document.querySelector('.search').getBoundingClientRect(), it = __detective().items[i]; return [r.left + it.x / 100 * r.width, r.top + it.y / 100 * r.height]; }, i);
+    await page.mouse.move(180, 200); await page.mouse.down(); await page.mouse.move(...at, { steps: 4 }); await page.mouse.up();   // she carries the light there
+    await page.locator('.pin').first().waitFor();
+    await inTheClear(page, '.pin', 'the trace that shines');
+    if (!i) { await page.locator('[data-lang=es]').tap(); await page.waitForTimeout(340); }   // a run of taps never crosses to a new screen
+    await page.locator('.pin').first().tap({ force: true });
+    assert.equal(await page.locator('.hand').count(), 0);
+    assert.equal(await page.locator('.corners .had').count(), i + 1);
+  }
+  await page.locator('.board .person').first().waitFor();
+  await inTheClear(page, '.person', 'the three suspects');
+  const answer = await page.evaluate(() => __detective().answer);
+  await page.waitForTimeout(340);
+  for (const n of [(answer + 1) % 3, answer]) {
+    await page.locator('.person').nth(n).tap();
+    await inTheClear(page, '#accuse', 'It is you!');
+    await page.locator('#accuse').tap();
+    if (n === answer) break;
+    assert.equal(await page.locator('#hearts .lost').count(), 1);
+    await page.locator('#mellis-rule .ohoh').waitFor({ state: 'hidden' });
+    assert.ok(await page.locator('#accuse').isHidden(), 'she points again');
+  }
+  await page.waitForTimeout(340);
+  await page.locator('.theatre .on').tap();
+  await firstGift(page, 'detective');
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.detective'))), []);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

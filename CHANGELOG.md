@@ -5,6 +5,8 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
 ## [Unreleased]
+### Added
+- **The first round of Agència de detectives** (`?go=1`): straight into the dark with a finger on the torch, two traces, three suspects, «Ets tu!» and a small reconstruction of its own. None of the 36 mysteries is used, and nothing she has saved is touched.
 ### Changed
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
 ### Removed
