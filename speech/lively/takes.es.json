@@ -1313,6 +1313,10 @@
   "say": "¡Qué ruido hace el secador!",
   "seed": 7
  },
+ "073t4wp6h4z": {
+  "say": "Lava la ropa.",
+  "seed": 7
+ },
  "073z8831b8l": {
   "say": "¡Toca las monedas y paga!",
   "seed": 7
@@ -1340,6 +1344,10 @@
  "07abm221j4u": {
   "say": "¿Qué hace?",
   "seed": 42
+ },
+ "07bp2ig048i": {
+  "say": "Abre la nevera.",
+  "seed": 7
  },
  "07d190xzxux": {
   "say": "Recuperar.",
@@ -3106,6 +3114,10 @@
   "say": "¡Un animal de mar y uno que vuela!",
   "seed": 7
  },
+ "0gbzvq7hpjw": {
+  "say": "¡Tu primera página!",
+  "seed": 7
+ },
  "0gcjc9uhw2c": {
   "say": "Neptuno.",
   "seed": 7
@@ -4597,6 +4609,10 @@
  },
  "0p6oiij7ymb": {
   "say": "Una abeja hace bisss, un dragón eructa…",
+  "seed": 7
+ },
+ "0p7lwyb2ts9": {
+  "say": "¡Está solito!",
   "seed": 7
  },
  "0p85mkv184s": {
@@ -6189,6 +6205,10 @@
  },
  "0xy5qlav5h9": {
   "say": "El Sol.",
+  "seed": 7
+ },
+ "0xymm61xwsa": {
+  "say": "¡Vuela muy alto!",
   "seed": 7
  },
  "0xyqf8qpv1n": {
@@ -7872,6 +7892,10 @@
   "say": "¡A toda pastilla!",
   "seed": 7
  },
+ "17l8zcj5jqr": {
+  "say": "¡Y ahora baila!",
+  "seed": 7
+ },
  "17lk7wdqy5v": {
   "say": "¡Qué chispas más mágicas!",
   "seed": 7
@@ -8862,6 +8886,10 @@
   "say": "¡No lo había hecho a propósito!",
   "seed": 7
  },
+ "1cmn8wtkrpv": {
+  "say": "¡Es una fiesta!",
+  "seed": 7
+ },
  "1cplmtav32v": {
   "say": "¿Dónde maúlla el gato?",
   "seed": 7
@@ -9247,6 +9275,10 @@
  },
  "1ewr3kpfera": {
   "say": "¡El policía!",
+  "seed": 7
+ },
+ "1f16o4z0vvd": {
+  "say": "¡Ya son amigos!",
   "seed": 7
  },
  "1f1pkzkxcq4": {
@@ -11193,6 +11225,10 @@
   "say": "¡Da vueltas con el dedo!",
   "seed": 7
  },
+ "1pi9g8nz2ze": {
+  "say": "¡Ahora es rosa!",
+  "seed": 7
+ },
  "1pi9r52e841": {
   "say": "La casa de los detectives.",
   "seed": 7
@@ -12512,6 +12548,10 @@
  "1wyakjpiw3n": {
   "say": "¡Hola!",
   "seed": 1007
+ },
+ "1x02le8cqob": {
+  "say": "El perro come.",
+  "seed": 7
  },
  "1x0mrs0jwnd": {
   "say": "¡A ensayarla!",
@@ -14060,6 +14100,10 @@
   "say": "El pueblo de los cuentos ¡Dos cuentos nuevos!",
   "seed": 7
  },
+ "26h0dpvq62y": {
+  "say": "La vaca se baña.",
+  "seed": 7
+ },
  "26jvtowepek": {
   "say": "¡Y mañana, otra visita!",
   "seed": 7
@@ -14754,6 +14798,10 @@
   "say": "Alita.",
   "seed": 7
  },
+ "2a47fj7ehgr": {
+  "say": "¡Vamos a hacerle un amigo!",
+  "seed": 7
+ },
  "2a49g6apy6l": {
   "say": "¡Me encanta!",
   "seed": 11
@@ -15252,6 +15300,10 @@
  },
  "2d2syp1fgp5": {
   "say": "¡Pon el sonido para oír las puertas!",
+  "seed": 7
+ },
+ "2d35r3l3n2e": {
+  "say": "¡Lee tu página y tira de la palanca!",
   "seed": 7
  },
  "2d3h0vh61d9": {
