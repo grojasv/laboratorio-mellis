@@ -64,6 +64,15 @@
 #world .pat { animation: none; } #world .pat > * { animation: pat .3s ease-in-out 3; } @keyframes pat { 50% { transform: translateY(-9px); } }
 #world .scent path { stroke-dasharray: 12 10; animation: aura 3s linear infinite; }
 #world .bub-float { animation: bub-f 5s ease-in-out infinite; } @keyframes bub-f { 50% { transform: translate(-16px, -26px); } }
+/* the first round: the pot, the finger, what flies out of the pot and out of her */
+#world .pot, #world .squash { transform-box: fill-box; transform-origin: 50% 100%; } #world .pot { animation: rattle .5s ease-in-out infinite alternate; }
+@keyframes rattle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } } #world .pot.loud { animation-duration: .16s; }
+#world .pot-lid { transform-box: fill-box; transform-origin: center; }
+#world .squash { animation: squash .3s ease-in-out 3; } @keyframes squash { 50% { transform: scale(1.25, .6); } }
+#world .first-touch { pointer-events: none; filter: drop-shadow(0 2px 3px #0009); animation: finger .65s ease-in-out infinite alternate; } @keyframes finger { from { transform: translateY(12px); } } .show [data-place="first"] #desk:has(#ask:empty) { visibility: hidden; } #world .first-touch.side { animation-name: finger-side; } @keyframes finger-side { from { transform: translateX(-9px); } }
+/* asleep: lashes and a small mouth, until her eyes open (her tongue may come out before) */
+#world .nap { pointer-events: none; } #face.see .nap, #face.lick .nap { display: none; } #face:has(.nap):not(.see):not(.lick) [data-t="taste"] path { opacity: 0; }
+#face.hic { animation: hic .4s ease-out; } @keyframes hic { 30% { translate: 0 -22px; } 60% { translate: 0 4px; } }
 
 /* ---------- 2. Bones and muscles ---------- */
 #world .scan { animation: scan 5s ease-in-out infinite; } @keyframes scan { 50% { transform: translateY(388px); } }

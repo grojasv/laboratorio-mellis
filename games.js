@@ -435,6 +435,7 @@ window.MELLIS_LEARN = [
   {
     id: 'body',
     shelf: 'world',
+    go: true,
     plot: 5,
     corner: 12,
     // every six stickers of the album she had before the giant was on the island: one of his inhabitants, golden for every place with three stars

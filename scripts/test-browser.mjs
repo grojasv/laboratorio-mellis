@@ -1987,6 +1987,35 @@ test('first visit: clock: the short hand takes her cuckoo through a day, with on
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.clock.weak')), null);
 });
 
+test('first visit: body: a sleeping Bruna finds out sense by sense what is in the pot, with one miss, and her hiccup jumps out into the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 400);
+  await page.goto(URL_ + 'learn/body/index.html?go=1');
+  const ready = () => page.waitForFunction(() => __body().waiting).then(() => page.evaluate(() => __body()));
+  const touch = async v => { const r = await page.locator(`#world .sense[data-t="${v}"] .hit`).first().boundingBox(); await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); };
+  const first = (await ready()).right, seen = [];
+  assert.equal(await page.locator('#world .first-touch').count(), 1);
+  await touch('taste');
+  assert.equal((await ready()).hearts, 3, 'only what the finger shows can be touched first');
+  for (let i = 0; i < 5; i++) {
+    const { right } = await ready();
+    if (i === 1) {
+      assert.equal(await page.locator('.first-touch').count(), 0);
+      await touch('taste');
+      await page.waitForFunction(() => __body().hearts === 2);
+      assert.equal((await ready()).right, right, 'the same one again');
+      assert.equal(await page.locator('#world .shown').count(), 0, 'no hint');
+    }
+    assert.equal(await page.locator('#world.grey').count(), seen.includes('sight') ? 0 : 1, 'the colours come with her eyes');
+    seen.push(right); await touch(right);
+  }
+  assert.equal(seen[0], first);
+  assert.deepEqual([...seen].sort(), ['hearing', 'sight', 'smell', 'taste', 'touch']);
+  await page.locator('#win.ready').waitFor();
+  await firstGift(page, 'body');
+  assert.equal(await page.locator('#world .star-in').count(), 2);
+  assert.deepEqual(await page.evaluate(() => [Mellis.world.parcels('body')[0].prize, ...['lessons', 'stickers'].map(k => Mellis.store.get('mellis.body.' + k, null))]), ['hiccup', null, null]);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
@@ -5402,7 +5431,7 @@ test('body: the giant swallows an inhabitant, another one is taken to the organ 
 });
 // ---------- Bons amics (learn/friends/): a whole lesson with a wrong answer and time turned back; what every step shows, in one size check ----------
 const FRIENDS_ = `${URL_}learn/friends/index.html`;
-const hurry = (page) => page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > 900 ? ms / 8 : ms, ...a); }); // what is said takes its time
+const hurry = (page, over = 900) => page.addInitScript((over) => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > over ? ms / 8 : ms, ...a); }, over); // what is said takes its time
 const kindOf = (page) => page.evaluate(() => (document.getElementById('win').hidden ? document.getElementById('panel').dataset.kind : 'win'));
 // one step of a story or a mission, answered well (bad: the first choice is the wrong one)
 async function friendly(page, { bad, kind } = {}) {

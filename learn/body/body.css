@@ -123,6 +123,7 @@ body:not(.inside) .status { display: none; }
 #win { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 5; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 0 10px; pointer-events: none; }
 #win[hidden] { display: none; }
 #win .big-btn { pointer-events: auto; flex: none; width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; font-size: 1.6rem; padding: 0; animation: pop-box .4s .3s cubic-bezier(.3, 1.6, .6, 1) backwards; }
+#win .big-btn[hidden] { display: none; }
 #win .big-btn:last-child { animation-delay: .42s; }
 #win svg { width: 44px; height: 40px; }
 .gift { min-width: 0; pointer-events: auto; animation: pop-box .45s cubic-bezier(.3, 1.6, .6, 1) backwards; } #win:not(.ready) .gift { pointer-events: none; }
