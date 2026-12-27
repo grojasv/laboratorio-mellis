@@ -37,6 +37,7 @@ window.MELLIS_GAMES = [
     plot: 3,
     corner: 12,
     path: 'games/calendar/index.html',
+    go: true,
     icon: '📅',
     color: '#e5383b',
     name: { ca: "La roda de l'any", es: 'La rueda del año', en: 'The Wheel of the Year' },
