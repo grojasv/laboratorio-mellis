@@ -4,12 +4,14 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
-## [Unreleased]
+## [1.79.0] — 2026-12-28
 ### Added
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
 - **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
 - **The first round of Rellotgeria Tic-Tac** (`?go=1`): a day of a cuckoo in four o'clocks. She turns only the short hand, the sun and the moon go with it, and at each hour the cuckoo comes out of the house and does what that hour is for. That same cuckoo is in her first parcel.
 - **The first round of La roda de l'any** (`?go=1`): she tears yesterday's page off the calendar and today is there; both get on the week train, she finds the three days that follow by tearing their pages too, and the train comes round with a present. Nothing she has saved is touched, and the page of the day is still there to tear.
+### Changed
+- Service worker cache `laboratorio-mellis-1.79.0`.
 ### Fixed
 - Passaport lector: on a tablet with bigger text a child's fifth face could lie under the next child's row, where the faces are wider than the Mac's (seen by GitHub's test).
 
