@@ -1,11 +1,13 @@
 // Què tenc al cap?: one person holds the phone on their forehead, screen out; the others make them guess the card by
 // describing it without saying the word. The family judges (✅ guessed, ⏭️ pass), so this is the Mellis rule's exception 9:
 // 3 hearts per timed turn through M.round({ quick: true }), a pass breaks a heart, no hearts ends the turn, and the stars
-// come from the family's total. Capell the hat talks between turns only: never while a card is up.
+// come from the family's total. Only on the solo first visit does Capell describe cards and the phone judge.
 // Prizes live on L'illa de les Mellis in La barreteria d'en Capell (world/corners/hat.js).
 (function () {
   const M = window.Mellis, W = M.world;
   const { pick, shuffle } = M;
+  const params = new URLSearchParams(location.search);
+  const first = params.get('go') === '1';
   const $ = (id) => document.getElementById(id);
   const L = (ca, es, en) => ({ ca, es, en }); // spoken whole sentences (recorded)
   const S = (ca, es, en) => ({ ca, es, en }); // display labels only
@@ -56,6 +58,71 @@
       L('Alerta, que faig pessigolles al front!', '¡Cuidado, que hago cosquillas en la frente!', 'Careful, I tickle foreheads!'),
     ],
   };
+
+  // On her own, she wears Capell and he describes a card from each of three family decks.
+  // The first clue already tells her where to tap. The question mark asks for the other clue.
+  const riddles = [
+    {
+      '🦁': [
+        L("Toca l'animal que té una gran cabellera!", '¡Toca al animal que tiene una melena enorme!', 'Tap the animal with a great big mane!'),
+        L('Quan rugeix, em tremola la ploma!', '¡Cuando ruge, me tiembla la pluma!', 'Its roar makes my feather shake!'),
+      ],
+      '🐘': [
+        L("Toca l'animal que té una trompa ben llarga!", '¡Toca al animal que tiene una trompa larguísima!', 'Tap the animal with a long trunk!'),
+        L('Té dues orelles com dos ventalls.', 'Tiene dos orejas como dos abanicos.', 'Its ears are like two big fans.'),
+      ],
+      '🦒': [
+        L("Toca l'animal que té el coll més llarg!", '¡Toca al animal con el cuello más largo!', 'Tap the animal with the longest neck!'),
+        L('Té taques i arriba a les fulles de dalt de tot.', 'Tiene manchas y llega a las hojas más altas.', 'It has spots and eats leaves right up in the treetops.'),
+      ],
+      '🐇': [
+        L("Toca l'animal que fa bots i té les orelles llargues!", '¡Toca al que da saltos y tiene orejas largas!', 'Tap the one that hops and has long ears!'),
+        L('Té una coa com un pompó.', 'Tiene una colita de pompón.', 'Its tail looks like a pompom.'),
+      ],
+    },
+    {
+      '🍦': [
+        L("És ben fred i es fon si no te'l menges aviat!", '¡Está muy frío y se derrite si tardas en comértelo!', 'It’s cold and it melts if you eat it too slowly!'),
+        L('Llepa’l de pressa, que regalima per la paperina!', '¡En un cucurucho te mancha la nariz!', 'It comes in a cone and gets on your nose!'),
+      ],
+      '🍉': [
+        L('Verda per defora, vermella per dedins!', '¡Verde por fuera y roja por dentro!', 'Green on the outside, red on the inside!'),
+        L('Té pinyols negres que pots escopir.', 'Tiene pepitas negras que puedes escupir.', 'You can spit out the little black seeds.'),
+      ],
+      '🎂': [
+        L('Per molts d’anys! Bufa les espelmes!', '¡Pide un deseo y sopla las velas!', 'Make a wish and blow out the candles!'),
+        L('El talles a trossos el dia que fas anys.', 'La cortas en trozos el día de tu cumple.', 'You cut it into slices on your birthday.'),
+      ],
+      '🍿': [
+        L('Fan pop, pop, pop i en menges al cine!', '¡Hacen pop, pop, pop y te las comes en el cine!', 'It’s crunchy and comes in a tub at the cinema!'),
+        L('Són grans de blat de moro que han esclatat.', 'Son granos de maíz que han explotado.', 'It’s made from little yellow kernels that burst open.'),
+      ],
+    },
+    {
+      '🚲': [
+        L('Té dues rodes i dos pedals.', 'Tiene dos ruedas y dos pedales.', 'It has two wheels and two pedals.'),
+        L('Per dur-la, posa’t un casc en lloc de dur-me a mi!', '¡Para montarte, ponte un casco en vez de llevarme a mí!', 'Wear a helmet to ride it, even if I look better!'),
+      ],
+      '🚀': [
+        L('Tres, dos, un… cap a la Lluna!', '¡Tres, dos, uno… rumbo a la Luna!', 'Three, two, one… off to the moon!'),
+        L('Surt foc per davall quan s’enlaira.', 'Al despegar le sale fuego por debajo.', 'Flames shoot out of the bottom as it blasts off.'),
+      ],
+      '⛵': [
+        L('Va per la mar i el vent li infla les veles.', 'Va por el mar con las velas al viento.', 'The wind fills its sails out at sea.'),
+        L('Si hi puges, les ones et gronxen.', 'Cuando subes, las olas te mecen.', 'Climb aboard and the waves will rock you.'),
+      ],
+      '🚗': [
+        L('Té quatre rodes i un volant.', 'Tiene cuatro ruedas y un volante.', 'It has four wheels and a steering wheel.'),
+        L('Va per la carretera i fa pip, pip!', '¡Va por la carretera y hace pi, pi!', 'It goes down the road and beeps its horn!'),
+      ],
+    },
+  ];
+  const compliments = [
+    L('Eh que em queda bé?', '¿A que me queda bien?', 'Doesn’t it suit me?'),
+    TEXT.vain[0],
+    L('Soc un capell ple de cartes!', '¡Soy un sombrero lleno de cartas!', "I'm a hat full of cards!"),
+  ];
+  const invite = L('Ara, amb la família, el mòbil al front!', '¡Ahora, en familia, el móvil en la frente!', 'Next time, put the phone on your forehead and play with your family!');
 
   // Capell: a vain top hat with long lashes, a gold band and a feather
   const INK = '#3a3a5c';
@@ -189,7 +256,7 @@
   let current = null, shown = 0, got = [], missed = [], endAt = 0, timer = 0, playing = false, locked = false, out = false, lock = null;
   let streak = 0, faceTimer = 0, finaleTimer = 0;
   let won = null; // { stars, prize, level, gold, again }
-  const round = M.round({ heartsEl: $('hearts'), quick: true, onOut() {} });
+  const round = M.round(first ? { heartsEl: $('solo-hearts'), onOut: startSolo } : { heartsEl: $('hearts'), quick: true });
 
   const wearer = () => players[turn];
   const tellers = () => players.filter((p) => p !== wearer());
@@ -197,7 +264,7 @@
 
   function show(name) {
     screen = name;
-    ['setup', 'pass', 'summary'].forEach((s) => { $(s).hidden = s !== name; });
+    ['setup', 'solo', 'pass', 'summary'].forEach((s) => { $(s).hidden = s !== name; });
     $('play').hidden = name !== 'play';
     $('finale').hidden = name !== 'finale';
     $('win').hidden = name !== 'win';
@@ -214,6 +281,88 @@
     $('brim-face').innerHTML = brimFaceSVG(mood);
     if (ms) faceTimer = setTimeout(() => { if (playing) $('brim-face').innerHTML = brimFaceSVG($('play').classList.contains('hurry') ? 'hurry' : 'idle'); }, ms);
   }
+
+  // ---------- First visit: three guesses, no clock, ordinary hearts ----------
+  let soloCards = [], options, clue;
+  function startSolo() {
+    show('solo');
+    round.start();
+    const cards = DECKS.find(d => d.id === 'all').cards();
+    soloCards = riddles.map((group, i) => {
+      const pool = Object.keys(group).map(pic => cards.find(c => c.pic === pic));
+      const answer = pick(pool.filter(c => c.pic !== soloCards[i]?.answer.pic));
+      const others = shuffle(pool.filter(c => c !== answer)).slice(0, 2);
+      return { answer, choices: shuffle([answer, ...others]) };
+    });
+    shown = 0;
+    $('collection').innerHTML = soloCards.map(() => '<span>?</span>').join('');
+    nextGuess();
+  }
+
+  function nextGuess() {
+    current = soloCards[shown].answer;
+    options = soloCards[shown].choices;
+    clue = riddles[shown][current.pic][0];
+    locked = false;
+    $('secret').hidden = false;
+    $('secret').className = '';
+    $('secret').textContent = '?';
+    $('guesses').innerHTML = options.map(c =>
+      `<button class="${!shown && c === current ? 'first-touch' : ''}">${picHTML(c)}</button>`).join('');
+    soloText();
+  }
+
+  function soloText() {
+    options.forEach((c, i) => { $('guesses').children[i].ariaLabel = M.t(c.name); });
+    $('secret').ariaLabel = M.t(S('Una altra pista', 'Otra pista', 'Another clue'));
+    if (locked) $('clue').textContent = M.t(clue);
+    else say($('clue'), M.t(clue));
+  }
+  $('clue').onclick = () => { if (!locked) soloText(); };
+  $('secret').onclick = () => {
+    if (locked) return;
+    const pair = riddles[shown][current.pic];
+    clue = pair[clue === pair[0] ? 1 : 0];
+    soloText();
+  };
+
+  $('guesses').onclick = async e => {
+    const button = e.target.closest('button');
+    if (!button || locked) return;
+    locked = true;
+    M.hush();
+    $('guesses').querySelector('.first-touch')?.classList.remove('first-touch');
+    const answer = $('guesses').children[options.indexOf(current)];
+    const right = button === answer;
+    if (!right) {
+      const { reveal } = await round.wrong(current.k);
+      if (!reveal) { locked = false; return; }
+    }
+
+    const last = shown === soloCards.length - 1;
+    if (last) savePrize(round.stars());
+    answer.classList.add('reveal');
+    const secret = $('secret');
+    secret.textContent = current.pic;
+    secret.className = 'turned';
+    clue = right ? compliments[shown] : current.name;
+    $('clue').textContent = M.t(clue);
+    if (right) M.sounds.match();
+    const spoken = right && new Promise(onend => M.speak(M.spoken(M.t(clue)), M.lang, { onend }));
+    await wait(right ? (M.calm ? 450 : 1100) : 2000);
+    if (right && !M.calm) {
+      const flight = M.fly(secret, $('solo-hat'), { ms: 520, spin: -160, lift: 54, scale: .2 });
+      secret.hidden = true;
+      await flight;
+      M.sounds.clink();
+      $('solo-hat').classList.add('gulp');
+      await wait(350);
+      $('solo-hat').classList.remove('gulp');
+    }
+    await spoken;
+    $('collection').children[shown++].textContent = current.pic;
+    if (last) celebrate(); else nextGuess();
+  };
 
   // ---------- Setup ----------
   function renderSetup() {
@@ -529,10 +678,16 @@
   function finish() {
     const n = players.length;
     const stars = total >= goal(3, n) ? 3 : total >= goal(2, n) ? 2 : 1;
+    savePrize(stars);
+    celebrate();
+  }
+  function savePrize(stars) {
     // Save prize immediately before any animation (docs/WORLD.md)
     const gotPrize = W ? W.win('hat', stars) : { prize: 'tophat', level: stars, from: 0, fresh: true };
     won = { stars, prize: gotPrize.prize, level: gotPrize.level, gold: stars === 3, again: !!gotPrize.again };
     turn = 0;
+  }
+  function celebrate() {
     if (M.calm) { openWin(); return; }
     openFinale();
   }
@@ -584,7 +739,7 @@
     }).join('');
 
     const pool = ownedHatIds();
-    $('fin-cast').innerHTML = players.map((pl, i) => {
+    $('fin-cast').innerHTML = first ? M.starsHTML(won.stars) : players.map((pl, i) => {
       const hid = i === 0 ? won.prize : pool[(pool.length - i + pool.length * 3) % pool.length];
       return `<button class="fin-player" data-hi="${i}" style="--d:${(0.35 + i * 0.14).toFixed(2)}s">
         <span class="fin-hat">${hatArt(hid, hid === won.prize ? won.level : 2)}</span>
@@ -610,7 +765,7 @@
 
     M.sounds.win();
     M.confetti();
-    M.speak(M.spoken(M.t(TEXT.parade)), M.lang);
+    if (!first) M.speak(M.spoken(M.t(TEXT.parade)), M.lang);
     finaleTimer = setTimeout(() => { if (screen === 'finale') openWin(); }, finaleMs);
   }
   $('fin-cast').addEventListener('click', (e) => {
@@ -629,17 +784,19 @@
     renderWin();
     $('win-stars').innerHTML = M.starsHTML(won.stars);
     if (W) W.gift($('gift'), 'hat');
+    if (first) { M.speak(M.spoken(M.t(invite)), M.lang); return; }
     const line = won.again ? TEXT.win : won.gold ? TEXT.goldHat : TEXT.newHat;
     M.speak(M.spoken(`${M.t(TEXT.win)} ${line === TEXT.win ? '' : M.t(line)}`.trim()), M.lang);
   }
   function renderWin() {
     if (!won) return;
     $('win-world').innerHTML = worldBackdropHTML(won.prize);
-    $('win-text').textContent = M.t(TEXT.win);
+    $('win-text').textContent = M.t(first ? invite : TEXT.win);
     $('win-total').textContent = total;
     const p = prizeById(won.prize);
     $('new-hat').innerHTML = `<span class="hat-prize${won.gold ? ' gold' : ''}">${hatArt(won.prize, won.level)}</span>`;
     $('new-hat-name').textContent = p ? M.t(p.name) : '';
+    if (first) return;
     const pool = ownedHatIds();
     $('fam').innerHTML = players.map((pl, i) => {
       const hid = i === 0 ? won.prize : pool[(pool.length - i + pool.length * 3) % pool.length];
@@ -654,6 +811,11 @@
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
+    if (first) {
+      if (screen === 'solo') soloText();
+      if (screen === 'win') renderWin();
+      return;
+    }
     $('say').textContent = M.t(TEXT.intro);
     $('who-ask').textContent = M.t(TEXT.who);
     $('deck-ask').textContent = M.t(TEXT.deck);
@@ -690,9 +852,21 @@
   window.__hat = () => ({ screen, players, turn, total, current, got, missed, playing, out, won, hearts: round.hearts, decks: DECKS.map((d) => ({ id: d.id, cards: d.cards() })) });
   window.__hat.speed = (turn, count, stop, fin) => { turnMs = turn; countMs = count; if (stop) stopMs = stop; if (fin != null) finaleMs = fin; };
 
-  const params = new URLSearchParams(location.search);
   const step = params.get('step');
-  if (step) {
+  if (first) {
+    document.body.classList.add('first');
+    $('twin').innerHTML = M.mascotsSVG('wave');
+    const twin = $('twin').firstElementChild;
+    twin.removeAttribute('class'); // she is wearing Capell, even in costume season
+    twin.querySelector('.kid:not(.kid-b)').remove();
+    twin.setAttribute('viewBox', '112 30 136 150');
+    $('solo-hat').innerHTML = CAPELL_SVG;
+    finaleMs = 2700;
+    $('fin-skip').hidden = $('again').hidden = document.querySelector('.win-total').hidden = true;
+    $('replay-finale').replaceWith($('new-hat'));
+    $('fam').replaceWith($('forehead-demo'));
+    startSolo();
+  } else if (step) {
     const fam = family();
     players = fam.slice(0, 3);
     deckId = DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : 'actions';

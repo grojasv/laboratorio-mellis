@@ -1729,6 +1729,34 @@ test('first visit: Chita waits for a lane and keeps the full race record separat
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.cheetah', {}).best?.num), undefined);
 });
 
+test('first visit: hat: three guesses upright, one miss costs one star, then the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/hat/index.html?go=1');
+  const pictures = page.locator('#guesses button');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForFunction(i => [...document.querySelectorAll('#collection span')].filter(s => s.textContent !== '?').length === i, i);
+    assert.equal(await page.locator('html[data-sideways]').count(), 0);
+    assert.equal(await pictures.count(), 3);
+    await inTheClear(page, '#guesses button, #clue, #secret', 'hat: her guesses');
+    assert.ok((await page.locator('#secret').boundingBox()).width >= 44);
+    const pic = await page.evaluate(() => __hat().current.pic);
+    const answer = pictures.filter({ hasText: pic });
+    assert.equal(await answer.evaluate(b => b.classList.contains('first-touch')), !i);
+    if (i === 1) {
+      const clue = await page.locator('#clue').innerText();
+      await pictures.filter({ hasNotText: pic }).first().tap();
+      await page.locator('#mellis-rule .ohoh').waitFor();
+      await page.locator('#mellis-rule .ohoh').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('#clue').innerText(), clue);
+      assert.equal(await page.locator('#secret').innerText(), '?');
+      assert.equal(await page.locator('#solo-hearts .lost').count(), 1);
+    }
+    await answer.tap();
+  }
+  await firstGift(page, 'hat');
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 2);
+  assert.ok(await page.locator('#win #forehead-demo svg').isVisible());
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

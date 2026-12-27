@@ -357,6 +357,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/hat/index.html',
+    go: true,
     icon: '🎩',
     color: '#b23a78',
     name: { ca: 'Què tenc al cap?', es: '¿Qué tengo en la cabeza?', en: "What's on my head?" },
