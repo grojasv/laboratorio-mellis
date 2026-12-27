@@ -1926,6 +1926,18 @@ test('monsters: every order of every level can be built, reads short, and guessi
   }
 });
 
+test('monsters: the first round asks for a pupil and a friend, in rows of three, and a new start brings others', () => {
+  let prev = null;
+  for (let i = 0; i < 400; i++) {
+    const order = School.firstOrder(i % 2, prev), say = School.textOf(order);
+    assert.match(say, i % 2 ? /^An? \w+ monster with (a hat|big ears)\. It can (dance|fly)!$/ : /^A \w+ monster with (one eye|three eyes)!$/);
+    assert.deepEqual(Object.keys(order.rows), Object.keys(order.need));
+    for (const [p, ids] of Object.entries(order.rows)) assert.ok(new Set(ids).size === 3 && ids.includes(order.need[p]) && ids.every((id) => School.find(p, id)), `${say}: the row of ${p}`);
+    if (prev) assert.notEqual(order.need.color, prev.need.color);
+    prev = order;
+  }
+});
+
 test('monsters: a missed word comes back and then rests; a colour is known after three right ones', () => {
   const weak = School.missed({}, 'color:green');
   let seen = 0;

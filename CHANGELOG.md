@@ -11,6 +11,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [1.78.0] — 2026-12-27
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
+- **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).
 - **Bons amics** opens on Jan's scraped knee on a first visit. She can see what laughing does, wipe his tears and put on the plaster for her first parcel.

@@ -326,6 +326,32 @@ body.halloween {
 .pupil-ask { font-weight: 700; margin: 12px 0 0; }
 #pupil .win-box { overflow: hidden; }
 
+/* ---------- The first round (?go=1): every choice on one panel, a row for each word ---------- */
+.first-visit .tabs { display: none; }
+.first-visit .play { --dr: 76px; }
+.pick { justify-content: center; gap: 8px; padding: 2px 4px; transition: opacity .2s; }
+.pick.later { visibility: hidden; }
+.row-i { flex: 0 0 34px; font-size: 1.45rem; text-align: center; }
+.pick .opt { height: 60px; max-width: 92px; position: relative; }
+.pick .opt.swatch { max-width: 92px; aspect-ratio: auto; border-radius: 18px; }
+.pick.wrong .opt.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #e5383b; }
+.pick .opt[data-part=can] svg { width: 80%; height: 80%; margin: auto; }
+.alive:disabled { filter: grayscale(1); opacity: .45; }
+.alive:disabled i::after { display: none; }
+.first-touch::after {
+  content: '👆'; position: absolute; z-index: 6; left: 52%; top: 48%; font-size: min(12vw, 46px); line-height: 1;
+  pointer-events: none; filter: drop-shadow(0 2px 3px #0009); animation: tap-hint .65s ease-in-out infinite alternate;
+}
+.alive.first-touch::after { left: 50%; top: 36px; }
+@keyframes tap-hint { from { translate: 0 7px; } }
+/* the photo of two friends, and the golden pupil in front of them */
+.first-visit .photo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.first-visit .photo .mate:nth-child(n) { grid-column: auto; grid-row: 1; margin-top: 0; }
+.first-visit .photo.three .mate.star-pupil:nth-child(n) { grid-area: 1 / 1 / 2 / 3; position: absolute; left: 35%; bottom: -6%; width: 30%; }
+/* 🎁 comes where 📸 was: a run of taps does not open it before she sees the picture */
+.win[data-stage="done"] .gift-row { animation: m-later .7s; }
+@keyframes m-later { 0%, 99% { visibility: hidden; } }
+
 /* ---------- Short phones ---------- */
 @media (max-height: 700px) {
   .status .round-btn { width: 44px; height: 44px; font-size: 1.2rem; }

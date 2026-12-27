@@ -111,6 +111,7 @@ window.MELLIS_GAMES = [
     shelf: 'english',
     plot: 2,
     path: 'games/monsters/index.html',
+    go: true,
     corner: 12,
     icon: '👾',
     color: '#9b5de5',

@@ -3,7 +3,10 @@
 // .words and .weak (what she knows, see monsters-data.js) and .best ({ level: stars }, also "she has played this level").
 (function () {
   const M = window.Mellis, S = window.MonsterSchool, A = window.MonsterArt;
-  const ROUND = 5;            // monsters per round
+  // The first round (?go=1): one pupil, all alone, and then a friend for it. Everything to choose is on one panel, with no tabs. Both
+  // stay in her school; the words she knows and her stars are left as they were.
+  const go = new URLSearchParams(location.search).get('go') === '1';
+  const ROUND = go ? 2 : 5;   // monsters per round
   const LISTEN = 6;           // the level with no written order
   const KEY = { album: 'mellis.monsters.album', waiting: 'mellis.monsters.waiting', words: 'mellis.monsters.words', weak: 'mellis.monsters.weak', best: 'mellis.monsters.best' };
 
@@ -69,6 +72,8 @@
       nolikes: { ca: 'Puaj! Quina cara que ha fet!', es: '¡Puaj! ¡Qué cara ha puesto!', en: 'Yuck! What a face!' },
       any: { ca: 'Està viu! Mwahaha!', es: '¡Está vivo! ¡Muajajaja!', en: "It's alive! Mwahaha!" },
     },
+    alone: { ca: 'Està tot sol! Feim-li un amic!', es: '¡Está solito! ¡Vamos a hacerle un amigo!', en: "It's all alone! Let's make it a friend!" },
+    friends: { ca: 'Ja són amics!', es: '¡Ya son amigos!', en: 'Now they are friends!' },
     cheese: { ca: 'Patata!', es: '¡Patata!', en: 'Say cheese!' },
     photo: { ca: 'Quina classe més ben feta!', es: '¡Qué clase tan bien hecha!', en: 'What a great class!' },
   };
@@ -105,7 +110,7 @@
     M.store.set(KEY.waiting, door);
   }
   const full = () => door.length > 0;
-  function learnt(next) { know = next; M.store.set(KEY.words, know.words); M.store.set(KEY.weak, know.weak); }
+  function learnt(next) { if (go) return; know = next; M.store.set(KEY.words, know.words); M.store.set(KEY.weak, know.weak); }
 
   // ---------- Text ----------
   const helpLang = () => (M.lang === 'en' ? 'ca' : M.lang);
@@ -114,6 +119,7 @@
   let helped = new Set();                          // words she missed or asked about in this order
   let written = false;                             // the listening level shows its order when it is over (or after the 2nd miss)
   let lamp = false, showing = 0;
+  let pal = null, finger = '', tried = '';         // the first round: the pupil waiting for a friend; what the finger shows ('pick', 'alive'); the last monster ⚡ said no to
   const silent = () => M.isMuted() || !M.canSpeak('en');
 
   function renderOrder() {
@@ -128,7 +134,7 @@
       if (typeof t === 'string') return j && typeof x.tokens[j - 1] !== 'string' ? t.replace(/^[.,!]/, '') : t;
       const stop = (/^[.,!]/.exec(x.tokens[j + 1] || '') || [''])[0];     // never alone at the start of a line
       // a colour she does not know yet wears its colour; one she has built right three times is a word like the rest
-      const dye = t.hex && !S.knows(know, t.key) ? ` style="background:${t.hex}"` : '';
+      const dye = t.hex && (go || !S.knows(know, t.key)) ? ` style="background:${t.hex}"` : '';
       const cls = [t.small && `s-${t.small}`, dye && 'dye', badWords.has(t.key) && 'wrong'].filter(Boolean).join(' ');
       const w = `<button class="w ${cls}" data-i="${i++}" data-key="${t.key}"${dye}>${t.en}</button>`;
       return stop ? `<span class="nb">${w}${stop}</span>` : w;
@@ -165,6 +171,7 @@
     renderLevels();
     renderOrder();
     if (order) renderTabs();
+    if (finger === 'pick') welcome();
   }
 
   // The school looks the same all year; the last week of October (the kit's Halloween) it dresses up.
@@ -236,13 +243,13 @@
   function start(lvl) {
     level = lvl;
     round.start();
-    made = [];                                               // `order` stays: after 0 hearts the first one must not be the one she missed
+    made = []; pal = null;                                   // `order` stays: after 0 hearts the first one must not be the one she missed
     document.body.classList.add('lab');
     $('levels').hidden = true;
     $('win').hidden = true;
     $('play').hidden = false;
     $('play').dataset.level = level;
-    $('hint').hidden = level === LISTEN;
+    $('hint').hidden = go || level === LISTEN;
     $('slow').hidden = level !== LISTEN;
     $('progress').innerHTML = `<span>${halloween() ? '🎃' : '🎒'}</span>`.repeat(ROUND);
     scrollTo(0, 0);
@@ -252,20 +259,24 @@
   const told = new Set();
   function next(first) {
     showing++;
-    order = S.newOrder(level, made.length, { prev: order, weak: know.weak });
+    order = go ? S.firstOrder(made.length, order) : S.newOrder(level, made.length, { prev: order, weak: know.weak });
     built = S.clone(order.start);
-    busy = false; written = false;
+    busy = false; written = false; tried = '';
+    finger = go && first ? 'pick' : '';
     tab = 'color';
     flagged = new Set(); badWords = new Set(); helped = new Set();
     setLamp(false);
     $('skip').hidden = true;
     $('play').classList.remove('live');
     renderOrder();
+    $('pal').innerHTML = pal ? A.svg({ ...pal, feel: 'sad' }) : '';
     drawMonster('arrive');
     renderTabs();
     M.sounds.giggle();
     const mine = showing, still = () => mine === showing;
-    if (first && !book(KEY.best)[level] && !told.has(level)) {        // a level she has never finished: what is new in it, once
+    if (go) {
+      if (first) welcome(); else setTimeout(() => { if (still() && !busy) sayOrder(); }, 300);
+    } else if (first && !book(KEY.best)[level] && !told.has(level)) {        // a level she has never finished: what is new in it, once
       told.add(level);
       drSay(M.t(DR.how[level]), true).then(() => { if (still() && !busy) sayOrder(); });
     } else {
@@ -274,14 +285,25 @@
     }
   }
 
+  // The first line of all stays up until she touches something; the order is read after it, unless she has begun
+  function welcome() {
+    drSay(M.t(DR.how[1]), true).then(() => { if (finger === 'pick') { clearTimeout(drTimer); sayOrder(); } });
+  }
+
   // Its place on the stage: as big as what it is about to do allows, inside the free part of the stage (--free-r, --free-b: the ⚡)
   let doing = [];
   function frame(acts) {
     doing = acts;
-    const st = $('stage'), css = getComputedStyle(st), W = st.clientWidth - parseFloat(css.getPropertyValue('--free-r')), H = st.clientHeight - parseFloat(css.getPropertyValue('--free-b'));
-    const { x0, x1, head } = acts.length ? A.view(acts) : order && order.tray && Object.keys(order.tray).length ? { x0: -28, x1: 228, head: 0 } : { x0: -6, x1: 206, head: 0 };
+    const st = $('stage'), css = getComputedStyle(st), wide = st.clientWidth, live = $('play').classList.contains('live');
+    const L = !pal ? 0 : live ? wide * 0.42 : wide * 0.25;    // the friend's side
+    const W = wide - L - parseFloat(css.getPropertyValue('--free-r')), H = st.clientHeight - parseFloat(css.getPropertyValue('--free-b'));
+    let { x0, x1, head } = acts.length ? A.view(acts) : order && order.tray && Object.keys(order.tray).length ? { x0: -28, x1: 228, head: 0 } : { x0: -6, x1: 206, head: 0 };
+    if (pal && live) { x0 = -26; x1 = 224; }                  // side by side: what they throw about may cross
     const u = Math.max(0.2, Math.min(W / (x1 - x0), H / (250 + head)));
-    Object.assign($('monster').style, { width: `${200 * u}px`, height: `${250 * u}px`, left: `${(W - (x1 - x0) * u) / 2 - x0 * u}px` });
+    Object.assign($('monster').style, { width: `${200 * u}px`, height: `${250 * u}px`, left: `${L + (W - (x1 - x0) * u) / 2 - x0 * u}px` });
+    if (!pal) return;
+    const v = live ? u : L / 200;                             // the same size as the other when they play together
+    Object.assign($('pal').style, { width: `${200 * v}px`, height: `${250 * v}px`, left: `${live ? (W - 200 * v) / 2 : 0}px` });
   }
   new ResizeObserver(() => { if (order) frame(doing); }).observe($('stage'));
 
@@ -312,10 +334,11 @@
 
   // ---------- Part tabs + options ----------
   const NONE = '✖️';
-  const CROP = { top: '15 -34 170 112', mouth: '62 118 76 50', pattern: '30 30 140 180', size: '-10 -40 220 260', feel: '28 44 144 118' };
+  const CROP = { eyes: '48 52 104 72', top: '4 -34 192 150', mouth: '62 118 76 50', pattern: '30 30 140 180', size: '-10 -40 220 260', feel: '28 44 144 118' };
   const WEAR = { tshirt: '16 122 168 84', trousers: '16 134 168 84', dress: '0 118 200 100', scarf: '16 112 168 84', gloves: '-4 108 208 104', boots: '16 150 168 84' };   // each piece close up
   function optionFace(part, o) {
-    if (part === 'eyes') return String(o.id);
+    if (part === 'eyes' && !go) return String(o.id);
+    if (part === 'can') return A.icon('can', o.id);
     const grey = { ...S.DEFAULTS };
     const s = part === 'pattern' ? { pattern: o.id, color: 'green', pcolor: 'purple' } : part === 'feel' ? { ...grey, eyes: 2, color: 'yellow', feel: o.id }
       : part === 'wear' ? { ...grey, wear: [o.id] } : { [part]: o.id };
@@ -329,19 +352,30 @@
       `<button class="tab${p === tab ? ' on' : ''}${isSet(p) ? ' set' : ''}${flagged.has(p) ? ' wrong' : ''}" data-tab="${p}" aria-label="${M.t(S.TAB_INFO[p].name)}">${S.TAB_INFO[p].icon}</button>`).join('');
     renderPanel();
   }
-  function optButton(part, o, on) {
+  function optButton(part, o, on, cls = '') {
     const swatch = part === 'color' || part === 'pcolor';
     const face = o.id === 'none' ? NONE : swatch ? '' : optionFace(part, o);
-    return `<button class="opt${swatch ? ' swatch' : ''}${on ? ' on' : ''}" data-part="${part}" data-id="${o.id}" aria-label="${o.en || o.id}" aria-pressed="${!!on}" ${swatch ? `style="background:${o.hex}"` : ''}>${face}</button>`;
+    return `<button class="opt${swatch ? ' swatch' : ''}${on ? ' on' : ''}${cls}" data-part="${part}" data-id="${o.id}" aria-label="${o.en || o.id}" aria-pressed="${!!on}" ${swatch ? `style="background:${o.hex}"` : ''}>${face}</button>`;
   }
   // Two rows of the same chips: what it can (or likes), and what it can't (or doesn't like). One of each at most.
   function chipRows(kind, yes, no) {
     return [yes, no].map((field) => `<div class="row ${field === yes ? 'yes' : 'no'}"><b class="row-t" lang="en">${S.SMALL[field].en}</b>` +
       order.tray[kind].map((id) => `<button class="opt chip${built[field] === id ? ' on' : ''}" data-part="${field}" data-id="${id}" aria-label="${S.SMALL[field].en} ${S.find(kind, id).en}" aria-pressed="${built[field] === id}">${A.icon(kind, id)}</button>`).join('') + '</div>').join('');
   }
+  // The first round: a row for each word, and in the first one of all the next row comes when she has used the one before
+  const chosen = (p) => built[p] !== undefined, ready = () => Object.keys(order.rows).every(chosen);
+  function pickRows() {
+    const parts = Object.keys(order.rows);
+    return parts.map((p, i) => `<div class="row pick${flagged.has(p) ? ' wrong' : ''}${!made.length && i && !chosen(parts[i - 1]) ? ' later' : ''}"><b class="row-i" aria-hidden="true">${S.TAB_INFO[p].icon}</b>` +
+      order.rows[p].map((id) => optButton(p, S.find(p, id), built[p] === id, finger === 'pick' && id === order.need[p] && !i ? ' first-touch' : '')).join('') + '</div>').join('');
+  }
   function renderPanel() {
     let html;
-    if (tab === 'can') html = chipRows('can', 'can', 'cant');
+    if (go) {
+      html = pickRows();
+      $('alive').disabled = busy || tried === JSON.stringify(built) || !ready();   // a whole monster, and never the same wrong one twice
+      $('alive').classList.toggle('first-touch', finger === 'alive' && ready());
+    } else if (tab === 'can') html = chipRows('can', 'can', 'cant');
     else if (tab === 'food') html = chipRows('food', 'likes', 'nolikes');
     else {
       const items = (S.NONE.includes(tab) ? [{ id: 'none' }] : []).concat(S.LISTS[tab]);
@@ -362,9 +396,10 @@
 
   $('panel').addEventListener('click', (e) => {
     const b = e.target.closest('.opt');
-    if (!b || busy) return;
+    if (!b || busy || (go && badWords.size)) return;         // a mended monster only has to wake up
     const part = b.dataset.part, raw = b.dataset.id, id = /^\d+$/.test(raw) ? +raw : raw;
-    flagged.delete(tab);
+    flagged.delete(go ? part : tab);
+    if (go) { hush(); if (finger === 'pick') finger = 'alive'; }
     let act = null;
     if (part === 'wear') {
       const on = built.wear || [], worn = on.includes(id);
@@ -373,7 +408,7 @@
       say(S.find('wear', id).en);
     } else if (['can', 'cant', 'likes', 'nolikes'].includes(part)) {
       const other = { can: 'cant', cant: 'can', likes: 'nolikes', nolikes: 'likes' }[part];
-      if (built[part] === id) delete built[part];
+      if (built[part] === id && !go) delete built[part];
       else {
         built[part] = id;
         if (built[other] === id) delete built[other];
@@ -450,11 +485,13 @@
     if (!wrong.length) { live(); return; }
     drawMonster('nope');
     busy = true;
+    if (go) { tried = JSON.stringify(built); finger = ''; renderTabs(); }
     let weak = know.weak;
     wrong.forEach((w) => { helped.add(w.key); weak = S.missed(weak, w.key); });
     learnt({ words: know.words, weak });
     round.wrong('monster' + made.length).then(({ reveal }) => {
       busy = false;
+      if (go) { if (reveal) mend(wrong); else sayOrder(); return; }
       if (!reveal) return;
       // 2nd miss on this monster: now show which parts are wrong, and their words
       flagged = new Set(wrong.map((w) => w.tab));
@@ -465,6 +502,22 @@
       renderTabs();
     });
   });
+
+  // The first round, 2nd miss: the wrong parts change before her eyes, each with its word, and waking it up is still hers
+  async function mend(wrong) {
+    busy = true;
+    for (const { field, key } of wrong) {
+      built[field] = order.need[field];
+      badWords.add(key);
+      renderOrder();
+      renderTabs();
+      M.sounds.pop();
+      drawMonster('pop');
+      await Promise.all([say(S.wordOf(key).en), wait(900)]);
+    }
+    busy = false; finger = 'alive';
+    renderTabs();
+  }
 
   // What this order asked for, acted out: [act, id, the English that goes with it, whose sentence it is]
   function acts({ need }) {
@@ -497,18 +550,22 @@
     osc.start(t0 + 0.3);
     osc.stop(t0 + 1.2);
   }
+  // From where it was to where it is now
+  function glide(el, was) {
+    const now = el.getBoundingClientRect();
+    if (M.calm || !el.animate) return;
+    el.animate([{ transformOrigin: '50% 100%', transform: `translate(${was.left + was.width / 2 - now.left - now.width / 2}px, ${was.bottom - now.bottom}px) scale(${was.width / now.width})` }, { transformOrigin: '50% 100%', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+  }
   // It wakes: the room goes dark once, the two machines charge it, its eyes pop open and it says its first word
   async function wake(el, list, on) {
-    const small = el.getBoundingClientRect(), first = pick(FIRST[built.feel] || FIRST.any);
+    const small = el.getBoundingClientRect(), side = $('pal').getBoundingClientRect(), first = pick(FIRST[built.feel] || FIRST.any);
     $('play').classList.add('live');                         // the parts make room: the whole stage is its own
     frame([['wake'], ...list]);
     $('play').style.setProperty('--wake', `${WAKE}ms`);
     replay($('stage'), 'storm-on');
     const done = A.perform(el, built, 'wake', null, { ms: WAKE, says: first });
-    const big = el.getBoundingClientRect();
-    if (!M.calm && el.animate) {
-      el.animate([{ transformOrigin: '50% 100%', transform: `translate(${small.left + small.width / 2 - big.left - big.width / 2}px, ${small.bottom - big.bottom}px) scale(${small.width / big.width})` }, { transformOrigin: '50% 100%', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .3, 1)' });
-    }
+    glide(el, small);
+    if (pal) glide($('pal'), side);
     zap();
     const voice = (async () => {
       await Promise.all([say("It's alive!"), wait(M.calm ? 0 : WAKE * 0.5)]);
@@ -521,6 +578,27 @@
     $('stage').classList.remove('storm-on');
   }
 
+  // The first round's little story: the first pupil finds nobody to play with; the second one is its friend, and they do together
+  // what the order says it can do
+  async function alone(el, on) {
+    await A.perform(el, built, 'alive', null, { ms: 1600 });
+    if (!on()) return;
+    pal = S.clone(built);
+    M.sounds.miss();
+    await Promise.all([A.perform(el, { ...pal, feel: 'sad' }, 'feel', 'sad', { ms: 2600 }), drSay(M.t(DR.alone), true)]);
+  }
+  async function together(el, [[kind, id, line]], light, on) {
+    M.sounds.giggle();
+    await Promise.all([A.perform($('pal'), { ...pal, feel: 'happy' }, 'feel', 'happy', { ms: 1700 }), A.perform(el, built, 'alive', null, { ms: 1700 }), utter('A friend! Hooray!', { pitch: 1.8, rate: 0.9 })]);
+    if (!on()) return;
+    light(kind);
+    actSound(kind, id);
+    await Promise.all([A.perform(el, built, kind, id), A.perform($('pal'), pal, kind, id), say(line)]);
+    light('');
+    for (const [who, s] of [[el, built], [$('pal'), pal]]) who.innerHTML = A.svg({ ...s, feel: 'happy' });
+    await Promise.all([drSay(M.t(DR.friends), true), wait(M.calm ? 0 : 1500)]);
+  }
+
   async function live() {
     busy = true; written = true; badWords = new Set();
     learnt(S.learned(know, order, helped));
@@ -529,13 +607,19 @@
     keep(entry);
     const mine = ++showing, on = () => mine === showing, el = $('monster');
     $('progress').children[made.length - 1].classList.add('done');
-    $('skip').hidden = false;
+    $('skip').hidden = go;
+    finger = '';
     renderOrder();
     el.classList.remove('arrive', 'pop', 'nope');
     const light = (kind) => document.querySelectorAll('#order-en .line').forEach((l) => l.classList.toggle('now', l.dataset.kind === kind));
     const list = acts(order);
     light('body');
     await wake(el, list, on);
+    if (go) {
+      if (on()) await (pal ? together(el, list, light, on) : alone(el, on));
+      if (on()) goOn();
+      return;
+    }
     if (!list.length && on()) await A.perform(el, built, 'alive', null, { ms: 1600 });
     for (const [kind, id, line, whose] of list) {
       if (!on()) return;
@@ -553,6 +637,7 @@
   function goOn() {
     showing++;
     A.stop($('monster'));
+    A.stop($('pal'));
     $('stage').classList.remove('storm-on');
     endCall();
     M.hush();
@@ -569,21 +654,23 @@
       const own = M.shuffle(acts({ need: m.s }).filter(([k]) => k !== 'wear'));
       return own[0] ? [own[0][0], own[0][1]] : spare.pop();
     });
+    if (go) poses[0] = poses[1];                             // the two friends, doing the same
     if (stars === 3) {                                       // the crowns, by id: a monster at the door has its own too
       const ids = made.map((m) => m.id), crown = (m) => (ids.includes(m.id) ? { ...m, g: 1 } : m);
       M.store.set(KEY.album, album().map(crown));
       door = door.map(crown);
       M.store.set(KEY.waiting, door);
     }
-    M.store.set(KEY.best, { ...best, [level]: Math.max(best[level] || 0, stars) });
+    if (!go) M.store.set(KEY.best, { ...best, [level]: Math.max(best[level] || 0, stars) });
     M.world.win('monsters', stars);                          // the parcel is hers from now on, whatever she does next
     $('win').dataset.stage = 'pose';
     $('win').dataset.stars = stars;
     $('win-text').textContent = M.t(DR.cheese);
     $('win-stars').innerHTML = '';
     $('parade').className = `photo lively fidget${stars === 3 ? ' three' : ''}`;
-    $('parade').innerHTML = made.map((m, i) => `<button class="mate" data-i="${i}" style="--d:${-i * 0.37}s">${A.svg(m.s)}</button>`).join('') +
-      (stars === 3 ? `<button class="mate star-pupil" data-i="gold">${GOLDEN()}</button>` : '');
+    const tag = go ? 'span' : 'button';                      // on her first card 🎁 is the only button
+    $('parade').innerHTML = made.map((m, i) => `<${tag} class="mate" data-i="${i}" style="--d:${-i * 0.37}s">${A.svg(m.s)}</${tag}>`).join('') +
+      (stars === 3 ? `<${tag} class="mate star-pupil" data-i="gold">${GOLDEN()}</${tag}>` : '');
     $('win-note').hidden = true;
     $('win').hidden = false;
     M.sounds.giggle();
@@ -602,7 +689,7 @@
     $('win-text').textContent = M.t(TEXT.win);
     $('win-stars').innerHTML = M.starsHTML(stars);
     M.world.gift($('gift'), 'monsters');
-    $('win-note').hidden = !full();
+    $('win-note').hidden = go || !full();
     setTimeout(() => {
       if ($('win').hidden) return;
       M.sounds.win();
@@ -696,7 +783,11 @@
   });
   $('again').addEventListener('click', () => { M.sounds.pop(); start(level); });
 
-  if (location.hash === '#album') openAlbum();               // the school's door on the island
+  if (go) {
+    document.body.classList.add('first-visit');
+    $('again').hidden = true;
+    start(0);
+  } else if (location.hash === '#album') openAlbum();               // the school's door on the island
 
   // Test hooks: __order() reads the game; __solve() builds the order as asked, for a quick look at what comes next.
   window.__order = () => ({ order, built, level, made: made.length, busy, know, door: door.length, tab });
