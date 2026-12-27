@@ -4,7 +4,6 @@
 //   WorldLife.greet(room, el)      everybody turns to `el` and hops
 //   WorldLife.gather(room, guest)  the nearest hosts come and dance, sing or make a tower with the guest: another one each time
 //   WorldLife.grew(room, from, to) → Promise: the landmark grows before her eyes, and from 12 a party
-//   WorldLife.first(room, seat)    → Promise: the first corner of all, what a shadow is; then it jumps into `seat` (▶️)
 //   WorldLife.already(list, home)  → Promise: who came over from a game's last album, all at once; home(corner) = [x, y], where they run to
 //   WorldLife.wake(el)             stops what `el` was doing by itself (she has touched it)
 // Travelling uses the CSS property `translate` and gestures use `transform`, on the drawing inside the button: the place a
@@ -16,7 +15,6 @@ window.WorldLife = (() => {
     6: L('Ja en teniu sis! Mirau com creix!', '¡Ya tenéis seis! ¡Mirad cómo crece!', 'You\'ve got six! Look how it\'s growing!'),
     12: L('Ja en teniu dotze! Festa grossa!', '¡Ya tenéis doce! ¡Fiesta!', 'You\'ve got twelve! Party time!'),
     here: L('Mirau qui ja ha arribat!', '¡Mirad quién ha llegado ya!', 'Look who\'s already here!'),
-    first: L('Jugau una partida i vendrà!', '¡Jugad una partida y vendrá!', 'Play a round and it\'ll come!'),
     all: L('Ja els teniu tots! Festa grossa!', '¡Ya los tenéis todos! ¡Fiesta!', 'You\'ve got them all! Party time!'),
   };
   const nap = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -156,47 +154,6 @@ window.WorldLife = (() => {
     }
   }
 
-  // ---------- The very first corner: what a shadow is, told with no words to read ----------
-  // Play ▶️, win ⭐, a parcel comes 🎁, and the shadow shows for a moment who it is. Then it jumps into ▶️. A tap goes on.
-  async function first(r, seat) {
-    const t = r.api.target(), own = r.def.words || {}, line = (own.next || [])[0] || T.first;
-    if (!t || r.dead) return;
-    r.busy = true;
-    const box = document.createElement('div');
-    box.className = 'c-moment c-first';
-    box.innerHTML = `<div class="f-who">${W.pic(r.id, t.id, 0)}<div class="f-lit">${W.pic(r.id, t.id, 1)}</div></div><div class="f-steps">${(own.steps || ['▶️', '⭐', '🎁']).map((x) => (x === '▶️' ? `<button aria-label="${document.querySelector('.c-play span').textContent}">▶️</button>` : `<i aria-hidden="true">${x}</i>`)).join('')}</div><p class="m-word">${M.t(line)}</p>`;
-    box.prepend(window.WorldArrival.rays('', 'rgba(255, 210, 63, .5)')); const free = window.WorldCool.hold();
-    r.stage.parentElement.appendChild(box);
-    const who = box.querySelector('.f-who'), lit = box.querySelector('.f-lit'), steps = [...box.querySelector('.f-steps').children], play = box.querySelector('.f-steps button');
-    if (play) play.onclick = (e) => { e.stopPropagation(); r.api.go(); };   // ▶️ is ▶️ everywhere: it starts the game
-    let skip = false;
-    const tap = new Promise((ok) => { box.onclick = () => { skip = true; ok(); }; }), rest = (ms) => (skip || r.dead ? null : Promise.race([tap, nap(ms)]));
-    const act = (el, frames, ms) => { if (!M.calm && el.animate) el.animate(frames, { duration: ms, easing: 'ease-in-out' }); };
-    const wobble = [STILL, { transform: 'rotate(-7deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-4deg)' }, STILL];
-    M.speak(M.spoken(M.t(line)), M.lang);
-    act(who, wobble, 800);
-    await rest(900);
-    for (let i = 0; i < steps.length && !skip && !r.dead; i++) {
-      steps[i].classList.add('on');
-      W.note([392, 523, 659][i], 0, 0.3, 'triangle', 0.18);
-      act(steps[i], [{ transform: 'scale(.4)' }, { transform: 'scale(1.35)' }, STILL], 420);
-      act(who, wobble, 600);
-      await rest(650);
-    }
-    if (!skip && !r.dead) {
-      await Promise.race([tap, M.fly(steps[2], who, { html: steps[2].textContent, size: 46, ms: 480 })]);
-      lit.classList.add('on');
-      chord(); W.bits(who, ['✨', '⭐', '💛'], 10);
-      act(who, [STILL, { transform: 'scale(1.1, .86)' }, { transform: 'translateY(-20%) scale(.96, 1.08)' }, { transform: 'scale(1.08, .92)' }, STILL], 700);
-      await rest(1700);
-      lit.classList.remove('on'); // back to a shadow: this is who she plays for
-      await rest(500);
-    }
-    if (!r.dead && !skip) M.fly(who, seat, { html: `<span style="display:block;width:70px">${W.pic(r.id, t.id, 0)}</span>`, ms: 560, scale: 0.5 });
-    free(); box.remove();
-    r.busy = false;
-  }
-
   // ---------- Already here: what she had won before the island ----------
   // They pop up one after another, all on one screen, and hop together. The first tap shows them all, the next one goes on.
   async function already(list, home) {
@@ -264,5 +221,5 @@ window.WorldLife = (() => {
     }
     r.busy = false;
   }
-  return { start, greet, gather, grew, first, already, wake };
+  return { start, greet, gather, grew, already, wake };
 })();

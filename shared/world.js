@@ -87,11 +87,12 @@
     //   o: [wonders] the ones already open, only when there is one,
     //   g: who has come to visit and been helped (guest, below), only when there is one,
     //   h: her own hand, the things she puts on the land (hand, below),
-    //   y: { <what>: 1 } what has been told once (once, below) }
+    //   y: { <what>: 1 } what has been told once (once, below),
+    //   u: how much of the island is open while it is still opening (isOpen, below) }
     // What it does not know stays as it is (a newer version, or another tab, wrote it): what is saved only ever grows.
     // f only goes up, and only when an old shape means something else: a new field needs no new number.
     const FORMAT = 2;                                               // 1 = up to round 3 of the island, with no number
-    const KNOWN = ['f', 'c', 'v', 'l', 'b'];
+    const KNOWN = ['f', 'c', 'v', 'l', 'b', 'u'];
     function clean(raw) {
       const out = { f: Math.max(FORMAT, isObj(raw) && Number.isInteger(raw.f) ? raw.f : 0), c: {}, v: [] };
       if (isObj(raw)) for (const k of Object.keys(raw)) if (ID.test(k) && !KNOWN.includes(k)) out[k] = raw[k];
@@ -118,8 +119,23 @@
       if (ID.test(l.c) && own(out.c, l.c) && ID.test(l.p) && own(out.c[l.c].p, l.p)) out.l = { ...l };
       const b = isObj(raw) && isObj(raw.b) ? raw.b : {};
       for (const id of Object.keys(b)) if (own(out.c, id) && Array.isArray(b[id])) out.b = { ...out.b, [id]: b[id].filter((x) => ID.test(x) && own(out.c[id].p, x)) };
+      if (isObj(raw) && isObj(raw.u)) { const n = step(raw.u.n); out.u = { ...raw.u, n, s: Math.min(n, step(raw.u.s)) }; }
       return out;
     }
+    // ---------- How much of the island is open ----------
+    // A new child finds three houses, and the rest under the clouds. Each finished round, of any game, opens one step more, a shelf, for ever.
+    // u: { n: the steps she has won, s: the ones she has seen open }. No u: all of it is open, as for anyone who played before the clouds
+    const FIRST = ['memory', 'potions', 'cheetah'], STEPS = ['maths', 'language', 'world', 'english', 'make'];
+    const step = (n) => (Number.isInteger(n) && n >= 0 ? Math.min(n, STEPS.length) : STEPS.length);
+    // The first time ever, with nothing won and nothing played. true = there is something to save
+    function begin(s, played) { if (s.u || played || Object.keys(s.c).length) return false; s.u = { n: 0, s: 0 }; return true; }
+    const isWhole = (s) => !s.u || s.u.s >= STEPS.length;
+    // A shelf, or a game of it (id): a house with a prize in it is always seen
+    const isOpen = (s, shelf, id) => isWhole(s) || STEPS.indexOf(shelf) < s.u.s || FIRST.includes(id) || !!(id && own(s.c, id) && Object.keys(s.c[id].p).length);
+    const further = (s) => { if (s.u) s.u.n = step(s.u.n + 1); };
+    // The next step she has won and not seen: it counts as seen from now on. → its shelf, or '' when there is none
+    const reveal = (s) => (s.u && s.u.s < s.u.n ? STEPS[s.u.s++] : '');
+    const openAll = (s) => { s.u = { n: STEPS.length, s: STEPS.length }; };
     // A golden prize goes to visit a corner (to = null: back home). In one place at a time; a full corner says goodbye to the oldest.
     function visit(visits, c, p, to) {
       let list = visits.filter((x) => !(x.c === c && x.p === p));
@@ -194,7 +210,7 @@
       return have < VISITS && !n ? null : { i: done ? n - 1 : n, n, done };
     }
     const helped = (g, day) => { const was = isObj(g) ? g : {}; return was.d === day && whole(was.n) ? was : { ...was, n: whole(was.n) + 1, d: day }; };
-    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, LAND, elsewhere, moved, wonders, wonderAt, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
+    return { guest, helped, hand, give, offer, due, pick, start, put, isAt, LAND, elsewhere, moved, wonders, wonderAt, FIRST, STEPS, begin, isWhole, isOpen, further, reveal, openAll, GUESTS, FORMAT, ID, levelOf, stars, target, win, pack, count, clean, visit, bring };
   })();
   // rules:end
 
@@ -319,6 +335,7 @@
     c.p[got.prize] = Math.max(rules.levelOf(c.p, got.prize), got.level);
     c.w = rules.pack(c.w, got);
     if (c.t === got.prize) c.t = null;
+    rules.further(s);
     save(s);
     return got;
   }
@@ -329,6 +346,11 @@
     const total = (game(id) || {}).corner || 0, all = Object.keys(p);
     return { have: Math.min(all.length, total), total, gold: Math.min(all.filter((x) => p[x] === 3).length, total) };
   }
+  // What is open: isOpen('clock'), a game · isOpen('maths'), a shelf: a house of it at least · whole(): all of it · reveal(): the next shelf to open, saved as seen
+  const isOpen = (id) => games().some((g) => (g.id === id || g.shelf === id) && rules.isOpen(look(), g.shelf, g.id)), whole = () => rules.isWhole(look());
+  const reveal = () => { const s = state(), r = rules.reveal(s); return r && save(s) && r; }, openAll = () => { const s = state(); rules.openAll(s); return save(s); };
+  // Her first time in a game that knows how to begin by itself (go, in games.js): straight to an easy round · play: where a game starts
+  const first = (id) => !!look().u && !!(game(id) || {}).go && !read(id).have, play = (id) => `${BASE}${game(id).path}${first(id) ? '?go=1' : ''}`;
   // Every prize she has seen on the island, in all the corners: what the wonders are built with. Not the ones still in a parcel, nor
   // the ones that came over from before the island and that nobody has shown her yet
   // every game with a house of its own on the land, the first shelf first: the dragon's scales, from its neck to its tail
@@ -544,8 +566,10 @@
 
   M.world = {
     add, target, shadow, win, gift, read, set, get, make,                              // the games and the corners
-    guest, helped, on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
+    isOpen, whole, reveal, openAll, first, play, guest, helped, on, joined, load, enter, mount, def: (id) => defs[id] || null, prize: prizeOf, traits, levels, choose, url, pic, svgOf, perform, bits, note, // the island
     css, held, already, greeted, parcels, waiting, opened, wonders, wonder, knows, once, things, last, visit, visiting, away, guests, state, save, rules, SCALE, CROWN, TRICKS, KEY, BASE, FIXTURE,
   };
   bring();
+  // Somebody new: said here, before she plays, by the hub or the island, and never by a game's own page (it has written down that it was played)
+  if (!FIXTURE && !/\/(games|learn|families)\//.test(location.pathname)) { const s = state(); if (rules.begin(s, ['recent', 'played'].some((k) => M.store.get(`mellis.${k}`, []).length))) save(s); }
 })();

@@ -311,7 +311,6 @@
         L("És d'or! Pot anar de visita a tocar!", '¡Es de oro! ¡Puede ir de visita a tocar!', 'It\'s golden! It can go visiting to play!'),
       ],
       play: L('A tocar!', '¡A tocar!', "Let's play!"),
-      steps: ['🎵', '🐙', '🎁'],
     },
     own: { INK, P, C, E, R, star, note, svg, prizes: PRIZES },
   });

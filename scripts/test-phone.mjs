@@ -182,7 +182,7 @@ for (const phone of PHONES) {
       await page.locator(ready).waitFor();
       await fits(page, TOP, page2);
       await clearOfInsets(page, phone.insets, page2);
-      if (door === '#world-door') { // the first visit to the island is down at one house: ⬅️ goes up to the whole of it, and there it is 🏠
+      if (door === '#world-door') { // the first visit to the island is down at its first three houses: ⬅️ goes up to the whole of it, and there it is 🏠
         await page.locator('a.home[data-a11y=back]').waitFor();
         await page.locator('a.home').tap();
         await page.locator('a.home[data-a11y=home]').waitFor();

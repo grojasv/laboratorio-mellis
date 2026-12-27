@@ -16,6 +16,7 @@
 //   islets      [[x, z, radius]…] ground of its own out at sea: circles that melt together
 //   lakes, ponds [[x, z, radius]…] water inside: the pink one of the salt, and plain water
 //   hills       [{ at, r, h, kind }] kind: 'peak' | 'dome' | 'terraces' | 'soft' (never rock)
+//   with        with no shelf of its own: the shelf it comes out of the clouds with (clouds.js)
 //   plots       [[x, z]…] where the games' houses stand: the place in the list is the game's plot number in games.js, so a plot
 //               is NEVER moved nor taken out once a game has it; new ones go at the end. Only the games that have joined, and the
 //               next one or two, are seen: the others are meadow until their day
@@ -66,7 +67,7 @@ window.Land = (() => {
       animals: [{ piece: 'goat', n: 4, at: [6, -52.4], roam: 3.6 }],
       folk: [{ who: 'shepherd', at: [9.6, -54.4], roam: 1.2 }, { who: 'vintner', at: [-24, -15.4], roam: 1.2 }] },
 
-    { id: 'far', name: L('Cap de Formentor', 'Cabo de Formentor', 'Cape Formentor'), at: [36, -80], sign: [66, -92], view: 40, road: 'serra',
+    { id: 'far', name: L('Cap de Formentor', 'Cabo de Formentor', 'Cape Formentor'), at: [36, -80], sign: [66, -92], view: 40, road: 'serra', with: 'language',
       land: [[27, -77, 6], [34, -82, 6], [41, -86.6, 6]], hills: [{ at: [23, -77], r: 6.4, h: 7, kind: 'peak' }, { at: [40.6, -86], r: 8, h: 3.6, kind: 'dome' }],
       plots: [], ends: [39.6, -84], tint: { base: '#a9d67c', summer: '#d6cf84', autumn: '#b9cf7c' },
       things: [['lighthouse', 41.4, -86.2], ['bench', 37.4, -82.4], ['rock', 44, -84.4], ['rock', 36, -86.6], ['buoy', 53, -80, { sea: true }], ['buoy', 25, -88, { sea: true }]],
@@ -91,7 +92,7 @@ window.Land = (() => {
       grow: [{ piece: 'palm', n: 4, gap: 4 }, { piece: 'pine', n: 6, gap: 2.6, at: [43, 38, 6] }, { piece: 'pine', n: 3, gap: 2.4, at: [21, 64, 4] }, { piece: 'bush', n: 3, gap: 3 }, { piece: 'cactus', n: 2, gap: 4 }, { piece: 'daisies', n: 11, gap: 1.2, at: [26, 38, 3.4] }, { piece: 'tuft', n: 19, gap: 1 }], animals: [],
       folk: [{ who: 'fisher', at: [40.4, 50.6] }, { who: 'rope', at: [36.4, 47.4] }] },
 
-    { id: 'salines', name: L('Es Trenc', 'Es Trenc', 'Es Trenc'), at: [6, 42], sign: [-10, 58], view: 44, road: 'poble',
+    { id: 'salines', name: L('Es Trenc', 'Es Trenc', 'Es Trenc'), at: [6, 42], sign: [-10, 58], view: 44, road: 'poble', with: 'english',
       land: [[8, 42, 11], [-10, 44, 8], [2, 48, 6], [8, 32, 8]], lakes: [[10.4, 43.6, 5.6], [16.6, 43.8, 4.4]],
       plots: [], tint: { base: '#c3dc82', summer: '#e6d58c', autumn: '#cfd084' },
       things: [['salt', -13.4, 43.4], ['salt', -10.8, 45.6], ['salt', -14, 46], ['pump', 22.6, 43.4], ['lamp', 4.6, 38.4]],
@@ -99,13 +100,13 @@ window.Land = (() => {
       animals: [{ piece: 'flamingo', n: 9, at: [11.4, 43.6], roam: 5, wade: true }],
       folk: [{ who: 'salter', at: [5.6, 48.4], roam: 1.2 }] },
 
-    { id: 'cabrera', name: L('Cabrera', 'Cabrera', 'Cabrera'), at: [6.4, 83.6], sign: [-14, 86], view: 30,
+    { id: 'cabrera', name: L('Cabrera', 'Cabrera', 'Cabrera'), at: [6.4, 83.6], sign: [-14, 86], view: 30, with: 'english',
       land: [], islets: [[4.4, 84.6, 4.2], [8.6, 82.8, 3.6]], hills: [{ at: [4.4, 84], r: 6, h: 3.6, kind: 'dome' }], plots: [], tint: { base: '#b9cf7c', summer: '#d8cd84', autumn: '#bfcb7c' },
       things: [['llaut2', 12.4, 88, { sea: true }], ['rock', 1.4, 83], ['rock', 9.4, 85.6]],
       grow: [{ piece: 'pine', n: 3, gap: 2.2 }, { piece: 'lavender', n: 4, gap: 1.2 }, { piece: 'tuft', n: 7, gap: 1 }], animals: [{ piece: 'goat', n: 2, at: [7.4, 83.6], roam: 2 }] },
 
     // The islet that is a dragon asleep, like the real one: off the west tip, lying from the south-west to the north-east
-    { id: 'drac', name: L('Sa Dragonera', 'Sa Dragonera', 'Sa Dragonera'), at: [-79.4, 8.4], sign: [-80, 17.5], view: 24,
+    { id: 'drac', name: L('Sa Dragonera', 'Sa Dragonera', 'Sa Dragonera'), at: [-79.4, 8.4], sign: [-80, 17.5], view: 24, with: 'make',
       land: [], islets: [[-80.6, 9, 2.2], [-79, 6.2, 2.4], [-77.5, 3.4, 2.1], [-76.6, 1, 1.5]], hills: [{ at: [-79.4, 6.8], r: 5, h: 2, kind: 'soft' }, { at: [-77.2, 3], r: 4.4, h: 1.4, kind: 'soft' }], plots: [],
       tint: { base: '#74c973', summer: '#8fc96f' },
       things: [['drac', -83.2, 11.4, { sea: true, up: -0.35, size: 1.15 }], ['spine', -80, 8.6, { size: 0.9 }], ['spine', -79, 6.6, { size: 1.1 }], ['spine', -78, 4.6, { size: 1.15 }], ['spine', -76.8, 2.6, { size: 0.95 }], ['tail', -74.9, -1, { sea: true, size: 0.9 }]],
