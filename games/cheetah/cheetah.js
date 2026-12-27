@@ -860,6 +860,7 @@
     $('win-chita').innerHTML = CHITA.front(Object.assign({}, S.wear, stars === 3 ? { coat: 'gold' } : {}), 'wow');
     $('win-chita').classList.toggle('gold', stars === 3);
     $('win-time').textContent = `⏱️ ${fmt(R.time)}`;
+    $('win-time').hidden = firstVisit;   // a first race is not about time
     $('win-record').hidden = !rec;
     winWords();
   }

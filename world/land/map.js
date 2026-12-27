@@ -305,14 +305,8 @@
         if (t.cloud && s.d < cam.dist * 0.62) continue; if (t.fade < 0.4 || t.veil > 0.5) continue;
         const who = t.animal || t.calls || t.prize || t.today || t.folk || t.train, q = (who ? 0.25 : 1) * w * h * (1 + Math.hypot(px - s.x, py - (s.y + m - h / 2)) / (w + h)) - t.z * 2; if ((t.home && t.corner) || verb === 'toy' || (t.piece === 'casa' && island.house)) door = t; if (q < score) { score = q; best = t; bh = h; }
       }
-<<<<<<< HEAD
-      // all of the house with the hand is its door, and nobody behind a building takes the finger from it
-      const to = homes.get(hint()); if (to && !high && !to.hidden && (to.box || to.a) && inside(to, px, py)) return to;
-=======
-      // where one tap starts to play, all of the house is its door, whoever walks before it or behind
+      // where one tap starts to play, all of the house is its door; and nobody behind a building takes the finger from it
       for (const to of homes.values()) if (to.c.go && to.a && inside(to, px, py)) return to;
-      // …and nobody who is behind a building takes the finger from it: a child with a kite behind the tree is not seen
->>>>>>> first-visit-island
       if (door && best !== door && (best.animal || best.folk) && best.z < door.z - 0.3 && inside(door, px, py)) return door;
       const who = best && (best.animal || best.prize || best.today || best.folk || best.train || best.calls), seen = face && face.wonder, near = high || (who && !seen) || (who && best.car) ? null : wonderAt(px, py), first = who ? best : seen ? null : door;
       if (near && !(first && first.z > near.z && inside(first, px, py))) return near;
@@ -715,11 +709,7 @@
       mark: (id, seek) => rest().then(() => (marks ? marks.go(id, seek) : false)),
       regions: LOOP.map((id) => regionBy(id)).map((g) => ({ id: g.id, name: g.name, shelf: g.shelf })), get where() { return paint ? where() : { region: '', whole: true }; },
       // for the tests
-<<<<<<< HEAD
-      test: { hint, get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip, care, fallen }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
-=======
-      test: { hinted: () => hint(), seenAt, get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip, care, fallen }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
->>>>>>> first-visit-island
+      test: { hint, seenAt, get marks() { return marks; }, play, leave, mine, hands, signs: () => signs, doors: () => (doors ? doors.seen() : []), get toy() { return toy ? toy.id : ''; }, get going() { return !!goal || rising || !ready; }, W, live, bits, gaps, js, homes, crowd: () => crowd, built: () => built, paint: () => paint, cam: () => cam, shown: () => shown, tap, under, act, sky, get level() { return level; }, get dots() { return { ease, steady, chip, care, fallen }; }, get fill() { return fill; }, get full() { return root.classList.contains('full'); }, get at() { return [tx, tz, v]; }, set at(p) { stop(); rising = false; [tx, tz, v] = p; look(true); told = where().region; dirty = true; }, get whole() { return whole; }, set hour(h) { hour = h; lit = -1; relight(); crowd.dusk(); dirty = true; }, get hour() { return hour; }, rain: (s) => { born = clock() - s * 1000; weather = 'rain'; }, calm: () => (weather = 'sun'), stay: () => { touched = clock() + 6e5; }, signs, slower, get face() { return face; }, wonderAt, screen: (t) => paint.toScreen(t.x, t.y, t.z) },
     };
   };
 })();
