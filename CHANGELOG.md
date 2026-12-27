@@ -4,6 +4,18 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.77.0] — 2026-12-27
+### Added
+- **A calmer first visit.** Who has never played finds three houses on the island (El bosc de la Nou, Laboratori de pocions, El circuit de na Chita) and soft clouds over the rest, instead of twenty-one houses at once. Every finished round opens one region more, five in all; a button in the list of games opens everything at any time. Families told us the whole island was too much at first.
+- **The first tap on a house goes straight into an easy round, with no menu** (`?go=1`, `go: true` in `games.js`): four pairs of the same picture, a potion of four doses, a race of five gates that waits for her first tap. The menus and the house come afterwards.
+- After her prize the big button of the corner is the way to the clouds («Cap als núvols!»), until the island is whole.
+
+### Changed
+- While the island opens there are only games, prizes and clouds: no things to choose, bag, camera, visitors or wonders, and the houses wear only their round picture.
+- Who comes in by a shared link to a game is new too. Who had already played keeps the whole island, as before.
+- The corner's page (`world/room.js`) comes behind the land, so the island starts a little lighter.
+- Service worker cache `laboratorio-mellis-1.77.0`.
+
 ## [1.76.3] — 2026-12-27
 ### Changed
 - **A mistake has a new sound, and nobody says "oh oh" any more.** Three knocks on the twins' wood that stumble down, the right-answer sound upside down (`sounds.oops`), in every game and lesson and the same in the three languages; five when no hearts are left (`sounds.noHearts`), and then the voice says only that. Chosen by ear among the ideas of three agents, after families said that the spoken "oh oh" sounded bad and could not be translated. The broken heart is bigger, with no text under it.
