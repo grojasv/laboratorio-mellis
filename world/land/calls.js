@@ -3,7 +3,7 @@
 // the wonder that comes next is half awake. No text: it is all to be seen. Brought after the first picture.
 //   const calls = Calls(W, { homes, next, hint, lately, wonder })
 //   homes: the houses (map.js) · next(id) → the drawing of the prize she plays for there, or '' while its file has not come
-//   lately() → the games she has played, the last one first · hint() → the only house that calls while she has nothing yet · wonder() → the one being built, with its site on the land
+//   lately() → the games she has played, the last one first · hint() → a house with the hand on it: nobody calls then · wonder() → the one being built, with its site on the land
 // With "reduce motion" they are there, still.
 (() => {
   const { add, INK: I, tools: { p, c, e, l } } = Pieces;
@@ -19,8 +19,7 @@
     let turn = 0, idle = 0, nap = 0, stir = 0;
     const big = (t) => W.scale(t) * (1 + W.far() * 0.7), roof = (t) => (t.a ? t.a.h * W.scale(t) : 9), seen = (t) => { const s = W.screen(t.x, t.y + 4, t.z); return s.d > 1 && s.x > 14 && s.x < W.wide() - 14 && s.y > 70 && s.y < W.tall() - 60; };
     function pick(s) {
-      const h = hint(), all = [...homes.values()].filter((t) => wait(t) && (!W.here || t.region === W.here) && seen(t)); if (!all.length || W.toy || [...homes.values()].some((t) => t.c && t.c.gift)) return null;
-      if (h) return all.find((t) => t.corner === h) || null;
+      if (hint()) return null; const all = [...homes.values()].filter((t) => wait(t) && (!W.here || t.region === W.here) && seen(t)); if (!all.length || W.toy || [...homes.values()].some((t) => t.c && t.c.gift)) return null;
       // the one she has not played for longest, and of those the one with fewest prizes: the same one three times, and then the next
       const list = lately(), when = (t) => (list.indexOf(t.corner) + 1 ? list.length - list.indexOf(t.corner) : 0), part = (t) => t.c.have / t.c.total;
       all.sort((a, b) => when(a) - when(b) || part(a) - part(b) || a.x - b.x); return all[Math.floor(turn++ / 3) % Math.min(3, all.length)];
@@ -45,10 +44,9 @@
       move(dt) {
         const now = W.now;
         for (const s of slots) {
-          if (s.home && (!wait(s.home) || !homes.has(s.home.corner) || (hint() ? s.home.corner !== hint() : W.here && s.home.region !== W.here))) { s.home = null; s.t.hidden = true; }
+          if (s.home && (!wait(s.home) || !homes.has(s.home.corner) || hint() || (W.here && s.home.region !== W.here))) { s.home = null; s.t.hidden = true; }
           if (W.calm) { if (!s.home || !seen(s.home)) { s.home = pick(s); s.side = 0; if (s.home) dress(s); } s.k = s.home ? 1 : 0; s.t0 = now - 600; if (s.home) place(s); else s.t.hidden = true; continue; }
           const q = (now - s.t0) / 1000; if (!s.home || q > 4) { s.t.hidden = true; if (now < s.t0 + 4000 + s.off * 700) continue; s.home = pick(s); s.t0 = now; s.k = 0; s.side = 0; if (!s.home) continue; dress(s); }
-          else if (hint() && q > 3.4 && q < 3.5) s.t0 = now - 600;   // while there is only one that calls, it does not duck: it looks round again
           s.k = rise((now - s.t0) / 1000); place(s);
         }
         if (W.calm || hint() || W.v > 34) return;                       // the first visit has one invitation, and so has whoever looks from higher

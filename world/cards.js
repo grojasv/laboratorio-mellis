@@ -1,6 +1,6 @@
 // The prizes of a corner (📒), one of them seen close, and where it can go visiting (🧳). It comes with the first corner (extras in
-// world.js): nothing here is needed to see the island, its list of games or a corner. Its words are world.js's (T), recorded from there.
-//   WorldCards(C) → { openTray, openCard, openTrip }   C: what world.js lends it; C.room and C.where are always the ones of now
+// world.js): nothing here is needed to see the island, its list of games or a corner. Its words are room.js's (T), recorded from there.
+//   WorldCards(C) → { openTray, openCard, openTrip }   C: what room.js lends it; C.room and C.where are always the ones of now
 window.WorldCards = (C) => {
   const M = window.Mellis, W = M.world, $ = (id) => document.getElementById(id), tray = $('tray'), pcard = $('pcard');
   const { T, esc, say, words, others, landmark, refresh, bringHome, guestsIn, go, shut, closeCard } = C;

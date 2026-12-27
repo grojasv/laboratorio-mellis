@@ -64,7 +64,7 @@
     },
   });
   add('fixture36', 'world', '#9b5de5', L('El prat dels pompons', 'El prado de los pompones', 'The pompom meadow'), 36, { sky: ['#ffe3f1', '#35245f'],
-    words: { next: [L('Feis un pompon i vendrà!', '¡Haced un pompón y vendrá!', 'Make a pompom and it will come!')], play: L('A fer-ne un!', '¡A hacer uno!', "Let's make one!"), steps: ['▶️', '🧶', '🎁'] } });
+    words: { next: [L('Feis un pompon i vendrà!', '¡Haced un pompón y vendrá!', 'Make a pompom and it will come!')], play: L('A fer-ne un!', '¡A hacer uno!', "Let's make one!") } });
 
   // ---------- Put it in any state ----------
   function set(o) {

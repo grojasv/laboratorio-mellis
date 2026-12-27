@@ -12,6 +12,7 @@ window.MELLIS_GAMES = [
     plot: 6,
     corner: 12,
     path: 'games/memory/index.html',
+    go: true,
     icon: '🐿️',
     color: '#c8733a',
     name: { ca: 'El bosc de la Nou', es: 'El bosque de Nou', en: "Nou's Wood" },
@@ -69,6 +70,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/potions/index.html',
+    go: true,
     icon: '🧪',
     color: '#2ec4b6',
     name: { ca: 'Laboratori de pocions', es: 'Laboratorio de pociones', en: 'Potion Lab' },
@@ -185,6 +187,7 @@ window.MELLIS_GAMES = [
     shelf: 'maths',
     plot: 5,
     path: 'games/cheetah/index.html',
+    go: true,
     icon: '🐆',
     color: '#e9a23b',
     name: { ca: 'El circuit de na Chita', es: 'El circuito de Chita', en: "Chita's Circuit" },

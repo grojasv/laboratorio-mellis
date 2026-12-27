@@ -8,7 +8,8 @@
 (() => {
   const M = window.Mellis, W = M.world, t = (x) => M.t(x), esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const JOCS = { ca: 'Jocs', es: 'Juegos', en: 'Games' }, ALL = { ca: 'Tots els jocs', es: 'Todos los juegos', en: 'All the games' }, AGAIN = { ca: 'Un altre pic!', es: '¡Otra vez!', en: 'Again!' },
-    NEW = { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' }, CASA = { ca: 'La casa de les Mellis', es: 'La casa de las Mellis', en: "The Mellis' house" }, CLOSE = { ca: 'Tanca', es: 'Cerrar', en: 'Close' }, PLAY = { ca: 'Juga', es: 'Juega', en: 'Play' };
+    NEW = { ca: 'NOU!', es: '¡NUEVO!', en: 'NEW!' }, CASA = { ca: 'La casa de les Mellis', es: 'La casa de las Mellis', en: "The Mellis' house" }, CLOSE = { ca: 'Tanca', es: 'Cerrar', en: 'Close' }, PLAY = { ca: 'Juga', es: 'Juega', en: 'Play' },
+    MORE = { ca: 'Hi ha més jocs davall els núvols', es: 'Hay más juegos debajo de las nubes', en: 'There are more games under the clouds' }, SHOW = { ca: 'Mostra’ls tots', es: 'Verlos todos', en: 'Show them all' };
   const TRIANGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19.4 12 7 19.4Z"/></svg>';
 
   // The small map: the coast of the land with the proportions of the real one (the land lies down: regions.js). The first one draws it, the others use it
@@ -25,10 +26,10 @@
 
   function open(tray, page) {
     const begun = M.store.get('mellis.recent', []).length || page.byShelf().some((g) => W.read(g.id).have);   // no numbers before she has played once
-    const games = page.byShelf(), gifts = W.waiting(), regions = Land.REGIONS, shelves = window.MELLIS_SHELVES;
+    const games = page.byShelf().filter((g) => W.isOpen(g.id)), gifts = W.waiting(), regions = Land.REGIONS, shelves = window.MELLIS_SHELVES;
     const row = (g, last) => {
       const x = W.read(g.id), name = esc(t(g.name)), full = x.total && x.have >= x.total;
-      return `<div class="g${last ? ' last' : ''}" style="--c:${g.color}"${last ? '' : ` data-g="${g.id}"`}><button class="g-in" data-go="${g.id}"><span class="g-art">${page.landmark(g.id)}</span><span class="g-t">${last ? `<small>${esc(t(AGAIN))}</small>` : ''}<b><i aria-hidden="true">${g.icon}</i> ${name}</b>${x.total && !last && begun ? `<span class="g-bar"><u style="--p:${Math.round((x.have / x.total) * 100)}%"></u><s>${full ? '🏆' : `${x.have}/${x.total}`}</s></span>` : ''}</span>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button><a class="g-play" href="${W.BASE}${g.path}" aria-label="${esc(t(PLAY))}: ${name}">${TRIANGLE}</a></div>`;
+      return `<div class="g${last ? ' last' : ''}" style="--c:${g.color}"${last ? '' : ` data-g="${g.id}"`}><button class="g-in" data-go="${g.id}"><span class="g-art">${page.landmark(g.id)}</span><span class="g-t">${last ? `<small>${esc(t(AGAIN))}</small>` : ''}<b><i aria-hidden="true">${g.icon}</i> ${name}</b>${x.total && !last && begun ? `<span class="g-bar"><u style="--p:${Math.round((x.have / x.total) * 100)}%"></u><s>${full ? '🏆' : `${x.have}/${x.total}`}</s></span>` : ''}</span>${gifts.includes(g.id) ? '<b class="w-got" aria-hidden="true">🎁</b>' : ''}</button><a class="g-play" data-id="${g.id}" href="${W.play(g.id)}" aria-label="${esc(t(PLAY))}: ${name}">${TRIANGLE}</a></div>`;
     };
     const casa = `<div class="g casa"><button class="g-in" data-go="casa"><span class="g-art">${window.Pieces ? window.Pieces.svg('casa') : '<em>🏡</em>'}</span><span class="g-t"><b>${esc(t(CASA))}</b></span></button></div>`;
     const one = (r, i) => {
@@ -37,8 +38,10 @@
     };
     // the last one she played, on its own and before the rest; nothing on her first day, when she has not played yet
     const last = M.store.get('mellis.recent', []).map((id) => games.find((g) => g.id === id)).find(Boolean);
-    const order = [...shelves.map((s) => regions.find((r) => r.shelf === s.id)).filter(Boolean), ...regions.filter((r) => !r.shelf)], out = page.only ? order.filter((r) => r.shelf) : order;
-    tray.innerHTML = `<div class="tray-box list"><div class="tray-head"><h2>${esc(t(ALL))}</h2>${page.only ? `<a class="x" href="${W.BASE}index.html" aria-label="home">🏠</a>` : `<button class="x" aria-label="${esc(t(CLOSE))}">✕</button>`}</div><div class="places">${last ? row(last, true) : ''}${out.map(one).join('')}</div></div>`;
+    const order = [...shelves.map((s) => regions.find((r) => r.shelf === s.id)).filter(Boolean), ...regions.filter((r) => !r.shelf)].filter((r) => W.isOpen(r.shelf || r.with)), out = page.only ? order.filter((r) => r.shelf) : order;
+    // what she has not opened yet: something to find, and a button for who wants it all now
+    const more = W.whole() ? '' : `<div class="g-sky"><p><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M10 27Q1 26 3 18Q6 12 13 14Q17 3 28 5Q37 6 39 13Q50 9 54 18Q56 26 47 27Z"/></svg>${esc(t(MORE))}</p><button class="g-more">${esc(t(SHOW))}</button></div>`;
+    tray.innerHTML = `<div class="tray-box list"><div class="tray-head"><h2>${esc(t(ALL))}</h2>${page.only ? `<a class="x" href="${W.BASE}index.html" aria-label="home">🏠</a>` : `<button class="x" aria-label="${esc(t(CLOSE))}">✕</button>`}</div><div class="places">${last ? row(last, true) : ''}${out.map(one).join('')}${more}</div></div>`;
     tray.hidden = false;
     const stick = () => tray.querySelectorAll('[data-g]').forEach((el) => { if (fresh(el.dataset.g) && !el.querySelector('.g-new')) el.firstElementChild.insertAdjacentHTML('beforeend', `<em class="g-new">${esc(t(NEW))}</em>`); });
     stick(); getNews().then(stick);
