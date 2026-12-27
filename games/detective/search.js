@@ -6,8 +6,8 @@
   const M = window.Mellis, { keyhole, lying } = window.DTraces;
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
-  // items = [{ clue | door, x, y (percent of the painting), done, seen, label }]
-  // opts = { image, items, compass, intro, onSeen(item), onOpen(item, button) }
+  // items = [{ clue | door, art (when it does not lie there as its kind does), x, y (percent of the painting), done, seen, label }]
+  // opts = { image, items, compass, intro, hand (the first round: a finger shows how), onSeen(item), onOpen(item, button) }
   function mount(el, opts) {
     const { items } = opts;
     el.classList.add('search');
@@ -20,7 +20,7 @@
 
     // every trace twice: in the painting, under the dark, and as a button over it once the light has found it
     const spots = items.map((item, i) => {
-      const art = item.door ? keyhole : lying(item.clue), place = `left:${item.x}%;top:${item.y}%`;
+      const art = item.door ? keyhole : item.art || lying(item.clue), place = `left:${item.x}%;top:${item.y}%`;
       if (!item.done && !item.seen) world.insertAdjacentHTML('beforeend', `<span class="trace" style="${place}">${art}</span>`);
       over.insertAdjacentHTML('beforeend', `<button class="trace pin${item.done ? ' found' : ''}" data-id="${i}" style="${place}" aria-label="${item.label}" ${item.done || item.seen ? '' : 'hidden'}>${art}</button>`);
       const button = over.lastElementChild;
@@ -39,11 +39,33 @@
       h = Math.max(H, W / 1.5); w = h * 1.5;
       for (const layer of [world, over]) { layer.style.width = w + 'px'; layer.style.height = h + 'px'; }
       el.style.setProperty('--trace', clamp(h * .17, 62, 96) + 'px');
-      light = light || { x: W / 2, y: H * .42 };
+      light = light || (opts.hand ? beside(items[0]) : { x: W / 2, y: H * .42 });
       light.x = clamp(light.x, 0, W); light.y = clamp(light.y, 0, H);
       goal = null;
       draw();
     }
+    // The first round: the light waits with a trace at its edge, and a finger carries it a little that way and back until she does.
+    // When it shines, the finger taps it. After the first trace there is no finger any more.
+    const beside = ({ x, y }) => ({ x: (x / 100 + (x < 50 ? 1 : -1) * radius() * .95 / w) * W, y: (y / 100 - radius() * .95 / h) * H });
+    let hand = null, waving = 0;
+    function beckon() {
+      if (!opts.hand || hand || lit || items.some(it => it.done)) return;
+      const found = items.find(it => it.seen), { x, y } = found || items[0];
+      hand = document.createElement('span');
+      hand.className = 'hand' + (found ? ' tap' : '');
+      hand.textContent = '👆';
+      if (found || M.calm) { Object.assign(hand.style, { left: x + '%', top: y + '%' }); over.append(hand); return; }
+      el.append(hand);
+      const from = light, to = { x: x / 100 * W, y: y / 100 * H }, t0 = performance.now();
+      (function wave(now) {
+        const k = .5 * (1 - Math.cos((now - t0) / 1900 * 2 * Math.PI)) / 2;
+        light = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+        hand.style.transform = `translate3d(${light.x}px, ${light.y}px, 0)`;
+        draw();
+        waving = requestAnimationFrame(wave);
+      })(t0);
+    }
+    function away() { cancelAnimationFrame(waving); if (hand) hand.remove(); hand = null; }
     const radius = () => clamp(Math.min(W, H) * .26, 70, 118);
     function draw() {
       pan = { x: light.x / W * (w - W), y: light.y / H * (h - H) };
@@ -66,6 +88,7 @@
     }
     function shine(s) {
       s.item.seen = true;
+      away();
       s.button.hidden = false;
       s.under.remove();
       quiet = 0;
@@ -87,6 +110,7 @@
       if (goal) frame = requestAnimationFrame(step);
     }
     function go(x, y) {
+      away();
       goal = { x: clamp(x, 0, W), y: clamp(y, 0, H) };
       quiet = 0;
       if (!frame) frame = requestAnimationFrame(step);
@@ -98,6 +122,8 @@
     const lift = e => (e.pointerType === 'mouse' ? 0 : 58);
     el.onpointerdown = e => {
       if (lit) return;
+      away();
+      quiet = 0;
       held = false;
       from = { ...spot(e), id: e.pointerId };
       if (e.target.closest('.trace')) goal = null; else go(from.x, from.y);
@@ -117,6 +143,7 @@
     const idle = setInterval(() => {
       if (document.hidden || lit) return;
       quiet++;
+      if (quiet > (items.some(it => it.seen) ? 1 : 2) && !from) beckon();
       if (quiet < 6 || quiet % 3) return;
       const waiting = left().filter(s => !s.item.seen).sort((a, b) => Math.hypot(pos(a).x - light.x, pos(a).y - light.y) - Math.hypot(pos(b).x - light.x, pos(b).y - light.y))[0];
       if (!waiting) return;
@@ -134,11 +161,12 @@
     const watcher = new ResizeObserver(size);
     watcher.observe(el);
     // the first time she sees the whole place in the light, and then… click
-    if (opts.intro && !M.calm) { lights(true); later(() => { M.sounds.tick(); lights(false); }, 1500); }
+    if (opts.intro && !M.calm) { lights(true); later(() => { M.sounds.tick(); lights(false); beckon(); }, 1500); }
+    else beckon();
     if (!left().length) lights(true);
     return {
       lights, shine: i => { const s = spots[i]; if (!s.item.seen) shine(s); },
-      destroy() { closed = true; cancelAnimationFrame(frame); clearInterval(idle); timers.forEach(clearTimeout); watcher.disconnect(); },
+      destroy() { closed = true; cancelAnimationFrame(frame); away(); clearInterval(idle); timers.forEach(clearTimeout); watcher.disconnect(); },
     };
   }
   window.DSearch = { mount };

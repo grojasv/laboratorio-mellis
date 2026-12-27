@@ -140,6 +140,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/detective/index.html',
+    go: true,
     icon: '🕵️',
     color: '#ff9f1c',
     name: { ca: 'Agència de detectives', es: 'Agencia de detectives', en: 'Detective Agency' },

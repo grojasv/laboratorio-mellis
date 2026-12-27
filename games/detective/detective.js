@@ -63,6 +63,10 @@
     picture.onload = () => { if (shownPlace === place) canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height); };
     picture.src = image(place);
   }
+  // The first round (?go=1): straight into the dark, two traces, three suspects and her first prize. It touches nothing she has saved.
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';
+  document.body.classList.toggle('first-round', firstVisit);
+  function begin() { open({ ...C.first(), title: X.gift, first: true }); }
   function render(fn, ...args) {
     if (dispose) dispose();
     dispose = null;
@@ -136,13 +140,13 @@
     open({ ...mystery, golden, second: golden ? pick(C.locations.filter(p => p.id !== mystery.location)).id : null });
   }
   function open(mystery) {
-    game = { ...mystery, starter, shown: 0, remaining: 5000, locationNow: mystery.location, crossed: false, found: [], missed: new Set(), crossedOut: new Set() };
+    game = { ...mystery, starter, shown: mystery.first ? mystery.clues.length : 0, remaining: 5000, locationNow: mystery.location, crossed: false, found: [], missed: new Set(), crossedOut: new Set() };
     game.items = game.clues.map((clue, i) => ({ i, clue, x: mystery.spots[i][0], y: mystery.spots[i][1] }));
     if (team) {
       starter = 3 - starter;
       save('nextStarter', starter);
     }
-    round = M.round({ heartsEl: $('hearts'), onOut: () => (mystery.made ? openMade(mystery.made) : start()) });
+    round = M.round({ heartsEl: $('hearts'), onOut: () => (mystery.first ? begin() : mystery.made ? openMade(mystery.made) : start()) });
     round.start();
     render(team ? handoff : scene);
   }
@@ -167,31 +171,47 @@
     say($('view').querySelector('h2').textContent);
   }
   function scene() {
+    const { locationNow, found, clues, golden, first } = game, all = complete();
+    if (first && all) return render(board);
     on('back', () => render(leave, screen));
-    const { locationNow, found, clues, golden } = game, all = complete();
     const place = placeName(locationNow);
-    const action = all ? L('Toca els sospitosos.', 'Toca a los sospechosos.', 'Tap Suspects.') :
+    const action = first ? L('Mou la llanterna i descobreix qui ha amagat el regal!', '¡Mueve la linterna y descubre quién ha escondido el regalo!', 'Move the torch and find out who hid the present!') : all ? L('Toca els sospitosos.', 'Toca a los sospechosos.', 'Tap Suspects.') :
       L('Mou la llanterna i cerca els rastres!', '¡Mueve la linterna y busca los rastros!', 'Move the torch and look for traces!');
     $('view').innerHTML = `
       <div class="scene-head"><small>${team ? player(turn()) : golden ? '🌟 '+labels.golden() : place}</small>
         <button id="question">${game.item} ${t(game.title)} 🔊</button></div>
       <div id="dark"></div>
-      <div class="row foot"><span>${all ? action : '🔦 ' + action}</span>
-      ${!team || all?btn('suspects', labels.suspects()+' →', all ? 'action' : 'soft'):''}</div>`;
-    const read = () => say(t(game.title) + ' ' + action);
+      <div class="row foot">${first ? `<div class="corners">${clues.map((_, n) => (n < found.length ? `<i class="had">${T.icon(clues[found[n]])}</i>` : '<i>?</i>')).join('')}</div>` : `<span>${all ? action : '🔦 ' + action}</span>
+      ${!team || all?btn('suspects', labels.suspects()+' →', all ? 'action' : 'soft'):''}`}</div>`;
+    const read = () => say(first ? action : t(game.title) + ' ' + action);
     on('question', read);
     if (found.length) say(action); else read();
     if ($('suspects')) on('suspects', () => render(board));
     // The traces still to be found here. In a team the ones already read are gone: that clue is the other detective's.
-    const items = game.items.filter(it => !it.done || !team).map(it => ({ ...it, label: labels.clue() + ' ' + (it.i + 1), origin: it }));
+    const items = game.items.filter(it => !it.done || !team).map(it => ({ ...it, label: labels.clue() + ' ' + (it.i + 1), origin: it, art: first && it.clue.kind === 'photo' && T.icon(it.clue) }));
     if (passageDue()) items.push({ door: true, x: game.door[0], y: game.door[1], label: labels.tunnel() });
     const search = window.DSearch.mount($('dark'), {
-      image: image(locationNow), items, compass: solved >= 3, intro: !game.entered,
+      image: image(locationNow), items, compass: solved >= 3 && !first, intro: !game.entered, hand: first,
       onSeen: it => { if (it.origin) it.origin.seen = true; },
-      onOpen(it) { if (it.door) render(tunnel); else if (it.done) render(evidence, it.i); else render(puzzle, it.i); },
+      onOpen(it, button) { if (first) pocket(it, button, search); else if (it.door) render(tunnel); else if (it.done) render(evidence, it.i); else render(puzzle, it.i); },
     });
     game.entered = true;
     dispose = search.destroy;
+  }
+  // The first round's traces are the clue themselves: a tap and it flies to its pocket, while the twins say what it tells.
+  function pocket(it, button, search) {
+    if (it.done) return;
+    const n = game.found.push(it.i) - 1, slot = $('view').querySelectorAll('.corners i')[n], icon = T.icon(it.clue);
+    it.done = it.origin.done = true;
+    M.sounds.pop();
+    M.fly(button, slot, { html: `<div style="width:72px">${icon}</div>`, scale: .7 }).then(() => { slot.className = 'had'; slot.innerHTML = icon; M.sounds.match(); });
+    button.remove();
+    if (complete()) search.lights(true);
+    // to the suspects when it is said, and not before she has seen it land
+    let left = 2, wait;
+    const go = () => { if (!--left) render(board); };
+    if (complete()) { wait = setTimeout(go, M.calm ? 600 : 1500); dispose = () => { left = 9; clearTimeout(wait); search.destroy(); }; }
+    M.speak(M.spoken(t(D.text(it.clue))), M.lang, complete() ? { onend: go } : undefined);
   }
   function puzzle(i) {
     const passage = i === -1;
@@ -321,11 +341,16 @@
     $('view').innerHTML = `
       <div class="cork"><h2>${prompt}</h2>
       <div class="notes"></div><p id="caption"></p>
-      <div class="lineup ${people.length > 4 ? 'many':''}">${people.map((p, i) => photo(p, i, 'button', game.looking === i ? ' looking' : '')).join('')}</div>
-      ${complete()?'':btn('search','🔍 '+labels.next())}<svg class="thread"></svg></div>`;
+      <div class="lineup ${people.length > 4 ? 'many' : game.first ? 'three' : ''}">${people.map((p, i) => photo(p, i, 'button', game.looking === i ? ' looking' : '')).join('')}</div>
+      ${game.first ? btn('accuse', '🔍 ' + itsYou(), 'action first-pick') : complete()?'':btn('search','🔍 '+labels.next())}<svg class="thread"></svg></div>`;
     if ($('search')) on('search', () => render(scene));
     reminders(game);
-    each('person', i => render(talk, +i));
+    if (game.first) {   // she points at one, the thread runs to it, and the button says it
+      const point = () => { $('view').querySelectorAll('.person').forEach((b, i) => b.classList.toggle('looking', i === game.looking)); $('accuse').disabled = game.looking == null; thread(); };
+      each('person', i => { if (round.busy) return; game.looking = +i; M.sounds.pop(); point(); });
+      on('accuse', () => accuse(game.looking));
+      point();
+    } else each('person', i => render(talk, +i));
     say(prompt);
   }
   function boardExample() {
@@ -348,6 +373,16 @@
     on('replay', replay);
     replay();
   }
+  const itsYou = () => L('Ets tu!', '¡Eres tú!', 'It’s you!');
+  async function accuse(i) {
+    if (round.busy || game.closed) return;
+    if (i !== game.answer) {
+      const { reveal } = await round.wrong('answer');
+      if (game.first) game.looking = null;
+      if (!reveal) return render(board);
+    }
+    closeCase();
+  }
   function talk(i) {
     const p = { ...C.characters[game.people[i].id], ...game.people[i] }, out = game.crossedOut.has(i);
     game.looking = i;
@@ -357,7 +392,7 @@
       <button id="portrait" class="looking">${card(p)}${T.chips(game.clues, p)}<span>${p.name} 🔊</span>${out ? crossed : ''}</button>
       <p class="says">“${t(p.line)}”</p>
       <div class="row">${btn('cross', out ? '↩️' : '✕', 'soft')}
-      ${complete() ? btn('accuse', '🔍 '+L('Ets tu!', '¡Eres tú!', 'It’s you!')):''}</div><svg class="thread"></svg></div>`;
+      ${complete() ? btn('accuse', '🔍 '+itsYou()):''}</div><svg class="thread"></svg></div>`;
     thread();
     each('note', n => say(t(D.text(game.clues[n]))));
     $('cross').setAttribute('aria-label', out ? L('Recupera','Recuperar','Put back') : L('Descarta','Descartar','Rule out'));
@@ -365,15 +400,7 @@
     on('cross', () => { if (out) game.crossedOut.delete(i); else game.crossedOut.add(i); render(board); });
     say(complete() ? L('Si encaixa, toca la lupa.', 'Si encaja, toca la lupa.', 'If they match, tap the magnifying glass.') :
       L('Toca la creu per descartar.', 'Toca la cruz para descartar.', 'Tap the cross to rule them out.'));
-    if (!complete()) return;
-    on('accuse', async () => {
-      if (round.busy || game.closed) return;
-      if (i !== game.answer) {
-        const { reveal } = await round.wrong('answer');
-        if (!reveal) return render(board);
-      }
-      closeCase();
-    });
+    if (complete()) on('accuse', () => accuse(i));
   }
   function closeCase() {
     if (game.closed) return;
@@ -381,6 +408,13 @@
     game.stars = round.stars();
     M.world.win('detective', game.stars);
     const p = game.people[game.answer], had = new Set(office.won().map(w => w.id));
+    const act = () => reconstruct(game.id, p.id, p.look, game.people.map(q => q.id), labels.next, () => {
+      render(finish);
+      M.sounds.win();
+      M.confetti();
+    });
+    game.won = [];
+    if (game.first) return act();
     save('solved', ++solved);
     if (game.stars === 3) save('gold', ++gold);
     album.unshift({ id: game.id, who: p.id, look: p.look, g: game.stars === 3, trail: game.golden });
@@ -395,11 +429,7 @@
     save('cases', book);
     game.won = office.won().filter(w => !had.has(w.id));
     office.look(game.location);
-    reconstruct(game.id, p.id, p.look, game.people.map(q => q.id), labels.next, () => {
-      render(finish);
-      M.sounds.win();
-      M.confetti();
-    });
+    act();
   }
   // La reconstrucció. Whatever was won is already saved: the theatre only tells how it happened.
   function theatre(opts) {
@@ -411,10 +441,20 @@
   }
   function reconstruct(id, who, look, crowd, next, onNext) {
     const seats = [...new Set([...crowd, ...[9, 0, 4, 13, 10, 15].map(n => (n + who) % C.characters.length)])].filter(n => n !== who).slice(0, 6);
-    theatre({ id, who, look, place: C.placeOf(id), line: () => t(C.find(id).ending), crowd: seats, next, onNext });
+    theatre({ id, who, look, place: C.placeOf(id) || game.location, line: () => t((C.find(id) || game).ending), crowd: seats, next, onNext });
   }
   function finish() {
     const p = game.people[game.answer], golden = game.stars === 3;
+    const still = () => window.DStage.still($('view').querySelector('.still'), { id: game.id, who: p.id, look: p.look, place: game.location });
+    if (game.first) {   // one way forward only: the present
+      $('view').innerHTML = `<div id="win" class="verdict${golden ? ' gold' : ''}"><div id="portrait"><div class="still"></div><em class="seal">${t(X.stamp)}</em><span>${p.name}</span></div>
+        <div class="rank">${golden ? '<b class="badge">🥇</b>' : ''}${M.starsHTML(game.stars)}</div>
+        <div class="handing"><div class="bearer" aria-hidden="true">${art.actor(p.id, p.look)}<i>🎁</i></div><div id="gift"></div></div></div>`;
+      M.world.gift($('gift'), 'detective');
+      still();
+      say(labels.solved());
+      return;
+    }
     const odd = game.odd != null && F.STORIES[friend.story].traces[game.odd], ready = friend.traces === 6;
     const line = game.made ? L('Entre totes dues, cas resolt!', '¡Entre las dos, caso resuelto!', 'You two solved it together!') : labels.solved();
     $('view').innerHTML = `<div class="verdict${golden ? ' gold' : ''}">
@@ -426,7 +466,7 @@
       <div class="handing"><div class="bearer" aria-hidden="true">${art.actor(p.id, p.look)}<i>🎁</i></div><div id="gift"></div>${btn('again', '🎲', 'soft')}${btn('homebase','🏠','soft')}</div></div>`;
     M.world.gift($('gift'), 'detective');                       // whoever did it brings the parcel, to make up for it
     $('again').setAttribute('aria-label', labels.newCase());
-    window.DStage.still($('view').querySelector('.still'), { id: game.id, who: p.id, look: p.look, place: game.location });
+    still();
     $('homebase').setAttribute('aria-label', labels.agency());
     on('portrait', () => reconstruct(game.id, p.id, p.look, game.people.map(q => q.id), labels.back, () => render(finish)));
     on('homebase', home);
@@ -444,5 +484,6 @@
   M.music.button($('music'));
   M.music.play('jazz');
   M.onLang(() => { if (stage) stage.relabel(); else screen(); });
-  render(lobby);
+  if (firstVisit) begin(); else render(lobby);
+  window.__detective = () => game;   // for the tests
 })();

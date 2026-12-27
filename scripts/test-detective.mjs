@@ -224,8 +224,8 @@ for (const bad of [null, 'x', {}, { story: 'cake', who: 0, look: 1, level: 1, ki
   const window = { Mellis: { store: memory(), shuffle, pick, t: x => x.ca } }, box = vm.createContext({ window, Math: Object.create(Math, { random: { value: random } }) });
   for (const f of ['art', 'clues', 'cases', 'traces', 'props', 'friends', 'plays', 'labels-data', 'book']) vm.runInContext(readFileSync(new URL(`../games/detective/${f}.js`, import.meta.url), 'utf8'), box);
   const F = window.DFriends;
-  same(Object.keys(window.DPlays).sort(), [...stories.map(s => s.id), ...F.STORIES.map(s => s.id), 'party'].sort());
-  same(Object.keys(window.DBeats).sort(), stories.map(s => s.id).sort());   // every culprit says goodbye
+  same(Object.keys(window.DPlays).sort(), [...stories.map(s => s.id), ...F.STORIES.map(s => s.id), 'party', 'gift'].sort());
+  same(Object.keys(window.DBeats).sort(), [...stories.map(s => s.id), 'gift'].sort());   // every culprit says goodbye
   const { read, PRIZES } = window.DBook, e = { who: 3, look: 9 };
   unique(PRIZES.map(p => p.id));
   for (const p of PRIZES) { localized(window.DLabels.prizes[p.id]); assert.ok(!/undefined|NaN/.test(p.draw())); }
@@ -259,6 +259,27 @@ for (const bad of [null, 'x', {}, { story: 'cake', who: 0, look: 1, level: 1, ki
   assert.equal(DCases.make(2, 'museum', { solved, story: 'moon' }).id, 'moon');
 }
 
+// ---------- the first round: three suspects and two traces that leave one, not one of the 36, and nothing saved ----------
+{
+  const box = memory(), { DCases, DClues } = load(box), dealt = new Set();
+  for (let i = 0; i < 3000; i++) {
+    const { id, ending, location, spots, clues, people, answer } = DCases.first();
+    assert.ok(!DCases.find(id));
+    localized(ending);
+    same(clues.map(c => c.kind).sort(), ['photo', 'tuft']);
+    unique(people.map(p => p.id));
+    assert.equal(people.length, 3);
+    same(people.filter(p => clues.every(c => DClues.fits(c, p))), [people[answer]]);
+    for (const c of clues) assert.equal(people.filter(p => !DClues.fits(c, p)).length, 1, 'each trace rules out one');
+    unique(people.filter(p => !clues.every(c => DClues.fits(c, p))).map(p => clues.findIndex(c => !DClues.fits(c, p))));
+    for (const p of people) assert.ok([1, 2, 4].includes(p.look), 'everybody wears one thing');
+    assert.ok(DCases.locations.some(l => l.id === location) && spots.length === 2 && spots.every(Boolean));
+    dealt.add([location, answer, people[answer].id, people[answer].look].join());
+  }
+  assert.ok(dealt.size > 200);
+  same(box.data, {});
+}
+
 // A blocked or broken save still deals, also when the chosen place repeats.
 for (const saved of ['invalid', [], { places: 8, cast: [null, 100], bakery: {}, kinds: ['old'], puzzles: [3] }]) {
   const blocked = load({ get: () => saved, set: () => false }).DCases, ids = new Set();
@@ -269,4 +290,4 @@ for (const saved of ['invalid', [], { places: 8, cast: [null, 100], bakery: {}, 
   }
   assert.equal(ids.size, 6);
 }
-console.log('detective: 12,000 cases with one culprit who needs every trace, 13 kinds of task with one answer, 36 stories acted out and dealt once each, 4,000 cases made by a twin, three secret friends, reloads and blocked storage passed');
+console.log('detective: 12,000 cases with one culprit who needs every trace, 13 kinds of task with one answer, 36 stories acted out and dealt once each, 4,000 cases made by a twin, 3,000 first rounds, three secret friends, reloads and blocked storage passed');

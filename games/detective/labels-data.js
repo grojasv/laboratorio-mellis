@@ -19,6 +19,7 @@ window.DLabels = {
   dir: [{ ca: 'amunt', es: 'arriba', en: 'up' }, { ca: 'a la dreta', es: 'a la derecha', en: 'right' }, { ca: 'avall', es: 'abajo', en: 'down' }, { ca: 'a l’esquerra', es: 'a la izquierda', en: 'left' }],
   row: { ca: 'fila', es: 'fila', en: 'row' }, column: { ca: 'columna', es: 'columna', en: 'column' },
   meow: { ca: 'MÈU!', es: '¡MIAU!', en: 'MIAOW!' }, soft: { ca: 'puf…', es: 'puf…', en: 'puff…' },
+  gift: { ca: 'Qui ha amagat el regal?', es: '¿Quién ha escondido el regalo?', en: 'Who hid the present?' },   // the first round's own mystery
   photo: { ca: 'Foto', es: 'Foto', en: 'Photo' }, piece: { ca: 'Tros', es: 'Trozo', en: 'Piece' }, option: { ca: 'Opció', es: 'Opción', en: 'Option' },
   who: { ca: 'Qui és?', es: '¿Quién es?', en: 'Who is it?' }, make: { ca: 'Crea un cas', es: 'Crea un caso', en: 'Make a case' },
   watch: { ca: 'Mira-ho!', es: '¡Míralo!', en: 'Watch it!' }, again: { ca: 'Torna-ho a veure', es: 'Volver a verlo', en: 'Watch it again' }, skip: { ca: 'Salta', es: 'Saltar', en: 'Skip' },

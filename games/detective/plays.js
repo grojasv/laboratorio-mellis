@@ -53,6 +53,20 @@
       s.rain([s.P.bit('#ff5d7d'), s.P.bit('#ffcb57'), s.P.bit('#5cc0ff'), s.P.star], 2600, 4400, 40, { w: 4 });
       s.sound(6800, 'fanfare'); s.burst([s.P.heart, s.P.star], 50, 50, 6800, 14, { w: 8, far: 46, ms: 1200, z: 99 }); s.hop(g, 6900, 4, 3); s.hop(w, 6900, 6, 3); s.hop(f, 6900, 6, 3);
     },
+    // ---------- the first round (cases.js, first): the present was for her ----------
+    gift(s) {
+      s.prop(s.P.crate, { x: 70, y: 95, w: 36, z: 90 });
+      const a = lead(s, -14), gift = s.prop(s.P.gift, { x: 0, y: 80, w: 19, z: 85, on: a });
+      s.arm(a, 'r', 70, 0, 1); s.arm(a, 'l', 40, 0, 1);
+      let t = s.walk(a, 30, 0, 1100);
+      s.to(gift, { x: 44 }, 0, 1100, 'linear'); drop(gift);
+      s.arc(gift, { x: 70, y: 74 }, t, 380, 12); s.to(gift, { y: 95 }, t + 380, 260); s.sound(t + 600, 'soft');   // down behind the crate
+      s.arm(a, 'r', 0, t + 400); s.arm(a, 'l', 0, t + 400); s.mood(a, 'joy', t + 700); s.sound(t + 700, 'laugh'); s.shake(a, t + 700, 2, 4, 90);
+      t += 1300;
+      s.arc(gift, { x: 70, y: 74 }, t, 480, 22); s.to(gift, { s: 1.35 }, t, 480); s.sound(t, 'boing'); s.sound(t + 450, 'fanfare');
+      s.burst([s.P.star, s.P.heart, s.P.bit('#5cc0ff')], 70, 58, t + 400, 12, { w: 6, far: 34, z: 99 });
+      a.last = t + 700;
+    },
     // ---------- the bakery ----------
     cake(s) {
       s.prop(s.P.table, { x: 56, y: 93, w: 40, z: 80 });
@@ -492,6 +506,7 @@
   };
   // how the culprit says goodbye in each one (finale in stage.js)
   window.DBeats = {
+    gift: 'kiss',
     cake: 'kiss', letter: 'giggle', flour: 'bow', bread: 'giggle', jam: 'giggle', cookies: 'kiss', butterflies: 'bow', nose: 'kiss', popcorn: 'bow', balloons: 'giggle', cards: 'bow', drum: 'giggle',
     crown: 'kiss', key: 'spin', flag: 'giggle', moat: 'spin', bell: 'bow', throne: 'spin', bags: 'spin', whistle: 'bow', ticket: 'spin', clock: 'kiss', ducks: 'bow', scarf: 'kiss',
     dragon: 'giggle', honey: 'flip', leaves: 'bow', acorn: 'giggle', lights: 'bow', mushroom: 'kiss', dino: 'spin', portrait: 'giggle', moon: 'kiss', statue: 'flip', gem: 'bow', space: 'giggle',

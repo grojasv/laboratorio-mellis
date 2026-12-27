@@ -10,6 +10,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - **Bons amics** opens on Jan's scraped knee on a first visit. She can see what laughing does, wipe his tears and put on the plaster for her first parcel.
 - **El mercat de la Guardiola: first round (`?go=1`, `go: true`).** Straight into four customers on a simpler counter with 1 € and 2 € coins (one coin, another coin, 2 + 1, 2 + 2), a finger on the first coin and on Pay, and a short *Tot venut!* with those four straight to the parcel, with no long ticket.
 - **Què tenc al cap?** opens with three solo guesses and a turn describing a card to Capell, who makes two silly guesses before he gets it.
+- **The first round of Agència de detectives** (`?go=1`): straight into the dark with a finger on the torch, two traces, three suspects, «Ets tu!» and a small reconstruction of its own. None of the 36 mysteries is used, and nothing she has saved is touched.
 ### Changed
 - The first round is for anyone who has no prize of that game yet, also with the whole island open (before, only while there were clouds).
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.

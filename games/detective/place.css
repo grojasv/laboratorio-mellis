@@ -33,6 +33,12 @@
 .corners .had, .corners .now { border: 0; background: white; box-shadow: 0 2px 4px #0004; } .corners .now { outline: 3px solid #e2a63d; } .corners svg { max-height: 32px; }
 .evidence .row { padding-bottom: 6px; } .evidence .action { font-size: 1.2rem; min-height: 54px !important; }
 
+/* the first round: nothing to go back to, two pockets for the clues, three suspects in a row and the button that waits for one */
+.first-round :is(#back, #book) { display: none; } .first-round #status { justify-content: center; }
+.foot .corners i { width: 56px; height: 56px; background: #fffaf0d9; } .foot .corners .had { background: white; } .foot .corners svg { max-height: 46px; }
+#view .lineup.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 520px; } body.first-round #view .cork .note { width: 88px; height: 88px; padding: 8px; } body.first-round #view .cork .note svg { max-height: 72px; }
+#view .cork .first-pick { min-height: 58px; padding-inline: 26px; font-size: 1.35rem; } .first-pick:disabled { visibility: hidden; }
+
 /* the board */
 .cork { flex: 1; position: relative; display: grid; align-content: space-evenly; justify-items: center; gap: 8px; padding: 12px 8px; color: var(--pen); border: 9px solid #7d4a2a; border-radius: 12px; box-shadow: 0 8px 24px #0009, inset 0 2px 9px #3a1d0c99;
   background: radial-gradient(#8f5a2c80 1.2px, #0000 1.8px) 0 0/13px 11px, radial-gradient(#e0b27766 1.4px, #0000 2px) 5px 7px/17px 15px, #c18a52; }

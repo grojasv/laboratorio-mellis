@@ -19,7 +19,11 @@
 .twinkle { position: absolute; translate: -50% -50%; font-size: 26px; }
 .compass { position: absolute; right: 9px; bottom: 9px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(#fffdf5 55%, #f0bf4f 58% 72%, #8a5a2a 76%); box-shadow: 0 2px 7px #000a; pointer-events: none; }
 .compass i { position: absolute; left: 50%; top: 50%; width: 10px; height: 34px; margin: -17px -5px; background: linear-gradient(#d23c44 50%, #51617c 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* the first round's finger: its tip is where the light is, or on the trace that shines */
+.hand { position: absolute; left: 0; top: 0; margin: 0 0 0 -.42em; font-size: 50px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 4px #000c); }
+.hand.tap { margin-top: .3em; }
 @media (prefers-reduced-motion: no-preference) {
+  .hand.tap { animation: tap-trace .6s ease-in-out infinite alternate; } @keyframes tap-trace { to { translate: 0 -11px; } }
   .search .pin:not(.found) { animation: glow 1.5s ease-in-out infinite; } @keyframes glow { 50% { scale: 1.1; } }
   .peek i { animation: blink 4.6s calc(var(--i) * 1.3s) infinite; } @keyframes blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
   .twinkle { animation: twinkle 1.5s ease-in-out both; } @keyframes twinkle { 0%, 100% { opacity: 0; scale: .4; } 50% { opacity: 1; scale: 1.2; } }
