@@ -26,6 +26,31 @@
     <div id="controls"></div>
   </header>
 
+  <!-- First visit: Capell can see the card on her head. -->
+  <main id="solo" class="screen" hidden>
+    <div class="solo-score">
+      <div id="solo-hearts"></div>
+      <div id="collection"></div>
+    </div>
+    <div class="theatre">
+      <button id="clue" class="kit-bubble" data-tail="bottom" aria-live="polite"></button>
+      <div class="portrait">
+        <div class="mirror">
+          <div id="twin"></div>
+          <div class="capell" id="solo-hat" data-host></div>
+          <button id="secret">?</button>
+        </div>
+      </div>
+    </div>
+    <div id="guesses"></div>
+    <div id="verdict" hidden>
+      <button id="no" class="judge skip">
+        <svg class="judge-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 14L50 50M50 14L14 50" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
+      </button>
+      <button id="yes" class="judge got"></button>
+    </div>
+  </main>
+
   <!-- Who plays, and with which cards -->
   <main id="setup" class="screen">
     <div class="host-row">

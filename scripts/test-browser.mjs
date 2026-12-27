@@ -1794,6 +1794,50 @@ test('first visit: shop serves four customers with whole-euro coins to the parce
   assert.equal(await page.evaluate(() => localStorage.getItem('mellis.shop.weak')), null);
 });
 
+
+test('first visit: hat: three guesses upright, one miss, then she describes and judges Capell', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/hat/index.html?go=1');
+  await page.evaluate(() => __hat.speed(0, 0, 0, 0, 0)); // skip the pause for her to speak
+  const pictures = page.locator('#guesses button');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForFunction(i => [...document.querySelectorAll('#collection span')].filter(s => s.textContent !== '?').length === i, i);
+    assert.equal(await page.locator('html[data-sideways]').count(), 0);
+    assert.equal(await pictures.count(), 3);
+    await inTheClear(page, '#guesses button, #clue, #secret', 'hat: her guesses');
+    assert.ok((await page.locator('#secret').boundingBox()).width >= 44);
+    const pic = await page.evaluate(() => __hat().current.pic);
+    const answer = pictures.filter({ hasText: pic });
+    assert.equal(await answer.evaluate(b => b.classList.contains('first-touch')), !i);
+    if (i === 1) {
+      const clue = await page.locator('#clue').innerText();
+      await pictures.filter({ hasNotText: pic }).first().tap();
+      await page.locator('#mellis-rule .ohoh').waitFor();
+      await page.waitForFunction(() => document.querySelector('#mellis-rule .ohoh').hidden);
+      assert.equal(await page.locator('#clue').innerText(), clue);
+      assert.equal(await page.locator('#secret').innerText(), '?');
+      assert.equal(await page.locator('#solo-hearts .lost').count(), 1);
+    }
+    await answer.tap();
+  }
+  await page.locator('#yes').waitFor();
+  await inTheClear(page, '#no, #yes', 'hat: her turn to describe');
+  assert.ok(await page.locator('#solo-hearts').isHidden());
+  assert.equal(await page.locator('html[data-sideways]').count(), 0);
+  const card = await page.locator('#secret').textContent();
+  for (const [i, button] of ['#yes', '#no', '#yes'].entries()) {
+    const guess = await page.locator('#clue').getAttribute('data-pic');
+    assert.equal(guess === card, i === 2);
+    await page.locator(button).tap();
+    if (i < 2) await page.waitForFunction(pic => {
+      const next = document.querySelector('#clue').dataset.pic;
+      return next && next !== pic;
+    }, guess);
+  }
+  await firstGift(page, 'hat');
+  assert.equal(await page.locator('#win-stars .stars span:not(.off)').count(), 2);
+  assert.ok(await page.locator('#win #forehead-demo svg').isVisible());
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
