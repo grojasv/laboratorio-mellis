@@ -63,6 +63,7 @@
   const tapped = (sp) => { if (onTap) onTap(sp); };
   const count = () => Object.values(who).filter((s) => s.found).length;
 
+  const named = (x) => L(`${x.ca}.`, `${x.es}.`, `${x.en}.`);      // a sentence of its own, as it is recorded
   async function explore({ again }) {
     build(true);
     R.say(T.find);
@@ -79,7 +80,7 @@
         sp.found = true; sp.el.classList.remove('hid');
         sp.cover.gone(500); sp.cover.el.classList.add('away'); sp.act('hop', 700);
         M.sounds.match(); R.puff(sp.x, sp.y - 12, ['🍃', '✨'], 6); setTimeout(() => { if (alive()) R.touch(sp); }, 600);
-        R.say(first ? D.SPECIES[sp.id].name : D.SPECIES[sp.id].is);
+        R.say(first ? named(D.SPECIES[sp.id].name) : D.SPECIES[sp.id].is);
         const n = count();
         R.count(`🐾 ${n}/${all}`);
         if (first) { if (n === all) R.wait(2600).then(ok); }
