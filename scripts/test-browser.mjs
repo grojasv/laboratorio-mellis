@@ -1872,6 +1872,34 @@ test('first visit: the detective finds two traces with the torch, names somebody
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.detective'))), []);
 });
 
+test('first visit: calendar: she tears yesterday off, puts three days on the week train with one miss, and it brings her parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/calendar/index.html?go=1&today=2026-12-27');   // a Sunday
+  await page.evaluate(() => Mellis.setMuted(true));   // no waiting for the voice
+  await inTheClear(page, '#yest-sheet.first-touch, .train-car:nth-child(-n + 4), a.home', 'calendar: yesterday');
+  const b = await page.locator('#yest-sheet').boundingBox();
+  await page.mouse.move(b.x + 70, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + 130, { steps: 4 }); await page.mouse.up();
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  for (let i = 1; i < 4; i++) {
+    await page.waitForFunction(i => __calendar().done === i && !__calendar().busy, i);
+    await page.waitForTimeout(240);   // a run of taps never crosses to a new question
+    await inTheClear(page, '.day-pads .sheet', 'calendar: three days');
+    const pad = d => page.locator(`.day-pads .sheet[data-id="${d}"]`);
+    assert.equal(await page.evaluate(() => __calendar().q.right), i - 1, 'Monday, Tuesday, Wednesday');
+    if (i === 2) {
+      await page.locator('[data-lang=es]').tap();
+      await page.locator('.day-pads .sheet:not([data-id="1"])').first().tap();
+      await page.waitForFunction(() => !__calendar().busy && document.querySelectorAll('#hearts .lost').length === 1);
+      assert.equal(await page.locator('.day-pads .sheet:visible').count(), 3, 'the page is back on its pad');
+      await page.waitForTimeout(200);
+    }
+    await pad(i - 1).tap();
+  }
+  await firstGift(page, 'calendar');
+  assert.deepEqual(await page.locator('.train-day').allInnerTexts(), ['Sábado', 'Domingo', 'Lunes', 'Martes', 'Miércoles']);
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.calendar'))), [], 'nothing of hers is touched');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

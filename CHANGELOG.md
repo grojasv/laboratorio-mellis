@@ -4,6 +4,10 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+- **The first round of La roda de l'any** (`?go=1`): she tears yesterday's page off the calendar and today is there; both get on the week train, she finds the three days that follow by tearing their pages too, and the train comes round with a present. Nothing she has saved is touched, and the page of the day is still there to tear.
+
 ## [1.78.0] — 2026-12-27
 ### Added
 - The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (the seven games that have one for now).

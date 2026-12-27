@@ -512,7 +512,55 @@ body.autumn { background: linear-gradient(180deg, #fff1e0 0%, #ffe0bd 70%, #e9b0
   .fin-kings-act { display: none; }
   .fin-sant-act, .fin-scoop-drop { opacity: 1 !important; }
   .yest-sheet { transition: none !important; }
+  .yest-sheet.first-touch, .yest-sheet.first-touch::after, .engine .puffs, .cars .waits { animation: none; }
+  .cars { transition: none; }
 }
+
+/* ---------- The first round (?go=1): she tears the days off, and they get on the week train ---------- */
+.first-round #back, .first-round .tear-cue, .first-round .play-village-tag, .first-round .win-mini-btns, .first-round .win-feast-line { display: none; }
+.first-round #bubble { font-size: clamp(1rem, 5vw, 1.3rem); min-height: 56px; }
+.day-pads { display: flex; justify-content: center; align-items: center; gap: 9px; height: 212px; position: relative; z-index: 3; }
+.day-pads > .pad-frame { width: min(108px, 30vw); aspect-ratio: auto; height: 152px; padding: 0; border-radius: 16px; }
+.day-pads > .pad-frame .pad-rings { left: 22%; right: 22%; }
+.day-pads > .pad-frame .sheet { inset: 8px 4px 5px; width: auto; padding: 0; }
+.day-pads > .pad-frame .sheet-head { height: 24px; }
+.day-pads > .pad-frame .sheet-dow { font-size: min(1.1rem, 4.2vw); }
+.day-pads .sheet svg { width: 56px; display: block; margin-top: 4px; }
+.day-pads .gone { visibility: hidden; }
+.m-fly .sheet { inset: 0 !important; transform: none !important; animation: none; }
+.m-fly .first-touch::after { content: none; }
+.yest-sheet.first-touch { overflow: visible; animation: tug 1.7s ease-in-out infinite; }
+.yest-sheet.first-touch .sheet-head { border-radius: 10px 10px 0 0; }
+.yest-sheet.first-touch::after { content: '👆'; position: absolute; left: 62%; top: 52%; font-size: 48px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px #0009); animation: tug-finger 1.7s ease-in-out infinite; }
+@keyframes tug { 0%, 25%, 100% { transform: none; } 65%, 75% { transform: translate(5px, 16px) rotate(4deg); } }
+@keyframes tug-finger { 0%, 20% { transform: none; opacity: 1; } 65% { transform: translate(14px, 62px); opacity: 1; } 88% { transform: translate(14px, 62px); opacity: 0; } 89% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (min-height: 701px) { .day-pads { height: 256px; } }
+
+.first-round .play-village { display: flex; flex-direction: column; }
+.first-round .play-village-art { flex: 1; min-height: 0; height: auto; }
+.week-train { width: 100%; flex: none; margin-top: -40px; padding: 6px 5px 15px; overflow: hidden; position: relative; background: linear-gradient(transparent 40px, #9bd67d 40px); }
+.week-train::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 11px; border-top: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #8d5a3b 0 9px, transparent 9px 20px); }
+.cars { --car: min(21.8vw, 104px); display: flex; align-items: flex-end; gap: 4px; width: max-content; transform: translateX(calc(var(--at, 0) * -1 * (var(--car) + 4px))); transition: transform .9s cubic-bezier(.4, 0, .3, 1); }
+.cars > * { width: var(--car); flex: none; }
+.engine svg { display: block; width: 100%; margin-bottom: -4px; }
+.engine .puffs { transform-box: fill-box; transform-origin: 50% 100%; animation: puff 1s ease-out infinite; }
+@keyframes puff { from { transform: scale(.5); opacity: 1; } to { transform: translate(8px, -4px) scale(1.15); opacity: .2; } }
+.cars .train-car { align-self: stretch; }
+.cars .train-win { aspect-ratio: 64 / 52; }
+.cars .train-day { font-size: min(.8rem, 3.5vw); }
+.cars .train-lbl { font-size: min(.85rem, 3.7vw); line-height: 1.15; min-height: 1.15em; margin-bottom: 7px; padding: 0 6px; border-radius: 99px; }
+.cars .train-lbl:not(:empty) { background: var(--yellow); }
+.cars .empty { background: #fff; }
+.cars .empty .train-day { background: #8b87a6; }
+.cars .empty .train-win { border-style: dashed; background: #f4f1ff; }
+.cars .waits { animation: waits 1.1s ease-in-out infinite; }
+@keyframes waits { 50% { transform: translateY(-5px); } }
+.cars .last { justify-content: center; font-size: calc(var(--car) * .6); background: #ffd9ec; visibility: hidden; }
+/* it comes round again, nearer, with the present in the last carriage */
+.cars.round { --car: min(40vw, 190px); transition: none; }
+.cars.round .last { visibility: visible; }
+.cars.round .train-day { font-size: min(1.2rem, 6vw); }
+.cars.round .train-lbl { font-size: min(1.2rem, 6vw); }
 
 /* ---------- Win Box + Sticker Album ---------- */
 .win-feast-box { padding: 12px 14px 14px; max-width: 440px; }

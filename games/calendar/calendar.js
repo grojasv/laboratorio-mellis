@@ -53,6 +53,31 @@
     ],
   };
 
+  // The first round (?go=1): she tears yesterday off, today is there, and the days get on the week train in their order.
+  const FIRST = {
+    today: [
+      L('Avui és dilluns!', '¡Hoy es lunes!', 'Today is Monday!'),
+      L('Avui és dimarts!', '¡Hoy es martes!', 'Today is Tuesday!'),
+      L('Avui és dimecres!', '¡Hoy es miércoles!', 'Today is Wednesday!'),
+      L('Avui és dijous!', '¡Hoy es jueves!', 'Today is Thursday!'),
+      L('Avui és divendres!', '¡Hoy es viernes!', 'Today is Friday!'),
+      L('Avui és dissabte!', '¡Hoy es sábado!', 'Today is Saturday!'),
+      L('Avui és diumenge!', '¡Hoy es domingo!', 'Today is Sunday!'),
+    ],
+    tomorrow: L('I demà?', '¿Y mañana?', 'And tomorrow?'),
+    after: [
+      L('I després de dilluns?', '¿Y después del lunes?', 'And after Monday?'),
+      L('I després de dimarts?', '¿Y después del martes?', 'And after Tuesday?'),
+      L('I després de dimecres?', '¿Y después del miércoles?', 'And after Wednesday?'),
+      L('I després de dijous?', '¿Y después del jueves?', 'And after Thursday?'),
+      L('I després de divendres?', '¿Y después del viernes?', 'And after Friday?'),
+      L('I després de dissabte?', '¿Y después del sábado?', 'And after Saturday?'),
+      L('I després de diumenge?', '¿Y después del domingo?', 'And after Sunday?'),
+    ],
+    near: [L('Ahir', 'Ayer', 'Yesterday'), L('Avui', 'Hoy', 'Today'), L('Demà', 'Mañana', 'Tomorrow')],
+    gift: L('El tren du un regal per a tu!', '¡El tren trae un regalo para ti!', 'The train has a present for you!'),
+  };
+
   // Representative village month for each season (used when spinning the 4-season wheel!)
   const SEASON_VILLAGE_M = { winter: 11, spring: 4, summer: 7, autumn: 10 };
 
@@ -173,6 +198,8 @@
 
   // ---------- Date state (?today=YYYY-MM-DD, ?tear=1 / ?tear=0) ----------
   const params = new URLSearchParams(location.search);
+  const firstVisit = params.get('go') === '1';
+  document.body.classList.toggle('first-round', firstVisit);
   const TODAY = C.parseToday(location.search, new Date());
   const TODAY_ISO = C.toISO(TODAY);
   const YEST = C.yesterdayOf(TODAY);
@@ -251,6 +278,7 @@
   function completeTear() {
     if (tornDone) return;
     tornDone = true;
+    if (firstVisit) { firstTear(); return; }
     tearGoLock = Date.now() + 360;
     M.store.set(C.TORN_KEY, TODAY_ISO);
     playTearSound();
@@ -272,16 +300,16 @@
     M.speak(M.spoken(spokenParts), M.lang);
   }
 
-  (function bindTearSheet() {
-    const el = $('yest-sheet');
+  // A page she tears off: pulled any way, or just tapped
+  function tearable(el, locked, torn) {
     let drag = null;
     el.addEventListener('pointerdown', (e) => {
-      if (tornDone) return;
+      if (locked()) return;
       drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ }
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id || tornDone) return;
+      if (!drag || e.pointerId !== drag.id || locked()) return;
       drag.dx = e.clientX - drag.x0;
       drag.dy = e.clientY - drag.y0;
       const dist = Math.hypot(drag.dx, drag.dy);
@@ -289,20 +317,21 @@
         el.style.transition = 'none';
         el.style.transform = `translate(${drag.dx * 0.7}px, ${Math.max(-10, drag.dy * 0.8)}px) rotate(${(drag.dx * 0.08).toFixed(1)}deg)`;
       }
-      if (dist >= 48) { drag = null; el.style.transition = ''; completeTear(); }
+      if (dist >= 48) { drag = null; el.style.transition = ''; torn(); }
     });
     const finishDrag = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const dist = Math.hypot(drag.dx, drag.dy);
       drag = null;
       el.style.transition = '';
-      if (dist < 14) completeTear();
-      else if (!tornDone) el.style.transform = '';
+      if (dist < 14) torn();
+      else if (!locked()) el.style.transform = '';
     };
     el.addEventListener('pointerup', finishDrag);
     el.addEventListener('pointercancel', () => { drag = null; el.style.transition = ''; el.style.transform = ''; });
-    el.addEventListener('click', () => { if (!tornDone) completeTear(); });
-  })();
+    el.addEventListener('click', () => { if (!locked()) torn(); });
+  }
+  tearable($('yest-sheet'), () => tornDone, completeTear);
 
   $('tear-go').addEventListener('click', () => {
     if (Date.now() < tearGoLock) return;
@@ -564,6 +593,7 @@
 
   // ---------- Living Progressive Play Village (builds across 6 right answers + neighbour reacts!) ----------
   function renderPlayVillage(stage, overrideMonth, seasonLabel, reactStep) {
+    if (firstVisit) stage = Math.ceil(stage * 1.5);   // four goes build the six stages
     const m = typeof overrideMonth === 'number' ? overrideMonth : pageM;
     const vm = D.VILLAGE_MONTHS[m];
     const st = Math.max(0, Math.min(6, stage));
@@ -603,7 +633,7 @@
     winAwarded = false;
     savedWin = null;
     weakMap = C.readWeak();
-    queue = C.buildRound(level, YEAR, pageM, TODAY, { greeted, weak: weakMap, avoidKeys: lastKeys });
+    queue = firstVisit ? firstQueue() : C.buildRound(level, YEAR, pageM, TODAY, { greeted, weak: weakMap, avoidKeys: lastKeys });
     if (queue[0] && queue[0].skill === 'today') greeted = true;
     lastKeys = queue.map((x) => x.key);
     round.start();
@@ -612,7 +642,7 @@
     $('finale').hidden = true;
     $('win').hidden = true;
     $('play').hidden = false;
-    $('progress').innerHTML = '<span></span>'.repeat(C.ROUND);
+    $('progress').innerHTML = '<span></span>'.repeat(queue.length);
     next();
   }
 
@@ -756,6 +786,7 @@
     $('wheel-play-box').hidden = !showWheel;
     $('month-card-box').hidden = q.kind !== 'month-card';
 
+    if (q.kind === 'train') renderTrain();
     if (showCal) renderCalendarGrid();
     if (q.kind === 'planner') renderPlanner();
     if (q.kind === 'order') renderOrder();
@@ -998,6 +1029,113 @@
     if (done >= C.ROUND) openFinale(); else next();
   }
 
+  // ---------- The first round: tear yesterday off, and the days get on the week train ----------
+  // Five carriages: yesterday, today and three days she finds. trip.on: how many are full. After "no hearts left", the train of the days that follow.
+  let trip = null;
+  const dayOf = (i) => (trip.from + i) % 7;
+  const car = (i) => $('week-train').querySelectorAll('.train-car')[i];
+
+  function firstQueue() {
+    const real = !trip;
+    trip = { from: real ? (YEST.getDay() + 6) % 7 : dayOf(3), real, on: real ? 0 : 2, acts: M.shuffle(['swim', 'music', 'bike', 'football', 'picnic', 'bake', 'park']) };
+    const days = [2, 3, 4].map((n) => ({
+      kind: 'train', key: `train:${dayOf(n)}`, n, right: dayOf(n),
+      pads: M.shuffle([n, ...M.shuffle([3, 4, 5, 6].filter((i) => i > n)).slice(0, 2)].map(dayOf)),   // never a day that is on the train already
+      text: (l) => (real && n === 2 ? FIRST.tomorrow : FIRST.after[dayOf(n - 1)])[l],
+    }));
+    return real ? [{ kind: 'train', key: 'tear', n: 0, text: (l) => (tornDone ? FIRST.today[dayOf(1)] : TEXT.tearAsk)[l] }, ...days] : days;
+  }
+
+  const dayTag = (d) => C.cap(C.dayName(d, M.lang));
+  function renderCars() {
+    const { on, real, acts } = trip;
+    $('cars').innerHTML = `<span class="engine">${A.engineSVG()}</span>` + [0, 1, 2, 3, 4].map((i) => `<span class="train-car${i >= on ? ' empty' + (i === q.n && on === i ? ' waits' : '') : dayOf(i) > 4 ? ' we' : ''}">
+      <span class="train-day">${i < on ? dayTag(dayOf(i)) : '?'}</span>
+      <span class="train-win">${i < on ? A.activitySVG(real && !i ? null : acts[i]) : ''}</span>
+      <span class="train-lbl">${real && FIRST.near[i] ? M.t(FIRST.near[i]) : ''}</span></span>`).join('') + '<span class="train-car last">🎁</span>';
+  }
+
+  function renderTrain() {
+    const pads = $('day-pads');
+    pads.hidden = $('week-train').hidden = false;
+    renderCars();
+    $('cars').style.setProperty('--at', Math.max(0, q.n - 2));
+    if (q.key === 'tear') {
+      pads.append(document.querySelector('.pad-stage'));
+      $('yest-sheet').classList.toggle('first-touch', !tornDone);
+      return;
+    }
+    $('tear').append(document.querySelector('.pad-stage'));   // back to its own screen: a change of language writes on it
+    pads.innerHTML = q.pads.map((d) => `<div class="pad-frame"><div class="pad-rings" aria-hidden="true"><span></span><span></span></div>
+      <button type="button" class="sheet yest-sheet${d === q.right && trip.on > q.n ? ' gone' : ''}" data-id="${d}"><span class="perf" aria-hidden="true"></span><span class="sheet-head"></span>
+      <span class="sheet-body"><span class="sheet-dow">${dayTag(d)}</span>${A.FACE}</span></button></div>`).join('');
+    pads.querySelectorAll('.sheet').forEach((el) => tearable(el, () => busy || round.busy || Date.now() < inputLockUntil, () => tearDay(el)));
+  }
+
+  // A page flies to its carriage
+  function toCar(el, i) {
+    playTearSound();
+    const flight = M.fly(el, car(i), { scale: 0.5, lift: 30, spin: -14, ms: 620 });
+    el.classList.add('gone');
+    el.style.transform = '';
+    return flight;
+  }
+  function getsOn(i) {
+    trip.on = i + 1;
+    renderCars();
+    car(i).classList.add('stage-pop');
+  }
+
+  function firstTear() {
+    busy = true;
+    $('yest-sheet').classList.remove('first-touch');
+    $('today-sheet').classList.add('pop-today');
+    toCar($('yest-sheet'), 0).then(() => getsOn(0));
+    say(q.text(M.lang));
+    Promise.all([
+      new Promise((r) => M.speak(M.spoken(q.text(M.lang)), M.lang, { onend: r })),
+      new Promise((r) => scheduleTimer(r, M.calm ? 300 : 1900)),   // she sees today's page before it goes
+    ]).then(() => toCar($('today-sheet'), 1)).then(() => {
+      getsOn(1);
+      M.sounds.match();
+      scheduleTimer(advance, M.calm ? 200 : 700);
+    });
+  }
+
+  function tearDay(el) {
+    busy = true;
+    const { n } = q;
+    toCar(el, n).then(() => {
+      if (+el.dataset.id === q.right) { getsOn(n); handleRight(car(n)); return; }
+      // not its carriage: the page hops back to its pad
+      const a = car(n).getBoundingClientRect(), b = el.getBoundingClientRect();
+      el.classList.remove('gone');
+      if (!M.calm) el.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(.5) rotate(-14deg)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, 1.3, .6, 1)' });
+      handleWrong(car(n), () => toCar($('day-pads').querySelector(`[data-id="${q.right}"]`), n).then(() => { getsOn(n); car(n).classList.add('ok'); }));
+    });
+  }
+
+  // The train whistles, goes off and comes round with all its days in order, and with a present in the last carriage
+  function trainLeaves() {
+    const cars = $('cars'), wide = $('week-train').clientWidth;
+    const go = (from, to, ms, easing) => cars.animate([{ transform: from }, { transform: `translateX(${to}px)` }], { duration: M.calm ? 0 : ms, easing, fill: 'forwards' });
+    $('day-pads').hidden = true;
+    renderPlayVillage(4);
+    say(M.t(FIRST.gift), true);
+    [740, 932].forEach((hz) => { M.world.note(hz, 0, 0.22, 'triangle', 0.12); M.world.note(hz, 0.3, 0.6, 'triangle', 0.12); });
+    go(getComputedStyle(cars).transform, -cars.offsetWidth, 900, 'ease-in');
+    scheduleTimer(() => {
+      chug(10);
+      cars.classList.add('round');
+      const gift = cars.lastElementChild;
+      go(`translateX(${wide}px)`, wide / 2 - gift.offsetLeft - gift.offsetWidth / 2, 3700, 'cubic-bezier(.3, .3, .4, 1)');
+    }, M.calm ? 0 : 950);
+    scheduleTimer(showWinBox, M.calm ? 500 : 5300);
+  }
+  function chug(n) {
+    for (let i = 0; i < n; i++) M.world.note(i % 2 ? 105 : 130, i * 0.3, 0.09, 'sawtooth', 0.05, 60);
+  }
+
   // ---------- Full-Screen Interactive Feast Finale -> Stars & Stickers Box ----------
   let finaleAutoId = 0;
   let winAwarded = false;
@@ -1034,6 +1172,7 @@
     if (!winAwarded && M.world) M.world.win('calendar', stars);
     winAwarded = true;
     savedWin = { stars, isGold };
+    if (firstVisit) { trainLeaves(); return; }
 
     const vm = D.VILLAGE_MONTHS[pageM];
     $('tear').hidden = true;
@@ -1123,7 +1262,7 @@
     if (M.world) M.world.gift($('world-gift'), 'calendar');
     $('win').hidden = false;
     M.confetti(['📅', vm.icon, '🎁', '⭐']);
-    M.speak(M.spoken(M.t(TEXT.win)), M.lang);
+    if (firstVisit) M.sounds.win(); else M.speak(M.spoken(M.t(TEXT.win)), M.lang);
   }
 
   function showLevels() {
@@ -1158,7 +1297,7 @@
       $(`l${i}-name`).textContent = M.t(TEXT['l' + i]);
       $(`l${i}-sub`).textContent = M.t(TEXT[`l${i}s`]);
     });
-    $('win-text').textContent = M.t(TEXT.win);
+    $('win-text').textContent = M.t(firstVisit ? FIRST.gift : TEXT.win);
     drawFull();
     renderTearTexts();
     renderTodayPill();
@@ -1168,6 +1307,7 @@
       renderPlayVillage(done);
       renderMission(false);
     }
+    if (firstVisit && finished) say(M.t(FIRST.gift));
     if (!$('finale').hidden) {
       const vm = D.VILLAGE_MONTHS[pageM];
       $('finale-art').innerHTML = F.finaleSVG(pageM, { gold: !!(savedWin && savedWin.isGold), lang: M.lang });
@@ -1189,7 +1329,8 @@
   const forceTear = params.get('tear');
   const alreadyTorn = M.store.get(C.TORN_KEY, '') === TODAY_ISO;
   renderText();
-  if (forceTear === '1' || (forceTear !== '0' && !alreadyTorn)) showTear(false);
+  if (firstVisit) start(1);
+  else if (forceTear === '1' || (forceTear !== '0' && !alreadyTorn)) showTear(false);
   else showLevels();
 
   // ---------- Test & playtest hook ----------

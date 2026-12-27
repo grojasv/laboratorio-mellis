@@ -173,6 +173,25 @@
     return `<svg class="train-pic" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
   }
 
+  // ---------- The first round: the engine en Full drives, and the face of a day waiting on its pad ----------
+  function engineSVG() {
+    return `<svg viewBox="0 0 80 92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="puffs" fill="#fff" ${S}><circle cx="19" cy="22" r="6"/><circle cx="27" cy="11" r="8"/></g>
+      <path d="M13 50 V32 H9 V26 H29 V32 H25 V50 Z" fill="#ffd23f" ${S}/>
+      <rect x="6" y="46" width="42" height="28" rx="10" fill="#e5383b" ${S}/>
+      <circle cx="13" cy="58" r="4.5" fill="#fff6c9" ${S}/>
+      <rect x="42" y="24" width="33" height="50" rx="4" fill="#2ec4b6" ${S}/>
+      <rect x="47" y="31" width="23" height="25" rx="4" fill="#dff5ff" ${S}/>
+      ${miniFull(58.5, 44)}
+      <rect x="38" y="18" width="41" height="8" rx="4" fill="#9b5de5" ${S}/>
+      <path d="M2 82 L10 72 H78 V78 H12 Z" fill="#4f4a63" ${S}/>
+      <circle cx="20" cy="80" r="8" fill="#ffd23f" ${S}/><circle cx="39" cy="80" r="8" fill="#ffd23f" ${S}/><circle cx="62" cy="77" r="11" fill="#ffd23f" ${S}/>
+    </svg>`;
+  }
+  const FACE = `<svg viewBox="0 0 60 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="17" cy="11" rx="4" ry="5.5" fill="${INK}"/><ellipse cx="43" cy="11" rx="4" ry="5.5" fill="${INK}"/>
+    <circle cx="18.4" cy="9" r="1.5" fill="#fff"/><circle cx="44.4" cy="9" r="1.5" fill="#fff"/><circle cx="8" cy="21" r="4.5" fill="#ff9ec7" opacity=".7"/><circle cx="52" cy="21" r="4.5" fill="#ff9ec7" opacity=".7"/>
+    <path d="M21 22 q9 8 18 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></svg>`;
+
   // ---------- Real big illustrated Frog SVG (sits on lily pads & jumps with splash!) ----------
   function frogSVG() {
     return `<svg class="frog-svg" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -980,7 +999,7 @@
 
   window.CAL_ART = {
     fullSVG,
-    activitySVG,
+    activitySVG, engineSVG, FACE,
     frogSVG,
     villageSVG,
     dailyVignetteSVG,
