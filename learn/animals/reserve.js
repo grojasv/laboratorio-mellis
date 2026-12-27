@@ -84,6 +84,7 @@
       const ok = await les.question(q, k, { ...info, first: k === 0 });
       $('example-btn').hidden = true;
       res.push(ok);
+      if (id === 'first') continue;
       const s = state(); s.seen[q.id] = (s.seen[q.id] || 0) + 1;
       if (q.chain) s.seen[q.chain.id] = (s.seen[q.chain.id] || 0) + 1;
       M.store.set(KEY, s);
@@ -96,10 +97,12 @@
     const got = [...new Set(les.wins())].filter((x) => D.SPECIES[x]);
     // kept before anything is acted out: closing the phone in the middle of the party loses nothing
     if (!demo) {
-      const s = state(); if (!M.store.get('mellis.animals.old', null)) M.store.set('mellis.animals.old', { won: { ...s.won } });
-      s.stars[id] = Math.max(s.stars[id] || 0, stars);
-      got.forEach((x) => { s.won[x] = Math.max(s.won[x] || 0, stars === 3 ? 2 : 1); });
-      M.store.set(KEY, s);
+      if (id !== 'first') {
+        const s = state(); if (!M.store.get('mellis.animals.old', null)) M.store.set('mellis.animals.old', { won: { ...s.won } });
+        s.stars[id] = Math.max(s.stars[id] || 0, stars);
+        got.forEach((x) => { s.won[x] = Math.max(s.won[x] || 0, stars === 3 ? 2 : 1); });
+        M.store.set(KEY, s);
+      }
       M.world.win('animals', stars);
     }
     $('play').dataset.step = 'finale'; $('hearts').hidden = true; $('steps').innerHTML = '';
@@ -115,6 +118,7 @@
   const winText = () => {
     if (!result) return;
     $('win-text').textContent = M.t(TEXT.win);
+    if (cur === 'first') { $('prize').innerHTML = R.lessons.first.family(); return; }   // the photo is hers
     $('prize-text').textContent = M.t(result.stars === 3 ? D.WRITTEN.gold : D.WRITTEN.came);
     $('prize').innerHTML = result.got.map((id, i) => `<span class="new${result.stars === 3 ? ' gold' : ''}" style="--i:${i}">${A.draw(id)}</span>`).join('');
   };
@@ -191,5 +195,7 @@
   // test hook: __reserve.play('chain', 'mission' | 'finale'), .q() the question on screen, .state()
   window.__reserve = { play, home, q: () => mission.q, get cur() { return cur; }, state: () => ({ kept: state(), ...(cur ? R.lessons[cur].state() : {}) }), lessons: R.lessons, round: () => round, say: () => M.t(R.line() || { ca: '', es: '', en: '' }) };
   const want = new Map((location.search || '').slice(1).split('&').map((x) => x.split('=')));
-  if (R.lessons[want.get('m')]) play(want.get('m'), want.get('at') || undefined);
+  // the first round teaches: straight into the wood, and it touches nothing she has saved but her first prize
+  if (want.get('go') === '1') { document.body.classList.add('first-visit'); play('first'); }
+  else if (R.lessons[want.get('m')]) play(want.get('m'), want.get('at') || undefined);
 })();

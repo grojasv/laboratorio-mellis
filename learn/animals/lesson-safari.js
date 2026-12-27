@@ -7,22 +7,25 @@
     mission: L('Ara fes fotos per al meu àlbum.', 'Ahora haz fotos para mi álbum.', 'Now take photos for my album.'),
     all: L('Tothom a la foto!', '¡Todos a la foto!', 'Everybody in the photo!'),
     wait: L('Espera! Falta la tortuga!', '¡Espera! ¡Falta la tortuga!', 'Wait! The tortoise is missing!'),
+    me: L('Espera! I jo?', '¡Espera! ¿Y yo?', 'Wait! What about me?'),
     cheese: L('Tres, dos, un. Patata!', 'Tres, dos, uno... ¡Patata!', 'Three, two, one. Cheese!'),
   };
   const HIDE = { erico: 'bush', oliba: 'bush', ratpenat: 'bush', tortuga: 'stone', ferreret: 'stone', sargantana: 'stone', flamenc: 'reeds', calapet: 'reeds', dofi: 'crest', careta: 'posidonia', cavallet: 'posidonia', anfos: 'cave', virot: 'nuvol' };
   const HOW = { ratpenat: 'hang', dofi: 'swim', careta: 'swim', cavallet: 'sway', anfos: 'swim', virot: 'fly' };
   let at = 0, panels = [], grounds = [], who = {}, chosen = null;
+  let first = false;                                               // the first round (?go=1): the wood only, below
   const DRAW = { ratpenat: A.draw('ratpenja') };                 // by day the bat hangs asleep
 
   function build(hidden) {
+    const places = first ? D.PLACES.slice(0, 1) : D.PLACES;
     R.scene('wood', { open: hidden });
     window.ReserveScenes.leave();
     const f = R.$('field');
-    f.innerHTML = `<div class="pano" id="pano">${D.PLACES.map((p) => `<div class="panel p-${p.id}" data-place="${p.id}"><div class="ground"></div></div>`).join('')}</div>
-      <button class="nav prev" id="prev" aria-label="⬅️">◀</button><button class="nav nxt" id="nxt" aria-label="➡️">▶</button><div class="dots" id="dots">${D.PLACES.map(() => '<i></i>').join('')}</div>`;
+    f.innerHTML = `<div class="pano" id="pano">${places.map((p) => `<div class="panel p-${p.id}" data-place="${p.id}"><div class="ground"></div></div>`).join('')}</div>
+      <button class="nav prev" id="prev" aria-label="⬅️">◀</button><button class="nav nxt" id="nxt" aria-label="➡️">▶</button><div class="dots" id="dots">${places.map(() => '<i></i>').join('')}</div>`;
     panels = [...f.querySelectorAll('.panel')]; who = {}; chosen = null;
     grounds = panels.map((p) => window.ReserveScenes.paint(p.firstChild, p.dataset.place));
-    D.PLACES.forEach((p, i) => {
+    places.forEach((p, i) => {
       R.into(panels[i]);
       if (p.id === 'wood') { R.put('alzina', { x: 78, y: 80, s: 46, how: 'still', z: 4, in: false }); R.put('pi', { x: 34, y: 74, s: 34, how: 'still', z: 3, in: false }); R.put('herba', { x: 48, y: 96, s: 20, how: 'sway', z: 90, in: false }); }
       if (p.id === 'shore') { R.put('reeds', { x: 94, y: 78, s: 18, how: 'still', z: 5, in: false }); R.put('ullastre', { x: 12, y: 66, s: 30, how: 'still', z: 3, in: false }); }
@@ -63,23 +66,27 @@
   async function explore({ again }) {
     build(true);
     R.say(T.find);
+    const all = Object.keys(who).length;
+    if (first) who.erico.cover.el.classList.add('first-touch');
     await new Promise((ok) => {
       const alive = R.alive();
       let open = false;
       const go = () => { if (open) return; open = true; R.next().then(() => { onTap = null; ok(); }); };
       onTap = (sp) => {
         if (!alive()) return;
-        if (sp.found) { R.touch(sp); R.say(D.SPECIES[sp.id].more); return; }
+        if (sp.found) { R.touch(sp); if (!first) R.say(D.SPECIES[sp.id].more); return; }
+        document.querySelectorAll('.first-touch').forEach((e) => e.classList.remove('first-touch'));
         sp.found = true; sp.el.classList.remove('hid');
         sp.cover.gone(500); sp.cover.el.classList.add('away'); sp.act('hop', 700);
         M.sounds.match(); R.puff(sp.x, sp.y - 12, ['🍃', '✨'], 6); setTimeout(() => { if (alive()) R.touch(sp); }, 600);
-        R.say(D.SPECIES[sp.id].is);
+        R.say(first ? D.SPECIES[sp.id].name : D.SPECIES[sp.id].is);
         const n = count();
-        R.count(`🐾 ${n}/${D.SAFARI.length}`);
-        if (n >= 6) go();
+        R.count(`🐾 ${n}/${all}`);
+        if (first) { if (n === all) R.wait(2600).then(ok); }
+        else if (n >= 6) go();
         else if (Object.values(who).every((s) => s.panel !== sp.panel || s.found)) { const next = at === 0 ? 1 : at === 2 ? 1 : 2; R.$(next > at ? 'nxt' : 'prev').classList.add('call'); }
       };
-      R.count(`🐾 0/${D.SAFARI.length}`);
+      R.count(`🐾 0/${all}`);
       if (again) go();
     });
     R.count('');
@@ -96,35 +103,39 @@
     M.sounds.tick(); M.sounds.clink();
     await R.wait(200);
   }
-  const polaroid = (id) => `<span class="pola">${A.draw(id)}</span>`;
-  let shown = [];
+  // the photo is what the camera saw: a hedgehog that was a ball stays a ball
+  const seen = (sp) => sp.el.querySelector('.bob').innerHTML;
+  let shown = [], pics = {};
+  const film = () => `<div class="film">${Array.from({ length: first ? 4 : 6 }, (_, i) => (shown[i] ? `<span class="pola">${pics[shown[i]] || A.draw(shown[i])}</span>` : '<span class="pola none"></span>')).join('')}</div>`;
   const ask = () => new Promise((ok) => {
     const alive = R.alive();
     frame(null);
-    const strip = () => `<div class="film">${Array.from({ length: 6 }, (_, i) => (shown[i] ? polaroid(shown[i]) : '<span class="pola none"></span>')).join('')}</div><button class="done shot" id="shot" aria-label="📷"${chosen ? '' : ' disabled'}>📷</button>`;
+    const strip = () => `${film()}<button class="done shot${first && chosen && !shown.length ? ' first-touch' : ''}" id="shot" aria-label="📷"${chosen ? '' : ' disabled'}>📷</button>`;
     const t0 = Date.now();
     R.panel('camera', strip, (d) => { d.querySelector('#shot').onclick = async () => {
       if (!alive() || !chosen || Date.now() - t0 < 500) return;
-      onTap = null; const id = chosen.id; d.querySelector('#shot').disabled = true;
+      onTap = null; const id = chosen.id; pics[id] = seen(chosen); R.$('shot').disabled = true; R.$('shot').classList.remove('first-touch');
       await flash(); if (alive()) ok(id);
     }; });
-    onTap = (sp) => { if (!alive()) return; M.sounds.flip(); frame(sp); R.touch(sp); const b = R.$('shot'); if (b) b.disabled = false; };
+    onTap = (sp) => { if (!alive()) return; M.sounds.flip(); frame(sp); R.touch(sp); const b = R.$('shot'); if (b) { b.disabled = false; b.classList.toggle('first-touch', first && !shown.length); } };
   });
 
   R.lessons.safari = {
     id: 'safari', icon: '📷', name: L('Safari de fotos', 'Safari de fotos', 'Photo safari'),
     explore,
-    async start() { shown = []; R.open(false); frame(null); if (!who.erico || !R.$('pano')) build(false); Object.values(who).forEach((s) => { s.found = true; s.el.classList.remove('hid'); if (s.cover) { s.cover.gone(300); s.cover = null; } }); await R.say(T.mission); },
+    async start() { shown = []; pics = {}; R.open(false); frame(null); if (!who.erico || !R.$('pano')) build(false); Object.values(who).forEach((s) => { s.found = true; s.el.classList.remove('hid'); if (s.cover) { s.cover.gone(300); s.cover = null; } }); await R.say(T.mission); },
     async question(q) {
       const ok = await R.solve(q, {
         ask,
         right: async (id, told) => {
           const sp = who[id];
-          if (told) { look(sp.panel); await R.wait(500); frame(sp); await R.wait(300); await flash(sp); }
+          if (told) { delete pics[id]; look(sp.panel); await R.wait(500); frame(sp); await R.wait(300); await flash(sp); }
           shown.push(id);
-          R.panel('camera', () => `<div class="film">${Array.from({ length: 6 }, (_, i) => (shown[i] ? polaroid(shown[i]) : '<span class="pola none"></span>')).join('')}</div>`);
+          R.panel('camera', film);
           const last = R.$('choices').querySelectorAll('.pola:not(.none)'); last[last.length - 1].classList.add('fresh');
+          if (first && !told) { R.touch(sp); return R.wait(1300); }
           await R.say(D.SPECIES[id].is);
+          if (first) return;
           await R.next();
         },
       });
@@ -155,5 +166,49 @@
     show(ids) { shown = ids; },
     state: () => ({ at, panels: panels.length }),
     look, tap: (id) => tapped(who[id]),
+  };
+
+  // The first round (?go=1): four pairs of eyes in the wood, a photo of each one, and the photographer wants to be in the picture too.
+  // Two clues for each: a round that runs out of hearts asks the other four.
+  const photo = (id) => D.PHOTOS.find((q) => q.id === id).ask;
+  const CLUES = {
+    erico: [L('Cerc qui es fa una bolla.', 'Busco a quien se hace una bola.', "I'm looking for someone who rolls into a ball."), photo('spines')],
+    tortuga: [L("Cerc qui duu la casa a l'esquena.", 'Busco a quien lleva la casa a cuestas.', "I'm looking for someone who carries their house on their back."), photo('shell')],
+    ratpenat: [L('Cerc qui dorm cap per avall.', 'Busco a quien duerme cabeza abajo.', "I'm looking for someone who sleeps upside down."), L('Cerc qui té les ales com un paraigua.', 'Busco a quien tiene las alas como un paraguas.', "I'm looking for someone with wings like an umbrella.")],
+    oliba: [photo('bird'), photo('night')],
+  };
+  const POSE = { oliba: [28, 64], ratpenat: [72, 60], tortuga: [20, 95], erico: [80, 94] };
+  let family = '';
+  R.lessons.first = {
+    ...R.lessons.safari, id: 'first',
+    deal(rnd, _, no) {
+      const v = no('0') ? 1 : no('1') ? 0 : Math.floor(rnd() * 2);
+      return Object.keys(CLUES).map((id) => [rnd(), id]).sort((a, b) => a[0] - b[0]).map(([, id]) => ({ kind: 'photo', id: String(v), key: id + v, ok: id, ask: CLUES[id][v] }));
+    },
+    explore: () => { first = true; return explore({}); },
+    async finale() {
+      const host = R.$('host'), group = Object.keys(POSE).map((id) => who[id]);
+      while (who.ratpenat.busy) await R.wait(100);   // it folds its wings first, if hers was the last photo
+      onTap = R.touch;
+      who.ratpenat.html(A.draw('ratpenat')); who.ratpenat.el.classList.replace('how-hang', 'how-fly');
+      group.forEach((sp, i) => setTimeout(() => sp.go(...POSE[sp.id], 1100, { arc: 10 }), M.calm ? 0 : i * 140));
+      await Promise.all([R.say(T.all), R.wait(M.calm ? 0 : 1700)]);
+      // up from his corner of the dock, hat and all, into the middle of the picture
+      const me = R.put('ferreret', { x: R.spot(host)[0], y: 125, s: 27, html: host.innerHTML, in: false, tap: R.touch });
+      host.classList.add('off'); M.sounds.boing(); me.go(50, 90, 900, { arc: 45, turn: false, z: 97 });
+      await R.say(T.me);
+      await new Promise((ok) => R.panel('camera', () => '<button class="done shot first-touch" id="shot" aria-label="📷">📷</button>', (d) => { d.firstChild.onclick = ok; }));
+      R.clear();
+      await R.say(T.cheese, { min: M.calm ? 0 : 1800 });
+      // somebody always moves at the last moment
+      group.push(me); group.forEach((sp) => { sp.busy = false; R.touch(sp); });
+      await R.wait(M.calm ? 0 : 350);
+      family = `<div class="bigphoto"><div class="ground">${A.place('wood')}</div>${group.map((sp) => `<span style="left:${sp.x}%;top:${sp.y}%;width:${sp.s}%">${seen(sp)}</span>`).join('')}</div>`;
+      await flash();
+      R.$('field').insertAdjacentHTML('beforeend', family);
+      M.confetti(['📷', '⭐', '🐾']);
+      await R.wait(M.calm ? 0 : 2400);
+    },
+    family: () => family,
   };
 })();

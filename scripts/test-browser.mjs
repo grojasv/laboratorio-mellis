@@ -1947,6 +1947,34 @@ test('first visit: monsters: one pupil after a wrong try, then a friend for it, 
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.monsters.album', []).length), 2, 'the two friends live in her school');
 });
 
+test('first visit: animals: four pairs of eyes, a photo of each one after a wrong one, and the photographer in the last picture', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await quicker(page); await quicker(page);   // twice: thirty-six times
+  await page.goto(RESERVE + '?go=1');
+  await page.locator('.cover.first-touch').waitFor();
+  await inTheClear(page, 'a.home, .cover', 'the four pairs of eyes');
+  for (const id of ['erico', 'oliba', 'ratpenat', 'tortuga']) await page.locator(`.cover[data-hides=${id}]`).tap();
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  for (let i = 0; i < 4; i++) {
+    await page.waitForFunction(i => __reserve.q() && document.querySelectorAll('.pola:not(.none)').length === i && document.querySelector('#shot:disabled'), i);
+    const ok = await page.evaluate(() => __reserve.q().ok), snap = async id => { await page.locator(`.sp[data-id=${id}]`).tap(); await inTheClear(page, '#shot', 'the camera'); await page.locator('#shot').tap(); };
+    if (!i) {
+      await page.waitForTimeout(500);   // a finger still hammering the last photo does not count
+      await snap(ok === 'erico' ? 'tortuga' : 'erico');
+      await page.waitForFunction(() => __reserve.round().hearts === 2 && document.querySelector('#shot:disabled') && !document.querySelector('.finder'));
+      assert.equal(await page.evaluate(() => __reserve.q().ok), ok, 'the same question, and no hint');
+    }
+    await page.waitForTimeout(500);
+    await snap(ok);
+  }
+  await page.locator('.sp[data-id=ferreret]').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('animals').length), 1, 'saved before the big photo');
+  await page.locator('#shot.first-touch').tap();
+  await firstGift(page, 'animals');
+  assert.equal(await page.locator('#prize .bigphoto > span').count(), 5, 'the four and en Ferreret');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.deepEqual(await page.evaluate(() => ['reserve', 'old'].map(k => localStorage.getItem('mellis.animals.' + k))), [null, null], 'her reserve is untouched');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

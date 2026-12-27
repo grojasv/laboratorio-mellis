@@ -421,6 +421,7 @@ window.MELLIS_LEARN = [
       return got;
     },
     path: 'learn/animals/index.html',
+    go: true,
     icon: '🐾',
     color: '#3fb36b',
     name: { ca: 'Els animals', es: 'Los animales', en: 'Animals' },
