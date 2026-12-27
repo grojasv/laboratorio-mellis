@@ -433,12 +433,12 @@
   ];
 
   // The first round (?go=1): four tiny two-line cut-only pages of its own, so none of the fifteen books is spent beforehand.
-  // Each line is 3–4 everyday words with no apostrophes or hyphens, ending on act 4 so the hero peels straight off the paper.
+  // Each line is 2–4 everyday words and at most 12 letters (two rows at 360 px), ending on act 4 so the hero peels off the paper.
   const firstPage = (id, acts, peeks, ca, es, en) => ({ id, title: window.PRESS_BOOKS.find((b) => b.id === id).title, acts, peeks, lines: { ca, es, en } });
   window.PRESS_FIRST = [
-    firstPage('dog', [2, 4], [1, 4], ['El ca té gana.', 'Ara balla content!'], ['El perro come.', '¡Ahora baila feliz!'], ['The dog is hungry.', 'Now he can dance!']),
-    firstPage('cow', [2, 4], [2, 4], ['La vaca es banya.', 'Ara vola pel cel!'], ['La vaca se baña.', '¡Vuela por el cielo!'], ['The cow gets clean.', 'Now she can fly!']),
-    firstPage('ghost', [3, 4], [3, 4], ['El mitjó gira!', 'Ara és rosa!'], ['Lava un calcetín.', '¡Ahora es rosa!'], ['He washes a sock.', 'Now he is pink!']),
-    firstPage('penguin', [2, 4], [2, 4], ['Obre la nevera.', 'Ara fan festa!'], ['Abre la nevera.', '¡Ahora hay fiesta!'], ['He opens the fridge.', 'Now they dance!']),
+    firstPage('dog', [2, 4], [1, 4], ['El ca menja.', 'I ara balla!'], ['El perro come.', '¡Y ahora baila!'], ['The dog eats.', 'Now he dances!']),
+    firstPage('cow', [2, 4], [2, 4], ['La vaca és neta.', 'Vola pel cel!'], ['La vaca se baña.', '¡Vuela muy alto!'], ['The cow is wet.', 'Now she can fly!']),
+    firstPage('ghost', [3, 4], [3, 4], ['Renta un mitjó.', 'Ara és rosa!'], ['Lava la ropa.', '¡Ahora es rosa!'], ['He has a sock.', 'Now he is pink!']),
+    firstPage('penguin', [2, 4], [2, 4], ['Obre la nevera.', 'Quina festa!'], ['Abre la nevera.', '¡Es una fiesta!'], ['It is so cold.', 'Time to dance!']),
   ];
 })();

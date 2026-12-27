@@ -354,6 +354,11 @@
 /* ---------- The first round (?go=1): two short cut lines, two lamps, finger on the first cut and on the red lever ---------- */
 .first-visit #leave { display: none; }
 .first-visit .beam i:nth-of-type(2), .first-visit .beam i:nth-of-type(4) { display: none; }
+.first-visit .cell { height: 64px; }
+.first-visit .letters { row-gap: 12px; }
+.first-visit .sheet { min-height: 0; gap: 4px; }
+.first-visit .tale { justify-content: center; gap: 6px; margin: 10px 0; }
+.first-visit .tl { flex: 0 0 auto; }
 .cell.first-touch::after, .panel.first-touch::after {
   content: '👆'; position: absolute; z-index: 4; font-size: min(11vw, 44px); line-height: 1;
   pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));

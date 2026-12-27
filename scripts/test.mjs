@@ -557,8 +557,8 @@ test('press: first-round mini-pages are two short cut lines ending on act 4, wit
       for (const x of j.lines) {
         assert.equal(x.kind, 'c');
         assert.ok(!/[’'-]/.test(x.text), `${p.id} ${l}: no apostrophe or hyphen in "${x.text}"`);
-        assert.ok(x.cells.length <= 17, `${p.id} ${l}: "${x.text}" fits in 6 cols (${x.cells.length})`);
-        assert.ok(x.right.size >= 3 && x.right.size <= 4, `${p.id} ${l}: 3–4 words in "${x.text}"`);
+        assert.ok(x.cells.length <= 12, `${p.id} ${l}: "${x.text}" fits in two rows (${x.cells.length})`);
+        assert.ok(x.right.size >= 2 && x.right.size <= 4, `${p.id} ${l}: 2–4 words in "${x.text}"`);
         if (l === 'ca') assert.ok(!/[¡¿]/.test(x.text), `${p.id}: no opening ¡/¿ in Catalan`);
         PC.solve(x);
         assert.ok(PC.isRight(x) && PC.printed(x) === x.text);
