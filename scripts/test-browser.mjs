@@ -800,8 +800,8 @@ test('radio lighthouse: it says back her voice, the singers change it, the famil
   const key = (await look()).last.key;
   assert.ok(Math.abs(key / 440 - 1) < 0.05, `what it says back is what it has heard: ${key}`);
   for (const id of ['walrus', 'balloon', 'shell']) { await page.locator(`.radio-w [data-prize=${id}]`).tap(); await page.waitForFunction((id) => Mellis.world.def('radio').own.look().last.cast?.includes(id), id); }
-  await page.waitForTimeout(700); const big = await page.evaluate(() => document.querySelector('.radio-w [data-prize=shell]').getBoundingClientRect().width / document.querySelector('.radio-w [data-prize=alien]').getBoundingClientRect().width);
-  assert.ok(big > 1.7 && (await look()).things > 4 && (await look()).last.star === 'shell', `the one that speaks is the star, and the place goes its way: ${big}`);
+  await page.waitForFunction(() => document.querySelector('.radio-w [data-prize=shell]').getBoundingClientRect().width > 1.7 * document.querySelector('.radio-w [data-prize=alien]').getBoundingClientRect().width);   // the one that speaks is the star…
+  assert.ok((await look()).things > 4 && (await look()).last.star === 'shell', '…and the place goes its way');
   assert.deepEqual((await look()).stand, ['walrus', 'balloon', 'shell']);
   await page.locator('.radio-air.ready').tap({ force: true }); // it beats
   await page.waitForFunction(() => Mellis.world.def('radio').own.look().on);
@@ -2405,7 +2405,7 @@ test('reading corner: her old books bring their people, one of them goes into an
   assert.equal(await keys(), before, 'her books are only read');
 });
 
-test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130 }, dragStrips);
+test('repair: strips are dragged with big text on the smallest phone too', { width: 360, height: 640, text: 130, pace: 1 }, dragStrips);
 async function dragStrips(page, ctx) {
   await shelfWith(page, { dragon: { path: ['start', 'b', 'e2'], sheet: 'B' } });
   await page.goto(READING);
@@ -2623,7 +2623,7 @@ for (const [width, height, dark, text, lang, id, path] of [[360, 640, true, 130,
 
 // What moves in the pop-up, watched frame by frame through a whole book: 1 fountain, 2 spotlight, 3 parade, 4 fountain, the curtain call.
 for (const [width, height, font, id, path, sheet] of [[360, 640, 19, 'dragon', 'start-a-e1', 'A']]) {
-  test('repair: in the pop-up nothing widens the page or covers 🏠, the stage is never empty, the friend covers nobody', { width, height }, async (page) => {
+  test('repair: in the pop-up nothing widens the page or covers 🏠, the stage is never empty, the friend covers nobody', { width, height, pace: 2 }, async (page) => {
     await shelfWith(page, { [id]: { path: path.split('-'), fixed: { path: path.split('-'), sheet, stars: 3 } } });
     await page.addInitScript(() => localStorage.setItem('mellis.muted', '1'));
     await page.goto(READING);
@@ -2991,6 +2991,7 @@ test("press: Inky's workshop: a tap before its drawings are here waits for them;
   await page.reload();
   await page.locator('.press-tinta svg').waitFor();
   const fingers = () => page.evaluate(() => [!!document.querySelector('.press-hand'), [...document.querySelectorAll('.c-play .w-finger')].some((e) => getComputedStyle(e).visibility === 'visible')].join());
+  await page.locator('.press-hand').waitFor(); for (let i = 0; i < 100 && await fingers() !== 'true,false'; i++) await page.waitForTimeout(100);   // on a slow computer ▶️ gets its finger while the lever still has its own: they take turns from the next one on
   assert.equal(await fingers(), 'true,false', 'first the lever');
   await page.waitForFunction(() => !document.querySelector('.press-hand'), null, { timeout: 9000 });
   assert.equal(await fingers(), 'false,true', 'then the button to play');
@@ -4240,7 +4241,10 @@ for (const [width, height, text, dark] of [[360, 640, 100, true], [360, 640, 130
       await bigPrizes(page, id);
     }
     await page.locator('.yard-nav [data-turn="1"]').click();          // 36: the next meadow
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => {                               // the first one is out of sight, and none is half way
+      const st = document.getElementById('stage').getBoundingClientRect(), all = [...document.querySelectorAll('#stage .w-prize:not(.w-guest)')].map((e) => e.getBoundingClientRect()), out = (b) => b.right <= st.left + 1 || b.left >= st.right - 1;
+      return out(all[0]) && all.every((b) => out(b) || (b.left >= st.left - 6 && b.right <= st.right + 6));
+    });
     await bigPrizes(page, 'fixture36, second meadow');
     for (const id of await page.evaluate(() => Mellis.world.joined().map((g) => g.id).filter((x) => !x.startsWith('fixture')))) { // the real corners
       await page.goto(`${URL_}${FIX}&corner=${id}&all=3&guests=3#${id}`);
