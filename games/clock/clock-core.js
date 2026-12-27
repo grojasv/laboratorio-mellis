@@ -395,6 +395,30 @@
     },
   ];
 
+  // ---------- The first round (?go=1): a day of the cuckoo who waits in her parcel, in four o'clocks ----------
+  const CUCKOO_DAYS = [
+    [
+      { H: 7, thing: '⏰', act: 'ring', say: { ca: 'El cucut es desperta a les set. Gira l’agulla curta!', es: 'El cuco se despierta a las siete. ¡Gira la aguja corta!', en: 'The cuckoo wakes up at seven. Turn the short hand!' } },
+      { H: 14, thing: '🍝', act: 'chomp', say: { ca: 'Dina a les dues!', es: '¡Come a las dos!', en: 'Lunch is at two!' } },
+      { H: 17, thing: '⚽', act: 'launch', say: { ca: 'Juga a pilota a les cinc!', es: '¡Juega a la pelota a las cinco!', en: 'Football is at five!' } },
+      { H: 21, thing: '💤', act: 'snooze', say: { ca: 'I a dormir, a les nou!', es: '¡Y a dormir, a las nueve!', en: 'And bedtime is at nine!' } },
+    ],
+    [
+      { H: 8, thing: '⏰', act: 'ring', say: { ca: 'El cucut es desperta a les vuit. Gira l’agulla curta!', es: 'El cuco se despierta a las ocho. ¡Gira la aguja corta!', en: 'The cuckoo wakes up at eight. Turn the short hand!' } },
+      { H: 13, thing: '🍕', act: 'chomp', say: { ca: 'Dina a la una!', es: '¡Come a la una!', en: 'Lunch is at one!' } },
+      { H: 18, thing: '🚲', act: 'race', say: { ca: 'Va en bici a les sis!', es: '¡Va en bici a las seis!', en: 'The bike ride is at six!' } },
+      { H: 22, thing: '💤', act: 'snooze', say: { ca: 'I a dormir, a les deu!', es: '¡Y a dormir, a las diez!', en: 'And bedtime is at ten!' } },
+    ],
+  ];
+  // bird: its drawing. avoid: the first hour of the day she has just had. from: where the hands wait, in minutes of the day
+  function firstRound(bird, avoid) {
+    const day = pick(CUCKOO_DAYS.filter((d) => d[0].H !== avoid));
+    return day.map((a, i) => ({
+      mode: 'set', format: 'words', who: { id: 'cuckoo', e: bird, ...a }, decoys: [],
+      ans: { h: a.H % 12 || 12, m: 0, H: a.H }, from: (i ? day[i - 1].H : a.H - 3) * 60,
+    }));
+  }
+
   // ---------- Weak items (mellis.clock.weak) ----------
   // Map of { [key]: rightCount (0 or 1) }. Missing a quart/minute or duration adds it with 0;
   // getting it right cleanly in LATER rounds increments it (at most once per round, never in
@@ -619,7 +643,7 @@
 
   window.CLOCK_CORE = {
     ROUND, WEAK_KEY, HOURS, PHRASES, PERIODS, DURATIONS, durWords, LEVELS,
-    CUSTOMERS, WAITS, DAY_PLANS,
+    CUSTOMERS, WAITS, DAY_PLANS, CUCKOO_DAYS, firstRound,
     mod, pad, words, digital, ART_24, SPOKEN_24, SPOKEN_12, key, absMins, fromKey, skyOf, skyIcon, dayIcon, onGrid,
     isChronological, decoys, durDecoys, makeRound,
     readWeak, saveWeak, weakKeyOf, recordWeakMiss, recordWeakRight, weakTargetsFor,

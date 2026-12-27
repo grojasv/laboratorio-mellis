@@ -155,6 +155,7 @@ window.MELLIS_GAMES = [
   {
     id: 'clock',
     shelf: 'maths',
+    go: true,
     plot: 2,
     path: 'games/clock/index.html',
     corner: 24,

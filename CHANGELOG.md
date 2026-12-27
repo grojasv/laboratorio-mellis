@@ -8,6 +8,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 ### Added
 - **La impremta boja: first round (`?go=1`, `go: true`).** Straight into cutting two short stuck-together lines of its own (finger on the first cut and on the red lever), printing with the Mellis rule, and watching the hero peel out of her first page onto the parcel without touching her shelf or any saved page.
 - **The first round of L'escola dels monstres** (`?go=1`): straight to a grey sleeping pupil and a finger on its colour. She wakes it with ⚡, it finds nobody to play with, she makes it a friend, and the two dance or fly together for her photo.
+- **The first round of Rellotgeria Tic-Tac** (`?go=1`): a day of a cuckoo in four o'clocks. She turns only the short hand, the sun and the moon go with it, and at each hour the cuckoo comes out of the house and does what that hour is for. That same cuckoo is in her first parcel.
 ### Fixed
 - Passaport lector: on a tablet with bigger text a child's fifth face could lie under the next child's row, where the faces are wider than the Mac's (seen by GitHub's test).
 
