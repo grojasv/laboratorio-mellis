@@ -13,6 +13,8 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const load = (key) => M.store.get(key, {}) || {};
   const t = M.t;
+  const one = (k) => (new RegExp(`[?&]${k}=([\\w-]+)`).exec(window.location?.search || '') || [])[1];
+  const firstVisit = one('go') === '1';
 
   // ---------- what is said ----------
   const adj = (mood, who) => { const a = FEELINGS[mood].adj[M.lang] || FEELINGS[mood].adj.ca; return a[!KIDS[who] || KIDS[who].f ? 1 : 0]; };
@@ -66,10 +68,19 @@
   }
   function layout(quick) {
     const f = free();
+    if (firstVisit) { // keep the cloud and the knee in the same picture, even on a wide tablet
+      const size = Math.min(f.width, f.height / 1.1);
+      f.left += (f.width - size) / 2;
+      f.width = size;
+      f.height = (f.height + size) / 2;
+    }
     for (const [k, v] of Object.entries(f)) $('scene').style.setProperty('--f-' + k, v + 'px');
     if (stage) stage.fit(f, quick);
   }
-  function step(fn, tap = null) { spec = fn; onTap = tap; shownAt = Date.now(); draw(); }
+  function step(fn, tap = null) {
+    shownAt = firstVisit && !spec ? 0 : Date.now(); // no previous button on the opening picture
+    spec = fn; onTap = tap; draw();
+  }
   const words = (text, more = {}) => step(() => ({ text: typeof text === 'function' ? text() : t(text), ...more }));
   // a question: resolves with what she touched
   const ask = (fn, tap) => new Promise((resolve) => step(fn, (b) => tap(b, resolve)));
@@ -105,7 +116,7 @@
     let hurry;
     const cut = new Promise((r) => { hurry = r; });
     release = () => { stage?.skip(); hurry(); };
-    const later = setTimeout(() => { if (alive(id)) $('skip').hidden = false; }, 1300);
+    const later = setTimeout(() => { if (!firstVisit && alive(id)) $('skip').hidden = false; }, 1300);
     await stage.perform(fn);
     if (voice) await Promise.race([voice, cut]);
     clearTimeout(later);
@@ -123,13 +134,13 @@
   const helped = () => LESSONS.reduce((n, l) => n + l.stories.filter((_, i) => has(l, i)).length, 0);
   function at(name, title) {
     $('app').dataset.at = name;
-    $('back').hidden = name === 'yard';
-    document.querySelector('a.home').hidden = name !== 'yard';
+    $('back').hidden = firstVisit || name === 'yard';
+    document.querySelector('a.home').hidden = !$('back').hidden;
     $('win').hidden = true; $('skip').hidden = true; $('hedgehog').hidden = true; calmable = false; $('dots').hidden = name !== 'story';
     titled = title; heading();
   }
-  let titled = null;
-  function heading() { $('title').textContent = t(titled || SAY.unit); document.title = t(SAY.title) + ' · Laboratorio Mellis'; $('host').replaceChildren(F.portrait(sister(), 'happy')); }
+  let titled = null, hostMood = 'happy';
+  function heading() { $('title').textContent = t(titled || SAY.unit); document.title = t(SAY.title) + ' · Laboratorio Mellis'; $('host').replaceChildren(F.portrait(sister(), hostMood)); }
   // the friend ▶️ goes to: the one she plays for on the island, if there is one; if not, the first who still needs her
   const storyOf = (kid) => { for (const l of LESSONS) { const i = l.stories.findIndex((q) => q.kid === kid); if (i >= 0) return { l, i }; } return null; };
   function next() {
@@ -338,6 +349,39 @@
     }
   }
 
+  // The first visit is Jan's story alone. The laugh leaves him embarrassed until she chooses again.
+  async function firstStory(id) {
+    const q = LESSONS[0].stories.find((item) => item.id === 'jan');
+    let stars = 3;
+    hostMood = 'sorry';
+    at('first', q.name);
+    theatre(q.place, q.kid);
+    const play = Plays.PLAYS.jan(stage.s, me, () => {
+      if (!comes(q.kid, stars)) W.win('friends', stars);
+    });
+    await fast(id, () => play.open());
+    const mark = stage.mark();
+    say(t(SAY.jan));
+    for (;;) {
+      const choice = await ask(() => ({
+        text: t(stars === 3 ? SAY.jan : q.choices[2].res), cls: 'pictures',
+        tray: `<button class="choice first-touch" data-a="0" aria-label="${t(q.choices[0].t)}">${S.draw('plaster')}</button>
+          <button class="choice${stars === 2 ? ' tried' : ''}" data-a="2" aria-label="${t(q.choices[2].t)}"${stars === 2 ? ' disabled' : ''}>${q.e[2]}</button>`,
+      }), (b, resolve) => resolve(+b.dataset.a));
+      check(id);
+      M.hush();
+      if (!choice) break;
+      stars = 2;
+      words(q.choices[choice].res);
+      await act(id, play.ways[choice], t(q.choices[choice].res));
+    }
+    stage.undo(mark);
+    const end = await good(id, play.ways[0], q.choices[0]);
+    hostMood = 'happy'; heading();
+    await end();
+    win(stars, [q.kid]);
+  }
+
   // ---------- the mission: the yard is full of friends; only the face and the body tell who needs what ----------
   async function mission(id, l) {
     at('story', l.name); dots(l, round.list.length);
@@ -383,10 +427,14 @@
     theatre('pati');
     words(SAY.win);
     await act(id, (s) => Plays.FINALES[l.id](s, me, sister()));
+    win(stars, kids3);
+  }
+  function win(stars, kids) {
+    $('again').hidden = $('to-yard').hidden = firstVisit;
     $('win-twins').innerHTML = M.mascotsSVG('cheer');
     $('win-text').textContent = t(SAY.win);
     $('win-stars').innerHTML = M.starsHTML(stars);
-    $('win-cards').innerHTML = kids3.map((k) => W.pic('friends', k, W.levels('friends')[k] || 1)).join('');
+    $('win-cards').innerHTML = kids.map((k) => W.pic('friends', k, W.levels('friends')[k] || 1)).join('');
     W.gift($('gift'), 'friends');
     $('win').hidden = false; shownAt = Date.now();
     M.sounds.win(); M.confetti(); say(t(SAY.win));
@@ -460,7 +508,7 @@
   window.__friends = () => ({ at: $('app').dataset.at, round: round && { lesson: round.l.id, list: round.list, at: round.at, misses: round.misses }, playing: !!(stage && stage.playing), me, asked });   // for automated testing
 
   // Straight to one thing, to look at it: ?story=nur, ?mission=3, ?finale=2, ?calm=1, ?mirror=1 (all=1: every heart on it)
-  const one = (k) => (new RegExp(`[?&]${k}=([\\w-]+)`).exec(window.location?.search || '') || [])[1];
+  if (firstVisit) { start(firstStory); return; }
   if (one('all')) M.store.set(KEY.hearts, Object.fromEntries(LESSONS.flatMap((l) => l.stories.map((_, i) => [`${l.id}-${i}`, 1]))));
   if (one('story')) { const l = LESSONS.find((x) => x.stories.some((q) => q.id === one('story'))); if (l) { const i = l.stories.findIndex((q) => q.id === one('story')); start(async (id) => { await story(id, l, i); yard(); }); } }
   else if (one('mission')) { const l = LESSONS[one('mission') - 1]; round = { l, list: [0, 1, 2], at: 3, misses: 0 }; start((id) => mission(id, l)); }

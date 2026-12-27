@@ -41,22 +41,42 @@
         ],
       };
     },
-    jan(s, me_) {
-      let me, jan, cut;
+    jan(s, me_, onPlaster) {
+      let me, jan, cut, cloud;
       return {
         open() {
           me = s.kid(me_, 22, { dir: 1 }); jan = s.kid('jan', -24, { y: 81, mood: 'joy' });
           s.walk(jan, 50, 100, 1400, true); s.feel(jan, 'surprised', 1500);
           s.to(jan, { r: 74, y: 78 }, 1580, 260, 'ease-in'); s.sound('thud', 1800); s.look(60, 78, 1350, 1300, 4); s.burst('puff', 56, 78, 1800, 6, { up: true, far: 14, k: 1 }); s.feel(me, 'surprised', 1700); s.sound('gasp', 1750);
           s.to(jan, { r: 0, y: 87, x: 62 }, 2400, 380); s.sit(jan, 2400); s.feel(jan, 'hurt', 2300); s.face(jan, -1, 2500);
-          cut = s.put('scrape', { x: 59.5, y: 80, z: 179, o: 0 }); s.pop(cut, 2800, 1, true); s.sound('sob', 2900); return 3700;
+          if (onPlaster) {
+            s.alone();
+            s.cam({ x: 42, k: 1.3 });
+            cloud = s.put('gloom', { x: 62, y: 36, k: 1.25, z: 200 });
+          }
+          cut = s.put('scrape', { x: 59.5, y: 80, k: onPlaster ? 1.5 : 1, z: 179, o: 0 }); s.pop(cut, 2800, 1, true); s.sound('sob', 2900); return 3700;
         },
         ways: [
-          { a() { s.walk(me, 40, 0, 600); s.feel(me, 'sorry', 500); s.say(me, ['heart'], 700, 1000); const m = s.kid('mestra', 130); s.walk(m, 90, 300, 1300); s.feel(jan, 'sorry', 900); this.p = s.put('plaster', { x: 46, y: 62, k: 1.6, z: 200, o: 0 }); s.pop(this.p, 1700); return 2100; },
-            hand() { return [{ x: 62, y: 55, n: 2, rub: 'down', wide: 14, each: (_, i) => { s.arm(me, 'r', 84, 10, 0, 140); s.feel(jan, i ? 'sorry' : 'sad', 60); s.burst('drop', 62, 52, 0, 3, { far: 10, fall: 5, k: .7, ms: 500 }); s.sound('pop', 0); if (i) s.sound('phew', 150); return 480; } }, { carry: this.p, x: 59.5, y: 81, near: 20, each: () => { s.to(this.p, { s: .7 }, 0, 160); s.hide(cut, 100); s.sound('ding', 120); s.feel(jan, 'relieved', 200); s.sound('phew', 300); s.burst('spark', 60, 78, 150, 6, { far: 12 }); return 1000; } }]; },
+          { a() {
+              s.walk(me, 40, 0, 600); s.feel(me, 'sorry', 500); s.say(me, ['heart'], 700, 1000);
+              const m = s.kid('mestra', 130); s.walk(m, 90, 300, 1300);
+              this.p = s.put('plaster', { x: 46, y: 62, k: 1.6, z: 200, o: 0 });
+              if (!cloud) { s.feel(jan, 'sorry', 900); s.pop(this.p, 1700); }
+              return 2100;
+            },
+            hand() { return [{ x: cloud ? (left) => left === 2 ? [56, 58] : [68, 61] : 62, y: 55, n: 2, rub: 'down', wide: 14, near: cloud ? 12 : 0, each: (_, i) => {
+              if (cloud) {
+                s.to(cloud, { s: i ? .55 : .8 }, 0, 400);
+                if (i) s.pop(this.p, 230);
+                else s.run(jan.el.querySelector('.x-tear > g'), { opacity: 0 }, 0, 240);
+              }
+              s.arm(me, 'r', 84, 10, 0, 140); s.feel(jan, i ? 'sorry' : 'sad', 60); s.burst('drop', 62, 52, 0, 3, { far: 10, fall: 5, k: .7, ms: 500 }); s.sound('pop', 0); if (i) s.sound('phew', 150); return 480; } },
+              { carry: this.p, x: 59.5, y: cloud ? 79 : 81, near: 20, each: () => {
+                if (cloud) { onPlaster(); s.to(cloud, { y: 12, s: 0 }, 0, 750); s.burst('spark', 62, 22, 400, 6); }
+                s.to(this.p, { s: .7 }, 0, 160); s.hide(cut, 100); s.sound('ding', 120); s.feel(jan, 'relieved', 200); s.sound('phew', 300); s.burst('spark', 60, 78, 150, 6, { far: 12 }); return 1000; } }]; },
             b() { s.stand(jan, 0); s.to(jan, { y: 81 }, 0, 320); s.to(this.p, { y: 73.5 }, 0, 320); s.sound('boing', 0); s.arm(me, 'r', 70, 10, 0); return mended(s, [jan, me], 700, 52); } },
           () => { s.walk(me, 36, 0, 500); s.feel(me, 'happy', 0); s.arm(me, 'l', 56, 40, 500); s.arm(me, 'r', 56, 40, 500); s.say(me, 'Bah!', 600, 1000); s.nod(me, 700); s.feel(jan, 'surprised', 900); s.feel(jan, 'sad', 1700); s.face(jan, 1, 1800); hurts(s, 1700); s.sound('sob', 2000); s.feel(me, 'surprised', 2100); s.feel(me, 'sorry', 2800); return 3500; },
-          () => { s.feel(me, 'laugh', 0); s.shake(me, 100, 4, 3); s.sound('laugh', 100); const b = s.kid('biel', 128, { mood: 'laugh', y: 76 }), l = s.kid('laia', -20, { mood: 'laugh', y: 76 }); s.walk(b, 90, 200, 900); s.walk(l, 6, 200, 700); s.sound('crowd', 900); s.shake(b, 1200, 4, 3); s.shake(l, 1000, 4, 3); s.sound('laugh', 1600); s.feel(jan, 'shy', 1300); hurts(s, 1700); [me, b, l].forEach((k, i) => s.feel(k, 'surprised', 2500 + i * 90)); s.feel(me, 'sorry', 3100); return 3800; },
+          () => { s.feel(me, 'laugh', 0); s.shake(me, 100, 4, 3); s.sound('laugh', 100); const b = s.kid('biel', 128, { mood: 'laugh', y: 76 }), l = s.kid('laia', -20, { mood: 'laugh', y: 76 }); s.walk(b, 90, 200, 900); s.walk(l, 6, 200, 700); s.sound('crowd', 900); s.shake(b, 1200, 4, 3); s.shake(l, 1000, 4, 3); s.sound('laugh', 1600); s.feel(jan, 'shy', 1300); if (cloud) { s.cam({ x: 48, k: 1 }); s.walk(me, 32, 0, 500); s.to(cloud, { s: 1.3 }, 1300); } hurts(s, 1700); [me, b, l].forEach((k, i) => s.feel(k, 'surprised', 2500 + i * 90)); s.feel(me, 'sorry', 3100); return 3800; },
         ],
       };
     },

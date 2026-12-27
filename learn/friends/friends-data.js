@@ -245,6 +245,7 @@
   const SAY = {
     title: L('Aprenem: bons amics', 'Aprendemos: buenos amigos', "Let's learn: good friends"),
     unit: L('Bons amics', 'Buenos amigos', 'Good friends'),
+    jan: L("Com ajudam en Jan, que s'ha fet mal al genoll?", '¿Cómo ayudamos a Jan, que se ha hecho daño en la rodilla?', 'How can we help Jan with his sore knee?'),
     yard: L('Qui necessita una amiga? Toca un núvol!', '¿Quién necesita una amiga? ¡Toca una nube!', 'Who needs a friend? Tap a cloud!'),
     allDone: L('Quin pati més feliç! Hi pots tornar sempre que vulguis.', '¡Qué patio más feliz! Puedes volver siempre que quieras.', 'What a happy playground! Come back any time.'),
     ask: L('Què fas?', '¿Qué haces?', 'What do you do?'),

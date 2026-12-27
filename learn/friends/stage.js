@@ -330,7 +330,7 @@
     // ---------- the moment that is hers: tap (n times) or carry something to its place ----------
     const spot = (x, y) => { const r = people.getBoundingClientRect(); return [(x - r.left) / r.width * 100, (y - r.top) / r.width * 100]; };
     // rub: she strokes, waves, shakes or draws with her finger there (every bit of the way is one time; a tap counts too). way: how to show it
-    function hand({ x, y, n = 1, each, carry, near: close = 17, rub, wide = 26 }) {
+    function hand({ x, y, n = 1, each, carry, near: close = carry ? 17 : 0, rub, wide = 26 }) {
       return new Promise((resolve) => {
         const ring = document.createElement('button');
         ring.className = 'fs-hand' + (carry ? ' carry' : '') + (rub ? ' rub rub-' + rub : '');
@@ -367,8 +367,12 @@
           root.classList.add('yours');
           if (rub) {                          // the finger draws; the way it has gone is what counts
             let last = null, gone = 0, did = 0;
-            root.onpointerdown = (e) => { e.preventDefault(); root.setPointerCapture?.(e.pointerId); last = spot(e.clientX, e.clientY); gone = 0; did = 0; };
-            root.onpointermove = (e) => { if (!last) return; const q = spot(e.clientX, e.clientY); gone += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q; if (gone > wide * .8) { gone = 0; did++; tap(); } };
+            root.onpointerdown = (e) => {
+              const p = spot(e.clientX, e.clientY), [gx, gy] = goal();
+              if (close && (busy || Math.hypot(p[0] - gx, p[1] - gy) > close)) return;
+              e.preventDefault(); root.setPointerCapture?.(e.pointerId); last = p; gone = 0; did = 0;
+            };
+            root.onpointermove = (e) => { if (!last) return; const q = spot(e.clientX, e.clientY); gone += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q; if (gone > wide * .8) { gone = 0; did++; if (close) last = null; tap(); } };
             root.onpointerup = root.onpointercancel = () => { if (last && !did) tap(); last = null; };
             ring.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') tap(); };
             return;

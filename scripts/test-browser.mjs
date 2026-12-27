@@ -1729,6 +1729,30 @@ test('first visit: Chita waits for a lane and keeps the full race record separat
   assert.equal(await page.evaluate(() => Mellis.store.get('mellis.cheetah', {}).best?.num), undefined);
 });
 
+test('first visit: friends: a laugh hurts Jan, then two tears and a plaster bring him to the island', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page);
+  const saved = { 1: { list: [0, 1, 2], at: 1, misses: 1, won: 1 } };
+  await page.addInitScript(s => localStorage.setItem('mellis.friends.now', JSON.stringify(s)), saved);
+  await page.goto(FRIENDS_ + '?go=1');
+  assert.equal(await page.locator('.choice').count(), 2);
+  await inTheClear(page, 'a.home, .choice', 'Jan and the two pictures');
+  await page.locator('.choice:not(.first-touch)').tap();
+  await page.locator('.choice.tried:disabled').waitFor();
+  assert.equal(await page.locator('#ask').innerText(), await page.evaluate(() => FRIENDS.LESSONS[0].stories[1].choices[2].res.ca));
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('friends').length), 0);
+  await page.waitForTimeout(700);
+  await page.locator('.first-touch').tap();
+  for (const gesture of ['rub', 'rub', 'carry']) {
+    const hand = page.locator('.fs-hand.' + gesture);
+    await hand.waitFor();
+    await inTheClear(page, '.fs-hand', 'Jan: ' + gesture);
+    await hand.tap();
+  }
+  await firstGift(page, 'friends');
+  assert.equal(await page.evaluate(() => Mellis.world.levels('friends').jan), 2);
+  assert.deepEqual(await page.evaluate(() => ['now', 'stickers', 'lessons'].map(k => Mellis.store.get('mellis.friends.' + k, null))), [saved, null, null]);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
