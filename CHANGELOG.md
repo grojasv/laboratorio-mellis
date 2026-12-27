@@ -4,9 +4,13 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
-## [Unreleased]
+## [1.78.0] — 2026-12-27
+### Added
+- The families' guide has a link to the first round of a game, the one that teaches it («La primera partida»), so that it can be played again (El bosc de la Nou, Laboratori de pocions and El circuit de na Chita for now).
 ### Changed
+- The first round is for anyone who has no prize of that game yet, also with the whole island open (before, only while there were clouds).
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
+- Service worker cache `laboratorio-mellis-1.78.0`.
 ### Removed
 - The layouts for a phone on its side: 71 blocks of CSS and the code that chose between the two.
 

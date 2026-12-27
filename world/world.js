@@ -226,7 +226,7 @@
     const gifts = W.waiting();
     return all().filter((g) => !ids || ids.includes(g.id)).map((g) => {
       const joined = W.on(g.id), d = joined && W.def(g.id), r = joined ? W.read(g.id) : { have: 0, total: 0, gold: 0 };
-      return { id: g.id, shelf: g.shelf, plot: g.plot, shut: !W.isOpen(g.id), go: W.first(g.id), name: (d || { name: Houses.name(g.id) || g.name }).name, game: g.name, icon: g.icon, color: g.color, joined, ...r, svg: (d ? plain(landmark(g.id, r)) : joined && plain(Houses.art(g.id, r))) || null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
+      return { id: g.id, shelf: g.shelf, plot: g.plot, shut: !W.isOpen(g.id), go: !W.whole() && W.first(g.id), name: (d || { name: Houses.name(g.id) || g.name }).name, game: g.name, icon: g.icon, color: g.color, joined, ...r, svg: (d ? plain(landmark(g.id, r)) : joined && plain(Houses.art(g.id, r))) || null, gift: gifts.includes(g.id) && Math.max(...W.parcels(g.id).map((p) => p.level)), out: d ? outside(g.id) : [] };
     });
   }
   // The prizes of a corner are out of doors once its file is here: the land asks for the ones she comes near to

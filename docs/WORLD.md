@@ -67,7 +67,7 @@ Both sides name a place in the same way: `{ corner: 'clock' }`, `{ region: 'pla'
 | `date()` | The moment to show (hours, season, surprise of the day). Never `new Date()`: the test address can change it |
 | `house` | Optional, `true`: the twins' own house can be entered, and a tap on it flies there and calls `enter('casa')`. Without it the house only answers the finger |
 | `hint()` | The corner a finger points at while she has no prize, or `''` |
-| `open(id)` | Optional: is there something to see of that shelf? What is not open lies under the clouds (see "It opens little by little"). A corner of `corners()` with `shut` is still closed, and one with `go` starts its game with one tap from anywhere |
+| `open(id)` | Optional: is there something to see of that shelf? What is not open lies under the clouds (see "It opens little by little"). A corner of `corners()` with `shut` is still closed, and one with `go` (its first round, while there are clouds) starts its game with one tap from anywhere |
 | `calling()` | The first look has come down to the first houses: the island says its line |
 
 One of `corners()`:
