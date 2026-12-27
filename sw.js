@@ -344,6 +344,7 @@ const PRECACHE = [
   './index.html',
   './app.json',
   './kit/core.js',
+  './kit/turn.js',
   './kit/update.js',
   './kit/install.js',
   './kit/i18n.js',
