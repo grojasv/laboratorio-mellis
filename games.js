@@ -489,6 +489,7 @@ window.MELLIS_LEARN = [
       return got;
     },
     path: 'learn/friends/index.html',
+    go: true,
     icon: '💛',
     color: '#c2185b',
     name: { ca: 'Bons amics', es: 'Buenos amigos', en: 'Good Friends' },

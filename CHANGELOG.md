@@ -5,6 +5,8 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
 ## [Unreleased]
+### Added
+- **Bons amics** opens on Jan's scraped knee on a first visit. She can see what laughing does, wipe his tears and put on the plaster for her first parcel.
 ### Changed
 - **Phones are upright only.** A phone on its side shows the twins asking to turn it (`kit/turn.js`, kit 1.8.0), and meanwhile time stands still: no heart, second or spoken line is lost, and a recording stops. Only the rounds of Què tenc al cap? are played sideways. Tablets and computers are as before.
 ### Removed
