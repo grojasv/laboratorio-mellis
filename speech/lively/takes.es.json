@@ -511,6 +511,10 @@
   "say": "Se siente triste.",
   "seed": 7
  },
+ "02lsjmwlc06": {
+  "say": "El cuco se despierta a las siete.",
+  "seed": 7
+ },
  "02mqq96wkfm": {
   "say": "Busco un ave que caza de noche.",
   "seed": 7
@@ -2047,6 +2051,10 @@
  },
  "0axil02do46": {
   "say": "¡Tenemos más de doscientos!",
+  "seed": 7
+ },
+ "0ay8lj9zdgr": {
+  "say": "¡Juega a la pelota a las cinco!",
   "seed": 7
  },
  "0aznjq52t7h": {
@@ -8063,6 +8071,10 @@
   "say": "El delfín saltarín.",
   "seed": 7
  },
+ "18my0zft75k": {
+  "say": "¡El cuco quiere vivir contigo!",
+  "seed": 7
+ },
  "18nd1ofijv8": {
   "say": "Martina.",
   "seed": 7
@@ -10356,6 +10368,10 @@
   "say": "Era de noche.",
   "seed": 7
  },
+ "1kw3j1j3f0q": {
+  "say": "¡Y a dormir, a las nueve!",
+  "seed": 7
+ },
  "1kw6y8aozuz": {
   "say": "¡Cuántas hojas!",
   "seed": 1007
@@ -10930,6 +10946,10 @@
   "say": "Toca a alguien para investigar.",
   "seed": 7
  },
+ "1nuz4xtxl8t": {
+  "say": "¡Gira la aguja corta!",
+  "seed": 7
+ },
  "1nv5i08znsn": {
   "say": "Aburrido.",
   "seed": 7
@@ -11180,6 +11200,10 @@
  "1pasbcflxd4": {
   "say": "Una gorra.",
   "seed": 7
+ },
+ "1pbf4ecbwu5": {
+  "say": "¡Y a dormir, a las diez!",
+  "seed": 42
  },
  "1pbxmq2jbqo": {
   "say": "¡Tic-tac, trabajo bien hecho!",
@@ -11599,6 +11623,10 @@
  },
  "1rwdonpqqd9": {
   "say": "El pingüino tiene calor.",
+  "seed": 7
+ },
+ "1ryn689l4i8": {
+  "say": "El cuco se despierta a las ocho.",
   "seed": 7
  },
  "1rzguxkn9gx": {
@@ -12607,6 +12635,10 @@
  },
  "1xb8hf372y9": {
   "say": "Saturno.",
+  "seed": 7
+ },
+ "1xbpel7o9tm": {
+  "say": "¡Va en bici a las seis!",
   "seed": 7
  },
  "1xc3uhbrljt": {
@@ -14679,6 +14711,10 @@
   "say": "Es una cosa que pincha.",
   "seed": 7
  },
+ "297g7t9ex21": {
+  "say": "¡Come a las dos!",
+  "seed": 7
+ },
  "297y228b8af": {
   "say": "¡Toca los nenúfares para que salte la rana!",
   "seed": 7
@@ -15485,6 +15521,10 @@
  "2e0mienkh1f": {
   "say": "¡Hacen pop, pop, pop y te las comes en el cine!",
   "seed": 7
+ },
+ "2e0zd9kzu2n": {
+  "say": "¡Come a la una!",
+  "seed": 42
  },
  "2e2auezfeve": {
   "say": "Pol se da cuenta: ¡Has hecho trampa!",
