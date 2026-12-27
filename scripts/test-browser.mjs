@@ -3686,7 +3686,7 @@ test('island: on the painted land, a region is its games: each name at the foot 
     const T = Mellis.island.land.test, R = document.getElementById('land').getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom]; };
     const mine = [...T.homes.values()].filter((t) => t.region === 'poble');
     return { here: T.W.here, homes: mine.length, doors: T.doors().map((d) => T.homes.get(d[0]).region), plates: [...document.querySelectorAll('.i-plate.on')].map((e) => ({ name: e.querySelector('b').textContent, all: box(e), go: box(e.querySelector('em')) })),
-      houses: mine.map((t) => { const s = T.W.screen(t.x, t.y, t.z); return [t.corner, R.x + s.x, R.y + s.y - t.a.h * T.W.scale(t) * s.s * 0.6]; }),
+      houses: mine.map((t) => { const s = T.W.screen(t.x, t.y + t.a.h * T.W.scale(t) * 0.5, t.z); return [t.corner, R.x + s.x, R.y + s.y]; }),
       calls: [...document.querySelectorAll('.i-found.on, .i-parcel.on, .i-seats.on')].length, peeks: T.live.filter((t) => /^peek/.test(t.id || t.piece || t.key || '')).length, out: T.live.filter((t) => t.prize && t.corner === 'crafts').map((t) => [!!t.lead, (t.fade == null ? 1 : t.fade) > 0.5]).sort().join(' ') };
   });
   const seen = await look();
@@ -3696,8 +3696,9 @@ test('island: on the painted land, a region is its games: each name at the foot 
   assert.equal(seen.out, `${'false,false '.repeat(4)}true,true`, 'one prize at the door, the newest; the others when she comes near');
   for (const p of seen.plates) assert.ok(p.go[2] - p.go[0] > 35.5 && p.all[3] - p.all[1] > 43.5 && p.all[0] >= 0 && p.all[2] <= 360 && p.all[3] <= 640, `${p.name}: big and whole: ${JSON.stringify(p)}`);
   // a finger on the house opens its home; on ▶️, the game, though the land is still moving under it
-  await page.touchscreen.tap(...seen.houses.find((h) => h[0] === 'crafts').slice(1));
-  await page.waitForFunction(() => location.hash === '#crafts');
+  const free = seen.houses.find(([, x, y]) => !seen.plates.some((p) => x > p.all[0] - 8 && x < p.all[2] + 8 && y > p.all[1] - 8 && y < p.all[3] + 8));   // one with no name over it
+  await page.touchscreen.tap(...free.slice(1));
+  await page.waitForFunction((id) => location.hash === `#${id}`, free[0]);
   await page.locator('#back').click();
   await stillAt(page, '.i-plate.on');
   const b = await page.evaluate(async () => {
