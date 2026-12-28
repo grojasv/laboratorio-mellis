@@ -1237,3 +1237,60 @@
 @keyframes mate-look { 50% { transform:translateY(-6px) rotate(calc(var(--lean)*2deg)); } }
 .pack-mates::after { content:''; position:absolute; left:-4%; right:-4%; bottom:0; height:46px; border-bottom:0; border:4px solid var(--ink); border-radius:50% 50% 0 0 / 34px 34px 0 0; background:repeating-linear-gradient(68deg, transparent 0 17px, #3a3a5c77 17px 20px), repeating-linear-gradient(-62deg, transparent 0 25px, #3a3a5c55 25px 28px), #c67745; }
 .pack .pack-main { gap:8px; }
+
+/* ---------- First round (?go=1): solo table with Pica & finger guide ---------- */
+.first-round .felt-dealer.no-market { justify-content: space-around; }
+.first-round .slots-row { padding-top: 10px; }
+.first-round .slot.filled { position: relative; }
+.first-round .slot.pica-slot .play-card { cursor: default; }
+.first-round .slot-tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: min(.76rem, 14px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.first-round .slot.pica-slot .slot-tag { background: var(--yellow); color: var(--on-light); }
+
+.play-card.first-touch { overflow: visible; z-index: 4; }
+.play-card.first-touch .c-bar { border-radius: 0 0 11px 11px; }
+#play-btn.first-touch, .flip-wrap.first-touch { position: relative; z-index: 4; }
+.play-card.first-touch::after,
+#play-btn.first-touch::after,
+#foil-stage.first-touch::after,
+.flip-wrap.first-touch::after {
+  content: '👆';
+  position: absolute;
+  font-size: 2.35rem;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 2px 3px #0009);
+  animation: first-tap .65s ease-in-out infinite alternate;
+}
+.play-card.first-touch::after { left: 58%; top: 56%; }
+.play-card.compact.first-touch::after { left: 68%; top: 52%; font-size: 1.9rem; }
+#play-btn.first-touch::after { right: 14px; top: 38%; }
+#foil-stage.first-touch::after { left: calc(192 * var(--u)); top: calc(234 * var(--u)); font-size: 2.5rem; }
+.flip-wrap.first-touch::after { left: 52%; top: 56%; }
+.m-fly .first-touch::after, .m-fly.first-touch::after { content: none; }
+@keyframes first-tap {
+  from { transform: translate(-20%, 6px) scale(1); }
+  to { transform: translate(-20%, -4px) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-card.first-touch::after,
+  #play-btn.first-touch::after,
+  #foil-stage.first-touch::after,
+  .flip-wrap.first-touch::after { animation: none !important; }
+}

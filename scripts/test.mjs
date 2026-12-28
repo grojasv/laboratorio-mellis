@@ -318,6 +318,48 @@ test('cards: booster pack respects star count, 3-star golden foil guarantee and 
   }
 });
 
+test('cards: first round (?go=1) deals 3 unique goals with Pica, market swap on goal 3, and fresh deals on restart', () => {
+  let prev = null;
+  for (let run = 0; run < 200; run++) {
+    const first = PICA.dealFirstRound(prev);
+    assert.equal(first.rounds.length, 3);
+    if (prev) {
+      assert.notEqual(first.keys.suit, prev.suit, 'restart brings a different colour');
+      assert.notEqual(first.keys.sum, prev.sum, 'restart brings a different sum');
+      assert.notEqual(first.keys.match, prev.match, 'restart brings a different matching number');
+    }
+    prev = first.keys;
+
+    first.rounds.forEach((deal, idx) => {
+      assert.equal(deal.hands.length, 2);
+      assert.equal(deal.hands[0].length, 1, `goal ${idx + 1}: Pica holds 1 fixed card`);
+      assert.equal(deal.hands[1].length, 3, `goal ${idx + 1}: child holds 3 cards`);
+      const all = [...deal.hands.flat(), ...deal.market];
+      assert.equal(new Set(all.map((c) => c.uid)).size, all.length, `goal ${idx + 1}: no duplicate cards`);
+      for (const l of LANGS) {
+        assert.ok(str(deal.target.title?.[l]), `goal ${idx + 1}: title.${l}`);
+        if (deal.target.say) assert.ok(str(deal.target.say[l]), `goal ${idx + 1}: say.${l}`);
+      }
+      const directWins = deal.hands[1].filter((c) => deal.target.check([deal.hands[0][0], c]));
+      if (idx < 2) {
+        assert.equal(deal.market.length, 0, `goal ${idx + 1}: no market`);
+        assert.equal(directWins.length, 1, `goal ${idx + 1}: exactly 1 right card in hand`);
+        assert.equal(directWins[0].uid, deal.rightUid);
+      } else {
+        assert.equal(deal.market.length, 2, 'goal 3: 2 market cards');
+        assert.equal(directWins.length, 0, 'goal 3: no direct match in hand');
+        const marketWins = deal.market.filter((c) => deal.target.check([deal.hands[0][0], c]));
+        assert.equal(marketWins.length, 1, 'goal 3: exactly 1 matching card in market');
+        assert.equal(marketWins[0].uid, deal.rightUid);
+        const nonMatchVals = [...deal.hands[1], ...deal.market.filter((c) => c.uid !== deal.rightUid)].map((c) => c.value);
+        assert.equal(new Set(nonMatchVals).size, 4, 'goal 3: all 4 non-matching numbers are distinct');
+        const sol = PICA.findValidCombo(deal.hands, deal.market, deal.target);
+        assert.ok(sol && sol.swap && sol.swap.player === 1, 'goal 3: solved by swapping child hand with market');
+      }
+    });
+  }
+});
+
 // ---------- El conte desendreçat: strips and linking words for every branch of every story ----------
 const readCtx = vm.createContext({ window: {} });
 for (const f of ['stories', 'repair-data', 'props', 'repair-art']) vm.runInContext(readFileSync(join(root, `games/reading/${f}.js`), 'utf8'), readCtx, { filename: f });

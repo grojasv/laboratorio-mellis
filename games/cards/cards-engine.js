@@ -766,6 +766,111 @@
     return { drawn, nextAlbum: owned };
   }
 
+  // ---------- First round (?go=1): 3 hand-crafted goals played WITH Pica ----------
+  // 1. Same colour (no market: impossible to misread)
+  // 2. Easy sum 6..8 (no market: core cooperative maths)
+  // 3. Matching pair via market swap (teaches the face-up table trade)
+  // Every deal gives Pica 1 fixed card (hands[0]) and the child 3 cards (hands[1]); avoid prevents repeats after 0 hearts.
+  const FIRST_SUMS = [
+    {
+      total: 6,
+      pairs: [[2, 4], [4, 2], [1, 5], [5, 1]],
+      title: UI('Sumau 6!', '¡Sumad 6!', 'Add up to 6!'),
+      say: L('Sumau sis!', '¡Sumad seis!', 'Add up to six!'),
+    },
+    {
+      total: 7,
+      pairs: [[2, 5], [3, 4], [4, 3], [5, 2]],
+      title: UI('Sumau 7!', '¡Sumad 7!', 'Add up to 7!'),
+      say: L('Sumau set!', '¡Sumad siete!', 'Add up to seven!'),
+    },
+    {
+      total: 8,
+      pairs: [[2, 6], [3, 5], [5, 3], [6, 2]],
+      title: UI('Sumau 8!', '¡Sumad 8!', 'Add up to 8!'),
+      say: L('Sumau vuit!', '¡Sumad ocho!', 'Add up to eight!'),
+    },
+  ];
+
+  function dealFirstRound(avoid) {
+    const prev = avoid || {};
+    const pool = buildNumbersPool('starter');
+    const cardOf = (value, suitId) => pool.find((c) => c.value === value && c.suit === suitId);
+
+    // Goal 1: Same colour (Pica plays one suit; child has 1 of that suit + 2 of two other suits)
+    const suitPool = SUITS.filter((s) => s.id !== prev.suit);
+    const suit = pick(suitPool.length ? suitPool : SUITS);
+    const otherSuits = shuffle(SUITS.filter((s) => s.id !== suit.id)).slice(0, 2);
+    const g1Vals = shuffle([2, 3, 4, 5, 6, 7, 8]);
+    const g1Pica = cardOf(g1Vals[0], suit.id);
+    const g1Right = cardOf(g1Vals[1], suit.id);
+    const g1Decoys = [cardOf(g1Vals[2], otherSuits[0].id), cardOf(g1Vals[3], otherSuits[1].id)];
+    const g1Hand = shuffle([g1Right, ...g1Decoys]);
+    const g1Target = {
+      id: 'first-same-suit',
+      deck: 'numbers',
+      icon: '🎨',
+      title: L('Totes del mateix color!', '¡Todas del mismo color!', 'All the same colour!'),
+      check: (combo) => combo.length === 2 && combo[0].suit === combo[1].suit,
+      badSlots: () => [1],
+    };
+
+    // Goal 2: Easy sum 6..8 (Pica plays a small number; child has 1 exact partner + 2 other numbers)
+    const sumPool = FIRST_SUMS.filter((s) => s.total !== prev.sum);
+    const sumSpec = pick(sumPool.length ? sumPool : FIRST_SUMS);
+    const [pVal, hVal] = pick(sumSpec.pairs);
+    const g2Suits = shuffle(SUITS);
+    const g2Pica = cardOf(pVal, g2Suits[0].id);
+    const g2Right = cardOf(hVal, g2Suits[1].id);
+    const decoyVals = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== hVal && v !== pVal)).slice(0, 2);
+    const g2Hand = shuffle([g2Right, cardOf(decoyVals[0], g2Suits[2].id), cardOf(decoyVals[1], g2Suits[3].id)]);
+    const g2Target = {
+      id: `first-sum-${sumSpec.total}`,
+      deck: 'numbers',
+      icon: '➕',
+      title: sumSpec.title,
+      say: sumSpec.say,
+      check: (combo) => combo.length === 2 && combo[0].value + combo[1].value === sumSpec.total,
+      badSlots: () => [1],
+    };
+
+    // Goal 3: Matching pair via Market swap (5 distinct numbers so the market match is the unique solution)
+    const matchPool = [2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== prev.match);
+    const mVal = pick(matchPool.length ? matchPool : [2, 3, 4, 5, 6, 7, 8, 9]);
+    const restVals = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== mVal));
+    const g3Suits = shuffle(SUITS);
+    const g3Pica = cardOf(mVal, g3Suits[0].id);
+    const g3Match = cardOf(mVal, g3Suits[1].id);
+    const g3MDecoy = cardOf(restVals[0], g3Suits[2].id);
+    const g3Market = shuffle([g3Match, g3MDecoy]);
+    const g3Hand = shuffle([
+      cardOf(restVals[1], g3Suits[0].id),
+      cardOf(restVals[2], g3Suits[3].id),
+      cardOf(restVals[3], g3Suits[1].id),
+    ]);
+    const g3Target = {
+      id: 'first-pair-swap',
+      deck: 'numbers',
+      icon: '🪞',
+      title: L('Dues cartes iguals!', '¡Dos cartas iguales!', 'Two matching numbers!'),
+      check: (combo) => combo.length === 2 && combo[0].value === combo[1].value,
+      badSlots: () => [1],
+    };
+
+    const g1Hands = [[g1Pica], g1Hand];
+    const g2Hands = [[g2Pica], g2Hand];
+    const g3Hands = [[g3Pica], g3Hand];
+
+    return {
+      keys: { suit: suit.id, sum: sumSpec.total, match: mVal },
+      rounds: [
+        { subDeck: 'numbers', target: g1Target, hands: g1Hands, market: [], rightUid: g1Right.uid, solution: { combo: [g1Pica, g1Right], swap: null } },
+        { subDeck: 'numbers', target: g2Target, hands: g2Hands, market: [], rightUid: g2Right.uid, solution: { combo: [g2Pica, g2Right], swap: null } },
+        { subDeck: 'numbers', target: g3Target, hands: g3Hands, market: g3Market, rightUid: g3Match.uid, solution: findValidCombo(g3Hands, g3Market, g3Target) },
+      ],
+    };
+  }
+
   window.PICA_ENGINE = {
     SETS,
     DECKS,
@@ -778,6 +883,7 @@
     findValidCombo,
     dealTarget,
     dealSession,
+    dealFirstRound,
     openBooster,
   };
 })();

@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of La baralla de la Pica** (`?go=1`, `go: true`): a three-goal match played with Pica (same colour, an easy sum, and a table swap for a matching pair, with the Mellis rule) straight into ripping open her first foil pack of Wonder Cards and her parcel.
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 
 ## [1.79.0] — 2026-12-28

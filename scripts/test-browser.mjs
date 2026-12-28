@@ -1643,11 +1643,11 @@ const hidden = (page) => page.evaluate(() => {
   return { a, b, other: left.find((i) => i !== a && i !== b) };
 });
 // The island's first three doors. The ordinary rounds, including misses and reveals, have their own tests.
-async function firstGift(page, id) {
-  const gift = page.locator('#win .w-gift');
+async function firstGift(page, id, box = '#win') {
+  const gift = page.locator(box + ' .w-gift');
   await gift.waitFor();
-  await inTheClear(page, '#win .w-gift', id + ': the way to the parcel');
-  assert.equal(await page.locator('#win :is(a,button):visible').count(), 1);
+  await inTheClear(page, box + ' .w-gift', id + ': the way to the parcel');
+  assert.equal(await page.locator(box + ' :is(a,button):visible').count(), 1);
   assert.equal(await gift.getAttribute('href'), URL_ + 'world/index.html#' + id);
   assert.equal(await page.evaluate(id => Mellis.world.parcels(id).length, id), 1);
 }
@@ -2043,6 +2043,68 @@ test('first visit: animals: four pairs of eyes, a photo of each one after a wron
   assert.equal(await page.locator('#prize .bigphoto > span').count(), 5, 'the four and en Ferreret');
   assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
   assert.deepEqual(await page.evaluate(() => ['reserve', 'old'].map(k => localStorage.getItem('mellis.animals.' + k))), [null, null], 'her reserve is untouched');
+});
+
+test('first visit: cards: three quick goals with Pica including a table swap and one miss, then rip her first pack to the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 200);
+  await page.goto(URL_ + 'games/cards/index.html?go=1');
+  await page.locator('#hand-cards .play-card.first-touch').waitFor();
+  assert.ok(await page.locator('#setup').isHidden() && await page.locator('#back-btn').isHidden());
+  assert.ok(await page.locator('#teammates').isHidden() && await page.locator('#play .market-wrap').isHidden());
+  assert.equal(await page.locator('#progress .pip').count(), 3);
+  assert.equal(await page.locator('#slots .slot.filled').count(), 1, 'Pica already placed her card');
+  await inTheClear(page, 'a.home, #slots .slot, #hand-cards .play-card, #play-btn', 'cards: goal 1 with Pica');
+
+  // Goal 1 (same colour): tap the guided card, finger moves to Check, switch language mid-flow
+  await page.locator('#hand-cards .play-card.first-touch').tap();
+  await page.locator('#play-btn.first-touch:not([disabled])').waitFor();
+  await page.locator('[data-lang=es]').tap();
+  assert.equal(await page.locator('#hand-cards .first-touch').count(), 0);
+  await page.locator('#play-btn').tap();
+
+  // Goal 2 (easy sum): miss once first -> heart breaks, no hint, Pica keeps her card -> then pick right card
+  await page.waitForFunction(() => __cards().roundIdx === 1 && !__cards().busy);
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  const g2 = await page.evaluate(() => {
+    const c = __cards();
+    const right = c.hands[1].findIndex(x => x.uid === c.deal.rightUid);
+    const wrong = c.hands[1].findIndex(x => x.uid !== c.deal.rightUid);
+    return { right, wrong };
+  });
+  await page.locator(`#hand-cards [data-hand="${g2.wrong}"]`).tap();
+  await page.locator('#play-btn:not([disabled])').tap();
+  await page.waitForFunction(() => !__cards().busy && document.querySelectorAll('#hearts .lost').length === 1);
+  assert.ok(await page.locator('#reveal-bar').isHidden(), 'no hint on 1st miss');
+  assert.equal(await page.locator('#slots .slot.filled').count(), 1, 'Pica kept her card on the felt');
+  assert.equal(await page.locator('.first-touch').count(), 0, 'no finger returns after a miss');
+  await page.locator(`#hand-cards [data-hand="${g2.right}"]`).tap();
+  await page.locator('#play-btn:not([disabled])').tap();
+
+  // Goal 3 (market swap): market appears with finger on the matching card -> swap -> play -> pack!
+  await page.waitForFunction(() => __cards().roundIdx === 2 && !__cards().busy);
+  await page.locator('#market-cards .play-card.first-touch').waitFor();
+  await inTheClear(page, '#market-cards .play-card, #slots .slot, #hand-cards .play-card, #play-btn', 'cards: goal 3 table swap');
+  await page.locator('#market-cards .play-card.first-touch').tap();
+  await page.locator('#hand-cards [data-hand="0"].first-touch').waitFor();
+  await page.locator('#hand-cards [data-hand="0"]').tap();
+  await page.waitForFunction(() => !__cards().busy && __cards().hands[1][0].uid === __cards().deal.rightUid);
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  await page.locator('#hand-cards [data-hand="0"]').tap();
+  await page.locator('#play-btn:not([disabled])').tap();
+
+  // Foil Booster Pack arrives with 2 stars (saved before ripping!), rip in 3 taps, flip both cards -> only 🎁 forward
+  await page.locator('#pack:not([hidden])').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('cards').length), 1, 'parcel saved before ripping pack');
+  assert.equal(await page.locator('#foil-stage.first-touch').count(), 1);
+  await inTheClear(page, '#rip-btn', 'cards: first foil pack');
+  for (let i = 0; i < 3; i++) await page.locator('#rip-btn').tap();
+  await page.locator('#pack-cards:not([hidden]) .flip-wrap.first-touch').waitFor();
+  assert.equal(await page.locator('#pack-cards .flip-wrap').count(), 2, '2 stars -> 2 Wonder Cards');
+  for (let i = 0; i < 2; i++) await page.locator(`#pack-cards .flip-wrap[data-pack-i="${i}"]`).tap();
+  await firstGift(page, 'cards', '#pack-actions');
+  assert.equal(await page.locator('#pack-stars .stars > span:not(.off)').count(), 2);
+  assert.ok(await page.locator('#pack-again').isHidden() && await page.locator('#pack-album-btn').isHidden());
+  assert.equal(await page.evaluate(() => Object.keys(Mellis.store.get('mellis.cards.album', {})).length), 2, 'her 2 Wonder Cards stay in her album');
 });
 
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
@@ -5464,7 +5526,7 @@ test('body: the giant swallows an inhabitant, another one is taken to the organ 
 });
 // ---------- Bons amics (learn/friends/): a whole lesson with a wrong answer and time turned back; what every step shows, in one size check ----------
 const FRIENDS_ = `${URL_}learn/friends/index.html`;
-const hurry = (page) => page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > 900 ? ms / 8 : ms, ...a); }); // what is said takes its time
+const hurry = (page, over = 900) => page.addInitScript((ms0) => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms > ms0 ? ms / 8 : ms, ...a); }, over); // what is said takes its time
 const kindOf = (page) => page.evaluate(() => (document.getElementById('win').hidden ? document.getElementById('panel').dataset.kind : 'win'));
 // one step of a story or a mission, answered well (bad: the first choice is the wrong one)
 async function friendly(page, { bad, kind } = {}) {
