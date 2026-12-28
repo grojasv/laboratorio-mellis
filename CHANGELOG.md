@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Ràdio Mellis** (`?go=1`): a programme of three words. Holding 🎙️ she roars for a lion, says hello for a little balloon and goodbye for both; then the red button puts it on the air, and the voices come out of the wrong mouths: the lion squeaks her hello and the balloon flies about with her roar. The balloon is in her first parcel. With no microphone the phone does the voices. Nothing is recorded to keep: her plays, her half play and her premieres are not touched.
 
 ## [1.80.0] — 2026-12-28
 ### Added
