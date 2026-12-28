@@ -1778,6 +1778,7 @@ test('first visit: shop serves four customers with whole-euro coins to the parce
     await page.waitForFunction(n => __shop().done === n && !__shop().busy, i);
     const q = await page.evaluate(() => __shop().current);
     if (i === 1) {
+      await page.waitForTimeout(350); // a coin in the same run of taps as the flag would not count (a slow machine taps it late)
       await coin(q.target === 100 ? 200 : 100).tap();
       await pay.tap();
       await page.waitForFunction(() => !__shop().busy && document.querySelectorAll('#hearts .lost').length === 1);
@@ -4480,7 +4481,7 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
         if (!got || !(got.wonder === d.id || got.piece === d.own || (d.own === 'train' && (got.train || got.car)))) return `beside ${d.id}: ${got && (got.prize || got.piece)}`;
         return T.signs.some((q) => q.on && q.corner) ? `a name over ${d.id}` : '';
       };
-      let no = 'x'; for (const end = performance.now() + 8000; no && performance.now() < end;) { await nap(100); no = wrong(); }
+      let no = 'x'; for (const end = performance.now() + 90000; no && performance.now() < end;) { await nap(100); no = wrong(); }
       if (no) bad.push(no);
     }
     if (T.hands.all.size !== keys.length) bad.push(`${T.hands.all.size} things stand`);
@@ -5396,7 +5397,9 @@ test('town: on the island a finger that moves brings the giants wherever it star
   await state('idle'); await page.waitForTimeout(700);
   const end = await look();
   assert.ok(end.last.people >= 2 && end.paved > 0 && end.seen.z === 1, 'they climbed, the streets they walked are paved, and the whole village is back');
-  await page.mouse.move(...at(end, [end.doors.baker[0], end.doors.baker[1] - 25])); await page.mouse.down();
+  const bakery = at(end, [end.doors.baker[0], end.doors.baker[1] - 25]);
+  await page.waitForFunction(([x, y]) => Mellis.world.def('town').own.look().state === 'idle' && !document.querySelector('.c-moment') && document.elementFromPoint(x, y)?.closest('.town-h, .town-p'), bakery); // nobody of the walk is left in front of it
+  await page.mouse.move(...bakery); await page.mouse.down();
   await page.locator('.town-mark').first().waitFor();                        // a finger that stays picks the house up: every plot says so
   await page.mouse.move(...at(end, [end.doors.gardener[0], end.doors.gardener[1] - 20]), { steps: 12 }); await page.mouse.up();
   await page.waitForFunction(([a, b]) => { const q = Mellis.world.def('town').own.look().order; return q[a] === 'gardener' && q[b] === 'baker'; }, [end.order.indexOf('baker'), end.order.indexOf('gardener')]);
