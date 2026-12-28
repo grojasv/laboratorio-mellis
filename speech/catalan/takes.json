@@ -567,6 +567,10 @@
   "say": "Guepard.",
   "seed": 7
  },
+ "02p7pe2bz50": {
+  "say": "No la tens?",
+  "seed": 7
+ },
  "02s363exl8m": {
   "say": "Regals per totes les teulades!",
   "seed": 7
@@ -1075,6 +1079,10 @@
   "say": "Dic, No, això no ho vull fer.",
   "seed": 7
  },
+ "05q42b3bx3q": {
+  "say": "Dues cartes iguals!",
+  "seed": 7
+ },
  "05qdhsenmxu": {
   "say": "Uns auriculars.",
   "seed": 7
@@ -1465,6 +1473,10 @@
  },
  "07v1lnyjmo1": {
   "say": "Estic empegueït, tothom em mira.",
+  "seed": 7
+ },
+ "07vjpw80ct1": {
+  "say": "Jugam juntes!",
   "seed": 7
  },
  "07vv8riek71": {
@@ -2265,6 +2277,10 @@
  },
  "0bz17nkxgvb": {
   "say": "I tu què fas?",
+  "seed": 7
+ },
+ "0c0jpa5an7q": {
+  "say": "Obre el teu primer sobre!",
   "seed": 7
  },
  "0c1bj27gb2s": {
@@ -6111,12 +6127,20 @@
   "say": "Oh!",
   "seed": 11
  },
+ "0wygc9b0np8": {
+  "say": "Sumau set!",
+  "seed": 7
+ },
  "0wysj6p50p4": {
   "say": "El poble té rellotge!",
   "seed": 7
  },
  "0x0aav09429": {
   "say": "Convidar algú que està sol és ser un bon amic!",
+  "seed": 7
+ },
+ "0x0gi6c2hqe": {
+  "say": "Tria una carta del mateix color que la meva!",
   "seed": 7
  },
  "0x0iek8ew8b": {
@@ -7759,12 +7783,20 @@
   "say": "La vergonya ens posa les galtes vermelles.",
   "seed": 7
  },
+ "1595pvkybf3": {
+  "say": "Sumau vuit!",
+  "seed": 7
+ },
  "159b5bqz4ot": {
   "say": "La lluna és de formatge!",
   "seed": 7
  },
  "159mn4jdkqa": {
   "say": "Ha, ha, ha!",
+  "seed": 7
+ },
+ "15b42266csd": {
+  "say": "Canvia una carta amb la taula!",
   "seed": 7
  },
  "15bpw9yl21h": {
@@ -12018,6 +12050,10 @@
  "1rdhup1xkzm": {
   "say": "Un, dos, tres…",
   "seed": 42
+ },
+ "1re1q9cxndw": {
+  "say": "Sumau sis!",
+  "seed": 7
  },
  "1rfrob6287h": {
   "say": "Bufanda.",
