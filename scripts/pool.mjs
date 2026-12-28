@@ -6,7 +6,8 @@ import { totalmem } from 'node:os';
 export const SMALL = totalmem() < 12e9; // an 8 GB Mac: fewer at a time
 
 // pace: the page's time so many times as quick: its timers, its clocks, its pictures and its animations. The game is the same and
-// so is all she sees, only shorter. page.waitForTimeout is told in the page's time too. Not for what sounds or records: audio keeps its own time.
+// so is all she sees, only shorter. page.waitForTimeout is told in the page's time too. Not for what records or waits
+// for a voice to end (radio, the words of a region: pace 1): audio keeps its own time, and a slow machine shows it.
 export async function faster(ctx, page, pace) {
   const cdp = await ctx.newCDPSession(page), wait = page.waitForTimeout.bind(page);
   await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: pace });

@@ -25,7 +25,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsa
 
 // first: a child who has never been here, with the island still under its clouds; without it, all of the island is open, as for who played before.
 // text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a phone's text-size setting sets it.
-const { test, run } = pool('test-browser', async (name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, text = 100, first = false, pace = +process.env.PACE || (/^first visit/.test(name) ? 1 : 3) } = {}, fn) => {
+const { test, run } = pool('test-browser', async (name, { width = 390, height = 844, dark = false, motion = 'no-preference', locale = 'ca-ES', sw = false, text = 100, first = false, pace = +process.env.PACE || (/^(first visit|radio)/.test(name) ? 1 : 3) } = {}, fn) => {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
@@ -4091,6 +4091,7 @@ test('pop-pam-pum: bandstand conducts tempo/volume, combos light lanterns, plays
 // Every prize on the screen is big enough (docs/WORLD.md: 56 px), inside it and over the bar with ▶️; a yard may have more meadows aside.
 async function bigPrizes(page, id) {
   await page.waitForFunction(() => !document.querySelector('#stage [data-turns=now]')); // a place she turns has stopped
+  await page.waitForTimeout(300);   // and it has seen its new size (a frame cannot be asked for: on its side the phone's time stands still)
   await fits(page, ['#play', '#tray-btn'], id);
   await onScreen(page, '#play, #tray-btn', id);
   const bad = await page.evaluate(() => {
@@ -4511,7 +4512,7 @@ test('island: on the painted land, the balloon brings the parcel and she opens i
 test('island: on the painted land, a region is its games: each name at the foot of its house with a ▶️ that starts it, also right after moving; the neighbours go pale, one house calls and one prize waits at each door', { width: 360, height: 640 }, async (page) => {
   await quick(page);
   await page.goto(`${URL_}world/index.html`);
-  await page.evaluate(async () => { const c = {}; for (const [id, n] of [['crafts', 5], ['cards', 2], ['clock', 3]]) { const d = await Mellis.world.load(id); c[id] = { p: Object.fromEntries(d.prizes.slice(0, n).map((x) => [x.id, 1])) }; } localStorage.setItem('mellis.world', JSON.stringify({ c, o: ['lighthouse', 'train'], y: { circle: 1 } })); });
+  await page.evaluate(async () => { const c = {}; for (const [id, n] of [['crafts', 5], ['cards', 2], ['clock', 3], ['pop-pam-pum', 2]]) { const d = await Mellis.world.load(id); c[id] = { p: Object.fromEntries(d.prizes.slice(0, n).map((x) => [x.id, 1])) }; } localStorage.setItem('mellis.world', JSON.stringify({ c, o: ['lighthouse', 'train'], y: { circle: 1 } })); });
   await page.goto(`${URL_}world/index.html?2`);
   await page.waitForFunction(() => window.Mellis && Mellis.island && Mellis.island.land && Mellis.island.land.test.doors().length === 21);
   await page.evaluate(() => Mellis.island.land.flyTo({ region: 'poble' }));
@@ -4552,8 +4553,8 @@ test('island: on the painted land, a region is its games: each name at the foot 
       assert.deepEqual(bad, [], `${r} at ${width}×${height}, text ${text}`);
     }
   }
-  // a finger on the house opens its home; on ▶️, the game, though the land is still moving under it
-  const free = seen.houses.find(([, x, y]) => !seen.plates.some((p) => x > p.all[0] - 8 && x < p.all[2] + 8 && y > p.all[1] - 8 && y < p.all[3] + 8));   // one with no name over it
+  // a finger on the house of a game she has played opens its home (one she has not, its first round); on ▶️, the game, though the land is still moving under it
+  const free = seen.houses.find(([id, x, y]) => ['crafts', 'cards', 'clock', 'pop-pam-pum'].includes(id) && !seen.plates.some((p) => x > p.all[0] - 8 && x < p.all[2] + 8 && y > p.all[1] - 8 && y < p.all[3] + 8));   // one with no name over it
   await page.touchscreen.tap(...free.slice(1));
   await page.waitForFunction((id) => location.hash === `#${id}`, free[0]);
   await page.locator('#back').click();
@@ -4566,7 +4567,7 @@ test('island: on the painted land, a region is its games: each name at the foot 
   await page.touchscreen.tap(...b);
   await page.waitForURL(/games\/crafts\//);
 });
-test('island: a real place of Mallorca is found from the list, does its act where it stands, and says so; a region says where it is once', { width: 360, height: 640 }, async (page) => {
+test('island: a real place of Mallorca is found from the list, does its act where it stands, and says so; a region says where it is once', { width: 360, height: 640, pace: 1 }, async (page) => {
   await page.goto(`${URL_}world/index.html`);
   await page.evaluate(() => localStorage.setItem('mellis.world', JSON.stringify({ c: { clock: { p: { owl: 2, cat: 1 } } } })));
   await page.goto(`${URL_}world/index.html?2`);
