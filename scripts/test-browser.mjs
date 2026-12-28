@@ -2088,18 +2088,22 @@ test('first visit: town leads three neighbours, visits a wrong door once, lights
   await inTheClear(page, 'a.home, #ask', 'town: first neighbour');
   await page.locator('[data-lang=es]').tap();
   assert.equal(await page.locator('.finger').count(), 1, 'language switch keeps the waiting finger');
+  const sees = async (right) => {
+    const [dx, dy] = await page.evaluate(id => { const { map } = __town.TK, a = map.at(TOWN_CORE.door(id)), z = map.screen(a.x, a.y - 14), b = map.host.getBoundingClientRect(); return [b.left + z.x, b.top + z.y]; }, right);
+    assert.ok(dx > 16 && dx < 344 && dy > 90 && dy < await page.locator('#ask').evaluate(e => e.getBoundingClientRect().top), `the right door is in sight: ${right} at ${dx | 0},${dy | 0}`);
+  };
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(k => __town.TK.cur?.now?.i === k && __town.TK.touch && __town.TK.free(), i, { timeout: 10000, polling: 50 });
     const right = await page.evaluate(() => __town.TK.cur.now.right);
     if (i > 0) await page.waitForTimeout(470);
-    const [dx, dy] = await page.evaluate(id => { const { map } = __town.TK, a = map.at(TOWN_CORE.door(id)), z = map.screen(a.x, a.y - 14), b = map.host.getBoundingClientRect(); return [b.left + z.x, b.top + z.y]; }, right);
-    assert.ok(dx > 16 && dx < 344 && dy > 90 && dy < await page.locator('#ask').evaluate(e => e.getBoundingClientRect().top), `the right door is in sight: ${right} at ${dx | 0},${dy | 0}`);
+    await sees(right);
     if (i === 1) {
       await page.touchscreen.tap(...await townDoor(page, right === 'bakery' ? 'market' : 'bakery'));
       await page.waitForFunction(() => __town.TK.round.hearts === 2);
       assert.equal(await page.locator('.bl.good').count(), 0, 'no hint on first miss');
       await page.waitForFunction(() => __town.TK.free() && __town.TK.touch);
       await page.waitForTimeout(470);
+      await sees(right);
     }
     await page.touchscreen.tap(...await townDoor(page, right));
     if (!i) assert.equal(await page.locator('.finger').count(), 0, 'finger leaves on first touch');

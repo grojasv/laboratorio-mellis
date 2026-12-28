@@ -109,7 +109,7 @@
     function frame(pts, o = {}) {
       const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y), x0 = Math.min(...xs) - 34, x1 = Math.max(...xs) + 34, y0 = Math.min(...ys) - (o.up || 62), y1 = Math.max(...ys) + 26;
       const to = () => ({ u: Math.min(nearU(), (W - pad.left - pad.right) / (x1 - x0), (H - pad.top - pad.bottom) / ((y1 - y0) * s)), x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
-      const a = { ...cam }; fol = null; rest = null; zoomed = null; framed = to;
+      const a = { ...cam }; fol = null; rest = null; zoomed = null; framed = to; back = 0;
       return run(o.ms === undefined ? 800 : o.ms, (q) => { const b = to(); cam.x = mix(a.x, b.x, q); cam.y = mix(a.y, b.y, q); cam.u = mix(a.u, b.u, q); apply(); });
     }
     // to the door of a building and in, or back out to the street
@@ -203,7 +203,7 @@
       }
       if (map.onMove) map.onMove();
       // she has looked about for a while: back to who is waiting
-      if (!held && !anim && !fol && rest && tilt < .02 && back) { any = true; if (now - back > 3200) { back = 0; const w = rest; look(w.x, w.y, { rest: w }).then((whole) => { if (whole && w.el && w.path.length) follow(w); }); } }
+      if (!held && !anim && !fol && rest && tilt < .02 && back) { any = true; if (now - back > 3200) { back = 0; const w = rest; if (framed) frameNow(700); else look(w.x, w.y, { rest: w }).then((whole) => { if (whole && w.el && w.path.length) follow(w); }); } }
       if (any && !raf) raf = requestAnimationFrame(tick);
     }
 
