@@ -4,13 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
-## [Unreleased]
+## [1.81.0] — 2026-12-28
 ### Added
 - **The first round of Passaport lector** (`?go=1`, `go: true`): somebody with no home wants to live in a book of hers. She gives it its colour and how it makes her feel, stamps it, and opens it to see who has moved in: the friend of her first parcel. No camera, no typing and no book needed at hand. Her stamp stays in the passport only if it is still empty; no book, reader or photo is ever touched.
-- Passaport lector: with reduced motion the stamp keeps the same pauses as for everybody, so «Segellat!» is heard whole.
 - **The first round of Pop, pam, pum!** (`?go=1`, `go: true`): alone with Pum, she taps her four-beat clap loop on the audio clock (waiting for her first touch) to wake her parcel musician on the drum, adds her stomps to bring in the rest of the band, plays along with the tiny orchestra and conducts (`🐭`, `🦖`, `🧊`) to a drumroll, bow and her first parcel without touching saved records.
 - **The first round of Taller Mellis** (`?go=1`, `games/crafts/crafts-first.js`): a top hat alone on the grass, because it does not snow. She folds a sheet with her finger, cuts it as she likes, opens her own snowflake, and it snows flakes like hers until the snowman comes up under his hat. Her flake is on the cork board, and the menu asks her to make a real one.
 - **The first round of Ràdio Mellis** (`?go=1`): a programme of three words. Holding 🎙️ she roars for a lion, says hello for a little balloon and goodbye for both; then the red button puts it on the air, and the voices come out of the wrong mouths: the lion squeaks her hello and the balloon flies about with her roar. The balloon is in her first parcel. With no microphone the phone does the voices. Nothing is recorded to keep: her plays, her half play and her premieres are not touched.
+### Changed
+- Every game and lesson (21) now has its first round: `scripts/validate.mjs` asks for `go: true` in `games.js`.
+- Passaport lector: with reduced motion the stamp keeps the same pauses as for everybody, so «Segellat!» is heard whole.
+- Service worker cache `laboratorio-mellis-1.81.0`.
 
 ## [1.80.0] — 2026-12-28
 ### Added

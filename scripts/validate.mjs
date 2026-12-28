@@ -93,6 +93,7 @@ for (const g of [...(cat.MELLIS_GAMES || []), ...(cat.MELLIS_LEARN || [])]) {
   tri(g.name, `${w} name`);
   tri(g.tagline, `${w} tagline`);
   tri(g.guide, `${w} guide`);
+  if (g.go !== true) err(`${w}: no first round (go: true): the first time she opens a game she is already playing (CLAUDE.md, "The first round teaches")`);
 }
 
 // ---------- the kids' news ----------

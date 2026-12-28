@@ -56,7 +56,7 @@ window.MELLIS_GAMES = [{                    // the games (MELLIS_LEARN: the Apre
   name: { ca, es, en }, tagline: { ca, es, en },
   guide: { ca, es, en },                    // one or two sentences for families: what she does + what it practises
   plot: 2,                                  // its place on the island: a number of its shelf's region, never changed
-  go: true,                                 // only the first houses of a new child: it begins by itself with ?go=1, an easy round with no menu
+  go: true,                                 // every game: its first round, that begins by itself with ?go=1, an easy one with no menu (CLAUDE.md)
   corner: 12,                               // only when it has joined L'illa de les Mellis: how many prizes world/corners/<id>.js has
 }];
 window.MELLIS_SHELVES = [{ id: 'maths', icon: '🔢', color: '…', name: { ca, es, en } }];   // the school subjects: the regions of the island and the groups of families/, in this order
