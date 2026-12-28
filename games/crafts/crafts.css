@@ -343,6 +343,13 @@ body.workshop { display: flex; flex-direction: column; min-height: 100dvh; }
   .art { width: min(100%, calc(100dvh - 332px)); }
 }
 @media (max-height: 34em) and (orientation: portrait) { .caption { font-size: 1.05rem; } }
+/* A tablet lying on the table while she folds: the drawing as tall as the screen, and the words beside it, to be read from her chair */
+@media (min-width: 900px) and (orientation: landscape) {
+  #build:not([hidden]) { display: grid; grid-template: "bar bar" auto "art say" 1fr "art fet" auto / auto minmax(0, 1fr); align-items: center; gap: 10px 36px; max-width: min(1180px, 100dvh + 420px); }
+  #build .bar-row { grid-area: bar; } #build .say-box { grid-area: say; gap: 18px; } #build .fet-row { grid-area: fet; padding-bottom: 14px; }
+  #build .art { grid-area: art; align-self: start; width: min(54vw, 100dvh - 170px); margin-bottom: 10px; }
+  #build .caption { font-size: min(2.1rem, 40px); line-height: 1.3; } #build .idea { font-size: 1.3rem; border-radius: 26px; } #build .fet { font-size: 1.7rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .light::before, .fl, .glow, .light-hint, .idea { animation: none; }

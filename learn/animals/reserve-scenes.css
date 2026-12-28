@@ -21,7 +21,8 @@
 .dc[data-dc=paret] > .cr, .dc[data-dc=talaia] > .cr, .dc[data-dc=stone] > .cr, .dc[data-dc=muntsal] > .cr, .dc[data-dc=nacra] > .cr, .dc[data-dc=estrella] > .cr, .dc[data-dc=petxina] > .cr { animation: none; }
 .dc[data-dc=llaut] > .cr { animation-name: r-rock; } .dc[data-dc=posidonia] > .cr, .dc[data-dc=gorgonia] > .cr { animation-name: r-sea; }
 .gust .dc { transform: skewX(-7deg); } .gust .dc[data-dc=paret], .gust .dc[data-dc=talaia], .gust .dc[data-dc=stone], .gust .dc[data-dc=muntsal], .gust .dc[data-dc=llaut], .gust .dc[data-dc=nacra] { transform: none; }
-@keyframes r-wind { 50% { transform: skewX(3.4deg); } } @keyframes r-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg) translateY(4%); } } @keyframes r-sea { 0%, 100% { transform: skewX(-7deg); } 50% { transform: skewX(8deg); } }
+/* they turn, never lean (skewX): twenty leaning plants halve the pictures per second on the girls' tablet */
+@keyframes r-wind { 50% { transform: rotate(2.6deg); } } @keyframes r-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg) translateY(4%); } } @keyframes r-sea { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
 /* what is far away has no outline, and the air pales it */
 .soft .cr > g { stroke: none; } .soft .dc { opacity: .72; }
 .soft .dc[data-dc=llaut] { opacity: 1; } .soft .dc[data-dc=llaut] .cr > g { stroke: var(--ink); }

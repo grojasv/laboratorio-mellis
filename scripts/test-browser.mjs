@@ -2671,6 +2671,11 @@ for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 13
     await page.goto(RESERVE);
     await page.evaluate(() => window.Mellis.setMuted(true));
     await inTheClear(page, '.lesson .disc, .lesson .name, .lesson .st, #book-btn', 'animals: the lessons');
+    if (text === 100) { // the girls' tablet, lying down under the browser's bars
+      await page.setViewportSize({ width: 1280, height: 680 });
+      await inTheClear(page, '.lesson .disc, .lesson .name, .lesson .st, #book-btn', 'animals: the lessons on a tablet');
+      await page.setViewportSize({ width, height });
+    }
     const one = async (sel, where) => { await fits(page, [...TOP, ...sel], where); await onScreen(page, sel.join(', '), where); };
     // the first question of a kind, put first in the round
     const ask = (lesson, kind) => page.evaluate(([l, k]) => {

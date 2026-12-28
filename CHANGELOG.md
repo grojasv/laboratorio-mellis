@@ -4,6 +4,16 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.81.1] — 2026-12-28
+### Changed
+- Taller Mellis: on a tablet lying down each step fills the screen, the drawing as tall as it can be and the words big beside it, to be read while she folds.
+- Service worker cache `laboratorio-mellis-1.81.1`.
+### Fixed
+Measured on the girls' tablet (Galaxy Tab A8), pictures a second:
+- Els animals: 30 → 60. The plants in the wind turn instead of leaning (`skewX`).
+- El meu poble: about 40 → 57 standing, 32 → 50 walking about. The foam of the stream slides in small pieces instead of having the whole ground painted again (`stream()`, `town-ground.js`), a neighbour's steps no longer have all the drawing in them worked out again (`--x` and `--y` are not handed down), and the small things on the houses wait while the town goes by.
+- Els animals: on a tablet lying down the six places are in two rows; in the old columns one lay over the name of another.
+
 ## [1.81.0] — 2026-12-28
 ### Added
 - **The first round of Passaport lector** (`?go=1`, `go: true`): somebody with no home wants to live in a book of hers. She gives it its colour and how it makes her feel, stamps it, and opens it to see who has moved in: the friend of her first parcel. No camera, no typing and no book needed at hand. Her stamp stays in the passport only if it is still empty; no book, reader or photo is ever touched.

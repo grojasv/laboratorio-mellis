@@ -42,7 +42,7 @@
     // the stream, and the park's green down to it
     const riv = smooth(RIVER);
     o += p(riv, 'none', `stroke="${h.bank}" stroke-width="${plan ? 29 : 32}"`) + p(riv, 'none', `stroke="${h.water}" stroke-width="24"`);
-    o += plan ? p(riv, 'none', `stroke="${h.foam}" stroke-width="2.200" stroke-dasharray="16 20"`) : p(riv, 'none', `stroke="${h.foam}" stroke-width="1.800" stroke-dasharray="12 26" transform="translate(0 -5)" class="flow"`) + p(riv, 'none', `stroke="${h.foam}" stroke-width="1.600" stroke-dasharray="9 31" transform="translate(14 5)" class="flow"`) + many(34, () => { const a = -120 + q() * 740; return `<ellipse cx="${a.toFixed(0)}" cy="${(628 + (q() < .5 ? -15 : 15) + q() * 4).toFixed(0)}" rx="${(4 + q() * 4).toFixed(1)}" ry="3.200" fill="${['#d9d2c4', '#bdb5a6', '#efe9dc'][Math.floor(q() * 3)]}" stroke="#8f8574" stroke-width="1"/>`; });
+    o += plan ? p(riv, 'none', `stroke="${h.foam}" stroke-width="2.200" stroke-dasharray="16 20"`) : many(34, () => { const a = -120 + q() * 740; return `<ellipse cx="${a.toFixed(0)}" cy="${(628 + (q() < .5 ? -15 : 15) + q() * 4).toFixed(0)}" rx="${(4 + q() * 4).toFixed(1)}" ry="3.200" fill="${['#d9d2c4', '#bdb5a6', '#efe9dc'][Math.floor(q() * 3)]}" stroke="#8f8574" stroke-width="1"/>`; });
     // the streets
     const ways = [0, 2, 4, 6, 8].map((y) => smooth(across(y))).concat([0, 2, 4, 6].map((x) => smooth(down(x))));
     o += out.map((d) => cas(d, 22)).join('') + ways.map((d, i) => cas(d, i < 5 ? 34 : 25)).join('') + out.map((d) => fill(d, 22)).join('') + ways.map((d, i) => fill(d, i < 5 ? 34 : 25)).join('');
@@ -63,6 +63,18 @@
     C.BLOCKS.forEach((row) => row.forEach((id) => { if (id === 'square' || id === 'park') return; const s = spot(id); o += p(`M${s.x + BW - 2} ${s.y + 4}l12 10v${DEPTH - 6}l-12 2zM${s.x + 4} ${s.y + DEPTH}h${BW - 4}l10 5H${s.x + 10}z`, 'rgba(70,50,60,.2)', NO); }));
     return o;
   }
+  // The foam of the stream slides along, a piece between each two bridges (and bends): drawn step by step, all of it was painted again
+  // for each picture, and a tablet could not keep up. Each piece is a straight line of dashes, seen through a window as wide as the water.
+  const stream = () => {
+    const LONG = 38, cuts = [X0, -300, -120, ...[0, 2, 4, 6].map((x) => nx(x, 7)), 600, 760, X0 + W], bridge = (i) => (i > 2 && i < 7 ? 19 : 0);
+    const level = (x) => { const i = Math.max(1, RIVER.findIndex((q) => q[0] >= x)), [a, b] = [RIVER[i - 1], RIVER[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+    const box = (x, y, w, h) => `left:calc(${x.toFixed(1)}*var(--u));top:calc(${y.toFixed(1)}*var(--u));width:calc(${w.toFixed(1)}*var(--u));height:calc(${h.toFixed(1)}*var(--u))`;
+    return `<div class="gd gd-flow" aria-hidden="true">${cuts.slice(1).map((end, i) => {
+      const a = cuts[i] + bridge(i), b = end - bridge(i + 1), ya = level(a), yb = level(b), k = (yb - ya) / (b - a), dx = LONG / Math.hypot(1, k), top = Math.min(ya, yb) - 9, w = b - a + LONG + 2, h = Math.abs(yb - ya) + 18, y0 = ya - top - k * dx;
+      const foam = (w1, dash, x, y) => `<path d="M${x} ${(y0 + y).toFixed(1)}L${w.toFixed(1)} ${(y0 + y + k * (w - x)).toFixed(1)}" fill="none" stroke="${HUE.real.foam}" stroke-width="${w1}" stroke-linecap="round" stroke-dasharray="${dash}"/>`;
+      return `<i style="${box(a - X0, top - Y0, b - a, h)}"><svg class="flow" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="none" style="${box(-dx, 0, w, h)};--dx:${dx.toFixed(2)};--dy:${(k * dx).toFixed(2)}">${foam(1.8, '12 26', 2, -5)}${foam(1.6, '9 29', 16, 5)}</svg></i>`;
+    }).join('')}</div>`;
+  };
   const sheet = (plan) => `<svg class="gd ${plan ? 'gd-plan' : ''}" viewBox="${X0} ${Y0} ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" fill="none">${ground(plan)}</g></svg>`;
 
   // ---------- what stands about: front w × h, and from above tw × th ----------
@@ -115,5 +127,5 @@
     return `<svg class="gd gd-earth" viewBox="${X0} ${Y0} ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" fill="none">${o}</g></svg>`;
   }
 
-  window.TOWN_GROUND = { sheet, earth, ground, SCENERY, WISH, spot, at, nx, ny, WID, HEI, DEPTH, WALL, BW, X0, Y0, W, H, LANE, ROW };
+  window.TOWN_GROUND = { sheet, stream, earth, ground, SCENERY, WISH, spot, at, nx, ny, WID, HEI, DEPTH, WALL, BW, X0, Y0, W, H, LANE, ROW };
 })();

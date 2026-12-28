@@ -50,13 +50,19 @@ body.town-bg { background: #a8cf73; min-height: 100dvh; }
 .tw { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 .gd { position: absolute; left: calc(-540 * var(--u)); top: 0; width: calc(1580 * var(--u)); height: calc(1240 * var(--u)); transform-origin: 0 0; transform: scaleY(var(--s)) translateY(calc(-170 * var(--u))); overflow: visible; }
 .tw-way, .tw-dots { position: absolute; left: 0; top: 0; width: calc(496 * var(--u)); height: calc(800 * var(--u)); transform: scaleY(var(--s)); transform-origin: 0 0; overflow: visible; }
+.gd-flow i { position: absolute; overflow: hidden; } .gd-flow svg { position: absolute; overflow: visible; }
 .gd-plan { opacity: var(--sign); }
+.going :is(.bl, .pr) svg :is(.bell, .sway, .sway2, .blue, .smoke, .cross-on, .tail, .jet, .eyes, .sails), .going .sails { animation-play-state: paused; }
 .low .gd-plan { display: none; }
 .tw-g, .tw-o { position: absolute; left: 0; top: 0; }
 .tw-o { z-index: 1; }
-.flow { animation: flow 2.600s linear infinite; } @keyframes flow { to { stroke-dashoffset: -38; } }
+.flow { animation: flow 2.600s linear infinite; will-change: transform; } @keyframes flow { to { transform: translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u))); } }
+/* where a thing stands is its own: handed down, each step of a neighbour had every line of the drawing in it worked out again */
+@property --x { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --y { syntax: '<number>'; inherits: false; initial-value: 0; }
 .ob, .halo, .pin, .b-name { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u) * var(--s))); }
 .ob { width: 0; height: 0; pointer-events: none; }
+.ob.pp { will-change: transform; } /* they walk about all the time: on a sheet of their own, the town is not painted again */
 .b-front, .b-roof, .b-sign { position: absolute; left: 0; width: calc(104 * var(--u)); }
 .b-front { bottom: 0; height: calc(104 * var(--u)); transform: scaleY(var(--c)); transform-origin: 50% 100%; overflow: visible; }
 .b-roof { bottom: 0; height: calc(46 * var(--u)); transform: translateY(calc(-58 * var(--c) * var(--u))) scaleY(var(--r)); transform-origin: 50% 100%; overflow: visible; }

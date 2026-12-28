@@ -93,7 +93,7 @@ button.sp > .flip::before { content: ''; position: absolute; inset: -6px; }
 @keyframes r-swim { 50% { transform: translateY(-5%) rotate(-2deg); } }
 @keyframes r-fly { 50% { transform: translateY(-9%) rotate(2deg); } }
 @keyframes r-hop { 0%, 60%, 100% { transform: none; } 20% { transform: translateY(-16%) scale(.97, 1.05); } 40% { transform: scale(1.05, .94); } }
-@keyframes r-sway { 50% { transform: skewX(5deg); } }
+@keyframes r-sway { 50% { transform: rotate(3.6deg); } }
 @keyframes r-flap { to { transform: scaleY(.45) rotate(6deg); } }
 @keyframes r-tail { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @keyframes r-munch { 50% { transform: rotate(10deg) scale(1.04); } }
@@ -209,6 +209,8 @@ svg.plant { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60
   /* bigger text: the words grow only as far as the six places leave room, so no lesson lies on another */
   .host-row .say { font-size: min(1.05rem, 4.5vw); } .for-prize .w-for { font-size: min(1rem, 4.3vw); } .lesson { width: 140px; } .lesson .name { font-size: min(.98rem, 4.3vw); } .st { font-size: min(.8rem, 3.4vw); } .lesson[data-lesson=birth] { top: 50% !important; } }
 @media (min-width: 700px) and (min-height: 600px) { .say { font-size: 1.25rem; } .disc { width: 108px; height: 108px; } .disc .cr { width: 78px; max-height: 80px; } .lesson { width: 200px; } .lesson .name { font-size: 1.3rem; } .opt { min-height: 104px; } .opt .pic, .opt .pic > svg { height: 64px; max-height: 64px; max-width: 90px; } .opt .lab { font-size: 1.1rem; } }
+/* a tablet lying down: wide and low, so the six places go in two rows of three */
+@media (min-width: 700px) and (orientation: landscape) { .lesson[data-lesson=safari] { left: 17% !important; top: 27% !important; } .lesson[data-lesson=beak] { left: 50% !important; top: 27% !important; } .lesson[data-lesson=seed] { left: 83% !important; top: 27% !important; } .lesson[data-lesson=birth] { left: 17% !important; top: 75% !important; } .lesson[data-lesson=care] { left: 50% !important; top: 75% !important; } .lesson[data-lesson=chain] { left: 83% !important; top: 75% !important; } }
 /* ---------- the first round (?go=1): one place, one way forward ---------- */
 .first-visit :is(#back, #example-btn, #steps, .nav, .dots, .prize-text, .win-buttons) { display: none; }
 .first-visit .status { min-height: 46px; } .first-visit #hearts { margin-right: auto; }

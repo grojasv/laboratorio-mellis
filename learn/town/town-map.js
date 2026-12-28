@@ -14,9 +14,9 @@
   window.TownMap = function (host) {
     host.classList.add('tm');
     const V = `viewBox="0 0 ${WID} ${HEI}" preserveAspectRatio="none" aria-hidden="true"`;
-    host.innerHTML = `<div class="tw"><div class="tw-g">${G.sheet(false)}${G.sheet(true)}</div><svg class="tw-dots" ${V}>${C.ROADS.map((n) => { const q = at(n); return `<circle cx="${q.x}" cy="${q.y}" r="6.500"/>`; }).join('')}</svg><svg class="tw-way" ${V}></svg><div class="tw-o"></div><div class="tm-tint"></div><div class="tw-top"></div></div><div class="tm-far"><i class="sun"></i>${FAR}</div><div class="tm-clouds">${CLOUD.repeat(4)}</div>`;
+    host.innerHTML = `<div class="tw"><div class="tw-g">${G.sheet(false)}${G.stream()}${G.sheet(true)}</div><svg class="tw-dots" ${V}>${C.ROADS.map((n) => { const q = at(n); return `<circle cx="${q.x}" cy="${q.y}" r="6.500"/>`; }).join('')}</svg><svg class="tw-way" ${V}></svg><div class="tw-o"></div><div class="tm-tint"></div><div class="tw-top"></div></div><div class="tm-far"><i class="sun"></i>${FAR}</div><div class="tm-clouds">${CLOUD.repeat(4)}</div>`;
     const tw = host.querySelector('.tw'), objs = host.querySelector('.tw-o'), over = host.querySelector('.tw-top'), wayEl = host.querySelector('.tw-way'), far = host.querySelector('.tm-far');
-    let W = 0, H = 0, tilt = 0, ub = 0, s = LOWS, pad = { top: 0, bottom: 0, left: 0, right: 0 }, tiltSet = -1;
+    let W = 0, H = 0, tilt = 0, ub = 0, where = '', s = LOWS, pad = { top: 0, bottom: 0, left: 0, right: 0 }, tiltSet = -1;
     const cam = { x: 0, y: 0, u: 1 }, low = { x: 0, y: 0 };
     let raf = 0, last = 0, anim = null, fol = null, fling = null, held = false, back = 0, rest = null, settling = 0;
     const walkers = new Set(), blds = {};
@@ -48,6 +48,9 @@
       const m = mid(), k = cam.u * s;
       cam.x = clamp(cam.x, m.x / cam.u - 42, WID + 42 - (W - pad.right * .85 - m.x) / cam.u); cam.y = clamp(cam.y, m.y / k - 66, HEI + 74 - (H - pad.bottom * .8 - m.y) / k);
     }
+    // While the town goes by, the small things on the houses wait (.going, town.css): a tablet can then keep up with her finger
+    let going = 0;
+    const passes = () => { if (going) clearTimeout(going); else host.classList.add('going'); going = setTimeout(() => { going = 0; host.classList.remove('going'); }, 260); };
     function apply() {
       if (!W) return;
       if (tiltSet !== tilt) {
@@ -57,8 +60,8 @@
         host.classList.toggle('up', tilt > .5); host.classList.toggle('flat', tilt > .97); host.classList.toggle('low', tilt < .02);
       }
       if (!ub) base();
-      const m = mid();
-      tw.style.transform = `translate3d(${(m.x - cam.x * cam.u).toFixed(2)}px, ${(m.y - cam.y * cam.u * s).toFixed(2)}px, 0) scale(${(cam.u / ub).toFixed(4)})`;
+      const m = mid(), to = `translate3d(${(m.x - cam.x * cam.u).toFixed(2)}px, ${(m.y - cam.y * cam.u * s).toFixed(2)}px, 0) scale(${(cam.u / ub).toFixed(4)})`;
+      if (to !== where) { where = to; tw.style.transform = to; passes(); }
       far.style.transform = `translate3d(${(-(cam.x - WID / 2) * .11 * nearU()).toFixed(1)}px, ${(-Math.max(0, cam.y - 60) * .045 - tilt * 260).toFixed(1)}px, 0)`;
       if (Math.abs(cam.u / ub - 1) > .01) { clearTimeout(settling); settling = setTimeout(base, 140); }
     }
