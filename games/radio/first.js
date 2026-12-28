@@ -120,6 +120,7 @@ window.RadioFirst = function ({ $, wait, say, sfx, studio, openMic, closeMic, ha
     cast().forEach((el) => open(el, Math.min(1, level * 1.6)));
   }
   function short() {                            // a tap, not a hold
+    heard = 0;
     cast().forEach((el) => open(el, 0));
     finger(true);
     tip.textContent = '✋ ' + M.t(SHORT);
