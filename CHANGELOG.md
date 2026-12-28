@@ -4,7 +4,7 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
-## [Unreleased]
+## [1.80.0] — 2026-12-28
 ### Added
 - **The first round of Teatre de titelles** (`?go=1`): *The Wolf's Party*, a little play of its own. She walks the wolf to the little pig's door and makes him bow, takes him to the two things asked for in English, and makes him jump to blow out his candles before the bows and the flowers. Her puppets, stamps, posters and films are not touched.
 - **The first round of La baralla de la Pica** (`?go=1`, `go: true`): a three-goal match played with Pica (same colour, an easy sum, and a table swap for a matching pair, with the Mellis rule) straight into ripping open her first foil pack of Wonder Cards and her parcel.
@@ -14,6 +14,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 ### Changed
 - Contes en veu alta: without a microphone its button shows ✅ instead of 🎙️, and a question of the phone's about the microphone that nobody answers no longer holds her: she taps again and goes on without it.
+- Service worker cache `laboratorio-mellis-1.80.0`.
 
 ## [1.79.0] — 2026-12-28
 ### Added

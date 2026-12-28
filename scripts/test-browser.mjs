@@ -2222,7 +2222,7 @@ test('first visit: cards: three quick goals with Pica including a table swap and
 
 
 test('first visit: puppets: she walks the wolf to the door, bows, brings what he asks for in English after a wrong one, and blows out his candles', { width: 360, height: 640, motion: 'reduce' }, async page => {
-  await hurry(page, 200);
+  await hurry(page, 450);   // a finger held for 420 ms is a bow: that clock stays as it is
   await page.goto(URL_ + 'games/puppets/index.html?go=1');
   const wolf = page.locator('[data-actor=wolf]'), finger = kind => page.locator('.first-touch.is-' + kind).waitFor();
   const pull = async (dx, dy, hold = 0) => {   // her finger on the wolf
