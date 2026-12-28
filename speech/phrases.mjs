@@ -13,7 +13,7 @@ import vm from 'node:vm';
 // one needs no line here (scripts/validate.mjs fails if a name here is not in the catalogue any more).
 export const NOT_RECORDED = {
   radio: "Ràdio Mellis is the girls' own show: never clips",
-  reading: 'Contes en veu alta says nothing of its own, in any language: the girls are the voice of its stories',
+  reading: 'Contes en veu alta says nothing of its own, in any language: the girls are the voice of its stories (only the three lines of its first round, in FILES)',
   puppets: 'the puppets speak English with a voice of their own for each one: speech/puppets/ (npm run speech:puppets)',
 };
 
@@ -41,6 +41,7 @@ export const FILES = (root) => {
     'world/world.js', 'world/room.js', 'world/arrival.js', 'world/life.js', 'world/wonders.js', 'world/guests.js', 'world/things.js', 'world/postcard.js', 'world/places.js', 'world/land/landmarks.js', ...scripts(root, 'world/house'),
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),
     // the games' instructions, praise and characters (the cards, in *-data.js, are below)
+    'games/reading/first.js',         // the only lines of Contes en veu alta: its first round
     ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),
     // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, are below)
     ...lessons.filter((u) => !NOT_RECORDED[u.id]).flatMap((u) => scripts(root, u.dir, (f) => !f.endsWith('-data.js'))),

@@ -1,0 +1,45 @@
+/* ---------- The first round (?go=1): the book her voice stands up (first.js, on the paper theatre of repair-pop.css) ----------
+   --o the page, --f what there is to eat, --b the burp: from 0 (flat) to 1 */
+.first-round #after, .first-round #meter, .first-round #mic-note, .first-round #messy, .first-round #win .win-buttons { display: none; }
+.first-round #mic-panel[hidden] { display: flex !important; visibility: hidden; }   /* its place stays: the page never jumps */
+.first-round #read { position: relative; }
+.first-round #hearts { position: absolute; right: 14px; top: 0; z-index: 4; }
+.first-round #hearts[hidden] { display: none; }
+.first-round #text { font-size: clamp(1.5rem, 7.4vw, 2.2rem); line-height: 1.35; text-align: center; min-height: 2.7em; display: grid; place-content: center; }   /* always two lines: the book never moves */
+.first-round .mic { position: relative; }
+
+.first-book { --o: 0; --f: 0; --b: 0; flex: 1 1 230px; min-height: 190px; cursor: auto; }
+.first-book .sc .leaf, .first-book .sc .lay { animation: none; transition: transform .3s ease-out; }
+/* lying down, the page is the cover of the book that lies shut on the island, as long as the board; it grows to its height as it stands up */
+.first-book .leaf { --up-now: min(1, var(--o) * 1.25); --flat: calc(.56 / var(--ph)); transform: rotateX(calc(-89deg * (1 - var(--up-now)))) scaleY(calc(var(--flat) + (1 - var(--flat)) * var(--up-now))); }
+.first-book .leaf-rev { transform: rotateX(180deg); display: grid; place-items: center; background: linear-gradient(90deg, #c93c4c 8%, #e8505b 8.5%); border-color: #c93c4c; font-size: calc(var(--w) * .3); line-height: 1; }
+.first-book .lay { --s: var(--o); transform: translateZ(calc(var(--w) * var(--z))) rotateX(calc(-89deg * (1 - var(--up-now)))) scaleY(calc(.5 + .5 * var(--up-now))); --up-now: clamp(0, var(--s) * 1.45 - var(--late, 0), 1); }
+.first-book .lay.mid { --late: .15; } .first-book .lay.cast { --late: .3; } .first-book .lay.front { --late: .45; } .first-book .lay.foods { --s: var(--f); --late: .2; --z: .5; }
+.first-book .lay.cast.c1 { font-size: calc(var(--w) * .46); }
+.first-book .act { position: relative; }
+.who { width: 1em; height: 1em; } .who > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.who { transition: transform .3s; transform-origin: 50% 100%; }
+.first-book.full .who { transform: scale(1.2, 1.02); }
+
+.zzz { position: absolute; left: 50%; bottom: 0; pointer-events: none; font: 700 calc(var(--w) * .13)/1 'Fredoka', sans-serif; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+.zzz i { position: absolute; font-style: normal; } .zzz i:nth-child(1) { left: .1em; bottom: -.4em; } .zzz i:nth-child(2) { left: .75em; bottom: .3em; font-size: 1.25em; } .zzz i:nth-child(3) { left: 1.3em; bottom: 1em; font-size: 1.5em; }
+.first-book:not(.asleep) .zzz { display: none; }
+
+.lay.foods { display: flex; justify-content: space-between; padding: 0 5%; opacity: calc(var(--f) * 20); font-size: calc(var(--w) * .21); }
+.food { pointer-events: auto; padding: 0; border: 0; background: none; font: inherit; line-height: 1; color: inherit; }
+.food.gone { visibility: hidden; } .food.no { opacity: .4; }
+
+.burp { position: absolute; left: 50%; bottom: 44%; width: 1em; height: 1em; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 32% 28%, #fff 0 9%, #ffc4e4 12%, #ff8fcb 78%); display: grid; place-items: center; transform-origin: 0 100%; transform: scale(var(--b)); opacity: 0; transition: transform .3s ease-out; }
+.burp i { font-style: normal; font-size: .5em; }
+.burping .burp { opacity: .95; }
+.popped .burp { background: none; border-color: transparent; opacity: 1; transform: translate(24%, 62%) scale(1.15); transform-origin: 50% 50%; }
+
+.mic.first-touch::after { content: '👆'; position: absolute; left: 34px; top: 46%; font-size: 46px; line-height: 1; text-shadow: none; pointer-events: none; filter: drop-shadow(0 2px 3px #0009); }
+@media (prefers-reduced-motion: no-preference) {
+  .mic.first-touch::after { animation: mic-tap .65s ease-in-out infinite alternate; }
+  .asleep .zzz i { animation: zzz 2.4s ease-in-out infinite; } .zzz i:nth-child(2) { animation-delay: .4s; } .zzz i:nth-child(3) { animation-delay: .8s; }
+  .popped .burp { animation: gift-out .9s cubic-bezier(.4, 0, .6, 1) both; }
+}
+@keyframes mic-tap { to { transform: translateY(9px) scale(.9); } }
+@keyframes zzz { 0%, 100% { translate: 0 0; opacity: .25; } 50% { translate: 6px -10px; opacity: 1; } }
+@keyframes gift-out { 40% { transform: translate(10%, -30%) scale(1.15) rotate(14deg); } 100% { transform: translate(24%, 62%) scale(1.15); } }

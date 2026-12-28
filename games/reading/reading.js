@@ -82,6 +82,13 @@
     return levels;
   }
 
+  // ---------- The first round (?go=1): a tiny book of its own (first.js), read with the same microphone ----------
+  const first = new URLSearchParams(location.search).get('go') === '1' && window.MellisReadFirst({
+    get round() { return round; }, end: () => showWin(round.stars()),
+    go(id) { tapFrom = performance.now() + 500; goTo(id); },
+    save() { award(story.id, round.stars(), [0, 1]); releaseMic(); },
+  });
+
   // ---------- State ----------
   let level = 'short';
   let story = null, nodeId = null, path = [], recordings = {}, recMs = {}, quizOrder = [];
@@ -165,13 +172,15 @@
 
   function renderNode() {
     const node = story.nodes[nodeId];
-    const total = PATH_LEN[story.level];
-    $('chapter').innerHTML = Array.from({ length: total }, (_, i) =>
-      `<span class="${i < path.length - 1 ? 'done' : i === path.length - 1 ? 'now' : ''}"></span>`).join('');
-    const picture = `${story.id}/${path.join()}`;
-    if ($('scene').dataset.of !== picture) { $('scene').dataset.of = picture; $('scene-pic').innerHTML = window.MellisDiorama.picture(story, nodeId, path); }
+    if (!first) {
+      $('chapter').innerHTML = Array.from({ length: PATH_LEN[story.level] }, (_, i) =>
+        `<span class="${i < path.length - 1 ? 'done' : i === path.length - 1 ? 'now' : ''}"></span>`).join('');
+      const picture = `${story.id}/${path.join()}`;
+      if ($('scene').dataset.of !== picture) { $('scene').dataset.of = picture; $('scene-pic').innerHTML = window.MellisDiorama.picture(story, nodeId, path); }
+    }
     $('text').textContent = M.t(node.text);
     $('mic-label').textContent = M.t(live ? TEXT.listening : micMode === 'none' ? TEXT.noMic : held ? TEXT.go : TEXT.mic);
+    $('mic').firstElementChild.textContent = micMode === 'none' ? '✅' : '🎙️';
     $('mic-note').textContent = M.t(held ? TEXT.more : TEXT.noMicNote);
     $('great').textContent = M.t(TEXT.great);
     $('listen-label').textContent = M.t(TEXT.listen);
@@ -183,6 +192,7 @@
     $('read').classList.toggle('done', !!read);
     if (!read && !live) resetMeter();
     $('listen').hidden = !recordings[nodeId];
+    if (first) return;                 // what comes next is in its own book
     const choices = choicesFor(node);
     $('what-now').hidden = !choices;
     $('choices').innerHTML = choices
@@ -195,6 +205,7 @@
     story.nodes[nodeId].read = true;
     M.sounds.match();
     renderNode();
+    if (first) { first.read(nodeId); return; }
     $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     if (!M.calm) document.querySelectorAll('#scene .act').forEach((a, i) => a.animate([{ transform: 'none' }, { transform: 'scale(1.12, .84)', offset: 0.15 }, { transform: 'translateY(-34%) rotate(8deg)', offset: 0.5 }, { transform: 'scale(1.08, .9)', offset: 0.85 }, { transform: 'none' }], { duration: 640, delay: i * 130, iterations: 2 }));
   }
@@ -211,6 +222,7 @@
   let micMode = 'unknown';  // 'ok' | 'none'
   let stream = null, actx = null, analyser = null, recorder = null, chunks = [];
   let live = false, raf = 0;
+  let asking = 0, tapFrom = 0;   // when the phone asked for the microphone (0: it is not asking); the first round: the second tap of a double one says nothing
   // She stopped before the end: what she had read counts, and the recording waits to go on from there. { id, voiced, rec, from, gone }
   let held = null;
   function drop() { if (held && held.rec && held.rec.state !== 'inactive') held.rec.stop(); held = null; }
@@ -233,6 +245,7 @@
   }
 
   function releaseMic() {
+    asking = 0;
     stopListening(false);
     drop();
     if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -249,18 +262,27 @@
 
   function wordCount(text) { return text.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length; }
 
+  function noMic() {
+    micMode = 'none';
+    asking = 0;
+    tapFrom = performance.now() + 700;
+    renderNode();
+    if (first) { $('mic').classList.add('first-touch'); first.ask(); }
+  }
+
   async function startListening() {
+    const mine = asking = performance.now();
+    if (first) setTimeout(() => { if (asking === mine) first.sayYes(); }, 350);   // the phone is really asking her
     const ok = await ensureMic();
-    if (!ok) {
-      micMode = 'none';
-      $('mic-label').textContent = M.t(TEXT.noMic);
-      $('mic-note').hidden = false;
-      return;
-    }
+    if (asking !== mine) { if (ok && !live) releaseMic(); return; }               // answered too late: she has gone on without it
+    asking = 0;
+    if (!ok) { noMic(); return; }
+    M.hush();
+    tapFrom = performance.now() + 500;
     micMode = 'ok';
     live = true;
     const id = nodeId;
-    const needed = Math.max(4000, wordCount(M.t(story.nodes[id].text)) * MS_PER_WORD);
+    const words = wordCount(M.t(story.nodes[id].text)), needed = first ? Math.max(1500, words * 380) : Math.max(4000, words * MS_PER_WORD);
 
     const kept = held && held.id === id ? held : null;
     held = null;
@@ -312,6 +334,11 @@
       if (!M.calm) $('scene').style.setProperty('--loud', loud.toFixed(2)); // whoever is in the picture moves with her voice
       const progress = Math.min(1, voiced / needed);
       $('meter-fill').style.width = (progress * 100).toFixed(1) + '%';
+      if (first) {                     // her voice stands the page up, and most of the way is all of it; if the phone hears nothing, the button says so
+        first.voice(id, progress);
+        if (progress > 0.5 && now - lastVoice > 2000) { stopListening(true); return; }
+        $('mic').classList.toggle('first-touch', now - Math.max(t0, lastVoice) > 5000);
+      }
       if (progress >= 1 && !fullAt) fullAt = now;
       // finished: meter full and she has stopped talking (or kept going a while)
       if (fullAt && (now - lastVoice > 1200 || now - fullAt > 6000)) { stopListening(true); return; }
@@ -343,8 +370,12 @@
   // The phone on its side: the recording waits, and she goes on from the same word
   document.addEventListener('kit-turn', (e) => { if (e.detail.up) stopListening(false, true); });
   $('mic').addEventListener('click', () => {
-    if (micMode === 'none') { paragraphRead(); return; }
+    if (asking) { if (performance.now() - asking > 1500) noMic(); return; }       // she goes on without waiting for the phone's question
+    if (first && performance.now() < tapFrom) return;
+    $('mic').classList.remove('first-touch');
+    if (micMode === 'none') { M.hush(); paragraphRead(); return; }
     if (!live) { M.sounds.pop(); startListening(); return; }
+    if (first) { stopListening(true); return; }                                   // she says she has read it, and that is enough
     // tapped "done": accept if she read most of it, otherwise encourage
     if (meterProgress() >= 0.8) { stopListening(true); return; }
     stopListening(false, true);
@@ -431,6 +462,9 @@
     const stars = round.stars();
     if (stars === 3) markGold(story.id);
     award(story.id, stars, [0, 1]);
+    showWin(stars);
+  }
+  function showWin(stars) {
     $('win-stars').innerHTML = M.starsHTML(stars);
     $('win-text').textContent = M.t(TEXT.win);
     $('listen-all').setAttribute('aria-label', M.t(TEXT.listenAll));
@@ -439,7 +473,7 @@
     $('messy-label').textContent = M.t(TEXT.messy);
     $('win').hidden = false;
     if (ending) ending.stop();
-    ending = window.MellisDiorama.last($('last'), story, path);
+    ending = first ? first.last($('last')) : window.MellisDiorama.last($('last'), story, path);
     M.sounds.win();
     M.confetti();
     const rec = recordings[path[path.length - 1]], at = ending;     // and her own voice tells the last page
@@ -495,6 +529,16 @@
   $('twins').innerHTML = M.mascotsSVG('wave');
   $('q-fil').innerHTML = window.MELLIS_REPAIR_ART.FIL;
   M.onLang(renderText);
-  show('shelf');
+  if (first) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) micMode = 'none';
+    else if (navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then((p) => { if (p.state === 'denied' && micMode === 'unknown') { micMode = 'none'; renderNode(); } }, () => {});
+    document.body.classList.add('first-round');
+    $('scene').before($('hearts'));
+    $('hearts').hidden = true;
+    $('mic').classList.add('first-touch');
+    round.start();
+    startStory(first.story);
+    first.open();
+  } else show('shelf');
   renderText();
 })();

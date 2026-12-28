@@ -218,6 +218,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/reading/index.html',
+    go: true,
     icon: '📖',
     color: '#3a86ff',
     name: { ca: 'Contes en veu alta', es: 'Cuentos en voz alta', en: 'Read-Aloud Stories' },
