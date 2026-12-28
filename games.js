@@ -342,6 +342,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/pop-pam-pum/index.html',
+    go: true,
     icon: '🐙',
     color: '#008d94',
     name: { ca: 'Pop, pam, pum!', es: 'Pop, pam, pum!', en: 'Pop, pam, pum!' },

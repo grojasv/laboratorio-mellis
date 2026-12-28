@@ -2,6 +2,7 @@
 // One row per instrument, one bit per beat. Every take survives repeat covers.
 (function () {
   const M = window.Mellis, band = PumBand(M);
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';
   const L = (ca, es, en) => M.t({ ca, es, en });
   const $ = id => document.getElementById(id);
   const key = 'mellis.pop-pam-pum.records';
@@ -30,12 +31,74 @@
   const grooves = [[5, 10, 1], [9, 6, 5], [11, 4, 9], [13, 10, 3], [7, 12, 5], [15, 5, 9]];
   let screen = 'home', patterns, bpm = 72, keep = false, turn, cue, paused, beat, page = 0, record;
   let choices, saving = false, stored = true, edited = false, usedCues = new Set(), justWon = false, grooveIdx = 0;
-  const player = part => (part + songs.length - (screen === 'replay' ? record + 1 : screen === 'encore' ? 1 : 0)) % 3;
+  let loopOn = false, firstGuide = 'beat', guideTimer = 0, awake = 0, firstWon = false, firstStars = 3, bandCast = [];
+  const player = part => firstVisit ? part : (part + songs.length - (screen === 'replay' ? record + 1 : screen === 'encore' ? 1 : 0)) % 3;
   const music = () => screen === 'replay' ? songs[record] : { patterns, bpm };
   const timed = () => ['edit', 'play', 'conduct', 'finale', 'replay', 'encore', 'bow'].includes(screen);
-  const length = () => ({ play: 100, conduct: bpm / 2, finale: 40, bow: 3, encore: 4 }[screen] || Infinity);
+  const length = () => firstVisit
+    ? ({ play: 12, conduct: Infinity, finale: 4, bow: 3 }[screen] || Infinity)
+    : ({ play: 100, conduct: bpm / 2, finale: 40, bow: 3, encore: 4 }[screen] || Infinity);
+
+  function initBand() {
+    const def = M.world && M.world.def('pop-pam-pum');
+    const all = def ? def.prizes.map(p => p.id) : ['drum', 'trumpet', 'maracas'];
+    const first = (M.world && M.world.target('pop-pam-pum')?.id) || all[0];
+    const others = M.shuffle(all.filter(id => id !== first)).slice(0, 2);
+    // Center seat is her next parcel prize and wakes first; left & right wake together when she adds her stomps.
+    bandCast = [
+      { id: others[0], part: 0, order: 2 },
+      { id: first, part: 1, order: 1 },
+      { id: others[1], part: 2, order: 2 },
+    ];
+  }
+  function renderBand(fresh = 0) {
+    const el = $('bandmates');
+    el.hidden = !firstVisit;
+    if (!firstVisit) return;
+    el.innerHTML = bandCast.map((m, i) => {
+      const asleep = m.order > awake;
+      const pop = fresh && m.order === fresh ? ' pop-in' : '';
+      return `<span class="bandmate${asleep ? ' asleep' : ''}${pop}" data-seat="${i}" data-part="${m.part}">${M.world ? M.world.svgOf('pop-pam-pum', m.id, asleep ? 1 : 2) : ''}</span>`;
+    }).join('');
+  }
+  function complement(mask) {
+    const inv = (~mask) & 15;
+    if (!inv) return 10;
+    const bits = beats.filter(b => inv & (1 << b));
+    return bits.length <= 2 ? inv : ((inv & 10) || (inv & 5));
+  }
+  function setFirstGuide(what) {
+    clearTimeout(guideTimer);
+    firstGuide = what;
+    document.querySelectorAll('.first-touch').forEach(el => el.classList.remove('first-touch'));
+    if (what === 'beat') document.querySelector('.beat[data-step="0"]')?.classList.add('first-touch');
+    else if (what === 'next') $('next')?.classList.add('first-touch');
+  }
+  function showFirstWin() {
+    band.stop();
+    M.hush();
+    band.duck(false);
+    screen = 'win';
+    document.body.dataset.screen = 'win';
+    M.sounds.win();
+    $('win-stage').innerHTML = `<div class="win-band">${bandCast.map(m =>
+      `<span class="win-friend${m.order === 1 ? ' star' : ''}">${M.world ? M.world.svgOf('pop-pam-pum', m.id, firstStars) : ''}</span>`).join('')}</div>`;
+    $('win-text').textContent = L('Bravo, orquestra!', '¡Bravo, orquesta!', 'Bravo, orchestra!');
+    $('win-stars').innerHTML = M.starsHTML(firstStars);
+    if (M.world) M.world.gift($('win-gift'), 'pop-pam-pum');
+    $('win').hidden = false;
+  }
 
   function instruction() {
+    if (firstVisit) {
+      if (screen === 'edit') return turn === 0
+        ? L('Soc en Pum! Toca els cercles per fer el teu ritme.', '¡Soy Pum! Toca los círculos para crear tu ritmo.', 'I’m Pum! Tap the circles to make your rhythm.')
+        : L('Mira qui ha vingut! Ara posa el teu bum!', '¡Mira quién ha venido! ¡Ahora pon tu bum!', 'Look who’s here! Now add your boom!');
+      if (screen === 'play') return L('Pica de mans i trepitja amb l’orquestra!', '¡Da palmas y pisa con la orquesta!', 'Clap and stomp with the orchestra!');
+      if (screen === 'conduct') return L('Tu dirigeixes!', '¡Tú diriges!', 'You conduct!');
+      if (screen === 'finale') return L('Redoblament!', '¡Redoble!', 'Drumroll!');
+      if (screen === 'bow') return L('Bravo, orquestra!', '¡Bravo, orquesta!', 'Bravo, orchestra!');
+    }
     switch (screen) {
       case 'home': return L('Soc en Pum! Posau el mòbil al mig.', '¡Soy Pum! Poned el móvil en el centro.', "I’m Pum! Put the phone in the middle.");
       case 'edit': return L('Toca els cercles per fer el teu ritme.', 'Toca los círculos para crear tu ritmo.', 'Tap the circles to make your rhythm.');
@@ -55,6 +118,11 @@
 
   function say() {
     let line = instruction();
+    if (firstVisit) {
+      if (screen === 'conduct') line = L('Ratolí, fluix. Dinosaure, fort. Gel, tothom quiet!', 'Ratón, suave. Dinosaurio, fuerte. Hielo, ¡todos quietos!', 'Mouse means soft. Dinosaur means loud. Ice means freeze!');
+      M.speak(M.spoken(line), M.lang, { onstart: () => band.duck(true), onend: () => band.duck(false) });
+      return;
+    }
     // Each sentence keeps exactly the punctuation used for its recording: joined to another, one that ends in ! would be looked up with a full stop.
     const who = [
       L('Torn de la bessona rosa.', 'Turno de la gemela rosa.', 'Pink twin’s turn.'),
@@ -101,8 +169,9 @@
       M.confetti(['🎵', '👏', '🫧']);
     }
     render();
-    if (timed() && !saving) run();
-    if (!['home', 'conduct', 'replay', 'encore'].includes(next)) say();
+    if (timed() && !saving && (!firstVisit || loopOn)) run();
+    const silent = firstVisit ? ['home', 'replay', 'encore', 'win'] : ['home', 'conduct', 'replay', 'encore'];
+    if (!silent.includes(next) && !(firstVisit && next === 'edit' && turn === 0 && !loopOn)) say();
     window.scrollTo(0, 0);
   }
 
@@ -110,6 +179,11 @@
   // Pum's wooden pulse stays until the finale's two-bar handoff.
   function score(n) {
     if (screen === 'bow') return { parts: [], applause: true };
+    if (firstVisit) {
+      const bit = 1 << (n % 4);
+      const parts = patterns.map((mask, i) => (screen !== 'edit' || turn !== 0 || i === 0) && !!(mask & bit));
+      return { parts, gain: 1, tick: .7, roll: screen === 'finale', count: false, handoff: false };
+    }
     const count = screen === 'play' && n < 4;
     const handoff = screen === 'finale' && n >= 32;
     const roll = screen === 'finale' && n >= 28 && n < 32;
@@ -119,11 +193,17 @@
     return { parts, gain: handoff ? 0 : gain, tick: handoff ? 0 : count ? 1.4 : .7, count, roll, handoff };
   }
 
-  function run() {
+  function run(delay, from = Math.max(0, beat)) {
     band.start({
-      bpm: music().bpm, length: length(), from: Math.max(0, beat), score,
+      bpm: music().bpm, length: length(), from, delay, score,
       show(n, note) { beat = n; light(note); },
       done() {
+        if (firstVisit) {
+          if (screen === 'play') enter('conduct');
+          else if (screen === 'finale') enter('bow');
+          else if (screen === 'bow') showFirstWin();
+          return;
+        }
         if (screen === 'play') { turn = 0; enter('pass'); }
         else if (screen === 'conduct') enter(++turn < 3 ? 'pass' : 'finale');
         else if (screen === 'finale') enter('bow');
@@ -181,9 +261,19 @@
     $('pum').classList.toggle('swing', step % 2 === 0 && cue !== 2 && !paused);
     if (screen === 'finale') document.body.dataset.phase = note.handoff ? 'live' : note.roll ? 'roll' : 'band';
     showHits(note.parts, note.roll);
+    if (firstVisit) {
+      $('bandmates').querySelectorAll('.bandmate:not(.asleep)').forEach(el => {
+        const p = Number(el.dataset.part);
+        el.classList.remove('hit');
+        if ((note.parts[p] || note.roll) && cue !== 2 && !paused) {
+          void el.offsetWidth;
+          el.classList.add('hit');
+        }
+      });
+    }
     if ($('progress')) $('progress').value = beat + 1;
-    if (screen === 'conduct') $('time').textContent = Math.ceil((length() - beat) * 60 / bpm) + ' s';
-    if (screen === 'play' || screen === 'finale') {
+    if (screen === 'conduct' && $('time')) $('time').textContent = Math.ceil((length() - beat) * 60 / bpm) + ' s';
+    if (!firstVisit && (screen === 'play' || screen === 'finale')) {
       const label = note.handoff || !note.gain ? L('Ara vosaltres!', '¡Ahora vosotros!', 'Your turn!') :
         note.roll ? L('Redoblament!', '¡Redoble!', 'Drumroll!') :
         note.count ? L('A punt?', '¿Listos?', 'Ready?') : instruction();
@@ -221,6 +311,26 @@
   const sleeve = i => `<span class="vinyl">${PumArt.sleeve(i)}</span>`;
 
   function panel() {
+    if (firstVisit) {
+      switch (screen) {
+        case 'edit':
+          return `<div class="job solo"><span>${icons[turn]} ${actions()[turn]}</span></div>` +
+            prompt() + bubbles(true) + partnerDots() +
+            `<button id="next" class="go"${patterns[turn] ? '' : ' disabled'}>▶ ${turn === 0 ? L('Som-hi!', '¡Vamos!', 'Let’s play!') : L('Toquem!', '¡A tocar!', 'Play!')}</button>`;
+        case 'play':
+          return prompt() + bubbles(false) + chart() + row(pause() + progress());
+        case 'conduct':
+          return `<h3 id="signal" aria-live="polite">${instruction()}</h3>` + bubbles(false) +
+            row(symbols.map((s, i) => `<button class="cue" data-cue="${i}"><span>${s}</span>${cues()[i]}</button>`).join('')) +
+            `<button id="finish" class="go${usedCues.size >= 2 ? ' ready' : ''}"${usedCues.size ? '' : ' disabled'}>🎉 ${L('Gran final!', '¡Gran final!', 'Grand finale!')}</button>`;
+        case 'finale':
+          return prompt() + bubbles(false) + progress();
+        case 'bow':
+          return prompt() + '<div class="ovation">👏 🎉 👏</div>';
+        case 'win':
+          return '';
+      }
+    }
     switch (screen) {
       case 'home':
         return prompt() + `<div class="parts">${roles.map(job).join('')}</div>` +
@@ -280,6 +390,7 @@
       $('pause')?.setAttribute('aria-label', paused ? L('Continua', 'Continuar', 'Resume') : L('Pausa', 'Pausa', 'Pause'));
       if (beat >= 0) light(score(beat));
     }
+    if (firstVisit && screen === 'edit' && turn === 0) setFirstGuide(firstGuide);
     dynamics();
   }
 
@@ -335,10 +446,31 @@
       button.setAttribute('aria-pressed', on);
       button.textContent = on ? icons[turn] : Number(data.step) + 1;
       band.tap(turn);
+      if (firstVisit) {
+        $('next').disabled = !patterns[turn];
+        if (turn === 0 && !loopOn) {
+          // Her very first tap sets beat 1 of the audio clock: no double clap, exact steady pulse.
+          loopOn = true;
+          setFirstGuide('');
+          beat = Number(data.step);
+          light(score(beat));
+          run(60 / bpm, beat + 1);
+          guideTimer = setTimeout(() => { if (firstVisit && screen === 'edit' && turn === 0 && patterns[0]) setFirstGuide('next'); }, 1600);
+          return;
+        }
+        if (turn === 0) {
+          if (!patterns[0]) setFirstGuide('');
+          else if (beats.filter(b => patterns[0] & (1 << b)).length >= 2) setFirstGuide('next');
+        }
+      }
       showHits(roles.map(i => i === turn));
     } else if ('cue' in data) {
       cue = cue === +data.cue ? -1 : +data.cue;
       if (cue >= 0) usedCues.add(cue);
+      if (firstVisit && $('finish')) {
+        $('finish').disabled = !usedCues.size;
+        $('finish').classList.toggle('ready', usedCues.size >= 2);
+      }
       dynamics();
     } else if ('cover' in data) collect(button);
     else if ('song' in data) { record = +data.song; enter('replay'); }
@@ -356,7 +488,36 @@
       case 'album': page = 0; enter('album'); break;
       case 'speed': bpm = bpm === 72 ? 90 : 72; render(); break;
       case 'keep': keep = !keep; render(); break;
-      case 'next': enter(++turn === 3 ? 'play' : 'edit'); break;
+      case 'next':
+        if (firstVisit) {
+          if (!patterns[turn]) break;
+          setFirstGuide('');
+          if (turn === 0) {
+            patterns[1] = complement(patterns[0]);
+            awake = 1;
+            renderBand(1);
+            M.sounds.boing();
+            turn = 2;
+            enter('edit');
+          } else {
+            awake = 3;
+            renderBand(2);
+            M.sounds.match();
+            enter('play');
+          }
+          break;
+        }
+        enter(++turn === 3 ? 'play' : 'edit');
+        break;
+      case 'finish':
+        if (!firstVisit || !usedCues.size || firstWon) break;
+        firstWon = true;
+        cue = -1;
+        firstStars = songStars();
+        // Save her first island prize BEFORE the finale animation; saved family records stay untouched.
+        if (M.world) M.world.win('pop-pam-pum', firstStars);
+        enter('finale');
+        break;
       case 'back':
         if (screen === 'replay') enter('album');
         else if (turn > 0) { turn--; enter('edit'); }
@@ -378,19 +539,47 @@
     setTimeout(() => band.tap(1), 120);
     setTimeout(() => band.tap(2), 240);
   });
+  $('bandmates').addEventListener('click', e => {
+    const m = e.target.closest('.bandmate:not(.asleep)');
+    if (!m || !firstVisit) return;
+    band.tap(Number(m.dataset.part));
+    m.classList.remove('hit');
+    void m.offsetWidth;
+    m.classList.add('hit');
+  });
   $('say').onclick = say;
   M.mountControls($('controls'));
-  M.onLang(() => { M.hush(); band.duck(false); render(); });
+  M.onLang(() => {
+    M.hush();
+    band.duck(false);
+    if (screen === 'win') {
+      $('win-text').textContent = L('Bravo, orquestra!', '¡Bravo, orquesta!', 'Bravo, orchestra!');
+      return;
+    }
+    render();
+  });
   window.addEventListener('mellis-mute', band.volume);
   function suspend() {
     if (screen === 'bow') band.stop();
-    else if (timed() && !paused) togglePause();
+    else if (timed() && !paused && (!firstVisit || loopOn)) togglePause();
     M.hush();
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspend();
-    else if (screen === 'bow') enter('choose');
+    else if (screen === 'bow') { if (firstVisit) showFirstWin(); else enter('choose'); }
   });
   window.addEventListener('pagehide', suspend);
-  render();
+  if (firstVisit) {
+    document.body.classList.add('first-round');
+    initBand();
+    patterns = [0, 0, 0];
+    turn = 0;
+    edited = false;
+    usedCues = new Set();
+    renderBand();
+    enter('edit');
+    setTimeout(() => { if (firstVisit && !loopOn && screen === 'edit' && turn === 0) say(); }, 450);
+  } else {
+    render();
+  }
 })();

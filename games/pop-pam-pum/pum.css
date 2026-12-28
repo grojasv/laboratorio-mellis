@@ -263,6 +263,8 @@ main .again { flex: 1; background: var(--cream); color: var(--text); min-height:
   gap: 7px;
   justify-content: center;
   pointer-events: none;
+  position: relative;
+  z-index: 3;
 }
 [data-screen="play"] #hits, [data-screen="conduct"] #hits, [data-screen="finale"] #hits,
 [data-screen="edit"] #hits, [data-screen="replay"] #hits { display: flex; }
@@ -299,13 +301,13 @@ main .again { flex: 1; background: var(--cream); color: var(--text); min-height:
 #pum.point .baton { transform: rotate(-48deg); }
 #pum.point .baton > :nth-child(-n+3) { visibility: hidden; }
 
-[data-screen="finale"], [data-screen="bow"], [data-screen="encore"] {
+[data-screen="finale"], [data-screen="bow"], [data-screen="encore"], [data-screen="win"] {
   background:
     conic-gradient(from 147deg at 14% 0, transparent, #ffdb756b 9deg, transparent 26deg),
     conic-gradient(from 189deg at 86% 0, transparent, #91fff980 12deg, transparent 27deg),
     radial-gradient(ellipse at 50% 42%, #eb59a6 0, #813cbb 44%, #24194a 92%);
 }
-:is([data-screen="finale"], [data-screen="bow"], [data-screen="encore"]) .title { color: #fff; }
+:is([data-screen="finale"], [data-screen="bow"], [data-screen="encore"], [data-screen="win"]) .title { color: #fff; }
 :is([data-screen="finale"], [data-screen="bow"]) #stage::before {
   content: '';
   position: absolute;
@@ -423,3 +425,102 @@ main .again { flex: 1; background: var(--cream); color: var(--text); min-height:
   44%, 66% { transform: scaleY(.65) skewX(-5deg); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- First round (?go=1): Pum's orchestra wakes up beat by beat ---------- */
+.first-round #bandmates {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 4vw, 28px);
+  width: 100%;
+  flex: none;
+  padding-top: 2px;
+}
+.bandmate {
+  position: relative;
+  width: clamp(48px, 15.5vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #fff8d6cc, #fff8d600 72%);
+  cursor: pointer;
+  transition: transform .2s ease, opacity .25s ease, filter .25s ease;
+}
+.bandmate:nth-child(2) { transform: translateY(-4px); }
+.bandmate svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 0 #34275144); }
+.bandmate.asleep { background: none; cursor: default; pointer-events: none; }
+.bandmate.asleep svg { filter: brightness(0); opacity: .24; }
+.bandmate.asleep::after {
+  content: '♪';
+  position: absolute;
+  top: -4px; right: 2px;
+  font-size: .95rem;
+  color: var(--ink);
+  opacity: .42;
+}
+@media (prefers-color-scheme: dark) {
+  .bandmate.asleep svg { filter: brightness(0) invert(1); opacity: .26; }
+  .bandmate.asleep::after { color: #fff; opacity: .5; }
+}
+#stage[data-cue="0"] .bandmate:not(.asleep) { transform: scale(.8); }
+#stage[data-cue="1"] .bandmate:not(.asleep) { transform: scale(1.14); filter: drop-shadow(0 0 10px #ffdf57); }
+#stage[data-cue="2"] .bandmate:not(.asleep) { filter: grayscale(1); }
+#stage[data-cue="2"] .bandmate { animation-play-state: paused !important; }
+.first-round #stage #gesture { top: 44%; }
+.first-round #crowd { height: 40px; bottom: -2px; z-index: 1; }
+.first-round progress { width: 100%; }
+.first-round:is([data-screen="play"], [data-screen="conduct"]) #crowd { display: block; }
+.first-round:is([data-screen="play"], [data-screen="conduct"]) #pum .shades { display: inline; }
+.first-round .job.solo { justify-content: center; font-size: 1.05rem; }
+.first-round .job.solo span { flex: 0 1 auto; }
+.first-round .cue { min-height: 78px; }
+.first-round main button:disabled { opacity: .45; cursor: not-allowed; box-shadow: 0 2px var(--ink); }
+.first-round #finish.ready { background: linear-gradient(100deg, #ffdf57, #ffb703); }
+
+.beat.first-touch, #next.first-touch { position: relative; }
+.beat.first-touch::after, #next.first-touch::after {
+  content: '👆';
+  position: absolute;
+  font-size: min(12vw, 44px);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 2px 3px #0009);
+}
+.beat.first-touch::after { left: 50%; top: 50%; }
+#next.first-touch::after { right: 12%; top: 30%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .first-round:is([data-screen="play"], [data-screen="conduct"]) #crowd svg { animation: crowd-hop var(--beat, .7s) ease-in-out infinite alternate; }
+  .bandmate.pop-in { animation: band-join .55s cubic-bezier(.3, 1.7, .6, 1) both; }
+  .bandmate.hit { animation: band-hit .28s ease-out; }
+  .beat.first-touch::after, #next.first-touch::after { animation: first-tap .65s ease-in-out infinite alternate; }
+}
+@keyframes band-join { from { transform: scale(.35) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes band-hit { 0%, 30% { transform: translateY(-8px) scale(1.1); } 100% { transform: none; } }
+@keyframes first-tap { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+
+@media (max-height: 730px), (max-width: 400px) {
+  .first-round #bandmates { gap: 12px; }
+  .bandmate { width: clamp(44px, 14.5vw, 60px); }
+  .first-round .cue { min-height: 68px; padding-block: 4px; }
+  .first-round .cue span { font-size: 1.7rem; }
+}
+
+/* First-round win card (#win, matching shared/game.css) */
+#win .win-box { display: grid; gap: 12px; justify-items: center; }
+.win-stage { width: 100%; }
+.win-band {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+.win-friend { width: clamp(64px, 21vw, 90px); aspect-ratio: 1; display: block; }
+.win-friend.star { width: clamp(78px, 25vw, 108px); }
+.win-friend svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#win .win-text { margin: 0; font-size: clamp(1.4rem, 6.5vw, 1.9rem); }
+#win-stars .stars { justify-content: center; }
+#win-gift { width: 100%; display: flex; justify-content: center; }
+#win-gift .w-gift { width: 100%; }

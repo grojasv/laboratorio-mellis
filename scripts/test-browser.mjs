@@ -2342,6 +2342,63 @@ test('first visit: crafts: she folds, cuts whatever she likes and opens her own 
   assert.equal(await page.locator('.craft:visible').first().getAttribute('data-id'), 'snow', 'a real one, when she likes');
 });
 
+
+test('first visit: pop-pam-pum: her claps and stomps wake the band on the audio clock, she plays and conducts to the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 600);
+  await page.goto(`${URL_}games/pop-pam-pum/index.html?go=1`);
+  await page.locator('[data-screen="edit"]').waitFor();
+  await inTheClear(page, '.beat.first-touch, #next, a.home', 'pop-pam-pum: first clap beat');
+  assert.equal(await page.locator('.beat.lit').count(), 0, 'nothing runs before her first tap');
+  assert.equal(await page.locator('.bandmate:not(.asleep)').count(), 0, 'band waits asleep');
+  assert.ok(await page.locator('#next').isDisabled(), 'next waits for at least one beat');
+  // Take control of the shared AudioContext clock so the test runs fast with no shortcuts in the game.
+  await page.evaluate(() => {
+    const ac = Mellis.audio();
+    window.__clk = ac.currentTime;
+    Object.defineProperty(ac, 'currentTime', { get: () => window.__clk });
+  });
+  const advance = s => page.evaluate(async d => {
+    window.__clk += d;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, s);
+  const step = 60 / 72;
+  await page.locator('.beat[data-step="0"]').tap();
+  assert.equal(await page.locator('.beat.first-touch').count(), 0, 'finger leaves beat 1');
+  assert.ok(await page.locator('#next').isEnabled());
+  await page.locator('.beat[data-step="0"]').tap();
+  assert.ok(await page.locator('#next').isDisabled(), 'clearing all beats disables next');
+  await page.locator('.beat[data-step="0"]').tap();
+  await page.locator('.beat[data-step="2"]').tap();
+  await page.locator('#next.first-touch').waitFor();
+  await page.locator('#next').tap();
+  assert.equal(await page.locator('.bandmate:not(.asleep)').count(), 1, 'her parcel musician wakes up');
+  await inTheClear(page, '.beat, #next', 'pop-pam-pum: stomp beats');
+  await page.locator('.beat[data-step="0"]').tap();
+  await page.locator('.beat[data-step="3"]').tap();
+  await page.locator('#next').tap();
+  await page.locator('[data-screen="play"]').waitFor();
+  assert.equal(await page.locator('.bandmate:not(.asleep)').count(), 3, 'the whole tiny orchestra is awake');
+  await inTheClear(page, '.beat, #pause, #progress', 'pop-pam-pum: play together');
+  await advance(.12 + 12 * step);
+  await page.locator('[data-screen="conduct"]').waitFor();
+  await inTheClear(page, '.cue, #finish', 'pop-pam-pum: conduct');
+  assert.ok(await page.locator('#finish').isDisabled(), 'finale waits for a conducting cue');
+  for (const [i, sym] of ['🐭', '🦖', '🧊'].entries()) {
+    await page.locator(`[data-cue="${i}"]`).tap();
+    assert.equal(await page.locator('#gesture').innerText(), sym);
+  }
+  await page.locator('#finish').tap();
+  await page.locator('[data-screen="finale"]').waitFor();
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('pop-pam-pum').length), 1, 'prize saved before finale animation');
+  await advance(.12 + 4 * step);
+  await page.locator('[data-screen="bow"]').waitFor();
+  await advance(.12 + 3 * step);
+  await firstGift(page, 'pop-pam-pum');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 3);
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('pop-pam-pum')[0].prize), 'drum', 'her bandmate waits in the parcel');
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.pop-pam-pum'))), [], 'saved records stay untouched');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

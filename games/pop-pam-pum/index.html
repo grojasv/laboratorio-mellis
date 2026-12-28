@@ -30,6 +30,7 @@
   <main>
     <section id="stage">
       <h2>Pop, pam, pum!</h2>
+      <div id="bandmates" hidden aria-hidden="true"></div>
       <div id="pum" data-host></div>
       <div id="crowd" aria-hidden="true"></div>
       <div id="deck" hidden><div class="platter"><div id="label"></div></div><i></i></div>
@@ -39,6 +40,15 @@
     </section>
     <section id="panel"></section>
   </main>
+
+  <div id="win" class="win" hidden>
+    <div class="win-box">
+      <div class="win-stage" id="win-stage" aria-hidden="true"></div>
+      <p class="win-text" id="win-text"></p>
+      <div id="win-stars"></div>
+      <div id="win-gift"></div>
+    </div>
+  </div>
 
   <!-- the RV Labs kit (kit/, never edited here), before the lab's core -->
   <script src="../../kit/core.js"></script>

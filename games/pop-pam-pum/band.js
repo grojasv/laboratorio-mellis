@@ -57,8 +57,10 @@
       source.start(when);
     }
     function tap(index) {
-      if (M.isMuted() || !ac) return;
-      M.audio(); // resume from a tap even while the loop is paused
+      if (M.isMuted()) return;
+      ac = M.audio(); // wake audio on the very first touch, even before a loop starts
+      if (!ac) return;
+      sounds ||= instruments(ac);
       if (!output) {
         output = ac.createGain();
         output.connect(ac.destination);
@@ -66,7 +68,7 @@
       }
       hit(index, now(), 1);
     }
-    function start({ bpm, length = Infinity, score, show, done, from = 0 }) {
+    function start({ bpm, length = Infinity, score, show, done, from = 0, delay = .09 }) {
       stop();
       ac = M.audio();
       level = 1;
@@ -79,7 +81,7 @@
       }
       const beat = 60 / bpm;
       // A quick cover pick can land before the twins' win jingle ends.
-      const origin = now() + Kit.sound.left() / 1000 + .09 - from * beat;
+      const origin = now() + Kit.sound.left() / 1000 + delay - from * beat;
       let next = from;
       const queue = [];
       function pump() {
@@ -89,10 +91,10 @@
           done();
           return;
         }
-        while (next < length && origin + next * beat < t + .125) {
+        while (next < length && origin + next * beat < t + .2) {
           const when = origin + next * beat;
           const note = score(next);
-          if (when >= t - .025) {
+          if (when >= t - .05) {
             if (note.tick) hit(3, when, note.tick, next % 4 ? .88 : 1.15);
             note.parts.forEach((on, i) => { if (on) hit(i, when, note.gain); });
             if (note.applause) {
