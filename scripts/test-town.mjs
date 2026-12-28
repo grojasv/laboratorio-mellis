@@ -61,9 +61,7 @@ test('town: first visit deals three distinct neighbours ending with fire, near t
     unique(deal.map((x) => x.place), 'first-visit places');
     unique(deal.map((x) => x.who), 'first-visit neighbours');
     assert.equal(deal[2].place, 'fire');
-    assert.equal(C.way(deal[0].at, C.door(deal[0].place)).length, 2, 'first neighbour stands right beside the door');
-    assert.equal(C.way(deal[1].at, C.door(deal[1].place)).length, 4, 'second neighbour stands around the corner');
-    assert.equal(C.way(deal[2].at, C.door(deal[2].place)).length, 4, 'third neighbour stands near the fire station');
+    for (const x of deal) assert.equal(C.way(x.at, C.door(x.place)).length, 2, 'everybody waits near the right door: both are on the screen together');
     if (prev) {
       assert.notEqual(deal[0].place, prev[0].place, 'restart changes the first neighbour');
       assert.notEqual(deal[2].id, prev[2].id, 'restart changes the fire call');

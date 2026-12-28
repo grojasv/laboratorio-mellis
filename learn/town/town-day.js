@@ -149,6 +149,7 @@
         await on(w.goTo(C.door(right), 300));
         return false;
       }
+      if (o.missed) o.missed();
     }
   }
   const TRUCK = `<svg class="who truck" viewBox="-2 -6 62 34" aria-hidden="true"><g stroke="${A.INK}" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"><path d="M1 3h38v19H1z" fill="#d62839"/><path d="M39 6h10l8 9v7H39z" fill="#d62839"/><path d="M42 9h6l5 6H42z" fill="#bfe6f7"/><path d="M3-1h34v4H3zM10-1v4M18-1v4M26-1v4" fill="#fff"/><rect class="blue" x="42" y="1" width="6" height="4" rx="1.500" fill="#5ad1ff"/><rect x="7" y="9" width="9" height="9" fill="#cfd8e6"/><circle cx="12" cy="23" r="4.500" fill="${A.INK}"/><circle cx="46" cy="23" r="4.500" fill="${A.INK}"/></g></svg>`;
@@ -343,18 +344,18 @@
         TK.ask(() => M.t(need.t) + (!i && !again ? ' ' + M.t(X.firstLead) : ''), { face: need.who });
         TK.hint(null);
         TK.pads();
-        const frameFirst = () => { const d = map.at(C.door(right)); return map.look((w.x + d.x) / 2, (w.y + d.y) / 2, { ms: 0, rest: w }); };
-        if (!i) await on(frameFirst());
-        else map.look(w.x, w.y, { rest: w });
+        // the one who waits and the right door, always on the screen together (she never has to go looking for it)
+        const frameBoth = (ms) => map.frame([w, map.at(C.door(right))], { ms });
+        if (!i) await on(frameBoth(0)); else frameBoth();
         if (right === 'fire') { map.host.classList.add('alarm'); sfx.siren(); TK.after(1400, () => map.host.classList.remove('alarm')); }
         const showGuide = () => {
           const b = map.host.getBoundingClientRect(), a = map.screen(w.x, w.y - 18), z = map.screen(map.at(C.door(right)).x, map.at(C.door(right)).y - 26);
           return TK.finger(b.left + a.x - 14, b.top + a.y - 10, b.left + z.x - 14, b.top + z.y - 10, { times: Infinity, ms: 1600 });
         };
         let fg = guided ? showGuide() : null, lastPad = TK.measure().bottom;
-        TK.onPads = (v) => { if (fg && Math.abs(v.bottom - lastPad) > 2) { lastPad = v.bottom; frameFirst(); fg = showGuide(); } };
+        TK.onPads = (v) => { if (fg && Math.abs(v.bottom - lastPad) > 2) { lastPad = v.bottom; frameBoth(0); fg = showGuide(); } };
         const stopGuide = () => { TK.onPads = null; if (fg) { fg.stop(); fg = null; } guided = false; };
-        const ok = await errand(w, right, 'f' + i, null, { onFirst: stopGuide, immediate: !i });
+        const ok = await errand(w, right, 'f' + i, null, { onFirst: stopGuide, immediate: !i, missed: () => frameBoth() });
         stopGuide();
         w.el.querySelectorAll('.need').forEach((x) => x.remove());
         w.el.classList.remove('me');

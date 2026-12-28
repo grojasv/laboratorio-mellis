@@ -149,9 +149,10 @@
     const n1 = pickNeed(p1, [n3.who], prev?.[0]?.id);
     const p2 = pick(FIRST_MID.filter((id) => id !== p1 && (!prev || id !== prev[1]?.place) && T.NEEDS.some((x) => x.place === id && x.who !== n1.who && x.who !== n3.who)));
     const n2 = pickNeed(p2, [n1.who, n3.who], prev?.[1]?.id);
+    // two streets away at most: her door and the right one are on the screen together
     const a1 = cornerNear(p1, 2, 2, null, true);
-    const a2 = cornerNear(p2, 4, 4, a1, true);
-    const a3 = cornerNear('fire', 4, 4, a2, true);
+    const a2 = cornerNear(p2, 2, 2, a1, true);
+    const a3 = cornerNear('fire', 2, 2, a2, true);
     return [{ ...n1, at: a1 }, { ...n2, at: a2 }, { ...n3, at: a3 }];
   }
 
