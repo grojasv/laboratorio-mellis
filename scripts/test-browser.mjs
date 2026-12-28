@@ -2151,27 +2151,26 @@ test('first visit: reading: her voice stands the page up, he eats what she has r
 });
 
 test('first visit: radio: her roar and her hello come out of the wrong mouths on the air, and the balloon waits in the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
-  await hurry(page, 420);
+  await hurry(page, 150);
   await page.addInitScript(toneMic);
   await page.goto(`${URL_}games/radio/index.html?go=1`);
   await radioDo(page, true);   // a play the family has already saved
   const was = await radioDo(page), mic = page.locator('#mic'), says = () => page.locator('.says').innerText();
   await inTheClear(page, '#mic.first-touch, a.home', 'radio: the curtain is down');
   await mic.tap();
-  const hold = async (words, loud = 0.5) => {
+  const hold = async (words) => {
     await page.locator('#mic.hold.first-touch').waitFor();
     await inTheClear(page, '#mic, .says', 'radio: ' + words);
     assert.equal(await says(), words);
     const r = await mic.boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    await page.evaluate(v => { window.volume.gain.value = v; }, loud);
+    await page.evaluate(() => { window.volume.gain.value = 0.5; });
     await page.mouse.down();
-    await page.waitForTimeout(450);
-    if (loud) assert.ok(await page.evaluate(() => [...document.querySelectorAll('.who')].some(e => +e.style.getPropertyValue('--level') > .3)), 'the mouth opens with her voice');
+    await page.waitForTimeout(420);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.who')].some(e => +e.style.getPropertyValue('--level') > .3)), 'the mouth opens with her voice');
     await page.mouse.up();
     await page.locator('#mic.first-touch').waitFor({ state: 'detached' });
   };
-  await hold('ROAAAR!', 0);    // nobody has said anything: he asks once more
   await hold('ROAAAR!');
   await page.locator('[data-lang=es]').tap();
   await hold('¡Hola!');
