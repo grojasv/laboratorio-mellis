@@ -4,6 +4,9 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [Unreleased]
+### Added
+
 ## [1.80.0] — 2026-12-28
 ### Added
 - **The first round of Teatre de titelles** (`?go=1`): *The Wolf's Party*, a little play of its own. She walks the wolf to the little pig's door and makes him bow, takes him to the two things asked for in English, and makes him jump to blow out his candles before the bows and the flowers. Her puppets, stamps, posters and films are not touched.
