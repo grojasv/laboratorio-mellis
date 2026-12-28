@@ -7,10 +7,11 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 ## [Unreleased]
 ### Added
 - **The first round of Contes en veu alta** (`?go=1`): a pop-up book lies flat with En Drac asleep in it, and it is her voice, reading three short sentences, that stands the page up, brings him something to eat and blows up a burp with her present in it. The microphone is asked for when she taps 🎙️; without it she reads and taps ✅, and the same things happen. None of the eight stories is used, and nothing she has saved is touched.
-- Contes en veu alta: without a microphone its button shows ✅ instead of 🎙️, and a question of the phone's about the microphone that nobody answers no longer holds her: she taps again and goes on without it.
 - **El meu poble: first round (`?go=1`, `go: true`).** Straight into leading three neighbours along the streets to the door that helps them (finger on the first walk, the Mellis rule on wrong doors, a fire-truck rescue on the third), lighting the square at night and winning her first parcel without touching saved progress.
 - **The first round of El cos humà** (`?go=1`): na Bruna sleeps in front of a pot that rattles. She touches the sense that finds out each thing (ears, nose, eyes, hand, tongue), the lid flies off, na Bruna eats it all and, hic!, out of her mouth jumps the one who waits in her first parcel.
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
+### Changed
+- Contes en veu alta: without a microphone its button shows ✅ instead of 🎙️, and a question of the phone's about the microphone that nobody answers no longer holds her: she taps again and goes on without it.
 
 ## [1.79.0] — 2026-12-28
 ### Added

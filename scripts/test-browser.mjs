@@ -2120,6 +2120,7 @@ test('first visit: town leads three neighbours, visits a wrong door once, lights
 
 test('first visit: reading: her voice stands the page up, he eats what she has read after one miss, and burps out the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); g.gain.value = .4; o.connect(g).connect(d); o.start(); return d.stream; }; });
+  await hurry(page, 600);
   await page.goto(READING + '?go=1');
   const mic = page.locator('#mic'), grown = v => page.evaluate(v => +document.getElementById('scene').style.getPropertyValue(v), v);
   await inTheClear(page, '#mic.first-touch, #text, a.home', 'reading: the sleeping book');

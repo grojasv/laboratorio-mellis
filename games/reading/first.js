@@ -23,7 +23,7 @@ window.MellisReadFirst = function (api) {
 
   const $ = (id) => document.getElementById(id), say = (line) => M.speak(M.spoken(M.t(line)), M.lang);
   const book = $('scene'), pic = (e) => ART.actorHTML(ART.actors(e)[0]);
-  const later = (f, ms) => setTimeout(f, M.calm ? Math.min(ms, 120) : ms);
+  const later = setTimeout;
   const drac = M.world.def('reading').prizes.find((p) => p.id === 'drac').draw;
   const LIDS = '<svg class="lids" viewBox="0 0 100 100"><g fill="#43d185"><circle cx="35" cy="33" r="8"/><circle cx="65" cy="33" r="8"/></g><path d="M27 33q8 7 16 0M57 33q8 7 16 0" fill="none" stroke="#3a3a5c" stroke-width="3.600" stroke-linecap="round"/></svg>';
   const draw = (level, more = '') => { book.querySelector('.who').innerHTML = drac(level) + more; };
@@ -60,7 +60,7 @@ window.MellisReadFirst = function (api) {
   }
   function read(node) {
     voice(node, 1);
-    const grown = M.calm ? 0 : 650;
+    const grown = 650;
     if (node === 'start') {
       later(() => { book.classList.remove('asleep'); draw(1); M.sounds.boing(); jump(60); }, grown);
       later(() => api.go('hungry'), grown + 1300);
