@@ -1353,10 +1353,12 @@
   M.onLang(renderText);
   M.world.shadow($('for-prize'), 'puppets');
 
-  // Quick URL deep-links: ?screen=freestage | ?play=turnip | ?tab=units (tests), ?watch=turnip&who=<puppet id> (the poster at the door
+  // Quick URL deep-links: ?go=1 the first round (first.js) | ?screen=freestage | ?play=turnip | ?tab=units (tests), ?watch=turnip&who=<puppet id> (the poster at the door
   // of the island's theatre: straight to the film of her show)
   const qs = new URLSearchParams(location.search);
-  if (qs.get('screen') === 'freestage') {
+  if (qs.get('go') === '1') {
+    window.PuppetFirst.start(show);
+  } else if (qs.get('screen') === 'freestage') {
     if (!current) current = normalizeProfile({ puppet: { colour: 'pink', eyes: 'lashes', hair: 'pigtails', extra: 'bow' }, me: { name: 'Lola' } }, 0);
     startFreeStage();
   } else if (qs.get('play')) {

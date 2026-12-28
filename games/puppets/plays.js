@@ -54,6 +54,40 @@
     aww:   { cls: 'giggle', text: 'Aww! 💛' },
   };
 
+  // ---------- The audience under the stage, and the flowers ----------
+  function triggerAudience(audEl, pitEl, reactionKey) {
+    const r = REACTIONS[reactionKey];
+    if (!r || !audEl) return;
+    audEl.classList.remove('giggle', 'gasp', 'jump', 'cheer');
+    void audEl.offsetWidth;
+    audEl.classList.add(r.cls);
+    spawnLaugh(pitEl, r.text);
+    if (r.cls !== 'cheer') setTimeout(() => audEl.classList.remove(r.cls), 850);
+  }
+
+  function spawnLaugh(container, text) {
+    if (!container) return;
+    const b = document.createElement('span');
+    b.className = 'aud-laugh';
+    b.textContent = text;
+    b.style.left = (22 + Math.random() * 56).toFixed(0) + '%';
+    container.appendChild(b);
+    setTimeout(() => b.remove(), 1200);
+  }
+
+  function throwOpeningFlowers(stageEl) {
+    const flowers = ['🌹', '💐', '🌸', '🌼', '🌷', '⭐'];
+    for (let i = 0; i < 12; i++) {
+      const f = document.createElement('span');
+      f.className = 'flower';
+      f.textContent = M.pick(flowers);
+      f.style.left = (8 + Math.random() * 84).toFixed(1) + '%';
+      f.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
+      stageEl.appendChild(f);
+      setTimeout(() => f.remove(), 3000);
+    }
+  }
+
   // ---------- Local IndexedDB storage for recorded shows (never leaves the phone) ----------
   function openDB() {
     return new Promise((resolve) => {
@@ -842,16 +876,6 @@
       });
     }
 
-    function triggerAudience(audEl, pitEl, reactionKey) {
-      const r = REACTIONS[reactionKey];
-      if (!r || !audEl) return;
-      audEl.classList.remove('giggle', 'gasp', 'jump', 'cheer');
-      void audEl.offsetWidth;
-      audEl.classList.add(r.cls);
-      spawnLaugh(pitEl, r.text);
-      if (r.cls !== 'cheer') setTimeout(() => audEl.classList.remove(r.cls), 850);
-    }
-
     async function startOpeningNight({ isReplay = false, playId = null, profileId = null } = {}) {
       releaseMic();
       if (perfStage) { perfStage.destroy(); perfStage = null; }
@@ -1007,29 +1031,6 @@
       finishOpening(isReplay, targetPid);
     }
 
-    function spawnLaugh(container, text) {
-      if (!container) return;
-      const b = document.createElement('span');
-      b.className = 'aud-laugh';
-      b.textContent = text;
-      b.style.left = (22 + Math.random() * 56).toFixed(0) + '%';
-      container.appendChild(b);
-      setTimeout(() => b.remove(), 1200);
-    }
-
-    function throwOpeningFlowers(stageEl) {
-      const flowers = ['🌹', '💐', '🌸', '🌼', '🌷', '⭐'];
-      for (let i = 0; i < 12; i++) {
-        const f = document.createElement('span');
-        f.className = 'flower';
-        f.textContent = M.pick(flowers);
-        f.style.left = (8 + Math.random() * 84).toFixed(1) + '%';
-        f.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
-        stageEl.appendChild(f);
-        setTimeout(() => f.remove(), 3000);
-      }
-    }
-
     function finishOpening(isReplay, targetPid) {
       V.hush();
       if (openStage) { openStage.destroy(); openStage = null; }
@@ -1139,5 +1140,7 @@
     deleteShowRecord,
     playKnock,
     playApplause,
+    react: triggerAudience,
+    flowers: throwOpeningFlowers,
   };
 })();

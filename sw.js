@@ -308,6 +308,7 @@ const PRECACHE = [
   './games/press/press.css',
   './games/press/press.js',
   './games/puppets/art.js',
+  './games/puppets/first.js',
   './games/puppets/index.html',
   './games/puppets/marionette.js',
   './games/puppets/plays-art.js',

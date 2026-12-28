@@ -304,7 +304,7 @@
             <rect class="face-flush" x="34" y="26" width="132" height="90" rx="34" fill="#ff3b4e"/>
             <ellipse cx="100" cy="92" rx="34" ry="20" fill="#cbd5e8" ${T}/>
             <ellipse cx="100" cy="82" rx="13" ry="8" fill="${INK}"/>
-            <path d="M60 44 l28 10 M140 44 l-28 10" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+            <path class="wolf-brows" d="M60 44 l28 10 M140 44 l-28 10" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
             ${eyes(74, 126, 62, 11)}`,
         });
       case 'goldilocks':
@@ -436,6 +436,16 @@
           <rect y="206" width="400" height="74" fill="#c98b4f"/>
           <line x1="0" y1="206" x2="400" y2="206" stroke="#7a4a1f" stroke-width="4"/>
           <ellipse cx="200" cy="244" rx="146" ry="20" fill="#ff8cc6" opacity=".6"/>
+        </svg>`;
+      case 'party':   // the first round: the little pig's house from inside, with its flags up
+        return `<svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax slice">
+          <rect width="400" height="280" fill="#ffe9b0"/>
+          ${[96, 148, 200, 252, 304].map((x) => `<path d="M${x} 0 V206" stroke="#f3d27e" stroke-width="10"/>`).join('')}
+          <path d="M60 14 Q200 58 340 14" fill="none" stroke="${INK}" stroke-width="2.5"/>
+          ${[88, 122, 156, 190, 224, 258, 292].map((x, i) => { const y = 36 - ((x - 200) / 140) ** 2 * 22; return `<polygon points="${x},${y} ${x + 22},${y} ${x + 11},${y + 24}" fill="${['#ff6fb5', '#4aa3ff', '#ffd23f', '#5ccf7a'][i % 4]}" stroke="${INK}" stroke-width="2.5"/>`; }).join('')}
+          <rect y="206" width="400" height="74" fill="#c98b4f"/>
+          <line x1="0" y1="206" x2="400" y2="206" stroke="#7a4a1f" stroke-width="4"/>
+          <ellipse cx="200" cy="246" rx="118" ry="19" fill="#ff8cc6" opacity=".6"/>
         </svg>`;
       // --- Gingerbread Man's 4-place journey (Item 2!): bakery -> meadow -> riverbank -> farbank ---
       case 'bakery':

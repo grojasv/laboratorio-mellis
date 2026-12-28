@@ -2045,6 +2045,45 @@ test('first visit: animals: four pairs of eyes, a photo of each one after a wron
   assert.deepEqual(await page.evaluate(() => ['reserve', 'old'].map(k => localStorage.getItem('mellis.animals.' + k))), [null, null], 'her reserve is untouched');
 });
 
+test('first visit: puppets: she walks the wolf to the door, bows, brings what he asks for in English after a wrong one, and blows out his candles', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.goto(URL_ + 'games/puppets/index.html?go=1');
+  const wolf = page.locator('[data-actor=wolf]'), finger = kind => page.locator('.first-touch.is-' + kind).waitFor();
+  const pull = async (dx, dy, hold = 0) => {   // her finger on the wolf
+    const r = await wolf.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    if (hold) await page.waitForFunction(() => !document.querySelector('.first-touch'));
+    await page.mouse.up();
+  };
+  await finger('walk');
+  await inTheClear(page, 'a.home, #opening-line', 'the wolf far from the door');
+  await onScreen(page, '#opening-curtains, #opening-pit', 'the whole theatre');
+  await pull(-80, 0);
+  await finger('bow');
+  await pull(0, 0, 1);
+  const asked = [];
+  for (let i = 0; i < 2; i++) {
+    await page.waitForFunction(was => window.__first && __first.open && __first.ask !== was, asked.at(-1));
+    await inTheClear(page, '.first-thing i', 'the three things');
+    const ask = await page.evaluate(() => __first.ask);
+    asked.push(ask);
+    if (!i) {
+      await page.locator(`.first-thing:not([data-id=${ask}])`).first().tap();
+      await page.waitForFunction(() => __first.open && __first.round.hearts === 2);
+      assert.equal(await page.locator('.first-thing.told').count(), 0, 'no hint');
+      await page.locator('[data-lang=es]').tap();
+    }
+    await page.locator(`.first-thing[data-id=${ask}]`).tap();
+  }
+  await finger('jump');
+  await pull(0, -150);
+  await page.locator('.first-cake.is-out').waitFor();
+  await finger('hold');
+  for (let i = 0; i < 3; i++) await pull(0, 0);   // who only taps gets there too
+  await firstGift(page, 'puppets');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.deepEqual(await page.evaluate(() => ['', '.plays', '.shows', '.demoSeen'].map(k => localStorage.getItem('mellis.puppets' + k))), [null, null, null, null], 'her puppets, posters and films are left alone');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

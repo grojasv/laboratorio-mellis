@@ -7,6 +7,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 ## [Unreleased]
 ### Added
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
+- **The first round of Teatre de titelles** (`?go=1`): *The Wolf's Party*, a little play of its own. She walks the wolf to the little pig's door and makes him bow, takes him to the two things asked for in English, and makes him jump to blow out his candles before the bows and the flowers. Her puppets, stamps, posters and films are not touched.
 
 ## [1.79.0] — 2026-12-28
 ### Added

@@ -42,6 +42,7 @@ export const FILES = (root) => {
     ...(existsSync(join(root, 'world/corners')) ? scripts(root, 'world/corners') : []),
     // the games' instructions, praise and characters (the cards, in *-data.js, are below)
     ...games.filter((g) => !NOT_RECORDED[g.id]).flatMap((g) => scripts(root, g.dir, (f) => !f.endsWith('-data.js'))),
+    'games/puppets/first.js',         // the theatre's first round: there the twins guide her, and the puppets keep their own voices
     // the Aprenem lessons' instructions and praise (their cards, in learn/<unit>/<unit>-data.js, are below)
     ...lessons.filter((u) => !NOT_RECORDED[u.id]).flatMap((u) => scripts(root, u.dir, (f) => !f.endsWith('-data.js'))),
   ];

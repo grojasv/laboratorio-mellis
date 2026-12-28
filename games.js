@@ -256,6 +256,7 @@ window.MELLIS_GAMES = [
     id: 'puppets',
     shelf: 'english',
     plot: 5,
+    go: true,
     corner: 12,
     // before the theatre was on the island: each play she had performed brings one of its company (as golden as its poster), and so does
     // each different costume won. The posters, the stamps, the costumes and the films stay in the game: the theatre reads them there

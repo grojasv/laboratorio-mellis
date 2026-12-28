@@ -14,7 +14,7 @@ export function cardKeys(root) {
   const { cards = [] } = JSON.parse(readFileSync(join(root, 'speech/config.json'), 'utf8'));
   const keys = (list) => list.flatMap((t) => Speech.sentences(spoken(t))).filter((s) => /\p{L}/u.test(s)).map(Speech.key);
   const { games, lessons } = catalogue(root), withCards = new Set(CARD_PAGES(root));
-  const pages = [...lessons, ...games].filter((x) => !NOT_RECORDED[x.id]).map((x) => x.dir).concat('world');   // world: the island, with its corners
+  const pages = [...lessons, ...games].filter((x) => !NOT_RECORDED[x.id]).map((x) => x.dir).concat('world', 'games/puppets');   // world: the island, with its corners; puppets: only its first round
   const pageOf = (dir) => (dir.startsWith('world/') ? 'world' : dir), isPage = new Set(pages);
   const lab = new Set(LANGS.flatMap((lang) => keys(texts(root, lang, { only: (dir) => !isPage.has(pageOf(dir)) }))));
   return Object.fromEntries(pages.map((dir) => [dir, [...new Set([
