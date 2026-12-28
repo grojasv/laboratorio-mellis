@@ -4,6 +4,7 @@
   const M = window.Mellis, T = window.TOWN, A = window.TOWN_ART;
   const $ = (id) => document.getElementById(id);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const firstVisit = /[?&]go=1(?:&|$)/.test(window.location?.search || '');
   const LESSONS = {};
   const never = () => new Promise(() => {});
   let run = 0, cur = null, mode = 'home', askNow = null, trayNow = null, railNow = null, hintNow = null, locked = 0;
@@ -194,6 +195,7 @@
     cur = LESSONS[id]; mode = 'lesson'; TK.lastId = id;
     $('app').dataset.at = 'l' + id;
     $('bar').hidden = false;
+    $('back').hidden = firstVisit;
     $('win').hidden = true;
     round.start(); kept = null;
     dots(-1, 0);
@@ -221,7 +223,9 @@
   let kept = null;
   function keep(o = {}) {
     if (kept) return kept;
-    const stars = o.free ? 3 : round.stars(), id = cur.id, b = best(), first = !b[id], st = learned();
+    const stars = o.free ? 3 : round.stars();
+    if (firstVisit) { M.world.win('town', stars); return (kept = { stars, first: false }); }
+    const id = cur.id, b = best(), first = !b[id], st = learned();
     b[id] = Math.max(b[id] || 0, stars); M.store.set(BEST, b);
     if (!M.store.get(OLD, null)) M.store.set(OLD, st);                 // from before the island: `before` in games.js
     (o.places || []).forEach((x) => { st.places[x] = 1; });
@@ -234,6 +238,7 @@
   function finish(o = {}) {
     const { stars, first } = keep(o), id = cur.id, fresh = first && cur.gift ? [typeof cur.gift === 'function' ? cur.gift() : cur.gift] : [];
     M.world.gift($('gift'), 'town');
+    $('again').hidden = $('to-town').hidden = firstVisit;
     go(null); run++;
     $('win-stars').innerHTML = o.free ? '' : M.starsHTML(stars);
     $('win-cards').innerHTML = fresh.map((e) => `<div class="mini-card">${e}</div>`).join('');
@@ -303,13 +308,14 @@
     el.style.transform = `translate(${x}px, ${y}px)`; el.style.setProperty('--turn', Math.atan2(q.y - y, q.x - x) + 'rad');
   }
 
-  const TK = window.TK = { $, cap, LESSONS, on, wait, after, say, said, ask, tray, drawTray, rail, drawRail, go, tell, button, dots, round, wrong, free, note, noise, sfx, visit, within, doIt, leave, openInside, closeInside, learned, best, weak, missed, begin, stop, keep, finish, renderText, hint, wire, pads, measure, edge, whole,
+  const TK = window.TK = { $, cap, firstVisit, LESSONS, on, wait, after, say, said, ask, tray, drawTray, rail, drawRail, go, tell, button, dots, round, wrong, free, note, noise, sfx, visit, within, doIt, leave, openInside, closeInside, learned, best, weak, missed, begin, stop, keep, finish, renderText, hint, wire, pads, measure, edge, whole,
     lesson(id, def) { LESSONS[id] = { id, ...def }; }, get cur() { return mode === 'lesson' ? cur : null; }, get run() { return run; }, get mode() { return mode; }, set mode(m) { mode = m; if (m === 'home') cur = null; },
     place: (id) => T.PLACES.find((x) => x.id === id), lock: (y) => { locked = y ? 1 : 0; },
     // the finger shows the way: from one point of the screen to another
     finger(x0, y0, x1, y1, o = {}) {
       wipe('.finger'); // one at a time
       const el = document.createElement('div'); el.className = 'finger'; el.textContent = '👆'; document.body.appendChild(el);
+      if (M.calm) { el.style.transform = `translate(${x1}px, ${y1}px)`; return { stop: () => el.remove(), done: Promise.resolve() }; }
       const an = el.animate ? el.animate([{ transform: `translate(${x0}px, ${y0}px)`, opacity: 0 }, { transform: `translate(${x0}px, ${y0}px)`, opacity: 1, offset: .15 }, { transform: `translate(${x1}px, ${y1}px)`, opacity: 1, offset: .8 }, { transform: `translate(${x1}px, ${y1}px)`, opacity: 0 }], { duration: o.ms || 1500, iterations: o.times || 2, easing: 'ease-in-out' }) : null;
       return { stop: () => el.remove(), done: an ? an.finished.then(() => el.remove(), () => el.remove()) : Promise.resolve() };
     } };

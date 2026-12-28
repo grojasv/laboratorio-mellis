@@ -8,6 +8,7 @@
     look: L('Bon dia! Avui el poble el dus tu. Entra a tres llocs.', '¡Buenos días! Hoy el pueblo lo llevas tú. Entra en tres sitios.', 'Good morning! Today you run the town. Go into three places.'),
     ready: L('Ara ve gent que necessita ajuda!', '¡Ahora viene gente que necesita ayuda!', 'Here come some people who need help!'),
     how: L('Escolta què necessita i duu-la fins a la porta on l\'ajudaran.', 'Escucha qué necesita y llévala a la puerta donde la ayudarán.', 'Listen to what they need and lead them to the door where they\'ll get help.'),
+    firstLead: L('Duu-me a la porta amb el dit!', '¡Llévame a la puerta con el dedo!', 'Take me to the door with your finger!'),
     asleep: L('Encara és prest i tot està tancat. Duu cada persona a la seva feina!', 'Todavía es temprano y todo está cerrado. ¡Lleva a cada persona a su trabajo!', "It's still early and everything is closed. Take each person to their job!"),
     lost: L('Hi ha coses perdudes pel carrer!', '¡Hay cosas perdidas por la calle!', 'There are lost things in the street!'),
     whose: L('Algú ha perdut això! A quina porta ho duim?', '¡Alguien ha perdido esto! ¿A qué puerta lo llevamos?', 'Somebody has lost this! Which door shall we take it to?'),
@@ -56,7 +57,7 @@
     TK.waiting = w; map.stay(w);
     return on(new Promise((ok) => {
       let gone = false, steps = 0, finger = null, timer = 0, tries = 0;
-      const since = performance.now(), high = () => o.low && (map.tilt > .02 || TK.flying), able = () => !gone && TK.free();
+      const since = o.immediate ? 0 : performance.now(), high = () => o.low && (map.tilt > .02 || TK.flying), able = () => !gone && TK.free();
       const hot = (id) => { map.flag(id, 'hot'); map.name(id, id ? placeName(id) : ''); };
       const place = (id) => id && (o.any || !(id === 'square' || /^home/.test(id))); // somebody works there: it can be an answer
       const over = (n, q) => { const id = C.placeAt(n); if (!id) return null; const a = map.screen(map.at(n).x, map.at(n).y); return Math.abs(q.x - a.x) < 34 * map.u && q.y - a.y < 26 * map.u && q.y - a.y > -72 * map.u ? id : null; }; // the finger is on its door
@@ -79,7 +80,7 @@
         gone = true; clearInterval(timer); TK.touch = null; TK.waiting = null; ok(id);
       }
       TK.touch = {
-        down() { tries++; map.flag(null, 'knock'); },
+        down() { tries++; map.flag(null, 'knock'); if (o.onFirst) o.onFirst(); },
         grab(q) {
           if (!able() || high()) return false;
           const a = map.screen(w.x, w.y - 22);
@@ -132,10 +133,12 @@
   function hour(i, n) { TK.map.host.style.setProperty('--hour', (i / n).toFixed(2)); TK.map.host.dataset.hour = Math.floor(i / n * 4); }
 
   // take someone to the right door: → true if she did, false if it had to be shown
-  async function errand(w, right, key, sad) {
+  async function errand(w, right, key, sad, o = {}) {
     const map = TK.map;
+    let first = true;
     for (;;) {
-      const id = await lead(w);
+      const id = await lead(w, first ? o : {});
+      first = false;
       map.name(null); map.flag(null, 'hot');
       if (id === right) return true;
       const back = sorry(w, id, sad);
@@ -317,5 +320,60 @@
     },
     stop() { TK.map.host.classList.remove('train-go', 'dusk'); },
   });
+  // ---------- First visit (?go=1): three neighbours who need her, a fire call, and the lights of her own square ----------
+  let lastFirst = null;
+  TK.lesson('first', {
+    icon: '🌞', name: L('Un dia al poble', 'Un día en el pueblo', 'A day in town'),
+    async start(again) {
+      const map = TK.map, N = 3;
+      this.now = null;
+      hour(0, N);
+      const day = this.day = C.firstDeal(lastFirst);
+      lastFirst = day;
+      const folk = crowd(4, day.map((x) => x.who));
+      let guided = !again;
+      for (let i = 0; i < N; i++) {
+        const need = day[i], right = need.place;
+        this.now = { need, right, i };
+        TK.dots(i, N); hour(i, N);
+        const w = map.walker({ node: need.at, who: need.who, cls: 'me' });
+        greets(w, folk);
+        w.el.classList.add('drop');
+        w.pop(need.e, 0).classList.add('need');
+        TK.ask(() => M.t(need.t) + (!i && !again ? ' ' + M.t(X.firstLead) : ''), { face: need.who });
+        TK.hint(null);
+        TK.pads();
+        const frameFirst = () => { const d = map.at(C.door(right)); return map.look((w.x + d.x) / 2, (w.y + d.y) / 2, { ms: 0, rest: w }); };
+        if (!i) await on(frameFirst());
+        else map.look(w.x, w.y, { rest: w });
+        if (right === 'fire') { map.host.classList.add('alarm'); sfx.siren(); TK.after(1400, () => map.host.classList.remove('alarm')); }
+        const showGuide = () => {
+          const b = map.host.getBoundingClientRect(), a = map.screen(w.x, w.y - 18), z = map.screen(map.at(C.door(right)).x, map.at(C.door(right)).y - 26);
+          return TK.finger(b.left + a.x - 14, b.top + a.y - 10, b.left + z.x - 14, b.top + z.y - 10, { times: Infinity, ms: 1600 });
+        };
+        let fg = guided ? showGuide() : null, lastPad = TK.measure().bottom;
+        TK.onPads = (v) => { if (fg && Math.abs(v.bottom - lastPad) > 2) { lastPad = v.bottom; frameFirst(); fg = showGuide(); } };
+        const stopGuide = () => { TK.onPads = null; if (fg) { fg.stop(); fg = null; } guided = false; };
+        const ok = await errand(w, right, 'f' + i, null, { onFirst: stopGuide, immediate: !i });
+        stopGuide();
+        w.el.querySelectorAll('.need').forEach((x) => x.remove());
+        w.el.classList.remove('me');
+        if (ok) sfx.good();
+        await goIn(w, right);
+        map.flag(null, 'good'); map.name(null);
+        await TK.within(right, () => M.t(TK.place(right).fact));
+        await TK.leave();
+        if (right === 'fire') { await rush(need); w.remove(); }
+        else { await comeOut(w, right); w.act('joy', 900); sfx.step(); await wait(450); w.goTo(C.door('square'), 90).then(() => w.remove()); }
+      }
+      this.now = null;
+      TK.dots(N, N); TK.keep();
+      const guests = [...day.map((x) => x.who), ...day.map((x) => x.place)].filter((x, i, a) => a.indexOf(x) === i);
+      await TK.party(guests, { short: true });
+      TK.finish({ small: true });
+    },
+    stop() { if (TK.endParty) TK.endParty(); TK.endParty = null; TK.map.host.classList.remove('alarm'); hour(0, 1); },
+  });
+
   TK.townRush = rush; TK.lead = lead; TK.X1 = X;
 })();

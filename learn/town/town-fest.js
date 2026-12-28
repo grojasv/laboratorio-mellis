@@ -25,7 +25,7 @@
     return el;
   }
 
-  async function party(people) {
+  async function party(people, o = {}) {
     const map = TK.map, host = map.host, sc = $('scene'), mine = [], ids = Object.keys(map.blds).filter((id) => id !== 'park');
     TK.whole(true); TK.touch = null; map.flag(null, 'lit');
     [...map.objs.querySelectorAll('.pp')].forEach((x) => { x.style.display = 'none'; }); // whoever was strolling has gone to change
@@ -87,9 +87,9 @@
     map.look(base.x, base.y + 12, { ms: 1100, rest: null, up: 22 });
     let t0 = performance.now();
     if (!M.calm) requestAnimationFrame(function turn(now) { if (!say.isConnected || !folk[0].el.isConnected) return; const k = Math.max(0, now - t0) / 14000; folk.forEach((w) => { const q = place(w.k + k); w.face(q.y > w.y ? -1 : 1); w.put(q.x, q.y); }); requestAnimationFrame(turn); });
-    sfx.party(); TK.after(2600, () => sfx.party()); TK.fireworks(12);
+    sfx.party(); TK.after(2600, () => sfx.party()); TK.fireworks(o.short ? 8 : 12);
     say.textContent = M.t(X.fest);
-    await Promise.all([TK.said(M.t(X.fest)), wait(6200)]);
+    await Promise.all([TK.said(M.t(X.fest)), wait(o.short ? 3800 : 6200)]);
   }
   TK.party = party;
 })();

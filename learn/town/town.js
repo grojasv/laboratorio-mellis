@@ -96,10 +96,10 @@
   $('back').addEventListener('click', () => { M.sounds.pop(); home(); });
   $('to-town').addEventListener('click', () => { M.sounds.pop(); home(); });
   $('again').addEventListener('click', () => { M.sounds.pop(); TK.begin(TK.lastId, true); });
-  // the game's keys for the tests and for looking at one thing: ?mission=3 opens it at once
+  // the game's keys for the tests and for looking at one thing: ?mission=3 opens it at once; ?go=1 starts the first round
   const ask = /[?&]mission=(\d)/.exec(location.search || '');
-  home();
-  if (ask && TK.LESSONS[ask[1]]) TK.begin(+ask[1]);
+  if (TK.firstVisit) TK.begin('first');
+  else { home(); if (ask && TK.LESSONS[ask[1]]) TK.begin(+ask[1]); }
 
   // Every line this page builds from its cards, in M.lang, so each can be recorded (speech/phrases.mjs). A new way to build one goes here too.
   window.MELLIS_LINES = () => {

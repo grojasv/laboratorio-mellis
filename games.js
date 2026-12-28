@@ -465,6 +465,7 @@ window.MELLIS_LEARN = [
     plot: 7,
     corner: 12,
     path: 'learn/town/index.html',
+    go: true,
     icon: '🏘️',
     color: '#ff9f1c',
     name: { ca: 'El meu poble', es: 'Mi pueblo', en: 'My Town' },

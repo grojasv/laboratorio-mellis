@@ -2075,6 +2075,48 @@ test('first visit: body: a sleeping Bruna finds out sense by sense what is in th
   assert.deepEqual(await page.evaluate(() => [Mellis.world.parcels('body')[0].prize, ...['lessons', 'stickers'].map(k => Mellis.store.get('mellis.body.' + k, null))]), ['hiccup', null, null]);
 });
 
+
+test('first visit: town leads three neighbours, visits a wrong door once, lights the village and wins a parcel without touching saved progress', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 200);
+  const had = { learned: '{"places":{"bakery":1},"jobs":{}}', lessons: '{"2":2}' };
+  await page.addInitScript(s => { localStorage.setItem('mellis.town.learned', s.learned); localStorage.setItem('mellis.town.lessons', s.lessons); }, had);
+  await page.goto(`${URL_}learn/town/index.html?go=1`);
+  await page.locator('.finger').waitFor();
+  await page.evaluate(() => { __town.map.fast = 5; });
+  assert.ok(await page.locator('#back').isHidden() && await page.locator('#hint').isHidden());
+  assert.equal(await page.locator('#dots i').count(), 3);
+  await inTheClear(page, 'a.home, #ask', 'town: first neighbour');
+  await page.locator('[data-lang=es]').tap();
+  assert.equal(await page.locator('.finger').count(), 1, 'language switch keeps the waiting finger');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForFunction(k => __town.TK.cur?.now?.i === k && __town.TK.touch && __town.TK.free(), i, { timeout: 10000, polling: 50 });
+    const right = await page.evaluate(() => __town.TK.cur.now.right);
+    if (i > 0) await page.waitForTimeout(470);
+    if (i === 1) {
+      await page.touchscreen.tap(...await townDoor(page, right === 'bakery' ? 'market' : 'bakery'));
+      await page.waitForFunction(() => __town.TK.round.hearts === 2);
+      assert.equal(await page.locator('.bl.good').count(), 0, 'no hint on first miss');
+      await page.waitForFunction(() => __town.TK.free() && __town.TK.touch);
+      await page.waitForTimeout(470);
+    }
+    await page.touchscreen.tap(...await townDoor(page, right));
+    if (!i) assert.equal(await page.locator('.finger').count(), 0, 'finger leaves on first touch');
+    await page.locator(`#inside[data-id="${right}"]:not([hidden])`).waitFor({ timeout: 10000 });
+    const hot = await page.locator('#inside .hitme').boundingBox();
+    await page.touchscreen.tap(hot.x + hot.width / 2, hot.y + hot.height / 2);
+    await page.locator('#inside .room.done').waitFor();
+  }
+  await page.waitForFunction(() => __town.TK.cur?.now?.step === 'party' && __town.TK.touch, null, { timeout: 10000, polling: 50 });
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('town').length), 1, 'parcel saved before the night lights');
+  const doors = await page.evaluate(() => Object.values(__town.TK.cur.now.at).map(q => [q.x, q.y]));
+  await page.mouse.move(...doors[0]); await page.mouse.down();
+  for (const d of doors) await page.mouse.move(...d, { steps: 2 });
+  await page.mouse.up();
+  await firstGift(page, 'town');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.deepEqual(await page.evaluate(() => ['learned', 'lessons', 'weak'].map(k => localStorage.getItem('mellis.town.' + k))), [had.learned, had.lessons, null]);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
