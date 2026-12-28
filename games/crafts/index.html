@@ -26,6 +26,17 @@
     <div id="controls"></div>
   </header>
 
+  <!-- The first round (?go=1): the whole screen is the garden with no snow (crafts-first.js); the card holds her own flake -->
+  <main id="first" class="fr-stage" hidden></main>
+  <div id="win" class="win" hidden>
+    <div class="win-box first-win">
+      <div class="first-flake" id="first-flake"></div>
+      <p class="win-text" id="win-text"></p>
+      <p class="first-real" id="first-real"></p>
+      <div id="win-gift"></div>
+    </div>
+  </div>
+
   <!-- Home: Tisoreta, the crafts of these days and a drawer with the others -->
   <main id="home" class="screen" hidden>
     <div class="host-row">
@@ -204,6 +215,7 @@
   <script src="crafts-winter.js"></script>
   <script src="crafts-dimoni.js"></script>
   <script src="crafts-live.js"></script>
+  <script src="crafts-first.js"></script>
   <script src="crafts.js"></script>
 </body>
 </html>

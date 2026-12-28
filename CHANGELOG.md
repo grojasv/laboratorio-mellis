@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Taller Mellis** (`?go=1`, `games/crafts/crafts-first.js`): a top hat alone on the grass, because it does not snow. She folds a sheet with her finger, cuts it as she likes, opens her own snowflake, and it snows flakes like hers until the snowman comes up under his hat. Her flake is on the cork board, and the menu asks her to make a real one.
 - **The first round of Ràdio Mellis** (`?go=1`): a programme of three words. Holding 🎙️ she roars for a lion, says hello for a little balloon and goodbye for both; then the red button puts it on the air, and the voices come out of the wrong mouths: the lion squeaks her hello and the balloon flies about with her roar. The balloon is in her first parcel. With no microphone the phone does the voices. Nothing is recorded to keep: her plays, her half play and her premieres are not touched.
 
 ## [1.80.0] — 2026-12-28
