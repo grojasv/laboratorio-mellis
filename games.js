@@ -291,6 +291,7 @@ window.MELLIS_GAMES = [
       return Object.fromEntries(IDS.slice(0, old.length).map((id, i) => [id, old.length > IDS.length + i ? 3 : 2]));
     },
     path: 'games/passport/index.html',
+    go: true,
     icon: '🛂',
     color: '#2a9d8f',
     name: { ca: 'Passaport lector', es: 'Pasaporte lector', en: 'Reading Passport' },

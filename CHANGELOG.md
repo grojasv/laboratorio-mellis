@@ -6,12 +6,14 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Passaport lector** (`?go=1`, `go: true`): somebody with no home wants to live in a book of hers. She gives it its colour and how it makes her feel, stamps it, and opens it to see who has moved in: the friend of her first parcel. No camera, no typing and no book needed at hand. Her stamp stays in the passport only if it is still empty; no book, reader or photo is ever touched.
 - **The first round of La baralla de la Pica** (`?go=1`, `go: true`): a three-goal match played with Pica (same colour, an easy sum, and a table swap for a matching pair, with the Mellis rule) straight into ripping open her first foil pack of Wonder Cards and her parcel.
 - **The first round of Contes en veu alta** (`?go=1`): a pop-up book lies flat with En Drac asleep in it, and it is her voice, reading three short sentences, that stands the page up, brings him something to eat and blows up a burp with her present in it. The microphone is asked for when she taps 🎙️; without it she reads and taps ✅, and the same things happen. None of the eight stories is used, and nothing she has saved is touched.
 - **El meu poble: first round (`?go=1`, `go: true`).** Straight into leading three neighbours along the streets to the door that helps them (finger on the first walk, the Mellis rule on wrong doors, a fire-truck rescue on the third), lighting the square at night and winning her first parcel without touching saved progress.
 - **The first round of El cos humà** (`?go=1`): na Bruna sleeps in front of a pot that rattles. She touches the sense that finds out each thing (ears, nose, eyes, hand, tongue), the lid flies off, na Bruna eats it all and, hic!, out of her mouth jumps the one who waits in her first parcel.
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 ### Changed
+- Passaport lector: with reduced motion the stamp keeps the same pauses as for everybody, so «Segellat!» is heard whole.
 - Contes en veu alta: without a microphone its button shows ✅ instead of 🎙️, and a question of the phone's about the microphone that nobody answers no longer holds her: she taps again and goes on without it.
 
 ## [1.79.0] — 2026-12-28
