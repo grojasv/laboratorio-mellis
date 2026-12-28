@@ -335,7 +335,7 @@
   async function enter(id, at) {
     current = id;
     const place = places[id];
-    $('place').dataset.place = U.PLACES[id - 1].key;
+    $('place').dataset.place = id === 'first' ? id : U.PLACES[id - 1].key;
     document.body.classList.add('inside');
     $('map').hidden = true; $('place').hidden = false; $('win').hidden = true; $('example').hidden = true;
     const S = makeStage(place);

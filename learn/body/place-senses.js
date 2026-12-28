@@ -20,6 +20,7 @@
       ${o.blind ? `<g class="blind"><path d="M-113 -48 Q0 -70 113 -48 L112 4 Q0 -14 -112 4 Z" fill="#9b5de5" stroke="${INK}" stroke-width="5"/><path d="M-70 -34 q10 10 20 0 M50 -34 q10 10 20 0" fill="none" stroke="#d8c0ff" stroke-width="5" stroke-linecap="round"/></g>` : ''}
       <g data-t="smell" class="sense"><rect class="hit" x="-32" y="-3" width="64" height="44"/><path d="M-6 -2 C-10 10 -20 18 -15 27 Q0 38 15 27 C20 18 10 10 6 -2" fill="${SKIN2}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="-7" cy="26" r="3.4" fill="${INK}"/><circle cx="7" cy="26" r="3.4" fill="${INK}"/></g>
       <g data-t="taste" class="sense"><rect class="hit" x="-54" y="43" width="108" height="56"/><path d="M-40 54 Q0 84 40 54 Q30 96 0 96 Q-30 96 -40 54 Z" fill="#8a2a43" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-30 57 Q0 74 30 57 L28 62 Q0 79 -28 62 Z" fill="#fff"/><path class="tongue" d="M-20 84 Q0 70 20 84 Q18 96 0 96 Q-18 96 -20 84 Z" fill="#ff7aa8" stroke="${INK}" stroke-width="3"/></g>
+      ${o.nap ? `<path class="nap" d="M-62 -6 l-7 8 M-43 -2 v11 M-24 -6 l7 8 M24 -6 l-7 8 M43 -2 v11 M62 -6 l7 8 M-15 66 q15 11 30 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` : ''}
     </g>${HANDY}`;
   const house = (x, y, w, h, c, r) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${INK}" stroke-width="4"/><path d="M${x - 9} ${y} L${x + w / 2} ${y - 34} L${x + w + 9} ${y} Z" fill="${r}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${[0.2, 0.6].map((f) => `<rect x="${x + w * f}" y="${y + 16}" width="${w * 0.2}" height="24" rx="3" fill="#fff6c9" stroke="${INK}" stroke-width="3"/>`).join('')}</g>`;
   const TOWN = `<g class="town"><rect x="-900" y="-900" width="2200" height="2400" fill="#a9e2ff" class="sky"/><circle cx="40" cy="10" r="34" fill="#ffd23f" stroke="${INK}" stroke-width="4" class="sun"/><path d="M-900 110 Q-200 20 100 90 T1300 60 V1500 H-900 Z" fill="#a4dd88"/>
@@ -38,13 +39,18 @@
     setTimeout(() => g.remove(), 800);
   };
   function wake(S, v) {
+    if (v === 'sight') S.$('#face').classList.add('see');
+    stir(S, v);
+    rays(S, v);
+  }
+  // what that part of her does, with or without anything to find
+  function stir(S, v) {
     const f = S.$('#face');
-    if (v === 'sight') f.classList.add('see');
+    if (v === 'sight' && !f.classList.contains('see')) S.cls(S.$('[data-t="sight"]'), 'sniff', 900);
     if (v === 'taste') { f.classList.add('lick'); setTimeout(() => f.classList.remove('lick'), 1600); }
     if (v === 'touch') S.cls(S.$('[data-t="touch"]'), 'pat', 900);
     if (v === 'hearing') S.$$('[data-t="hearing"]').forEach((e) => S.cls(e, 'perk', 900));
     if (v === 'smell') S.cls(S.$('[data-t="smell"]'), 'sniff', 900);
-    rays(S, v);
   }
   const noise = { sight: () => M.sounds.match(), hearing: () => [0, 2, 4, 5].forEach((n, i) => setTimeout(() => B.fx.bone(n), i * 130)), smell: () => B.fx.breathIn(), taste: () => B.fx.squelch(), touch: () => M.sounds.pop() };
 
@@ -86,6 +92,8 @@
     S.noKeys(); S.step();
   }
 
+  const pill = (S, v, t, color = U.SENSES[v].color) => S.put('#card', `<g class="open"><rect x="96" y="60" width="160" height="50" rx="25" fill="${color}" stroke="${INK}" stroke-width="4"/>${S.lab(t, 176, 92, { cls: 'big' })}</g>`);
+
   B.place(1, {
     draw(S) { draw(S); grey(S, true); },
     async explore(S, before) {
@@ -95,7 +103,7 @@
         wake(S, v); noise[v]();
         if (first && v === 'sight') grey(S, false);
         if (first) S.add(`<g class="l-${v}">${LAYERS[v]}</g>`, '#layers');
-        S.put('#card', `<g class="open"><rect x="96" y="60" width="160" height="50" rx="25" fill="${U.SENSES[v].color}" stroke="${INK}" stroke-width="4"/>${S.lab(U.SENSES[v].name, 176, 92, { cls: 'big' })}</g>`);
+        pill(S, v, U.SENSES[v].name);
         S.say(U.SENSES[v].fact);
       }, before);
     },
@@ -126,6 +134,92 @@
       await S.wait(500); grey(S, false); M.sounds.win(); A.loop(g, 'dance'); [0, 2, 4, 5, 6, 5, 4].forEach((n, i) => setTimeout(() => S.alive() && B.fx.bone(n), 600 + i * 220));
       await S.tell(T.wow); await S.wait(1500);
       S.svg.classList.remove('slow');
+    },
+  });
+
+  // ---------- The first round (?go=1) ----------
+  // She sleeps in front of a pot that rattles. Her ears and her nose work already; with her eyes the colours come and the lid flies off;
+  // her hand takes one, her tongue tastes it, she gobbles them all up and… hic! Out jumps the prize that waits in her parcel.
+  const F = U.FIRST, BITS = [[250, 318], [116, 118], [226, 112], [286, 196], [334, 262], [34, 206], [100, 298], [152, 376], [214, 372], [262, 378], [20, 288], [186, 92], [70, 162]];
+  const FOOD = {
+    popcorn: `${A.circles([[-8, -3, 8], [6, -7, 9], [9, 6, 7], [-4, 8, 8]], '#fffaf0', 1.6)}<path d="M-3 1 q4 5 8 -1" fill="none" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>`,
+    doughnuts: `<circle r="11" fill="none" stroke="${INK}" stroke-width="15"/><circle r="11" fill="none" stroke="#e09a45" stroke-width="10"/><path d="M-10 -6 l2 -2 M0 -12 l3 1 M9 -7 l1 3 M11 5 l-2 2 M1 12 l-3 -1 M-11 4 l1 2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  };
+  const SOUND = { popcorn: () => B.fx.bone(Math.floor(Math.random() * 7)), doughnuts: () => B.fx.water() };
+  const MOUTH = 'translate(176px, 336px) scale(.2)';
+  let turn = Math.random() < 0.5 ? 0 : 1, dish = null; // the other pot after 0 hearts
+  const cook = (S, n, gap) => { for (let i = 0; i < n; i++) setTimeout(() => S.alive() && SOUND[dish.id](), i * gap); };
+  const FIND = {
+    hearing(S) {
+      cook(S, 7, 190); S.$('.pot').classList.add('loud');
+      S.add([[40, 186, 0], [30, 142, 1], [66, 104, 2]].map(([x, y, i]) => `<g class="pop" style="--i:${i * 3}"><g class="bob" style="--i:${i}">${S.lab(dish.found.hearing, x, y)}</g></g>`).join(''), '#layers');
+      return S.wait(1700);
+    },
+    smell(S) {
+      B.fx.breathIn(); pill(S, 'smell', F.mmm);
+      S.add(`<g class="scent" fill="none" stroke-width="6" stroke-linecap="round"><path d="M84 306 q8 -26 26 -14 t26 -4 t22 -4" stroke="#ff6fb5"/><path d="M66 304 q0 -36 26 -30 t34 -4 t34 8" stroke="#ffb0d4"/></g>`, '#layers');
+      return S.wait(1700);
+    },
+    async sight(S) {
+      grey(S, false); S.$('.zzz').remove(); pill(S, 'sight', dish.found.sight, dish.color); // in the colour that it says
+      await S.wait(1200);
+      S.put('#layers', ''); S.put('#card', ''); cook(S, 9, 90); M.sounds.boing();
+      S.move(S.$('.pot-lid'), 'translate(-60px, -900px) rotate(-420deg)', 1400);
+      S.$$('.bit').forEach((el, i) => S.move(el, `translate(${BITS[i][0]}px, ${BITS[i][1]}px) rotate(${i * 47}deg)`, 450 + i * 40, 'cubic-bezier(.2, 1.3, .5, 1)'));
+      await S.wait(1100);
+    },
+    async touch(S) {
+      await S.move(S.$('.bit'), 'translate(306px, 326px) scale(1.7)', 400);
+      B.fx.squelch(); S.cls(S.$('.bit > g'), 'squash', 900); pill(S, 'touch', dish.found.touch);
+      await S.wait(1300);
+    },
+    async taste(S) {
+      await S.move(S.$('.bit'), 'translate(176px, 336px) scale(1.2)', 500);
+      B.fx.crunch(); S.move(S.$('.bit'), MOUTH, 200); pill(S, 'taste', dish.found.taste);
+      await S.wait(1300);
+    },
+  };
+  B.place('first', {
+    draw(S) {
+      dish = F.dishes[turn++ % 2];
+      const o = `stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"`;
+      S.draw(`${TOWN}${FACE({ nap: true })}<g class="party"><path d="M-900 384 H1300 V1500 H-900 Z" fill="#e0a86c" ${o}/><path d="M-900 398 H1300" stroke="#c98d50" stroke-width="5"/>
+          <g transform="translate(66 352)"><g class="pot"><path d="M-46 -8 h-12 v14 h12 M46 -8 h12 v14 h-12" fill="none" ${o}/><path d="M-46 -20 H46 V22 Q46 42 26 42 H-26 Q-46 42 -46 22 Z" fill="${dish.color}" ${o}/><path d="M-34 -6 V18" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+          <g class="pot-lid"><path d="M-51 -20 Q-46 -46 0 -46 Q46 -46 51 -20 Z" fill="${dish.color}" ${o}/><circle cy="-50" r="7" fill="#ffd23f" ${o}/></g></g></g></g>
+        <g id="layers"></g><g class="bits">${BITS.map(() => `<g class="bit" style="transform: translate(66px, 330px) scale(0)"><g>${FOOD[dish.id]}</g></g>`).join('')}</g>
+        <g class="zzz">${emo('💤', 288, 128, 46, 'bob')}</g><g id="card"></g><g id="top"></g>`);
+      grey(S, true);
+    },
+    async mission(S) {
+      const list = [...dish.order, 'sight', 'touch', 'taste'], [x, y, e] = { hearing: [34, 268, '👉'], smell: [176, 312, '👆'] }[list[0]];
+      S.steps(list.length);
+      S.put('#top', `<g class="first-touch${e === '👉' ? ' side' : ''}">${emo(e, x, y, 46)}</g>`);
+      for (const [i, v] of list.entries()) {
+        asA(S, i ? Object.keys(U.SENSES) : [v]); // the first one, with its finger, cannot go wrong
+        await S.ask({ key: v, say: i ? [F.ask[v] || dish.ask[v], ...(i === 1 ? [T.how] : [])] : [F.asleep[v]], right: v, bad: (a) => stir(S, a), good: async () => {
+          asA(S, []); if (!i) S.put('#top', ''); S.put('#card', '');
+          wake(S, v); await FIND[v](S);
+        } });
+        S.clean(); S.step();
+      }
+    },
+    async wow(S, stars) {
+      const face = S.$('#face'), hic = async () => { B.fx.squelch(); S.cls(face, 'hic', 420); S.put('#card', `<g class="pop">${S.lab(U.UI.hic, 176, 78, { cls: 'big' })}</g>`); };
+      S.put('#card', ''); face.classList.add('lick'); S.$('.bit').remove();
+      S.$$('.bit').forEach((el, i) => setTimeout(() => { if (!S.alive()) return; S.move(el, MOUTH, 260); if (i % 2) B.fx.crunch(); setTimeout(() => el.remove(), 260); }, A.calm ? 0 : i * 130));
+      await S.wait(2100);
+      face.classList.remove('lick');
+      await hic(); await S.wait(900);
+      await hic(); await S.wait(600);
+      await hic(); M.sounds.boing();
+      // out of her mouth and onto her head: the one of the parcel, with its crown for three stars
+      const svg = M.world.svgOf('body', B.won.prize, stars).replace('<svg', '<svg x="-50" y="-50" width="100" height="100"');
+      const who = S.add(`<g class="out" style="transform: ${MOUTH}"><g class="bob">${svg}${stars === 3 ? `<g transform="translate(0 6) scale(.7)">${A.crown}</g>` : ''}</g></g>`, '#top').firstElementChild;
+      await S.move(who, 'translate(176px, 190px) scale(1.5)', 500);
+      S.put('#card', '');
+      await S.move(who, 'translate(176px, 96px) scale(1)', 400, 'cubic-bezier(.3, 1.6, .6, 1)');
+      S.cls(face, 'hic', 420);
+      await S.tell(F.out);
     },
   });
 })();

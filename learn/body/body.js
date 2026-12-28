@@ -10,6 +10,7 @@
   // What she had before the island, kept the first time this page opens: `before` in games.js brings it over once
   if (!M.store.get(OLD_KEY, null)) M.store.set(OLD_KEY, { stickers: load(STICKERS_KEY), lessons: load(LESSONS_KEY) });
   const say = (t) => M.speak(M.spoken(M.t(t)), M.lang);
+  const param = (k) => (new RegExp(`[?&]${k}=(\\w+)`).exec(location.search) || [])[1], firstVisit = param('go') === '1'; // the round that teaches (place-senses.js)
 
   // ---------- The map ----------
   // Where each place is on her (in the puppet's units), what shines there, and where the Bubble waits
@@ -68,7 +69,8 @@
   // ---------- What a finished mission leaves ----------
   // Saved as soon as the mission is over, before its finale moves (body-stage.js)
   B.onEnd = (id, stars) => {
-    M.world.win('body', stars);
+    B.won = M.world.win('body', stars);
+    if (firstVisit) return; // her prize and nothing else: no place is done, no sticker is spent
     const best = load(LESSONS_KEY), had = !!best[id];
     best[id] = Math.max(best[id] || 0, stars);
     M.store.set(LESSONS_KEY, best);
@@ -80,6 +82,7 @@
   // The finale stays, with the stars that have come down into it; her parcel comes up where the desk was, between two small buttons
   B.onWin = (stars) => {
     M.world.gift($('gift'), 'body');
+    $('again').hidden = $('to-map').hidden = firstVisit;
     $('win').dataset.stars = stars;
     $('win').setAttribute('aria-label', `${stars} ⭐`);
     $('win').classList.remove('ready'); $('win').hidden = false; setTimeout(() => $('win').classList.add('ready'), 700);
@@ -105,12 +108,12 @@
 
   // 🏠 leaves the unit from the map, and goes back to the map from inside
   function home() {
-    const inside = !!B.current;
+    const inside = !!B.current && !firstVisit;
     $('home').textContent = inside ? '⬅️' : '🏠';
     $('home').dataset.a11y = inside ? 'back' : 'home';
     $('home').setAttribute('aria-label', inside ? 'back' : 'home');
   }
-  $('home').addEventListener('click', (e) => { if (B.current) { e.preventDefault(); M.sounds.pop(); toMap(); } });
+  $('home').addEventListener('click', (e) => { if (B.current && !firstVisit) { e.preventDefault(); M.sounds.pop(); toMap(); } });
   const enter = B.enter;
   B.enter = (id, at) => { const p = enter(id, at); home(); return p; };
 
@@ -127,8 +130,9 @@
   M.world.shadow($('for-prize'), 'body');
   renderText();
   // Straight to a place, to look at it: ?place=3 (from the start), &at=mission, &at=wow
-  const param = (k) => (new RegExp(`[?&]${k}=(\\w+)`).exec(location.search) || [])[1], to = +param('place');
-  if (to >= 1 && to <= U.PLACES.length) B.enter(to, param('at'));
+  const to = +param('place');
+  if (firstVisit) B.enter('first', 'mission');
+  else if (to >= 1 && to <= U.PLACES.length) B.enter(to, param('at'));
   else addEventListener('pointerdown', () => { if (!Object.keys(load(LESSONS_KEY)).length && !going) say(U.V.hello); }, { once: true });
 
   // Every line the twins say here, in M.lang, so each can be recorded (speech/phrases.mjs)

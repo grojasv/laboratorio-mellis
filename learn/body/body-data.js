@@ -79,6 +79,22 @@
     what: L('Què hi ha dins la capsa?', '¿Qué hay dentro de la caja?', 'What\'s in the box?'),
     wow: L('Els cinc sentits alhora: així coneixem el món!', 'Los cinco sentidos a la vez: ¡así conocemos el mundo!', 'All five senses at once: that\'s how we get to know the world!'),
   };
+  // The first round (?go=1): na Bruna is asleep and something rattles in a pot. Sense by sense she finds out what it is, and eats it all.
+  // order: the two senses that work while she sleeps; found: what each sense tells her, only read
+  const FIRST = {
+    asleep: { hearing: L("Na Bruna dorm. Toca-li l'orella!", 'Bruna duerme. ¡Tócale la oreja!', 'Bruna is asleep. Tap her ear!'), smell: L('Na Bruna dorm. Toca-li el nas!', 'Bruna duerme. ¡Tócale la nariz!', 'Bruna is asleep. Tap her nose!') },
+    ask: { hearing: L("Quin renou fa l'olla?", '¿Qué ruido hace la olla?', 'What noise is the pot making?'), smell: L('Fa bona olor?', '¿Huele bien?', 'Does it smell nice?'), sight: L("De quin color és l'olla?", '¿De qué color es la olla?', 'What colour is the pot?') },
+    dishes: [
+      { id: 'popcorn', color: '#e5383b', order: ['hearing', 'smell'],
+        ask: { touch: L('Crispetes! Són blanes o dures?', '¡Palomitas! ¿Son blandas o duras?', 'Popcorn! Is it soft or hard?'), taste: L('Són dolces o salades?', '¿Son dulces o saladas?', 'Is it sweet or salty?') },
+        found: { hearing: L('Pop!', '¡Pop!', 'Pop!'), sight: L('Vermella!', '¡Roja!', 'Red!'), touch: L('Blanes!', '¡Blandas!', 'Soft!'), taste: L('Salades!', '¡Saladas!', 'Salty!') } },
+      { id: 'doughnuts', color: '#3a86ff', order: ['smell', 'hearing'],
+        ask: { touch: L('Bunyols! Són blans o durs?', '¡Buñuelos! ¿Son blandos o duros?', 'Doughnuts! Are they soft or hard?'), taste: L('Són dolços o salats?', '¿Son dulces o salados?', 'Are they sweet or salty?') },
+        found: { hearing: L('Xxxt!', '¡Chsss!', 'Sizzle!'), sight: L('Blava!', '¡Azul!', 'Blue!'), touch: L('Blans!', '¡Blandos!', 'Soft!'), taste: L('Dolços!', '¡Dulces!', 'Sweet!') } },
+    ],
+    mmm: L('Mmm!', '¡Mmm!', 'Mmm!'),
+    out: L('Qui ha botat de dins na Bruna? És per a tu!', '¿Quién ha saltado de dentro de Bruna? ¡Es para ti!', "Who jumped out of Bruna? It's for you!"),
+  };
 
   // ---------- 2. Bones, muscles and orders ----------
   const BONES = {
@@ -430,6 +446,7 @@
   const walk = (v) => (!v || typeof v !== 'object' ? [] : 'ca' in v ? [v] : Object.values(v).flatMap(walk));
   const SPOKEN = [
     ...walk([V, S1, S2, S3, S4, S5, S6, S7, S8, NIGHT, CLUES]),
+    ...walk([FIRST.asleep, FIRST.ask, FIRST.dishes.map((d) => d.ask), FIRST.out]),
     ...PLACES.map((p) => p.name),
     ...Object.values(SENSES).flatMap((s) => [s.fact, s.said]),
     ...[WONDERS, ORDERS, DOING, JOBS, SNACKS, MEALS, GERMS, ROOMS, SIGNS, MOMENTS, HELPS].flat().map((q) => q.ask),
@@ -439,7 +456,7 @@
   ];
 
   window.BODY_UNIT = {
-    V, UI, SENSES, WONDERS, CLUES, CLUE_PIC, BOX, BONES, JOINTS, NODES, ORDERS, PACES, DOING, JOBS, CHEST, GUT, SNACKS, NOT_GUT, MACHINES, FOODS, MEALS,
+    V, UI, FIRST, SENSES, WONDERS, CLUES, CLUE_PIC, BOX, BONES, JOINTS, NODES, ORDERS, PACES, DOING, JOBS, CHEST, GUT, SNACKS, NOT_GUT, MACHINES, FOODS, MEALS,
     GERMS, ROOMS, NEEDS, SIGNS, CALM, AWAKE, NIGHT, FEELS, MOMENTS, HELPS, EXAMPLES, PLACES, ITEMS, CATS, EXTRA_PARTS, SPOKEN,
     S: [null, S1, S2, S3, S4, S5, S6, S7, S8], maker,
   };
