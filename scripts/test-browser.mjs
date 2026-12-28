@@ -4013,6 +4013,7 @@ test('island: a real place of Mallorca is found from the list, does its act wher
   await page.waitForFunction(() => location.hash === '#pinar' && Mellis.island.land.test.at[2] < 28, null, { timeout: 25000 });
   await page.waitForFunction(() => Mellis.world.knows('r-pinar') && said.includes(WorldPlaces.PLACES.pinar.line.ca), null, { timeout: 25000 });
   const at = () => page.evaluate(() => { const T = Mellis.island.land.test, t = T.live.find((x) => x.piece === 'landmark-albufera'), s = T.screen(t), r = document.getElementById('land').getBoundingClientRect(); return [r.x + s.x, r.y + s.y - (t.a.h * T.W.scale(t) * s.s) / 2]; });
+  await page.waitForFunction(() => Mellis.island.land.test.live.some((x) => x.piece === 'landmark-albufera' && x.a));   // its drawing is here
   await page.touchscreen.tap(...await at());
   await page.locator('.i-mark.on').waitFor({ timeout: 25000 });
   const seen = await page.evaluate(() => { const b = document.querySelector('.i-big').getBoundingClientRect(), s = document.querySelector('.i-mark').getBoundingClientRect(), n = document.querySelector('.w-nav').getBoundingClientRect(); return [b.width > 170 && b.left > 0 && b.right < 360, b.bottom <= s.top, s.bottom <= document.getElementById('all').getBoundingClientRect().top, document.querySelector('.i-big svg').getAnimations({ subtree: true }).length > 0, Mellis.world.knows('m-albufera')]; });
@@ -4241,9 +4242,10 @@ for (const [width, height, text, dark] of [[360, 640, 100, true], [360, 640, 130
       await bigPrizes(page, id);
     }
     await page.locator('.yard-nav [data-turn="1"]').click();          // 36: the next meadow
-    await page.waitForFunction(() => {                               // the first one is out of sight, and none is half way
-      const st = document.getElementById('stage').getBoundingClientRect(), all = [...document.querySelectorAll('#stage .w-prize:not(.w-guest)')].map((e) => e.getBoundingClientRect()), out = (b) => b.right <= st.left + 1 || b.left >= st.right - 1;
-      return out(all[0]) && all.every((b) => out(b) || (b.left >= st.left - 6 && b.right <= st.right + 6));
+    await page.waitForFunction(() => {                               // it has passed, and nothing has moved in twelve pictures
+      const st = document.getElementById('stage').getBoundingClientRect(), all = [...document.querySelectorAll('#stage .w-prize:not(.w-guest)')].map((e) => Math.round(e.getBoundingClientRect().left)), still = window.wasAt === all.join();
+      window.wasAt = all.join(); window.stillFor = still ? window.stillFor + 1 : 0;
+      return all[0] < st.left - 20 && window.stillFor >= 12;
     });
     await bigPrizes(page, 'fixture36, second meadow');
     for (const id of await page.evaluate(() => Mellis.world.joined().map((g) => g.id).filter((x) => !x.startsWith('fixture')))) { // the real corners
