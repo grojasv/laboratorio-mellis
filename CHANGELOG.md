@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Taller Mellis** (`?go=1`, `games/crafts/crafts-first.js`): a top hat alone on the grass, because it does not snow. She folds a sheet with her finger, cuts it as she likes, opens her own snowflake, and it snows flakes like hers until the snowman comes up under his hat. Her flake is on the cork board, and the menu asks her to make a real one.
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 
 ## [1.79.0] — 2026-12-28

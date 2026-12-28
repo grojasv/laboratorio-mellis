@@ -55,6 +55,13 @@
     full: L('El suro és ple! Vols treure una foto vella, o penjam un dibuix?', '¡El corcho está lleno! ¿Quieres quitar una foto vieja, o colgamos un dibujo?', 'The board is full! Shall we take an old photo down, or pin up a drawing?'),
     choose: L('Toca la foto que vulguis treure.', 'Toca la foto que quieras quitar.', 'Tap the photo you want to take down.'),
   };
+  // The first round (?go=1): her own flake, and an invitation to make a real one, which waits in the menu until she pins another craft
+  const FIRST = {
+    mine: L("És teu: no n'hi ha cap altre d'igual!", '¡Es tuyo: no hay otro igual!', "It's yours: there's no other like it!"),
+    real: L('Un altre dia, en feim un de paper de veritat?', 'Otro día, ¿hacemos uno de papel de verdad?', 'Another day, shall we make a real paper one?'),
+    today: L('Feim un floc de paper de veritat?', '¿Hacemos un copo de papel de verdad?', 'Shall we make a real paper snowflake?'),
+  };
+  const firstVisit = new URLSearchParams(location.search).get('go') === '1';
   const NAME = { ca: 'Tisoreta', es: 'Tijereta', en: 'Snippy' };
 
   // materials: emoji + name (paper ones get a colour swatch)
@@ -220,10 +227,11 @@
   // ---------- Pinning ----------
   const loadBoard = board.load;
   // photos: the same photo, big and then smaller, or [] for the drawing. False: there is no room for it.
-  function pin(photos) {
+  function pin(photos, screen) {
     for (const photo of photos.length ? photos : [null]) {
       const item = { id: `p${Date.now()}`, craft: craft.id, date: new Date().toISOString(), photo, lv: 1 };
       if (photo) item.cut = [0, 0, 1, 0];               // already framed by her: the window goes in the middle
+      if (screen) item.screen = 1;                      // made with her finger: the real one is still to come
       if (board.add(item) === 'ok') { lastPin = item.id; return true; }
     }
     return false;
@@ -246,7 +254,7 @@
   }
 
   // ---------- Screens ----------
-  const SCREENS = ['home', 'intro', 'build', 'done', 'cut', 'alive'];
+  const SCREENS = ['first', 'home', 'intro', 'build', 'done', 'cut', 'alive'];
   function show(name) {
     if (live && name !== 'alive') { live.stop(); live = null; }
     $('change').hidden = true;
@@ -255,7 +263,8 @@
   }
 
   function renderHome() {
-    const pins = loadBoard(), { now, rest, special } = CORE.season(CRAFTS, today());
+    const pins = loadBoard(), { now, rest, special } = CORE.season(CRAFTS, today()), real = toMake(pins);
+    if (real) { [now, rest].forEach((l) => l.includes(real) && l.splice(l.indexOf(real), 1)); now.unshift(real); }   // first, the one she made on the screen
     const card = (c, i) => {
       const n = pins.filter((p) => p.craft === c.id).length;
       return `<button class="craft${i === 0 ? ' first' : ''}" data-id="${c.id}" style="--c:${c.color}">
@@ -268,6 +277,7 @@
       <div class="craft-row in-drawer"${drawer ? '' : ' hidden'}>${rest.map((c) => card(c, -1)).join('')}</div>` : ''}`;
     $('board-count').textContent = pins.length || '';
   }
+  const toMake = (pins) => (pins.length && pins[0].screen ? CRAFTS.find((c) => c.id === pins[0].craft) : null);
   const stepsLabel = (c) => `${c.steps.length} ${M.t(L('passos', 'pasos', 'steps'))}`;
 
   function openIntro(c) {
@@ -711,10 +721,45 @@
     renderHome();
   });
 
+  // ---------- The first round ----------
+  let first = null;
+  function startFirst() {
+    craft = CRAFTS.find((c) => c.id === 'snow');
+    document.body.classList.add('first-round');
+    show('first');
+    let flake = null;
+    first = window.CRAFT_FIRST.play($('first'), {
+      unfold: craft.steps[craft.steps.length - 1],
+      made: (mine) => {                                           // her flake as the camera would see it, on a dark table: on the board, and its parcel is hers already
+        flake = mine;
+        const c = document.createElement('canvas'), g = c.getContext('2d'), r = 1.04 * 0.96 * 96 * ART.snow.fit[0];
+        c.width = LIVE.FW; c.height = LIVE.FH;
+        g.fillStyle = '#2b3f7a'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(mine, c.width / 2 - r, c.height / 2 - r, 2 * r, 2 * r);
+        if (pin([c.toDataURL('image/jpeg', 0.8)], true)) { aliveId = lastPin; reward(aliveId, 1); } else M.world.win('crafts', 1);
+      },
+      tried: () => { if (aliveId) reach(2); },
+      end: () => {
+        $('first-flake').append(flake);
+        renderFirst();
+        M.world.gift($('win-gift'), 'crafts');
+        $('win').hidden = false;
+        M.sounds.win();
+        M.confetti(['❄️', '⭐', '✨']);
+        M.speak(M.spoken(`${M.t(FIRST.mine)} ${M.t(FIRST.real)}`), M.lang);
+      },
+    });
+  }
+  function renderFirst() {
+    $('win-text').textContent = M.t(FIRST.mine);
+    $('first-real').textContent = M.t(FIRST.real);
+  }
+
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
     document.querySelectorAll('.tiso-name').forEach((el) => { el.textContent = NAME[M.lang]; });
+    if (first) { first.relabel(); renderFirst(); }
     if (!$('home').hidden) renderHome();
     if (!$('intro').hidden) renderIntro();
     if (!$('build').hidden) renderStep();
@@ -731,8 +776,8 @@
   M.onLang(renderText);
   M.music.button($('music'));
   M.music.play('workshop');
-  show('home');
+  if (firstVisit) startFirst(); else show('home');
   renderText();
-  tisoSay(SAY.hello, false);
-  window.__crafts = () => ({ craft, step, CRAFTS, board: loadBoard(), openIntro: (id) => openIntro(CRAFTS.find((c) => c.id === id)), openStep, finish, pinAndShow, openBoard, openAlive, openCut, openChange, stage, line }); // for automated testing
+  if (!firstVisit) tisoSay(toMake(loadBoard()) ? FIRST.today : SAY.hello, false);
+  window.__crafts = () => ({ craft, step, CRAFTS, board: loadBoard(), openIntro: (id) => openIntro(CRAFTS.find((c) => c.id === id)), openStep, finish, pinAndShow, openBoard, openAlive, openCut, openChange, stage, line, first: first && first.now() }); // for automated testing
 })();

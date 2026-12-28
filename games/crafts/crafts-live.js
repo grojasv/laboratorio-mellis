@@ -516,5 +516,5 @@
     }
     return PLAY[o.id](S, her);
   }
-  window.CRAFT_LIVE = { play, cutOut, shape, room, photoAt, WORDS, words: W, FW, FH };
+  window.CRAFT_LIVE = { play, theatre, cutOut, shape, room, photoAt, WORDS, words: W, FW, FH };
 })();

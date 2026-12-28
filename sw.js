@@ -74,6 +74,7 @@ const PRECACHE = [
   './world/corners/crafts-scene.js',
   './games/crafts/crafts-core.js',
   './games/crafts/crafts-dimoni.js',
+  './games/crafts/crafts-first.js',
   './games/crafts/crafts-live.js',
   './games/crafts/crafts-winter.js',
   './games/crafts/crafts.css',

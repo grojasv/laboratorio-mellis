@@ -2045,6 +2045,46 @@ test('first visit: animals: four pairs of eyes, a photo of each one after a wron
   assert.deepEqual(await page.evaluate(() => ['reserve', 'old'].map(k => localStorage.getItem('mellis.animals.' + k))), [null, null], 'her reserve is untouched');
 });
 
+test('first visit: crafts: she folds, cuts whatever she likes and opens her own flake, it snows until the snowman is under his hat, and the menu asks for a real one', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page);
+  await page.goto(URL_ + 'games/crafts/index.html?go=1');
+  await page.evaluate(() => Mellis.setMuted(true));
+  const now = () => page.evaluate(() => { const { doing, n, cuts, busy } = __crafts().first; return { doing, n, cuts, busy }; });
+  const ready = (doing, n) => page.waitForFunction(([d, n]) => { const f = __crafts().first; return f.doing === d && f.n === n && !f.busy; }, [doing, n]);
+  const draw = async pts => {   // on the paper: 0, 0 is the middle of the open sheet
+    const s = await page.evaluate(l => { const b = document.getElementById('first').getBoundingClientRect(); return l.map(p => __crafts().first.toScreen(p)).map(([x, y]) => [x + b.left, y + b.top]); }, pts);
+    await page.mouse.move(...s[0]); await page.mouse.down();
+    for (const p of s.slice(1)) await page.mouse.move(...p, { steps: 6 });
+    await page.mouse.up();
+  };
+  assert.equal(await page.locator('.first-touch .fr-hand:visible').count(), 1);
+  await inTheClear(page, 'a.home, .fr-say', 'crafts: the sheet');
+  await draw([[-.8, -.8], [-.7, -.7]]);
+  assert.equal(await page.locator('.first-touch').count(), 0);
+  await ready('fold', 0);   // let go too soon: the corner goes back, and nothing is lost
+  await draw([[-.8, -.8], [.6, .6]]); await ready('fold', 1);
+  await draw([[.8, -.8], [-.6, .6]]); await ready('fold', 2);
+  await draw([[.8, .8], [-.6, .8]]); await ready('cut', 3);
+  await draw([[.1, .2], [-.14, .3], [.1, .4]]);        // a notch in a fold
+  await page.locator('[data-lang=es]').tap();
+  await draw([[-.2, .5]]);                             // a tap: a little window
+  assert.equal(await page.locator('.fr-open:visible').count(), 0);
+  await draw([[.05, .05], [-.05, .98]]);               // all along a fold: the flake would come to pieces, so it bites less
+  assert.equal((await now()).cuts, 3);
+  await inTheClear(page, '.fr-open', 'crafts: open it');
+  await page.locator('.fr-open').tap(); await ready('open', 1);
+  await draw([[0, .5], [.7, .1]]); await ready('open', 0);
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('crafts').length), 0);
+  await draw([[.2, .2]]);
+  await page.waitForFunction(() => Mellis.world.parcels('crafts').length === 1);   // hers as soon as it is open
+  await ready('snow', 0);
+  for (let i = 0; i < 4; i++) await page.touchscreen.tap(60 + 70 * i, 260);
+  await firstGift(page, 'crafts');
+  assert.deepEqual(await page.evaluate(() => __crafts().board.map(p => [p.craft, p.lv, p.prize, p.photo.startsWith('data:image/jpeg')])), [['snow', 2, 'boat', true]]);
+  await page.goto(URL_ + 'games/crafts/index.html?today=2026-07-01');
+  assert.equal(await page.locator('.craft:visible').first().getAttribute('data-id'), 'snow', 'a real one, when she likes');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

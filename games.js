@@ -175,6 +175,7 @@ window.MELLIS_GAMES = [
     shelf: 'make',
     plot: 2,
     path: 'games/crafts/index.html',
+    go: true,
     icon: '✂️',
     corner: 12,
     color: '#3d8a6b',
