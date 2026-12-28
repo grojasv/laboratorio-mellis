@@ -343,8 +343,9 @@
     stream = actx = analyser = null;
   }
 
-  let lastReader = null;
+  let lastReader = null, first = null;           // first: the first round (?go=1), first.js
   function renderLine() {
+    if (first) { first.line(); return; }
     $('read').classList.toggle('writing', !!story.premiere);
     const line = story.lines[idx];
     const c = story.cast.find((x) => x.id === line.who);
@@ -378,7 +379,7 @@
   const mic = $('mic');
   mic.addEventListener('contextmenu', (e) => e.preventDefault());
   mic.addEventListener('pointerdown', (e) => {
-    if (!stream || holding || recorder) return;
+    if (!stream || holding || recorder || (first && !first.ready())) return;
     e.preventDefault();
     try { mic.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
     M.hush();
@@ -398,7 +399,9 @@
       analyser.getFloatTimeDomainData(buf);
       let s = 0;
       for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-      mic.style.setProperty('--lvl', Math.min(1, Math.sqrt(s / buf.length) * 8).toFixed(2));
+      const level = Math.min(1, Math.sqrt(s / buf.length) * 8);
+      mic.style.setProperty('--lvl', level.toFixed(2));
+      if (first) first.voice(level);
       raf = requestAnimationFrame(loop);
     };
     loop();
@@ -432,11 +435,13 @@
     if (held < 400) {                        // a tap, not a hold
       $('l-tip').textContent = '✋ ' + M.t(TEXT.holdMore);
       M.sounds.boing();
+      if (first) first.short();
       return;
     }
     if (!blob.size) { micFailed(); return; }
-    takes[idx] = blob;
     M.sounds.pop();
+    if (first) { first.took(blob); return; }
+    takes[idx] = blob;
     nextLine();
   };
   mic.addEventListener('pointerup', release);
@@ -524,15 +529,18 @@
   // Use the context unlocked on her first tap, even if a save or a countdown
   // has taken us out of that gesture. Disconnect just the studio on mute.
   let liveOut = null;
-  function sfxLive(name) {
-    if (M.isMuted()) return;
-    const ctx = M.audio();
-    if (!ctx) return;
+  function studio() {
+    const ctx = M.isMuted() ? null : M.audio();
+    if (!ctx) return null;
     if (!liveOut) {
       liveOut = ctx.createGain();
       liveOut.connect(ctx.destination);
     }
-    sfx(ctx, name, ctx.currentTime + 0.05, liveOut);
+    return liveOut;
+  }
+  function sfxLive(name) {
+    const out = studio();
+    if (out) sfx(out.context, name, out.context.currentTime + 0.05, out);
   }
 
   // A quiet instrumental bed. Each place has a motif, pace and instrument.
@@ -763,8 +771,8 @@
   }
   // How many lines have somebody in them. A quiet girl far from the phone counts: what matters is that something stands out of the noise this
   // phone makes by itself (the softest tenth of all it has recorded today), for a tenth of a second. In doubt, yes; only an empty take is a no.
-  function ear(list) {
-    const all = list.filter(Array.isArray).flat().sort((a, b) => a - b), room = all[Math.floor(all.length / 10)] || 0;
+  function ear(list, today = list) {
+    const all = today.filter(Array.isArray).flat().sort((a, b) => a - b), room = all[Math.floor(all.length / 10)] || 0;
     return list.filter((x) => x === true || (Array.isArray(x) && x.filter((v) => v > 0.02 || (v > 0.0008 && v > room * 1.6)).length >= 5)).length;
   }
   let parcel = null;                               // what this play has won; 'quiet': no voices, no parcel; null: a replay, or it could not be saved
@@ -987,6 +995,7 @@
   function renderText() {
     $('title').textContent = M.t(TEXT.title);
     document.title = M.t(TEXT.title) + ' · Laboratorio Mellis';
+    if (first) { first.text(); return; }
     if (!$('home').hidden) renderHome();
     if (!$('who').hidden) renderWho();
     if (!$('roles').hidden) renderRoles(revealed);
@@ -1006,7 +1015,14 @@
   M.world.shadow($('for-prize'), 'radio');
   M.onLang(renderText);
   $('mascots').innerHTML = M.mascotsSVG('wave');
-  show('home');
+  if (new URLSearchParams(location.search).get('go') === '1') {
+    first = window.RadioFirst({ $, wait, say, sfx: sfxLive, studio, openMic, closeMic, hasMic: () => !!stream,
+      keep(i, blob) { takes[i] = blob; },          // in memory only
+      async hear() { return (await decodeAll()).map((b, i) => (b && ear([loudness[i]], loudness) ? b : null)); } });
+    story = first.story;
+    show('show');
+    first.open();
+  } else show('home');
   renderText();
   window.__radio = () => ({ story, readers, parts, takes, idx, timeline, wavBlob, beat, live, ear, premiere: P.state() }); // for automated testing
 })();

@@ -2150,6 +2150,42 @@ test('first visit: reading: her voice stands the page up, he eats what she has r
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.reading'))), [], 'nothing of hers is touched');
 });
 
+test('first visit: radio: her roar and her hello come out of the wrong mouths on the air, and the balloon waits in the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 420);
+  await page.addInitScript(toneMic);
+  await page.goto(`${URL_}games/radio/index.html?go=1`);
+  await radioDo(page, true);   // a play the family has already saved
+  const was = await radioDo(page), mic = page.locator('#mic'), says = () => page.locator('.says').innerText();
+  await inTheClear(page, '#mic.first-touch, a.home', 'radio: the curtain is down');
+  await mic.tap();
+  const hold = async (words, loud = 0.5) => {
+    await page.locator('#mic.hold.first-touch').waitFor();
+    await inTheClear(page, '#mic, .says', 'radio: ' + words);
+    assert.equal(await says(), words);
+    const r = await mic.boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.evaluate(v => { window.volume.gain.value = v; }, loud);
+    await page.mouse.down();
+    await page.waitForTimeout(450);
+    if (loud) assert.ok(await page.evaluate(() => [...document.querySelectorAll('.who')].some(e => +e.style.getPropertyValue('--level') > .3)), 'the mouth opens with her voice');
+    await page.mouse.up();
+    await page.locator('#mic.first-touch').waitFor({ state: 'detached' });
+  };
+  await hold('ROAAAR!', 0);    // nobody has said anything: he asks once more
+  await hold('ROAAAR!');
+  await page.locator('[data-lang=es]').tap();
+  await hold('¡Hola!');
+  await hold('¡Adiós!');
+  await page.locator('#mic.red.first-touch').tap();
+  await page.waitForFunction(() => document.querySelector('.says.lion')?.textContent === '¡Hola!');
+  assert.ok(await page.locator('#on-air.lit').isVisible());
+  await page.waitForFunction(() => document.querySelector('.says.balloon')?.textContent === '¡ROAAAR!');
+  await firstGift(page, 'radio');
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('radio')[0].prize), 'balloon', 'it is the one in the parcel');
+  assert.deepEqual(await radioDo(page), was, 'the shelf of her shows is as it was');
+  await radioDo(page, 'clear');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

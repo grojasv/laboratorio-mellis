@@ -200,6 +200,8 @@ const PRECACHE = [
   './games/radio/theatre.js',
   './games/radio/theatre.css',
   './games/radio/radio.js',
+  './games/radio/first.js',
+  './games/radio/first.css',
   './games/passport/index.html',
   './games/passport/passport.css',
   './games/passport/lands.js',

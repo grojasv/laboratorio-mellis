@@ -1,0 +1,60 @@
+/* ---------- The first round (?go=1): the lion, the balloon and one big button (first.js), on the stage of theatre.css ---------- */
+#show.first .radio-box { padding-bottom: 14px; }
+#show.first .on-air { opacity: .45; filter: grayscale(1); animation: none; }                 /* off until they really are on the air */
+#show.first .on-air.lit { opacity: 1; filter: none; background: #e5383b; color: #fff; }
+#show.first .mic { position: relative; flex: none; padding: 0; margin: 2px 0; line-height: 1; }
+#show.first .mic.red { background: #e5383b; }
+#show.first .l-tip { font-size: 1.1rem; line-height: 1.25; min-height: 1.25em; }
+
+.first #scene, .win #scene { --level: 0; }
+.first #scene .announcement strong { font-size: 1.7rem; }
+.who { left: 50%; bottom: 15%; translate: -50%; z-index: 2; transition: left .7s cubic-bezier(.4, 0, .3, 1), transform .7s cubic-bezier(.3, 1.2, .5, 1); }
+.who svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 6px 3px #34112566); }
+.who .pose { transform-origin: 50% 100%; }
+.who.lion { width: min(68cqw, 54cqh); }
+.who.balloon { width: min(40cqw, 34cqh); left: 75%; bottom: 30%; z-index: 3; }
+.who.lion.left { left: 30%; }
+.who.lion.out { transform: translateX(-200%); }
+.who.balloon.out { transform: translate(60%, -360%); }
+.who .mouth { transform-box: fill-box; transform-origin: 50% 12%; transform: scale(calc(.5 + var(--level) * .75), calc(.16 + var(--level) * 1.1)); opacity: min(1, var(--level) * 9); }
+.wide-eyes, .shh, .oops .calm-eyes, .scared .calm-eyes, .oops .paws, .present { display: none; }
+.oops .wide-eyes, .scared .wide-eyes, .oops .shh { display: inline; }
+.who.balloon .pose { transform-origin: 50% 40%; }
+.who.lion.scared { left: 20%; transform: rotate(-14deg) scale(.82); }
+.gives .present { display: block; position: absolute; left: 50%; top: 88%; translate: -50%; font-size: min(17cqw, 15cqh); line-height: 1; }
+
+/* What they say: over the lion's head, and as big as it sounds */
+.says { display: none; margin: 0; z-index: 6; bottom: calc(15.5% + min(68cqw, 54cqh) * 1.12); left: 50%; translate: -50%; padding: .1em .5em .14em; white-space: nowrap; color: var(--on-light); background: #fff; border: 4px solid var(--ink); border-radius: 22px; font-size: min(13cqw, 11cqh); line-height: 1.2; }
+.says.lion, .says.balloon, .says.both { display: block; }
+.says::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -13px; width: 18px; height: 18px; translate: -50%; rotate: 45deg; background: #fff; border: solid var(--ink); border-width: 0 4px 4px 0; }
+.says.balloon { --tail: 76%; }
+.says.both::after, .says.huge::after { display: none; }
+.says.small { font-size: min(8cqw, 7cqh); }
+.says.huge { font-size: min(17cqw, 13cqh); background: #ffe46a; }
+
+#show.first .mic.first-touch::after { content: '👆'; position: absolute; left: 54%; top: 48%; font-size: 50px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px #0009); }
+
+/* The last card: the stage moves in */
+#win-scene { display: flex; height: min(46dvh, 380px); }
+.win #scene { min-height: 0; }
+.win .win-text { margin: 10px 0; font-size: 1.8rem; line-height: 1.15; }
+.win #scene .who.balloon { bottom: 40%; }
+.win #win-gift .w-gift { width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .says { animation: says-in .28s cubic-bezier(.3, 1.6, .5, 1); }
+  .balloon:not(.out) svg { animation: bob 1.9s ease-in-out infinite alternate; }
+  .scared svg { animation: shiver .11s linear infinite alternate; }
+  .shakes .set { animation: quake .12s linear infinite alternate; }
+  /* One tap wakes the microphone; then the finger goes down and stays down, and the button with it */
+  #show.first .mic.first-touch::after { animation: press-tap .65s ease-in-out infinite alternate; }
+  #show.first .mic.hold.first-touch { animation: press-hold 2.6s ease-in-out infinite; }
+  #show.first .mic.hold.first-touch::after { animation: press-finger 2.6s ease-in-out infinite; }
+}
+@keyframes says-in { from { transform: scale(.4); } }
+@keyframes bob { from { transform: translateY(-3%) rotate(-3deg); } to { transform: translateY(4%) rotate(3deg); } }
+@keyframes shiver { from { transform: translateX(-1.5%); } to { transform: translateX(1.5%); } }
+@keyframes quake { from { transform: translate(-3px, 2px); } to { transform: translate(3px, -2px); } }
+@keyframes press-tap { to { transform: translateY(9px) scale(.9); } }
+@keyframes press-finger { 0%, 12%, 92%, 100% { transform: translate(8px, 16px); } 24%, 80% { transform: translateY(0) scale(.86); } }
+@keyframes press-hold { 0%, 18%, 88%, 100% { transform: none; box-shadow: 0 7px 0 #1a1426, 0 0 0 0 #ffe46acc; } 26% { transform: translateY(5px) scale(.96); box-shadow: 0 2px 0 #1a1426, 0 0 0 3px #ffe46acc; } 80% { transform: translateY(5px) scale(.96); box-shadow: 0 2px 0 #1a1426, 0 0 0 18px #ffe46acc; } }

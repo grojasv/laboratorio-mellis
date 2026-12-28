@@ -312,6 +312,7 @@ window.MELLIS_GAMES = [
       return Object.fromEntries(['shell', 'balloon', 'walrus', 'alien', 'lizard', 'fish', 'goat', 'gulls', 'disc', 'snail', 'megaphone', 'hen'].filter((id) => !mine[id]).slice(0, n).map((id) => [id, 3]));
     },
     path: 'games/radio/index.html',
+    go: true,
     icon: '📻',
     color: '#6a4c93',
     name: { ca: 'Ràdio Mellis', es: 'Radio Mellis', en: 'Radio Mellis' },
