@@ -14,6 +14,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - **The first round of Els animals** (`?go=1`): four pairs of eyes in the wood, a photo of each animal from one easy clue, and a last picture with the photographer in it too. Her reserve, its stars and its notebook are not touched.
 ### Changed
 - Contes en veu alta: without a microphone its button shows ✅ instead of 🎙️, and a question of the phone's about the microphone that nobody answers no longer holds her: she taps again and goes on without it.
+- The browser tests take about half the time: the page's own time goes three times as quick in them (`pace`, `scripts/pool.mjs`), and the tests of the voice share one browser and get their clips from the test server.
 - Service worker cache `laboratorio-mellis-1.80.0`.
 
 ## [1.79.0] — 2026-12-28

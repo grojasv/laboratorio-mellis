@@ -1,13 +1,30 @@
 // Runs a script's tests a few at a time in one browser: const { test, run } = pool(name, body); test(name, options, …); await run().
-// ONLY=<words> runs the tests whose name has those words. JOBS=<n> how many at a time (1 = one after the other). SLOW=1 lists
+// ONLY=<words> runs the tests whose name has those words (ONLY='a|b': these or those). JOBS=<n> how many at a time (1 = one after the other). SLOW=1 lists
 // what each test took, the slowest first.
 import { totalmem } from 'node:os';
 
 export const SMALL = totalmem() < 12e9; // an 8 GB Mac: fewer at a time
 
+// pace: the page's time so many times as quick: its timers, its clocks, its pictures and its animations. The game is the same and
+// so is all she sees, only shorter. page.waitForTimeout is told in the page's time too. Not for what sounds or records: audio keeps its own time.
+export async function faster(ctx, page, pace) {
+  const cdp = await ctx.newCDPSession(page), wait = page.waitForTimeout.bind(page);
+  await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: pace });
+  page.waitForTimeout = (ms) => wait(ms / pace);
+  await page.addInitScript((n) => {
+    const { setTimeout: later, setInterval: every, requestAnimationFrame: next, Date: D } = window, now = performance.now.bind(performance), born = D.now();
+    window.setTimeout = (f, ms, ...a) => later(f, ms / n, ...a); window.setInterval = (f, ms, ...a) => every(f, ms / n, ...a);
+    performance.now = () => now() * n;
+    window.requestAnimationFrame = (f) => next(() => f(now() * n));   // the time Chrome gives a frame follows the animations' pace by itself: twice as quick
+    window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [window.Date.now()])); } static now() { return Math.round(born + (D.now() - born) * n); } };
+    const at = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
+    Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return at.call(this) * n; } });
+  }, pace);
+}
+
 export function pool(script, body) {
   const all = [];
-  const test = (name, ...rest) => { if (!process.env.ONLY || name.includes(process.env.ONLY)) all.push([name, ...rest]); };
+  const test = (name, ...rest) => { if (!process.env.ONLY || process.env.ONLY.split('|').some((w) => name.includes(w))) all.push([name, ...rest]); };
   const run = async () => {
     // Tests with a real service worker share the server's "a new release is out" switch and download the whole app: at the end, one by one.
     // The painted island is the heaviest page: never two at once, so on a computer with no graphics card (GitHub's) each has its share.

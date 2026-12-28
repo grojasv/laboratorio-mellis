@@ -2,6 +2,7 @@
 // saved before the renewal, the secret friend, a case one twin makes for the other, and every screen's size.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { faster } from './pool.mjs';
 import { serve } from './serve.mjs';
 
 const server = await serve();
@@ -13,6 +14,7 @@ async function open({ w = 360, h = 640, lang = 'ca', dark = false, big = 1, seed
   try {
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
+    await faster(ctx, page, 4);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.addInitScript(([lang, seed, big]) => {
