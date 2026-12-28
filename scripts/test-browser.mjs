@@ -2091,6 +2091,7 @@ test('first visit: town leads three neighbours, visits a wrong door once, lights
   await inTheClear(page, 'a.home, #ask', 'town: first neighbour');
   await page.locator('[data-lang=es]').tap();
   assert.equal(await page.locator('.finger').count(), 1, 'language switch keeps the waiting finger');
+  await page.waitForTimeout(200);   // the sentence has another height now, and the view follows it
   const sees = async (right) => {
     const [dx, dy] = await page.evaluate(id => { const { map } = __town.TK, a = map.at(TOWN_CORE.door(id)), z = map.screen(a.x, a.y - 14), b = map.host.getBoundingClientRect(); return [b.left + z.x, b.top + z.y]; }, right);
     assert.ok(dx > 16 && dx < 344 && dy > 90 && dy < await page.locator('#ask').evaluate(e => e.getBoundingClientRect().top), `the right door is in sight: ${right} at ${dx | 0},${dy | 0}`);
