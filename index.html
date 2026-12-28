@@ -359,8 +359,8 @@
   <script src="world/world-art.js"></script>
   <script>
     const M = window.Mellis, $ = (id) => document.getElementById(id);
-    // The quiet version line under the hub: what's new, install help and backup have their own places in the lab
-    Kit.footer.mount($('foot'), { name: '', install: false, more: false });
+    // The quiet version line under the hub: what's new, install, sharing and backup have their own places in the lab
+    Kit.footer.mount($('foot'), { name: '', install: false, share: false, more: false });
     const L = (ca, es, en) => ({ ca, es, en });
     // First line shown when the hub opens (one at random)
     const WELCOMES = [

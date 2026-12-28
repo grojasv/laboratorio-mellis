@@ -4,6 +4,11 @@ All notable changes to Laboratorio Mellis. Format: [Keep a Changelog](https://ke
 
 The kid-friendly version of this list lives in `data/news.json` (shown on the hub's 🎁 button).
 
+## [1.81.2] — 2026-12-28
+### Changed
+- Kit 1.9.0: every RV Labs app has a share button in its footer. The hub keeps its own (💌), so the kit's is left out there (`share: false`).
+- Service worker cache `laboratorio-mellis-1.81.2`.
+
 ## [1.81.1] — 2026-12-28
 ### Changed
 - Taller Mellis: on a tablet lying down each step fills the screen, the drawing as tall as it can be and the words big beside it, to be read while she folds.
