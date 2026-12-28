@@ -730,6 +730,10 @@
   "say": "Helado de almendra.",
   "seed": 7
  },
+ "03plia0d319": {
+  "say": "¡Por fin tiene casa!",
+  "seed": 7
+ },
  "03r46csol6x": {
   "say": "Peonza.",
   "seed": 7
@@ -944,6 +948,10 @@
  },
  "04uwiw81n8s": {
   "say": "Toca la pata que ha dejado la huella.",
+  "seed": 7
+ },
+ "04v0xpon1ga": {
+  "say": "¡Séllalo bien fuerte!",
   "seed": 7
  },
  "04wcagrg2wu": {
@@ -3829,6 +3837,10 @@
   "say": "¡Puede ir de visita a tocar!",
   "seed": 7
  },
+ "0k5ikhct0rv": {
+  "say": "¿Y qué te hace sentir?",
+  "seed": 7
+ },
  "0k66nwhh0sg": {
   "say": "¿Cómo se siente Sira?",
   "seed": 7
@@ -5309,6 +5321,10 @@
  "0s878fp9ias": {
   "say": "Color.",
   "seed": 42
+ },
+ "0s8em89ymlv": {
+  "say": "Quiere vivir en un libro de tu casa.",
+  "seed": 7
  },
  "0s8eu1ko71g": {
   "say": "En el sureste de Mallorca hay muchas calas.",
@@ -8958,6 +8974,10 @@
   "say": "¡Arriba!",
   "seed": 7
  },
+ "1c5wj61de73": {
+  "say": "¡Toc, toc!",
+  "seed": 11
+ },
  "1c64gnxuw55": {
   "say": "¡Un pajarito se ha caído del nido!",
   "seed": 7
@@ -9365,6 +9385,10 @@
   "say": "Pum siempre toca.",
   "seed": 7
  },
+ "1echhghm80x": {
+  "say": "¡Abre el libro!",
+  "seed": 42
+ },
  "1ecm8ti66tq": {
   "say": "¡Aquí irán los libros del Pasaporte!",
   "seed": 7
@@ -9607,6 +9631,10 @@
  },
  "1fkobrxanyl": {
   "say": "Hoy.",
+  "seed": 7
+ },
+ "1fm33taseos": {
+  "say": "¿De qué color es el libro?",
   "seed": 7
  },
  "1fm9eyizqvp": {

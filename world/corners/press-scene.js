@@ -190,6 +190,7 @@
   .press-blob { position: absolute; }
   .press-wave { position: absolute; left: -10%; width: 120%; height: 130%; top: 0; z-index: 64; pointer-events: none; transform: translateY(105%); }
   .press-wave svg { width: 100%; height: 100%; display: block; }
+  [data-lever] ~ .c-bar .w-finger { visibility: hidden; }
   .press-hand { position: absolute; z-index: 70; font-size: 40px; line-height: 1; pointer-events: none; animation: press-tap 1s ease-in-out infinite; }
   @keyframes press-tap { 0%, 100% { transform: translate(-30%, 12px); } 50% { transform: translate(-30%, -4px); } }
   .press-line { position: absolute; z-index: 66; left: 50%; top: 16%; width: max-content; max-width: 88%; padding: 10px 18px; border-radius: 22px; background: #fffdf4; color: ${I}; border: 4px solid ${I}; font-weight: 800; font-size: clamp(1.1rem, 5.6vw, 1.7rem); line-height: 1.15; text-align: center; pointer-events: none; transform: translateX(-50%) scaleX(-1); }
@@ -821,12 +822,13 @@
     let handEl = null;
     function hand(el) { if (handEl) handEl.remove(); handEl = null; if (!el) return; const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); handEl = add('👆', 'press-hand', `left:${r.left - s.left + r.width / 2}px;top:${r.top - s.top + r.height * 0.45}px`, box); }
 
-    const theirs = () => document.querySelectorAll('.c-play .w-finger');
+    // One finger at a time: while the lever's is up, the one on ▶️ waits (it may be put there later than ours: a mark on the stage, not on it)
+    const alone = (on) => stage.toggleAttribute('data-lever', on);
     let whose = 0;
     if (nobody()) api.every(3600, () => {
       whose = nobody() ? 1 - whose : 0;
       if (ready2 && !road && !show && nobody()) hand(whose ? null : lever);
-      theirs().forEach((el) => { el.style.visibility = nobody() && !whose ? 'hidden' : ''; });
+      alone(nobody() && !whose);
     });
 
     // ---------- One clock for all of it ----------
@@ -864,7 +866,7 @@
       sheets.forEach(sheetUp);
       stroll(16);
       if (!calm) raf = requestAnimationFrame(tick); else still();
-      if (nobody() || !Object.keys(shop.seen).length) { hand(lever); if (nobody()) theirs().forEach((el) => { el.style.visibility = 'hidden'; }); }
+      if (nobody() || !Object.keys(shop.seen).length) { hand(lever); alone(nobody()); }
       if (!window.PRESS_BOOKS) bring('games/press/press-data.js').catch(() => {});
       if (early) print(early === '*' ? '' : early);
     }).catch((e) => console.error(e));

@@ -14,6 +14,8 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 - Every game and lesson (21) now has its first round: `scripts/validate.mjs` asks for `go: true` in `games.js`.
 - Passaport lector: with reduced motion the stamp keeps the same pauses as for everybody, so «Segellat!» is heard whole.
 - Service worker cache `laboratorio-mellis-1.81.0`.
+### Fixed
+- La impremta boja's corner: with no helpers yet, the finger on the lever and the one on ▶️ take turns from the start (both could show for a few seconds).
 
 ## [1.80.0] — 2026-12-28
 ### Added
