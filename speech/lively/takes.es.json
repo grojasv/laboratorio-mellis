@@ -1286,6 +1286,10 @@
   "say": "Un teatro vuestro.",
   "seed": 7
  },
+ "06z9fo40x5m": {
+  "say": "¡Escucha bien!",
+  "seed": 7
+ },
  "06zq2onhhpe": {
   "say": "¿Qué pico?",
   "seed": 7
@@ -1700,6 +1704,10 @@
  "091qcoxofch": {
   "say": "Cinco libros.",
   "seed": 1007
+ },
+ "092cpcmwgq9": {
+  "say": "¡Lleva al lobo hasta la puerta!",
+  "seed": 7
  },
  "093z6n9ujdi": {
   "say": "¡Toca el corazón al ritmo que necesita!",
@@ -3174,6 +3182,10 @@
   "say": "El conejo saltarín.",
   "seed": 7
  },
+ "0gd2lksfn65": {
+  "say": "¡Y este regalo es para ti!",
+  "seed": 7
+ },
  "0gfdrzn190c": {
   "say": "Busco un pez.",
   "seed": 1007
@@ -3791,6 +3803,10 @@
  },
  "0k1ttxgbwip": {
   "say": "Toni se pone muy rojo.",
+  "seed": 7
+ },
+ "0k356a71tmz": {
+  "say": "¡Sopla con él!",
   "seed": 7
  },
  "0k4vuzwr77a": {
@@ -8908,6 +8924,10 @@
  },
  "1c4buuabpnz": {
   "say": "¡Tocadlo y a jugar!",
+  "seed": 7
+ },
+ "1c4x26wxt66": {
+  "say": "¡Arriba!",
   "seed": 7
  },
  "1c64gnxuw55": {
@@ -15378,6 +15398,10 @@
   "say": "La hierba.",
   "seed": 7
  },
+ "2c8sh16sx43": {
+  "say": "¡Tiene miedo!",
+  "seed": 7
+ },
  "2ca038n5nsr": {
   "say": "Huele pan caliente y camina hacia la panadería.",
   "seed": 7
@@ -15950,6 +15974,10 @@
   "say": "Jugamos un rato a cada cosa.",
   "seed": 7
  },
+ "2fi6boyzyfy": {
+  "say": "¡Hazle una reverencia!",
+  "seed": 7
+ },
  "2finqt3it3z": {
   "say": "Estoy celoso: ¡yo también quiero jugar!",
   "seed": 7
@@ -16016,6 +16044,10 @@
  },
  "2fw124w5wvm": {
   "say": "¡Qué mordisco le ha dado!",
+  "seed": 7
+ },
+ "2fwblxuetdj": {
+  "say": "¿Qué quiere?",
   "seed": 7
  },
  "2fzp1gx4kwd": {
