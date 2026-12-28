@@ -2406,8 +2406,7 @@ test('first visit: passport: a colour she changes her mind about, how the book m
   const play = async (feel, look = async () => {}) => {
     await page.goto(URL_ + 'games/passport/index.html?go=1');
     await look('a.home, .first-pick.first-touch .swatch, #stamp-cover, .first-friend', 'passport: the paints');
-    await page.locator('.swatch').nth(2).tap();
-    await page.locator('.swatch').nth(3).tap();
+    await page.evaluate(() => { const paints = document.querySelectorAll('.swatch'); paints[2].click(); paints[3].click(); }); // in one go: hurried, the paints wait less than a slow machine takes between two taps
     await page.locator(`[data-t=${feel}]`).waitFor();
     await look('.first-pick .face, #stamp-cover', 'passport: how it makes her feel');
     await page.locator(`[data-t=${feel}]`).tap();

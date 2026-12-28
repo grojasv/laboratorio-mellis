@@ -65,12 +65,11 @@ const { test, run } = pool(live ? 'test-phone (live)' : 'test-phone', async (nam
 });
 
 // ---------- helpers ----------
-const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 6000 });
+const notIntro = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.querySelector('.intro'), null, { timeout: 20000 });
 async function hub(page) {
   await page.goto(URL_);
   await page.locator('#wd-houses .wd-pin').first().waitFor({ state: 'attached' });
-  if (await page.locator('.intro').count()) await page.locator('.intro').tap({ force: true }).catch(() => {}); // a tap skips the intro
-  await notIntro(page);
+  await notIntro(page); // it ends by itself: a tap to skip it could land late, on the news under it (skipping is tested in test-browser.mjs)
   await page.waitForTimeout(800); // the twins drop in
 }
 // Nothing wider than the screen, and no text cut by its own box.
