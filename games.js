@@ -398,6 +398,7 @@ window.MELLIS_GAMES = [
       return got;
     },
     path: 'games/cards/index.html',
+    go: true,
     icon: '🃏',
     color: '#1f8a68',
     name: { ca: 'La baralla de la Pica', es: 'La baraja de Pica', en: "Pip's Card Deck" },

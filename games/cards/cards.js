@@ -7,15 +7,17 @@
   const UI = (ca, es, en) => ({ ca, es, en }); // visual-only labels (not spoken aloud, so not recorded)
   const ALBUM_KEY = 'mellis.cards.album';
   const FAMILY_KEY = 'mellis.passport.family';
-  const TOTAL_TARGETS = 5;
   const query = location.search ? new URLSearchParams(location.search) : null;
-  const preview = query?.get('fixture') === '1' && ['pack', 'exchange'].includes(query.get('show')) && query.get('show');
+  const firstVisit = query?.get('go') === '1';
+  const TOTAL_TARGETS = firstVisit ? 3 : 5;
+  const preview = !firstVisit && query?.get('fixture') === '1' && ['pack', 'exchange'].includes(query.get('show')) && query.get('show');
   let sampleAlbum = {};
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const say = (text, lang) => M.speak(M.spoken(text), lang || M.lang);
+  let speech = Promise.resolve();
+  const say = (text, lang) => (speech = new Promise((onend) => M.speak(M.spoken(text), lang || M.lang, { onend })));
 
   const TEXT = {
     title: UI('La baralla de la Pica', 'La baraja de Pica', "Pip's Card Deck"),
@@ -43,6 +45,11 @@
     revealPrefix: UI('Una jugada bona era:', 'Una jugada buena era:', 'One way to do it:'),
     revealMarket: UI('(canviant al mercat)', '(cambiando en el mercado)', '(with a market swap)'),
     packIntro: L('Brutal! Obriu el sobre totes juntes!', '¡Genial! ¡Abrid el sobre todas juntas!', 'Yay! Open the pack together!'),
+    firstOpen: L('Jugam juntes! Tria una carta del mateix color que la meva!', '¡Jugamos juntas! ¡Elige una carta del mismo color que la mía!', "Let's play together! Pick a card the same colour as mine!"),
+    firstSwap: L('Dues cartes iguals! No la tens? Canvia una carta amb la taula!', '¡Dos cartas iguales! ¿No la tienes? ¡Cambia una carta con la mesa!', 'Two matching numbers! Not in your hand? Swap a card with the table!'),
+    firstPack: L('Brutal! Obre el teu primer sobre!', '¡Genial! ¡Abre tu primer sobre!', 'Yay! Open your first pack!'),
+    picaSeat: UI('♠️ Pica', '♠️ Pica', '♠️ Pip'),
+    youSeat: UI('👧 Tu', '👧 Tú', '👧 You'),
     packBrand: UI('Cromos de Meravelles', 'Cromos de Maravillas', 'Wonder Cards'),
     ripSteps: [
       UI('1, 2, 3… Obre!', '¡1, 2, 3… Abre!', '1, 2, 3… Open!'),
@@ -179,6 +186,12 @@
     albumSet: 'wonders',
     albumReturnTo: 'setup',
     modalCard: null,
+    // First visit (?go=1)
+    firstAvoid: null,
+    guide: '',
+    guidedPlay: false,
+    guidedSwap: false,
+    goalMissed: false,
   };
 
   // Pick initial 3 players (or 2 if family only has 2)
@@ -228,6 +241,7 @@
     if (o.placed) cls.push('placed');
     if (o.dealt) cls.push('dealt');
     if (o.swapped) cls.push('swapped');
+    if (o.firstTouch) cls.push('first-touch');
     const style = `--c:${card.color || '#2ec4b6'}${o.di != null ? `;--di:${o.di}` : ''}`;
     if (card.kind === 'number') {
       return `<button class="${cls.join(' ')}" type="button" style="${style}" ${o.attrs || ''}>
@@ -400,15 +414,36 @@
     return 0;
   }
 
+  const seatLabel = (p) => (firstVisit ? M.t(p.seat) : memberShort(p));
+
+  function targetPrompt(deal, idx) {
+    if (!firstVisit) return M.t(deal.target.title);
+    if (idx === 0) return M.t(TEXT.firstOpen);
+    if (idx === 2 && state.market.some((c) => c.uid === deal.rightUid)) return M.t(TEXT.firstSwap);
+    return M.t(deal.target.say || deal.target.title);
+  }
+
   function startSession() {
-    state.players = state.family.filter((m) => state.selectedIds.includes(m.id));
-    if (state.players.length < 2) state.players = state.family.slice(0, 2);
-    state.rounds = E.dealSession({
-      deck: state.deck,
-      difficulty: state.difficulty,
-      players: state.players.length,
-      count: TOTAL_TARGETS,
-    });
+    if (firstVisit) {
+      const first = E.dealFirstRound(state.firstAvoid);
+      state.firstAvoid = first.keys;
+      state.players = [
+        { id: 'pica', seat: TEXT.picaSeat },
+        { id: 'me', seat: TEXT.youSeat },
+      ];
+      state.rounds = first.rounds;
+      state.guidedPlay = false;
+      state.guidedSwap = false;
+    } else {
+      state.players = state.family.filter((m) => state.selectedIds.includes(m.id));
+      if (state.players.length < 2) state.players = state.family.slice(0, 2);
+      state.rounds = E.dealSession({
+        deck: state.deck,
+        difficulty: state.difficulty,
+        players: state.players.length,
+        count: TOTAL_TARGETS,
+      });
+    }
     state.results = Array(TOTAL_TARGETS).fill(null);
     state.roundIdx = 0;
     round.start();
@@ -447,27 +482,40 @@
     const deal = state.rounds[idx];
     state.hands = deal.hands.map((h) => h.slice());
     state.market = deal.market.slice();
-    state.slots = state.players.map(() => null);
+    state.slots = firstVisit ? [deal.hands[0][0], null] : state.players.map(() => null);
     state.selectedMarket = -1;
     state.busy = false;
-    state.justDealt = true;
-    state.lastLandedSlot = -1;
+    state.justDealt = !firstVisit || idx > 0;
+    state.lastLandedSlot = firstVisit && idx > 0 ? 0 : -1;
     state.lastSwappedHand = -1;
     state.lastSwappedMarket = -1;
     state.reveal = null;
+    state.goalMissed = false;
+    state.guide = firstVisit
+      ? (idx === 0 ? 'pick' : (idx === 2 && !state.guidedSwap ? 'swap-market' : ''))
+      : '';
     $('felt-banner').hidden = true;
-    state.activePlayer = firstUnlockedPlayer(idx % state.players.length);
+    state.activePlayer = firstVisit ? 1 : firstUnlockedPlayer(idx % state.players.length);
     renderPlay();
     state.justDealt = false;
     // Tactile deal flip-in on the target card + Pica deals flying cards + 3-flip fan sound
     const tb = $('target-bar');
     tb.classList.remove('flip-in'); void tb.offsetWidth; tb.classList.add('flip-in');
-    hopPicaPlay();
-    flyDealFromPica();
-    M.sounds.flip();
-    setTimeout(() => M.sounds.flip(), 90);
-    setTimeout(() => M.sounds.flip(), 180);
-    say(M.t(deal.target.title));
+    if (firstVisit && idx === 0) {
+      // First touch waits patiently: no animation or chained timers before her first tap.
+      M.sounds.flip();
+    } else {
+      hopPicaPlay();
+      flyDealFromPica();
+      if (firstVisit && !M.calm) {
+        const slot0 = $('slots').querySelector('[data-slot="0"]');
+        if (slot0) M.fly($('pica-play'), slot0, { html: '<span style="font-size:1.5rem">🃏</span>', ms: 260, lift: 22, scale: 0.9 });
+      }
+      M.sounds.flip();
+      setTimeout(() => M.sounds.flip(), 90);
+      setTimeout(() => M.sounds.flip(), 180);
+    }
+    say(targetPrompt(deal, idx));
   }
 
   function spawnFeltSparks() {
@@ -500,14 +548,20 @@
       return `<span class="pip${cls}">${mark}</span>`;
     }).join('');
     $('pouch-count').textContent = `${wonCount}/${TOTAL_TARGETS}`;
-    $('pack-pouch').classList.toggle('glow', wonCount >= 3);
+    $('pack-pouch').classList.toggle('glow', wonCount >= (firstVisit ? 2 : 3));
     $('target-ico').textContent = deal.target.icon;
     $('target-sub').textContent = `${M.t(TEXT.targetLabel)} ${state.roundIdx + 1}/${TOTAL_TARGETS}`;
     $('target-title').textContent = M.t(deal.target.title);
     $('market-label').textContent = `⇄ ${M.t(TEXT.market)}`;
+    $('back-btn').hidden = firstVisit;
+    $('teammates').hidden = firstVisit;
+    $('play').querySelector('.turn-head').hidden = firstVisit;
+    const marketWrap = $('play').querySelector('.market-wrap');
+    marketWrap.hidden = firstVisit && !state.market.length;
+    $('play').querySelector('.felt-dealer').classList.toggle('no-market', marketWrap.hidden);
 
     // Teammates' open hands (everyone except the active player)
-    $('teammates').innerHTML = state.players.map((p, i) => {
+    $('teammates').innerHTML = firstVisit ? '' : state.players.map((p, i) => {
       if (i === state.activePlayer) return '';
       const placedCard = state.slots[i];
       const pills = state.hands[i].map((c) => {
@@ -527,14 +581,16 @@
       const c = state.slots[i];
       const active = i === state.activePlayer;
       const landed = i === state.lastLandedSlot;
+      const pica = firstVisit && i === 0;
       if (c) {
-        return `<div class="slot filled${active ? ' active-slot' : ''}${landed ? ' landed' : ''}" data-slot="${i}">
+        return `<div class="slot filled${active ? ' active-slot' : ''}${landed ? ' landed' : ''}${pica ? ' pica-slot' : ''}" data-slot="${i}">
+          ${firstVisit ? `<span class="slot-tag">${esc(seatLabel(p))}</span>` : ''}
           ${playCardHTML(c, { attrs: `data-slot-card="${i}"` })}
         </div>`;
       }
       return `<div class="slot${active ? ' active-slot' : ''}" data-slot="${i}">
         <span class="slot-empty-ico">${isPlayerLocked(i) ? '⏳' : '🃏'}</span>
-        <span class="slot-owner">${esc(memberShort(p))}</span>
+        <span class="slot-owner">${esc(seatLabel(p))}</span>
       </div>`;
     }).join('');
 
@@ -545,13 +601,14 @@
         selected: state.selectedMarket === mi,
         dealt: state.justDealt,
         swapped: state.lastSwappedMarket === mi,
+        firstTouch: firstVisit && state.guide === 'swap-market' && !state.goalMissed && c.uid === deal.rightUid,
         di: mi,
         attrs: `data-market="${mi}"`,
       })
     ).join('');
 
     // Turn tabs
-    $('turn-tabs').innerHTML = state.players.map((p, i) => {
+    $('turn-tabs').innerHTML = firstVisit ? '' : state.players.map((p, i) => {
       const locked = isPlayerLocked(i);
       const placed = state.slots[i] !== null;
       return `<button class="turn-tab${i === state.activePlayer ? ' active' : ''}${placed ? ' placed-tab' : ''}${locked ? ' locked' : ''}"
@@ -573,6 +630,10 @@
         placed: !!(myPlaced && myPlaced.uid === c.uid),
         dealt: state.justDealt,
         swapped: state.lastSwappedHand === hi,
+        firstTouch: firstVisit && !state.goalMissed && (
+          (state.guide === 'pick' && c.uid === deal.rightUid) ||
+          (state.guide === 'swap-hand' && hi === 0)
+        ),
         di: hi + 1,
         attrs: `data-hand="${hi}"`,
       })
@@ -584,6 +645,7 @@
 
     // Lock-in button enabled only when ALL slots have a card
     $('play-btn').disabled = !ready || state.busy;
+    $('play-btn').classList.toggle('first-touch', firstVisit && state.guide === 'play' && !state.goalMissed && ready && !state.busy);
     $('reveal-bar').hidden = !state.reveal;
     if (state.reveal) {
       const { bad, sol } = state.reveal;
@@ -597,7 +659,7 @@
 
   $('say-target-btn').addEventListener('click', () => {
     const deal = state.rounds[state.roundIdx];
-    if (deal) say(M.t(deal.target.title));
+    if (deal) say(targetPrompt(deal, state.roundIdx));
   });
 
   $('back-btn').addEventListener('click', () => {
@@ -630,6 +692,9 @@
     const mi = +b.dataset.market;
     M.sounds.pop();
     state.selectedMarket = state.selectedMarket === mi ? -1 : mi;
+    if (firstVisit && !state.guidedSwap && !state.goalMissed) {
+      state.guide = state.selectedMarket >= 0 ? 'swap-hand' : 'swap-market';
+    }
     const c = state.market[mi];
     if (state.selectedMarket >= 0 && c && c.kind === 'word') say(c.en, 'en');
     renderPlay();
@@ -647,6 +712,15 @@
     const b = e.target.closest('[data-slot]');
     if (!b || state.busy) return;
     const i = +b.dataset.slot;
+    if (firstVisit) {
+      if (i === 0) { M.sounds.pop(); hopPicaPlay(); return; }
+      if (!state.slots[1]) return;
+      M.sounds.flip();
+      state.slots[1] = null;
+      state.selectedMarket = -1;
+      renderPlay();
+      return;
+    }
     if (isPlayerLocked(i)) { say(M.t(TEXT.adultWait)); return; }
     M.sounds.flip();
     takeBack(i);
@@ -676,6 +750,7 @@
       const mBtn = $('market-cards').querySelector(`[data-market="${mi}"]`);
       // If this hand card was placed on the mat, unplace it first
       if (state.slots[p] && state.slots[p].uid === card.uid) takeBack(p);
+      if (firstVisit) { state.guidedSwap = true; state.guide = ''; }
       state.busy = true;
       M.sounds.whoosh();
       if (mBtn) await Promise.all([M.fly(b, mBtn, { ms: 260, lift: 24 }), M.fly(mBtn, b, { ms: 260, lift: 24 })]);
@@ -699,6 +774,10 @@
       return;
     }
 
+    if (firstVisit) {
+      if (state.guide === 'pick') state.guide = !state.guidedPlay && !state.goalMissed ? 'play' : '';
+      else if (state.guide === 'swap-market' || state.guide === 'swap-hand') { state.guidedSwap = true; state.guide = ''; }
+    }
     if (card.kind === 'word') say(card.en, 'en');
     const slotEl = $('slots').querySelector(`[data-slot="${p}"]`);
     state.busy = true;
@@ -711,8 +790,10 @@
     M.sounds.pop();
 
     // Advance clockwise to the next player who hasn't placed yet
-    const next = firstUnlockedPlayer((p + 1) % state.players.length);
-    if (state.slots[next] === null) state.activePlayer = next;
+    if (!firstVisit) {
+      const next = firstUnlockedPlayer((p + 1) % state.players.length);
+      if (state.slots[next] === null) state.activePlayer = next;
+    }
     renderPlay();
   });
 
@@ -721,15 +802,18 @@
     if (state.busy || state.selectedMarket >= 0 || !state.slots.every(Boolean)) return;
     const deal = state.rounds[state.roundIdx];
     const combo = state.slots.slice();
+    if (firstVisit) { state.guidedPlay = true; state.guide = ''; $('play-btn').classList.remove('first-touch'); }
     state.busy = true;
     $('play-btn').disabled = true;
 
     if (deal.target.check(combo)) {
       // Correct! Slots cheer, cards fly into the Pack Pouch, progress pip lights up gold!
+      const isLast = state.roundIdx === TOTAL_TARGETS - 1;
       state.results[state.roundIdx] = 'won';
-      if (state.roundIdx === TOTAL_TARGETS - 1) saveWin();
+      if (isLast) saveWin();
       const wonCount = state.results.filter((r) => r === 'won').length;
-      const praise = M.t(M.pick(TEXT.praise));
+      const praisePool = firstVisit ? [TEXT.praise[0], TEXT.praise[1], TEXT.praise[3]] : TEXT.praise;
+      const praise = M.t(M.pick(praisePool));
       $('slots').querySelectorAll('.slot').forEach((el) => el.classList.add('good'));
       const pip = $('progress').children[state.roundIdx];
       if (pip) { pip.classList.remove('now'); pip.classList.add('done', 'pop'); pip.textContent = '★'; }
@@ -738,7 +822,9 @@
       banner.hidden = false;
       spawnFeltSparks();
       M.sounds.match();
-      say(praise);
+      const said = firstVisit
+        ? (isLast ? speech : speech.then(() => say(praise)))
+        : (say(praise), Promise.resolve());
       await wait(490);
       // Fly the winning cards straight into the growing Pack Pouch!
       const pouch = $('pack-pouch');
@@ -747,23 +833,25 @@
         await Promise.all(placedEls.map((el) => M.fly(el, pouch, { ms: 340, scale: 0.25, lift: 28 })));
         $('pouch-count').textContent = `${wonCount}/${TOTAL_TARGETS}`;
         pouch.classList.remove('charge'); void pouch.offsetWidth; pouch.classList.add('charge');
-        pouch.classList.toggle('glow', wonCount >= 3);
+        pouch.classList.toggle('glow', wonCount >= (firstVisit ? 2 : 3));
         M.sounds.clink();
       }
       await wait(130);
+      if (firstVisit) await said;
       banner.hidden = true;
       advanceTarget();
       return;
     }
 
     // Wrong combo — standard Mellis rule (3 hearts, 2s pause, no hint on 1st miss, reveal on 2nd miss)
+    if (firstVisit) { state.goalMissed = true; state.guide = ''; }
     const res = await round.wrong(`t${state.roundIdx}`);
     if (!res) return; // 0 hearts -> onOut handles restart
 
     if (!res.reveal) {
       // 1st miss: bounce cards back to hands, no hints
-      state.slots = state.players.map(() => null);
-      state.activePlayer = firstUnlockedPlayer(state.roundIdx % state.players.length);
+      state.slots = firstVisit ? [state.slots[0], null] : state.players.map(() => null);
+      state.activePlayer = firstVisit ? 1 : firstUnlockedPlayer(state.roundIdx % state.players.length);
       state.selectedMarket = -1;
       state.busy = false;
       renderPlay();
@@ -826,12 +914,15 @@
     $('pack-cards').hidden = true;
     $('pack-fact').hidden = true;
     $('pack-actions').hidden = true;
+    $('pack-again').hidden = firstVisit;
+    $('pack-album-btn').hidden = firstVisit;
+    if (firstVisit) state.guide = 'rip';
     renderMates();
     renderPack();
 
     M.sounds.win();
     M.confetti(['🃏', '♠️', '✨', '⭐']);
-    say(M.t(TEXT.packIntro));
+    say(M.t(firstVisit ? TEXT.firstPack : TEXT.packIntro));
   }
 
   // The friends of the nest look on; the one who comes in the parcel is not among them, it is a surprise
@@ -854,12 +945,13 @@
 
     const allFlipped = state.packFlipped.length > 0 && state.packFlipped.every(Boolean);
     if (!$('foil-stage').hidden) {
-      $('pack-say').textContent = M.t(TEXT.packIntro);
+      $('pack-say').textContent = M.t(firstVisit ? TEXT.firstPack : TEXT.packIntro);
     } else if (allFlipped) {
       $('pack-say').textContent = M.t(TEXT.packDone);
     } else {
       $('pack-say').textContent = M.t(TEXT.packTapAll);
     }
+    $('foil-stage').classList.toggle('first-touch', firstVisit && state.guide === 'rip' && state.packRipStep === 0);
 
     const cardsEl = $('pack-cards');
     cardsEl.style.setProperty('--pack-n', String(state.packDrawn.length || 1));
@@ -868,7 +960,8 @@
       cardsEl.innerHTML = state.packDrawn.map((item, i) => {
         const flipped = state.packFlipped[i];
         const glow = flipped && item.gold;
-        return `<button class="flip-wrap${flipped ? ' flipped' : ''}${glow ? ' just-gold' : ''}" type="button" data-pack-i="${i}" style="--pi:${i}">
+        const ft = firstVisit && state.guide === 'flip' && !flipped && i === 0;
+        return `<button class="flip-wrap${flipped ? ' flipped' : ''}${glow ? ' just-gold' : ''}${ft ? ' first-touch' : ''}" type="button" data-pack-i="${i}" style="--pi:${i}">
           <div class="flip-inner">
             <div class="flip-face flip-back">
               <span class="back-spade">♠️</span>
@@ -884,6 +977,7 @@
       [...cardsEl.children].forEach((el, i) => {
         el.classList.toggle('flipped', state.packFlipped[i]);
         el.classList.toggle('just-gold', state.packFlipped[i] && state.packDrawn[i].gold);
+        el.classList.toggle('first-touch', firstVisit && state.guide === 'flip' && !state.packFlipped[i] && i === 0);
       });
     }
     if (allFlipped) {
@@ -916,6 +1010,7 @@
   $('rip-btn').addEventListener('click', async () => {
     const btn = $('rip-btn');
     if (btn.classList.contains('ripping')) return;
+    if (firstVisit && state.guide === 'rip') state.guide = '';
     state.packRipStep++;
     if (state.packRipStep < 3) {
       btn.classList.remove('shake-1', 'shake-2');
@@ -942,8 +1037,15 @@
     $('foil-stage').hidden = true;
     burst.hidden = true;
     $('pack-cards').hidden = false;
+    if (firstVisit) state.guide = 'flip';
     renderPack();
-    say(M.t(TEXT.packTapAll));
+    if (firstVisit) {
+      const heard = speech;
+      await heard;
+      if (state.screen === 'pack' && !state.packFlipped.some(Boolean)) say(M.t(TEXT.packTapAll));
+    } else {
+      say(M.t(TEXT.packTapAll));
+    }
   });
 
   $('pack-cards').addEventListener('click', (e) => {
@@ -952,6 +1054,7 @@
     const i = +b.dataset.packI;
     const item = state.packDrawn[i];
     if (!item) return;
+    if (firstVisit && state.guide === 'flip') state.guide = '';
     const wasFlipped = state.packFlipped[i];
     state.packFlipped[i] = true;
     state.lastFlippedIdx = i;
@@ -1142,13 +1245,39 @@
   M.music.button($('music-play'));
   M.music.play('jazz');
   M.onLang(renderAll);
-  renderSetup();
-  // Both playtest links keep the entire session, including replays, out of the family album.
-  if (preview === 'pack') {
-    saveWin();
-    openPackScreen();
-  } else if (preview === 'exchange') {
+  document.body.classList.toggle('first-round', firstVisit);
+  $('title').textContent = M.t(TEXT.title);
+
+  window.__cards = () => ({
+    firstVisit,
+    screen: state.screen,
+    roundIdx: state.roundIdx,
+    total: TOTAL_TARGETS,
+    busy: state.busy,
+    guide: state.guide,
+    reveal: !!state.reveal,
+    deal: state.rounds[state.roundIdx],
+    hands: state.hands,
+    market: state.market,
+    slots: state.slots,
+    packStars: state.packStars,
+    packRipStep: state.packRipStep,
+    packDrawn: state.packDrawn,
+    packFlipped: state.packFlipped,
+    got: state.got,
+  });
+
+  if (firstVisit) {
     startSession();
-    $('market-cards').querySelector('[data-market]').click();
+  } else {
+    renderSetup();
+    // Both playtest links keep the entire session, including replays, out of the family album.
+    if (preview === 'pack') {
+      saveWin();
+      openPackScreen();
+    } else if (preview === 'exchange') {
+      startSession();
+      $('market-cards').querySelector('[data-market]').click();
+    }
   }
 })();
