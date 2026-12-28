@@ -130,7 +130,7 @@
 
   // First visit (?go=1): three neighbours — first right beside an unmistakable door, second one corner away, third a fire call.
   const FIRST_OPEN = ['bakery', 'market', 'post', 'health', 'library', 'school'];
-  const FIRST_MID = ['bakery', 'market', 'post', 'health', 'library', 'school', 'park', 'station', 'police'];
+  const FIRST_MID = ['bakery', 'market', 'post', 'health', 'library', 'school', 'station', 'police'];   // not the park: there is no other door near it to choose from
   function cornerNear(place, min, max, not, inner) {
     const d = door(place);
     const fits = (n, mustInner) => { const [x, y] = xy(n), w = way(n, d); return y % 2 === 0 && x % 2 === 0 && (!mustInner || (x > 0 && x < NX - 1)) && n !== not && w.length >= min && w.length <= max; };
