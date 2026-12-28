@@ -6,6 +6,7 @@ The kid-friendly version of this list lives in `data/news.json` (shown on the hu
 
 ## [Unreleased]
 ### Added
+- **The first round of Teatre de titelles** (`?go=1`): *The Wolf's Party*, a little play of its own. She walks the wolf to the little pig's door and makes him bow, takes him to the two things asked for in English, and makes him jump to blow out his candles before the bows and the flowers. Her puppets, stamps, posters and films are not touched.
 - **The first round of La baralla de la Pica** (`?go=1`, `go: true`): a three-goal match played with Pica (same colour, an easy sum, and a table swap for a matching pair, with the Mellis rule) straight into ripping open her first foil pack of Wonder Cards and her parcel.
 - **The first round of Contes en veu alta** (`?go=1`): a pop-up book lies flat with En Drac asleep in it, and it is her voice, reading three short sentences, that stands the page up, brings him something to eat and blows up a burp with her present in it. The microphone is asked for when she taps 🎙️; without it she reads and taps ✅, and the same things happen. None of the eight stories is used, and nothing she has saved is touched.
 - **El meu poble: first round (`?go=1`, `go: true`).** Straight into leading three neighbours along the streets to the door that helps them (finger on the first walk, the Mellis rule on wrong doors, a fire-truck rescue on the third), lighting the square at night and winning her first parcel without touching saved progress.

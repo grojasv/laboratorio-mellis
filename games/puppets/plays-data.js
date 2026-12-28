@@ -664,5 +664,26 @@
     },
   ];
 
-  window.PuppetPlaysData = { PLAYS, GLOSSARY, PHRASE_GLOSS, ROLE_VOICE, HELLO, ROLE_LABELS, lookupWord, tappableHTML };
+  // ---------- The first round's own little play (first.js) ----------
+  // Only «Can I have a red balloon, please?» is a new line: the rest are the wolf's and the first pig's in the tale, recorded for it.
+  const FIRST = {
+    icon: '🎂', title: L('La festa del llop', 'La fiesta del lobo', "The Wolf's Party"), poster: { from: '#ff8cc6', to: '#4aa3ff' }, posterCast: ['pig1', 'wolf'],
+    lines: {
+      knock: { role: 'wolf', text: 'Little pig, little pig, let me in!' },
+      no: { role: 'pig1', text: 'No! Not by the hair on my chinny chin chin!' },
+      birthday: { role: 'wolf', text: "Hooray! It's my birthday!" },
+      come: { role: 'pig1', text: 'Yes! Come in, wolf!' },
+      huff: { role: 'wolf', text: "I'll huff and I'll puff and I'll blow your house down!" },
+      tired: { role: 'wolf', text: "Puff, puff! Oh no, I'm too tired!" },
+    },
+    // what is asked for: the thing to bring, whether the wolf eats it (if not, it flies to the audience) and what they do then
+    asks: [
+      { id: 'cheese', role: 'wolf', text: 'Can I have some cheese, please?', icon: '🧀', eat: true, react: 'laugh' },
+      { id: 'carrots', role: 'wolf', text: 'I like apples and carrots!', icon: '🍎🥕', eat: true, react: 'laugh' },
+      { id: 'football', role: 'pig1', text: 'Yes! Come and play football!', icon: '⚽', react: 'jump' },
+      { id: 'balloon', role: 'wolf', text: 'Can I have a red balloon, please?', icon: '🎈', react: 'ooh' },
+    ],
+  };
+
+  window.PuppetPlaysData = { FIRST, PLAYS, GLOSSARY, PHRASE_GLOSS, ROLE_VOICE, HELLO, ROLE_LABELS, lookupWord, tappableHTML };
 })();

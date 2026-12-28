@@ -49,8 +49,8 @@ export function theatre(root = ROOT) {
   return { PD: window.PuppetPlaysData, V: window.PuppetVoices, units: window.PuppetUnits.list(), every };
 }
 
-// [{ role, voice, text, part }], text as it is written. part: the play or the unit whose clips it comes with, «me» what every puppet says
-// (All about me, the finale), «island» what is only said there.
+// [{ role, voice, text, part }], text as it is written. part: the play or the unit whose clips it comes with, «first» the first round's, «me» what
+// every puppet says (All about me, the finale), «island» what is only said there.
 export function lines(root = ROOT) {
   const { PD, V, units, every } = theatre(root), seen = new Set(), out = [];
   const add = (part, role, html) => {
@@ -63,6 +63,7 @@ export function lines(root = ROOT) {
     for (const x of [line, ...decoys, ...decoysHard]) { add(id, speaker, x); words(id, x); }
     words(id, prompt);
   }
+  for (const { role, text } of [...Object.values(PD.FIRST.lines), ...PD.FIRST.asks]) add('first', role, text);
   for (const { id, scenes } of units) for (const make of Object.values(scenes)) for (const s of every(() => make({ puppet: {} }))) {
     for (const x of [s.q, s.a, s.line, `${V.SAY.thanks} ${s.q}`]) add(id, 'puppet', x);
     words(id, s.q);
