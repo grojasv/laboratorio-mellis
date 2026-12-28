@@ -334,6 +334,8 @@ const PRECACHE = [
   './games/reading/repair-art.js',
   './games/reading/diorama.js',
   './games/reading/repair-data.js',
+  './games/reading/first.js',
+  './games/reading/first.css',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './icons/icon.svg',

@@ -2117,6 +2117,39 @@ test('first visit: town leads three neighbours, visits a wrong door once, lights
   assert.deepEqual(await page.evaluate(() => ['learned', 'lessons', 'weak'].map(k => localStorage.getItem('mellis.town.' + k))), [had.learned, had.lessons, null]);
 });
 
+
+test('first visit: reading: her voice stands the page up, he eats what she has read after one miss, and burps out the parcel', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); g.gain.value = .4; o.connect(g).connect(d); o.start(); return d.stream; }; });
+  await page.goto(READING + '?go=1');
+  const mic = page.locator('#mic'), grown = v => page.evaluate(v => +document.getElementById('scene').style.getPropertyValue(v), v);
+  await inTheClear(page, '#mic.first-touch, #text, a.home', 'reading: the sleeping book');
+  const read = async (v) => {   // she reads, and says she has finished before the bar is full: that is enough
+    if (v === '--o') await mic.tap(); else await page.waitForFunction(() => { const m = document.getElementById('mic'); if (!m.classList.contains('live')) m.click(); return m.classList.contains('live'); }, null, { polling: 60 });   // a new page takes no tap for half a second
+    await page.waitForFunction(v => +document.getElementById('scene').style.getPropertyValue(v) > .05, v);
+    assert.equal(await page.locator('.first-touch').count(), 0);
+    if (v === '--o') await page.locator('[data-lang=es]').tap();
+    assert.ok(await grown(v) < 1, 'only as much as she has read');
+    await page.waitForFunction(v => { document.getElementById('mic').click(); return +document.getElementById('scene').style.getPropertyValue(v) === 1; }, v, { polling: 60 });
+  };
+  await read('--o');
+  await page.waitForFunction(() => /^Tiene hambre/.test(document.getElementById('text').textContent) && !document.getElementById('mic-panel').hidden);
+  await read('--f');
+  await page.locator('.food:enabled').first().waitFor();
+  await inTheClear(page, '.food, #text', 'reading: what will you give him?');
+  const text = await page.locator('#text').innerText(), right = { sandía: '🍉', queso: '🧀', zanahoria: '🥕', manzana: '🍎' }[text.match(/(\p{L}+)\.$/u)[1]];
+  await page.locator(`.food:not([data-e="${right}"])`).first().tap();
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 1 && document.querySelector('.food.no'));
+  assert.equal(await page.locator('.food:enabled').count(), 2, 'what he did not want is back');
+  await page.locator('.ohoh').waitFor({ state: 'hidden' });
+  await page.locator(`.food[data-e="${right}"]`).tap();
+  await page.locator('#mic-panel:not([hidden])').waitFor({ state: 'visible' });
+  await read('--b');
+  await firstGift(page, 'reading');
+  assert.equal(await page.locator('#win-stars .stars > span:not(.off)').count(), 2);
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('reading')[0].prize), 'drac', 'he is the one in the parcel');
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.reading'))), [], 'nothing of hers is touched');
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();
