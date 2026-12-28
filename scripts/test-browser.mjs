@@ -2399,6 +2399,47 @@ test('first visit: pop-pam-pum: her claps and stomps wake the band on the audio 
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mellis.pop-pam-pum'))), [], 'saved records stay untouched');
 });
 
+
+test('first visit: passport: a colour she changes her mind about, how the book makes her feel, the stamp, and she opens it to see who lives there; her stamp stays only in an empty passport', { width: 360, height: 640, motion: 'reduce' }, async page => {
+  await hurry(page, 150);
+  const books = () => page.evaluate(() => JSON.parse(localStorage.getItem('mellis.passport.books')));
+  const play = async (feel, look = async () => {}) => {
+    await page.goto(URL_ + 'games/passport/index.html?go=1');
+    await look('a.home, .first-pick.first-touch .swatch, #stamp-cover, .first-friend', 'passport: the paints');
+    await page.locator('.swatch').nth(2).tap();
+    await page.locator('.swatch').nth(3).tap();
+    await page.locator(`[data-t=${feel}]`).waitFor();
+    await look('.first-pick .face, #stamp-cover', 'passport: how it makes her feel');
+    await page.locator(`[data-t=${feel}]`).tap();
+    await page.locator('#stamp[data-phase=press]').waitFor();
+    await look('#stamp-hit, #stamp-say', 'passport: the stamp');
+    await page.locator('#stamp-hit').tap();
+  };
+  await play('scary', (sel, where) => inTheClear(page, sel, where));
+  assert.equal(await page.evaluate(() => Mellis.world.parcels('passport').length), 1, 'saved before the stamp moves');
+  const [{ id, date, ...mine }, ...others] = await books();
+  assert.deepEqual([mine, others], [{ title: '', cover: null, emoji: '😱', color: '#2ec4b6', lang: 'ca', readers: {}, tags: ['scary'] }, []], 'her first stamp, in the shape of always');
+  await page.locator('.bl-book.first-touch').waitFor();
+  await inTheClear(page, '.bl-book', 'passport: the book that knocks');
+  assert.ok(await page.locator('#stamp-end').isHidden(), 'the book waits for her');
+  await page.locator('[data-lang=es]').tap();
+  await page.waitForFunction(() => document.getElementById('stamp-say').textContent === '¡Toc, toc! ¡Abre el libro!');
+  await page.locator('.bl-book').tap();
+  await firstGift(page, 'passport', '#stamp-end');
+  assert.equal(await page.evaluate(() => localStorage.getItem('mellis.passport.family')), null, 'nobody is put in the family');
+  // the next time it is the passport, with her stamp in it; it brings no second parcel, and it goes away as any other
+  await page.goto(URL_ + 'games/passport/index.html');
+  await page.locator('.stamp-card').tap();
+  assert.deepEqual(await page.evaluate(() => [Mellis.world.parcels('passport').length, Mellis.world.read('passport').have]), [1, 1]);
+  await page.locator('#b-del').tap(); await page.locator('#b-del').tap();
+  assert.deepEqual(await books(), []);
+  // played again from the families' guide in a passport with books: nothing of theirs is touched
+  await page.evaluate(([b, f]) => { localStorage.setItem('mellis.passport.books', b); localStorage.setItem('mellis.passport.family', f); localStorage.setItem('mellis.passport.pending', '{"title":"x"}'); }, [PASSPORT_1, FAMILY_1]);
+  await play('sweet');
+  await page.locator('.bl-book.first-touch').waitFor();
+  assert.deepEqual(await page.evaluate(() => ['books', 'family', 'pending'].map(k => localStorage.getItem('mellis.passport.' + k))), [PASSPORT_1, FAMILY_1, '{"title":"x"}']);
+});
+
 test('memory: a round of What\'s missing? (no hint on the 1st miss, the 2nd shows it, one star), the feast, one parcel and one food for all the taps', { width: 360, height: 640, motion: 'reduce' }, async (page) => {
   await page.goto(WOOD);
   await page.locator('.place[data-place="blanket"]').click();

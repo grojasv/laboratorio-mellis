@@ -48,6 +48,12 @@
     noRoom: L("No hi cap la foto: hem guardat el llibre amb un dibuix.", 'No cabe la foto: hemos guardado el libro con un dibujo.', "The photo didn't fit: we saved it with a picture instead."),
     full: L('El telèfon és ple. Demanau ajuda a una persona gran.', 'El teléfono está lleno. Pedid ayuda a una persona mayor.', 'The phone is full. Ask a grown-up for help.'),
     untitled: L('Llibre sense títol', 'Libro sin título', 'Untitled book'),
+    // its first round
+    moveIn: L('Vol viure dins un llibre de ca teva. De quin color és el llibre?', 'Quiere vivir en un libro de tu casa. ¿De qué color es el libro?', 'Somebody wants to live in one of your books at home. What colour is the book?'),
+    feel: L('I què et fa sentir?', '¿Y qué te hace sentir?', 'And how does it make you feel?'),
+    hard: L('Segella\'l ben fort!', '¡Séllalo bien fuerte!', 'Stamp it, nice and hard!'),
+    openIt: L('Toc, toc! Obre el llibre!', '¡Toc, toc! ¡Abre el libro!', 'Knock, knock! Open the book!'),
+    home: L('Per fi té casa!', '¡Por fin tiene casa!', 'A home at last!'),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -307,21 +313,26 @@
   // ---------- The stamp: she brings it down herself, and the land of the book rises ----------
   let act = 0;
   function ceremony(b, won, flags, what) {
-    const mine = ++act, box = $('stamp');
-    box.dataset.phase = 'press';
     $('stamp-cover').innerHTML = coverHTML(b);
-    $('stamp-word').textContent = M.t(TEXT.stamped);
-    $('stamp-say').textContent = M.t(TEXT.press);
     $('stamp-land').innerHTML = '';
     $('stamp-end').hidden = true;
-    box.hidden = false;
-    say(M.t(TEXT.press));
+    $('stamp').hidden = false;
+    press(TEXT.press, () => {}, () => up(b, won, flags, what));
+  }
+  // fallen: as she lets it go, before it moves · inked: the ink is dry
+  function press(line, fallen, inked) {
+    const mine = ++act, box = $('stamp');
+    box.dataset.phase = 'press';
+    $('stamp-word').textContent = M.t(TEXT.stamped);
+    $('stamp-say').textContent = M.t(line);
+    say(M.t(line));
     const hit = $('stamp-hit');
     let y0 = null, far = 0, done = false;
     hit.style.translate = '';
     const fall = () => {
       if (done) return;
       done = true; hit.style.translate = '';
+      fallen();
       box.dataset.phase = 'down';
       setTimeout(() => {
         if (mine !== act) return;
@@ -329,8 +340,8 @@
         box.dataset.phase = 'ink';
         W.bits($('stamp-page'), ['💥', '⭐', '✨'], 9);
         say(M.t(TEXT.stamped));
-      }, M.calm ? 0 : 190);
-      setTimeout(() => { if (mine === act) up(b, won, flags, what); }, M.calm ? 900 : 1500);
+      }, 190);
+      setTimeout(() => { if (mine === act) inked(); }, 1500);
     };
     hit.onpointerdown = (e) => { y0 = e.clientY; far = 0; try { hit.setPointerCapture(e.pointerId); } catch (x) { /* already up */ } };
     hit.onpointermove = (e) => { if (y0 === null || done) return; far = Math.max(0, e.clientY - y0); hit.style.translate = `0 ${far}px`; if (far > 60) fall(); };
@@ -356,6 +367,108 @@
     $('stamp-talk').onclick = () => { M.sounds.pop(); $('stamp').hidden = true; talk(b.id); };
   }
   $('stamp-ok').addEventListener('click', () => { act++; M.sounds.pop(); $('stamp').hidden = true; renderHome(); });
+
+  // ---------- The first round (?go=1): somebody with no home moves into a book of hers ----------
+  // A book from her house, in her hands or only in her head: its colour, how it makes her feel (that is its face), the stamp, and she opens
+  // it to see who lives there: the friend of her first parcel. The stamp stays in her passport as any other, but only if it is
+  // still empty: whatever is there is never touched. Nobody is put in the family: who has read it is asked when they edit it.
+  const go = new URLSearchParams(location.search).get('go') === '1';
+  let line = null;                                                   // what the first round is asking now
+  function first() {
+    const PAINTS = [...COLORS, '#f4f4fb', '#43435e'], FEEL = ['funny', 'scary', 'sad', 'sweet', 'wow'];
+    const box = $('stamp'), page = $('stamp-page'), pick = $('first-pick'), friend = $('first-friend');
+    const who = W.target('passport') || W.def('passport').prizes[0];
+    const b = { id: 'b' + Date.now(), date: new Date().toISOString(), title: '', cover: null, emoji: ' ', color: '#ffffff', lang: M.lang, readers: {}, tags: [] };
+    const ask = (l) => { line = l; $('stamp-say').textContent = M.t(l); say(M.t(l)); };
+    // She may change her mind: it goes on a moment after her last tap, and never later than 5 s after the first (fingers that do not stop)
+    let timer = 0, limit = 0;
+    const goOn = (ms, f) => { const now = performance.now(); limit = limit || now + 5000; clearTimeout(timer); timer = setTimeout(() => { limit = 0; f(); }, Math.max(0, Math.min(ms, limit - now))); };
+    const move = (el, frames, ms) => (M.calm ? null : el.animate(frames, { duration: ms, easing: 'ease-in-out' }));
+    const cover = () => { $('stamp-cover').innerHTML = coverHTML(b); };
+
+    document.body.classList.add('first');
+    friend.innerHTML = W.svgOf('passport', who.id, 1);
+    M.host(friend);
+    cover();
+    box.dataset.phase = 'paint';
+    pick.innerHTML = PAINTS.map((c) => `<button class="swatch" data-c="${c}" style="background:${c}" aria-label="🎨"></button>`).join('');
+    pick.classList.add('first-touch');
+    box.hidden = pick.hidden = friend.hidden = false;
+    line = TEXT.moveIn; $('stamp-say').textContent = M.t(line);
+    setTimeout(() => { if (pick.classList.contains('first-touch')) say(M.t(line)); }, 450);
+
+    pick.onclick = (e) => {
+      const p = e.target.closest('button');
+      if (!p) return;
+      pick.classList.remove('first-touch');
+      pick.querySelectorAll('.on').forEach((x) => x.classList.remove('on'));
+      p.classList.add('on');
+      M.hush(); M.sounds.pop();
+      if (p.dataset.c) {
+        M.fly(p, page, { html: `<i class="drop" style="background:${p.dataset.c}"></i>`, ms: 380, scale: 1.6 });
+        setTimeout(() => {
+          b.color = p.dataset.c; cover();
+          W.note(240, 0, 0.3, 'sine', 0.2, 620);
+          move($('stamp-cover').firstElementChild, [{ clipPath: 'circle(0% at 50% 60%)' }, { clipPath: 'circle(110% at 50% 60%)' }], 420);
+        }, 380);
+        goOn(1900, () => {
+          ask(TEXT.feel);
+          box.dataset.phase = 'feel';
+          pick.innerHTML = FEEL.map((id) => { const t = TAGS.find((x) => x.id === id); return `<button class="face" data-t="${id}" aria-label="${M.t(t.name)}">${t.e}</button>`; }).join('');
+        });
+      } else {
+        const t = TAGS.find((x) => x.id === p.dataset.t);
+        M.fly(p, page, { ms: 380, scale: 1.5 });
+        setTimeout(() => {
+          b.tags = [t.id]; b.emoji = t.e; cover();
+          page.dataset.feel = t.id;                                    // the book is alive, and that is how it goes about (passport.css)
+          B.act(page, t.id, $('stamp-cover'));
+          say(M.t(t.name));
+        }, 380);
+        goOn(2300, moveIn);
+      }
+    };
+    // It jumps into the book, and the stamp comes down
+    function moveIn() {
+      pick.innerHTML = ''; pick.onclick = null;
+      M.sounds.whoosh();
+      const svg = friend.innerHTML, w = friend.offsetWidth;
+      friend.style.visibility = 'hidden';
+      M.fly(friend, page, { html: `<div style="width:${w}px">${svg}</div>`, ms: 620, lift: 110, spin: 360, scale: 0.2 });
+      setTimeout(() => {
+        M.sounds.boing();
+        move($('stamp-cover'), [{ transform: 'none' }, { transform: 'scale(1.14, .86)' }, { transform: 'scale(.94, 1.08)' }, { transform: 'none' }], 460);
+      }, 620);
+      setTimeout(() => { line = TEXT.hard; press(line, keepFirst, land); }, 1250);
+    }
+    // Saved before the stamp moves: her prize, and the stamp itself in a passport that is still empty
+    function keepFirst() {
+      const got = W.win('passport', 2), stored = localStorage.getItem(BOOKS_KEY);
+      if (stored !== null && stored !== '[]') return;
+      b.lang = M.lang;
+      try { save(BOOKS_KEY, [b]); note(b.id, { p: got.prize, t: '', d: '' }); } catch (e) { /* a full phone: she has seen it, and has her prize */ }
+    }
+    function land() {
+      const el = B.make({ ...b, readers: { [who.id]: 4 } }, [{ id: who.id, e: '', name: M.t(who.name) }]), book = el.querySelector('.bl-book'), h = el.querySelector('.bl-who button');
+      h.innerHTML = W.svgOf('passport', who.id, 2);
+      $('stamp-land').replaceChildren(el);
+      box.dataset.phase = 'land';
+      [book, ...el.querySelectorAll('.bl-t')].forEach((x, i) => B.rise(x, i + 1));
+      M.sounds.match();
+      setTimeout(() => { if (line !== TEXT.home) { ask(TEXT.openIt); book.classList.add('first-touch'); } }, 1300);
+      el.addEventListener('click', () => {
+        if (!el.classList.contains('open')) { if (line === TEXT.home) B.open(el, true); } else if (line !== TEXT.home) out(el, book, h);   // once open, whoever lives there stays in sight
+      });
+    }
+    function out(el, book, h) {
+      book.classList.remove('first-touch');
+      line = TEXT.home; $('stamp-say').textContent = M.t(line);
+      setTimeout(() => { M.sounds.win(); M.confetti(); W.perform('passport', who.id, h.firstElementChild, 2); }, 500);
+      setTimeout(() => say(M.t(line)), 1100);
+      setTimeout(() => B.all(el, b.tags[0]), 1700);
+      setTimeout(() => { W.gift($('stamp-gift'), 'passport'); $('stamp-end').hidden = false; }, 2600);
+    }
+  }
 
   // ---------- Talking about it: the friend this book brought listens, and turns golden ----------
   function talk(id) {
@@ -523,13 +636,15 @@
     if (!$('family').hidden) renderFamily();
     if (!$('book').hidden) renderBook();
     if (!$('dice').hidden) window.BOOK_TALK.render();
+    if (line && $('stamp').dataset.phase !== 'ink') $('stamp-say').textContent = M.t(line);
   }
   M.mountControls($('controls'));
   $('twins').innerHTML = M.mascotsSVG('wave');
   B.style();
+  M.onLang(renderText);
+  if (go) { show(''); renderText(); first(); return; }                // nothing of hers is read, moved or opened: that is for the passport
   settle();
   late();
-  M.onLang(renderText);
   show('home');
   renderText();
   // a book sent from Ràdio Mellis: pre-filled, straight to who read it. The same play again: the book that is already there
