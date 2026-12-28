@@ -262,7 +262,7 @@
       doing = 'snow'; dirty = true;
       S.put(el, x, y, 0, 1, big / 2, big / 2);
       const pic = small(150);
-      S.after(S.calm ? 100 : 1500, () => glide(1100, (t) => { const e = ease(t); S.put(el, x + (to[0] - x) * e, y + (to[1] - y) * e, e * 2.36, 1 - 0.5 * e, big / 2, big / 2); }).then(() => { busy = false; tell(LIVE.WORDS.snow.play); help(); sky = { el, big, to, r: 2.36 }; }));
+      S.after(1500, () => glide(1100, (t) => { const e = ease(t); S.put(el, x + (to[0] - x) * e, y + (to[1] - y) * e, e * 2.36, 1 - 0.5 * e, big / 2, big / 2); }).then(() => { busy = false; tell(LIVE.WORDS.snow.play); help(); sky = { el, big, to, r: 2.36 }; }));
       drop = (x0, y0) => {
         const c = blank(150)[0]; c.getContext('2d').drawImage(pic, 0, 0);
         const i = born++, f = { el: S.actor(c, 100, 100), x: x0, y: y0, r: i, v: 0.8 + (i * 37 % 10) / 16, s: 0.3 + (i * 53 % 10) / 28, deep: 6 + (i * 29 % 50) };
@@ -292,7 +292,7 @@
         over = true; hush();
         o.tried();
         M.sounds.match(); man.classList.add('hello');
-        S.after(S.calm ? 250 : 2000, o.end);
+        S.after(2000, o.end);
       }
       if (over && !S.calm && Math.random() < dt * 3) drop(Math.random() * S.w, -40);
     }
